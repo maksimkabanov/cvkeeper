@@ -22817,7 +22817,7 @@
                     "availableAt": {
                       "type": "string",
                       "format": "date-time",
-                      "description": "When they are sent again"
+                      "description": "When it goes on"
                     }
                   },
                   "required": [
@@ -22968,7 +22968,7 @@
                     "availableAt": {
                       "type": "string",
                       "format": "date-time",
-                      "description": "When they are sent again"
+                      "description": "When it goes on"
                     }
                   },
                   "required": [
@@ -23159,7 +23159,7 @@
                     "availableAt": {
                       "type": "string",
                       "format": "date-time",
-                      "description": "When they are sent again"
+                      "description": "When it goes on"
                     }
                   },
                   "required": [
@@ -23254,7 +23254,7 @@
                     "availableAt": {
                       "type": "string",
                       "format": "date-time",
-                      "description": "When they are sent again"
+                      "description": "When it goes on"
                     }
                   },
                   "required": [
@@ -23550,7 +23550,7 @@
                     "availableAt": {
                       "type": "string",
                       "format": "date-time",
-                      "description": "When they are sent again"
+                      "description": "When it goes on"
                     }
                   },
                   "required": [
@@ -25224,6 +25224,252 @@
         ]
       }
     },
+    "/api/auth/admin/business-requests": {
+      "get": {
+        "operationId": "AdminController_businessRequestsPage",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Most items to return",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50,
+              "type": "number"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "`nextCursor` of the previous page; omit for the first page",
+            "schema": {
+              "maxLength": 200,
+              "type": "string"
+            }
+          },
+          {
+            "name": "state",
+            "required": false,
+            "in": "query",
+            "description": "Omit for all of them",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "waiting",
+                "answered"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "email": {
+                            "type": "string"
+                          },
+                          "company": {
+                            "type": "string"
+                          },
+                          "website": {
+                            "type": "string",
+                            "nullable": true,
+                            "description": "As typed"
+                          },
+                          "position": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "plan": {
+                            "nullable": true,
+                            "description": "null: more employees than the largest plan takes",
+                            "allOf": [
+                              {
+                                "type": "string",
+                                "enum": [
+                                  "PLUS",
+                                  "AI",
+                                  "COMPANY_25",
+                                  "COMPANY_100",
+                                  "COMPANY_300"
+                                ]
+                              }
+                            ]
+                          },
+                          "priceCents": {
+                            "type": "number",
+                            "nullable": true,
+                            "description": "A month in euro cents without VAT, as shown on the day of the request"
+                          },
+                          "tasks": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "enum": [
+                                "ONE_STYLE",
+                                "CLIENT_OFFERS",
+                                "TAILORING",
+                                "RECRUITING",
+                                "OTHER"
+                              ]
+                            }
+                          },
+                          "comment": {
+                            "type": "string",
+                            "nullable": true
+                          },
+                          "language": {
+                            "type": "string",
+                            "description": "Language of the page it was sent from"
+                          },
+                          "createdAt": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "answeredAt": {
+                            "format": "date-time",
+                            "type": "string",
+                            "nullable": true
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "email",
+                          "company",
+                          "website",
+                          "position",
+                          "plan",
+                          "priceCents",
+                          "tasks",
+                          "comment",
+                          "language",
+                          "createdAt",
+                          "answeredAt"
+                        ]
+                      }
+                    },
+                    "nextCursor": {
+                      "type": "string",
+                      "nullable": true,
+                      "description": "Pass as `cursor` for the next page; null on the last one"
+                    },
+                    "waiting": {
+                      "type": "number",
+                      "description": "Not answered yet, whatever the query asks for"
+                    }
+                  },
+                  "required": [
+                    "items",
+                    "nextCursor",
+                    "waiting"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The account is not an admin"
+          }
+        },
+        "summary": "Companies that ask for a plan, newest first",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/auth/admin/business-requests/{id}": {
+      "patch": {
+        "operationId": "AdminController_markBusinessRequest",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "answered": {
+                    "type": "boolean",
+                    "description": "false: it waits for an answer again"
+                  }
+                },
+                "required": [
+                  "answered"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Marked"
+          },
+          "403": {
+            "description": "The account is not an admin"
+          },
+          "404": {
+            "description": "No such request"
+          }
+        },
+        "summary": "Mark a request as answered, or as waiting again",
+        "tags": [
+          "admin"
+        ]
+      },
+      "delete": {
+        "operationId": "AdminController_deleteBusinessRequest",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "403": {
+            "description": "The account is not an admin"
+          }
+        },
+        "summary": "Delete a request, as when the person asks for it",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
     "/api/auth/admin/plan-invitations": {
       "post": {
         "operationId": "AdminController_addPlanInvitation",
@@ -26030,6 +26276,144 @@
         ]
       }
     },
+    "/api/auth/business-requests": {
+      "post": {
+        "description": "Without an account. It makes none and charges nothing: we answer by email.",
+        "operationId": "BusinessRequestsController_addBusinessRequest",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "email": {
+                    "type": "string",
+                    "maxLength": 254
+                  },
+                  "company": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "website": {
+                    "type": "string",
+                    "maxLength": 200
+                  },
+                  "position": {
+                    "type": "string",
+                    "maxLength": 200,
+                    "description": "What the person does in the company"
+                  },
+                  "plan": {
+                    "description": "A plan of a company, by the number of employees; omit for more than the largest takes",
+                    "allOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "PLUS",
+                          "AI",
+                          "COMPANY_25",
+                          "COMPANY_100",
+                          "COMPANY_300"
+                        ]
+                      }
+                    ]
+                  },
+                  "tasks": {
+                    "type": "array",
+                    "description": "What cvkeeper is wanted for",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "ONE_STYLE",
+                        "CLIENT_OFFERS",
+                        "TAILORING",
+                        "RECRUITING",
+                        "OTHER"
+                      ]
+                    }
+                  },
+                  "comment": {
+                    "type": "string",
+                    "maxLength": 2000
+                  },
+                  "captchaToken": {
+                    "type": "string",
+                    "description": "Cloudflare Turnstile token; required while the captcha is on"
+                  }
+                },
+                "required": [
+                  "name",
+                  "email",
+                  "company"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Kept"
+          },
+          "400": {
+            "description": "Bad Request"
+          },
+          "403": {
+            "description": "Captcha check failed"
+          },
+          "429": {
+            "description": "Too many requests from this IP; try again in a minute"
+          },
+          "503": {
+            "description": "All requests of the day are taken (`SERVICE_LIMIT_REACHED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "number",
+                      "example": 503
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "SERVICE_LIMIT_REACHED"
+                      ]
+                    },
+                    "availableAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "When it goes on"
+                    }
+                  },
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "code",
+                    "availableAt"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "summary": "Ask for a plan of a company",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
     "/api/auth/company/accounts": {
       "get": {
         "operationId": "CompanyAccountsController_list",
@@ -26311,7 +26695,7 @@
                     "availableAt": {
                       "type": "string",
                       "format": "date-time",
-                      "description": "When they are sent again"
+                      "description": "When it goes on"
                     }
                   },
                   "required": [

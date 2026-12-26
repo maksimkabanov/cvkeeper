@@ -235,6 +235,22 @@ exports.Prisma.PlanRequestScalarFieldEnum = {
   closedAt: 'closedAt'
 };
 
+exports.Prisma.BusinessRequestScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  email: 'email',
+  company: 'company',
+  website: 'website',
+  position: 'position',
+  plan: 'plan',
+  priceCents: 'priceCents',
+  tasks: 'tasks',
+  comment: 'comment',
+  language: 'language',
+  createdAt: 'createdAt',
+  answeredAt: 'answeredAt'
+};
+
 exports.Prisma.FeedbackScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
@@ -290,6 +306,14 @@ exports.PlanRequestSource = exports.$Enums.PlanRequestSource = {
   MANAGERS: 'MANAGERS'
 };
 
+exports.BusinessTask = exports.$Enums.BusinessTask = {
+  ONE_STYLE: 'ONE_STYLE',
+  CLIENT_OFFERS: 'CLIENT_OFFERS',
+  TAILORING: 'TAILORING',
+  RECRUITING: 'RECRUITING',
+  OTHER: 'OTHER'
+};
+
 exports.FeedbackType = exports.$Enums.FeedbackType = {
   SUGGESTION: 'SUGGESTION',
   BUG: 'BUG',
@@ -309,6 +333,7 @@ exports.Prisma.ModelName = {
   PlanInvitation: 'PlanInvitation',
   PlanInvitationUse: 'PlanInvitationUse',
   PlanRequest: 'PlanRequest',
+  BusinessRequest: 'BusinessRequest',
   Feedback: 'Feedback'
 };
 

@@ -92,6 +92,12 @@ export type PlanInvitationUse = $Result.DefaultSelection<Prisma.$PlanInvitationU
  */
 export type PlanRequest = $Result.DefaultSelection<Prisma.$PlanRequestPayload>
 /**
+ * Model BusinessRequest
+ * A company asks for a plan on the site, without an account
+ * (see src/business-requests).
+ */
+export type BusinessRequest = $Result.DefaultSelection<Prisma.$BusinessRequestPayload>
+/**
  * Model Feedback
  * What a user wrote to us from the workplace (see src/feedback).
  */
@@ -140,6 +146,17 @@ export const PlanRequestSource: {
 export type PlanRequestSource = (typeof PlanRequestSource)[keyof typeof PlanRequestSource]
 
 
+export const BusinessTask: {
+  ONE_STYLE: 'ONE_STYLE',
+  CLIENT_OFFERS: 'CLIENT_OFFERS',
+  TAILORING: 'TAILORING',
+  RECRUITING: 'RECRUITING',
+  OTHER: 'OTHER'
+};
+
+export type BusinessTask = (typeof BusinessTask)[keyof typeof BusinessTask]
+
+
 export const FeedbackType: {
   SUGGESTION: 'SUGGESTION',
   BUG: 'BUG',
@@ -165,6 +182,10 @@ export const DurationUnit: typeof $Enums.DurationUnit
 export type PlanRequestSource = $Enums.PlanRequestSource
 
 export const PlanRequestSource: typeof $Enums.PlanRequestSource
+
+export type BusinessTask = $Enums.BusinessTask
+
+export const BusinessTask: typeof $Enums.BusinessTask
 
 export type FeedbackType = $Enums.FeedbackType
 
@@ -410,6 +431,16 @@ export class PrismaClient<
     * ```
     */
   get planRequest(): Prisma.PlanRequestDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.businessRequest`: Exposes CRUD operations for the **BusinessRequest** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more BusinessRequests
+    * const businessRequests = await prisma.businessRequest.findMany()
+    * ```
+    */
+  get businessRequest(): Prisma.BusinessRequestDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.feedback`: Exposes CRUD operations for the **Feedback** model.
@@ -879,6 +910,7 @@ export namespace Prisma {
     PlanInvitation: 'PlanInvitation',
     PlanInvitationUse: 'PlanInvitationUse',
     PlanRequest: 'PlanRequest',
+    BusinessRequest: 'BusinessRequest',
     Feedback: 'Feedback'
   };
 
@@ -895,7 +927,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "company" | "companyInvitation" | "unconfirmedAccounts" | "refreshToken" | "emailCode" | "accountDeletion" | "accountPlan" | "accountPlansOrder" | "planInvitation" | "planInvitationUse" | "planRequest" | "feedback"
+      modelProps: "user" | "company" | "companyInvitation" | "unconfirmedAccounts" | "refreshToken" | "emailCode" | "accountDeletion" | "accountPlan" | "accountPlansOrder" | "planInvitation" | "planInvitationUse" | "planRequest" | "businessRequest" | "feedback"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -1787,6 +1819,80 @@ export namespace Prisma {
           }
         }
       }
+      BusinessRequest: {
+        payload: Prisma.$BusinessRequestPayload<ExtArgs>
+        fields: Prisma.BusinessRequestFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.BusinessRequestFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BusinessRequestPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.BusinessRequestFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BusinessRequestPayload>
+          }
+          findFirst: {
+            args: Prisma.BusinessRequestFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BusinessRequestPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.BusinessRequestFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BusinessRequestPayload>
+          }
+          findMany: {
+            args: Prisma.BusinessRequestFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BusinessRequestPayload>[]
+          }
+          create: {
+            args: Prisma.BusinessRequestCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BusinessRequestPayload>
+          }
+          createMany: {
+            args: Prisma.BusinessRequestCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.BusinessRequestCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BusinessRequestPayload>[]
+          }
+          delete: {
+            args: Prisma.BusinessRequestDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BusinessRequestPayload>
+          }
+          update: {
+            args: Prisma.BusinessRequestUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BusinessRequestPayload>
+          }
+          deleteMany: {
+            args: Prisma.BusinessRequestDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.BusinessRequestUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.BusinessRequestUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BusinessRequestPayload>[]
+          }
+          upsert: {
+            args: Prisma.BusinessRequestUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$BusinessRequestPayload>
+          }
+          aggregate: {
+            args: Prisma.BusinessRequestAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateBusinessRequest>
+          }
+          groupBy: {
+            args: Prisma.BusinessRequestGroupByArgs<ExtArgs>
+            result: $Utils.Optional<BusinessRequestGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.BusinessRequestCountArgs<ExtArgs>
+            result: $Utils.Optional<BusinessRequestCountAggregateOutputType> | number
+          }
+        }
+      }
       Feedback: {
         payload: Prisma.$FeedbackPayload<ExtArgs>
         fields: Prisma.FeedbackFieldRefs
@@ -1996,6 +2102,7 @@ export namespace Prisma {
     planInvitation?: PlanInvitationOmit
     planInvitationUse?: PlanInvitationUseOmit
     planRequest?: PlanRequestOmit
+    businessRequest?: BusinessRequestOmit
     feedback?: FeedbackOmit
   }
 
@@ -14622,6 +14729,1158 @@ export namespace Prisma {
 
 
   /**
+   * Model BusinessRequest
+   */
+
+  export type AggregateBusinessRequest = {
+    _count: BusinessRequestCountAggregateOutputType | null
+    _avg: BusinessRequestAvgAggregateOutputType | null
+    _sum: BusinessRequestSumAggregateOutputType | null
+    _min: BusinessRequestMinAggregateOutputType | null
+    _max: BusinessRequestMaxAggregateOutputType | null
+  }
+
+  export type BusinessRequestAvgAggregateOutputType = {
+    priceCents: number | null
+  }
+
+  export type BusinessRequestSumAggregateOutputType = {
+    priceCents: number | null
+  }
+
+  export type BusinessRequestMinAggregateOutputType = {
+    id: string | null
+    name: string | null
+    email: string | null
+    company: string | null
+    website: string | null
+    position: string | null
+    plan: $Enums.PlanCode | null
+    priceCents: number | null
+    comment: string | null
+    language: string | null
+    createdAt: Date | null
+    answeredAt: Date | null
+  }
+
+  export type BusinessRequestMaxAggregateOutputType = {
+    id: string | null
+    name: string | null
+    email: string | null
+    company: string | null
+    website: string | null
+    position: string | null
+    plan: $Enums.PlanCode | null
+    priceCents: number | null
+    comment: string | null
+    language: string | null
+    createdAt: Date | null
+    answeredAt: Date | null
+  }
+
+  export type BusinessRequestCountAggregateOutputType = {
+    id: number
+    name: number
+    email: number
+    company: number
+    website: number
+    position: number
+    plan: number
+    priceCents: number
+    tasks: number
+    comment: number
+    language: number
+    createdAt: number
+    answeredAt: number
+    _all: number
+  }
+
+
+  export type BusinessRequestAvgAggregateInputType = {
+    priceCents?: true
+  }
+
+  export type BusinessRequestSumAggregateInputType = {
+    priceCents?: true
+  }
+
+  export type BusinessRequestMinAggregateInputType = {
+    id?: true
+    name?: true
+    email?: true
+    company?: true
+    website?: true
+    position?: true
+    plan?: true
+    priceCents?: true
+    comment?: true
+    language?: true
+    createdAt?: true
+    answeredAt?: true
+  }
+
+  export type BusinessRequestMaxAggregateInputType = {
+    id?: true
+    name?: true
+    email?: true
+    company?: true
+    website?: true
+    position?: true
+    plan?: true
+    priceCents?: true
+    comment?: true
+    language?: true
+    createdAt?: true
+    answeredAt?: true
+  }
+
+  export type BusinessRequestCountAggregateInputType = {
+    id?: true
+    name?: true
+    email?: true
+    company?: true
+    website?: true
+    position?: true
+    plan?: true
+    priceCents?: true
+    tasks?: true
+    comment?: true
+    language?: true
+    createdAt?: true
+    answeredAt?: true
+    _all?: true
+  }
+
+  export type BusinessRequestAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which BusinessRequest to aggregate.
+     */
+    where?: BusinessRequestWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of BusinessRequests to fetch.
+     */
+    orderBy?: BusinessRequestOrderByWithRelationInput | BusinessRequestOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: BusinessRequestWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` BusinessRequests from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` BusinessRequests.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned BusinessRequests
+    **/
+    _count?: true | BusinessRequestCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: BusinessRequestAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: BusinessRequestSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: BusinessRequestMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: BusinessRequestMaxAggregateInputType
+  }
+
+  export type GetBusinessRequestAggregateType<T extends BusinessRequestAggregateArgs> = {
+        [P in keyof T & keyof AggregateBusinessRequest]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateBusinessRequest[P]>
+      : GetScalarType<T[P], AggregateBusinessRequest[P]>
+  }
+
+
+
+
+  export type BusinessRequestGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: BusinessRequestWhereInput
+    orderBy?: BusinessRequestOrderByWithAggregationInput | BusinessRequestOrderByWithAggregationInput[]
+    by: BusinessRequestScalarFieldEnum[] | BusinessRequestScalarFieldEnum
+    having?: BusinessRequestScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: BusinessRequestCountAggregateInputType | true
+    _avg?: BusinessRequestAvgAggregateInputType
+    _sum?: BusinessRequestSumAggregateInputType
+    _min?: BusinessRequestMinAggregateInputType
+    _max?: BusinessRequestMaxAggregateInputType
+  }
+
+  export type BusinessRequestGroupByOutputType = {
+    id: string
+    name: string
+    email: string
+    company: string
+    website: string | null
+    position: string | null
+    plan: $Enums.PlanCode | null
+    priceCents: number | null
+    tasks: $Enums.BusinessTask[]
+    comment: string | null
+    language: string
+    createdAt: Date
+    answeredAt: Date | null
+    _count: BusinessRequestCountAggregateOutputType | null
+    _avg: BusinessRequestAvgAggregateOutputType | null
+    _sum: BusinessRequestSumAggregateOutputType | null
+    _min: BusinessRequestMinAggregateOutputType | null
+    _max: BusinessRequestMaxAggregateOutputType | null
+  }
+
+  type GetBusinessRequestGroupByPayload<T extends BusinessRequestGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<BusinessRequestGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof BusinessRequestGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], BusinessRequestGroupByOutputType[P]>
+            : GetScalarType<T[P], BusinessRequestGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type BusinessRequestSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    name?: boolean
+    email?: boolean
+    company?: boolean
+    website?: boolean
+    position?: boolean
+    plan?: boolean
+    priceCents?: boolean
+    tasks?: boolean
+    comment?: boolean
+    language?: boolean
+    createdAt?: boolean
+    answeredAt?: boolean
+  }, ExtArgs["result"]["businessRequest"]>
+
+  export type BusinessRequestSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    name?: boolean
+    email?: boolean
+    company?: boolean
+    website?: boolean
+    position?: boolean
+    plan?: boolean
+    priceCents?: boolean
+    tasks?: boolean
+    comment?: boolean
+    language?: boolean
+    createdAt?: boolean
+    answeredAt?: boolean
+  }, ExtArgs["result"]["businessRequest"]>
+
+  export type BusinessRequestSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    name?: boolean
+    email?: boolean
+    company?: boolean
+    website?: boolean
+    position?: boolean
+    plan?: boolean
+    priceCents?: boolean
+    tasks?: boolean
+    comment?: boolean
+    language?: boolean
+    createdAt?: boolean
+    answeredAt?: boolean
+  }, ExtArgs["result"]["businessRequest"]>
+
+  export type BusinessRequestSelectScalar = {
+    id?: boolean
+    name?: boolean
+    email?: boolean
+    company?: boolean
+    website?: boolean
+    position?: boolean
+    plan?: boolean
+    priceCents?: boolean
+    tasks?: boolean
+    comment?: boolean
+    language?: boolean
+    createdAt?: boolean
+    answeredAt?: boolean
+  }
+
+  export type BusinessRequestOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "email" | "company" | "website" | "position" | "plan" | "priceCents" | "tasks" | "comment" | "language" | "createdAt" | "answeredAt", ExtArgs["result"]["businessRequest"]>
+
+  export type $BusinessRequestPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "BusinessRequest"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      name: string
+      email: string
+      company: string
+      /**
+       * The site of the company, as typed.
+       */
+      website: string | null
+      /**
+       * What the person does there.
+       */
+      position: string | null
+      /**
+       * Empty: more people than the largest plan takes.
+       */
+      plan: $Enums.PlanCode | null
+      /**
+       * A month in euro cents without VAT, as shown on that day.
+       */
+      priceCents: number | null
+      tasks: $Enums.BusinessTask[]
+      comment: string | null
+      /**
+       * Of the page it was sent from: the one to answer in.
+       */
+      language: string
+      createdAt: Date
+      /**
+       * When the admin marked it as answered; empty while it waits.
+       */
+      answeredAt: Date | null
+    }, ExtArgs["result"]["businessRequest"]>
+    composites: {}
+  }
+
+  type BusinessRequestGetPayload<S extends boolean | null | undefined | BusinessRequestDefaultArgs> = $Result.GetResult<Prisma.$BusinessRequestPayload, S>
+
+  type BusinessRequestCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<BusinessRequestFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: BusinessRequestCountAggregateInputType | true
+    }
+
+  export interface BusinessRequestDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['BusinessRequest'], meta: { name: 'BusinessRequest' } }
+    /**
+     * Find zero or one BusinessRequest that matches the filter.
+     * @param {BusinessRequestFindUniqueArgs} args - Arguments to find a BusinessRequest
+     * @example
+     * // Get one BusinessRequest
+     * const businessRequest = await prisma.businessRequest.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends BusinessRequestFindUniqueArgs>(args: SelectSubset<T, BusinessRequestFindUniqueArgs<ExtArgs>>): Prisma__BusinessRequestClient<$Result.GetResult<Prisma.$BusinessRequestPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one BusinessRequest that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {BusinessRequestFindUniqueOrThrowArgs} args - Arguments to find a BusinessRequest
+     * @example
+     * // Get one BusinessRequest
+     * const businessRequest = await prisma.businessRequest.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends BusinessRequestFindUniqueOrThrowArgs>(args: SelectSubset<T, BusinessRequestFindUniqueOrThrowArgs<ExtArgs>>): Prisma__BusinessRequestClient<$Result.GetResult<Prisma.$BusinessRequestPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first BusinessRequest that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {BusinessRequestFindFirstArgs} args - Arguments to find a BusinessRequest
+     * @example
+     * // Get one BusinessRequest
+     * const businessRequest = await prisma.businessRequest.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends BusinessRequestFindFirstArgs>(args?: SelectSubset<T, BusinessRequestFindFirstArgs<ExtArgs>>): Prisma__BusinessRequestClient<$Result.GetResult<Prisma.$BusinessRequestPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first BusinessRequest that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {BusinessRequestFindFirstOrThrowArgs} args - Arguments to find a BusinessRequest
+     * @example
+     * // Get one BusinessRequest
+     * const businessRequest = await prisma.businessRequest.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends BusinessRequestFindFirstOrThrowArgs>(args?: SelectSubset<T, BusinessRequestFindFirstOrThrowArgs<ExtArgs>>): Prisma__BusinessRequestClient<$Result.GetResult<Prisma.$BusinessRequestPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more BusinessRequests that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {BusinessRequestFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all BusinessRequests
+     * const businessRequests = await prisma.businessRequest.findMany()
+     * 
+     * // Get first 10 BusinessRequests
+     * const businessRequests = await prisma.businessRequest.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const businessRequestWithIdOnly = await prisma.businessRequest.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends BusinessRequestFindManyArgs>(args?: SelectSubset<T, BusinessRequestFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$BusinessRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a BusinessRequest.
+     * @param {BusinessRequestCreateArgs} args - Arguments to create a BusinessRequest.
+     * @example
+     * // Create one BusinessRequest
+     * const BusinessRequest = await prisma.businessRequest.create({
+     *   data: {
+     *     // ... data to create a BusinessRequest
+     *   }
+     * })
+     * 
+     */
+    create<T extends BusinessRequestCreateArgs>(args: SelectSubset<T, BusinessRequestCreateArgs<ExtArgs>>): Prisma__BusinessRequestClient<$Result.GetResult<Prisma.$BusinessRequestPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many BusinessRequests.
+     * @param {BusinessRequestCreateManyArgs} args - Arguments to create many BusinessRequests.
+     * @example
+     * // Create many BusinessRequests
+     * const businessRequest = await prisma.businessRequest.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends BusinessRequestCreateManyArgs>(args?: SelectSubset<T, BusinessRequestCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many BusinessRequests and returns the data saved in the database.
+     * @param {BusinessRequestCreateManyAndReturnArgs} args - Arguments to create many BusinessRequests.
+     * @example
+     * // Create many BusinessRequests
+     * const businessRequest = await prisma.businessRequest.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many BusinessRequests and only return the `id`
+     * const businessRequestWithIdOnly = await prisma.businessRequest.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends BusinessRequestCreateManyAndReturnArgs>(args?: SelectSubset<T, BusinessRequestCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$BusinessRequestPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a BusinessRequest.
+     * @param {BusinessRequestDeleteArgs} args - Arguments to delete one BusinessRequest.
+     * @example
+     * // Delete one BusinessRequest
+     * const BusinessRequest = await prisma.businessRequest.delete({
+     *   where: {
+     *     // ... filter to delete one BusinessRequest
+     *   }
+     * })
+     * 
+     */
+    delete<T extends BusinessRequestDeleteArgs>(args: SelectSubset<T, BusinessRequestDeleteArgs<ExtArgs>>): Prisma__BusinessRequestClient<$Result.GetResult<Prisma.$BusinessRequestPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one BusinessRequest.
+     * @param {BusinessRequestUpdateArgs} args - Arguments to update one BusinessRequest.
+     * @example
+     * // Update one BusinessRequest
+     * const businessRequest = await prisma.businessRequest.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends BusinessRequestUpdateArgs>(args: SelectSubset<T, BusinessRequestUpdateArgs<ExtArgs>>): Prisma__BusinessRequestClient<$Result.GetResult<Prisma.$BusinessRequestPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more BusinessRequests.
+     * @param {BusinessRequestDeleteManyArgs} args - Arguments to filter BusinessRequests to delete.
+     * @example
+     * // Delete a few BusinessRequests
+     * const { count } = await prisma.businessRequest.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends BusinessRequestDeleteManyArgs>(args?: SelectSubset<T, BusinessRequestDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more BusinessRequests.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {BusinessRequestUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many BusinessRequests
+     * const businessRequest = await prisma.businessRequest.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends BusinessRequestUpdateManyArgs>(args: SelectSubset<T, BusinessRequestUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more BusinessRequests and returns the data updated in the database.
+     * @param {BusinessRequestUpdateManyAndReturnArgs} args - Arguments to update many BusinessRequests.
+     * @example
+     * // Update many BusinessRequests
+     * const businessRequest = await prisma.businessRequest.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more BusinessRequests and only return the `id`
+     * const businessRequestWithIdOnly = await prisma.businessRequest.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends BusinessRequestUpdateManyAndReturnArgs>(args: SelectSubset<T, BusinessRequestUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$BusinessRequestPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one BusinessRequest.
+     * @param {BusinessRequestUpsertArgs} args - Arguments to update or create a BusinessRequest.
+     * @example
+     * // Update or create a BusinessRequest
+     * const businessRequest = await prisma.businessRequest.upsert({
+     *   create: {
+     *     // ... data to create a BusinessRequest
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the BusinessRequest we want to update
+     *   }
+     * })
+     */
+    upsert<T extends BusinessRequestUpsertArgs>(args: SelectSubset<T, BusinessRequestUpsertArgs<ExtArgs>>): Prisma__BusinessRequestClient<$Result.GetResult<Prisma.$BusinessRequestPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of BusinessRequests.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {BusinessRequestCountArgs} args - Arguments to filter BusinessRequests to count.
+     * @example
+     * // Count the number of BusinessRequests
+     * const count = await prisma.businessRequest.count({
+     *   where: {
+     *     // ... the filter for the BusinessRequests we want to count
+     *   }
+     * })
+    **/
+    count<T extends BusinessRequestCountArgs>(
+      args?: Subset<T, BusinessRequestCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], BusinessRequestCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a BusinessRequest.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {BusinessRequestAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends BusinessRequestAggregateArgs>(args: Subset<T, BusinessRequestAggregateArgs>): Prisma.PrismaPromise<GetBusinessRequestAggregateType<T>>
+
+    /**
+     * Group by BusinessRequest.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {BusinessRequestGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends BusinessRequestGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: BusinessRequestGroupByArgs['orderBy'] }
+        : { orderBy?: BusinessRequestGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, BusinessRequestGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetBusinessRequestGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the BusinessRequest model
+   */
+  readonly fields: BusinessRequestFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for BusinessRequest.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__BusinessRequestClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the BusinessRequest model
+   */
+  interface BusinessRequestFieldRefs {
+    readonly id: FieldRef<"BusinessRequest", 'String'>
+    readonly name: FieldRef<"BusinessRequest", 'String'>
+    readonly email: FieldRef<"BusinessRequest", 'String'>
+    readonly company: FieldRef<"BusinessRequest", 'String'>
+    readonly website: FieldRef<"BusinessRequest", 'String'>
+    readonly position: FieldRef<"BusinessRequest", 'String'>
+    readonly plan: FieldRef<"BusinessRequest", 'PlanCode'>
+    readonly priceCents: FieldRef<"BusinessRequest", 'Int'>
+    readonly tasks: FieldRef<"BusinessRequest", 'BusinessTask[]'>
+    readonly comment: FieldRef<"BusinessRequest", 'String'>
+    readonly language: FieldRef<"BusinessRequest", 'String'>
+    readonly createdAt: FieldRef<"BusinessRequest", 'DateTime'>
+    readonly answeredAt: FieldRef<"BusinessRequest", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * BusinessRequest findUnique
+   */
+  export type BusinessRequestFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BusinessRequest
+     */
+    select?: BusinessRequestSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the BusinessRequest
+     */
+    omit?: BusinessRequestOmit<ExtArgs> | null
+    /**
+     * Filter, which BusinessRequest to fetch.
+     */
+    where: BusinessRequestWhereUniqueInput
+  }
+
+  /**
+   * BusinessRequest findUniqueOrThrow
+   */
+  export type BusinessRequestFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BusinessRequest
+     */
+    select?: BusinessRequestSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the BusinessRequest
+     */
+    omit?: BusinessRequestOmit<ExtArgs> | null
+    /**
+     * Filter, which BusinessRequest to fetch.
+     */
+    where: BusinessRequestWhereUniqueInput
+  }
+
+  /**
+   * BusinessRequest findFirst
+   */
+  export type BusinessRequestFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BusinessRequest
+     */
+    select?: BusinessRequestSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the BusinessRequest
+     */
+    omit?: BusinessRequestOmit<ExtArgs> | null
+    /**
+     * Filter, which BusinessRequest to fetch.
+     */
+    where?: BusinessRequestWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of BusinessRequests to fetch.
+     */
+    orderBy?: BusinessRequestOrderByWithRelationInput | BusinessRequestOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for BusinessRequests.
+     */
+    cursor?: BusinessRequestWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` BusinessRequests from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` BusinessRequests.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of BusinessRequests.
+     */
+    distinct?: BusinessRequestScalarFieldEnum | BusinessRequestScalarFieldEnum[]
+  }
+
+  /**
+   * BusinessRequest findFirstOrThrow
+   */
+  export type BusinessRequestFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BusinessRequest
+     */
+    select?: BusinessRequestSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the BusinessRequest
+     */
+    omit?: BusinessRequestOmit<ExtArgs> | null
+    /**
+     * Filter, which BusinessRequest to fetch.
+     */
+    where?: BusinessRequestWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of BusinessRequests to fetch.
+     */
+    orderBy?: BusinessRequestOrderByWithRelationInput | BusinessRequestOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for BusinessRequests.
+     */
+    cursor?: BusinessRequestWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` BusinessRequests from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` BusinessRequests.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of BusinessRequests.
+     */
+    distinct?: BusinessRequestScalarFieldEnum | BusinessRequestScalarFieldEnum[]
+  }
+
+  /**
+   * BusinessRequest findMany
+   */
+  export type BusinessRequestFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BusinessRequest
+     */
+    select?: BusinessRequestSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the BusinessRequest
+     */
+    omit?: BusinessRequestOmit<ExtArgs> | null
+    /**
+     * Filter, which BusinessRequests to fetch.
+     */
+    where?: BusinessRequestWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of BusinessRequests to fetch.
+     */
+    orderBy?: BusinessRequestOrderByWithRelationInput | BusinessRequestOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing BusinessRequests.
+     */
+    cursor?: BusinessRequestWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` BusinessRequests from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` BusinessRequests.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of BusinessRequests.
+     */
+    distinct?: BusinessRequestScalarFieldEnum | BusinessRequestScalarFieldEnum[]
+  }
+
+  /**
+   * BusinessRequest create
+   */
+  export type BusinessRequestCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BusinessRequest
+     */
+    select?: BusinessRequestSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the BusinessRequest
+     */
+    omit?: BusinessRequestOmit<ExtArgs> | null
+    /**
+     * The data needed to create a BusinessRequest.
+     */
+    data: XOR<BusinessRequestCreateInput, BusinessRequestUncheckedCreateInput>
+  }
+
+  /**
+   * BusinessRequest createMany
+   */
+  export type BusinessRequestCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many BusinessRequests.
+     */
+    data: BusinessRequestCreateManyInput | BusinessRequestCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * BusinessRequest createManyAndReturn
+   */
+  export type BusinessRequestCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BusinessRequest
+     */
+    select?: BusinessRequestSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the BusinessRequest
+     */
+    omit?: BusinessRequestOmit<ExtArgs> | null
+    /**
+     * The data used to create many BusinessRequests.
+     */
+    data: BusinessRequestCreateManyInput | BusinessRequestCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * BusinessRequest update
+   */
+  export type BusinessRequestUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BusinessRequest
+     */
+    select?: BusinessRequestSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the BusinessRequest
+     */
+    omit?: BusinessRequestOmit<ExtArgs> | null
+    /**
+     * The data needed to update a BusinessRequest.
+     */
+    data: XOR<BusinessRequestUpdateInput, BusinessRequestUncheckedUpdateInput>
+    /**
+     * Choose, which BusinessRequest to update.
+     */
+    where: BusinessRequestWhereUniqueInput
+  }
+
+  /**
+   * BusinessRequest updateMany
+   */
+  export type BusinessRequestUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update BusinessRequests.
+     */
+    data: XOR<BusinessRequestUpdateManyMutationInput, BusinessRequestUncheckedUpdateManyInput>
+    /**
+     * Filter which BusinessRequests to update
+     */
+    where?: BusinessRequestWhereInput
+    /**
+     * Limit how many BusinessRequests to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * BusinessRequest updateManyAndReturn
+   */
+  export type BusinessRequestUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BusinessRequest
+     */
+    select?: BusinessRequestSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the BusinessRequest
+     */
+    omit?: BusinessRequestOmit<ExtArgs> | null
+    /**
+     * The data used to update BusinessRequests.
+     */
+    data: XOR<BusinessRequestUpdateManyMutationInput, BusinessRequestUncheckedUpdateManyInput>
+    /**
+     * Filter which BusinessRequests to update
+     */
+    where?: BusinessRequestWhereInput
+    /**
+     * Limit how many BusinessRequests to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * BusinessRequest upsert
+   */
+  export type BusinessRequestUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BusinessRequest
+     */
+    select?: BusinessRequestSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the BusinessRequest
+     */
+    omit?: BusinessRequestOmit<ExtArgs> | null
+    /**
+     * The filter to search for the BusinessRequest to update in case it exists.
+     */
+    where: BusinessRequestWhereUniqueInput
+    /**
+     * In case the BusinessRequest found by the `where` argument doesn't exist, create a new BusinessRequest with this data.
+     */
+    create: XOR<BusinessRequestCreateInput, BusinessRequestUncheckedCreateInput>
+    /**
+     * In case the BusinessRequest was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<BusinessRequestUpdateInput, BusinessRequestUncheckedUpdateInput>
+  }
+
+  /**
+   * BusinessRequest delete
+   */
+  export type BusinessRequestDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BusinessRequest
+     */
+    select?: BusinessRequestSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the BusinessRequest
+     */
+    omit?: BusinessRequestOmit<ExtArgs> | null
+    /**
+     * Filter which BusinessRequest to delete.
+     */
+    where: BusinessRequestWhereUniqueInput
+  }
+
+  /**
+   * BusinessRequest deleteMany
+   */
+  export type BusinessRequestDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which BusinessRequests to delete
+     */
+    where?: BusinessRequestWhereInput
+    /**
+     * Limit how many BusinessRequests to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * BusinessRequest without action
+   */
+  export type BusinessRequestDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the BusinessRequest
+     */
+    select?: BusinessRequestSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the BusinessRequest
+     */
+    omit?: BusinessRequestOmit<ExtArgs> | null
+  }
+
+
+  /**
    * Model Feedback
    */
 
@@ -15886,6 +17145,25 @@ export namespace Prisma {
   export type PlanRequestScalarFieldEnum = (typeof PlanRequestScalarFieldEnum)[keyof typeof PlanRequestScalarFieldEnum]
 
 
+  export const BusinessRequestScalarFieldEnum: {
+    id: 'id',
+    name: 'name',
+    email: 'email',
+    company: 'company',
+    website: 'website',
+    position: 'position',
+    plan: 'plan',
+    priceCents: 'priceCents',
+    tasks: 'tasks',
+    comment: 'comment',
+    language: 'language',
+    createdAt: 'createdAt',
+    answeredAt: 'answeredAt'
+  };
+
+  export type BusinessRequestScalarFieldEnum = (typeof BusinessRequestScalarFieldEnum)[keyof typeof BusinessRequestScalarFieldEnum]
+
+
   export const FeedbackScalarFieldEnum: {
     id: 'id',
     userId: 'userId',
@@ -16034,6 +17312,20 @@ export namespace Prisma {
    * Reference to a field of type 'PlanRequestSource[]'
    */
   export type ListEnumPlanRequestSourceFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PlanRequestSource[]'>
+    
+
+
+  /**
+   * Reference to a field of type 'BusinessTask[]'
+   */
+  export type ListEnumBusinessTaskFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BusinessTask[]'>
+    
+
+
+  /**
+   * Reference to a field of type 'BusinessTask'
+   */
+  export type EnumBusinessTaskFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BusinessTask'>
     
 
 
@@ -16798,6 +18090,100 @@ export namespace Prisma {
     source?: EnumPlanRequestSourceWithAggregatesFilter<"PlanRequest"> | $Enums.PlanRequestSource
     createdAt?: DateTimeWithAggregatesFilter<"PlanRequest"> | Date | string
     closedAt?: DateTimeNullableWithAggregatesFilter<"PlanRequest"> | Date | string | null
+  }
+
+  export type BusinessRequestWhereInput = {
+    AND?: BusinessRequestWhereInput | BusinessRequestWhereInput[]
+    OR?: BusinessRequestWhereInput[]
+    NOT?: BusinessRequestWhereInput | BusinessRequestWhereInput[]
+    id?: StringFilter<"BusinessRequest"> | string
+    name?: StringFilter<"BusinessRequest"> | string
+    email?: StringFilter<"BusinessRequest"> | string
+    company?: StringFilter<"BusinessRequest"> | string
+    website?: StringNullableFilter<"BusinessRequest"> | string | null
+    position?: StringNullableFilter<"BusinessRequest"> | string | null
+    plan?: EnumPlanCodeNullableFilter<"BusinessRequest"> | $Enums.PlanCode | null
+    priceCents?: IntNullableFilter<"BusinessRequest"> | number | null
+    tasks?: EnumBusinessTaskNullableListFilter<"BusinessRequest">
+    comment?: StringNullableFilter<"BusinessRequest"> | string | null
+    language?: StringFilter<"BusinessRequest"> | string
+    createdAt?: DateTimeFilter<"BusinessRequest"> | Date | string
+    answeredAt?: DateTimeNullableFilter<"BusinessRequest"> | Date | string | null
+  }
+
+  export type BusinessRequestOrderByWithRelationInput = {
+    id?: SortOrder
+    name?: SortOrder
+    email?: SortOrder
+    company?: SortOrder
+    website?: SortOrderInput | SortOrder
+    position?: SortOrderInput | SortOrder
+    plan?: SortOrderInput | SortOrder
+    priceCents?: SortOrderInput | SortOrder
+    tasks?: SortOrder
+    comment?: SortOrderInput | SortOrder
+    language?: SortOrder
+    createdAt?: SortOrder
+    answeredAt?: SortOrderInput | SortOrder
+  }
+
+  export type BusinessRequestWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: BusinessRequestWhereInput | BusinessRequestWhereInput[]
+    OR?: BusinessRequestWhereInput[]
+    NOT?: BusinessRequestWhereInput | BusinessRequestWhereInput[]
+    name?: StringFilter<"BusinessRequest"> | string
+    email?: StringFilter<"BusinessRequest"> | string
+    company?: StringFilter<"BusinessRequest"> | string
+    website?: StringNullableFilter<"BusinessRequest"> | string | null
+    position?: StringNullableFilter<"BusinessRequest"> | string | null
+    plan?: EnumPlanCodeNullableFilter<"BusinessRequest"> | $Enums.PlanCode | null
+    priceCents?: IntNullableFilter<"BusinessRequest"> | number | null
+    tasks?: EnumBusinessTaskNullableListFilter<"BusinessRequest">
+    comment?: StringNullableFilter<"BusinessRequest"> | string | null
+    language?: StringFilter<"BusinessRequest"> | string
+    createdAt?: DateTimeFilter<"BusinessRequest"> | Date | string
+    answeredAt?: DateTimeNullableFilter<"BusinessRequest"> | Date | string | null
+  }, "id">
+
+  export type BusinessRequestOrderByWithAggregationInput = {
+    id?: SortOrder
+    name?: SortOrder
+    email?: SortOrder
+    company?: SortOrder
+    website?: SortOrderInput | SortOrder
+    position?: SortOrderInput | SortOrder
+    plan?: SortOrderInput | SortOrder
+    priceCents?: SortOrderInput | SortOrder
+    tasks?: SortOrder
+    comment?: SortOrderInput | SortOrder
+    language?: SortOrder
+    createdAt?: SortOrder
+    answeredAt?: SortOrderInput | SortOrder
+    _count?: BusinessRequestCountOrderByAggregateInput
+    _avg?: BusinessRequestAvgOrderByAggregateInput
+    _max?: BusinessRequestMaxOrderByAggregateInput
+    _min?: BusinessRequestMinOrderByAggregateInput
+    _sum?: BusinessRequestSumOrderByAggregateInput
+  }
+
+  export type BusinessRequestScalarWhereWithAggregatesInput = {
+    AND?: BusinessRequestScalarWhereWithAggregatesInput | BusinessRequestScalarWhereWithAggregatesInput[]
+    OR?: BusinessRequestScalarWhereWithAggregatesInput[]
+    NOT?: BusinessRequestScalarWhereWithAggregatesInput | BusinessRequestScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"BusinessRequest"> | string
+    name?: StringWithAggregatesFilter<"BusinessRequest"> | string
+    email?: StringWithAggregatesFilter<"BusinessRequest"> | string
+    company?: StringWithAggregatesFilter<"BusinessRequest"> | string
+    website?: StringNullableWithAggregatesFilter<"BusinessRequest"> | string | null
+    position?: StringNullableWithAggregatesFilter<"BusinessRequest"> | string | null
+    plan?: EnumPlanCodeNullableWithAggregatesFilter<"BusinessRequest"> | $Enums.PlanCode | null
+    priceCents?: IntNullableWithAggregatesFilter<"BusinessRequest"> | number | null
+    tasks?: EnumBusinessTaskNullableListFilter<"BusinessRequest">
+    comment?: StringNullableWithAggregatesFilter<"BusinessRequest"> | string | null
+    language?: StringWithAggregatesFilter<"BusinessRequest"> | string
+    createdAt?: DateTimeWithAggregatesFilter<"BusinessRequest"> | Date | string
+    answeredAt?: DateTimeNullableWithAggregatesFilter<"BusinessRequest"> | Date | string | null
   }
 
   export type FeedbackWhereInput = {
@@ -17687,6 +19073,118 @@ export namespace Prisma {
     closedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
+  export type BusinessRequestCreateInput = {
+    id?: string
+    name: string
+    email: string
+    company: string
+    website?: string | null
+    position?: string | null
+    plan?: $Enums.PlanCode | null
+    priceCents?: number | null
+    tasks?: BusinessRequestCreatetasksInput | $Enums.BusinessTask[]
+    comment?: string | null
+    language: string
+    createdAt?: Date | string
+    answeredAt?: Date | string | null
+  }
+
+  export type BusinessRequestUncheckedCreateInput = {
+    id?: string
+    name: string
+    email: string
+    company: string
+    website?: string | null
+    position?: string | null
+    plan?: $Enums.PlanCode | null
+    priceCents?: number | null
+    tasks?: BusinessRequestCreatetasksInput | $Enums.BusinessTask[]
+    comment?: string | null
+    language: string
+    createdAt?: Date | string
+    answeredAt?: Date | string | null
+  }
+
+  export type BusinessRequestUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    company?: StringFieldUpdateOperationsInput | string
+    website?: NullableStringFieldUpdateOperationsInput | string | null
+    position?: NullableStringFieldUpdateOperationsInput | string | null
+    plan?: NullableEnumPlanCodeFieldUpdateOperationsInput | $Enums.PlanCode | null
+    priceCents?: NullableIntFieldUpdateOperationsInput | number | null
+    tasks?: BusinessRequestUpdatetasksInput | $Enums.BusinessTask[]
+    comment?: NullableStringFieldUpdateOperationsInput | string | null
+    language?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    answeredAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type BusinessRequestUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    company?: StringFieldUpdateOperationsInput | string
+    website?: NullableStringFieldUpdateOperationsInput | string | null
+    position?: NullableStringFieldUpdateOperationsInput | string | null
+    plan?: NullableEnumPlanCodeFieldUpdateOperationsInput | $Enums.PlanCode | null
+    priceCents?: NullableIntFieldUpdateOperationsInput | number | null
+    tasks?: BusinessRequestUpdatetasksInput | $Enums.BusinessTask[]
+    comment?: NullableStringFieldUpdateOperationsInput | string | null
+    language?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    answeredAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type BusinessRequestCreateManyInput = {
+    id?: string
+    name: string
+    email: string
+    company: string
+    website?: string | null
+    position?: string | null
+    plan?: $Enums.PlanCode | null
+    priceCents?: number | null
+    tasks?: BusinessRequestCreatetasksInput | $Enums.BusinessTask[]
+    comment?: string | null
+    language: string
+    createdAt?: Date | string
+    answeredAt?: Date | string | null
+  }
+
+  export type BusinessRequestUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    company?: StringFieldUpdateOperationsInput | string
+    website?: NullableStringFieldUpdateOperationsInput | string | null
+    position?: NullableStringFieldUpdateOperationsInput | string | null
+    plan?: NullableEnumPlanCodeFieldUpdateOperationsInput | $Enums.PlanCode | null
+    priceCents?: NullableIntFieldUpdateOperationsInput | number | null
+    tasks?: BusinessRequestUpdatetasksInput | $Enums.BusinessTask[]
+    comment?: NullableStringFieldUpdateOperationsInput | string | null
+    language?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    answeredAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type BusinessRequestUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    company?: StringFieldUpdateOperationsInput | string
+    website?: NullableStringFieldUpdateOperationsInput | string | null
+    position?: NullableStringFieldUpdateOperationsInput | string | null
+    plan?: NullableEnumPlanCodeFieldUpdateOperationsInput | $Enums.PlanCode | null
+    priceCents?: NullableIntFieldUpdateOperationsInput | number | null
+    tasks?: BusinessRequestUpdatetasksInput | $Enums.BusinessTask[]
+    comment?: NullableStringFieldUpdateOperationsInput | string | null
+    language?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    answeredAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
   export type FeedbackCreateInput = {
     id?: string
     userId: string
@@ -18418,6 +19916,112 @@ export namespace Prisma {
     _max?: NestedEnumPlanRequestSourceFilter<$PrismaModel>
   }
 
+  export type EnumPlanCodeNullableFilter<$PrismaModel = never> = {
+    equals?: $Enums.PlanCode | EnumPlanCodeFieldRefInput<$PrismaModel> | null
+    in?: $Enums.PlanCode[] | ListEnumPlanCodeFieldRefInput<$PrismaModel> | null
+    notIn?: $Enums.PlanCode[] | ListEnumPlanCodeFieldRefInput<$PrismaModel> | null
+    not?: NestedEnumPlanCodeNullableFilter<$PrismaModel> | $Enums.PlanCode | null
+  }
+
+  export type IntNullableFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel> | null
+    in?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntNullableFilter<$PrismaModel> | number | null
+  }
+
+  export type EnumBusinessTaskNullableListFilter<$PrismaModel = never> = {
+    equals?: $Enums.BusinessTask[] | ListEnumBusinessTaskFieldRefInput<$PrismaModel> | null
+    has?: $Enums.BusinessTask | EnumBusinessTaskFieldRefInput<$PrismaModel> | null
+    hasEvery?: $Enums.BusinessTask[] | ListEnumBusinessTaskFieldRefInput<$PrismaModel>
+    hasSome?: $Enums.BusinessTask[] | ListEnumBusinessTaskFieldRefInput<$PrismaModel>
+    isEmpty?: boolean
+  }
+
+  export type BusinessRequestCountOrderByAggregateInput = {
+    id?: SortOrder
+    name?: SortOrder
+    email?: SortOrder
+    company?: SortOrder
+    website?: SortOrder
+    position?: SortOrder
+    plan?: SortOrder
+    priceCents?: SortOrder
+    tasks?: SortOrder
+    comment?: SortOrder
+    language?: SortOrder
+    createdAt?: SortOrder
+    answeredAt?: SortOrder
+  }
+
+  export type BusinessRequestAvgOrderByAggregateInput = {
+    priceCents?: SortOrder
+  }
+
+  export type BusinessRequestMaxOrderByAggregateInput = {
+    id?: SortOrder
+    name?: SortOrder
+    email?: SortOrder
+    company?: SortOrder
+    website?: SortOrder
+    position?: SortOrder
+    plan?: SortOrder
+    priceCents?: SortOrder
+    comment?: SortOrder
+    language?: SortOrder
+    createdAt?: SortOrder
+    answeredAt?: SortOrder
+  }
+
+  export type BusinessRequestMinOrderByAggregateInput = {
+    id?: SortOrder
+    name?: SortOrder
+    email?: SortOrder
+    company?: SortOrder
+    website?: SortOrder
+    position?: SortOrder
+    plan?: SortOrder
+    priceCents?: SortOrder
+    comment?: SortOrder
+    language?: SortOrder
+    createdAt?: SortOrder
+    answeredAt?: SortOrder
+  }
+
+  export type BusinessRequestSumOrderByAggregateInput = {
+    priceCents?: SortOrder
+  }
+
+  export type EnumPlanCodeNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.PlanCode | EnumPlanCodeFieldRefInput<$PrismaModel> | null
+    in?: $Enums.PlanCode[] | ListEnumPlanCodeFieldRefInput<$PrismaModel> | null
+    notIn?: $Enums.PlanCode[] | ListEnumPlanCodeFieldRefInput<$PrismaModel> | null
+    not?: NestedEnumPlanCodeNullableWithAggregatesFilter<$PrismaModel> | $Enums.PlanCode | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedEnumPlanCodeNullableFilter<$PrismaModel>
+    _max?: NestedEnumPlanCodeNullableFilter<$PrismaModel>
+  }
+
+  export type IntNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel> | null
+    in?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntNullableWithAggregatesFilter<$PrismaModel> | number | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _avg?: NestedFloatNullableFilter<$PrismaModel>
+    _sum?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedIntNullableFilter<$PrismaModel>
+    _max?: NestedIntNullableFilter<$PrismaModel>
+  }
+
   export type EnumFeedbackTypeFilter<$PrismaModel = never> = {
     equals?: $Enums.FeedbackType | EnumFeedbackTypeFieldRefInput<$PrismaModel>
     in?: $Enums.FeedbackType[] | ListEnumFeedbackTypeFieldRefInput<$PrismaModel>
@@ -18519,6 +20123,27 @@ export namespace Prisma {
 
   export type EnumPlanRequestSourceFieldUpdateOperationsInput = {
     set?: $Enums.PlanRequestSource
+  }
+
+  export type BusinessRequestCreatetasksInput = {
+    set: $Enums.BusinessTask[]
+  }
+
+  export type NullableEnumPlanCodeFieldUpdateOperationsInput = {
+    set?: $Enums.PlanCode | null
+  }
+
+  export type NullableIntFieldUpdateOperationsInput = {
+    set?: number | null
+    increment?: number
+    decrement?: number
+    multiply?: number
+    divide?: number
+  }
+
+  export type BusinessRequestUpdatetasksInput = {
+    set?: $Enums.BusinessTask[]
+    push?: $Enums.BusinessTask | $Enums.BusinessTask[]
   }
 
   export type EnumFeedbackTypeFieldUpdateOperationsInput = {
@@ -18765,6 +20390,50 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedEnumPlanRequestSourceFilter<$PrismaModel>
     _max?: NestedEnumPlanRequestSourceFilter<$PrismaModel>
+  }
+
+  export type NestedEnumPlanCodeNullableFilter<$PrismaModel = never> = {
+    equals?: $Enums.PlanCode | EnumPlanCodeFieldRefInput<$PrismaModel> | null
+    in?: $Enums.PlanCode[] | ListEnumPlanCodeFieldRefInput<$PrismaModel> | null
+    notIn?: $Enums.PlanCode[] | ListEnumPlanCodeFieldRefInput<$PrismaModel> | null
+    not?: NestedEnumPlanCodeNullableFilter<$PrismaModel> | $Enums.PlanCode | null
+  }
+
+  export type NestedEnumPlanCodeNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.PlanCode | EnumPlanCodeFieldRefInput<$PrismaModel> | null
+    in?: $Enums.PlanCode[] | ListEnumPlanCodeFieldRefInput<$PrismaModel> | null
+    notIn?: $Enums.PlanCode[] | ListEnumPlanCodeFieldRefInput<$PrismaModel> | null
+    not?: NestedEnumPlanCodeNullableWithAggregatesFilter<$PrismaModel> | $Enums.PlanCode | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedEnumPlanCodeNullableFilter<$PrismaModel>
+    _max?: NestedEnumPlanCodeNullableFilter<$PrismaModel>
+  }
+
+  export type NestedIntNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel> | null
+    in?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntNullableWithAggregatesFilter<$PrismaModel> | number | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _avg?: NestedFloatNullableFilter<$PrismaModel>
+    _sum?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedIntNullableFilter<$PrismaModel>
+    _max?: NestedIntNullableFilter<$PrismaModel>
+  }
+
+  export type NestedFloatNullableFilter<$PrismaModel = never> = {
+    equals?: number | FloatFieldRefInput<$PrismaModel> | null
+    in?: number[] | ListFloatFieldRefInput<$PrismaModel> | null
+    notIn?: number[] | ListFloatFieldRefInput<$PrismaModel> | null
+    lt?: number | FloatFieldRefInput<$PrismaModel>
+    lte?: number | FloatFieldRefInput<$PrismaModel>
+    gt?: number | FloatFieldRefInput<$PrismaModel>
+    gte?: number | FloatFieldRefInput<$PrismaModel>
+    not?: NestedFloatNullableFilter<$PrismaModel> | number | null
   }
 
   export type NestedEnumFeedbackTypeFilter<$PrismaModel = never> = {

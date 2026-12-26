@@ -694,6 +694,51 @@ export class AuthService {
         });
     }
     /**
+     * Ask for a plan of a company
+     * Without an account. It makes none and charges nothing: we answer by email.
+     * @param requestBody
+     * @returns void
+     * @throws ApiError
+     */
+    public static businessRequestsControllerAddBusinessRequest(
+        requestBody: {
+            name: string;
+            email: string;
+            company: string;
+            website?: string;
+            /**
+             * What the person does in the company
+             */
+            position?: string;
+            /**
+             * A plan of a company, by the number of employees; omit for more than the largest takes
+             */
+            plan?: 'PLUS' | 'AI' | 'COMPANY_25' | 'COMPANY_100' | 'COMPANY_300';
+            /**
+             * What cvkeeper is wanted for
+             */
+            tasks?: Array<'ONE_STYLE' | 'CLIENT_OFFERS' | 'TAILORING' | 'RECRUITING' | 'OTHER'>;
+            comment?: string;
+            /**
+             * Cloudflare Turnstile token; required while the captcha is on
+             */
+            captchaToken?: string;
+        },
+    ): CancelablePromise<void> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/auth/business-requests',
+            body: requestBody,
+            mediaType: 'application/json',
+            errors: {
+                400: `Bad Request`,
+                403: `Captcha check failed`,
+                429: `Too many requests from this IP; try again in a minute`,
+                503: `All requests of the day are taken (\`SERVICE_LIMIT_REACHED\`)`,
+            },
+        });
+    }
+    /**
      * The accounts of the employees of the company the user owns, and open invitations
      * @returns any
      * @throws ApiError

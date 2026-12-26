@@ -274,6 +274,45 @@ model PlanRequest {
   @@index([createdAt(sort: Desc), id(sort: Desc)])
 }
 
+/// What a company wants cvkeeper for.
+enum BusinessTask {
+  /// Resumes of all employees in one place and one look.
+  ONE_STYLE
+  /// Showing people to clients, without names.
+  CLIENT_OFFERS
+  /// Fitting resumes to the request of a client.
+  TAILORING
+  /// Resumes of candidates.
+  RECRUITING
+  OTHER
+}
+
+/// A company asks for a plan on the site, without an account
+/// (see src/business-requests).
+model BusinessRequest {
+  id         String         @id @default(cuid())
+  name       String
+  email      String
+  company    String
+  /// The site of the company, as typed.
+  website    String?
+  /// What the person does there.
+  position   String?
+  /// Empty: more people than the largest plan takes.
+  plan       PlanCode?
+  /// A month in euro cents without VAT, as shown on that day.
+  priceCents Int?
+  tasks      BusinessTask[]
+  comment    String?
+  /// Of the page it was sent from: the one to answer in.
+  language   String
+  createdAt  DateTime       @default(now())
+  /// When the admin marked it as answered; empty while it waits.
+  answeredAt DateTime?
+
+  @@index([createdAt(sort: Desc), id(sort: Desc)])
+}
+
 enum FeedbackType {
   SUGGESTION
   BUG
