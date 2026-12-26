@@ -26,7 +26,7 @@
       "title": "Preguntas y respuestas",
       "description": "Cómo funcionan los perfiles, las plantillas, el PDF, la importación y la exportación en cvkeeper, y qué pasa con tus datos."
     },
-    "socialAlt": "Dos páginas de currículum hechas con cvkeeper"
+    "socialAlt": "Un currículum y su versión para una oferta de frontend, con los cambios resaltados"
   },
   "notFound": {
     "title": "Esta página no existe",
@@ -111,7 +111,7 @@
     "hero": {
       "title": "Un currículum.",
       "titleAccent": "Una versión para cada oferta.",
-      "subtitle": "Un creador de currículums: sube un PDF antiguo o escribe tu experiencia, haz una copia para la oferta, cambia lo importante y descarga el archivo listo.",
+      "subtitle": "Un creador de currículums gratuito. Guarda toda tu experiencia en un solo lugar y, para cada oferta, haz una copia que muestre lo que busca esa empresa.",
       "account": "¿Ya tienes cuenta?",
       "steps": {
         "title": "Cómo funciona",
@@ -130,7 +130,58 @@
           }
         ]
       },
-      "imageAlt": "El mismo currículum en la plantilla {template}"
+      "imageAlt": "El mismo currículum en la plantilla {template}",
+      "example": {
+        "label": "¿Para qué oferta es esta versión?",
+        "asks": "La oferta pide",
+        "person": "Alex Morgan",
+        "skillsTitle": "Habilidades",
+        "experienceTitle": "Experiencia",
+        "place": "Northwind Studio, 2019 – actualidad",
+        "note": "La misma persona, los mismos hechos. Cada versión pone primero los que necesita la oferta.",
+        "jobs": [
+          {
+            "name": "Frontend",
+            "title": "Desarrollo frontend",
+            "asks": [
+              "páginas rápidas",
+              "accesibilidad"
+            ]
+          },
+          {
+            "name": "Backend",
+            "title": "Desarrollo backend",
+            "asks": [
+              "API",
+              "grandes bases de datos"
+            ]
+          },
+          {
+            "name": "Liderazgo",
+            "title": "Liderazgo de equipo",
+            "asks": [
+              "mentoría",
+              "entregas independientes"
+            ]
+          }
+        ],
+        "skills": [
+          "React",
+          "Accesibilidad",
+          "Node.js",
+          "PostgreSQL",
+          "Mentoría",
+          "Planificación"
+        ],
+        "facts": [
+          "Reduje la carga de las páginas de 3,4 a 1,2 s",
+          "Hice la aplicación usable con lector de pantalla",
+          "Creé la API de tres aplicaciones móviles",
+          "Pasé 40 millones de filas a PostgreSQL sin parar el servicio",
+          "Fui mentor de cinco desarrolladores",
+          "Dividí las entregas: cuatro equipos publican por su cuenta"
+        ]
+      }
     },
     "versions": {
       "title": "¿Otra oferta? Cambia una copia, no el original",
@@ -223,9 +274,14 @@
       }
     },
     "look": {
-      "title": "Elige el aspecto",
-      "text": "Cinco plantillas, tu color y títulos en cinco idiomas. El texto no cambia.",
+      "title": "Cinco plantillas para cualquier versión",
+      "text": "Tu color, tu foto y títulos en cinco idiomas. El texto no cambia.",
       "all": "Comparar las plantillas"
+    },
+    "business": {
+      "title": "¿Ofreces a tu equipo a clientes?",
+      "text": "Una empresa guarda aquí los currículums de todo su equipo, encuentra quién encaja en un proyecto y envía al cliente un solo enlace, sin nombres si hace falta.",
+      "link": "Ver qué ofrece a las empresas"
     },
     "data": {
       "title": "Gratis, y tus datos siguen siendo tuyos",
