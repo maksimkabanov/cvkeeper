@@ -9,10 +9,12 @@ import {
 import { ApiExcludeController } from '@nestjs/swagger';
 import {
   CompanyMembershipsGuard,
+  type CompaniesOpen,
   type CompanyMembership,
 } from '@repo/common-auth';
 import { ArrayMaxSize, IsArray, IsString } from 'class-validator';
 import { PrismaService } from '../prisma.service';
+import { companiesEnabled } from './companies-enabled';
 
 export class CompanyMembershipsQueryDto {
   /** As many as a page of the admin has. */
@@ -58,5 +60,12 @@ export class CompanyMembershipsController {
           ]
         : [],
     );
+  }
+
+  /** Whether who gets a plan of a company may make one for it. */
+  @Post('open')
+  @HttpCode(HttpStatus.OK)
+  open(): CompaniesOpen {
+    return { open: companiesEnabled() };
   }
 }

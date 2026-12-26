@@ -1178,12 +1178,15 @@ describe('profile-data HTTP API', () => {
       expect(await names()).toEqual(['Ann Poe', 'Ann Poe', 'B', 'C']);
     });
 
-    it('have no limit while there are no company accounts', async () => {
-      delete process.env.COMPANIES_ENABLED;
-      const [id] = seed('A', 'B', 'C', 'D');
-      await create('E').expect(201);
-      await rename(id, 'F').expect(200);
-    });
+    it.each(['', 'invited'])(
+      'have no limit when companies are %p',
+      async (value) => {
+        process.env.COMPANIES_ENABLED = value;
+        const [id] = seed('A', 'B', 'C', 'D');
+        await create('E').expect(201);
+        await rename(id, 'F').expect(200);
+      },
+    );
   });
 
   describe('find and replace', () => {

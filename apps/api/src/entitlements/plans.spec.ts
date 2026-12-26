@@ -30,14 +30,14 @@ describe('plans', () => {
     },
   );
 
-  it('gives a company without a plan no more paid work than a person', () => {
-    const { parses, parseAttempts, aiActions, aiAttempts } = COMPANY_PLANS.FREE;
-    expect({ parses, parseAttempts, aiActions, aiAttempts }).toEqual({
-      parses: INDIVIDUAL_PLANS.FREE.parses,
-      parseAttempts: INDIVIDUAL_PLANS.FREE.parseAttempts,
-      aiActions: INDIVIDUAL_PLANS.FREE.aiActions,
-      aiAttempts: INDIVIDUAL_PLANS.FREE.aiAttempts,
-    });
+  it('lets a company without a plan try everything with each employee once', () => {
+    const { employees, parses, parseAttempts, aiActions, aiAttempts } =
+      COMPANY_PLANS.FREE;
+    // More would make a company a way to get paid work for free
+    expect(parses).toEqual({ limit: employees, days: 30 });
+    expect(aiActions).toEqual({ limit: employees, days: 30 });
+    expect(parseAttempts.limit).toBe(employees);
+    expect(aiAttempts.limit).toBe(employees);
   });
 
   it('fits a company of 60 into the middle plan', () => {

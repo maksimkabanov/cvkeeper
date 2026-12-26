@@ -208,6 +208,35 @@ describe('companies (e2e)', () => {
     });
   });
 
+  it('lets only who has a plan of a company make one when invited', async () => {
+    process.env.COMPANIES_ENABLED = 'invited';
+    const stranger = await newPerson();
+    expect(await stranger.company()).toEqual({ enabled: false });
+    await stranger.send('post', COMPANY, NEW_COMPANY).expect(404);
+
+    const past = '2026-01-01T00:00:00.000Z';
+    const late = await newPerson();
+    await setPlans(late.userId, [{ plan: 'COMPANY_25', endsAt: past }]);
+    await setPlans(stranger.userId, [{ plan: 'AI', endsAt: null }]);
+    for (const person of [late, stranger]) {
+      expect(await person.company()).toEqual({ enabled: false });
+      await person.send('post', COMPANY, NEW_COMPANY).expect(404);
+    }
+
+    const invited = await newPerson();
+    await setPlans(invited.userId, [{ plan: 'COMPANY_25', endsAt: null }]);
+    expect(await invited.company()).toEqual({ enabled: true });
+    await invited.send('post', COMPANY, NEW_COMPANY).expect(201);
+    // The company outlives its plan
+    const ended = [{ plan: 'COMPANY_25', endsAt: past }];
+    await setPlans(invited.userId, ended, 2);
+    expect(await invited.company()).toMatchObject({
+      enabled: true,
+      company: { name: 'Acme' },
+    });
+    await invited.send('get', EMPLOYEES).expect(200);
+  });
+
   it('takes the account and its profiles into the new company', async () => {
     const person = await newPerson();
     await person.addProfile('First').expect(201);

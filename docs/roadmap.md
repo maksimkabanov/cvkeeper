@@ -47,9 +47,14 @@ and managers, invitations, shared profiles and proposed changes, anonymous resum
 clients, plans, and the upload of many resumes, which was the last part. It stays behind a flag
 (see [Companies are built in `main`, behind a flag](#companies-are-built-in-main-behind-a-flag)). Still to decide:
 
-- how to open it to the first 2–3 companies before everyone else: the flag is one for all accounts;
-- the limits of a company without a plan and the sizes of the plans
-  ([item 6](roadmap/06-employees-and-company-accounts.md)).
+- the sizes and prices of the plans ([item 6](roadmap/06-employees-and-company-accounts.md)).
+
+How it opens (decided on 2026-12-26):
+
+1. The first 2–3 companies come by an invitation to a plan, given for a month: it lets its holder make a company while
+   everybody else sees nothing of companies (`COMPANIES_ENABLED=invited`).
+2. Tailoring several resumes to one vacancy at once ([item 27](roadmap/27-tailoring-to-a-vacancy.md)).
+3. Everybody: a company without a plan stays free, with small limits.
 
 [Tailoring to a vacancy](roadmap/27-tailoring-to-a-vacancy.md) works for profiles of companies too. After the first
 version: clearer suggestions for uploaded resumes, the import of employees from CSV and notifications by email (item 6), the Tasks screen (item 4), [5. Printing through the queue](roadmap/05-printing-through-the-queue.md)
@@ -98,8 +103,8 @@ services. The frontend is ready for it (`apps/workplace/AGENTS.md`, Audiences).
 No long-lived branch and no stand of their own. Companies change what individuals use too (who owns a profile, access,
 limits, printing), so a second `main` would mean constant conflicts, two histories of migrations and one huge release.
 
-- **One environment variable of `api`** (for example `COMPANIES_ENABLED`) is on in staging and off in
-  production, and off when it is not set. While it is off, no account gets the capabilities of companies, `api` refuses
+- **One environment variable of `api`**, `COMPANIES_ENABLED`, is on in staging and off in
+  production, and off when it is not set. `invited` opens companies only to those with a plan for one. While it is off, no account gets the capabilities of companies, `api` refuses
   their routes, and the workplace shows nothing of them.
 - **Migrations reach production before the feature does,** so they only add tables and columns.
 - **A flag does not hide a change of shared code,** such as who owns a profile. It goes in a PR of its own, with tests that

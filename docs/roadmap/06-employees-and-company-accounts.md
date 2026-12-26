@@ -70,8 +70,9 @@ becomes a company account only when its user creates a company.
   prices in `COMPANY_PLANS` of `auth`: up to 25 employees €29 a month, up to 100 €89, up to 300 €219, without VAT. Limits
   are of the whole company, about six profiles for an employee. They are estimates: check them with the first companies.
   Until they are sold, the people of a company leave requests for them.
-- **A company without a plan, or after its end,** keeps everything and has the limits of `COMPANY_PLANS.FREE`: those of one
-  person on Free, with 5 employees and 1 manager besides the owner. So making a company is no way to get more model calls. To confirm by the owner.
+- **A company without a plan, or after its end,** keeps everything and has the limits of `COMPANY_PLANS.FREE`: 5 employees,
+  1 manager besides the owner, 5 files and 5 AI actions in 30 days, the rest as a person on Free (decided on 2026-12-26). That is one
+  try for each employee, and too little to make a company only for more model calls.
 - **The plan an owner had alone sleeps** while the account belongs to a company, and its time goes on. The owner is warned of it
   before it is made.
 - **Names in a company's list:** the employee's name leads, then the project, the job title and the profile's title

@@ -5,6 +5,7 @@ import {
 } from '@nestjs/common';
 import {
   COMPANY_MEMBERSHIPS_AUDIENCE,
+  type CompaniesOpen,
   type CompanyMembership,
 } from '@repo/common-auth';
 import { reportError } from '@repo/error-reporting';
@@ -42,6 +43,24 @@ export class CompanyMembershipsService {
       return (await this.ask([userId])).get(userId);
     } catch (error) {
       reportError(error, { operation: 'ask-company-of-account' });
+      throw new ServiceUnavailableException('Try again later');
+    }
+  }
+
+  /**
+   * Whether an individual with a plan of a company may make the company. 503
+   * when the api does not answer, as above.
+   */
+  async areOpen(): Promise<boolean> {
+    try {
+      const { open } = await this.api.ask<CompaniesOpen>(
+        '/internal/company-memberships/open',
+        {},
+        { subject: 'admin', audience: COMPANY_MEMBERSHIPS_AUDIENCE },
+      );
+      return open;
+    } catch (error) {
+      reportError(error, { operation: 'ask-whether-companies-are-open' });
       throw new ServiceUnavailableException('Try again later');
     }
   }

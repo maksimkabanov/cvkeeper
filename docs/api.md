@@ -16,7 +16,7 @@ The rules behind [`apps/api`](../apps/api/README.md), one by one.
   on Plus. A plan ends by the clock, without a job; what is above the limit then stays, only new things are refused. A check takes an advisory lock per user first, so parallel requests cannot
   pass a limit together. A limit over time counts from the first use, not from the start of a calendar week or month.
   An admin can start the limits over time of one user anew.
-- **Names.** Once company accounts are on, a personal account holds profiles with at most 3 different names, in every plan: a
+- **Names.** Once everybody may make a company, a personal account holds profiles with at most 3 different names, in every plan: a
   person may be spelled differently in several languages, while resumes of employees and candidates belong to a company. Case and
   extra spaces make no difference, a renamed profile frees its old name, and an account above the limit keeps the names it has.
   When the names are used up, a resume with another one is not printed either.

@@ -8,6 +8,7 @@ import { useAuth } from "../components/auth-guard";
 import { isCompanyPlan } from "../features/plans/model/company-plans";
 import { AUTH_PATHS } from "../features/account/auth-pages";
 import { CompanyGate } from "../features/company/company-gate";
+import { CREATE_COMPANY } from "../features/company/create-company";
 import { useCompany } from "../features/company/use-company";
 import { usePageTitle } from "../features/page-title/use-page-title";
 import {
@@ -154,7 +155,7 @@ function AcceptInvitation() {
   const { code = "" } = useParams();
   const { tr } = useProfileT();
   const { ofCompany } = useAuth();
-  const { status } = useCompany();
+  const { status, reload } = useCompany();
   const { showNewPlan } = useNewPlan();
   const navigate = useNavigate();
   /** Who left the page while the answer was on its way is not taken from where they are. */
@@ -171,11 +172,18 @@ function AcceptInvitation() {
   const accept = async () => {
     setBusy(true);
     setFailure(undefined);
+    let plans;
     try {
-      await AuthService.planInvitationsControllerAcceptPlanInvitation(code);
+      plans = await AuthService.planInvitationsControllerAcceptPlanInvitation(code);
     } catch (error) {
       setFailure({ problem: invitationProblemOf(error) });
       setBusy(false);
+      return;
+    }
+    if (!status?.company && plans.some(({ plan }) => isCompanyPlan(plan))) {
+      // The plan is of no use before there is a company, and it lets the person make one
+      reload();
+      if (here.current) navigate("/account", { replace: true, state: CREATE_COMPANY });
       return;
     }
     // The window tells about the plan; when it cannot now, at least that the plan is there

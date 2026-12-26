@@ -39,8 +39,8 @@ export class CompaniesController {
   @Get()
   @ApiOperation({ summary: 'The company of the user, if any' })
   @ApiResponse({ status: 200, type: CompanyStatusDto })
-  status(@CurrentUserId() userId: string): Promise<CompanyStatusDto> {
-    return this.companies.status(userId);
+  status(@CurrentAccount() account: Account): Promise<CompanyStatusDto> {
+    return this.companies.status(account);
   }
 
   @Post()
@@ -51,7 +51,10 @@ export class CompaniesController {
       'The user becomes its owner, and all their profiles belong to it. It cannot be undone.',
   })
   @ApiResponse({ status: 201, type: CompanyDto })
-  @ApiResponse({ status: 404, description: 'Companies are off' })
+  @ApiResponse({
+    status: 404,
+    description: 'Companies are off, or not open to this account',
+  })
   @ApiResponse({ status: 409, description: 'The account has a company' })
   create(
     @CurrentAccount() account: Account,

@@ -43,7 +43,9 @@ export class CompanyDto {
 }
 
 export class CompanyStatusDto {
-  @ApiProperty({ description: 'Whether companies are offered at all' })
+  @ApiProperty({
+    description: 'Whether the account has a company or may make one',
+  })
   enabled: boolean;
 
   @ApiPropertyOptional({
