@@ -11,6 +11,14 @@ import { NotificationType, Prisma, RevisionStatus } from '../generated/client';
 import { notify } from '../notifications/notify';
 import { PrismaService } from '../prisma.service';
 import { toJson } from '../profile-data/profile-data.service';
+import {
+  assertNotHeld,
+  heldUntil,
+  newLease,
+  NO_LEASE,
+  ReviewLeaseDto,
+  StartReviewDto,
+} from '../reviews/review-lease';
 import { UsersService } from '../users/users.service';
 import {
   DecideRevisionDto,
@@ -25,7 +33,14 @@ const SHOWN = {
   baseUpdatedAt: true,
   updatedAt: true,
   decidedAt: true,
+  reviewedUntil: true,
 } satisfies Prisma.ProfileRevisionSelect;
+
+type Shown = Prisma.ProfileRevisionGetPayload<{ select: typeof SHOWN }>;
+
+const toDto = (revision: Shown): RevisionAnswerDto => ({
+  revision: { ...revision, reviewedUntil: heldUntil(revision) },
+});
 
 const notFound = (id: string) =>
   new NotFoundException(`ProfileData with ID ${id} not found`);
@@ -70,7 +85,7 @@ export class RevisionsService {
       },
       select: SHOWN,
     });
-    return { revision };
+    return revision ? toDto(revision) : { revision };
   }
 
   /** Stores the version of the employee and tells the managers of a new one. */
@@ -87,8 +102,9 @@ export class RevisionsService {
       if (!profile) return this.refuseProposal(tx, profileId, userId);
       const pending = await tx.profileRevision.findFirst({
         where: { profileDataId: profileId, status: RevisionStatus.PENDING },
-        select: { updatedAt: true },
+        select: { updatedAt: true, reviewedUntil: true },
       });
+      if (pending) assertNotHeld(pending);
       const startedFrom = pending ?? profile;
       if (startedFrom.updatedAt.getTime() !== Date.parse(updatedAt)) {
         throw conflict(
@@ -96,7 +112,11 @@ export class RevisionsService {
           'This was changed since it was loaded',
         );
       }
-      const text = { content: toJson(content), updatedAt: new Date() };
+      const text = {
+        content: toJson(content),
+        updatedAt: new Date(),
+        ...NO_LEASE,
+      };
       const anew = {
         ...text,
         authorUserId: userId,
@@ -124,26 +144,89 @@ export class RevisionsService {
           managers.map((manager) => manager.userId),
         );
       }
-      return { revision };
+      return toDto(revision);
     });
   }
 
   /** Takes back a revision nobody has decided on, or forgets a refused one. */
   async withdraw(profileId: string, userId: string): Promise<void> {
     await this.inCompany(userId, profileId, async (tx) => {
-      const { count } = await tx.profileRevision.deleteMany({
-        where: {
-          profileDataId: profileId,
-          authorUserId: userId,
-          status: { not: RevisionStatus.ACCEPTED },
-          profileData: await this.access.readable(userId, tx),
-        },
+      const mine = {
+        profileDataId: profileId,
+        authorUserId: userId,
+        status: { not: RevisionStatus.ACCEPTED },
+        profileData: await this.access.readable(userId, tx),
+      };
+      const revision = await tx.profileRevision.findFirst({
+        where: mine,
+        select: { reviewedUntil: true },
       });
+      if (revision) assertNotHeld(revision);
+      const { count } = await tx.profileRevision.deleteMany({ where: mine });
       if (count === 0) {
         throw conflict('NO_PENDING_REVISION', 'There is nothing to take back');
       }
       await notify(tx, NotificationType.REVISION_PROPOSED, profileId, []);
     });
+  }
+
+  /**
+   * Keeps the employee from changing what a manager reads, for a while: the page
+   * asks again as long as it is read. 409 when it is not the text on the screen.
+   */
+  startReview(
+    profileId: string,
+    userId: string,
+    { updatedAt }: StartReviewDto,
+  ): Promise<ReviewLeaseDto> {
+    return this.inCompany(userId, profileId, async (tx) => {
+      const revision = await this.pendingFor(tx, profileId, userId);
+      if (revision.updatedAt.getTime() !== Date.parse(updatedAt)) {
+        throw conflict('VERSION_CHANGED', 'It was changed since it was loaded');
+      }
+      const lease = newLease(revision, userId);
+      await tx.profileRevision.update({
+        where: { id: revision.id },
+        data: lease,
+      });
+      return { reviewedUntil: lease.reviewedUntil };
+    });
+  }
+
+  /** Lets the employee go on, unless another manager reads it meanwhile. */
+  async stopReview(profileId: string, userId: string): Promise<void> {
+    await this.prisma.profileRevision.updateMany({
+      where: { profileDataId: profileId, reviewedById: userId },
+      data: NO_LEASE,
+    });
+  }
+
+  /** The revision a manager is to decide on. */
+  private async pendingFor(
+    tx: Prisma.TransactionClient,
+    profileId: string,
+    userId: string,
+  ) {
+    const editable = await this.access.editable(userId, tx);
+    const where = { ...editable, id: profileId };
+    if ((await tx.profileData.count({ where })) === 0) {
+      await this.refuseProposal(tx, profileId, userId);
+    }
+    const revision = await tx.profileRevision.findFirst({
+      where: { profileDataId: profileId, status: RevisionStatus.PENDING },
+      select: {
+        id: true,
+        content: true,
+        updatedAt: true,
+        authorUserId: true,
+        reviewedById: true,
+        reviewedUntil: true,
+      },
+    });
+    if (!revision) {
+      throw conflict('NO_PENDING_REVISION', 'It has been decided already');
+    }
+    return revision;
   }
 
   /**
@@ -161,21 +244,7 @@ export class RevisionsService {
         ...(await this.access.editable(userId, tx)),
         id: profileId,
       };
-      if ((await tx.profileData.count({ where: editable })) === 0) {
-        await this.refuseProposal(tx, profileId, userId);
-      }
-      const revision = await tx.profileRevision.findFirst({
-        where: { profileDataId: profileId, status: RevisionStatus.PENDING },
-        select: {
-          id: true,
-          content: true,
-          updatedAt: true,
-          authorUserId: true,
-        },
-      });
-      if (!revision) {
-        throw conflict('NO_PENDING_REVISION', 'It has been decided already');
-      }
+      const revision = await this.pendingFor(tx, profileId, userId);
       const changed = () =>
         conflict('VERSION_CHANGED', 'This was changed since it was loaded');
       if (revision.updatedAt.getTime() !== Date.parse(revisionUpdatedAt)) {
@@ -197,6 +266,7 @@ export class RevisionsService {
           ...(accepted && { content: Prisma.DbNull }),
           decidedById: userId,
           decidedAt: new Date(),
+          ...NO_LEASE,
         },
       });
       const { authorUserId } = revision;

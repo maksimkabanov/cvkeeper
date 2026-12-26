@@ -247,6 +247,59 @@ describe('revisions of employees (e2e)', () => {
     ).toBe(1);
   });
 
+  it('stay as they are while a manager reviews them', async () => {
+    const { ada, owner, manager, path, propose, revision, id } =
+      await newTeam();
+    await propose();
+    const review = `${path}/revision/review`;
+    const { updatedAt } = (await revision(owner))!;
+    const change = () => propose(updatedAt, named('Later'));
+
+    await ada.send('put', review, { updatedAt }).expect(403);
+    const stale = new Date(0).toISOString();
+    await owner.send('put', review, { updatedAt: stale }).expect(409);
+    await owner.send('put', review, { updatedAt }).expect(200);
+
+    expect((await revision(ada))?.reviewedUntil).toEqual(expect.any(String));
+    const { status, body } = await change();
+    expect(status).toBe(409);
+    expect(body).toMatchObject({ code: 'UNDER_REVIEW' });
+    await ada.send('delete', `${path}/revision`).expect(409);
+
+    // Another manager reads it too: whoever leaves first changes nothing
+    await manager.send('put', review, { updatedAt }).expect(200);
+    await manager.send('delete', review).expect(204);
+    expect((await change()).status).toBe(409);
+    await owner.send('delete', review).expect(204);
+    expect((await change()).status).toBe(409);
+
+    // A page nobody has closed lets go by itself
+    await prisma.profileRevision.update({
+      where: { profileDataId: id },
+      data: { reviewedUntil: new Date(Date.now() - 1) },
+    });
+    expect((await revision(ada))?.reviewedUntil).toBeNull();
+    expect((await change()).status).toBe(200);
+  });
+
+  it('may be changed again once a manager has left or decided', async () => {
+    const { owner, path, propose, revision, decide } = await newTeam();
+    const review = `${path}/revision/review`;
+    const start = async () => {
+      const { updatedAt } = (await revision(owner))!;
+      await owner.send('put', review, { updatedAt }).expect(200);
+      return updatedAt;
+    };
+    await propose();
+    const updatedAt = await start();
+    await owner.send('delete', review).expect(204);
+    expect((await propose(updatedAt, named('Later'))).status).toBe(200);
+
+    await start();
+    expect((await decide(owner, 'REJECTED')).status).toBe(204);
+    expect((await propose()).status).toBe(200);
+  });
+
   it('keep the version they started from when the company changes its own', async () => {
     const { owner, path, profile, propose, decide, decision, revision } =
       await newTeam();

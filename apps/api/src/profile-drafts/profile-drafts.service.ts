@@ -12,6 +12,7 @@ import {
   type Membership,
   membershipOf,
 } from '../access/membership';
+import { ProfileAccess } from '../access/profile-access';
 import {
   DraftStatus,
   EmployeeAccess,
@@ -26,6 +27,14 @@ import {
   ProfileDataService,
   toJson,
 } from '../profile-data/profile-data.service';
+import {
+  assertNotHeld,
+  heldUntil,
+  newLease,
+  NO_LEASE,
+  ReviewLeaseDto,
+  StartReviewDto,
+} from '../reviews/review-lease';
 import { UsersService } from '../users/users.service';
 import {
   CreateDraftDto,
@@ -47,9 +56,19 @@ const SUMMARY = {
   status: true,
   comment: true,
   updatedAt: true,
+  reviewedUntil: true,
   employee: { select: { id: true, fullName: true } },
 } satisfies Prisma.ProfileDraftSelect;
-const WHOLE = { ...SUMMARY, content: true } satisfies Prisma.ProfileDraftSelect;
+const WHOLE = {
+  ...SUMMARY,
+  content: true,
+  basedOnId: true,
+} satisfies Prisma.ProfileDraftSelect;
+
+const shown = <T extends { reviewedUntil: Date | null }>(draft: T): T => ({
+  ...draft,
+  reviewedUntil: heldUntil(draft),
+});
 
 const notFound = (id: string) =>
   new NotFoundException(`Draft with ID ${id} not found`);
@@ -76,6 +95,7 @@ export class ProfileDraftsService {
     private readonly prisma: PrismaService,
     private readonly users: UsersService,
     private readonly profiles: ProfileDataService,
+    private readonly access: ProfileAccess,
   ) {}
 
   async list(userId: string): Promise<DraftListDto> {
@@ -87,7 +107,7 @@ export class ProfileDraftsService {
           select: SUMMARY,
         })
       : [];
-    return { items, limit: DRAFTS_MAX };
+    return { items: items.map(shown), limit: DRAFTS_MAX };
   }
 
   async find(id: string, userId: string): Promise<DraftDto> {
@@ -99,7 +119,7 @@ export class ProfileDraftsService {
         select: WHOLE,
       }));
     if (!draft) throw notFound(id);
-    return draft;
+    return shown(draft);
   }
 
   create(userId: string, dto: CreateDraftDto): Promise<DraftDto> {
@@ -116,6 +136,17 @@ export class ProfileDraftsService {
       if ((await tx.profileDraft.count({ where })) >= DRAFTS_MAX) {
         throw conflict('TOO_MANY_DRAFTS', `No more than ${DRAFTS_MAX} drafts`);
       }
+      const { basedOnId } = dto;
+      if (basedOnId !== undefined) {
+        // It must not be deleted before the draft that names it is stored
+        await tx.$queryRaw`
+          SELECT 1 FROM "ProfileData" WHERE "id" = ${basedOnId} FOR KEY SHARE`;
+        const readable = await this.access.readable(userId, tx);
+        const where = { ...readable, id: basedOnId };
+        if ((await tx.profileData.count({ where })) === 0) {
+          throw new NotFoundException(`No profile with ID ${basedOnId}`);
+        }
+      }
       return tx.profileDraft.create({
         data: {
           title: dto.title,
@@ -123,6 +154,7 @@ export class ProfileDraftsService {
           content: toJson(dto.content),
           organizationId,
           employeeId: employee.id,
+          basedOnId,
         },
         select: WHOLE,
       });
@@ -156,7 +188,7 @@ export class ProfileDraftsService {
         where: { ...mine, status: DraftStatus.PENDING },
         select: WHOLE,
       });
-      if (sent) return sent;
+      if (sent) return shown(sent);
       const { organizationId } = membership;
       const draft = await this.changeIn(tx, mine, updatedAt, {
         status: DraftStatus.PENDING,
@@ -196,10 +228,41 @@ export class ProfileDraftsService {
 
   async remove(id: string, userId: string): Promise<void> {
     await this.inCompany(userId, async (tx, membership) => {
-      const { count } = await tx.profileDraft.deleteMany({
+      const draft = await tx.profileDraft.findFirst({
         where: { ...ownDrafts(userId, membership), id },
+        select: { reviewedUntil: true },
       });
-      if (count === 0) throw notFound(id);
+      if (!draft) throw notFound(id);
+      assertNotHeld(draft);
+      await tx.profileDraft.delete({ where: { id } });
+    });
+  }
+
+  /** `RevisionsService.startReview` for a draft. */
+  startReview(
+    id: string,
+    userId: string,
+    { updatedAt }: StartReviewDto,
+  ): Promise<ReviewLeaseDto> {
+    return this.prisma.$transaction(async (tx) => {
+      await this.users.lockActive(tx, userId);
+      const organizationId = await lockManaged(tx, userId);
+      const draft = await tx.profileDraft.findFirst({
+        where: { id, organizationId, status: DraftStatus.PENDING },
+        select: { updatedAt: true, reviewedById: true, reviewedUntil: true },
+      });
+      if (!draft) throw conflict('NOT_PENDING', 'It has been decided already');
+      if (draft.updatedAt.getTime() !== Date.parse(updatedAt)) throw changed();
+      const lease = newLease(draft, userId);
+      await tx.profileDraft.update({ where: { id }, data: lease });
+      return { reviewedUntil: lease.reviewedUntil };
+    });
+  }
+
+  async stopReview(id: string, userId: string): Promise<void> {
+    await this.prisma.profileDraft.updateMany({
+      where: { id, reviewedById: userId },
+      data: NO_LEASE,
     });
   }
 
@@ -236,6 +299,7 @@ export class ProfileDraftsService {
             status: DraftStatus.REJECTED,
             comment: comment.trim(),
             updatedAt: new Date(),
+            ...NO_LEASE,
           },
         });
         await notifyOfDraft(tx, NotificationType.DRAFT_REJECTED, id, toldIds);
@@ -266,13 +330,14 @@ export class ProfileDraftsService {
   ): Promise<DraftDto> {
     const draft = await tx.profileDraft.findFirst({
       where: mine,
-      select: { updatedAt: true },
+      select: { updatedAt: true, reviewedUntil: true },
     });
     if (!draft) throw notFound(mine.id);
+    assertNotHeld(draft);
     if (draft.updatedAt.getTime() !== Date.parse(updatedAt)) throw changed();
     return tx.profileDraft.update({
       where: { id: mine.id },
-      data: { ...data, updatedAt: new Date() },
+      data: { ...data, updatedAt: new Date(), ...NO_LEASE },
       select: WHOLE,
     });
   }

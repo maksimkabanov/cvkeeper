@@ -16,7 +16,17 @@ export class CreateDraftDto extends PickType(CreateProfileDataDto, [
   'title',
   'project',
   'content',
-] as const) {}
+] as const) {
+  @ApiPropertyOptional({
+    maxLength: 100,
+    description:
+      'The profile shared with the user it is a copy of, to show managers what is different',
+  })
+  @ValidateIf((_object: object, value: unknown) => value !== undefined)
+  @IsString()
+  @MaxLength(100)
+  basedOnId?: string;
+}
 
 const VERSION = {
   type: 'string',
@@ -80,6 +90,15 @@ export class DraftSummaryDto {
   @ApiProperty({ type: 'string', format: 'date-time' })
   updatedAt: Date;
 
+  @ApiProperty({
+    type: 'string',
+    format: 'date-time',
+    nullable: true,
+    description:
+      'While a manager reviews it: the employee cannot change it, at most until then',
+  })
+  reviewedUntil: Date | null;
+
   @ApiProperty({ type: () => DraftEmployeeDto })
   employee: DraftEmployeeDto;
 }
@@ -87,6 +106,13 @@ export class DraftSummaryDto {
 export class DraftDto extends DraftSummaryDto {
   @ApiProperty({ type: () => JsonResumeDto })
   content: unknown;
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description: 'The profile it started as a copy of, if it is still there',
+  })
+  basedOnId: string | null;
 }
 
 export class DraftListDto {
@@ -100,12 +126,19 @@ export class DraftListDto {
   limit: number;
 }
 
+const DRAFT_CONFLICTS = [
+  'VERSION_CHANGED',
+  'NOT_PENDING',
+  'TOO_MANY_DRAFTS',
+  'UNDER_REVIEW',
+] as const;
+
 export class DraftConflictDto {
   @ApiProperty() statusCode: number;
   @ApiProperty() message: string;
 
-  @ApiProperty({ enum: ['VERSION_CHANGED', 'NOT_PENDING', 'TOO_MANY_DRAFTS'] })
-  code: 'VERSION_CHANGED' | 'NOT_PENDING' | 'TOO_MANY_DRAFTS';
+  @ApiProperty({ enum: DRAFT_CONFLICTS })
+  code: (typeof DRAFT_CONFLICTS)[number];
 }
 
 export class DraftDecidedDto {
