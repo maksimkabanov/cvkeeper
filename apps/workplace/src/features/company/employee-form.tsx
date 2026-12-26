@@ -1,14 +1,11 @@
 import { useState, type FormEvent } from "react";
 import { Alert, Button, Group, Stack, TextInput } from "@mantine/core";
 import { EmployeesService } from "@repo/api-client";
-import { EMPLOYEE_NAME_MAX_LENGTH } from "./employees";
+import { EMPLOYEE_EMAIL_MAX_LENGTH, EMPLOYEE_NAME_MAX_LENGTH } from "./employees";
 import { usePlanOffer } from "../plans/offer-context";
 import { limitReachedOf, statusOf } from "../profile-data/api";
 import { useProfileT } from "../profile-data/i18n";
 import type { Employee } from "./use-company";
-
-/** As the api allows. */
-const EMAIL_MAX_LENGTH = 254;
 
 type Props = {
   /** Left out for a new one. */
@@ -72,7 +69,7 @@ export function EmployeeForm({ employee, busy, onBusy, onCancel, onSaved }: Prop
           name="employee-email"
           type="email"
           autoComplete="off"
-          maxLength={EMAIL_MAX_LENGTH}
+          maxLength={EMPLOYEE_EMAIL_MAX_LENGTH}
           value={email}
           onChange={(event) => setEmail(event.currentTarget.value)}
           readOnly={busy}

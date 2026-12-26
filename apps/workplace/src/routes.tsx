@@ -39,6 +39,9 @@ const PeopleSearchPage = lazy(() =>
 const ResumeUploadsPage = lazy(() =>
   loadPage(() => import("./pages/resume-uploads").then((page) => ({ default: page.ResumeUploadsPage }))),
 );
+const ImportEmployeesPage = lazy(() =>
+  loadPage(() => import("./pages/import-employees").then((page) => ({ default: page.ImportEmployeesPage }))),
+);
 const OffersPage = lazy(() =>
   loadPage(() => import("./pages/offers").then((page) => ({ default: page.OffersPage }))),
 );
@@ -108,6 +111,7 @@ export function WorkplaceRoutes({ isAdmin }: { isAdmin: boolean }) {
         <Route path="employees" element={<EmployeesPage />} />
         <Route path="employees/search" element={<PeopleSearchPage />} />
         <Route path="employees/upload" element={<ResumeUploadsPage />} />
+        <Route path="employees/import" element={<ImportEmployeesPage />} />
         <Route path="offers" element={<OffersPage />} />
         <Route path="offers/:id" element={<OffersPage />} />
         <Route path="account" element={<AccountPage />} />

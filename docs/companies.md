@@ -12,13 +12,15 @@ An individual never needs any of this and sees nothing of it.
 
 ## From a folder of PDFs to an answer to the client
 
-1. **Upload.** Many PDF and JSON Resume files at once. A Claude model reads each PDF into a draft, and a manager decides whose it is:
+1. **Bring the team.** Names and work emails from a CSV file, which Excel and most HR services can save. A manager sees who is
+   new, who is there already and who looks like somebody else before anything is saved.
+2. **Upload.** Many PDF and JSON Resume files at once. A Claude model reads each PDF into a draft, and a manager decides whose it is:
    of an employee, of a new one, or of nobody. Nothing becomes a profile before that.
-2. **Search.** By technology with years of experience, by job title, language or any word.
-3. **Tailor.** One vacancy or request against up to 10 profiles at once. The model suggests edits with evidence from the
+3. **Search.** By technology with years of experience, by job title, language or any word.
+4. **Tailor.** One vacancy or request against up to 10 profiles at once. The model suggests edits with evidence from the
    resume, and a manager accepts or rejects each. The result is saved as a copy, and find and replace changes a word in
    many copies at once.
-4. **Offer.** One link with the chosen people, when they are free and, if wanted, their rates. The client opens each resume or
+5. **Offer.** One link with the chosen people, when they are free and, if wanted, their rates. The client opens each resume or
    downloads all of them in one file. The link closes on a date.
 
 ## Resumes without names
@@ -57,7 +59,7 @@ A company without a plan has up to 5 employees and small limits. The source of t
 
 ## What is not there yet
 
-- the import of employees from a table or an HR system;
+- a connection to an HR system: employees come from a CSV file, by hand or with their resumes;
 - Word files, both ways;
 - templates of a company's own;
 - stages of hiring and notes on candidates.

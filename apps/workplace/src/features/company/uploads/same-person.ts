@@ -35,9 +35,14 @@ function wordOf(word: string): string {
   return SPELLINGS.reduce((text, [from, to]) => text.replace(from, to), latin);
 }
 
+/** A list of employees is compared with a whole file: each name is taken apart once. */
+const known = new Map<string, string[]>();
+
 /** The words of a name in one spelling, whatever the alphabet; initials are left out. */
 function wordsOf(name: string): string[] {
-  return name
+  const before = known.get(name);
+  if (before) return before;
+  const words = name
     .toLowerCase()
     .replace(/['’`ʼ]/g, "")
     .normalize("NFD")
@@ -45,6 +50,8 @@ function wordsOf(name: string): string[] {
     .split(/[^\p{L}\p{N}]+/u)
     .filter((word) => word.length > 1)
     .map(wordOf);
+  known.set(name, words);
+  return words;
 }
 
 /** Equal, or one has words the other leaves out, such as a middle name. One word alone is not enough for that. */

@@ -18,6 +18,7 @@ import { modals } from "@mantine/modals";
 import { notifications } from "@mantine/notifications";
 import {
   FilePlus,
+  FileSpreadsheet,
   MailPlus,
   MailX,
   MoreHorizontal,
@@ -41,6 +42,7 @@ import { useEmployeeAccounts, type EmployeeAccount } from "./employee-accounts";
 import { EmployeeForm } from "./employee-form";
 import { EmployeeTailoringCard, useEmployeeTailoring } from "./employee-tailoring";
 import { findEmployees } from "./employees";
+import { IMPORT_ROUTE } from "./import/route";
 import { InviteForm } from "./invite-form";
 import { UploadsLink } from "./uploads/uploads-link";
 import { useCompany, type Employee } from "./use-company";
@@ -264,6 +266,18 @@ export function EmployeeList() {
     </Button>
   );
 
+  const importButton = (
+    <Button
+      component={Link}
+      to={IMPORT_ROUTE}
+      variant="default"
+      leftSection={<FileSpreadsheet size={16} />}
+      className="max-md:w-full"
+    >
+      {tr("company.import.open")}
+    </Button>
+  );
+
   return (
     <Stack gap="lg" maw={800}>
       <Modal
@@ -321,6 +335,7 @@ export function EmployeeList() {
               {tr("company.search.open")}
             </Button>
             <UploadsLink />
+            {importButton}
             {addButton}
           </Group>
         )}
@@ -346,6 +361,7 @@ export function EmployeeList() {
             </Text>
             <Group justify="center" gap="xs" className="max-md:w-full">
               {addButton}
+              {importButton}
               <UploadsLink />
             </Group>
           </Stack>
