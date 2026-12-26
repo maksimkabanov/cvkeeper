@@ -17,7 +17,7 @@ export class NotificationsService {
          */
         items: Array<{
             id: string;
-            type: 'REVISION_PROPOSED' | 'REVISION_ACCEPTED' | 'REVISION_REJECTED';
+            type: 'REVISION_PROPOSED' | 'REVISION_ACCEPTED' | 'REVISION_REJECTED' | 'PROFILE_SHARED' | 'PROFILE_CHANGED' | 'DRAFT_SENT' | 'DRAFT_ACCEPTED' | 'DRAFT_REJECTED';
             createdAt: string;
             read: boolean;
             profile: {

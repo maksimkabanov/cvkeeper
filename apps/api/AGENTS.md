@@ -112,7 +112,8 @@ of emoji. A text that comes another way (a model, the name of a file) goes throu
 ## Notifications
 
 - `src/notifications`: `notify` replaces what was told of the same kind about the same profile, so the table needs no
-  clean-up. A row holds no text and no name. The list leaves out what the user may no longer see (`ProfileAccess.readable`).
+  clean-up. A new kind goes into `NotificationType` one release before anything writes it: the containers of the previous
+  release, which run during a deploy, fail to read a kind they do not know. A row holds no text and no name. The list leaves out what the user may no longer see (`ProfileAccess.readable`).
 
 ## Search of people
 
