@@ -46,13 +46,14 @@ export class TailoringService {
   }
 
   private async allowance(account: Account): Promise<TailoringAllowanceDto> {
-    const [allowance, refusal] = await Promise.all([
+    const [offered, allowance, refusal] = await Promise.all([
+      this.entitlements.mayTailor(account),
       this.entitlements.allowance(account, 'aiActions'),
       // What `TailorQueue.add` checks
       this.entitlements.refusalOf(account, ['aiActions', 'aiAttempts']),
     ]);
     return {
-      enabled: this.tailor.enabled,
+      enabled: this.tailor.enabled && offered,
       ...allowance,
       ...(refusal && { refusal }),
     };

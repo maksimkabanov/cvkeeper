@@ -2,12 +2,16 @@ import { ApiProperty, ApiPropertyOptional, PartialType } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import {
   IsEmail,
+  IsInt,
   IsNotEmpty,
   IsOptional,
   IsString,
+  Max,
   MaxLength,
+  Min,
   ValidateIf,
 } from 'class-validator';
+import { EMPLOYEE_TAILORINGS_MAX } from '../entitlements/plans';
 
 export const EMPLOYEE_NAME_MAX_LENGTH = 200;
 export const EMPLOYEE_EMAIL_MAX_LENGTH = 254;
@@ -81,6 +85,61 @@ export class EmployeeListDto {
 
   @ApiProperty({ description: 'How many employees the company may have' })
   limit: number;
+}
+
+/** Tailoring for employees, which the company pays for. */
+export class SetEmployeeTailoringDto {
+  @ApiProperty({
+    minimum: 0,
+    maximum: EMPLOYEE_TAILORINGS_MAX,
+    description: 'How many resumes each employee may tailor in `days`; 0: none',
+  })
+  @IsInt()
+  @Min(0)
+  @Max(EMPLOYEE_TAILORINGS_MAX)
+  perEmployee: number;
+}
+
+export class TailoringShareDto {
+  @ApiProperty()
+  limit: number;
+
+  @ApiProperty()
+  days: number;
+
+  @ApiProperty()
+  used: number;
+}
+
+export class EmployeeUseDto {
+  @ApiProperty({ description: 'The employee' })
+  id: string;
+
+  @ApiProperty()
+  used: number;
+}
+
+export class EmployeeTailoringDto {
+  @ApiProperty({
+    description:
+      'Whether the plan of the company includes it; the setting is kept without one',
+  })
+  available: boolean;
+
+  @ApiProperty({ description: 'As set by the owner; 0 while it is off' })
+  perEmployee: number;
+
+  @ApiProperty({
+    type: () => TailoringShareDto,
+    description: 'What all employees together may use of the AI actions',
+  })
+  together: TailoringShareDto;
+
+  @ApiProperty({
+    type: () => [EmployeeUseDto],
+    description: 'Who has used it in their running period, and how often',
+  })
+  employees: EmployeeUseDto[];
 }
 
 /** What `auth` asks before it invites somebody. */

@@ -65,6 +65,7 @@ describe('Entitlements', () => {
     profileData,
     usageCounter,
     user: { findUnique: () => Promise.resolve(null) },
+    employee: { findMany: () => Promise.resolve([]) },
     $executeRaw,
     $transaction: (run: (tx: unknown) => Promise<unknown>) => run(prisma),
   };

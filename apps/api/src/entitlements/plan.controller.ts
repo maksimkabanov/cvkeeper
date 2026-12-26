@@ -35,7 +35,7 @@ export class PlanController {
     });
     const flow = async (metric: FlowMetric) => {
       const { limit, days, remaining, renewsAt } =
-        await this.entitlements.allowance(account, metric);
+        await this.entitlements.planAllowance(account, metric);
       return { limit, days, remaining, ...(renewsAt && { renewsAt }) };
     };
     const [profiles, links, parses, prints, aiActions, employees] =

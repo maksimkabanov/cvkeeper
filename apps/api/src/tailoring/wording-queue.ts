@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   HttpStatus,
   Injectable,
 } from '@nestjs/common';
@@ -114,7 +115,7 @@ export class WordingQueue extends JobQueue {
             createdById: userId,
             type: JobType.TAILOR,
             status: JobStatus.DONE,
-            profile: await this.access.editable(userId, tx),
+            profile: await this.access.tailorable(userId, tx),
           },
           select: {
             result: true,
@@ -124,6 +125,9 @@ export class WordingQueue extends JobQueue {
           },
         });
         if (!tailoring?.profile) return false;
+        if (!(await this.entitlements.mayTailor(account, tx))) {
+          throw new ForbiddenException('The company does not offer it');
+        }
         const { profile, wording } = tailoring;
         if (profile.updatedAt.getTime() !== new Date(updatedAt).getTime()) {
           throw conflict('PROFILE_CHANGED', 'The profile was changed since');
@@ -141,8 +145,9 @@ export class WordingQueue extends JobQueue {
         };
         // Whose attempt is given back while the model is not paid for
         let limitsId = SERVICE_LIMITS_ID;
+        let shareOfId: string | undefined;
         if (wording) {
-          ({ limitsId } = await this.entitlements.spend(
+          ({ limitsId, shareOfId } = await this.entitlements.spend(
             tx,
             account,
             'aiAttempts',
@@ -165,6 +170,7 @@ export class WordingQueue extends JobQueue {
             input: input as Prisma.InputJsonObject,
             usePeriodStart: NO_USE,
             limitsId,
+            shareOfId,
           },
           select: { id: true },
         });

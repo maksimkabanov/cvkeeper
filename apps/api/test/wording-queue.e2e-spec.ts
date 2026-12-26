@@ -92,6 +92,7 @@ describe('wording what a profile lacks (e2e)', () => {
     return {
       userId,
       id,
+      profileDataId,
       ask: (answers: object[] = [ANSWER], of = id, version = updatedAt) =>
         http()
           .post(`/api/tailorings/${of}/wording`)
@@ -206,6 +207,61 @@ describe('wording what a profile lacks (e2e)', () => {
       expect(await person.wording()).toMatchObject({ status: 'FAILED' });
       expect(await spent(SERVICE_LIMITS_ID)).toEqual([]);
       expect(await spent(userId)).toEqual([['aiAttempts', 1]]);
+    }
+  });
+
+  it('gives an employee back no tailoring for it', async () => {
+    tailor.word.mockRejectedValue(new UnpaidModelError());
+    const person = await newPerson();
+    const { userId } = person;
+    const limitsId = `${userId}-company`;
+    const { id: organizationId } = await prisma.organization.create({
+      data: { name: 'Acme', limitsId, employeeTailorings: 2 },
+    });
+    await app.get(Entitlements).setPlans({
+      limitsId,
+      plans: [{ plan: 'COMPANY_25', endsAt: null }],
+      version: 1,
+    });
+    await prisma.user.update({
+      where: { id: userId },
+      data: { organizationId },
+    });
+    const { id: employeeId } = await prisma.employee.create({
+      data: { organizationId, userId, fullName: 'Jane' },
+    });
+    const { updatedAt } = await prisma.profileData.update({
+      where: { id: person.profileDataId },
+      data: {
+        organizationId,
+        employeeId,
+        visibility: 'SHARED_WITH_EMPLOYEE',
+        employeeAccess: 'EDIT',
+      },
+    });
+    const counters = [
+      limitsId,
+      `employees:${limitsId}`,
+      `employee:${employeeId}`,
+    ];
+    // Of the tailoring, which was answered
+    const periodStart = new Date();
+    await prisma.usageCounter.createMany({
+      data: counters.map((id) => ({
+        userId: id,
+        metric: 'aiActions',
+        periodStart,
+        value: 1,
+      })),
+    });
+
+    for (let i = 0; i < 2; i += 1) {
+      await person.ask([ANSWER], person.id, updatedAt).expect(202);
+      await worker.runNext();
+    }
+
+    for (const id of counters) {
+      expect(await spent(id)).toEqual([['aiActions', 1]]);
     }
   });
 

@@ -19,6 +19,8 @@ import {
   CreateEmployeeDto,
   EmployeeDto,
   EmployeeListDto,
+  EmployeeTailoringDto,
+  SetEmployeeTailoringDto,
   UpdateEmployeeDto,
 } from './employees.dto';
 
@@ -137,6 +139,26 @@ export class EmployeesService {
         code: 'EMPLOYEE_HAS_ACCOUNT',
       });
     });
+  }
+
+  /** How much employees may tailor, for who manages the company. */
+  async tailoring(userId: string): Promise<EmployeeTailoringDto> {
+    return this.entitlements.employeeTailoringOf(
+      await managedBy(this.prisma, userId),
+    );
+  }
+
+  /** Only the owner decides on it, who pays for the plan. */
+  async setTailoring(
+    userId: string,
+    { perEmployee }: SetEmployeeTailoringDto,
+  ): Promise<EmployeeTailoringDto> {
+    const { count } = await this.prisma.organization.updateMany({
+      where: { managers: { some: { userId, role: ManagerRole.OWNER } } },
+      data: { employeeTailorings: perEmployee },
+    });
+    if (count === 0) throw new ForbiddenException('Only the owner may do this');
+    return this.tailoring(userId);
   }
 
   /** Lets an employee manage the company, or no longer. Only its owner may. */

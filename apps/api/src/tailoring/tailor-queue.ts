@@ -1,4 +1,9 @@
-import { ConflictException, HttpStatus, Injectable } from '@nestjs/common';
+import {
+  ConflictException,
+  ForbiddenException,
+  HttpStatus,
+  Injectable,
+} from '@nestjs/common';
 import type { Account } from '@repo/common-auth';
 import { managedBy } from '../access/membership';
 import { ProfileAccess } from '../access/profile-access';
@@ -161,10 +166,13 @@ export class TailorQueue extends JobQueue {
     return this.prisma.$transaction(async (tx) => {
       await this.users.lockActive(tx, userId);
       const profile = await tx.profileData.findFirst({
-        where: { ...(await this.access.editable(userId, tx)), id: profileId },
+        where: { ...(await this.access.tailorable(userId, tx)), id: profileId },
         select: { id: true, content: true, updatedAt: true },
       });
       if (!profile) return false;
+      if (!(await this.entitlements.mayTailor(account, tx))) {
+        throw new ForbiddenException('The company does not offer it');
+      }
       if (profile.updatedAt.getTime() !== new Date(updatedAt).getTime()) {
         throw conflict('PROFILE_CHANGED', 'The profile was changed since');
       }
@@ -252,6 +260,7 @@ export class TailorQueue extends JobQueue {
         input: input as Prisma.InputJsonObject,
         usePeriodStart: use.periodStart,
         limitsId: use.limitsId,
+        shareOfId: use.shareOfId,
       },
       select: { id: true },
     });
@@ -267,7 +276,7 @@ export class TailorQueue extends JobQueue {
         createdById: userId,
         type: TYPE,
         profileDataId: profileId,
-        profile: await this.access.editable(userId),
+        profile: await this.access.tailorable(userId),
       },
       orderBy: { createdAt: 'desc' },
       select: JOB,
@@ -281,7 +290,7 @@ export class TailorQueue extends JobQueue {
       where: {
         createdById: userId,
         type: TYPE,
-        profile: await this.access.editable(userId),
+        profile: await this.access.tailorable(userId),
       },
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       take: RECENT_MAX,
@@ -375,7 +384,7 @@ export class TailorQueue extends JobQueue {
         type: TYPE,
         status: JobStatus.DONE,
         // A manager may be none any more
-        profile: await this.access.editable(userId),
+        profile: await this.access.tailorable(userId),
       },
       select: { result: true },
     });

@@ -7,6 +7,7 @@ import request from 'supertest';
 import { App } from 'supertest/types';
 import { AppModule } from '../src/app.module';
 import { configureApp } from '../src/configure-app';
+import type { EmployeeTailoringDto } from '../src/companies/employees.dto';
 import {
   Entitlements,
   SERVICE_LIMITS_ID,
@@ -303,6 +304,271 @@ describe('the queue of vacancies (e2e)', () => {
 
     await expect(queue.succeed(run!, TAILORING)).resolves.toBe(false);
     expect(await prisma.job.count()).toBe(0);
+  });
+
+  describe('for employees of a company', () => {
+    const PER_EMPLOYEE = 2;
+    const SETTING = '/api/company/employees/tailoring';
+
+    const newTeam = async (plan?: string, perEmployee = PER_EMPLOYEE) => {
+      const owner = await newPerson();
+      const { userId } = owner;
+      const as =
+        ({ token }: { token: string }) =>
+        (method: 'get' | 'put', path: string, body?: object) =>
+          request(app.getHttpServer())
+            [method](path)
+            .set('Authorization', `Bearer ${token}`)
+            .send(body);
+      const { id: organizationId } = await prisma.organization.create({
+        data: { name: 'Acme', limitsId: userId },
+      });
+      await prisma.user.update({
+        where: { id: userId },
+        data: { organizationId },
+      });
+      await prisma.organizationManager.create({
+        data: { userId, organizationId, role: 'OWNER' },
+      });
+      const profile = await prisma.profileData.update({
+        where: { id: owner.profile.id },
+        data: { organizationId },
+      });
+      const setPlan = (version: number, ...plans: string[]) =>
+        app.get(Entitlements).setPlans({
+          limitsId: userId,
+          plans: plans.map((plan) => ({ plan, endsAt: null })),
+          version,
+        });
+      if (plan) await setPlan(1, plan);
+      const set = (perEmployee: number) =>
+        as(owner)('put', SETTING, { perEmployee });
+      if (perEmployee) await set(perEmployee).expect(200);
+
+      const newEmployee = async (employeeAccess: 'READ' | 'EDIT' = 'EDIT') => {
+        const person = await newPerson();
+        await prisma.user.update({
+          where: { id: person.userId },
+          data: { organizationId },
+        });
+        const { id: employeeId } = await prisma.employee.create({
+          data: { organizationId, fullName: 'Ada', userId: person.userId },
+        });
+        const profile = await prisma.profileData.create({
+          data: {
+            title: 'CV',
+            content: CONTENT,
+            createdById: userId,
+            organizationId,
+            employeeId,
+            visibility: 'SHARED_WITH_EMPLOYEE',
+            employeeAccess,
+          },
+        });
+        const ask = () => person.ask(profile);
+        const status = () => person.status(profile.id);
+        return {
+          ...person,
+          employeeId,
+          profile,
+          ask,
+          askFor: person.ask,
+          status,
+        };
+      };
+      const use = async () => {
+        const { body } = await as(owner)('get', SETTING).expect(200);
+        return body as EmployeeTailoringDto;
+      };
+      return {
+        owner: { ...owner, profile, ask: () => owner.ask(profile) },
+        as,
+        set,
+        setPlan,
+        newEmployee,
+        use,
+      };
+    };
+
+    it('is paid by the company, up to what the owner allows each', async () => {
+      const { owner, newEmployee, use } = await newTeam('COMPANY_25');
+      const [ada, bob] = [await newEmployee(), await newEmployee()];
+      const { limit } = COMPANY_PLANS.COMPANY_25.aiActions;
+      expect(await ada.status()).toMatchObject({
+        enabled: true,
+        limit: PER_EMPLOYEE,
+        remaining: PER_EMPLOYEE,
+      });
+
+      for (let i = 0; i < PER_EMPLOYEE; i += 1) {
+        await ada.ask().expect(202);
+        await worker.runNext();
+      }
+
+      const { body } = await ada.ask().expect(403);
+      expect(body).toMatchObject({ metric: 'aiActions', limit: PER_EMPLOYEE });
+      expect((await owner.status()).remaining).toBe(limit - PER_EMPLOYEE);
+      expect((await bob.status()).remaining).toBe(PER_EMPLOYEE);
+      expect(await use()).toEqual({
+        available: true,
+        perEmployee: PER_EMPLOYEE,
+        together: { limit: limit / 2, days: 30, used: PER_EMPLOYEE },
+        employees: [{ id: ada.employeeId, used: PER_EMPLOYEE }],
+      });
+      // The managers see how often, and not for what
+      const { job } = await ada.status();
+      await ada.edits(job!.id).expect(200);
+      await owner.edits(job!.id).expect(404);
+    });
+
+    it('leaves half of the AI actions to the managers', async () => {
+      const { owner, newEmployee } = await newTeam('COMPANY_25');
+      const ada = await newEmployee();
+      const { limit } = COMPANY_PLANS.COMPANY_25.aiActions;
+      const day = 24 * 60 * 60 * 1000;
+      const setUses = (companyStart: number, used: number) =>
+        Promise.all(
+          [owner.userId, `employees:${owner.userId}`].map((userId) => {
+            const uses = {
+              periodStart: new Date(companyStart),
+              days: 30,
+              value: used,
+            };
+            const key = { userId, metric: 'aiActions' };
+            return prisma.usageCounter.upsert({
+              where: { userId_metric: key },
+              create: { ...key, ...uses },
+              update: uses,
+            });
+          }),
+        );
+      const start = Date.now() - 10 * day;
+      await setUses(start, limit / 2);
+
+      const { body } = await ada.ask().expect(403);
+      expect(body).toMatchObject({
+        metric: 'aiActions',
+        ofCompany: true,
+        availableAt: new Date(start + 30 * day).toISOString(),
+      });
+      expect(await ada.status()).toMatchObject({
+        remaining: 0,
+        refusal: body as object,
+      });
+      // The refused one cost nobody anything
+      expect((await owner.status()).remaining).toBe(limit / 2);
+      await owner.ask().expect(202);
+
+      // Employees get a new half only with the new period of the company
+      await setUses(Date.now() - 31 * day, limit / 2);
+      await ada.ask().expect(202);
+      const starts = await prisma.usageCounter.findMany({
+        where: {
+          userId: { in: [owner.userId, `employees:${owner.userId}`] },
+          metric: 'aiActions',
+        },
+        select: { value: true, periodStart: true },
+      });
+      expect(starts[0]).toMatchObject({ value: 1 });
+      expect(starts[1]).toEqual(starts[0]);
+    });
+
+    it.each([
+      ['no vacancy', () => new TailoringError('NOT_A_VACANCY'), 1],
+      ['not paid for', () => new UnpaidModelError(), 0],
+    ])('gives everything back for what is %s', async (_name, error, tries) => {
+      tailor.tailor.mockRejectedValue(error());
+      const { owner, newEmployee, use } = await newTeam('COMPANY_25');
+      const ada = await newEmployee();
+      await ada.ask().expect(202);
+      await worker.runNext();
+
+      expect((await ada.status()).remaining).toBe(PER_EMPLOYEE);
+      expect(await use()).toMatchObject({
+        together: { used: 0 },
+        employees: [],
+      });
+      const counters = await prisma.usageCounter.findMany({
+        where: {
+          userId: {
+            in: [
+              owner.userId,
+              `employees:${owner.userId}`,
+              `employee:${ada.employeeId}`,
+            ],
+          },
+        },
+        select: { metric: true, value: true },
+      });
+      const of = (metric: string) =>
+        counters.filter((row) => row.metric === metric).map((row) => row.value);
+      expect(of('aiActions')).toEqual([0, 0, 0]);
+      expect(of('aiAttempts')).toEqual([tries, tries, tries]);
+    });
+
+    it('sleeps without a plan, and goes on with one', async () => {
+      const { newEmployee, use, setPlan } = await newTeam();
+      const ada = await newEmployee();
+      expect(await use()).toMatchObject({
+        available: false,
+        perEmployee: PER_EMPLOYEE,
+      });
+      expect((await ada.status()).enabled).toBe(false);
+      await ada.ask().expect(403);
+
+      await setPlan(1, 'COMPANY_25');
+
+      expect((await ada.status()).enabled).toBe(true);
+      await ada.ask().expect(202);
+    });
+
+    it('is off until the owner offers it, and nobody else may', async () => {
+      const { as, newEmployee, set, owner } = await newTeam('COMPANY_25', 0);
+      const ada = await newEmployee();
+      expect((await ada.status()).enabled).toBe(false);
+      await ada.ask().expect(403);
+      await as(ada)('put', SETTING, { perEmployee: 5 }).expect(403);
+      await as(ada)('get', SETTING).expect(403);
+
+      const manager = await newPerson();
+      const { organizationId } = await prisma.user.findUniqueOrThrow({
+        where: { id: owner.userId },
+      });
+      await prisma.user.update({
+        where: { id: manager.userId },
+        data: { organizationId },
+      });
+      await prisma.organizationManager.create({
+        data: {
+          userId: manager.userId,
+          organizationId: organizationId!,
+          role: 'MANAGER',
+        },
+      });
+      await as(manager)('get', SETTING).expect(200);
+      await as(manager)('put', SETTING, { perEmployee: 5 }).expect(403);
+      await set(1000).expect(400);
+      expect((await ada.status()).enabled).toBe(false);
+    });
+
+    it('is for the profiles an employee may propose changes of', async () => {
+      const { owner, newEmployee } = await newTeam('COMPANY_25');
+      const reader = await newEmployee('READ');
+      const ada = await newEmployee();
+
+      await reader.ask().expect(404);
+      await reader.askFor(ada.profile).expect(404);
+      await reader.askFor(owner.profile).expect(404);
+
+      await ada.ask().expect(202);
+      await worker.runNext();
+      const { job } = await ada.status();
+      await prisma.profileData.update({
+        where: { id: ada.profile.id },
+        data: { visibility: 'INTERNAL' },
+      });
+      await ada.edits(job!.id).expect(404);
+    });
   });
 
   describe('for many profiles of a company', () => {
