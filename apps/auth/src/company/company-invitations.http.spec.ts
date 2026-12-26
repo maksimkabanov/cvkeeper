@@ -208,6 +208,13 @@ describe('invitations to a company', () => {
     expect(calls.some(({ path }) => path === ACCOUNT)).toBe(false);
   });
 
+  it('refuse a password over 72 bytes, and the link goes on', async () => {
+    const owner = await newOwner();
+    const code = await invite(owner);
+    await accept(code, 'x'.repeat(73)).expect(400);
+    await accept(code).expect(200);
+  });
+
   it('let a stopped account in again with a new password', async () => {
     const owner = await newOwner();
     await accept(await invite(owner)).expect(200);

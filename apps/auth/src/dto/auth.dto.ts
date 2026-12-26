@@ -15,15 +15,20 @@ import {
   MinLength,
 } from 'class-validator';
 import { EMAIL_CODE_PATTERN } from '../email-codes/email-code.service';
+import { CleanText } from '../clean-text';
 import { NormalizeEmail } from '../email';
 import { Feature } from '../generated/client';
 import { User } from '../generated/dto/user';
+import { NewPassword } from '../new-password';
 import { AccountPlanDto } from '../plans/account-plans.dto';
 import type { SafeUser } from '../types';
 
 // ==========================================
 // REQUEST DTOs
 // ==========================================
+
+/** As the name of an employee in `api`. */
+const NAME_MAX_LENGTH = 200;
 
 export class LoginDto {
   @ApiProperty({
@@ -61,10 +66,12 @@ export class RegisterDto {
     type: String,
     example: 'John Doe',
     minLength: 2,
+    maxLength: NAME_MAX_LENGTH,
   })
+  @CleanText()
   @IsString()
-  @IsNotEmpty()
   @MinLength(2)
+  @MaxLength(NAME_MAX_LENGTH)
   name!: string;
 
   @ApiProperty({
@@ -75,13 +82,7 @@ export class RegisterDto {
   @IsEmail()
   email!: string;
 
-  @ApiProperty({
-    type: String,
-    example: 'password123',
-    minLength: 6,
-  })
-  @IsString()
-  @MinLength(6)
+  @NewPassword()
   password!: string;
 
   @ApiPropertyOptional({
@@ -143,14 +144,7 @@ export class ResetPasswordDto {
   @Matches(EMAIL_CODE_PATTERN)
   code!: string;
 
-  @ApiProperty({
-    type: String,
-    description: 'New password',
-    minLength: 6,
-    example: 'newPassword123',
-  })
-  @IsString()
-  @MinLength(6)
+  @NewPassword()
   password!: string;
 }
 
@@ -175,14 +169,7 @@ export class ChangePasswordDto {
   @IsNotEmpty()
   currentPassword!: string;
 
-  @ApiProperty({
-    type: String,
-    description: 'New password',
-    minLength: 6,
-    example: 'newPassword123',
-  })
-  @IsString()
-  @MinLength(6)
+  @NewPassword()
   newPassword!: string;
 }
 

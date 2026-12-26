@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "@repo/i18n";
+import { isPasswordTooLong } from "../lib/password";
 import { getLocalizedHref } from "../lib/utils";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
@@ -214,6 +215,10 @@ export function AuthCard({
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
 
+    if ((mode === "register" || mode === "reset") && isPasswordTooLong(password)) {
+      setError(t("authCard.errorPasswordTooLong"));
+      return;
+    }
     switch (mode) {
       case "login":
       case "register":
@@ -321,6 +326,7 @@ export function AuthCard({
               <Input
                 type="text"
                 required
+                maxLength={200}
                 id="name"
                 name="name"
                 autoComplete="name"

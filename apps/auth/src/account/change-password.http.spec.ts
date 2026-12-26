@@ -37,6 +37,16 @@ describe('POST /api/auth/change-password', () => {
     expect(cookiesOf(dropped).join()).not.toContain('Max-Age');
   });
 
+  it('refuses a new password over 72 bytes', async () => {
+    await addUser('too-long@example.com');
+    const here = await device('too-long@example.com');
+    await here('change-password', {
+      ...change,
+      newPassword: 'x'.repeat(73),
+    }).expect(400);
+    await login('too-long@example.com', OLD).expect(200);
+  });
+
   it('answers 403 to a wrong current password and changes nothing', async () => {
     await addUser('wrong@example.com');
     const here = await device('wrong@example.com');

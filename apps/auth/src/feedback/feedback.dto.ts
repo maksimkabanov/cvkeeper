@@ -1,5 +1,4 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { Transform } from 'class-transformer';
 import {
   IsBoolean,
   IsEnum,
@@ -12,6 +11,7 @@ import {
 } from 'class-validator';
 
 import { AdminPageQueryDto } from '../admin/admin.dto';
+import { CleanText } from '../clean-text';
 import { FeedbackType } from '../generated/client';
 
 export const FEEDBACK_TEXT_MAX_LENGTH = 2000;
@@ -32,9 +32,7 @@ export class AddFeedbackDto {
   type?: FeedbackType;
 
   @ApiProperty({ minLength: 1, maxLength: FEEDBACK_TEXT_MAX_LENGTH })
-  @Transform(({ value }: { value: unknown }) =>
-    typeof value === 'string' ? value.trim() : value,
-  )
+  @CleanText()
   @IsString()
   @MinLength(1)
   @MaxLength(FEEDBACK_TEXT_MAX_LENGTH)

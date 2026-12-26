@@ -1,5 +1,4 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { Transform } from 'class-transformer';
 import {
   ArrayUnique,
   IsArray,
@@ -14,6 +13,7 @@ import {
 } from 'class-validator';
 
 import { AdminPageQueryDto } from '../admin/admin.dto';
+import { CleanText } from '../clean-text';
 import { NormalizeEmail } from '../email';
 import { BusinessTask, PlanCode } from '../generated/client';
 import { COMPANY_PLANS } from '../plans/plans';
@@ -22,15 +22,9 @@ const LINE_MAX = 200;
 const COMMENT_MAX = 2000;
 const COMPANY_PLAN_CODES = COMPANY_PLANS.map(({ plan }) => plan);
 
-/** Postgres refuses the character with the code 0 in a text. */
-const Clean = () =>
-  Transform(({ value }: { value: unknown }) =>
-    typeof value === 'string' ? value.replaceAll('\0', '').trim() : value,
-  );
-
 export class AddBusinessRequestDto {
   @ApiProperty({ minLength: 1, maxLength: LINE_MAX })
-  @Clean()
+  @CleanText()
   @IsString()
   @MinLength(1)
   @MaxLength(LINE_MAX)
@@ -43,14 +37,14 @@ export class AddBusinessRequestDto {
   email!: string;
 
   @ApiProperty({ minLength: 1, maxLength: LINE_MAX })
-  @Clean()
+  @CleanText()
   @IsString()
   @MinLength(1)
   @MaxLength(LINE_MAX)
   company!: string;
 
   @ApiPropertyOptional({ maxLength: LINE_MAX })
-  @Clean()
+  @CleanText()
   @IsOptional()
   @IsString()
   @MaxLength(LINE_MAX)
@@ -60,7 +54,7 @@ export class AddBusinessRequestDto {
     maxLength: LINE_MAX,
     description: 'What the person does in the company',
   })
-  @Clean()
+  @CleanText()
   @IsOptional()
   @IsString()
   @MaxLength(LINE_MAX)
@@ -89,7 +83,7 @@ export class AddBusinessRequestDto {
   tasks?: BusinessTask[];
 
   @ApiPropertyOptional({ maxLength: COMMENT_MAX })
-  @Clean()
+  @CleanText()
   @IsOptional()
   @IsString()
   @MaxLength(COMMENT_MAX)
