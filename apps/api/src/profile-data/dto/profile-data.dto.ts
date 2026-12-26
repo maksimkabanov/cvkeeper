@@ -1,4 +1,9 @@
-import { ApiProperty, ApiPropertyOptional, PickType } from '@nestjs/swagger';
+import {
+  ApiProperty,
+  ApiPropertyOptional,
+  OmitType,
+  PickType,
+} from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import {
   IsBoolean,
@@ -12,6 +17,8 @@ import {
   ValidateNested,
 } from 'class-validator';
 import { EmployeeAccess, ProfileVisibility } from '../../generated/client';
+import { ProfileData } from '../../generated/dto/profile_data';
+import { ResumeLookDto } from '../../resume-settings/resume-settings.dto';
 import { IsVersion } from './is-version';
 import { JsonResumeDto } from './json-resume.dto';
 
@@ -51,6 +58,16 @@ export class CreateProfileDataDto {
   @ValidateNested()
   @Type(() => JsonResumeDto)
   content: JsonResumeDto;
+
+  @ApiPropertyOptional({
+    description: 'What the resume looks like. It has no look when not given',
+    type: () => ResumeLookDto,
+  })
+  @ValidateIf((_object: object, value: unknown) => value !== undefined)
+  @IsObject()
+  @ValidateNested()
+  @Type(() => ResumeLookDto)
+  look?: ResumeLookDto;
 
   @ApiPropertyOptional({
     type: String,
@@ -122,6 +139,17 @@ export class UpdateProfileDataDto {
 
   @ApiPropertyOptional({
     description:
+      'What the resume looks like, also to the readers of links that follow the record. Replaces the stored look as a whole',
+    type: () => ResumeLookDto,
+  })
+  @ValidateIf((_object: object, value: unknown) => value !== undefined)
+  @IsObject()
+  @ValidateNested()
+  @Type(() => ResumeLookDto)
+  look?: ResumeLookDto;
+
+  @ApiPropertyOptional({
+    description:
       'Deletes the links to the record in the same change, so that no reader sees it. A refused change deletes none',
   })
   @ValidateIf((_object: object, value: unknown) => value !== undefined)
@@ -176,3 +204,13 @@ export class DuplicateProfileDataDto extends PickType(UpdateProfileDataDto, [
   'title',
   'project',
 ] as const) {}
+
+/** A record as its user gets it. */
+export class ProfileDataDto extends OmitType(ProfileData, ['look'] as const) {
+  @ApiProperty({
+    type: () => ResumeLookDto,
+    nullable: true,
+    description: 'What the resume looks like; null until a look is saved',
+  })
+  look: ResumeLookDto | null;
+}

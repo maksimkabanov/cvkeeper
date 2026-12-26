@@ -23,6 +23,9 @@ export class ResumeLink {
   @ApiProperty({ enum: LinkAccess, enumName: 'LinkAccess' })
   access: LinkAccess;
 
+  @ApiProperty({ type: Boolean })
+  followsProfile: boolean;
+
   @ApiProperty({ type: String })
   templateId: string;
 

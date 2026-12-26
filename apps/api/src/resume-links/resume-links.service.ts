@@ -15,7 +15,6 @@ import {
 } from '../pagination/pagination';
 import { RendererClient } from '../prints/renderer-client';
 import { PrismaService } from '../prisma.service';
-import type { ResumeSettingsDto } from '../resume-settings/resume-settings.dto';
 import { UsersService } from '../users/users.service';
 import {
   CreateResumeLinkDto,
@@ -25,7 +24,13 @@ import {
   UpdateResumeLinkDto,
 } from './dto/resume-link.dto';
 import { HIDDEN_BY_DEFAULT, type HideablePart } from './hidden-parts';
-import { assertTemplate, newCode, settingsToJson } from './link-parts';
+import {
+  assertTemplate,
+  LOOK,
+  lookOf,
+  newCode,
+  settingsToJson,
+} from './link-parts';
 
 const SHOWN = {
   id: true,
@@ -34,14 +39,13 @@ const SHOWN = {
   hidden: true,
   anonymous: true,
   alias: true,
-  templateId: true,
-  settings: true,
+  ...LOOK,
   profileDataId: true,
   createdAt: true,
   updatedAt: true,
   createdById: true,
   createdBy: { select: { sharingBlockedAt: true } },
-  profileData: { select: { title: true } },
+  profileData: { select: { title: true, look: true } },
 } satisfies Prisma.ResumeLinkSelect;
 
 type ShownLink = Prisma.ResumeLinkGetPayload<{ select: typeof SHOWN }>;
@@ -86,6 +90,7 @@ export class ResumeLinksService {
           profileDataId: dto.profileDataId,
           templateId: dto.templateId,
           settings: settingsToJson(dto.settings),
+          followsProfile: dto.followsProfile,
           access: dto.access ?? LinkAccess.ANYONE,
           hidden: dto.hidden ?? HIDDEN_BY_DEFAULT,
           anonymous: dto.anonymous,
@@ -143,6 +148,10 @@ export class ResumeLinksService {
   ): Promise<ResumeLinkDto> {
     const { userId } = account;
     const { access, anonymous, alias, templateId, settings } = dto;
+    // A look chosen for the link is its own from then on
+    const followsProfile =
+      dto.followsProfile ??
+      (templateId !== undefined || settings !== undefined ? false : undefined);
     if (templateId !== undefined)
       await assertTemplate(this.renderer, templateId);
     return this.prisma.$transaction(async (tx) => {
@@ -151,9 +160,10 @@ export class ResumeLinksService {
       const link = await tx.resumeLink.findFirst({
         where: { ...(await this.access.links(userId, tx)), id },
         select: {
+          ...LOOK,
           hidden: true,
           createdById: true,
-          profileData: { select: { organizationId: true } },
+          profileData: { select: { organizationId: true, look: true } },
         },
       });
       if (!link) throw notFound(id);
@@ -161,6 +171,9 @@ export class ResumeLinksService {
         await this.users.assertMayShare(tx, account);
       }
       if (anonymous && !link.profileData.organizationId) throw notOfCompany();
+      // The part of the look that is not given stays as readers have it now
+      const own =
+        followsProfile === false ? lookOf(link, link.profileData) : undefined;
       const changed = await tx.resumeLink.update({
         where: { id },
         data: {
@@ -168,8 +181,11 @@ export class ResumeLinksService {
           hidden: hiddenAfter(link.hidden, dto),
           anonymous,
           alias,
-          templateId,
-          ...(settings !== undefined && { settings: settingsToJson(settings) }),
+          followsProfile,
+          templateId: templateId ?? own?.templateId,
+          ...((settings ?? own) && {
+            settings: settingsToJson(settings ?? own?.settings),
+          }),
         },
         select: SHOWN,
       });
@@ -204,15 +220,15 @@ const notFound = (id: string) =>
   new NotFoundException(`Resume link with ID ${id} not found`);
 
 function toDto(
-  { profileData, settings, hidden, createdById, createdBy, ...link }: ShownLink,
+  { profileData, hidden, createdById, createdBy, ...link }: ShownLink,
   userId: string,
 ): ResumeLinkDto {
   return {
     ...link,
+    ...lookOf(link, profileData),
     mine: createdById === userId,
     opens: createdBy.sharingBlockedAt === null,
     hidden: hidden as HideablePart[],
-    settings: settings as ResumeSettingsDto,
     profileDataTitle: profileData.title,
   };
 }

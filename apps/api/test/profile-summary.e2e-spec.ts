@@ -1,4 +1,5 @@
 import { Test } from '@nestjs/testing';
+import { RendererClient } from '../src/prints/renderer-client';
 import { AccessModule } from '../src/access/access.module';
 import { ProfileAccess } from '../src/access/profile-access';
 import { EntitlementsModule } from '../src/entitlements/entitlements.module';
@@ -50,7 +51,7 @@ describe('summaries of profiles (e2e)', () => {
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({
       imports: [PrismaModule, AccessModule, EntitlementsModule, UsersModule],
-      providers: [ProfileDataService],
+      providers: [ProfileDataService, RendererClient],
     }).compile();
     await moduleRef.init();
     close = () => moduleRef.close();

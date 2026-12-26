@@ -14,6 +14,9 @@ export class ProfileData {
   @ApiProperty({ type: Object })
   content: object;
 
+  @ApiPropertyOptional({ type: Object })
+  look?: object;
+
   @ApiProperty({ type: String })
   createdById: string;
 

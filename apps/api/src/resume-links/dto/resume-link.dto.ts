@@ -97,6 +97,15 @@ export class CreateResumeLinkDto {
   @IsString()
   @MaxLength(ALIAS_MAX_LENGTH)
   alias?: string;
+
+  @ApiPropertyOptional({
+    default: false,
+    description:
+      'Readers get the look saved with the profile; templateId and settings count only while it has none',
+  })
+  @ValidateIf(isGiven)
+  @IsBoolean()
+  followsProfile?: boolean;
 }
 
 export class UpdateResumeLinkDto {
@@ -171,6 +180,14 @@ export class UpdateResumeLinkDto {
   @IsString()
   @MaxLength(ALIAS_MAX_LENGTH)
   alias?: string;
+
+  @ApiPropertyOptional({
+    description:
+      'Whether readers get the look saved with the profile. A change of templateId or settings alone makes it false',
+  })
+  @ValidateIf(isGiven)
+  @IsBoolean()
+  followsProfile?: boolean;
 }
 
 /** At least the links of the largest plan: one answer cannot miss a link that moves meanwhile. */
@@ -222,7 +239,12 @@ export class ResumeLinkDto {
   @ApiProperty({ description: 'Empty when the initials are shown' })
   alias: string;
 
-  @ApiProperty({ example: 'classic' })
+  @ApiProperty({
+    description: 'Readers get the look saved with the profile',
+  })
+  followsProfile: boolean;
+
+  @ApiProperty({ example: 'classic', description: 'As readers get it now' })
   templateId: string;
 
   @ApiProperty({ type: () => ResumeSettingsDto })

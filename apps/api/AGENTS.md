@@ -59,6 +59,8 @@ of emoji. A text that comes another way (a model, the name of a file) goes throu
   the `content` of an individual goes through `Entitlements.withinNames`, after `UsersService.lockActive`.
 - `PATCH` checks `updatedAt`, writes and returns in one statement: never read the record back separately. Keep the column
   at `TIMESTAMP(3)`, as it is compared exactly. A client that sends `content` must send `updatedAt`.
+- `look` (the template and its settings) belongs to the profile and is saved with it; links that follow it show it to readers.
+  It is null until one is saved, a template the renderer does not know is refused, and a change of it alone is told to no employee.
 - `project` is the user's own note: never part of the resume, never copied to a duplicate.
 - A new text field of the document goes into one of the lists of `replace-text.ts`, or into the unsearched fields of
   `replace-text.spec.ts`.
@@ -186,7 +188,10 @@ of emoji. A text that comes another way (a model, the name of a file) goes throu
   links to all its profiles together: take the filter from `ProfileAccess.links`. The routes under
   `/api/shared-resumes/:code` and `/api/shared-offers/:code` work without an account, as only the counts of the site do besides
   them, so they are limited by IP address.
-- Readers get the profile as it was last saved, so every way to change `ProfileData.content` changes what they see: the
+- What a link looks like is asked of `lookOf` only: a link with `followsProfile` has the look of its profile, others one of their
+  own. A change of `templateId` or `settings` that says nothing of `followsProfile` makes it false, as a tab opened before that
+  field existed sends.
+- Readers get the profile as it was last saved, so every way to change `ProfileData.content` or `look` changes what they see: the
   workplace must warn the owner before it. What the owner hides is cut from it by `withoutHidden` before the renderer sees
   it: a new part goes into `HIDEABLE_PARTS` and there.
 - The answer is JSON with the document inside, not HTML: opened by its address, a page of a stranger would run on our origin.

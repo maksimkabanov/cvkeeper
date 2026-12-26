@@ -34,6 +34,7 @@ import { ReplaceTextService } from './replace-text.service';
 import {
   CreateProfileDataDto,
   DuplicateProfileDataDto,
+  ProfileDataDto,
   UpdateProfileDataDto,
 } from './dto/profile-data.dto';
 import {
@@ -46,7 +47,6 @@ import {
   ReplaceResultDto,
   ReplaceTextDto,
 } from './dto/replace-text.dto';
-import { ProfileData as ProfileDataDto } from '../generated/dto/profile_data';
 
 @ApiTags('profile-data')
 @ApiBearerAuth()

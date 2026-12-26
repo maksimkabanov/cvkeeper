@@ -126,6 +126,48 @@ describe('records of a user (e2e)', () => {
       await expect(profiles.findOne(id, userId)).resolves.toEqual(saved[0]);
     });
 
+    it('keep their look until another is saved, and give it to a copy', async () => {
+      const account = accountOf(userId);
+      const look = {
+        templateId: 'modern',
+        settings: { font: 'inter' as const },
+      };
+      const { id } = await addProfile();
+      await expect(profiles.findOne(id, userId)).resolves.toMatchObject({
+        look: null,
+      });
+
+      await profiles.update(id, account, { look });
+      const renamed = await profiles.update(id, account, { title: 'New' });
+      expect(renamed).toMatchObject({ title: 'New', look });
+      await expect(profiles.duplicate(id, account)).resolves.toMatchObject({
+        look,
+      });
+    });
+
+    it('take no look links could not be shown with, but are saved while templates cannot be checked', async () => {
+      const account = accountOf(userId);
+      const { id } = await addProfile();
+      const change = {
+        title: 'New',
+        look: { templateId: 'gone', settings: {} },
+      };
+
+      sharedPage.mockRejectedValueOnce(new RendererRefusal(404));
+      await expect(profiles.update(id, account, change)).rejects.toThrow(
+        BadRequestException,
+      );
+      await expect(profiles.findOne(id, userId)).resolves.toMatchObject({
+        title: 'CV',
+        look: null,
+      });
+
+      sharedPage.mockRejectedValueOnce(new RendererRefusal(503));
+      await expect(profiles.update(id, account, change)).resolves.toMatchObject(
+        change,
+      );
+    });
+
     it('answers 404 when the profile is deleted at the same moment', async () => {
       const { id } = await addProfile();
       let refused: Promise<void> | undefined;
@@ -206,6 +248,67 @@ describe('records of a user (e2e)', () => {
 
       await links.update(id, accountOf(userId), { hidden: [] });
       await expect(readerSees()).resolves.toMatchObject({ data: content });
+    });
+
+    describe('that follow their profile', () => {
+      const LOOK = {
+        templateId: 'modern',
+        settings: { language: 'es' as const, accentColor: '#112233' },
+      };
+      const OWN = { templateId: 'classic', settings: {} };
+
+      const readerSees = async (code: string) => {
+        sharedPage.mockClear();
+        await shared.page(() => openLinks.open(code, undefined), {
+          ticket: randomUUID(),
+          signal: new AbortController().signal,
+        });
+        return sharedPage.mock.calls[0]?.[0];
+      };
+
+      it('show its saved look, and their own before one is saved', async () => {
+        const account = accountOf(userId);
+        const { id } = await addProfile();
+        const link = await links.create(account, {
+          profileDataId: id,
+          ...OWN,
+          followsProfile: true,
+        });
+        expect(link).toMatchObject({ ...OWN, followsProfile: true });
+        await expect(readerSees(link.code)).resolves.toMatchObject(OWN);
+
+        await profiles.update(id, account, { look: LOOK });
+        await expect(readerSees(link.code)).resolves.toMatchObject(LOOK);
+        const { items } = await links.findPage(account, {});
+        expect(items).toEqual([expect.objectContaining(LOOK)]);
+      });
+
+      it('stop when a look is chosen for the link, and may follow again', async () => {
+        const account = accountOf(userId);
+        const { id } = await profiles.create(account, {
+          title: 'CV',
+          content: {},
+          look: LOOK,
+        });
+        const link = await links.create(account, { profileDataId: id, ...OWN });
+        expect(link).toMatchObject({ ...OWN, followsProfile: false });
+
+        const following = await links.update(link.id, account, {
+          followsProfile: true,
+        });
+        expect(following).toMatchObject(LOOK);
+        // Other options leave it as it is
+        await expect(
+          links.update(link.id, account, { access: 'SIGNED_IN' }),
+        ).resolves.toMatchObject({ followsProfile: true });
+        await expect(
+          links.update(link.id, account, { templateId: 'simple' }),
+        ).resolves.toMatchObject({
+          templateId: 'simple',
+          settings: LOOK.settings,
+          followsProfile: false,
+        });
+      });
     });
 
     it('hides the phone and the references unless told otherwise', async () => {

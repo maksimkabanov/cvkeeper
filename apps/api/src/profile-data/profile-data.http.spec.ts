@@ -778,6 +778,22 @@ describe('profile-data HTTP API', () => {
       }
     });
 
+    it.each([
+      ['no template', { settings: {} }],
+      ['no settings', { templateId: 'classic' }],
+      [
+        'an unknown setting',
+        { templateId: 'classic', settings: { colour: 'red' } },
+      ],
+      ['nothing', null],
+    ])('rejects a look with %s', async (_name, look) => {
+      await request(app.getHttpServer())
+        .post(PROFILES)
+        .set(asUser('user-a'))
+        .send({ title: 'CV', content: {}, look })
+        .expect(400);
+    });
+
     it('rejects a field outside JSON Resume deep inside content', async () => {
       const { body } = await request(app.getHttpServer())
         .post(PROFILES)
