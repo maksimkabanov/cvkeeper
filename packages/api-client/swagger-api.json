@@ -359,7 +359,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ReplaceQueryDto"
+                "$ref": "#/components/schemas/ReplacePreviewDto"
               }
             }
           }
@@ -384,7 +384,7 @@
             "bearer": []
           }
         ],
-        "summary": "Find a text in all profile data of the user",
+        "summary": "Find a text in the chosen profile data of the user, or in all",
         "tags": [
           "profile-data"
         ]
@@ -5304,7 +5304,7 @@
           }
         }
       },
-      "ReplaceQueryDto": {
+      "ReplacePreviewDto": {
         "type": "object",
         "properties": {
           "find": {
@@ -5328,6 +5328,14 @@
             "type": "boolean",
             "default": true,
             "description": "Skip matches inside a longer word"
+          },
+          "profileIds": {
+            "maxItems": 2000,
+            "description": "Look only in these records; without it, in all. Those the user may not change are left out",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "required": [
