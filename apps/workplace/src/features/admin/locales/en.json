@@ -134,6 +134,37 @@
         "MANAGERS": "Manager limit"
       }
     },
+    "businessRequests": {
+      "title": "Requests of companies",
+      "state": "Show",
+      "states": {
+        "waiting": "Waiting",
+        "answered": "Answered",
+        "all": "All"
+      },
+      "waitingCount": "Waiting: {count}",
+      "larger": "More than 300 employees",
+      "price": "{price} a month without VAT",
+      "tasks": {
+        "ONE_STYLE": "All resumes in one style",
+        "CLIENT_OFFERS": "Showing people to clients",
+        "TAILORING": "Resumes for a client’s request",
+        "RECRUITING": "Resumes of candidates",
+        "OTHER": "Something else"
+      },
+      "language": "Language of the page: {language}",
+      "write": "Write an email",
+      "invite": "Make a plan link",
+      "answer": "Mark as answered",
+      "reopen": "Waits again",
+      "answeredAt": "Answered {date}",
+      "delete": "Delete",
+      "deleteTitle": "Delete the request?",
+      "deleteText": "The request of {company} is deleted for good.",
+      "empty": "Nothing here.",
+      "loadFailed": "Could not load the requests",
+      "saveFailed": "Could not save the change. Try again."
+    },
     "feedback": {
       "title": "Feedback",
       "openCount": "Open: {count}",
