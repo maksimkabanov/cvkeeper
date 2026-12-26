@@ -1,39 +1,9 @@
-import Image from "next/image";
-import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { type Locale } from "@repo/i18n";
-import { cn, getLocalizedHref } from "@repo/ui/lib/utils";
 import { resources } from "../../lib/i18n";
 import { signInPath, signUpPath } from "../../lib/site";
-import { templateShot, type TemplateId } from "../../lib/template-shots";
 import { buttonClass } from "../button-link";
-
-/** The same resume three times, back to front. */
-const SHEETS: {
-  template: TemplateId;
-  color: "teal" | "slate";
-  className: string;
-  fromX: string;
-}[] = [
-  {
-    template: "banner",
-    color: "slate",
-    className: "left-0 top-[9%] w-[56%] -rotate-9 [animation-delay:150ms]",
-    fromX: "35%",
-  },
-  {
-    template: "classic",
-    color: "slate",
-    className: "right-0 top-[7%] w-[56%] rotate-8 [animation-delay:150ms]",
-    fromX: "-35%",
-  },
-  {
-    template: "highlight",
-    color: "teal",
-    className: "left-[18%] top-0 w-[64%] -rotate-1",
-    fromX: "0",
-  },
-];
+import { LiveExample } from "./live-example";
 
 /** The whole way from here to a resume, at the bottom of the first screen. Not links: the button above is the way in. */
 function Steps({ locale }: { locale: Locale }) {
@@ -65,68 +35,47 @@ function Steps({ locale }: { locale: Locale }) {
 }
 
 /**
- * The first screen. It is kept low enough for the steps under it, and on a laptop the start of the next section, to
- * show without scrolling: otherwise visitors take it for the whole page.
+ * The first screen: what the product does, shown rather than told. On a laptop the steps under it are on screen without
+ * scrolling, on a phone the edge of the example is: otherwise visitors take it for the whole page.
  */
 export function Hero({ locale }: { locale: Locale }) {
   const { hero } = resources[locale].home;
   const { nav } = resources[locale];
-  const { items } = resources[locale].templates;
 
   return (
     <>
-      <section className="overflow-hidden bg-mist">
-        <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-8 px-4 pt-8 sm:px-6 sm:pt-12 lg:grid-cols-[1.15fr_1fr] lg:pt-10">
-          <div className="lg:pb-10">
+      <section className="bg-pine text-white">
+        <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-8 px-4 py-8 sm:px-6 sm:py-10 lg:grid-cols-[1.1fr_1fr] lg:gap-14">
+          <div>
             <h1 className="text-[2.35rem] leading-[1.04] font-semibold tracking-[-0.04em] sm:text-6xl">
               {hero.title}{" "}
-              <span className="block text-primary">{hero.titleAccent}</span>
+              <span className="block text-marker">{hero.titleAccent}</span>
             </h1>
-            <p className="mt-4 max-w-lg text-lg leading-snug text-muted-foreground sm:mt-5 sm:text-xl sm:leading-relaxed">
+            <p className="mt-4 max-w-lg text-lg leading-snug text-white/80 sm:mt-5 sm:text-xl sm:leading-relaxed">
               {hero.subtitle}
             </p>
-            <div className="mt-6 flex flex-col gap-3 sm:mt-7 sm:flex-row">
-              <a href={signUpPath(locale)} className={buttonClass("primary")}>
-                {nav.create}
-                <ArrowRight className="size-4" aria-hidden />
-              </a>
-              <Link
-                href={getLocalizedHref("about", locale)}
-                className={buttonClass("outline")}
-              >
-                {nav.about}
-              </Link>
-            </div>
+            <a
+              href={signUpPath(locale)}
+              className={buttonClass(
+                "primary",
+                "mt-6 w-full bg-marker text-pine hover:bg-white focus-visible:ring-white/60 sm:mt-8 sm:w-auto",
+              )}
+            >
+              {nav.create}
+              <ArrowRight className="size-4" aria-hidden />
+            </a>
             {/* On a wide screen, "Sign in" is in the header; on a phone it hides in the menu. */}
-            <p className="mt-4 text-muted-foreground lg:hidden">
+            <p className="mt-4 text-white/75 lg:hidden">
               {hero.account}{" "}
               <a
                 href={signInPath(locale)}
-                className="font-medium text-primary underline underline-offset-4"
+                className="font-medium text-white underline underline-offset-4"
               >
                 {nav.signIn}
               </a>
             </p>
           </div>
-
-          {/* Shorter than the sheets: they run off the bottom edge of the section. */}
-          <div className="relative mx-auto aspect-[1/0.5] w-full max-w-[34rem] lg:aspect-[1/0.88] lg:max-w-none">
-            {SHEETS.map(({ template, color, className, fromX }) => (
-              <Image
-                key={template}
-                src={templateShot(locale, template, color)}
-                alt={hero.imageAlt.replace("{template}", items[template].name)}
-                unoptimized
-                loading="eager"
-                fetchPriority={template === "highlight" ? "high" : "auto"}
-                style={{ "--from-x": fromX } as React.CSSProperties}
-                className={cn(
-                  "sheet-in absolute rounded-[4px] shadow-sheet",
-                  className,
-                )}
-              />
-            ))}
-          </div>
+          <LiveExample texts={hero.example} />
         </div>
       </section>
       <Steps locale={locale} />
