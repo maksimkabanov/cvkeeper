@@ -2,20 +2,25 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { notifications } from "@mantine/notifications";
 import { nextNotice } from "@repo/api-client/wait-notice";
 import { isFileGone } from "../../downloads/model/handover";
+import { zip, type ZippedFile } from "../../downloads/model/zip";
 import { useSaveFile } from "../../downloads/save-file-context";
 import { reportError } from "../../error-reports/report-error";
 import { useNameLimit } from "../../name-limit/name-limit-context";
 import { usePlanOffer } from "../../plans/offer-context";
 import { useProfileT } from "../../profile-data/i18n";
-import type { PrintRequest } from "../api";
+import { printAllowance, type PrintRequest } from "../api";
 import { printFailureOf } from "../model/print-failure";
-import { printProblemOf } from "../model/print-problem";
+import { printProblemOf, refusesNext } from "../model/print-problem";
 import { rememberPrint, runningPrint, type RunningPrint } from "../model/running-print";
 import { addPrint, printedResume, type PrintJob } from "../print-resume";
-import { PrintContext } from "../prints-context";
+import { PrintContext, type LoadPrint } from "../prints-context";
 
 const NOTICE_ID = "print";
+const BATCH_NOTICE_ID = "prints";
 const TICK_MS = 1_000;
+
+/** A reload would lose the PDFs that are ready. */
+const askToStay = (event: BeforeUnloadEvent) => event.preventDefault();
 
 /**
  * Makes PDFs for any page (`usePrints`), so a print outlives the dialog that
@@ -101,6 +106,55 @@ export function PrintsProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  /** Prints one after another, as the api does with those of one user, and saves what has come out as a ZIP. */
+  const finishAll = async (prints: LoadPrint[], archiveName: string, onStart: () => void) => {
+    const { remaining } = await printAllowance();
+    if (remaining < prints.length) {
+      offerPlans("PRINTS", tr("resumeEditor.pdfsTooFew", { count: prints.length, remaining }));
+      return;
+    }
+    onStart();
+    const files: ZippedFile[] = [];
+    let problem: { error: unknown } | undefined;
+    const show = (index: number) => {
+      const notice = {
+        id: BATCH_NOTICE_ID,
+        loading: true,
+        title: tr("resumeEditor.pdfsMaking", { number: index + 1, count: prints.length }),
+        message: tr("resumeEditor.pdfsStay"),
+        autoClose: false,
+        withCloseButton: false,
+      } as const;
+      notifications.show(notice);
+      notifications.update(notice);
+    };
+    window.addEventListener("beforeunload", askToStay);
+    try {
+      for (const [index, load] of prints.entries()) {
+        show(index);
+        try {
+          const { fileName, request } = await load();
+          const job = await addPrint(request);
+          const { pdf } = await printedResume(job.id, job, () => undefined);
+          files.push({ name: fileName, data: new Uint8Array(await pdf.arrayBuffer()) });
+        } catch (error) {
+          problem ??= { error };
+          if (refusesNext(error)) break;
+        }
+      }
+    } finally {
+      window.removeEventListener("beforeunload", askToStay);
+      notifications.hide(BATCH_NOTICE_ID);
+    }
+    if (files.length > 0) saveFile({ name: archiveName, blob: zip(files) });
+    if (!problem) return;
+    if (files.length > 0) {
+      const values = { ready: files.length, count: prints.length };
+      notifications.show({ color: "orange", message: tr("resumeEditor.pdfsPartly", values) });
+    }
+    throw problem.error;
+  };
+
   const oneAtATime = async (work: () => Promise<void>) => {
     if (busy.current) return;
     busy.current = true;
@@ -116,9 +170,9 @@ export function PrintsProvider({ children }: { children: ReactNode }) {
   };
 
   // The latest functions, as the language may change while the page is open
-  const run = useRef({ finish, oneAtATime });
+  const run = useRef({ finish, finishAll, oneAtATime });
   useEffect(() => {
-    run.current = { finish, oneAtATime };
+    run.current = { finish, finishAll, oneAtATime };
   });
 
   const print = useCallback(
@@ -127,6 +181,12 @@ export function PrintsProvider({ children }: { children: ReactNode }) {
         const job = await addPrint(request);
         await run.current.finish({ id: job.id, fileName }, job);
       }),
+    [],
+  );
+
+  const printAll = useCallback(
+    (prints: LoadPrint[], archiveName: string, onStart: () => void) =>
+      run.current.oneAtATime(() => run.current.finishAll(prints, archiveName, onStart)),
     [],
   );
 
@@ -143,6 +203,6 @@ export function PrintsProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
-  const context = useMemo(() => ({ printing, print }), [printing, print]);
+  const context = useMemo(() => ({ printing, print, printAll }), [printing, print, printAll]);
   return <PrintContext.Provider value={context}>{children}</PrintContext.Provider>;
 }

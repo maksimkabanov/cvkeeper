@@ -60,8 +60,8 @@ How it opens (decided on 2026-12-26):
 4. Everybody: a company without a plan stays free, with small limits.
 
 [Tailoring to a vacancy](roadmap/27-tailoring-to-a-vacancy.md) works for profiles of companies too. After the first
-version: clearer suggestions for uploaded resumes and notifications by email (item 6), the Tasks screen (item 4), [5. Printing through the queue](roadmap/05-printing-through-the-queue.md)
-in batches, and DOCX files ([item 10](roadmap/10-reading-a-resume-file.md)).
+version: clearer suggestions for uploaded resumes and notifications by email (item 6), the Tasks screen (item 4)
+and DOCX files ([item 10](roadmap/10-reading-a-resume-file.md)).
 
 ### On request
 

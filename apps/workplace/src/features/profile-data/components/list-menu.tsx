@@ -1,5 +1,5 @@
 import { ActionIcon, Menu } from "@mantine/core";
-import { Eye, Handshake, Palette, Replace, SlidersHorizontal, Sparkles } from "lucide-react";
+import { Eye, FileDown, Handshake, Palette, Replace, SlidersHorizontal, Sparkles } from "lucide-react";
 import { useCompany } from "../../company/use-company";
 import { useProfileT } from "../i18n";
 import { choiceOf, type ChoiceAction } from "../model/choice";
@@ -9,6 +9,7 @@ const NO_GROUP = "none";
 
 const ICONS = {
   replace: Replace,
+  pdfs: FileDown,
   look: Palette,
   tailor: Sparkles,
   sharing: Eye,

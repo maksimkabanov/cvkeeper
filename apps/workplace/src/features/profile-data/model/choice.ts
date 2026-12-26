@@ -13,7 +13,12 @@ type Choice = {
   max?: number;
   /** Only for managers of a company. */
   company?: true;
+  /** Also for employees who only read what the company shares with them. */
+  readers?: true;
 };
+
+/** They are printed one after another, a second or two each, while the page is open. */
+const PDFS_MAX = 20;
 
 /** What is done with several profiles that are chosen in the list first. */
 export const CHOICES = {
@@ -24,6 +29,7 @@ export const CHOICES = {
     max: requestSchema("CreateTailoringsDto").properties?.profileIds?.maxItems ?? 1,
     company: true,
   },
+  pdfs: { title: "profiles.choice.pdfs", max: PDFS_MAX, readers: true },
   look: { title: "profiles.choice.look" },
   sharing: { title: "company.sharing.many", company: true },
   offer: { title: "company.search.toOffer", max: PEOPLE_MAX, company: true },
