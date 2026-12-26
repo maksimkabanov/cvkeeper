@@ -3,6 +3,10 @@
 A copy of a built-in template's `template.hbs`, `style.css` and fonts that the user edits. It has no settings panel
 (the resume language still applies: it sets the labels); it is only validated.
 
+Decided on 2026-12-26: the editor below is not the first step, as managers do not write HTML. The first company that asks for a
+template of its own sends an example, and we make the template for it. Open: where such a template is kept, as this
+repository is public and its name and look belong to the company.
+
 - **Editor:** CodeMirror with HBS and CSS tabs beside a live preview on the sample resume or a chosen profile; errors
   with line and column.
 - **Validation** (a renderer endpoint), on save and as the user types:
