@@ -15,6 +15,7 @@ import type { useLook } from "./use-template-choice";
 export function LookPanes({
   look: { failed, retry, chosen, chooseTemplate, chooseSetting },
   content,
+  anonymous,
   picker,
   options,
   drawerZIndex,
@@ -23,6 +24,8 @@ export function LookPanes({
   look: ReturnType<typeof useLook>;
   /** The resume shown, for the sections it has. */
   content: JsonResume | undefined;
+  /** Shown without what names the person. */
+  anonymous?: boolean;
   picker?: ReactNode;
   /** More about what the pages show, above the template; on narrow screens in the panel with the look. */
   options?: ReactNode;
@@ -47,6 +50,7 @@ export function LookPanes({
       template={chosen.template}
       shown={chosen.shown}
       content={content}
+      anonymous={anonymous}
       onChange={chooseSetting}
     />
   );

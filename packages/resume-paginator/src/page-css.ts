@@ -43,6 +43,20 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   left: var(--pg-margin-left);
 }
 .pg-body > * { display: flow-root; margin: 0; }
+.pg-footer {
+  position: absolute;
+  right: var(--pg-margin-right);
+  bottom: 6mm;
+  left: var(--pg-margin-left);
+  display: flex;
+  justify-content: space-between;
+  gap: 8mm;
+  color: #555c66;
+  font: 8pt/1.2 var(--font, sans-serif);
+}
+.pg-footer[hidden] { display: none; }
+.pg-footer-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pg-footer-number { flex: none; margin-left: auto; }
 .pg-measure {
   position: absolute;
   top: 0;
