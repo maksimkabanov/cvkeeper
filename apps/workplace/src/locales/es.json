@@ -154,19 +154,20 @@
     "limitReached": "Una cuenta puede tener hasta {limit} perfiles. Elimina uno que ya no necesites para añadir otro.",
     "start": {
       "blank": {
-        "title": "Perfil vacío",
-        "text": "Rellena las secciones tú mismo."
+        "title": "Empezar desde cero",
+        "text": "Paso a paso: contacto, trabajo, formación, habilidades."
       },
       "json": {
         "title": "Desde JSON",
         "text": "Importa un archivo JSON Resume."
       },
       "pdf": {
-        "text": "La IA rellena un perfil a partir de tu PDF."
+        "text": "La IA rellena el perfil con tu archivo y tú lo revisas.",
+        "readyText": "Revísalo y guárdalo como perfil."
       }
     },
     "pdf": {
-      "import": "Reconocer currículum",
+      "import": "Subir un currículum en PDF",
       "title": "Reconocer un currículum",
       "text": "La IA lee tu currículum y rellena un perfil nuevo. Puede equivocarse, así que revisa el resultado. No se importan la foto ni los enlaces cuya dirección no está escrita.",
       "privacy": "El archivo se envía a Anthropic, cuya IA lo lee. Borramos el archivo en cuanto se lee y guardamos el resultado hasta que lo guardes, como máximo 7 días.",

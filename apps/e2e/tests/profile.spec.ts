@@ -8,8 +8,9 @@ test("a profile is made, saved and downloaded as a PDF", async ({ page }) => {
 
   await createProfile(page, "Analyst");
 
+  // As given at the sign-up
   const name = page.getByLabel("Full name");
-  await name.fill("Ada Lovelace");
+  await expect(name).toHaveValue("Ada Lovelace");
   await expect(page.getByText("Unsaved", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Save", exact: true }).click();
   await expect(page.getByText("Unsaved", { exact: true })).toBeHidden();

@@ -62,6 +62,8 @@ const JoinPage = lazy(() => loadPage(() => import("../pages/join").then((page) =
 
 export type AuthContextValue = {
   accountId: string;
+  /** As given at the sign-up: what the first resume of the person starts with. */
+  person: { name: string; email: string };
   /** Shows the admin switch and pages; every admin route of the server checks the access itself. */
   isAdmin: boolean;
   /** A company made the account for its employee, and only it changes the email or deletes the account. */
@@ -498,6 +500,7 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
     <AuthContext.Provider
       value={{
         accountId: account.id,
+        person: { name: account.name, email: account.email },
         isAdmin: account.admin === true,
         ofCompany: account.ofCompany === true,
         newPlans: account.newPlans,

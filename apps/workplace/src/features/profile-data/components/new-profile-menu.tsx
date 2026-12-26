@@ -5,7 +5,7 @@ import { PickFile } from "../../../components/pick-file";
 import { useProfileT } from "../i18n";
 import type { PdfImportAction } from "./pdf-import";
 
-/** The one button that adds a profile: blank, from a PDF or, for an admin, from a file of JSON. */
+/** The one button that adds a profile: from a PDF, from scratch or, for an admin, from a file of JSON. */
 export function NewProfileMenu({
   pdf,
   onBlank,
@@ -47,13 +47,13 @@ export function NewProfileMenu({
             </Button>
           </Menu.Target>
           <Menu.Dropdown>
+            {pdf && item(pdf.label, tr("profiles.start.pdf.text"), pdf.icon, pdf.open)}
             {item(
               tr("profiles.start.blank.title"),
               tr("profiles.start.blank.text"),
               <Plus size={18} />,
               onBlank,
             )}
-            {pdf && item(pdf.label, tr("profiles.start.pdf.text"), pdf.icon, pdf.open)}
             {onJson &&
               item(
                 tr("profiles.start.json.title"),

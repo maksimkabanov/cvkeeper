@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page } from "@playwright/test";
 import { test } from "./test";
-import { newAccount, signUp } from "./account";
+import { createProfile, newAccount, signUp } from "./account";
 
 /** What keeps people from using the page, by the rules of WCAG 2.2 A and AA. */
 async function barriersOf(page: Page): Promise<string[]> {
@@ -39,11 +39,7 @@ test("the workplace has no barriers and is used from the keyboard", async ({ pag
   await page.keyboard.press("Enter");
   await expect(page.getByRole("main")).toBeFocused();
 
-  await page.getByRole("button", { name: "Blank profile" }).click();
-  const names = page.getByRole("dialog");
-  await expect(names.getByRole("button", { name: "Close" })).toBeVisible();
-  await names.getByLabel("Profile title").fill("Analyst");
-  await names.getByRole("button", { name: "Create" }).click();
+  await createProfile(page, "Analyst");
   await page.getByLabel("Full name").fill("Ada Lovelace");
   expect.soft(await barriersOf(page), "the profile editor").toEqual([]);
 

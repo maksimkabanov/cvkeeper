@@ -7,6 +7,11 @@ async function loseSessionWhileEditing(page: Page, account: Account): Promise<vo
   await signUp(page, account);
   await createProfile(page, "Analyst");
   await page.getByLabel("Full name").fill("Ada Lovelace");
+  // The app stores the language of a new account a moment after the sign-up: that request would meet the lost session
+  // before "Save" does
+  await expect
+    .poll(async () => ((await (await page.request.get("/api/preferences")).json()) as { language: unknown }).language)
+    .toBe("en");
   await page.context().clearCookies();
   await page.getByRole("button", { name: "Save", exact: true }).click();
   await expect(page.getByRole("dialog", { name: "Your session has ended" })).toBeVisible();
