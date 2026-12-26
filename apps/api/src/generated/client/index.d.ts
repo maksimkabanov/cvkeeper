@@ -4594,6 +4594,7 @@ export namespace Prisma {
     limitsId: number
     createdAt: number
     employeeTailorings: number
+    look: number
     _all: number
   }
 
@@ -4628,6 +4629,7 @@ export namespace Prisma {
     limitsId?: true
     createdAt?: true
     employeeTailorings?: true
+    look?: true
     _all?: true
   }
 
@@ -4723,6 +4725,7 @@ export namespace Prisma {
     limitsId: string
     createdAt: Date
     employeeTailorings: number
+    look: JsonValue | null
     _count: OrganizationCountAggregateOutputType | null
     _avg: OrganizationAvgAggregateOutputType | null
     _sum: OrganizationSumAggregateOutputType | null
@@ -4750,6 +4753,7 @@ export namespace Prisma {
     limitsId?: boolean
     createdAt?: boolean
     employeeTailorings?: boolean
+    look?: boolean
     users?: boolean | Organization$usersArgs<ExtArgs>
     managers?: boolean | Organization$managersArgs<ExtArgs>
     employees?: boolean | Organization$employeesArgs<ExtArgs>
@@ -4768,6 +4772,7 @@ export namespace Prisma {
     limitsId?: boolean
     createdAt?: boolean
     employeeTailorings?: boolean
+    look?: boolean
   }, ExtArgs["result"]["organization"]>
 
   export type OrganizationSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -4776,6 +4781,7 @@ export namespace Prisma {
     limitsId?: boolean
     createdAt?: boolean
     employeeTailorings?: boolean
+    look?: boolean
   }, ExtArgs["result"]["organization"]>
 
   export type OrganizationSelectScalar = {
@@ -4784,9 +4790,10 @@ export namespace Prisma {
     limitsId?: boolean
     createdAt?: boolean
     employeeTailorings?: boolean
+    look?: boolean
   }
 
-  export type OrganizationOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "limitsId" | "createdAt" | "employeeTailorings", ExtArgs["result"]["organization"]>
+  export type OrganizationOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "limitsId" | "createdAt" | "employeeTailorings" | "look", ExtArgs["result"]["organization"]>
   export type OrganizationInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     users?: boolean | Organization$usersArgs<ExtArgs>
     managers?: boolean | Organization$managersArgs<ExtArgs>
@@ -4829,6 +4836,11 @@ export namespace Prisma {
        * by the company; 0 while its owner has not offered it.
        */
       employeeTailorings: number
+      /**
+       * The template and its settings a new profile starts with, see ResumeLookDto;
+       * empty while its owner has chosen none.
+       */
+      look: Prisma.JsonValue | null
     }, ExtArgs["result"]["organization"]>
     composites: {}
   }
@@ -5266,6 +5278,7 @@ export namespace Prisma {
     readonly limitsId: FieldRef<"Organization", 'String'>
     readonly createdAt: FieldRef<"Organization", 'DateTime'>
     readonly employeeTailorings: FieldRef<"Organization", 'Int'>
+    readonly look: FieldRef<"Organization", 'Json'>
   }
     
 
@@ -27061,7 +27074,8 @@ export namespace Prisma {
     name: 'name',
     limitsId: 'limitsId',
     createdAt: 'createdAt',
-    employeeTailorings: 'employeeTailorings'
+    employeeTailorings: 'employeeTailorings',
+    look: 'look'
   };
 
   export type OrganizationScalarFieldEnum = (typeof OrganizationScalarFieldEnum)[keyof typeof OrganizationScalarFieldEnum]
@@ -27435,6 +27449,20 @@ export namespace Prisma {
 
 
   /**
+   * Reference to a field of type 'Json'
+   */
+  export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Json'>
+    
+
+
+  /**
+   * Reference to a field of type 'QueryMode'
+   */
+  export type EnumQueryModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'QueryMode'>
+    
+
+
+  /**
    * Reference to a field of type 'Boolean'
    */
   export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
@@ -27452,20 +27480,6 @@ export namespace Prisma {
    * Reference to a field of type 'ManagerRole[]'
    */
   export type ListEnumManagerRoleFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ManagerRole[]'>
-    
-
-
-  /**
-   * Reference to a field of type 'Json'
-   */
-  export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Json'>
-    
-
-
-  /**
-   * Reference to a field of type 'QueryMode'
-   */
-  export type EnumQueryModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'QueryMode'>
     
 
 
@@ -27722,6 +27736,7 @@ export namespace Prisma {
     limitsId?: StringFilter<"Organization"> | string
     createdAt?: DateTimeFilter<"Organization"> | Date | string
     employeeTailorings?: IntFilter<"Organization"> | number
+    look?: JsonNullableFilter<"Organization">
     users?: UserListRelationFilter
     managers?: OrganizationManagerListRelationFilter
     employees?: EmployeeListRelationFilter
@@ -27739,6 +27754,7 @@ export namespace Prisma {
     limitsId?: SortOrder
     createdAt?: SortOrder
     employeeTailorings?: SortOrder
+    look?: SortOrderInput | SortOrder
     users?: UserOrderByRelationAggregateInput
     managers?: OrganizationManagerOrderByRelationAggregateInput
     employees?: EmployeeOrderByRelationAggregateInput
@@ -27759,6 +27775,7 @@ export namespace Prisma {
     limitsId?: StringFilter<"Organization"> | string
     createdAt?: DateTimeFilter<"Organization"> | Date | string
     employeeTailorings?: IntFilter<"Organization"> | number
+    look?: JsonNullableFilter<"Organization">
     users?: UserListRelationFilter
     managers?: OrganizationManagerListRelationFilter
     employees?: EmployeeListRelationFilter
@@ -27776,6 +27793,7 @@ export namespace Prisma {
     limitsId?: SortOrder
     createdAt?: SortOrder
     employeeTailorings?: SortOrder
+    look?: SortOrderInput | SortOrder
     _count?: OrganizationCountOrderByAggregateInput
     _avg?: OrganizationAvgOrderByAggregateInput
     _max?: OrganizationMaxOrderByAggregateInput
@@ -27792,6 +27810,7 @@ export namespace Prisma {
     limitsId?: StringWithAggregatesFilter<"Organization"> | string
     createdAt?: DateTimeWithAggregatesFilter<"Organization"> | Date | string
     employeeTailorings?: IntWithAggregatesFilter<"Organization"> | number
+    look?: JsonNullableWithAggregatesFilter<"Organization">
   }
 
   export type OrganizationBrandWhereInput = {
@@ -29367,6 +29386,7 @@ export namespace Prisma {
     limitsId: string
     createdAt?: Date | string
     employeeTailorings?: number
+    look?: NullableJsonNullValueInput | InputJsonValue
     users?: UserCreateNestedManyWithoutOrganizationInput
     managers?: OrganizationManagerCreateNestedManyWithoutOrganizationInput
     employees?: EmployeeCreateNestedManyWithoutOrganizationInput
@@ -29384,6 +29404,7 @@ export namespace Prisma {
     limitsId: string
     createdAt?: Date | string
     employeeTailorings?: number
+    look?: NullableJsonNullValueInput | InputJsonValue
     users?: UserUncheckedCreateNestedManyWithoutOrganizationInput
     managers?: OrganizationManagerUncheckedCreateNestedManyWithoutOrganizationInput
     employees?: EmployeeUncheckedCreateNestedManyWithoutOrganizationInput
@@ -29401,6 +29422,7 @@ export namespace Prisma {
     limitsId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     employeeTailorings?: IntFieldUpdateOperationsInput | number
+    look?: NullableJsonNullValueInput | InputJsonValue
     users?: UserUpdateManyWithoutOrganizationNestedInput
     managers?: OrganizationManagerUpdateManyWithoutOrganizationNestedInput
     employees?: EmployeeUpdateManyWithoutOrganizationNestedInput
@@ -29418,6 +29440,7 @@ export namespace Prisma {
     limitsId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     employeeTailorings?: IntFieldUpdateOperationsInput | number
+    look?: NullableJsonNullValueInput | InputJsonValue
     users?: UserUncheckedUpdateManyWithoutOrganizationNestedInput
     managers?: OrganizationManagerUncheckedUpdateManyWithoutOrganizationNestedInput
     employees?: EmployeeUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -29435,6 +29458,7 @@ export namespace Prisma {
     limitsId: string
     createdAt?: Date | string
     employeeTailorings?: number
+    look?: NullableJsonNullValueInput | InputJsonValue
   }
 
   export type OrganizationUpdateManyMutationInput = {
@@ -29443,6 +29467,7 @@ export namespace Prisma {
     limitsId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     employeeTailorings?: IntFieldUpdateOperationsInput | number
+    look?: NullableJsonNullValueInput | InputJsonValue
   }
 
   export type OrganizationUncheckedUpdateManyInput = {
@@ -29451,6 +29476,7 @@ export namespace Prisma {
     limitsId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     employeeTailorings?: IntFieldUpdateOperationsInput | number
+    look?: NullableJsonNullValueInput | InputJsonValue
   }
 
   export type OrganizationBrandCreateInput = {
@@ -31248,6 +31274,29 @@ export namespace Prisma {
     gte?: number | IntFieldRefInput<$PrismaModel>
     not?: NestedIntFilter<$PrismaModel> | number
   }
+  export type JsonNullableFilter<$PrismaModel = never> =
+    | PatchUndefined<
+        Either<Required<JsonNullableFilterBase<$PrismaModel>>, Exclude<keyof Required<JsonNullableFilterBase<$PrismaModel>>, 'path'>>,
+        Required<JsonNullableFilterBase<$PrismaModel>>
+      >
+    | OptionalFlat<Omit<Required<JsonNullableFilterBase<$PrismaModel>>, 'path'>>
+
+  export type JsonNullableFilterBase<$PrismaModel = never> = {
+    equals?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+    path?: string[]
+    mode?: QueryMode | EnumQueryModeFieldRefInput<$PrismaModel>
+    string_contains?: string | StringFieldRefInput<$PrismaModel>
+    string_starts_with?: string | StringFieldRefInput<$PrismaModel>
+    string_ends_with?: string | StringFieldRefInput<$PrismaModel>
+    array_starts_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_ends_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_contains?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    lt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    lte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    gt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    gte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+  }
 
   export type UserListRelationFilter = {
     every?: UserWhereInput
@@ -31310,6 +31359,7 @@ export namespace Prisma {
     limitsId?: SortOrder
     createdAt?: SortOrder
     employeeTailorings?: SortOrder
+    look?: SortOrder
   }
 
   export type OrganizationAvgOrderByAggregateInput = {
@@ -31350,6 +31400,32 @@ export namespace Prisma {
     _sum?: NestedIntFilter<$PrismaModel>
     _min?: NestedIntFilter<$PrismaModel>
     _max?: NestedIntFilter<$PrismaModel>
+  }
+  export type JsonNullableWithAggregatesFilter<$PrismaModel = never> =
+    | PatchUndefined<
+        Either<Required<JsonNullableWithAggregatesFilterBase<$PrismaModel>>, Exclude<keyof Required<JsonNullableWithAggregatesFilterBase<$PrismaModel>>, 'path'>>,
+        Required<JsonNullableWithAggregatesFilterBase<$PrismaModel>>
+      >
+    | OptionalFlat<Omit<Required<JsonNullableWithAggregatesFilterBase<$PrismaModel>>, 'path'>>
+
+  export type JsonNullableWithAggregatesFilterBase<$PrismaModel = never> = {
+    equals?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+    path?: string[]
+    mode?: QueryMode | EnumQueryModeFieldRefInput<$PrismaModel>
+    string_contains?: string | StringFieldRefInput<$PrismaModel>
+    string_starts_with?: string | StringFieldRefInput<$PrismaModel>
+    string_ends_with?: string | StringFieldRefInput<$PrismaModel>
+    array_starts_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_ends_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_contains?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    lt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    lte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    gt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    gte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedJsonNullableFilter<$PrismaModel>
+    _max?: NestedJsonNullableFilter<$PrismaModel>
   }
 
   export type BoolFilter<$PrismaModel = never> = {
@@ -31494,29 +31570,6 @@ export namespace Prisma {
     _min?: NestedEnumManagerRoleFilter<$PrismaModel>
     _max?: NestedEnumManagerRoleFilter<$PrismaModel>
   }
-  export type JsonNullableFilter<$PrismaModel = never> =
-    | PatchUndefined<
-        Either<Required<JsonNullableFilterBase<$PrismaModel>>, Exclude<keyof Required<JsonNullableFilterBase<$PrismaModel>>, 'path'>>,
-        Required<JsonNullableFilterBase<$PrismaModel>>
-      >
-    | OptionalFlat<Omit<Required<JsonNullableFilterBase<$PrismaModel>>, 'path'>>
-
-  export type JsonNullableFilterBase<$PrismaModel = never> = {
-    equals?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
-    path?: string[]
-    mode?: QueryMode | EnumQueryModeFieldRefInput<$PrismaModel>
-    string_contains?: string | StringFieldRefInput<$PrismaModel>
-    string_starts_with?: string | StringFieldRefInput<$PrismaModel>
-    string_ends_with?: string | StringFieldRefInput<$PrismaModel>
-    array_starts_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
-    array_ends_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
-    array_contains?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
-    lt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
-    lte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
-    gt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
-    gte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
-    not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
-  }
 
   export type BoolNullableFilter<$PrismaModel = never> = {
     equals?: boolean | BooleanFieldRefInput<$PrismaModel> | null
@@ -31544,32 +31597,6 @@ export namespace Prisma {
     language?: SortOrder
     warnAboutReaders?: SortOrder
     updatedAt?: SortOrder
-  }
-  export type JsonNullableWithAggregatesFilter<$PrismaModel = never> =
-    | PatchUndefined<
-        Either<Required<JsonNullableWithAggregatesFilterBase<$PrismaModel>>, Exclude<keyof Required<JsonNullableWithAggregatesFilterBase<$PrismaModel>>, 'path'>>,
-        Required<JsonNullableWithAggregatesFilterBase<$PrismaModel>>
-      >
-    | OptionalFlat<Omit<Required<JsonNullableWithAggregatesFilterBase<$PrismaModel>>, 'path'>>
-
-  export type JsonNullableWithAggregatesFilterBase<$PrismaModel = never> = {
-    equals?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
-    path?: string[]
-    mode?: QueryMode | EnumQueryModeFieldRefInput<$PrismaModel>
-    string_contains?: string | StringFieldRefInput<$PrismaModel>
-    string_starts_with?: string | StringFieldRefInput<$PrismaModel>
-    string_ends_with?: string | StringFieldRefInput<$PrismaModel>
-    array_starts_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
-    array_ends_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
-    array_contains?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
-    lt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
-    lte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
-    gt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
-    gte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
-    not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
-    _count?: NestedIntNullableFilter<$PrismaModel>
-    _min?: NestedJsonNullableFilter<$PrismaModel>
-    _max?: NestedJsonNullableFilter<$PrismaModel>
   }
 
   export type BoolNullableWithAggregatesFilter<$PrismaModel = never> = {
@@ -34601,6 +34628,29 @@ export namespace Prisma {
     gte?: number | FloatFieldRefInput<$PrismaModel>
     not?: NestedFloatFilter<$PrismaModel> | number
   }
+  export type NestedJsonNullableFilter<$PrismaModel = never> =
+    | PatchUndefined<
+        Either<Required<NestedJsonNullableFilterBase<$PrismaModel>>, Exclude<keyof Required<NestedJsonNullableFilterBase<$PrismaModel>>, 'path'>>,
+        Required<NestedJsonNullableFilterBase<$PrismaModel>>
+      >
+    | OptionalFlat<Omit<Required<NestedJsonNullableFilterBase<$PrismaModel>>, 'path'>>
+
+  export type NestedJsonNullableFilterBase<$PrismaModel = never> = {
+    equals?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+    path?: string[]
+    mode?: QueryMode | EnumQueryModeFieldRefInput<$PrismaModel>
+    string_contains?: string | StringFieldRefInput<$PrismaModel>
+    string_starts_with?: string | StringFieldRefInput<$PrismaModel>
+    string_ends_with?: string | StringFieldRefInput<$PrismaModel>
+    array_starts_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_ends_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_contains?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    lt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    lte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    gt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    gte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+  }
 
   export type NestedBoolFilter<$PrismaModel = never> = {
     equals?: boolean | BooleanFieldRefInput<$PrismaModel>
@@ -34635,29 +34685,6 @@ export namespace Prisma {
   export type NestedBoolNullableFilter<$PrismaModel = never> = {
     equals?: boolean | BooleanFieldRefInput<$PrismaModel> | null
     not?: NestedBoolNullableFilter<$PrismaModel> | boolean | null
-  }
-  export type NestedJsonNullableFilter<$PrismaModel = never> =
-    | PatchUndefined<
-        Either<Required<NestedJsonNullableFilterBase<$PrismaModel>>, Exclude<keyof Required<NestedJsonNullableFilterBase<$PrismaModel>>, 'path'>>,
-        Required<NestedJsonNullableFilterBase<$PrismaModel>>
-      >
-    | OptionalFlat<Omit<Required<NestedJsonNullableFilterBase<$PrismaModel>>, 'path'>>
-
-  export type NestedJsonNullableFilterBase<$PrismaModel = never> = {
-    equals?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
-    path?: string[]
-    mode?: QueryMode | EnumQueryModeFieldRefInput<$PrismaModel>
-    string_contains?: string | StringFieldRefInput<$PrismaModel>
-    string_starts_with?: string | StringFieldRefInput<$PrismaModel>
-    string_ends_with?: string | StringFieldRefInput<$PrismaModel>
-    array_starts_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
-    array_ends_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
-    array_contains?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
-    lt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
-    lte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
-    gt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
-    gte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
-    not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
   }
 
   export type NestedBoolNullableWithAggregatesFilter<$PrismaModel = never> = {
@@ -34894,6 +34921,7 @@ export namespace Prisma {
     limitsId: string
     createdAt?: Date | string
     employeeTailorings?: number
+    look?: NullableJsonNullValueInput | InputJsonValue
     managers?: OrganizationManagerCreateNestedManyWithoutOrganizationInput
     employees?: EmployeeCreateNestedManyWithoutOrganizationInput
     profileData?: ProfileDataCreateNestedManyWithoutOrganizationInput
@@ -34910,6 +34938,7 @@ export namespace Prisma {
     limitsId: string
     createdAt?: Date | string
     employeeTailorings?: number
+    look?: NullableJsonNullValueInput | InputJsonValue
     managers?: OrganizationManagerUncheckedCreateNestedManyWithoutOrganizationInput
     employees?: EmployeeUncheckedCreateNestedManyWithoutOrganizationInput
     profileData?: ProfileDataUncheckedCreateNestedManyWithoutOrganizationInput
@@ -35287,6 +35316,7 @@ export namespace Prisma {
     limitsId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     employeeTailorings?: IntFieldUpdateOperationsInput | number
+    look?: NullableJsonNullValueInput | InputJsonValue
     managers?: OrganizationManagerUpdateManyWithoutOrganizationNestedInput
     employees?: EmployeeUpdateManyWithoutOrganizationNestedInput
     profileData?: ProfileDataUpdateManyWithoutOrganizationNestedInput
@@ -35303,6 +35333,7 @@ export namespace Prisma {
     limitsId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     employeeTailorings?: IntFieldUpdateOperationsInput | number
+    look?: NullableJsonNullValueInput | InputJsonValue
     managers?: OrganizationManagerUncheckedUpdateManyWithoutOrganizationNestedInput
     employees?: EmployeeUncheckedUpdateManyWithoutOrganizationNestedInput
     profileData?: ProfileDataUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -36190,6 +36221,7 @@ export namespace Prisma {
     limitsId: string
     createdAt?: Date | string
     employeeTailorings?: number
+    look?: NullableJsonNullValueInput | InputJsonValue
     users?: UserCreateNestedManyWithoutOrganizationInput
     managers?: OrganizationManagerCreateNestedManyWithoutOrganizationInput
     employees?: EmployeeCreateNestedManyWithoutOrganizationInput
@@ -36206,6 +36238,7 @@ export namespace Prisma {
     limitsId: string
     createdAt?: Date | string
     employeeTailorings?: number
+    look?: NullableJsonNullValueInput | InputJsonValue
     users?: UserUncheckedCreateNestedManyWithoutOrganizationInput
     managers?: OrganizationManagerUncheckedCreateNestedManyWithoutOrganizationInput
     employees?: EmployeeUncheckedCreateNestedManyWithoutOrganizationInput
@@ -36238,6 +36271,7 @@ export namespace Prisma {
     limitsId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     employeeTailorings?: IntFieldUpdateOperationsInput | number
+    look?: NullableJsonNullValueInput | InputJsonValue
     users?: UserUpdateManyWithoutOrganizationNestedInput
     managers?: OrganizationManagerUpdateManyWithoutOrganizationNestedInput
     employees?: EmployeeUpdateManyWithoutOrganizationNestedInput
@@ -36254,6 +36288,7 @@ export namespace Prisma {
     limitsId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     employeeTailorings?: IntFieldUpdateOperationsInput | number
+    look?: NullableJsonNullValueInput | InputJsonValue
     users?: UserUncheckedUpdateManyWithoutOrganizationNestedInput
     managers?: OrganizationManagerUncheckedUpdateManyWithoutOrganizationNestedInput
     employees?: EmployeeUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -36270,6 +36305,7 @@ export namespace Prisma {
     limitsId: string
     createdAt?: Date | string
     employeeTailorings?: number
+    look?: NullableJsonNullValueInput | InputJsonValue
     users?: UserCreateNestedManyWithoutOrganizationInput
     managers?: OrganizationManagerCreateNestedManyWithoutOrganizationInput
     employees?: EmployeeCreateNestedManyWithoutOrganizationInput
@@ -36286,6 +36322,7 @@ export namespace Prisma {
     limitsId: string
     createdAt?: Date | string
     employeeTailorings?: number
+    look?: NullableJsonNullValueInput | InputJsonValue
     users?: UserUncheckedCreateNestedManyWithoutOrganizationInput
     managers?: OrganizationManagerUncheckedCreateNestedManyWithoutOrganizationInput
     employees?: EmployeeUncheckedCreateNestedManyWithoutOrganizationInput
@@ -36318,6 +36355,7 @@ export namespace Prisma {
     limitsId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     employeeTailorings?: IntFieldUpdateOperationsInput | number
+    look?: NullableJsonNullValueInput | InputJsonValue
     users?: UserUpdateManyWithoutOrganizationNestedInput
     managers?: OrganizationManagerUpdateManyWithoutOrganizationNestedInput
     employees?: EmployeeUpdateManyWithoutOrganizationNestedInput
@@ -36334,6 +36372,7 @@ export namespace Prisma {
     limitsId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     employeeTailorings?: IntFieldUpdateOperationsInput | number
+    look?: NullableJsonNullValueInput | InputJsonValue
     users?: UserUncheckedUpdateManyWithoutOrganizationNestedInput
     managers?: OrganizationManagerUncheckedUpdateManyWithoutOrganizationNestedInput
     employees?: EmployeeUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -36350,6 +36389,7 @@ export namespace Prisma {
     limitsId: string
     createdAt?: Date | string
     employeeTailorings?: number
+    look?: NullableJsonNullValueInput | InputJsonValue
     users?: UserCreateNestedManyWithoutOrganizationInput
     managers?: OrganizationManagerCreateNestedManyWithoutOrganizationInput
     profileData?: ProfileDataCreateNestedManyWithoutOrganizationInput
@@ -36366,6 +36406,7 @@ export namespace Prisma {
     limitsId: string
     createdAt?: Date | string
     employeeTailorings?: number
+    look?: NullableJsonNullValueInput | InputJsonValue
     users?: UserUncheckedCreateNestedManyWithoutOrganizationInput
     managers?: OrganizationManagerUncheckedCreateNestedManyWithoutOrganizationInput
     profileData?: ProfileDataUncheckedCreateNestedManyWithoutOrganizationInput
@@ -36533,6 +36574,7 @@ export namespace Prisma {
     limitsId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     employeeTailorings?: IntFieldUpdateOperationsInput | number
+    look?: NullableJsonNullValueInput | InputJsonValue
     users?: UserUpdateManyWithoutOrganizationNestedInput
     managers?: OrganizationManagerUpdateManyWithoutOrganizationNestedInput
     profileData?: ProfileDataUpdateManyWithoutOrganizationNestedInput
@@ -36549,6 +36591,7 @@ export namespace Prisma {
     limitsId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     employeeTailorings?: IntFieldUpdateOperationsInput | number
+    look?: NullableJsonNullValueInput | InputJsonValue
     users?: UserUncheckedUpdateManyWithoutOrganizationNestedInput
     managers?: OrganizationManagerUncheckedUpdateManyWithoutOrganizationNestedInput
     profileData?: ProfileDataUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -36681,6 +36724,7 @@ export namespace Prisma {
     limitsId: string
     createdAt?: Date | string
     employeeTailorings?: number
+    look?: NullableJsonNullValueInput | InputJsonValue
     users?: UserCreateNestedManyWithoutOrganizationInput
     employees?: EmployeeCreateNestedManyWithoutOrganizationInput
     profileData?: ProfileDataCreateNestedManyWithoutOrganizationInput
@@ -36697,6 +36741,7 @@ export namespace Prisma {
     limitsId: string
     createdAt?: Date | string
     employeeTailorings?: number
+    look?: NullableJsonNullValueInput | InputJsonValue
     users?: UserUncheckedCreateNestedManyWithoutOrganizationInput
     employees?: EmployeeUncheckedCreateNestedManyWithoutOrganizationInput
     profileData?: ProfileDataUncheckedCreateNestedManyWithoutOrganizationInput
@@ -36774,6 +36819,7 @@ export namespace Prisma {
     limitsId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     employeeTailorings?: IntFieldUpdateOperationsInput | number
+    look?: NullableJsonNullValueInput | InputJsonValue
     users?: UserUpdateManyWithoutOrganizationNestedInput
     employees?: EmployeeUpdateManyWithoutOrganizationNestedInput
     profileData?: ProfileDataUpdateManyWithoutOrganizationNestedInput
@@ -36790,6 +36836,7 @@ export namespace Prisma {
     limitsId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     employeeTailorings?: IntFieldUpdateOperationsInput | number
+    look?: NullableJsonNullValueInput | InputJsonValue
     users?: UserUncheckedUpdateManyWithoutOrganizationNestedInput
     employees?: EmployeeUncheckedUpdateManyWithoutOrganizationNestedInput
     profileData?: ProfileDataUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -36929,6 +36976,7 @@ export namespace Prisma {
     limitsId: string
     createdAt?: Date | string
     employeeTailorings?: number
+    look?: NullableJsonNullValueInput | InputJsonValue
     users?: UserCreateNestedManyWithoutOrganizationInput
     managers?: OrganizationManagerCreateNestedManyWithoutOrganizationInput
     employees?: EmployeeCreateNestedManyWithoutOrganizationInput
@@ -36945,6 +36993,7 @@ export namespace Prisma {
     limitsId: string
     createdAt?: Date | string
     employeeTailorings?: number
+    look?: NullableJsonNullValueInput | InputJsonValue
     users?: UserUncheckedCreateNestedManyWithoutOrganizationInput
     managers?: OrganizationManagerUncheckedCreateNestedManyWithoutOrganizationInput
     employees?: EmployeeUncheckedCreateNestedManyWithoutOrganizationInput
@@ -37327,6 +37376,7 @@ export namespace Prisma {
     limitsId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     employeeTailorings?: IntFieldUpdateOperationsInput | number
+    look?: NullableJsonNullValueInput | InputJsonValue
     users?: UserUpdateManyWithoutOrganizationNestedInput
     managers?: OrganizationManagerUpdateManyWithoutOrganizationNestedInput
     employees?: EmployeeUpdateManyWithoutOrganizationNestedInput
@@ -37343,6 +37393,7 @@ export namespace Prisma {
     limitsId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     employeeTailorings?: IntFieldUpdateOperationsInput | number
+    look?: NullableJsonNullValueInput | InputJsonValue
     users?: UserUncheckedUpdateManyWithoutOrganizationNestedInput
     managers?: OrganizationManagerUncheckedUpdateManyWithoutOrganizationNestedInput
     employees?: EmployeeUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -37834,6 +37885,7 @@ export namespace Prisma {
     limitsId: string
     createdAt?: Date | string
     employeeTailorings?: number
+    look?: NullableJsonNullValueInput | InputJsonValue
     users?: UserCreateNestedManyWithoutOrganizationInput
     managers?: OrganizationManagerCreateNestedManyWithoutOrganizationInput
     employees?: EmployeeCreateNestedManyWithoutOrganizationInput
@@ -37850,6 +37902,7 @@ export namespace Prisma {
     limitsId: string
     createdAt?: Date | string
     employeeTailorings?: number
+    look?: NullableJsonNullValueInput | InputJsonValue
     users?: UserUncheckedCreateNestedManyWithoutOrganizationInput
     managers?: OrganizationManagerUncheckedCreateNestedManyWithoutOrganizationInput
     employees?: EmployeeUncheckedCreateNestedManyWithoutOrganizationInput
@@ -37982,6 +38035,7 @@ export namespace Prisma {
     limitsId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     employeeTailorings?: IntFieldUpdateOperationsInput | number
+    look?: NullableJsonNullValueInput | InputJsonValue
     users?: UserUpdateManyWithoutOrganizationNestedInput
     managers?: OrganizationManagerUpdateManyWithoutOrganizationNestedInput
     employees?: EmployeeUpdateManyWithoutOrganizationNestedInput
@@ -37998,6 +38052,7 @@ export namespace Prisma {
     limitsId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     employeeTailorings?: IntFieldUpdateOperationsInput | number
+    look?: NullableJsonNullValueInput | InputJsonValue
     users?: UserUncheckedUpdateManyWithoutOrganizationNestedInput
     managers?: OrganizationManagerUncheckedUpdateManyWithoutOrganizationNestedInput
     employees?: EmployeeUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -38712,6 +38767,7 @@ export namespace Prisma {
     limitsId: string
     createdAt?: Date | string
     employeeTailorings?: number
+    look?: NullableJsonNullValueInput | InputJsonValue
     users?: UserCreateNestedManyWithoutOrganizationInput
     managers?: OrganizationManagerCreateNestedManyWithoutOrganizationInput
     employees?: EmployeeCreateNestedManyWithoutOrganizationInput
@@ -38728,6 +38784,7 @@ export namespace Prisma {
     limitsId: string
     createdAt?: Date | string
     employeeTailorings?: number
+    look?: NullableJsonNullValueInput | InputJsonValue
     users?: UserUncheckedCreateNestedManyWithoutOrganizationInput
     managers?: OrganizationManagerUncheckedCreateNestedManyWithoutOrganizationInput
     employees?: EmployeeUncheckedCreateNestedManyWithoutOrganizationInput
@@ -38845,6 +38902,7 @@ export namespace Prisma {
     limitsId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     employeeTailorings?: IntFieldUpdateOperationsInput | number
+    look?: NullableJsonNullValueInput | InputJsonValue
     users?: UserUpdateManyWithoutOrganizationNestedInput
     managers?: OrganizationManagerUpdateManyWithoutOrganizationNestedInput
     employees?: EmployeeUpdateManyWithoutOrganizationNestedInput
@@ -38861,6 +38919,7 @@ export namespace Prisma {
     limitsId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     employeeTailorings?: IntFieldUpdateOperationsInput | number
+    look?: NullableJsonNullValueInput | InputJsonValue
     users?: UserUncheckedUpdateManyWithoutOrganizationNestedInput
     managers?: OrganizationManagerUncheckedUpdateManyWithoutOrganizationNestedInput
     employees?: EmployeeUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -39477,6 +39536,7 @@ export namespace Prisma {
     limitsId: string
     createdAt?: Date | string
     employeeTailorings?: number
+    look?: NullableJsonNullValueInput | InputJsonValue
     users?: UserCreateNestedManyWithoutOrganizationInput
     managers?: OrganizationManagerCreateNestedManyWithoutOrganizationInput
     employees?: EmployeeCreateNestedManyWithoutOrganizationInput
@@ -39493,6 +39553,7 @@ export namespace Prisma {
     limitsId: string
     createdAt?: Date | string
     employeeTailorings?: number
+    look?: NullableJsonNullValueInput | InputJsonValue
     users?: UserUncheckedCreateNestedManyWithoutOrganizationInput
     managers?: OrganizationManagerUncheckedCreateNestedManyWithoutOrganizationInput
     employees?: EmployeeUncheckedCreateNestedManyWithoutOrganizationInput
@@ -39827,6 +39888,7 @@ export namespace Prisma {
     limitsId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     employeeTailorings?: IntFieldUpdateOperationsInput | number
+    look?: NullableJsonNullValueInput | InputJsonValue
     users?: UserUpdateManyWithoutOrganizationNestedInput
     managers?: OrganizationManagerUpdateManyWithoutOrganizationNestedInput
     employees?: EmployeeUpdateManyWithoutOrganizationNestedInput
@@ -39843,6 +39905,7 @@ export namespace Prisma {
     limitsId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     employeeTailorings?: IntFieldUpdateOperationsInput | number
+    look?: NullableJsonNullValueInput | InputJsonValue
     users?: UserUncheckedUpdateManyWithoutOrganizationNestedInput
     managers?: OrganizationManagerUncheckedUpdateManyWithoutOrganizationNestedInput
     employees?: EmployeeUncheckedUpdateManyWithoutOrganizationNestedInput
