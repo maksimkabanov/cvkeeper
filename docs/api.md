@@ -61,7 +61,7 @@ The rules behind [`apps/api`](../apps/api/README.md), one by one.
 - **Counts of the site.** The browser sends one word for the source of a visit (Google, LinkedIn, "other", ...), without cookies, and
   `api` adds one to a total of the day; opening the sign-up form is counted the same way. Nothing recognizes a visitor, so
   these are visits, not people. The list of sources is fixed, crawlers are left out, and an IP address may add 20 a minute.
-- **Find and replace.** A preview lists every match, then the chosen ones change in one transaction. If a profile was
+- **Find and replace.** A preview lists every match in the chosen profiles, then those that are kept change in one transaction. If a profile was
   edited in between, nothing is changed.
 - **Deleted accounts.** `auth` orders the deletion through a route the gateway does not expose, with a token made for
   this purpose only. The id of the deleted user is kept, because their access token stays valid for up to 15 minutes and

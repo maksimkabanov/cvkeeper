@@ -42,7 +42,7 @@ import {
   ProfileDataQueryDto,
 } from './dto/profile-data-summary.dto';
 import {
-  ReplaceQueryDto,
+  ReplacePreviewDto,
   ReplacePreviewResultDto,
   ReplaceResultDto,
   ReplaceTextDto,
@@ -166,7 +166,7 @@ export class ProfileDataController {
   @Post('replace/preview')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({
-    summary: 'Find a text in all profile data of the user',
+    summary: 'Find a text in the chosen profile data of the user, or in all',
     description:
       'Shows what POST .../replace would change; stores nothing. Only text is searched, not links, emails, phones, dates or ids.',
   })
@@ -181,7 +181,7 @@ export class ProfileDataController {
   })
   async previewReplace(
     @CurrentUserId() userId: string,
-    @Body() dto: ReplaceQueryDto,
+    @Body() dto: ReplacePreviewDto,
   ): Promise<ReplacePreviewResultDto> {
     return this.replaceTextService.preview(userId, dto);
   }

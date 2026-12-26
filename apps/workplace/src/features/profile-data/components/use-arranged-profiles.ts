@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { ProfileDataService } from "@repo/api-client";
 import { preferenceOf, setPreference } from "../../preferences/preferences";
 import { useInfiniteList, type FetchPage } from "../../lists/infinite-list";
@@ -50,6 +50,16 @@ export function useArrangedProfiles({
     [list.items, arrangement],
   );
 
+  const { loadUntil: loadRaw } = list;
+  /** As that of the list, with the items as they are shown. */
+  const loadUntil = useCallback(
+    async (enough: (items: ProfileDataSummary[]) => boolean) => {
+      const loaded = await loadRaw((all) => enough(arrangeProfiles(all, arrangement)));
+      return typeof loaded === "string" ? loaded : arrangeProfiles(loaded, arrangement);
+    },
+    [loadRaw, arrangement],
+  );
+
   const arrange = (next: Arrangement) => {
     setArrangement(next);
     setPreference("profileList", next);
@@ -57,7 +67,7 @@ export function useArrangedProfiles({
   };
 
   return {
-    list: { ...list, items },
+    list: { ...list, items, loadUntil },
     arrangement,
     arrange,
     /** Whether the api was asked for another arrangement than at first. */

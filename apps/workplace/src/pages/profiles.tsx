@@ -8,6 +8,7 @@ import {
   Button,
   Card,
   Center,
+  Checkbox,
   Group,
   Loader,
   Menu,
@@ -56,11 +57,14 @@ import { usePlanOffer } from "../features/plans/offer-context";
 import { useResumeImport } from "../features/profile-data/components/resume-import";
 import { LoadMore } from "../features/lists/load-more";
 import { ListMenu } from "../features/profile-data/components/list-menu";
+import { ChoiceBar, ChoiceCard, GroupBox } from "../features/profile-data/components/profile-choice";
+import { useProfileChoice } from "../features/profile-data/components/use-profile-choice";
 import { NewProfileMenu } from "../features/profile-data/components/new-profile-menu";
 import { useArrangedProfiles } from "../features/profile-data/components/use-arranged-profiles";
 import { useProfileT } from "../features/profile-data/i18n";
 import { OfferedSection } from "../features/company/offered-section";
-import { groupsOf } from "../features/profile-data/model/arrange";
+import { groupKeyOf, groupsOf } from "../features/profile-data/model/arrange";
+import { boxOf, hasWholeGroup, type ChoiceAction } from "../features/profile-data/model/choice";
 import { freeTitle, profileHeading } from "../features/profile-data/model/names";
 import { asksForPdfImport, withoutPdfImport } from "../features/profile-data/model/pdf-request";
 import { profileTeaser, summaryOf } from "../features/profile-data/model/summary";
@@ -270,6 +274,9 @@ function StartOption({
   );
 }
 
+/** What the list calls an action while its profiles are chosen. */
+const CHOICE_TITLES = { replace: "profileReplace.title" } as const satisfies Record<ChoiceAction, string>;
+
 export function ProfilesPage() {
   const { tr } = useProfileT();
   const { saveFile } = useSaveFile();
@@ -340,6 +347,14 @@ export function ProfilesPage() {
   const defaultTitle = tr(manages ? "company.profileTitle" : "profiles.defaultTitle");
   const titleFor = (employeeId: string | null) => freeTitle(defaultTitle, titlesOf(employeeId));
   const chosen = filter.employeeId ?? null;
+
+  const choice = useProfileChoice({ allowed: mayEdit, loadUntil: list.loadUntil, onFail: fail });
+  /** Nothing to choose from one profile. */
+  const startChoice = (action: ChoiceAction) => {
+    const only = profiles?.length === 1 && !list.hasMore && !filter.employeeId ? profiles[0] : undefined;
+    if (only) choice.goOn(action, new Set([only.id]));
+    else choice.start(action);
+  };
 
   /** Whose resume the PDF is; undefined until it is chosen. */
   const [chosenForPdf, setChosenForPdf] = useState<string | null>();
@@ -576,6 +591,7 @@ export function ProfilesPage() {
     />
   );
   const { group } = arrangement;
+  const choosing = choice.action !== undefined;
 
   return (
     <Stack gap="lg" maw={1100}>
@@ -595,14 +611,16 @@ export function ProfilesPage() {
         <div>
           <Title order={1} size="h2">{tr("workplace.profiles.title")}</Title>
           {/* On phones it gives way to the profiles once there are some */}
-          <Text c="dimmed" mt={4} className={onlyReads || profiles?.length === 0 ? undefined : "max-md:hidden"}>
-            {tr(onlyReads ? "company.reader.description" : "workplace.profiles.description")}
+          <Text c="dimmed" mt={4} className={choosing || onlyReads || profiles?.length === 0 ? undefined : "max-md:hidden"}>
+            {choice.action
+              ? tr("profiles.choice.description", { action: tr(CHOICE_TITLES[choice.action]) })
+              : tr(onlyReads ? "company.reader.description" : "workplace.profiles.description")}
           </Text>
         </div>
         {/* An empty list offers the same ways to start in its panel */}
         {profiles?.length !== 0 && (
           <Group gap="xs" className="max-md:w-full">
-            {pdfAction?.pending && (
+            {pdfAction?.pending && !choosing && (
               <Button
                 variant={pdfAction.ready ? "light" : "default"}
                 color={pdfAction.ready ? "green" : undefined}
@@ -614,7 +632,7 @@ export function ProfilesPage() {
                 {pdfAction.label}
               </Button>
             )}
-            {mayEdit && (
+            {mayEdit && !choosing && (
               <NewProfileMenu
                 pdf={pdfAction?.pending ? undefined : pdfAction}
                 onBlank={() => void onNew()}
@@ -623,12 +641,12 @@ export function ProfilesPage() {
               />
             )}
             {/* Stays while the server arranges the list anew */}
-            {(mayEdit || (profiles && profiles.length > 1)) && (profiles || rearranged || filter.employeeId) && (
+            {((mayEdit && !choosing) || (profiles && profiles.length > 1)) && (profiles || rearranged || filter.employeeId) && (
               <ListMenu
                 arrangement={profiles?.length === 1 ? undefined : arrangement}
                 onArrange={arrange}
-                onReplace={mayEdit ? () => navigate("/profiles/replace") : undefined}
-                onTailor={manages && tailoring ? () => navigate(TAILOR_MANY_ROUTE) : undefined}
+                onReplace={mayEdit && !choosing ? () => startChoice("replace") : undefined}
+                onTailor={manages && tailoring && !choosing ? () => navigate(TAILOR_MANY_ROUTE) : undefined}
               />
             )}
           </Group>
@@ -646,7 +664,7 @@ export function ProfilesPage() {
       )}
 
       {/* What waits for a decision comes first; what an employee offers, after what they have */}
-      {!onlyReads && !filter.employeeId && <OfferedSection profiles={[]} />}
+      {!onlyReads && !choosing && !filter.employeeId && <OfferedSection profiles={[]} />}
 
       {failed ? (
         <Alert color="red" title={tr("profiles.loadFailed")}>
@@ -704,22 +722,65 @@ export function ProfilesPage() {
         </Card>
       ) : (
         <Stack gap="xl">
-          {groupsOf(profiles, group).map(({ key, title, items, last }) => (
-            <section key={key}>
-              {group && (
-                <Group gap="xs" mb="sm" wrap="nowrap" align="baseline">
-                  <Title order={2} size="h4" className="min-w-0 wrap-anywhere">
-                    {title || tr(`profiles.arrange.ungrouped.${group}`)}
-                  </Title>
-                  {/* The last group may go on with the next page */}
-                  {!(last && list.hasMore) && <Text c="dimmed">{items.length}</Text>}
-                </Group>
-              )}
-              <SimpleGrid cols={{ base: 1, md: 2 }} spacing="md">
-                {items.map(card)}
-              </SimpleGrid>
-            </section>
-          ))}
+          {choosing && (
+            <Checkbox
+              label={tr("profiles.choice.all")}
+              {...boxOf(choice.chosen, profiles, !list.hasMore)}
+              disabled={choice.filling}
+              onChange={({ currentTarget: { checked } }) =>
+                checked
+                  ? void choice.fill(() => true, () => false)
+                  : choice.choose(profiles.map(({ id }) => id), false)
+              }
+            />
+          )}
+          {groupsOf(profiles, group).map(({ key, title, items, last }) => {
+            // The last group may go on with the next page
+            const whole = !(last && list.hasMore);
+            const heading = group && (title || tr(`profiles.arrange.ungrouped.${group}`));
+            return (
+              <section key={key}>
+                {group && heading && (
+                  <Group gap="xs" mb="sm" wrap="nowrap" align="baseline">
+                    {choosing ? (
+                      <GroupBox
+                        title={heading}
+                        box={boxOf(choice.chosen, items, whole)}
+                        disabled={choice.filling}
+                        onChange={(checked) =>
+                          checked
+                            ? void choice.fill(
+                                (profile) => groupKeyOf(profile, group) === key,
+                                (loaded) => whole || hasWholeGroup(loaded, group, key),
+                              )
+                            : choice.choose(items.map(({ id }) => id), false)
+                        }
+                      />
+                    ) : (
+                      <Title order={2} size="h4" className="min-w-0 wrap-anywhere">
+                        {heading}
+                      </Title>
+                    )}
+                    {whole && <Text c="dimmed">{items.length}</Text>}
+                  </Group>
+                )}
+                <SimpleGrid cols={{ base: 1, md: 2 }} spacing="md">
+                  {items.map((profile) =>
+                    choosing ? (
+                      <ChoiceCard
+                        key={profile.id}
+                        profile={profile}
+                        checked={choice.chosen.has(profile.id)}
+                        onChange={(checked) => choice.choose([profile.id], checked)}
+                      />
+                    ) : (
+                      card(profile)
+                    ),
+                  )}
+                </SimpleGrid>
+              </section>
+            );
+          })}
         </Stack>
       )}
       {profiles && profiles.length > 0 && (
@@ -731,6 +792,14 @@ export function ProfilesPage() {
         />
       )}
       {onlyReads && profiles && <OfferedSection profiles={profiles} />}
+      {choice.action && (
+        <ChoiceBar
+          count={choice.chosen.size}
+          busy={choice.filling}
+          onCancel={choice.cancel}
+          onNext={() => choice.action && choice.goOn(choice.action, choice.chosen)}
+        />
+      )}
     </Stack>
   );
 }

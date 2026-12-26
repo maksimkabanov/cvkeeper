@@ -1,0 +1,91 @@
+import { useId } from "react";
+import { Button, Card, Checkbox, Group, Text, Title } from "@mantine/core";
+import { useProfileT } from "../i18n";
+import type { ProfileDataSummary } from "../model/types";
+import { ProfileHeading } from "./profile-heading";
+
+/** A profile of the list while several are chosen: all of it is the box. */
+export function ChoiceCard({
+  profile,
+  checked,
+  onChange,
+}: {
+  profile: ProfileDataSummary;
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+}) {
+  return (
+    <Card withBorder radius="lg" padding={0} className="transition-colors has-[:checked]:border-primary has-[:checked]:bg-primary/5">
+      <Checkbox
+        checked={checked}
+        onChange={(event) => onChange(event.currentTarget.checked)}
+        label={<ProfileHeading profile={profile} size="lg" />}
+        styles={{
+          labelWrapper: { minWidth: 0, flex: 1 },
+          inner: { margin: "18px 0 0 16px" },
+          label: { padding: "16px 16px 16px 12px", cursor: "pointer" },
+        }}
+      />
+    </Card>
+  );
+}
+
+type Box = { checked: boolean; indeterminate: boolean };
+
+/** The heading of a group with the box that chooses all of it. */
+export function GroupBox({
+  title,
+  box,
+  disabled,
+  onChange,
+}: {
+  title: string;
+  box: Box;
+  disabled: boolean;
+  onChange: (checked: boolean) => void;
+}) {
+  const id = useId();
+  return (
+    <>
+      <Checkbox id={id} {...box} disabled={disabled} onChange={(event) => onChange(event.currentTarget.checked)} className="shrink-0 self-center" />
+      <Title order={2} size="h4" className="min-w-0 wrap-anywhere">
+        <label htmlFor={id} className="cursor-pointer">
+          {title}
+        </label>
+      </Title>
+    </>
+  );
+}
+
+/** How many are chosen and the way on, always in sight. */
+export function ChoiceBar({
+  count,
+  busy,
+  onCancel,
+  onNext,
+}: {
+  count: number;
+  busy: boolean;
+  onCancel: () => void;
+  onNext: () => void;
+}) {
+  const { tr } = useProfileT();
+  return (
+    // The feedback button has the corner
+    <div className="sticky bottom-0 z-10 border-t border-border/60 bg-background py-3 pr-14">
+      <Group justify="space-between" gap="xs">
+        <Text size="sm" fw={500} role="status">
+          {tr("profiles.choice.chosen", { count })}
+        </Text>
+        <Group gap="xs">
+          <Button variant="default" onClick={onCancel}>
+            {tr("profiles.cancel")}
+          </Button>
+          <Button onClick={onNext} loading={busy} disabled={count === 0}>
+            {tr("profiles.choice.next")}
+          </Button>
+        </Group>
+      </Group>
+    </div>
+  );
+}

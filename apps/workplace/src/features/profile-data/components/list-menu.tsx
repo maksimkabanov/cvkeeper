@@ -6,7 +6,7 @@ import { PROFILE_GROUPS, PROFILE_SORTS, type Arrangement } from "../model/arrang
 
 const NO_GROUP = "none";
 
-/** What is done with the list as a whole: its order, its groups, and find and replace in all profiles. */
+/** What is done with the list as a whole: its order, its groups, and what is done with several profiles. */
 export function ListMenu({
   arrangement,
   onArrange,

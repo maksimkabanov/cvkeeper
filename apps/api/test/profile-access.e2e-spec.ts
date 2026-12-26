@@ -192,7 +192,7 @@ describe('access to profiles (e2e)', () => {
 
   it('lists and searches only the profiles of the user', async () => {
     const person = await newPerson();
-    await newPerson();
+    const other = await newPerson();
 
     const list = await person.send('get', `${PROFILES}?q=CV`).expect(200);
     const found = await person
@@ -201,11 +201,20 @@ describe('access to profiles (e2e)', () => {
         replacement: 'Designer',
       })
       .expect(200);
+    const chosen = await person
+      .send('post', `${PROFILES}/replace/preview`, {
+        find: 'Developer',
+        replacement: 'Designer',
+        profileIds: [person.profile.id, other.profile.id],
+      })
+      .expect(200);
 
     const ids = ({ id }: { id: string }) => id;
     const { items } = list.body as { items: { id: string }[] };
-    const { profiles } = found.body as { profiles: { id: string }[] };
     expect(items.map(ids)).toEqual([person.profile.id]);
-    expect(profiles.map(ids)).toEqual([person.profile.id]);
+    for (const { body } of [found, chosen]) {
+      const { profiles } = body as { profiles: { id: string }[] };
+      expect(profiles.map(ids)).toEqual([person.profile.id]);
+    }
   });
 });
