@@ -38,7 +38,7 @@ describe('/api/auth/plan-invitations', () => {
   beforeEach(() => {
     jest.useFakeTimers({ doNotFake: ['nextTick', 'setImmediate'], now: NOW });
     company = undefined;
-    companiesOpen = false;
+    companiesOpen = true;
     away = false;
     // The api, which knows the companies and is told the plans
     jest.spyOn(globalThis, 'fetch').mockImplementation((url, init) => {
@@ -216,7 +216,6 @@ describe('/api/auth/plan-invitations', () => {
   });
 
   it('gives the plan of a company to a person who may make one', async () => {
-    companiesOpen = true;
     const { code } = await invite({ plan: 'COMPANY_25' });
     const { id, accept } = await person();
     expect((await accept(code).expect(200)).body).toEqual([
@@ -235,9 +234,18 @@ describe('/api/auth/plan-invitations', () => {
     const invitation = await invite({ plan });
     const { accept } = await person();
     company = whose;
+    companiesOpen = false;
     const { body } = await accept(invitation.code).expect(409);
     expect(body).toMatchObject({ code });
     expect(await listed(invitation.id)).toMatchObject({ uses: 0 });
+  });
+
+  it('makes no link for companies while they are off', async () => {
+    companiesOpen = false;
+    const offer = { ...OFFER, plan: 'COMPANY_25' };
+    const { body } = await admin('post').send(offer).expect(409);
+    expect(body).toMatchObject({ code: 'COMPANIES_ONLY' });
+    await invite();
   });
 
   it.each([

@@ -16,7 +16,7 @@ import { findActiveUser, limitsIdOf, lockActiveUser } from '../users';
 import { AccountPlanDto } from './account-plans.dto';
 import { AccountPlansService } from './account-plans.service';
 import { addDuration } from './duration';
-import { assertPlanFits } from './plan-kind';
+import { assertPlanFits, wrongPlanKind } from './plan-kind';
 import { isCompanyPlan } from './plans';
 import {
   AddPlanInvitationDto,
@@ -37,6 +37,10 @@ export class PlanInvitationsService {
 
   async add(dto: AddPlanInvitationDto): Promise<AdminPlanInvitationDto> {
     const { plan, duration, maxUses, openFor } = dto;
+    // Nobody could accept it
+    if (isCompanyPlan(plan) && !(await this.memberships.areOpen())) {
+      throw wrongPlanKind('COMPANIES_ONLY', 'Companies are off');
+    }
     return forAdmin(
       await this.prisma.planInvitation.create({
         data: {

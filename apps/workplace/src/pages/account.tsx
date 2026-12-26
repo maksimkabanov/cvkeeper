@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useLocation } from "react-router-dom";
 import {
   Button,
@@ -35,6 +35,10 @@ type Me = { name: string; email: string };
 /** As the api requires of a new password. */
 const PASSWORD_MIN_LENGTH = 6;
 
+/** How often, and how many times, to ask whether an accepted plan has reached the api. */
+const PLAN_ASK_MS = 5_000;
+const PLAN_ASKS_MAX = 60;
+
 /** Who is signed in, the interface language, the plan, the company, the email, the password and deleting the account. */
 export function AccountPage() {
   const { tr } = useProfileT();
@@ -49,6 +53,17 @@ export function AccountPage() {
   const { showNewPlan } = useNewPlan();
   const { state } = useLocation();
   const ownsCompany = status?.company?.role === "OWNER";
+  const startsCreating = asksForCompany(state);
+  const asks = useRef(0);
+  // The api learns of a new plan a little later when it was away for a moment
+  useEffect(() => {
+    if (!startsCreating || checking !== "done" || status?.enabled || asks.current >= PLAN_ASKS_MAX) return;
+    const timer = setTimeout(() => {
+      asks.current++;
+      reload();
+    }, PLAN_ASK_MS);
+    return () => clearTimeout(timer);
+  }, [startsCreating, checking, status, reload]);
   const [warns, setWarns] = useState(() => preferenceOf("warnAboutReaders"));
 
   useEffect(() => {
@@ -116,7 +131,7 @@ export function AccountPage() {
           if (!status?.company) void showNewPlan();
         }}
         onOutdated={reload}
-        startsCreating={asksForCompany(state)}
+        startsCreating={startsCreating}
       />
 
       {ofCompany ? (

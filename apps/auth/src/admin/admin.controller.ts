@@ -174,6 +174,11 @@ export class AdminController {
   @ApiOperation({ summary: 'Make a link that gives a plan for a time' })
   @ApiResponse({ status: 201, type: AdminPlanInvitationDto })
   @ApiResponse({ status: 403, description: 'The account is not an admin' })
+  @ApiResponse({
+    status: 409,
+    description: 'A plan of a company while companies are off',
+    type: WrongPlanKindDto,
+  })
   addPlanInvitation(
     @Body() dto: AddPlanInvitationDto,
   ): Promise<AdminPlanInvitationDto> {

@@ -93,11 +93,13 @@ export class AccountPlansService {
 
   /**
    * Leaves the account, or the company it owns, with Free. `plan` is one it was
-   * seen with: it may have got a company since. Safe to repeat.
+   * seen with: it may have got a company since. A plan that waits for a company to
+   * be made is taken too. Safe to repeat.
    */
   async takeAway(userId: string, plan: PlanCode): Promise<void> {
     const id = await this.limitsIdOfUser(userId);
-    assertPlanFits(plan, await this.memberships.of(userId));
+    const membership = await this.memberships.of(userId);
+    if (membership || !isCompanyPlan(plan)) assertPlanFits(plan, membership);
     await this.change(id, async (tx, limitsId) => {
       await tx.accountPlan.deleteMany({
         where: { limitsId, plan: { in: planCodes(isCompanyPlan(plan)) } },

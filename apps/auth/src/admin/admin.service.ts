@@ -69,10 +69,9 @@ export class AdminService {
         const found = companies?.get(user.id);
         return {
           ...user,
-          // Those of the other kind count for nothing now
-          plans: companies
-            ? held.filter(({ plan }) => isCompanyPlan(plan) === Boolean(found))
-            : held,
+          // In a company those of a person count for nothing now; without one
+          // a plan of a company waits for it
+          plans: found ? held.filter(({ plan }) => isCompanyPlan(plan)) : held,
           ...(!companies && { company: null }),
           ...(found && {
             company: { name: found.company, owner: found.owner },
