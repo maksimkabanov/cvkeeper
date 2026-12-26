@@ -18,6 +18,7 @@ async function barriersOf(page: Page): Promise<string[]> {
 for (const { name, address, ready } of [
   { name: "home page", address: "/", ready: (page: Page) => page.getByRole("heading", { level: 1 }) },
   { name: "page for companies", address: "/business", ready: (page: Page) => page.getByRole("button", { name: "Send the request" }) },
+  { name: "features for companies", address: "/business/features", ready: (page: Page) => page.getByRole("heading", { level: 1 }) },
   { name: "sign-in form", address: "/workplace/login", ready: (page: Page) => page.getByRole("button", { name: "Sign In" }) },
 ]) {
   test(`the ${name} has no barriers`, async ({ page }) => {

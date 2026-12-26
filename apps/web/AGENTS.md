@@ -44,10 +44,13 @@ This version has breaking changes — APIs, conventions, and file structure may 
   slogans; the home page has the short version. Its sections have addresses (`/about#ats`): the ids are the same in every
   language and must not change, as others link to them. Name what is only planned as planned, and no numbers we lack.
   Its limits must match `apps/api/src/entitlements/plans.ts`.
-- `/business` is for a company that offers its people to clients. Companies join by request, so its one action is the form
+- `/business` is for a company that offers its people to clients. Its first promise is resumes without names in one style; then come
+  copies for a request (AI edits, find and replace), and only then search, offers and the changes of employees. Companies join by request, so its one action is the form
   (`components/business/request-form.tsx`, `POST /api/auth/business-requests`), and the page says what is missing too. Prices
   and limits are in `lib/company-plans.ts` and, in words, in `faq` and `about`: they must match `apps/api/src/entitlements/plans.ts` and
   `COMPANY_PLANS` of `auth`. When companies can sign up by themselves, all these texts change.
+- `/business/features` lists everything a company can do, a section for each feature with an address of its own (`#approvals`), the
+  same in every language. A new feature for companies goes there, and out of `business.notYet` when it was named as missing.
 - The yellow of the highlighter (`marker`) means one thing: this was changed for the reader. Use it for nothing else but the
   accent of a dark first screen.
 - `/tailoring` shows an example of what tailoring suggests, then advice that works without the product. The example keeps the

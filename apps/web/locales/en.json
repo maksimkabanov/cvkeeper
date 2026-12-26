@@ -11,8 +11,12 @@
       "description": "Six steps to fit a resume to a vacancy by hand, and an example of what AI suggests: the edits, where they come from and what it does not make up."
     },
     "business": {
-      "title": "Resumes of your whole team, for companies",
-      "description": "Keep the resumes of your people in one place, find who fits a project, hide names and send a client one link. Companies join by request."
+      "title": "Resumes without names, in one style, for companies",
+      "description": "Turn the resumes of your people into pages without names, all in one style with your logo. Tailor copies to a request with AI and send a client one link."
+    },
+    "businessFeatures": {
+      "title": "All features for companies",
+      "description": "What a company can do in cvkeeper: upload many PDFs, hide names, keep one style, tailor copies with AI, find and replace, search by skills, offers to clients, changes of employees."
     },
     "templates": {
       "title": "Resume templates",
@@ -279,8 +283,8 @@
       "all": "Compare the templates"
     },
     "business": {
-      "title": "Do you offer your people to clients?",
-      "text": "A company keeps the resumes of its whole team here, finds who fits a project and sends the client one link, without names if needed.",
+      "title": "Do you send resumes of your people to clients?",
+      "text": "cvkeeper turns them into resumes without names, all in one style with your logo. Then you can fit copies to a request and send them by one link.",
       "link": "See what it does for companies"
     },
     "data": {
@@ -396,11 +400,139 @@
     "limit": "Tailoring to 3 vacancies in 30 days is free. By hand, you can make as many versions as fit into 5 profiles."
   },
   "business": {
-    "title": "Your people’s resumes,",
-    "titleAccent": "ready for the next client.",
-    "intro": "For companies that offer their people to clients. Keep every resume in one place, find who fits the project and send one link instead of ten files.",
+    "title": "Resumes without names,",
+    "titleAccent": "all in one style.",
+    "intro": "For companies that offer their people to clients. Upload the resumes as they are: cvkeeper lays them all out the same way, with your logo, and puts a code where the name was.",
+    "more": "See all features",
     "cta": "Request a plan",
     "status": "Companies join by request for now. We answer by email.",
+    "style": {
+      "before": "As your people wrote them",
+      "after": "As your client gets them",
+      "names": [
+        "Alex Morgan",
+        "Dana Reyes",
+        "Sam Lee"
+      ],
+      "people": [
+        {
+          "code": "DEV-14",
+          "role": "Go developer"
+        },
+        {
+          "code": "DEV-08",
+          "role": "Backend"
+        },
+        {
+          "code": "QA-03",
+          "role": "Test automation"
+        }
+      ]
+    },
+    "flow": {
+      "title": "From a folder of PDFs to pages you can send",
+      "text": "No copying into a template by hand, and no black bars over names.",
+      "steps": [
+        {
+          "title": "Upload what you have",
+          "text": "Many PDFs at once. AI reads them into profiles, and you confirm whose each one is."
+        },
+        {
+          "title": "Choose one look",
+          "text": "A template, a colour and your logo. The text of a resume is kept apart from its look, so nothing has to be laid out again."
+        },
+        {
+          "title": "Hide the names",
+          "text": "One switch. You look through the pages and send a PDF, or one link with several people."
+        }
+      ]
+    },
+    "names": {
+      "title": "The client sees the skills, not the name",
+      "text": "One switch takes out the name, photo, contacts, links and references. A code and your logo stand there instead.",
+      "points": [
+        "The names of past clients become descriptions, such as “a large retail bank”. Write one once, and it works in all resumes",
+        "The original profile does not change"
+      ],
+      "check": "Names inside free text are found only as they are spelled in their own fields, so look through the pages before you send them.",
+      "inside": "In your company",
+      "outside": "For the client",
+      "person": "Alex Morgan",
+      "role": "Senior Go developer",
+      "client": "Harbor Bank",
+      "clientHidden": "A large retail bank"
+    },
+    "versions": {
+      "title": "Then fit them to the request",
+      "text": "Each request gets copies of its own. Change them as you like: the originals stay as they were.",
+      "copies": {
+        "title": "A copy for each request",
+        "text": "Copy a resume, or save the edits of AI as a copy. Copies can be grouped by project, so you see what was made for whom.",
+        "project": "Payment service",
+        "original": "Originals",
+        "items": [
+          "Alex Morgan, Go developer",
+          "Dana Reyes, backend"
+        ],
+        "mark": "copy"
+      },
+      "ai": {
+        "title": "AI suggests edits",
+        "text": "Paste the request and choose up to 10 resumes. AI brings out what fits, and you accept or reject each edit.",
+        "mock": {
+          "asksFor": "The request asks for: payments",
+          "before": "Worked on the billing module",
+          "after": "Built the billing module that takes card payments in 12 countries",
+          "evidence": "From the resume: “Billing” project, card payments, 12 countries",
+          "accept": "Accept",
+          "edit": "Edit",
+          "reject": "Reject"
+        }
+      },
+      "replace": {
+        "title": "Find and replace in many resumes",
+        "text": "The client writes Kubernetes, and your people wrote K8s? Change it everywhere at once, or only in the copies you tick.",
+        "find": "Find",
+        "replacement": "Replace with",
+        "rows": [
+          {
+            "who": "Alex Morgan, copy",
+            "before": "Moved 12 services to",
+            "after": ""
+          },
+          {
+            "who": "Dana Reyes, copy",
+            "before": "Set up",
+            "after": "for the test stands"
+          },
+          {
+            "who": "Alex Morgan, original",
+            "before": "Moved 12 services to",
+            "after": ""
+          }
+        ],
+        "button": "Replace: 2"
+      }
+    },
+    "rest": {
+      "title": "And the rest of the work around it",
+      "text": "When the resumes are in one place, the next request takes less searching and fewer messages.",
+      "items": [
+        {
+          "title": "Find who fits",
+          "text": "Search by technology with years of experience, by job title, language or any word."
+        },
+        {
+          "title": "Send one link",
+          "text": "The client sees the people, when they are free and, if you like, the rates. All resumes download as one file."
+        },
+        {
+          "title": "Let people update their own resumes",
+          "text": "An employee proposes changes, and a manager sees what is different and decides."
+        }
+      ],
+      "more": "All features for companies"
+    },
     "offer": {
       "label": "What your client opens",
       "company": "Harbor Systems",
@@ -426,67 +558,11 @@
       "download": "Download all",
       "until": "Valid until 31 January"
     },
-    "flow": {
-      "title": "From a folder of PDFs to an answer to the client",
-      "text": "The request came today, and the client compares you with others. Here is what you no longer do by hand.",
-      "steps": [
-        {
-          "title": "Upload the resumes you have",
-          "text": "Many PDFs at once. AI reads them into profiles, and you confirm whose each one is."
-        },
-        {
-          "title": "Find who fits",
-          "text": "Search by technology with years of experience, by job title, language or any word."
-        },
-        {
-          "title": "Fit them to the request",
-          "text": "AI suggests edits for up to 10 resumes at once. Only what a person has really done, and you accept each edit."
-        },
-        {
-          "title": "Send one link",
-          "text": "The client sees the people, when they are free and, if you like, the rates. All resumes download as one file."
-        }
-      ]
-    },
-    "names": {
-      "title": "The client sees the skills, not the name",
-      "text": "One switch takes out the name, photo, contacts, links and references. A code and your logo stand there instead.",
-      "points": [
-        "Client names from past projects become descriptions, such as “a large retail bank”",
-        "The original profile does not change",
-        "Every resume has the same look, whoever wrote it"
-      ],
-      "check": "Names inside free text are found only as they are spelled in their own fields, so look through the pages before you send them.",
-      "inside": "In your company",
-      "outside": "For the client",
-      "person": "Alex Morgan",
-      "role": "Senior Go developer",
-      "client": "Harbor Bank",
-      "clientHidden": "A large retail bank"
-    },
-    "team": {
-      "title": "Resumes stay current without reminders in chat",
-      "text": "People know best what they did last quarter. Let them write it, and keep the last word.",
-      "roles": [
-        {
-          "title": "The employee",
-          "text": "Sees the resumes you share with them and proposes changes."
-        },
-        {
-          "title": "The manager",
-          "text": "Sees what is different on the page and accepts it or not. Works with the resumes of the whole company."
-        },
-        {
-          "title": "The owner",
-          "text": "Invites people, chooses the managers and closes access when somebody leaves. The resumes stay with the company."
-        }
-      ]
-    },
     "notYet": {
       "title": "What is not there yet",
       "text": "Better to know before you write to us:",
       "items": [
-        "Import of employees from a table or an HR system: people are added by hand or with their resumes",
+        "Import of employees from a table (CSV) or an HR system: it is planned; for now people are added by hand or with their resumes",
         "Word files: resumes are read from PDF and leave as PDF",
         "Templates of your own: there are five, with your colour and logo"
       ]
@@ -558,6 +634,160 @@
           "answer": "The resumes of candidates can be kept in a company account, with the search and the links for clients. There are no stages of hiring or notes on candidates."
         }
       ]
+    },
+    "features": {
+      "nav": "Features for companies",
+      "title": "Everything cvkeeper does for a company",
+      "intro": "From a pile of different resumes to pages in one style without names, and what helps to keep them up to date and to answer clients.",
+      "contents": "On this page",
+      "cta": "Request a plan",
+      "ctaTitle": "Shall we try it on your resumes?",
+      "ctaText": "Tell us about your team. The first companies get a month for free.",
+      "sections": [
+        {
+          "id": "upload",
+          "title": "Upload many resumes at once",
+          "text": [
+            "Drop a whole folder of PDFs. AI reads each into a profile: jobs, projects, skills, education, languages. You can close the page, and the files will wait for you."
+          ],
+          "points": [
+            "For each file you see whose resume it seems to be: of an employee you have, or of a new one, who is added with it",
+            "If the person has a profile already, choose whether to add another or to replace it",
+            "Nothing is saved before you confirm. AI can make mistakes, so look through the profiles afterwards"
+          ]
+        },
+        {
+          "id": "without-names",
+          "title": "Hide names and clients",
+          "text": [
+            "One switch leaves out the name, photo, contacts, links, publications and references. A code such as DEV-14 or the initials stand there instead. The profile itself does not change, so you can send the same resume with the name to somebody else."
+          ],
+          "points": [
+            "Past clients become descriptions. Describe “Harbor Bank” once, and all your resumes without names say “a large retail bank”",
+            "A company you have not described is left out, not shown by accident",
+            "Other words that give a client away, such as the name of a product, can be replaced too",
+            "Names inside free text are found only as they are spelled in their own fields, so look through the pages before you send them"
+          ]
+        },
+        {
+          "id": "one-style",
+          "title": "One style for everybody",
+          "text": [
+            "The text of a resume is kept apart from its look. So a resume written five years ago in Word and saved as a PDF looks the same as one written yesterday."
+          ],
+          "points": [
+            "Five templates, with colours and fonts to choose from",
+            "Your logo and contacts stand above resumes without names",
+            "An offer to a client has one look for all the people in it",
+            "Page breaks are taken care of: a project that fits on a page is not cut in two"
+          ]
+        },
+        {
+          "id": "copies",
+          "title": "Copies for each request",
+          "text": [
+            "One request needs payments, another needs mentoring. Make a copy of the resume and work on it alone: the original stays as it was."
+          ],
+          "points": [
+            "Copies can be grouped by project or by employee",
+            "Edit right on the page of the resume, or in a form",
+            "A copy belongs to the same employee, so nothing gets lost among files"
+          ]
+        },
+        {
+          "id": "ai",
+          "title": "AI edits for a request",
+          "text": [
+            "Paste the request of the client and choose up to 10 resumes. AI compares each with the request and suggests edits: a clearer line about a project, a keyword, another summary."
+          ],
+          "points": [
+            "Beside each edit you see which part of the resume it comes from",
+            "You accept, change or reject every edit, and save the result as a copy",
+            "What the request asks for and the resume lacks becomes a question, not a made-up line",
+            "Employers, positions, dates and education are never changed"
+          ]
+        },
+        {
+          "id": "find-and-replace",
+          "title": "Find and replace in all resumes",
+          "text": [
+            "A technology was renamed, or a client wants its own term. Change a word or a phrase in many resumes at once."
+          ],
+          "points": [
+            "You see every match in its place before anything changes",
+            "Untick what should stay: a line, or a whole resume",
+            "Links, emails, phones and dates are not touched"
+          ]
+        },
+        {
+          "id": "search",
+          "title": "Search by skills",
+          "text": [
+            "Who has at least three years of Go and speaks English? Ask for several technologies with years, a job title, a language with its level or any words."
+          ],
+          "points": [
+            "Years are counted from the jobs and projects that name the technology",
+            "Tick the people who fit and add them to an offer"
+          ]
+        },
+        {
+          "id": "offers",
+          "title": "One link for the client",
+          "text": [
+            "An offer is a page with the people you propose: a role, why the person fits, when they are free, the share of full time and, if you like, the rate."
+          ],
+          "points": [
+            "Up to 20 people in an offer. The client opens each resume or downloads all of them in one file",
+            "The client gets the resumes as they were when you added them. You decide when to update them",
+            "The link closes on the date you set, or when you close it"
+          ]
+        },
+        {
+          "id": "approvals",
+          "title": "Changes of employees and how they are approved",
+          "text": [
+            "People know best what they did last quarter. An employee opens the resume you shared, changes it and sends it to you. Until a manager decides, the resume, its PDF and links stay as they were."
+          ],
+          "points": [
+            "The manager sees what is new, changed and removed: as a list, or marked on the whole resume",
+            "They accept all of it or keep the company’s version. The employee is told",
+            "If accepting would undo what the company changed meanwhile, those places are marked",
+            "While a manager reviews, the employee cannot change the text under their hands",
+            "An employee can also offer a whole new resume, and it is returned with a comment or accepted"
+          ]
+        },
+        {
+          "id": "roles",
+          "title": "Who sees and does what",
+          "text": [],
+          "points": [
+            "An employee sees only the resumes you share with them, and proposes changes if you allow it",
+            "If you allow it, employees tailor their resumes with AI too, within the number of uses you set",
+            "A manager works with the resumes, links and offers of the whole company",
+            "The owner invites people, chooses the managers and stops the account of whoever leaves. The resumes stay with the company"
+          ]
+        }
+      ],
+      "notYet": "Not there yet",
+      "review": {
+        "title": "Dana Reyes proposes changes",
+        "items": [
+          {
+            "kind": "New",
+            "text": "Project “Card payments”, 2026"
+          },
+          {
+            "kind": "Changed",
+            "text": "Summary: “6 years in backend” instead of “5 years in backend”"
+          },
+          {
+            "kind": "Removed",
+            "text": "Skill: SVN"
+          }
+        ],
+        "accept": "Accept all",
+        "keep": "Keep our version"
+      }
     }
   },
   "templates": {
@@ -686,8 +916,8 @@
         "id": "companies",
         "title": "cvkeeper for a company",
         "paragraphs": [
-          "A company that offers its people to clients has the same problem many times over: dozens of resumes in different styles, and a request that needs three of them today. In a company account all of them are profiles in one place. Many PDFs can be uploaded at once, people are found by technology and years of experience, and one request can be compared with up to 10 profiles at a time.",
-          "A client gets one link with the chosen people, when they are free and, if the company wants, their rates. Names, photos and contacts can be hidden, and former clients replaced by descriptions. Employees see the resumes shared with them and propose changes; a manager decides on each.",
+          "A company that offers its people to clients gets their resumes in different styles, with names and contacts, and has to send them in one style and often without names. In a company account many PDFs can be uploaded at once. All resumes take the same template with the company’s logo, and one switch puts a code in place of the name, hides the photo and contacts and replaces former clients with descriptions.",
+          "For each request a company makes copies: AI suggests edits for up to 10 resumes at a time, find and replace changes a word in many of them, and the originals stay as they were. People are found by technology and years of experience, and a client gets one link with the chosen people. Employees see the resumes shared with them and propose changes; a manager decides on each proposal.",
           "Companies join by request for now, on the page “For companies”. Without a plan a company has up to 5 employees. Planned plans are for up to 25, 100 and 300 employees, at €29, €89 and €219 a month without VAT."
         ]
       },
@@ -797,7 +1027,7 @@
         },
         {
           "label": "For companies",
-          "value": "By request: resumes of employees, search by skills, resumes without names, one link for a client"
+          "value": "By request: resumes without names in one style, copies for a request with AI edits, search by skills, one link for a client"
         },
         {
           "label": "AI",

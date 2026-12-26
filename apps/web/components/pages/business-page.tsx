@@ -1,14 +1,19 @@
+import Link from "next/link";
 import { type Locale } from "@repo/i18n";
 import { getLocalizedHref } from "@repo/ui/lib/utils";
-import { Check, Minus } from "lucide-react";
+import { ArrowRight, Check, Minus } from "lucide-react";
 import { resources } from "../../lib/i18n";
 import { breadcrumbJsonLd } from "../../lib/structured-data";
+import { CopiesMock } from "../business/copies-mock";
 import { NamesMock } from "../business/names-mock";
 import { OfferMock } from "../business/offer-mock";
+import { ReplaceMock } from "../business/replace-mock";
 import { RequestForm } from "../business/request-form";
+import { StyleMock } from "../business/style-mock";
 import { buttonClass } from "../button-link";
 import { FaqList } from "../faq-list";
 import { JsonLd } from "../json-ld";
+import { SuggestedEdit } from "../suggested-edit";
 
 function Heading({ children }: { children: React.ReactNode }) {
   return (
@@ -26,10 +31,30 @@ function Text({ children }: { children: React.ReactNode }) {
   );
 }
 
+/** One way to fit resumes to a request, with a picture of it. */
+function Way({
+  title,
+  text,
+  children,
+}: {
+  title: string;
+  text: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="flex min-w-0 flex-col">
+      <h3 className="text-xl font-semibold tracking-tight">{title}</h3>
+      <p className="mt-2 mb-6 leading-relaxed text-muted-foreground">{text}</p>
+      <div className="flex-1 rounded-3xl bg-mist p-4 sm:p-5">{children}</div>
+    </div>
+  );
+}
+
 /** What cvkeeper does for a company that offers its people to clients, and the request for a plan. */
 export function BusinessPage({ locale }: { locale: Locale }) {
   const { business } = resources[locale];
-  const { flow, names, team, notYet, form, faq } = business;
+  const { flow, names, versions, rest, notYet, form, faq } = business;
+  const featuresHref = getLocalizedHref("business/features", locale);
 
   return (
     <>
@@ -44,18 +69,26 @@ export function BusinessPage({ locale }: { locale: Locale }) {
             <p className="mt-5 max-w-xl text-lg leading-relaxed text-white/80 sm:text-xl">
               {business.intro}
             </p>
-            <a
-              href="#request"
-              className={buttonClass(
-                "primary",
-                "mt-8 bg-marker text-pine hover:bg-white focus-visible:ring-white/60",
-              )}
-            >
-              {business.cta}
-            </a>
+            <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-4">
+              <a
+                href="#request"
+                className={buttonClass(
+                  "primary",
+                  "bg-marker text-pine hover:bg-white focus-visible:ring-white/60",
+                )}
+              >
+                {business.cta}
+              </a>
+              <Link
+                href={featuresHref}
+                className="font-medium underline underline-offset-4"
+              >
+                {business.more}
+              </Link>
+            </div>
             <p className="mt-4 text-sm text-white/70">{business.status}</p>
           </div>
-          <OfferMock texts={business.offer} />
+          <StyleMock texts={business.style} />
         </div>
       </section>
 
@@ -63,7 +96,7 @@ export function BusinessPage({ locale }: { locale: Locale }) {
         <section>
           <Heading>{flow.title}</Heading>
           <Text>{flow.text}</Text>
-          <ol className="mt-9 grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
+          <ol className="mt-9 grid gap-x-8 gap-y-8 md:grid-cols-3">
             {flow.steps.map(({ title, text }, index) => (
               <li key={title} className="border-t-2 border-pine pt-4">
                 <span
@@ -108,20 +141,48 @@ export function BusinessPage({ locale }: { locale: Locale }) {
         </section>
 
         <section>
-          <Heading>{team.title}</Heading>
-          <Text>{team.text}</Text>
-          <dl className="mt-9 grid gap-x-10 gap-y-6 md:grid-cols-3">
-            {team.roles.map(({ title, text }) => (
-              <div key={title} className="border-t border-border pt-4">
-                <dt className="text-lg font-semibold tracking-tight">
-                  {title}
-                </dt>
-                <dd className="mt-1.5 leading-relaxed text-muted-foreground">
-                  {text}
-                </dd>
-              </div>
-            ))}
-          </dl>
+          <Heading>{versions.title}</Heading>
+          <Text>{versions.text}</Text>
+          <div className="mt-9 grid gap-x-8 gap-y-12 lg:grid-cols-3">
+            <Way title={versions.copies.title} text={versions.copies.text}>
+              <CopiesMock texts={versions.copies} />
+            </Way>
+            <Way title={versions.ai.title} text={versions.ai.text}>
+              <SuggestedEdit texts={versions.ai.mock} />
+            </Way>
+            <Way title={versions.replace.title} text={versions.replace.text}>
+              <ReplaceMock texts={versions.replace} />
+            </Way>
+          </div>
+        </section>
+
+        <section className="grid items-center gap-9 lg:grid-cols-[1fr_1.15fr] lg:gap-14">
+          <div>
+            <Heading>{rest.title}</Heading>
+            <Text>{rest.text}</Text>
+            <dl className="mt-7 space-y-5">
+              {rest.items.map(({ title, text }) => (
+                <div key={title} className="border-t border-border pt-4">
+                  <dt className="text-lg font-semibold tracking-tight">
+                    {title}
+                  </dt>
+                  <dd className="mt-1 leading-relaxed text-muted-foreground">
+                    {text}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            <Link
+              href={featuresHref}
+              className="mt-7 inline-flex items-center gap-2 font-medium text-primary underline underline-offset-4"
+            >
+              {rest.more}
+              <ArrowRight className="size-4 shrink-0" aria-hidden />
+            </Link>
+          </div>
+          <div className="rounded-3xl bg-pine p-5 sm:p-8">
+            <OfferMock texts={business.offer} />
+          </div>
         </section>
       </div>
 
