@@ -211,6 +211,8 @@ holds only what is easy to break without noticing; how a feature works is in the
   or a project, or a keyword of a skill. A place is known by what its entry says, so an answer never lands in another one.
   The model may word them once for each vacancy (`model/wording.ts`): its text is offered beside the person's, never put in by itself.
 - Every way to the page asks `useTailoringEnabled` first; the page itself leads to the editor while it is switched off.
+- A manager of a company sends one vacancy for many profiles on `/profiles/tailor` (`features/company/tailoring`): the same form,
+  then a list that leads to the page of each profile, where its edits are decided.
 - The form says what is sent to the model: change that text with `profileForModel` of `api` and the privacy policy.
 
 ## Templates, resumes and printing

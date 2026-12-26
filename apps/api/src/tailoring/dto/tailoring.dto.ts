@@ -187,8 +187,8 @@ export class TailoredProfileDto {
   @ApiProperty()
   title: string;
 
-  @ApiProperty({ type: String, nullable: true })
-  project: string | null;
+  @ApiProperty()
+  project: string;
 
   @ApiProperty({ type: () => ProfileEmployeeDto, nullable: true })
   employee: ProfileEmployeeDto | null;
