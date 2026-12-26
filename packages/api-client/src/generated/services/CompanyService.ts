@@ -13,7 +13,7 @@ export class CompanyService {
      */
     public static companiesControllerStatus(): CancelablePromise<{
         /**
-         * Whether companies are offered at all
+         * Whether the account has a company or may make one
          */
         enabled: boolean;
         /**
@@ -62,7 +62,7 @@ export class CompanyService {
             body: requestBody,
             mediaType: 'application/json',
             errors: {
-                404: `Companies are off`,
+                404: `Companies are off, or not open to this account`,
                 409: `The account has a company`,
             },
         });
