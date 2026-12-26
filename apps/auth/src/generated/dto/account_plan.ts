@@ -10,4 +10,7 @@ export class AccountPlan {
 
   @ApiPropertyOptional({ type: Date })
   endsAt?: Date;
+
+  @ApiPropertyOptional({ type: Date })
+  seenAt?: Date;
 }

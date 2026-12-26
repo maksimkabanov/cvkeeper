@@ -441,12 +441,49 @@ export class AuthService {
          * Only for an account a company made for an employee: its email cannot be changed, and only the company deletes it.
          */
         ofCompany?: boolean;
+        /**
+         * Only when there are any: plans given to the account that the person was not told about yet, the best first. The owner of a company may have one of a person among them, which does not count.
+         */
+        newPlans?: Array<{
+            plan: 'PLUS' | 'AI' | 'COMPANY_25' | 'COMPANY_100' | 'COMPANY_300';
+            /**
+             * null when it has no end
+             */
+            endsAt: string | null;
+        }>;
     }> {
         return __request(OpenAPI, {
             method: 'GET',
             url: '/api/auth/me',
             errors: {
                 401: `Not signed in`,
+            },
+        });
+    }
+    /**
+     * The person has read about a plan they were given
+     * `newPlans` of the account names it no more.
+     * @param requestBody
+     * @returns void
+     * @throws ApiError
+     */
+    public static authControllerSeenPlan(
+        requestBody: {
+            plan: 'PLUS' | 'AI' | 'COMPANY_25' | 'COMPANY_100' | 'COMPANY_300';
+            /**
+             * As it was shown: with another end it was given anew since, and the person does not know
+             */
+            endsAt: string | null;
+        },
+    ): CancelablePromise<void> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/auth/seen-plan',
+            body: requestBody,
+            mediaType: 'application/json',
+            errors: {
+                401: `Not signed in`,
+                404: `The account is deleted`,
             },
         });
     }

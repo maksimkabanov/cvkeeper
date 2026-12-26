@@ -196,7 +196,8 @@ exports.Prisma.AccountDeletionScalarFieldEnum = {
 exports.Prisma.AccountPlanScalarFieldEnum = {
   limitsId: 'limitsId',
   plan: 'plan',
-  endsAt: 'endsAt'
+  endsAt: 'endsAt',
+  seenAt: 'seenAt'
 };
 
 exports.Prisma.AccountPlansOrderScalarFieldEnum = {

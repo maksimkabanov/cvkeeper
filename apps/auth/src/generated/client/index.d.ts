@@ -9468,18 +9468,21 @@ export namespace Prisma {
     limitsId: string | null
     plan: $Enums.PlanCode | null
     endsAt: Date | null
+    seenAt: Date | null
   }
 
   export type AccountPlanMaxAggregateOutputType = {
     limitsId: string | null
     plan: $Enums.PlanCode | null
     endsAt: Date | null
+    seenAt: Date | null
   }
 
   export type AccountPlanCountAggregateOutputType = {
     limitsId: number
     plan: number
     endsAt: number
+    seenAt: number
     _all: number
   }
 
@@ -9488,18 +9491,21 @@ export namespace Prisma {
     limitsId?: true
     plan?: true
     endsAt?: true
+    seenAt?: true
   }
 
   export type AccountPlanMaxAggregateInputType = {
     limitsId?: true
     plan?: true
     endsAt?: true
+    seenAt?: true
   }
 
   export type AccountPlanCountAggregateInputType = {
     limitsId?: true
     plan?: true
     endsAt?: true
+    seenAt?: true
     _all?: true
   }
 
@@ -9579,6 +9585,7 @@ export namespace Prisma {
     limitsId: string
     plan: $Enums.PlanCode
     endsAt: Date | null
+    seenAt: Date | null
     _count: AccountPlanCountAggregateOutputType | null
     _min: AccountPlanMinAggregateOutputType | null
     _max: AccountPlanMaxAggregateOutputType | null
@@ -9602,27 +9609,31 @@ export namespace Prisma {
     limitsId?: boolean
     plan?: boolean
     endsAt?: boolean
+    seenAt?: boolean
   }, ExtArgs["result"]["accountPlan"]>
 
   export type AccountPlanSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     limitsId?: boolean
     plan?: boolean
     endsAt?: boolean
+    seenAt?: boolean
   }, ExtArgs["result"]["accountPlan"]>
 
   export type AccountPlanSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     limitsId?: boolean
     plan?: boolean
     endsAt?: boolean
+    seenAt?: boolean
   }, ExtArgs["result"]["accountPlan"]>
 
   export type AccountPlanSelectScalar = {
     limitsId?: boolean
     plan?: boolean
     endsAt?: boolean
+    seenAt?: boolean
   }
 
-  export type AccountPlanOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"limitsId" | "plan" | "endsAt", ExtArgs["result"]["accountPlan"]>
+  export type AccountPlanOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"limitsId" | "plan" | "endsAt" | "seenAt", ExtArgs["result"]["accountPlan"]>
 
   export type $AccountPlanPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "AccountPlan"
@@ -9638,6 +9649,11 @@ export namespace Prisma {
        * Empty: without an end. The row stays after it.
        */
       endsAt: Date | null
+      /**
+       * When the person closed the window that tells about the plan. Empty: not yet.
+       * A plan given or extended anew is a new row, so it is told about again.
+       */
+      seenAt: Date | null
     }, ExtArgs["result"]["accountPlan"]>
     composites: {}
   }
@@ -10064,6 +10080,7 @@ export namespace Prisma {
     readonly limitsId: FieldRef<"AccountPlan", 'String'>
     readonly plan: FieldRef<"AccountPlan", 'PlanCode'>
     readonly endsAt: FieldRef<"AccountPlan", 'DateTime'>
+    readonly seenAt: FieldRef<"AccountPlan", 'DateTime'>
   }
     
 
@@ -15815,7 +15832,8 @@ export namespace Prisma {
   export const AccountPlanScalarFieldEnum: {
     limitsId: 'limitsId',
     plan: 'plan',
-    endsAt: 'endsAt'
+    endsAt: 'endsAt',
+    seenAt: 'seenAt'
   };
 
   export type AccountPlanScalarFieldEnum = (typeof AccountPlanScalarFieldEnum)[keyof typeof AccountPlanScalarFieldEnum]
@@ -16510,12 +16528,14 @@ export namespace Prisma {
     limitsId?: StringFilter<"AccountPlan"> | string
     plan?: EnumPlanCodeFilter<"AccountPlan"> | $Enums.PlanCode
     endsAt?: DateTimeNullableFilter<"AccountPlan"> | Date | string | null
+    seenAt?: DateTimeNullableFilter<"AccountPlan"> | Date | string | null
   }
 
   export type AccountPlanOrderByWithRelationInput = {
     limitsId?: SortOrder
     plan?: SortOrder
     endsAt?: SortOrderInput | SortOrder
+    seenAt?: SortOrderInput | SortOrder
   }
 
   export type AccountPlanWhereUniqueInput = Prisma.AtLeast<{
@@ -16526,12 +16546,14 @@ export namespace Prisma {
     limitsId?: StringFilter<"AccountPlan"> | string
     plan?: EnumPlanCodeFilter<"AccountPlan"> | $Enums.PlanCode
     endsAt?: DateTimeNullableFilter<"AccountPlan"> | Date | string | null
+    seenAt?: DateTimeNullableFilter<"AccountPlan"> | Date | string | null
   }, "limitsId_plan">
 
   export type AccountPlanOrderByWithAggregationInput = {
     limitsId?: SortOrder
     plan?: SortOrder
     endsAt?: SortOrderInput | SortOrder
+    seenAt?: SortOrderInput | SortOrder
     _count?: AccountPlanCountOrderByAggregateInput
     _max?: AccountPlanMaxOrderByAggregateInput
     _min?: AccountPlanMinOrderByAggregateInput
@@ -16544,6 +16566,7 @@ export namespace Prisma {
     limitsId?: StringWithAggregatesFilter<"AccountPlan"> | string
     plan?: EnumPlanCodeWithAggregatesFilter<"AccountPlan"> | $Enums.PlanCode
     endsAt?: DateTimeNullableWithAggregatesFilter<"AccountPlan"> | Date | string | null
+    seenAt?: DateTimeNullableWithAggregatesFilter<"AccountPlan"> | Date | string | null
   }
 
   export type AccountPlansOrderWhereInput = {
@@ -17374,42 +17397,49 @@ export namespace Prisma {
     limitsId: string
     plan: $Enums.PlanCode
     endsAt?: Date | string | null
+    seenAt?: Date | string | null
   }
 
   export type AccountPlanUncheckedCreateInput = {
     limitsId: string
     plan: $Enums.PlanCode
     endsAt?: Date | string | null
+    seenAt?: Date | string | null
   }
 
   export type AccountPlanUpdateInput = {
     limitsId?: StringFieldUpdateOperationsInput | string
     plan?: EnumPlanCodeFieldUpdateOperationsInput | $Enums.PlanCode
     endsAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    seenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
   export type AccountPlanUncheckedUpdateInput = {
     limitsId?: StringFieldUpdateOperationsInput | string
     plan?: EnumPlanCodeFieldUpdateOperationsInput | $Enums.PlanCode
     endsAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    seenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
   export type AccountPlanCreateManyInput = {
     limitsId: string
     plan: $Enums.PlanCode
     endsAt?: Date | string | null
+    seenAt?: Date | string | null
   }
 
   export type AccountPlanUpdateManyMutationInput = {
     limitsId?: StringFieldUpdateOperationsInput | string
     plan?: EnumPlanCodeFieldUpdateOperationsInput | $Enums.PlanCode
     endsAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    seenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
   export type AccountPlanUncheckedUpdateManyInput = {
     limitsId?: StringFieldUpdateOperationsInput | string
     plan?: EnumPlanCodeFieldUpdateOperationsInput | $Enums.PlanCode
     endsAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    seenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
   export type AccountPlansOrderCreateInput = {
@@ -18184,18 +18214,21 @@ export namespace Prisma {
     limitsId?: SortOrder
     plan?: SortOrder
     endsAt?: SortOrder
+    seenAt?: SortOrder
   }
 
   export type AccountPlanMaxOrderByAggregateInput = {
     limitsId?: SortOrder
     plan?: SortOrder
     endsAt?: SortOrder
+    seenAt?: SortOrder
   }
 
   export type AccountPlanMinOrderByAggregateInput = {
     limitsId?: SortOrder
     plan?: SortOrder
     endsAt?: SortOrder
+    seenAt?: SortOrder
   }
 
   export type EnumPlanCodeWithAggregatesFilter<$PrismaModel = never> = {
