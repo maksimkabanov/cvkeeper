@@ -14,6 +14,9 @@ These rules cover the Dockerfiles, the compose files in the root and `deploy/`.
   output and `.env` files out of every image.
 - `api` and `auth` run `prisma migrate deploy` on start, then the app: the compose stacks need no separate migration
   step (`pnpm db:migrate` is for databases on the host). `init-dbs.sql` creates both databases on Postgres' first start.
+- `api` and `auth` sign in with roles of their own (`db-roles.sql`), which own their database and cannot connect to the other
+  one: never give an app service `POSTGRES_USER`. A migration can do only what the owner of a database may, so an
+  extension that is not trusted needs the superuser. Whatever makes a database anew runs `deploy/db-roles.sh` after it.
 - Production deploys are rolling (`deploy/deployer.sh`, see `deploy/README.md`): the new container starts next to the
   old one and the old one stops once the new one is healthy. So every app service has a healthcheck in
   `deploy/docker-compose.yml` (a new service needs one too), and a migration must work with the previous release's

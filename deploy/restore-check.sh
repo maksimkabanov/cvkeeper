@@ -40,6 +40,9 @@ until docker exec "$postgres" pg_isready -q -h 127.0.0.1 -U "$user"; do
   sleep 1
 done
 
+# The dumps name them as the owners
+for role in cvkeeper_api cvkeeper_auth; do docker exec "$postgres" createuser -U "$user" "$role"; done
+
 query() { docker exec "$postgres" psql -U "$user" -d "$1" -Atc "$2"; }
 
 # restore <database> <table>...: restores its newest copy and prints the number of rows of the tables

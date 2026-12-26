@@ -92,6 +92,8 @@ jobs:
           DEPLOY_ROOT: /srv/cvkeeper
           POSTGRES_USER: ci
           POSTGRES_PASSWORD: ci
+          API_DB_PASSWORD: ci
+          AUTH_DB_PASSWORD: ci
           JWT_PUBLIC_KEY: ci
           JWT_PRIVATE_KEY: ci
           JWT_REFRESH_SECRET: ci

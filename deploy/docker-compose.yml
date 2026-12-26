@@ -141,7 +141,7 @@ services:
     # Lets the old container send the mail it has begun, through the second server too (SMTP_TIMEOUTS of auth)
     stop_grace_period: 90s
     environment:
-      - DATABASE_URL=postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/cvkeeper_auth
+      - DATABASE_URL=postgresql://cvkeeper_auth:${AUTH_DB_PASSWORD:?AUTH_DB_PASSWORD is required}@postgres:5432/cvkeeper_auth
       - JWT_PUBLIC_KEY=${JWT_PUBLIC_KEY:?JWT_PUBLIC_KEY is required}
       - JWT_PRIVATE_KEY=${JWT_PRIVATE_KEY:?JWT_PRIVATE_KEY is required}
       - JWT_REFRESH_SECRET=${JWT_REFRESH_SECRET:?JWT_REFRESH_SECRET is required}
@@ -187,7 +187,7 @@ services:
     # Lets the old container finish reading a resume file or a print (READ_TIMEOUT_MS, PRINT_TIMEOUT_MS of api)
     stop_grace_period: 70s
     environment:
-      - DATABASE_URL=postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/cvkeeper_api
+      - DATABASE_URL=postgresql://cvkeeper_api:${API_DB_PASSWORD:?API_DB_PASSWORD is required}@postgres:5432/cvkeeper_api
       - JWT_PUBLIC_KEY=${JWT_PUBLIC_KEY:?JWT_PUBLIC_KEY is required}
       # Prints the PDFs that api counts
       - RENDERER_INTERNAL_URL=http://renderer:3004
