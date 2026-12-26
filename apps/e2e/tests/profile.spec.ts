@@ -30,16 +30,47 @@ test("a profile is made, saved and downloaded as a PDF", async ({ page }) => {
   await page.getByText("Form", { exact: true }).click();
   await expect(name).toHaveValue("Ada Lovelace");
 
-  await page.getByRole("button", { name: "Print", exact: true }).click();
-  const print = page.getByRole("dialog");
-  await expect(print.locator("iframe").contentFrame().getByText("Ada Lovelace").first()).toBeVisible();
   const downloaded = page.waitForEvent("download");
-  await print.getByRole("button", { name: "Download PDF" }).click();
+  await page.getByRole("button", { name: "Download PDF" }).click();
   const file = await downloaded;
   expect(file.suggestedFilename()).toMatch(/\.pdf$/);
   const pdf = await readFile(await file.path());
   expect(pdf.subarray(0, 5).toString()).toBe("%PDF-");
   expect(pdf.length).toBeGreaterThan(1000);
+});
+
+test("a profile opens on its page, and its look is saved with it", async ({ page }) => {
+  await signUp(page, newAccount());
+  const made = await page.request.post("/api/profile-data", {
+    data: { title: "Analyst", content: { basics: { name: "Ada Lovelace", label: "Analyst" } } },
+  });
+  expect(made.status()).toBe(201);
+  const { id } = (await made.json()) as { id: string };
+
+  await page.goto(`/workplace/profiles/${id}`);
+  await expect(page.locator("main iframe").contentFrame().getByText("Ada Lovelace").first()).toBeVisible();
+  const unsaved = page.getByText("Unsaved", { exact: true });
+  await expect(unsaved).toBeHidden();
+
+  const openLook = page.getByRole("button", { name: "Template and settings" });
+  const templates = page.getByRole("dialog").getByRole("radiogroup", { name: "Template", exact: true });
+  const chosen = templates.getByRole("radio", { checked: true });
+  await openLook.click();
+  const before = await chosen.innerText();
+  await page.getByRole("button", { name: "Other templates" }).click();
+  await templates.getByRole("radio", { checked: false }).last().click();
+  await expect(chosen).not.toHaveText(before, { useInnerText: true });
+  const after = await chosen.innerText();
+  await page.keyboard.press("Escape");
+  await expect(unsaved).toBeVisible();
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(unsaved).toBeHidden();
+
+  const stored = (await (await page.request.get(`/api/profile-data/${id}`)).json()) as { look: { templateId: string } };
+  expect(stored.look.templateId).toBeTruthy();
+  await page.reload();
+  await openLook.click();
+  await expect(chosen).toHaveText(after, { useInnerText: true });
 });
 
 test("a refused save leads to the field to fix on a phone, through two folded cards", async ({ page }) => {

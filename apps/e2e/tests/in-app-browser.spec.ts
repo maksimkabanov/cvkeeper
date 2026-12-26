@@ -25,7 +25,6 @@ test("a PDF can be kept in the browser of an app, which ignores blob links", asy
   await names.getByRole("button", { name: "Create" }).click();
   await page.getByLabel("Full name").fill("Ada Lovelace");
 
-  await page.getByRole("button", { name: "Print", exact: true }).click();
   await page.getByRole("button", { name: "Download PDF" }).click();
   const ready = page.getByRole("dialog", { name: "Your file is ready" });
   const downloaded = page.waitForEvent("download");
@@ -38,7 +37,6 @@ test("a PDF can be kept in the browser of an app, which ignores blob links", asy
   // The page and its unsaved edits are still there
   expect(questions).toEqual([]);
   await expect(ready).toBeVisible();
-  // Only the window closes, not the print dialog under it
   await page.keyboard.press("Escape");
   await expect(ready).toBeHidden();
   await expect(page.getByRole("button", { name: "Download PDF" })).toBeVisible();

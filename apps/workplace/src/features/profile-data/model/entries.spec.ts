@@ -6,6 +6,7 @@ import {
   entryPathOf,
   followList,
   hasSection,
+  hasSubstance,
   indexesOf,
   isBlankEntry,
   moveEntry,
@@ -193,5 +194,17 @@ describe("restoreEntry of a project", () => {
     const restored = restoreEntry(doc as JsonResume, own, 0, project).projects?.[0];
     expect(restored).toMatchObject({ name: "Back", entity: "Acme" });
     expect(restored?.workId).toBe(workId);
+  });
+});
+
+describe("hasSubstance", () => {
+  it.each<[string, JsonResume, boolean]>([
+    ["nothing", {}, false],
+    ["only a name and contacts", { basics: { name: "Ada", email: "ada@example.com" } }, false],
+    ["a blank entry", { work: [{ id: "w1" }], skills: [{}] }, false],
+    ["a job title", { basics: { label: "Analyst" } }, true],
+    ["a job", { work: [{ name: "Acme" }] }, true],
+  ])("of a resume with %s", (_, content, expected) => {
+    expect(hasSubstance(content)).toBe(expected);
   });
 });

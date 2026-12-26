@@ -8,7 +8,7 @@ import { ResumePreview, type LaidOutPage } from "../../resumes/components/resume
 import { LookDrawer } from "../../resumes/components/look-drawer";
 import { FoldedTemplatePicker } from "../../resumes/components/template-picker";
 import { TemplateSettings } from "../../resumes/components/template-settings";
-import { useTemplateChoice } from "../../resumes/components/use-template-choice";
+import type { useLook } from "../../resumes/components/use-template-choice";
 import type { Editing } from "../model/editing";
 import type { BasicsPart } from "../model/missing";
 import { toolbarHeight } from "../toolbar-height";
@@ -25,16 +25,18 @@ export type PageEditorHandle = {
 
 /**
  * The profile as the resume it prints to, edited by clicking what it shows.
- * It changes the same document as the form, through `ResumeFormProvider`. Not `active`
- * while the print dialog, which has the same choice of template, is open.
+ * It changes the same document as the form, through `ResumeFormProvider`.
  */
 export function PageEditor({
-  active,
+  look: { failed, retry, chosen, chooseTemplate, chooseSetting },
+  fixedLook,
   startAt,
   onAddSection,
   ref,
 }: {
-  active: boolean;
+  look: ReturnType<typeof useLook>;
+  /** It is of the company: who proposes changes of the text does not choose it. */
+  fixedLook: boolean;
   /** The section to scroll to once the page is laid out. */
   startAt: SectionId;
   /** Adds the first entry of a section, as the menu of sections does. */
@@ -43,7 +45,6 @@ export function PageEditor({
 }) {
   const { tr, locale } = useProfileT();
   const { content } = useResumeDocument();
-  const { failed, retry, chosen, chooseTemplate, chooseSetting } = useTemplateChoice(active);
   const [choosing, setChoosing] = useState(false);
   const [editing, setEditing] = useState<Editing>();
   const actions = useEntryActions(editing, setEditing);
@@ -125,15 +126,20 @@ export function PageEditor({
         <Text size="sm" c="dimmed">
           {tr("profileEditor.page.hint")}
         </Text>
-        <Button
-          variant="default"
-          size="xs"
-          leftSection={<LayoutTemplate size={14} />}
-          onClick={openLook}
-        >
-          {tr("profileEditor.page.template")}
-        </Button>
+        {!fixedLook && (
+          <Button
+            variant="default"
+            size="xs"
+            leftSection={<LayoutTemplate size={14} />}
+            onClick={openLook}
+          >
+            {tr("profileEditor.page.template")}
+          </Button>
+        )}
       </Group>
+      {chosen.shown.showPhoto && /^https?:/i.test(content.basics?.image ?? "") && (
+        <Alert color="yellow">{tr("profileEditor.page.photoLink")}</Alert>
+      )}
       <LookDrawer covered opened={choosing} onClose={() => setChoosing(false)}>
         <Stack gap="lg">
           <FoldedTemplatePicker

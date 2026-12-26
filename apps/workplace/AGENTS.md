@@ -243,6 +243,12 @@ holds only what is easy to break without noticing; how a feature works is in the
 - The preview iframe has `sandbox="allow-scripts"` only, and a new `key` for every document, or "back" breaks. The next
   document is laid out behind the shown one, transparent but as tall: browsers put off the work of a frame out of view.
 
+- The look (template, settings, language) belongs to the profile and is saved with it by "Save" (`useProfileLook`). The
+  preference `print` is only the last choice, which a profile without a look starts with. An employee who proposes changes sees the
+  look of the company and cannot change it; an offered profile has none to save.
+- "Download PDF" prints what is on the screen, saved or not, without a dialog. `PrintDialog` in the editor is only for managers
+  of a company, for resumes without names.
+
 ## Links to resumes
 
 - `useResumeLinks` (`features/resume-links`) holds the links of the user, in a company those of all managers, loaded once for the whole app. Call its `reload`
@@ -260,7 +266,8 @@ holds only what is easy to break without noticing; how a feature works is in the
 
 ## Editing on the page
 
-The mode "Page" of the profile editor (`features/page-editor`, `?view=page`).
+The mode "Page" of the profile editor (`features/page-editor`, `?view=page`), which a profile opens with. One that says no more
+than whose it is (`hasSubstance`) opens with the form, as a blank page has nothing to click, and so does an address with only a `section`.
 
 - No typing into the page itself (`contenteditable`): much of what it shows is computed (dates, durations, a language
   with its level), and a paragraph may be split between two pages.

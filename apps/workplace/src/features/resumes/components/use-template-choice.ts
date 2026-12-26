@@ -28,6 +28,17 @@ export function useTemplateChoice(active = true) {
   });
 }
 
+/**
+ * The look of a profile: the one chosen for it, or the last one the user chose anywhere, which a new profile starts
+ * with. A choice goes to `onChoose`, to be saved with the profile.
+ */
+export function useProfileLook(own: PrintChoice | undefined, onChoose: (next: PrintChoice) => void) {
+  return useLook(own ?? preferenceOf("print"), (next) => {
+    onChoose(next);
+    setPreference("print", next);
+  });
+}
+
 /** What a choice means with the templates of the catalog, and the ways to change it. */
 export function useLook(choice: PrintChoice, choose: (next: PrintChoice) => void) {
   const { locale } = useProfileT();
