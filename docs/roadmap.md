@@ -39,6 +39,8 @@ The steps of new users (admin pages) may change the order:
 - [22. A print page of its own](roadmap/22-a-print-page-of-its-own.md)
 - [3. Template presets](roadmap/03-template-presets.md)
 - [12. Payments](roadmap/12-payments.md). A lawyer reviews the privacy policy and the terms before anything is sold.
+- [35. Skills and facts of a person](roadmap/35-skills-and-facts-of-a-person.md): a level for each technology, a table to compare
+  the people of a company, and facts tailoring can use. Its first two steps are what companies need, the third is for everyone.
 
 ### Companies: the first version
 
