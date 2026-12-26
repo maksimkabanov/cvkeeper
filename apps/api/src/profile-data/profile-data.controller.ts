@@ -30,6 +30,12 @@ import {
 } from '@repo/common-auth';
 import { ProfileDataService } from './profile-data.service';
 import { LimitReachedDto } from '../entitlements/limit-reached';
+import { ChosenProfilesService } from './chosen-profiles.service';
+import {
+  ChangedProfilesDto,
+  ChangeLooksDto,
+  ShareProfilesDto,
+} from './dto/chosen-profiles.dto';
 import { ReplaceTextService } from './replace-text.service';
 import {
   CreateProfileDataDto,
@@ -56,6 +62,7 @@ export class ProfileDataController {
   constructor(
     private readonly profileDataService: ProfileDataService,
     private readonly replaceTextService: ReplaceTextService,
+    private readonly chosenProfilesService: ChosenProfilesService,
   ) {}
 
   @Post()
@@ -216,6 +223,42 @@ export class ProfileDataController {
     @Body() dto: ReplaceTextDto,
   ): Promise<ReplaceResultDto> {
     return this.replaceTextService.replace(account, dto);
+  }
+
+  @Post('look')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Give the chosen profile data one look' })
+  @ApiResponse({ status: 200, type: ChangedProfilesDto })
+  @ApiResponse({
+    status: 400,
+    description: 'Invalid look, or there is no such template',
+  })
+  @ApiResponse({ status: 404, description: 'None of them is there' })
+  changeLooks(
+    @CurrentUserId() userId: string,
+    @Body() dto: ChangeLooksDto,
+  ): Promise<ChangedProfilesDto> {
+    return this.chosenProfilesService.changeLooks(userId, dto);
+  }
+
+  @Post('sharing')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Say what employees may do with the chosen profile data of them',
+    description:
+      'Each names the employee it is for, so that nobody else gets it',
+  })
+  @ApiResponse({ status: 200, type: ChangedProfilesDto })
+  @ApiResponse({ status: 403, description: 'The user manages no company' })
+  @ApiResponse({
+    status: 404,
+    description: 'None of them is there, or all have another employee by now',
+  })
+  share(
+    @CurrentUserId() userId: string,
+    @Body() dto: ShareProfilesDto,
+  ): Promise<ChangedProfilesDto> {
+    return this.chosenProfilesService.share(userId, dto);
   }
 
   @Post(':id/duplicate')

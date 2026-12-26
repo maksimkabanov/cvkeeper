@@ -42,7 +42,6 @@ import { EmployeeSelect } from "../features/company/employee-select";
 import { namesakeOf } from "../features/company/employees";
 import { reviewPath } from "../features/company/revision-notice";
 import { ShareWithEmployee, type Sharing } from "../features/company/share-with-employee";
-import { ToOffer } from "../features/company/people/chosen-people";
 import { TAILOR_MANY_ROUTE } from "../features/company/tailoring/route";
 import { UPLOADS_ROUTE } from "../features/company/uploads/route";
 import { useCompany } from "../features/company/use-company";
@@ -58,6 +57,7 @@ import { usePlanOffer } from "../features/plans/offer-context";
 import { useResumeImport } from "../features/profile-data/components/resume-import";
 import { LoadMore } from "../features/lists/load-more";
 import { ListMenu } from "../features/profile-data/components/list-menu";
+import { ChoiceWindow } from "../features/profile-data/components/choice-window";
 import { ChoiceBar, ChoiceCard, GroupBox } from "../features/profile-data/components/profile-choice";
 import { useProfileChoice } from "../features/profile-data/components/use-profile-choice";
 import { NewProfileMenu } from "../features/profile-data/components/new-profile-menu";
@@ -351,12 +351,30 @@ export function ProfilesPage() {
     loadUntil: list.loadUntil,
     onFail: fail,
   });
-  const [offering, setOffering] = useState(false);
+  const [goingOn, setGoingOn] = useState(false);
+  const [sending, setSending] = useState(false);
+  /** Whose resumes the list has shown, also those that another filter hides now. */
+  const employeeOf = useRef(new Map<string, string | undefined>());
+  useEffect(() => {
+    for (const { id, employee } of profiles ?? []) employeeOf.current.set(id, employee?.id);
+  }, [profiles]);
+  const single = profiles?.length === 1 && !list.hasMore && !filter.employeeId;
+  const actions: ChoiceAction[] = [
+    ...(mayEdit ? (["replace"] as const) : []),
+    // One profile gets its look in the editor
+    ...(mayEdit && !single ? (["look"] as const) : []),
+    ...(manages && tailoring ? (["tailor"] as const) : []),
+    ...(manages ? (["sharing", "offer"] as const) : []),
+  ];
   /** Nothing to choose from one profile. */
   const startChoice = (action: ChoiceAction) => {
-    const only = profiles?.length === 1 && !list.hasMore && !filter.employeeId ? profiles[0] : undefined;
+    const only = single ? profiles[0] : undefined;
     if (only && choiceOf(action).page) choice.goOn(action, new Set([only.id]));
-    else choice.start(action);
+    else {
+      // It is still open after "back" of the browser
+      setGoingOn(false);
+      choice.start(action);
+    }
   };
 
   /** Whose resume the PDF is; undefined until it is chosen. */
@@ -602,18 +620,35 @@ export function ProfilesPage() {
   return (
     <Stack gap="lg" maw={1100}>
       {nameDialog}
-      <ToOffer
-        opened={offering && choice.action === "offer"}
-        onClose={() => setOffering(false)}
-        profileDataIds={[...choice.chosen]}
-      />
+      {goingOn && choice.action && (
+        <ChoiceWindow
+          action={choice.action}
+          profileIds={[...choice.chosen]}
+          onClose={() => setGoingOn(false)}
+          employeeOf={(id) => employeeOf.current.get(id)}
+          onSend={() => {
+            const goesOn = choice.watch();
+            setSending(true);
+            return (changed) => {
+              setSending(false);
+              if (!changed) return;
+              if (goesOn()) choice.cancel();
+              list.reload();
+            };
+          }}
+        />
+      )}
       {print.dialog}
       {pdf.dialog}
       {sharingOf?.employee && (
         <ShareWithEmployee
-          name={sharingOf.employee.fullName}
+          title={tr("company.sharing.title", { name: sharingOf.employee.fullName })}
           sharing={sharingOf}
-          hasAccount={employees?.items.find(({ id }) => id === sharingOf.employee?.id)?.hasAccount ?? false}
+          note={
+            employees?.items.find(({ id }) => id === sharingOf.employee?.id)?.hasAccount
+              ? undefined
+              : tr("company.sharing.noAccount")
+          }
           onSave={(sharing) => void setSharing(sharingOf, sharing)}
           onClose={() => setSharingOf(undefined)}
         />
@@ -661,9 +696,8 @@ export function ProfilesPage() {
               <ListMenu
                 arrangement={profiles?.length === 1 ? undefined : arrangement}
                 onArrange={arrange}
-                onReplace={mayEdit && !choosing ? () => startChoice("replace") : undefined}
-                onTailor={manages && tailoring && !choosing ? () => startChoice("tailor") : undefined}
-                onOffer={manages && !choosing ? () => startChoice("offer") : undefined}
+                actions={choosing ? [] : actions}
+                onChoose={startChoice}
               />
             )}
           </Group>
@@ -813,10 +847,10 @@ export function ProfilesPage() {
         <ChoiceBar
           count={choice.chosen.size}
           max={choiceMax}
-          busy={choice.filling}
+          busy={choice.filling || sending}
           onCancel={choice.cancel}
           onNext={() =>
-            choicePage ? choice.action && choice.goOn(choice.action, choice.chosen) : setOffering(true)
+            choicePage ? choice.action && choice.goOn(choice.action, choice.chosen) : setGoingOn(true)
           }
         />
       )}

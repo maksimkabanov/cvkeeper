@@ -1,0 +1,105 @@
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { lockManaged } from '../access/membership';
+import { ProfileAccess } from '../access/profile-access';
+import { NotificationType, ProfileVisibility } from '../generated/client';
+import { tellEmployees } from '../notifications/notify';
+import { PrismaService } from '../prisma.service';
+import type {
+  ChangedProfilesDto,
+  ChangeLooksDto,
+  ShareProfilesDto,
+} from './dto/chosen-profiles.dto';
+import { lockProfiles } from './lock-profiles';
+import { ProfileDataService, SAVE_WAIT } from './profile-data.service';
+
+/** Changes many records at once. Those that are as asked already stay untouched. */
+@Injectable()
+export class ChosenProfilesService {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly access: ProfileAccess,
+    private readonly profiles: ProfileDataService,
+  ) {}
+
+  /**
+   * Gives all of them one look. Each keeps the language its readers get: its
+   * own, or while it has no look that of a link which follows it (`lookOf`).
+   */
+  async changeLooks(
+    userId: string,
+    { profileIds, look }: ChangeLooksDto,
+  ): Promise<ChangedProfilesDto> {
+    await this.profiles.assertLook(look);
+    const { language = null, ...settings } = look.settings;
+    const { templateId } = look;
+    return this.prisma.$transaction(async (tx) => {
+      const scope = await this.access.editable(userId, tx);
+      const ids = (await lockProfiles(tx, scope, profileIds)).map(
+        ({ id }) => id,
+      );
+      await tx.$executeRaw`
+        UPDATE "ProfileData" p SET look = given.look, "updatedAt" = ${new Date()}
+        FROM (
+          SELECT id, jsonb_build_object(
+            'templateId', ${templateId}::text,
+            'settings', ${JSON.stringify(settings)}::jsonb || jsonb_strip_nulls(
+              jsonb_build_object('language', CASE
+                WHEN look IS NOT NULL THEN look #>> '{settings,language}'
+                ELSE COALESCE((
+                  SELECT l.settings ->> 'language' FROM "ResumeLink" l
+                  WHERE l."profileDataId" = own.id AND l."followsProfile"
+                  ORDER BY l."updatedAt" DESC LIMIT 1
+                ), ${language}::text)
+              END))
+          ) AS look
+          FROM "ProfileData" own WHERE id = ANY(${ids})
+        ) given
+        WHERE p.id = given.id AND p.look IS DISTINCT FROM given.look`;
+      return changed(ids.length);
+    }, SAVE_WAIT);
+  }
+
+  /** Says what employees may do with their profiles. */
+  async share(
+    userId: string,
+    { profiles, visibility, employeeAccess }: ShareProfilesDto,
+  ): Promise<ChangedProfilesDto> {
+    return this.prisma.$transaction(async (tx) => {
+      const organizationId = await lockManaged(tx, userId);
+      const employees = new Map(
+        profiles.map(({ id, employeeId }) => [id, employeeId]),
+      );
+      const rows = await lockProfiles(tx, { organizationId }, [
+        ...employees.keys(),
+      ]);
+      // Another manager may have given one to somebody else in the meantime
+      const chosen = rows.filter(
+        ({ id, employeeId }) => employeeId === employees.get(id),
+      );
+      await tx.profileData.updateMany({
+        where: {
+          id: { in: chosen.map(({ id }) => id) },
+          NOT: { visibility, employeeAccess },
+        },
+        data: { visibility, employeeAccess },
+      });
+      if (visibility === ProfileVisibility.SHARED_WITH_EMPLOYEE) {
+        const hidden = chosen.filter(
+          (row) => row.visibility === ProfileVisibility.INTERNAL,
+        );
+        await tellEmployees(
+          tx,
+          NotificationType.PROFILE_SHARED,
+          hidden.map(({ id }) => id),
+          userId,
+        );
+      }
+      return changed(chosen.length);
+    }, SAVE_WAIT);
+  }
+}
+
+function changed(profiles: number): ChangedProfilesDto {
+  if (profiles === 0) throw new NotFoundException('No profile to change');
+  return { profiles };
+}

@@ -68,6 +68,17 @@ const WAYS: Way[] = [
     stranger: 409,
   },
   {
+    way: 'choose a look for',
+    method: 'post',
+    path: () => `${PROFILES}/look`,
+    body: ({ id }) => ({
+      profileIds: [id],
+      look: { templateId: 'classic', settings: {} },
+    }),
+    owner: 200,
+    stranger: 404,
+  },
+  {
     way: 'copy',
     method: 'post',
     path: ({ id }) => `${PROFILES}/${id}/duplicate`,
@@ -189,6 +200,64 @@ describe('access to profiles (e2e)', () => {
       expect((await ask(owner)).status).toBe(allowed);
     },
   );
+
+  it('gives many profiles one look, each in its own language', async () => {
+    const { userId, send } = await newPerson();
+    const newProfile = (look?: object) =>
+      prisma.profileData.create({
+        data: { title: 'CV', content: {}, createdById: userId, look },
+      });
+    const profiles = [
+      await newProfile(),
+      await newProfile({
+        templateId: 'compact',
+        settings: { language: 'es', tagStyle: 'plain' },
+      }),
+      await newProfile(),
+    ];
+    // Its readers get the language of the link while the profile has no look
+    await prisma.resumeLink.create({
+      data: {
+        code: `look-${userId}`,
+        profileDataId: profiles[2].id,
+        access: 'ANYONE',
+        followsProfile: true,
+        templateId: 'classic',
+        settings: { language: 'ru' },
+        createdById: userId,
+      },
+    });
+    const give = () =>
+      send('post', `${PROFILES}/look`, {
+        profileIds: profiles.map(({ id }) => id),
+        look: {
+          templateId: 'classic',
+          settings: { accentColor: '#112233', language: 'en' },
+        },
+      }).expect(200, { profiles: 3 });
+    const read = () =>
+      Promise.all(
+        profiles.map(({ id }) =>
+          prisma.profileData.findUniqueOrThrow({ where: { id } }),
+        ),
+      );
+
+    await give();
+    const looks = await read();
+    expect(looks.map(({ look }) => look)).toEqual(
+      ['en', 'es', 'ru'].map((language) => ({
+        templateId: 'classic',
+        settings: { accentColor: '#112233', language },
+      })),
+    );
+    // A tab opened before must not save over it
+    expect(looks[0].updatedAt.getTime()).toBeGreaterThan(
+      profiles[0].updatedAt.getTime(),
+    );
+    // The same look again is no change
+    await give();
+    expect(await read()).toEqual(looks);
+  });
 
   it('lists and searches only the profiles of the user', async () => {
     const person = await newPerson();

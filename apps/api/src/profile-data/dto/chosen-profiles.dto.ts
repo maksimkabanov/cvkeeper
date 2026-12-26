@@ -1,0 +1,101 @@
+import { ApiProperty } from '@nestjs/swagger';
+import { Type } from 'class-transformer';
+import {
+  ArrayMaxSize,
+  ArrayMinSize,
+  IsArray,
+  IsEnum,
+  IsNotEmpty,
+  IsObject,
+  IsString,
+  MaxLength,
+  ValidateNested,
+} from 'class-validator';
+import { EmployeeAccess, ProfileVisibility } from '../../generated/client';
+import { ResumeLookDto } from '../../resume-settings/resume-settings.dto';
+import { ID_MAX_LENGTH } from './profile-data.dto';
+
+/** More than any plan allows to have. */
+export const CHOSEN_PROFILES_MAX = 2000;
+
+export class ChangeLooksDto {
+  @ApiProperty({
+    type: [String],
+    minItems: 1,
+    maxItems: CHOSEN_PROFILES_MAX,
+    description:
+      'Those the user may not change, or that are gone, are left out',
+  })
+  @IsArray()
+  @ArrayMinSize(1)
+  @ArrayMaxSize(CHOSEN_PROFILES_MAX)
+  @IsString({ each: true })
+  @MaxLength(ID_MAX_LENGTH, { each: true })
+  profileIds: string[];
+
+  @ApiProperty({
+    type: () => ResumeLookDto,
+    description:
+      'Replaces the look of each. A resume keeps the language it has; the one given here is for those without any',
+  })
+  @IsObject()
+  @ValidateNested()
+  @Type(() => ResumeLookDto)
+  look: ResumeLookDto;
+}
+
+export class ProfileOfEmployeeDto {
+  @ApiProperty({ maxLength: ID_MAX_LENGTH })
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(ID_MAX_LENGTH)
+  id: string;
+
+  @ApiProperty({
+    maxLength: ID_MAX_LENGTH,
+    description: 'Whose resume it was when it was chosen',
+  })
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(ID_MAX_LENGTH)
+  employeeId: string;
+}
+
+export class ShareProfilesDto {
+  @ApiProperty({
+    type: () => [ProfileOfEmployeeDto],
+    minItems: 1,
+    maxItems: CHOSEN_PROFILES_MAX,
+    description:
+      'Those that are gone, or have another employee by now, are left out',
+  })
+  @IsArray()
+  @ArrayMinSize(1)
+  @ArrayMaxSize(CHOSEN_PROFILES_MAX)
+  @ValidateNested({ each: true })
+  @Type(() => ProfileOfEmployeeDto)
+  profiles: ProfileOfEmployeeDto[];
+
+  @ApiProperty({
+    enum: ProfileVisibility,
+    enumName: 'ProfileVisibility',
+    description: 'Whether the employee whose resume it is sees it',
+  })
+  @IsEnum(ProfileVisibility)
+  visibility: ProfileVisibility;
+
+  @ApiProperty({
+    enum: EmployeeAccess,
+    enumName: 'EmployeeAccess',
+    description: 'EDIT lets the employee who sees it propose changes',
+  })
+  @IsEnum(EmployeeAccess)
+  employeeAccess: EmployeeAccess;
+}
+
+export class ChangedProfilesDto {
+  @ApiProperty({
+    description: 'Records that are as asked now, also those that were before',
+  })
+  profiles: number;
+}

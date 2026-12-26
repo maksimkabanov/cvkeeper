@@ -17,27 +17,29 @@ export type SharingName = keyof typeof SHARINGS;
 export const sharingOf = ({ visibility, employeeAccess }: Sharing): SharingName =>
   visibility === "INTERNAL" ? "hidden" : employeeAccess === "EDIT" ? "proposes" : "reads";
 
-/** Asks what the employee may do with the profile; mounted while it is open. */
+/** Asks what the employee may do with the profile, or each employee with theirs; mounted while it is open. */
 export function ShareWithEmployee({
-  name,
+  title,
   sharing,
-  hasAccount,
+  note,
   onSave,
   onClose,
 }: {
-  name: string;
-  sharing: Sharing;
-  hasAccount: boolean;
+  title: string;
+  /** As it is now; left out for many profiles. */
+  sharing?: Sharing;
+  /** What to know when they get to see it. */
+  note?: string;
   onSave: (sharing: Sharing) => void;
   onClose: () => void;
 }) {
   const { tr } = useProfileT();
-  const current = sharingOf(sharing);
-  const [chosen, setChosen] = useState<SharingName>(current);
+  const current = sharing && sharingOf(sharing);
+  const [chosen, setChosen] = useState<SharingName | undefined>(current);
   return (
-    <Modal opened onClose={onClose} title={tr("company.sharing.title", { name })} transitionProps={{ duration: 0 }}>
+    <Modal opened onClose={onClose} title={title} transitionProps={{ duration: 0 }}>
       <Stack gap="md" className="wrap-anywhere">
-        <Radio.Group value={chosen} onChange={(value) => setChosen(value as SharingName)} aria-label={tr("company.sharing.title", { name })}>
+        <Radio.Group value={chosen ?? null} onChange={(value) => setChosen(value as SharingName)} aria-label={title}>
           <Stack gap="sm">
             {(Object.keys(SHARINGS) as SharingName[]).map((value) => (
               <Radio
@@ -49,14 +51,15 @@ export function ShareWithEmployee({
             ))}
           </Stack>
         </Radio.Group>
-        {!hasAccount && chosen !== "hidden" && <Text size="sm">{tr("company.sharing.noAccount")}</Text>}
+        {note && chosen !== "hidden" && <Text size="sm">{note}</Text>}
         <Group justify="flex-end" gap="xs">
           <Button variant="default" onClick={onClose}>
             {tr("company.cancel")}
           </Button>
           <Button
-            disabled={chosen === current}
+            disabled={!chosen || chosen === current}
             onClick={() => {
+              if (!chosen) return;
               onSave(SHARINGS[chosen]);
               onClose();
             }}

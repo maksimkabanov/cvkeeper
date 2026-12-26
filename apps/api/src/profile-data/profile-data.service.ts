@@ -60,7 +60,7 @@ const notFound = (id: string) =>
  * A save may wait for the other changes of the user, up to a find and replace
  * (`ReplaceTextService`), instead of failing.
  */
-const SAVE_WAIT = { maxWait: 15_000, timeout: 25_000 };
+export const SAVE_WAIT = { maxWait: 15_000, timeout: 25_000 };
 
 const COPY_SUFFIX = ' (copy)';
 
@@ -250,7 +250,7 @@ export class ProfileDataService {
    * Refuses (400) a look links could not be shown with. Only a clear answer
    * counts: while the renderer is away the resume must still be saved.
    */
-  private async assertLook(look: ResumeLookDto | undefined): Promise<void> {
+  async assertLook(look: ResumeLookDto | undefined): Promise<void> {
     if (!look) return;
     try {
       await assertTemplate(this.renderer, look.templateId);

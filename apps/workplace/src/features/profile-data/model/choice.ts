@@ -7,7 +7,7 @@ import type { ProfileDataSummary } from "./types";
 type Choice = {
   /** What the list calls it. */
   title: string;
-  /** The page where it goes on; without one, a window of the list. */
+  /** The page where it goes on; without one, a window over the list (`ChoiceWindow`). */
   page?: string;
   /** How many may be chosen. */
   max?: number;
@@ -24,6 +24,8 @@ export const CHOICES = {
     max: requestSchema("CreateTailoringsDto").properties?.profileIds?.maxItems ?? 1,
     company: true,
   },
+  look: { title: "profiles.choice.look" },
+  sharing: { title: "company.sharing.many", company: true },
   offer: { title: "company.search.toOffer", max: PEOPLE_MAX, company: true },
 } as const satisfies Record<string, Choice>;
 export type ChoiceAction = keyof typeof CHOICES;
