@@ -75,6 +75,21 @@ describe('CleanupService', () => {
     ]);
   });
 
+  it('deletes requests of companies after a year', async () => {
+    for (const [id, days] of [
+      ['kept', 364],
+      ['old', 366],
+    ] as const) {
+      await fake.businessRequest.create({
+        data: { id, createdAt: hoursAgo(days * 24) },
+      });
+    }
+
+    await service.deleteStale();
+
+    expect(fake.businessRequest.rows.map((row) => row.id)).toEqual(['kept']);
+  });
+
   it('keeps how many accounts of a day were never confirmed', async () => {
     const day = new Date(
       hoursAgo(24 * 20)

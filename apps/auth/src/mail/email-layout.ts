@@ -3,6 +3,9 @@ import type { MailLanguage } from './mail-language';
 /** Public address of the site. The same as `SITE_URL` of `apps/web/lib/site.ts`. */
 export const SITE_URL = 'https://cvkeeper.maxkab.com';
 
+/** Where people write to us. The same as `CONTACT_EMAIL` of `apps/web/lib/legal.ts`. */
+export const CONTACT_EMAIL = 'ceo@maxkab.com';
+
 /**
  * Where the links of an email that open the workplace lead: each stack has its
  * own accounts, so staging links to staging.

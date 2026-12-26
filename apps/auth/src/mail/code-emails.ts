@@ -1,5 +1,6 @@
 import { EmailCodePurpose } from '../email-codes/email-code.service';
 import {
+  CONTACT_EMAIL,
   type EmailBlock,
   layoutHtml,
   layoutText,
@@ -79,5 +80,27 @@ export function companyInvitationEmail(
     subject,
     text: layoutText(blocks),
     html: layoutHtml(language, title, blocks),
+  };
+}
+
+/**
+ * Tells us that a company has asked for a plan. Who it is only the page shows:
+ * what they wrote is a stranger's text, and mail is no place to keep it.
+ */
+export function businessRequestEmail(): MailMessage {
+  const title = 'A company asks for a plan';
+  const blocks: EmailBlock[] = [
+    { type: 'text', text: 'A new request came from the page for companies.' },
+    {
+      type: 'button',
+      text: 'Open the requests',
+      url: workplaceUrl('/admin/business-requests'),
+    },
+  ];
+  return {
+    to: CONTACT_EMAIL,
+    subject: `cvkeeper: ${title.toLowerCase()}`,
+    text: layoutText(blocks),
+    html: layoutHtml('en', title, blocks),
   };
 }

@@ -7,6 +7,7 @@ import {
 } from '../email-codes/email-code.service';
 import { ServiceLimitReachedException } from '../limit-reached';
 import {
+  businessRequestEmail,
   codeEmail,
   companyInvitationEmail,
   emailChangedEmail,
@@ -131,6 +132,15 @@ export class CodeMailService implements OnApplicationShutdown {
     void this.sendInBackground(
       companyInvitationEmail(email, language, code),
       'company invitation',
+      MailVia.OWN,
+    );
+  }
+
+  /** Tells us of a request of a company, see `businessRequestEmail`. */
+  sendBusinessRequestNotice() {
+    void this.sendInBackground(
+      businessRequestEmail(),
+      'business request notice',
       MailVia.OWN,
     );
   }

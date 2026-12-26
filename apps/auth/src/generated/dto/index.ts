@@ -10,6 +10,7 @@ import { AccountPlansOrder as _AccountPlansOrder } from './account_plans_order';
 import { PlanInvitation as _PlanInvitation } from './plan_invitation';
 import { PlanInvitationUse as _PlanInvitationUse } from './plan_invitation_use';
 import { PlanRequest as _PlanRequest } from './plan_request';
+import { BusinessRequest as _BusinessRequest } from './business_request';
 import { Feedback as _Feedback } from './feedback';
 
 export namespace PrismaModel {
@@ -25,6 +26,7 @@ export namespace PrismaModel {
   export class PlanInvitation extends _PlanInvitation {}
   export class PlanInvitationUse extends _PlanInvitationUse {}
   export class PlanRequest extends _PlanRequest {}
+  export class BusinessRequest extends _BusinessRequest {}
   export class Feedback extends _Feedback {}
 
   export const extraModels = [
@@ -40,6 +42,7 @@ export namespace PrismaModel {
     PlanInvitation,
     PlanInvitationUse,
     PlanRequest,
+    BusinessRequest,
     Feedback,
   ];
 }

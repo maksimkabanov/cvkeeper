@@ -341,6 +341,118 @@ export class AdminService {
         });
     }
     /**
+     * Companies that ask for a plan, newest first
+     * @param limit Most items to return
+     * @param cursor `nextCursor` of the previous page; omit for the first page
+     * @param state Omit for all of them
+     * @returns any
+     * @throws ApiError
+     */
+    public static adminControllerBusinessRequestsPage(
+        limit: number = 50,
+        cursor?: string,
+        state?: 'waiting' | 'answered',
+    ): CancelablePromise<{
+        items: Array<{
+            id: string;
+            name: string;
+            email: string;
+            company: string;
+            /**
+             * As typed
+             */
+            website: string | null;
+            position: string | null;
+            /**
+             * null: more employees than the largest plan takes
+             */
+            plan: 'PLUS' | 'AI' | 'COMPANY_25' | 'COMPANY_100' | 'COMPANY_300' | null;
+            /**
+             * A month in euro cents without VAT, as shown on the day of the request
+             */
+            priceCents: number | null;
+            tasks: Array<'ONE_STYLE' | 'CLIENT_OFFERS' | 'TAILORING' | 'RECRUITING' | 'OTHER'>;
+            comment: string | null;
+            /**
+             * Language of the page it was sent from
+             */
+            language: string;
+            createdAt: string;
+            answeredAt: string | null;
+        }>;
+        /**
+         * Pass as `cursor` for the next page; null on the last one
+         */
+        nextCursor: string | null;
+        /**
+         * Not answered yet, whatever the query asks for
+         */
+        waiting: number;
+    }> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/auth/admin/business-requests',
+            query: {
+                'limit': limit,
+                'cursor': cursor,
+                'state': state,
+            },
+            errors: {
+                403: `The account is not an admin`,
+            },
+        });
+    }
+    /**
+     * Mark a request as answered, or as waiting again
+     * @param id
+     * @param requestBody
+     * @returns void
+     * @throws ApiError
+     */
+    public static adminControllerMarkBusinessRequest(
+        id: string,
+        requestBody: {
+            /**
+             * false: it waits for an answer again
+             */
+            answered: boolean;
+        },
+    ): CancelablePromise<void> {
+        return __request(OpenAPI, {
+            method: 'PATCH',
+            url: '/api/auth/admin/business-requests/{id}',
+            path: {
+                'id': id,
+            },
+            body: requestBody,
+            mediaType: 'application/json',
+            errors: {
+                403: `The account is not an admin`,
+                404: `No such request`,
+            },
+        });
+    }
+    /**
+     * Delete a request, as when the person asks for it
+     * @param id
+     * @returns void
+     * @throws ApiError
+     */
+    public static adminControllerDeleteBusinessRequest(
+        id: string,
+    ): CancelablePromise<void> {
+        return __request(OpenAPI, {
+            method: 'DELETE',
+            url: '/api/auth/admin/business-requests/{id}',
+            path: {
+                'id': id,
+            },
+            errors: {
+                403: `The account is not an admin`,
+            },
+        });
+    }
+    /**
      * Make a link that gives a plan for a time
      * @param requestBody
      * @returns any
