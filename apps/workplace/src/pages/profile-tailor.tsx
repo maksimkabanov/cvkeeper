@@ -291,28 +291,29 @@ function ProfileTailor({ id }: { id: string }) {
     openEditor(profile.id);
   };
 
-  /** Asks first when readers of the shared profile would see the change at once. */
+  /** Asks first when the employee or readers of the shared profile would see the change at once. */
   const onSaveOver = async () => {
     if (!profile || busy) return;
+    const seenByEmployee = Boolean(profile.employeeId) && profile.visibility === "SHARED_WITH_EMPLOYEE";
+    let readers = false;
     if (preferenceOf("warnAboutReaders")) {
       setBusy("save");
       const links = await latestLinks();
       setBusy(undefined);
-      if (openLinksOf(links, profile.id).length > 0) {
-        modals.openConfirmModal({
-          title: tr("share.replace.title"),
-          children: (
-            <Text size="sm" className="[overflow-wrap:anywhere]">
-              {tr("share.replace.text", { titles: profile.title })}
-            </Text>
-          ),
-          labels: { confirm: tr("tailor.saveOver"), cancel: tr("profiles.cancel") },
-          onConfirm: () => void saveOver(),
-        });
-        return;
-      }
+      readers = openLinksOf(links, profile.id).length > 0;
     }
-    await saveOver();
+    if (!seenByEmployee && !readers) return saveOver();
+    modals.openConfirmModal({
+      title: tr(seenByEmployee ? "company.sharing.tailorTitle" : "share.replace.title"),
+      children: (
+        <Stack gap="sm" className="[overflow-wrap:anywhere]">
+          {seenByEmployee && <Text size="sm">{tr("company.sharing.tailorText")}</Text>}
+          {readers && <Text size="sm">{tr("share.replace.text", { titles: profile.title })}</Text>}
+        </Stack>
+      ),
+      labels: { confirm: tr("tailor.saveOver"), cancel: tr("profiles.cancel") },
+      onConfirm: () => void saveOver(),
+    });
   };
 
   const decide = (index: number, decision?: Decision) =>

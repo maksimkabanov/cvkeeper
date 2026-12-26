@@ -2,14 +2,18 @@ import {
   BadRequestException,
   ConflictException,
   Injectable,
+  Logger,
 } from '@nestjs/common';
 import type { Account } from '@repo/common-auth';
+import { reportError } from '@repo/error-reporting';
 import { plainToInstance } from 'class-transformer';
 import { validate, ValidationError } from 'class-validator';
+import { lockCompany, membershipOf } from '../access/membership';
 import { ProfileAccess } from '../access/profile-access';
 import { Entitlements } from '../entitlements/entitlements.service';
 import { Prisma } from '../generated/client';
 import { afterCursor, Cursor, LIST_ORDER } from '../pagination/pagination';
+import { tellEmployees } from '../notifications/notify';
 import { PrismaService } from '../prisma.service';
 import { UsersService } from '../users/users.service';
 import { JsonResumeDto } from './dto/json-resume.dto';
@@ -88,6 +92,8 @@ async function faultsOf(content: unknown): Promise<string[]> {
 /** Replaces a text in many profile data records of a user at once. */
 @Injectable()
 export class ReplaceTextService {
+  private readonly logger = new Logger(ReplaceTextService.name);
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly access: ProfileAccess,
@@ -221,6 +227,29 @@ export class ReplaceTextService {
       },
       { timeout: 20_000 },
     );
+    await this.tell(
+      userId,
+      updates.map(({ id }) => id),
+    );
     return { profiles: updates.length, changes };
+  }
+
+  /**
+   * Tells the employees of changed profiles. Apart from the change, which may
+   * take long, as everything else in the company would wait for its lock. The
+   * change is made by then, so a failure here is not one of the request.
+   */
+  private async tell(userId: string, profileIds: string[]): Promise<void> {
+    try {
+      await this.prisma.$transaction(async (tx) => {
+        const membership = await membershipOf(tx, userId);
+        if (!membership) return;
+        await lockCompany(tx, membership.organizationId);
+        await tellEmployees(tx, 'PROFILE_CHANGED', profileIds, userId);
+      });
+    } catch (error) {
+      this.logger.error('Could not tell employees of a replaced text', error);
+      reportError(error, { operation: 'tell-employees' });
+    }
   }
 }

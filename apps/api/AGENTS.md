@@ -84,7 +84,8 @@ of emoji. A text that comes another way (a model, the name of a file) goes throu
   company for it, asks `editable`.
 - A profile given to another employee is `INTERNAL` again unless the same request says otherwise.
   A `visibility` comes with the `employeeId` it is for, or another manager's choice could be shared by mistake.
-- An employee sees a shared profile whole, with its title and `project`: the interface tells the manager so.
+- An employee sees a shared profile whole, with its title, but never its `project`, a note of the company that may name a client
+  (`hidesNotes`): an answer with a profile must empty it for them.
 - Inside a transaction pass it to `membershipOf` and `ProfileAccess`: a second connection for each request would use up the pool.
 - An `Employee` is a person the company keeps profiles of. `Employee.userId` is their account, which `auth` makes and tells of here
   (`CompanyAccountsService`): `open` connects it, `stop` ends what its access token still allows and takes the permission to
@@ -111,6 +112,9 @@ of emoji. A text that comes another way (a model, the name of a file) goes throu
 
 ## Notifications
 
+- Every way to change the `content` of a profile of a company, or to share it, calls `tellEmployees` under `lockCompany`, in the
+  same transaction unless that would hold the lock for long (find and replace). They are told of the profiles they see and of
+  no other, and not of a change of the title or the `project` alone.
 - `src/notifications`: `notify` replaces what was told of the same kind about the same profile, so the table needs no
   clean-up. A new kind goes into `NotificationType` one release before anything writes it: the containers of the previous
   release, which run during a deploy, fail to read a kind they do not know. A row holds no text and no name. The list leaves out what the user may no longer see (`ProfileAccess.readable`).
