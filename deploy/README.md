@@ -131,7 +131,7 @@ git clone https://github.com/maksimkabanov/cvkeeper.git ~/cvkeeper-deploy
 ```
 
 Use a separate clone, not a working copy: the deployer resets it to the branch it follows. The first run writes
-`deploy/.env` with a fresh database password, JWT keys and the secret between `api` and `renderer` (`RENDERER_KEY`). Put the tunnel token into `TUNNEL_TOKEN=` and the Resend
+`deploy/.env` with fresh passwords of the database, JWT keys and the secret between `api` and `renderer` (`RENDERER_KEY`). Put the tunnel token into `TUNNEL_TOKEN=` and the Resend
 API key into `SMTP_PASS=` there, and set up the DNS of the own mail server (see [Mail](#mail)) and run `setup.sh` again: it pulls the images and starts the stack. Keep a copy of `deploy/.env` somewhere safe; without it
 the database and issued tokens cannot be used.
 
@@ -485,6 +485,23 @@ docker compose exec -T offsite offsite cat "$(docker compose exec -T offsite off
 IMAGE_TAG=main docker compose run --rm --no-deps -T -v "$PWD:/work:ro" offsite age -d -i - /work/api.age > api.sql.gz
 ```
 
+## Roles of the database
+
+`api` and `auth` sign in to Postgres with roles of their own, `cvkeeper_api` and `cvkeeper_auth`. Each owns its database and
+cannot connect to the other one, so a hole in `api` does not open the accounts. The superuser (`POSTGRES_USER`) is for
+the dumps and for the commands below. `setup.sh` makes the roles of a new stack.
+
+**A stack from before the roles** stays on its old version, as its `.env` lacks `API_DB_PASSWORD` and `AUTH_DB_PASSWORD`. Run
+this once in its `deploy` folder, with `origin/main` for staging and `origin/production` for production:
+
+```bash
+git checkout origin/production -- db-roles.sh ../db-roles.sql && ./db-roles.sh
+```
+
+It makes the roles, hands them what is in the databases and writes the passwords into `.env`; the deployer goes on within a
+minute. The running services are not stopped: they still sign in as the superuser. If it says `lock timeout`, run it again.
+Afterwards keep a new copy of `.env` somewhere safe.
+
 ## Day to day
 
 Run these in `~/cvkeeper-deploy/deploy`:
@@ -509,13 +526,15 @@ Run these in `~/cvkeeper-deploy/deploy`:
 - After a change to the `deployer` service itself: `docker compose up -d --no-deps deployer` (it never recreates itself).
   A change to `deployer.sh` needs nothing: the deployer restarts the script once its checkout has the new version.
 - Restore a dump, e.g. of the api database. It goes into an empty database, so the current one is dropped: make sure
-  the dump is good first (`deploy/restore-check.sh` does that for an off-site copy).
+  the dump is good first (`deploy/restore-check.sh` does that for an off-site copy). `db-roles.sh` closes the new database to
+  the other service again, which a dump does not.
 
   ```bash
   docker compose stop deployer auth api backup
   docker compose exec -T postgres dropdb -U cvkeeper --force cvkeeper_api
   docker compose exec -T postgres createdb -U cvkeeper cvkeeper_api
   gunzip -c backups/last/cvkeeper_api-latest.sql.gz | docker compose exec -T postgres psql -U cvkeeper -d cvkeeper_api -v ON_ERROR_STOP=1
+  ./db-roles.sh
   docker compose start backup auth api deployer
   ```
 

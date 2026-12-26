@@ -36,6 +36,9 @@ if [ ! -f .env ]; then
     echo "DEPLOY_ROOT=$root"
     echo "POSTGRES_USER=cvkeeper"
     echo "POSTGRES_PASSWORD=$(openssl rand -hex 24)"
+    echo "# Roles of api and auth in the database (db-roles.sh)"
+    echo "API_DB_PASSWORD=$(openssl rand -hex 24)"
+    echo "AUTH_DB_PASSWORD=$(openssl rand -hex 24)"
     # In a container, so the server needs no Node.js of its own
     docker run --rm -v "$root/scripts:/scripts:ro" node:22-alpine node /scripts/generate-jwt-keys.mjs
     echo
@@ -119,8 +122,18 @@ fi
   # The compose file has no usable default, so that nobody starts the stack by hand later; the deployer takes over from here
   export IMAGE_TAG
 
+  # An .env from before the roles of the database lacks their passwords, and without them compose does nothing at all
+  for name in API_DB_PASSWORD AUTH_DB_PASSWORD; do
+    grep -Eq "^$name=.+" .env || printf '\n%s=%s\n' "$name" "$(openssl rand -hex 24)" >>.env
+  done
+
   mkdir -p backups
   docker compose pull || { echo "No images of $IMAGE_TAG: if CI still builds them, run this script again later."; exit 1; }
+  # api and auth cannot sign in before their roles are there. A release from before the roles has no such script.
+  if [ -f db-roles.sh ]; then
+    docker compose up -d postgres
+    ./db-roles.sh
+  fi
   docker compose up -d
   docker compose ps
   exit

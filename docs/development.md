@@ -41,6 +41,10 @@ The commands used every day are in [`AGENTS.md`](../AGENTS.md).
 - Whole stack in Docker: root `.env` from `.env.example` (keys from `pnpm keys:generate`), then `docker compose up --build`;
   site at `http://localhost`, Mailpit at `http://localhost:8025`, Swagger UI at `http://localhost/docs/`. Stop the
   containers of `docker-compose.dev.yml` first: both publish port 8025. Wipe its database: `docker compose down -v`.
+  The database of this stack, or of `docker-compose.prod.yml`, from before `db-roles.sql` needs its roles once: put
+  `API_DB_PASSWORD` and `AUTH_DB_PASSWORD` into `.env`, run `up`, then
+  `docker compose exec postgres sh -c 'psql -U "$POSTGRES_USER" -d postgres -f /docker-entrypoint-initdb.d/z-db-roles.sql'`,
+  then `up` again.
 - Headless Chromium for PDF printing and the renderer's tests (once per machine, after `pnpm install`):
   `pnpm --filter renderer exec playwright-core install chromium-headless-shell`
 - Names of variables missing in the local `.env` files: `pnpm env:check` (also run by `pnpm dev`); add them, empty, with

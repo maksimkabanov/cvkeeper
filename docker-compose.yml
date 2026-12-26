@@ -15,11 +15,17 @@ services:
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-admin}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      # For db-roles.sql
+      API_DB_PASSWORD: ${API_DB_PASSWORD:?API_DB_PASSWORD is required}
+      AUTH_DB_PASSWORD: ${AUTH_DB_PASSWORD:?AUTH_DB_PASSWORD is required}
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./init-dbs.sql:/docker-entrypoint-initdb.d/init-dbs.sql:ro
+      # After it: the files run in the order of their names
+      - ./db-roles.sql:/docker-entrypoint-initdb.d/z-db-roles.sql:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\""]
+      # Over TCP: the socket already answers while the first start makes the databases and the roles
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$POSTGRES_USER\""]
       interval: 3s
       timeout: 3s
       retries: 10
@@ -42,7 +48,7 @@ services:
     # Reaps what the migrations leave behind, and lets Nest end the process
     init: true
     environment:
-      - DATABASE_URL=postgresql://${POSTGRES_USER:-admin}:${POSTGRES_PASSWORD}@postgres:5432/cvkeeper_auth
+      - DATABASE_URL=postgresql://cvkeeper_auth:${AUTH_DB_PASSWORD:?AUTH_DB_PASSWORD is required}@postgres:5432/cvkeeper_auth
       - JWT_PUBLIC_KEY=${JWT_PUBLIC_KEY:?JWT_PUBLIC_KEY is required}
       - JWT_PRIVATE_KEY=${JWT_PRIVATE_KEY:?JWT_PRIVATE_KEY is required}
       - JWT_REFRESH_SECRET=${JWT_REFRESH_SECRET:?JWT_REFRESH_SECRET is required}
@@ -80,7 +86,7 @@ services:
     # Reaps what the migrations leave behind, and lets Nest end the process
     init: true
     environment:
-      - DATABASE_URL=postgresql://${POSTGRES_USER:-admin}:${POSTGRES_PASSWORD}@postgres:5432/cvkeeper_api
+      - DATABASE_URL=postgresql://cvkeeper_api:${API_DB_PASSWORD:?API_DB_PASSWORD is required}@postgres:5432/cvkeeper_api
       - JWT_PUBLIC_KEY=${JWT_PUBLIC_KEY:?JWT_PUBLIC_KEY is required}
       # Prints the PDFs that api counts
       - RENDERER_INTERNAL_URL=http://renderer:3004

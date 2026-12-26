@@ -141,6 +141,8 @@ own: an account belongs to one or to none, and in a company the profiles are the
 
 ## Security and privacy
 
+- `api` and `auth` sign in to Postgres with roles of their own, and neither can connect to the database of the other. So a
+  hole in `api`, which reads files of strangers, opens neither the key that signs tokens nor the accounts.
 - Tokens travel only in `httpOnly` cookies. Access tokens (RS256) live 15 minutes; refresh tokens are stored as hashes
   and replaced on every use.
 - Sign-in, codes and mail are rate-limited, and the time of a sign-in or password reset answer does not tell whether the

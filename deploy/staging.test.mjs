@@ -50,7 +50,10 @@ const env = () => path.join(root, "deploy/.env");
 beforeEach(() => {
   root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "setup-")));
   for (const dir of ["bin", "deploy"]) fs.mkdirSync(path.join(root, dir));
-  fs.writeFileSync(path.join(root, "deploy/setup.sh"), read("./setup.sh"), { mode: 0o755 });
+  for (const script of ["setup.sh", "db-roles.sh"]) {
+    fs.writeFileSync(path.join(root, "deploy", script), read(`./${script}`), { mode: 0o755 });
+  }
+  fs.writeFileSync(path.join(root, "db-roles.sql"), "");
   const standIns = {
     openssl: "echo random",
     git: `for last; do :; done
@@ -95,6 +98,7 @@ test("sets staging up with everything but the tunnel's token, then starts it", (
   fs.appendFileSync(env(), "TUNNEL_TOKEN=token\n");
   assert.equal(setup("staging").status, 0);
   assert.match(calls(), /^compose up -d sha-tip-of-main$/m);
+  assert.ok(calls().indexOf("API_DB_PASSWORD") < calls().indexOf("compose up -d sha-"), "the roles come before the services");
 });
 
 test("production starts with the released commit, not with the latest of main, or with the pinned one", () => {
@@ -118,6 +122,56 @@ test("production follows its own branch, asks for its mail key and gets nothing 
   fs.appendFileSync(env(), "TUNNEL_TOKEN=token\n");
   assert.match(setup().stdout, /Put the Resend API key/);
   assert.equal(started(), false);
+});
+
+test("only the database and its dumps get the superuser", () => {
+  for (const file of ["./docker-compose.yml", "../docker-compose.yml", "../docker-compose.prod.yml"]) {
+    const users = Object.entries(services(read(file))).filter(([, service]) => service.includes("${POSTGRES_"));
+    assert.deepEqual(users.map(([name]) => name).filter((name) => name !== "backup"), ["postgres"], file);
+  }
+});
+
+test("db-roles.sh writes the passwords into an older .env once, and not when the database refuses", () => {
+  const run = () =>
+    spawnSync(path.join(root, "deploy/db-roles.sh"), { env: { PATH: `${path.join(root, "bin")}:${process.env.PATH}` } });
+  const docker = path.join(root, "bin/docker");
+  const works = fs.readFileSync(docker, "utf8");
+  // No line break at the end
+  fs.writeFileSync(env(), "POSTGRES_USER=cvkeeper");
+
+  fs.writeFileSync(docker, '#!/bin/sh\ncase "$*" in *psql*) exit 3 ;; esac\n');
+  assert.notEqual(run().status, 0);
+  assert.equal(fs.readFileSync(env(), "utf8"), "POSTGRES_USER=cvkeeper");
+
+  fs.writeFileSync(docker, works);
+  assert.equal(run().status, 0);
+  const written = fs.readFileSync(env(), "utf8");
+  assert.match(written, /^POSTGRES_USER=cvkeeper$/m);
+  assert.match(written, /^API_DB_PASSWORD=random$/m);
+  assert.match(written, /^AUTH_DB_PASSWORD=random$/m);
+  assert.equal(run().status, 0);
+  assert.equal(fs.readFileSync(env(), "utf8"), written);
+});
+
+test("db-roles.sh gives Postgres the password that compose reads from a quoted line", () => {
+  fs.writeFileSync(path.join(root, "bin/docker"), `#!/bin/sh\necho "$API_DB_PASSWORD" > "${root}/password"\n`);
+  fs.writeFileSync(env(), 'API_DB_PASSWORD="quoted"\r\nAUTH_DB_PASSWORD=plain\n');
+
+  spawnSync(path.join(root, "deploy/db-roles.sh"), { env: { PATH: `${path.join(root, "bin")}:${process.env.PATH}` } });
+  assert.equal(fs.readFileSync(path.join(root, "password"), "utf8"), "quoted\n");
+});
+
+test("starts with an .env from before the roles, and a release from before them", () => {
+  setup("staging");
+  const older = fs.readFileSync(env(), "utf8").replace(/^(API|AUTH)_DB_PASSWORD=.*\n/gm, "");
+  fs.writeFileSync(env(), `${older}TUNNEL_TOKEN=token\n`);
+  assert.equal(setup("staging").status, 0);
+  assert.match(fs.readFileSync(env(), "utf8"), /^API_DB_PASSWORD=random$/m);
+
+  fs.rmSync(path.join(root, "deploy/db-roles.sh"));
+  fs.rmSync(path.join(root, "calls"));
+  assert.equal(setup("staging").status, 0);
+  assert.match(calls(), /^compose up -d sha-tip-of-main$/m);
 });
 
 test("does not start one stack with the .env of the other", () => {
