@@ -217,6 +217,7 @@ export function createFakePrisma() {
         employeeId: null,
         deactivatedAt: null,
         role: 'USER',
+        features: [],
         createdAt: now(),
         updatedAt: now(),
         ...data,

@@ -115,6 +115,13 @@ export namespace $Enums {
 export type Role = (typeof Role)[keyof typeof Role]
 
 
+export const Feature: {
+  PROFILE_JSON: 'PROFILE_JSON'
+};
+
+export type Feature = (typeof Feature)[keyof typeof Feature]
+
+
 export const PlanCode: {
   PLUS: 'PLUS',
   AI: 'AI',
@@ -170,6 +177,10 @@ export type FeedbackType = (typeof FeedbackType)[keyof typeof FeedbackType]
 export type Role = $Enums.Role
 
 export const Role: typeof $Enums.Role
+
+export type Feature = $Enums.Feature
+
+export const Feature: typeof $Enums.Feature
 
 export type PlanCode = $Enums.PlanCode
 
@@ -2243,6 +2254,7 @@ export namespace Prisma {
     emailHash: number
     limitsId: number
     role: number
+    features: number
     sharingBlockedAt: number
     companyId: number
     employeeId: number
@@ -2302,6 +2314,7 @@ export namespace Prisma {
     emailHash?: true
     limitsId?: true
     role?: true
+    features?: true
     sharingBlockedAt?: true
     companyId?: true
     employeeId?: true
@@ -2394,6 +2407,7 @@ export namespace Prisma {
     emailHash: string | null
     limitsId: string | null
     role: $Enums.Role
+    features: $Enums.Feature[]
     sharingBlockedAt: Date | null
     companyId: string | null
     employeeId: string | null
@@ -2430,6 +2444,7 @@ export namespace Prisma {
     emailHash?: boolean
     limitsId?: boolean
     role?: boolean
+    features?: boolean
     sharingBlockedAt?: boolean
     companyId?: boolean
     employeeId?: boolean
@@ -2449,6 +2464,7 @@ export namespace Prisma {
     emailHash?: boolean
     limitsId?: boolean
     role?: boolean
+    features?: boolean
     sharingBlockedAt?: boolean
     companyId?: boolean
     employeeId?: boolean
@@ -2468,6 +2484,7 @@ export namespace Prisma {
     emailHash?: boolean
     limitsId?: boolean
     role?: boolean
+    features?: boolean
     sharingBlockedAt?: boolean
     companyId?: boolean
     employeeId?: boolean
@@ -2487,6 +2504,7 @@ export namespace Prisma {
     emailHash?: boolean
     limitsId?: boolean
     role?: boolean
+    features?: boolean
     sharingBlockedAt?: boolean
     companyId?: boolean
     employeeId?: boolean
@@ -2495,7 +2513,7 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type UserOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "email" | "emailVerified" | "emailChangedAt" | "passwordHash" | "deletedAt" | "emailHash" | "limitsId" | "role" | "sharingBlockedAt" | "companyId" | "employeeId" | "deactivatedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
+  export type UserOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "email" | "emailVerified" | "emailChangedAt" | "passwordHash" | "deletedAt" | "emailHash" | "limitsId" | "role" | "features" | "sharingBlockedAt" | "companyId" | "employeeId" | "deactivatedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
 
   export type $UserPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "User"
@@ -2536,6 +2554,11 @@ export namespace Prisma {
        * database (see deploy/README.md).
        */
       role: $Enums.Role
+      /**
+       * Rare tools an admin gave the account. They only decide what the workplace
+       * shows: nothing behind them is refused to the others.
+       */
+      features: $Enums.Feature[]
       /**
        * When an admin stopped the account from sharing resumes. `api` enforces it
        * and has its own copy; this one is what the admin sees.
@@ -2990,6 +3013,7 @@ export namespace Prisma {
     readonly emailHash: FieldRef<"User", 'String'>
     readonly limitsId: FieldRef<"User", 'String'>
     readonly role: FieldRef<"User", 'Role'>
+    readonly features: FieldRef<"User", 'Feature[]'>
     readonly sharingBlockedAt: FieldRef<"User", 'DateTime'>
     readonly companyId: FieldRef<"User", 'String'>
     readonly employeeId: FieldRef<"User", 'String'>
@@ -17005,6 +17029,7 @@ export namespace Prisma {
     emailHash: 'emailHash',
     limitsId: 'limitsId',
     role: 'role',
+    features: 'features',
     sharingBlockedAt: 'sharingBlockedAt',
     companyId: 'companyId',
     employeeId: 'employeeId',
@@ -17253,6 +17278,20 @@ export namespace Prisma {
 
 
   /**
+   * Reference to a field of type 'Feature[]'
+   */
+  export type ListEnumFeatureFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Feature[]'>
+    
+
+
+  /**
+   * Reference to a field of type 'Feature'
+   */
+  export type EnumFeatureFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Feature'>
+    
+
+
+  /**
    * Reference to a field of type 'Int'
    */
   export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int'>
@@ -17374,6 +17413,7 @@ export namespace Prisma {
     emailHash?: StringNullableFilter<"User"> | string | null
     limitsId?: StringNullableFilter<"User"> | string | null
     role?: EnumRoleFilter<"User"> | $Enums.Role
+    features?: EnumFeatureNullableListFilter<"User">
     sharingBlockedAt?: DateTimeNullableFilter<"User"> | Date | string | null
     companyId?: StringNullableFilter<"User"> | string | null
     employeeId?: StringNullableFilter<"User"> | string | null
@@ -17393,6 +17433,7 @@ export namespace Prisma {
     emailHash?: SortOrderInput | SortOrder
     limitsId?: SortOrderInput | SortOrder
     role?: SortOrder
+    features?: SortOrder
     sharingBlockedAt?: SortOrderInput | SortOrder
     companyId?: SortOrderInput | SortOrder
     employeeId?: SortOrderInput | SortOrder
@@ -17416,6 +17457,7 @@ export namespace Prisma {
     emailHash?: StringNullableFilter<"User"> | string | null
     limitsId?: StringNullableFilter<"User"> | string | null
     role?: EnumRoleFilter<"User"> | $Enums.Role
+    features?: EnumFeatureNullableListFilter<"User">
     sharingBlockedAt?: DateTimeNullableFilter<"User"> | Date | string | null
     companyId?: StringNullableFilter<"User"> | string | null
     deactivatedAt?: DateTimeNullableFilter<"User"> | Date | string | null
@@ -17434,6 +17476,7 @@ export namespace Prisma {
     emailHash?: SortOrderInput | SortOrder
     limitsId?: SortOrderInput | SortOrder
     role?: SortOrder
+    features?: SortOrder
     sharingBlockedAt?: SortOrderInput | SortOrder
     companyId?: SortOrderInput | SortOrder
     employeeId?: SortOrderInput | SortOrder
@@ -17459,6 +17502,7 @@ export namespace Prisma {
     emailHash?: StringNullableWithAggregatesFilter<"User"> | string | null
     limitsId?: StringNullableWithAggregatesFilter<"User"> | string | null
     role?: EnumRoleWithAggregatesFilter<"User"> | $Enums.Role
+    features?: EnumFeatureNullableListFilter<"User">
     sharingBlockedAt?: DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
     companyId?: StringNullableWithAggregatesFilter<"User"> | string | null
     employeeId?: StringNullableWithAggregatesFilter<"User"> | string | null
@@ -18279,6 +18323,7 @@ export namespace Prisma {
     emailHash?: string | null
     limitsId?: string | null
     role?: $Enums.Role
+    features?: UserCreatefeaturesInput | $Enums.Feature[]
     sharingBlockedAt?: Date | string | null
     companyId?: string | null
     employeeId?: string | null
@@ -18298,6 +18343,7 @@ export namespace Prisma {
     emailHash?: string | null
     limitsId?: string | null
     role?: $Enums.Role
+    features?: UserCreatefeaturesInput | $Enums.Feature[]
     sharingBlockedAt?: Date | string | null
     companyId?: string | null
     employeeId?: string | null
@@ -18317,6 +18363,7 @@ export namespace Prisma {
     emailHash?: NullableStringFieldUpdateOperationsInput | string | null
     limitsId?: NullableStringFieldUpdateOperationsInput | string | null
     role?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
+    features?: UserUpdatefeaturesInput | $Enums.Feature[]
     sharingBlockedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     companyId?: NullableStringFieldUpdateOperationsInput | string | null
     employeeId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -18336,6 +18383,7 @@ export namespace Prisma {
     emailHash?: NullableStringFieldUpdateOperationsInput | string | null
     limitsId?: NullableStringFieldUpdateOperationsInput | string | null
     role?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
+    features?: UserUpdatefeaturesInput | $Enums.Feature[]
     sharingBlockedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     companyId?: NullableStringFieldUpdateOperationsInput | string | null
     employeeId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -18355,6 +18403,7 @@ export namespace Prisma {
     emailHash?: string | null
     limitsId?: string | null
     role?: $Enums.Role
+    features?: UserCreatefeaturesInput | $Enums.Feature[]
     sharingBlockedAt?: Date | string | null
     companyId?: string | null
     employeeId?: string | null
@@ -18374,6 +18423,7 @@ export namespace Prisma {
     emailHash?: NullableStringFieldUpdateOperationsInput | string | null
     limitsId?: NullableStringFieldUpdateOperationsInput | string | null
     role?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
+    features?: UserUpdatefeaturesInput | $Enums.Feature[]
     sharingBlockedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     companyId?: NullableStringFieldUpdateOperationsInput | string | null
     employeeId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -18393,6 +18443,7 @@ export namespace Prisma {
     emailHash?: NullableStringFieldUpdateOperationsInput | string | null
     limitsId?: NullableStringFieldUpdateOperationsInput | string | null
     role?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
+    features?: UserUpdatefeaturesInput | $Enums.Feature[]
     sharingBlockedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     companyId?: NullableStringFieldUpdateOperationsInput | string | null
     employeeId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -19331,6 +19382,14 @@ export namespace Prisma {
     not?: NestedEnumRoleFilter<$PrismaModel> | $Enums.Role
   }
 
+  export type EnumFeatureNullableListFilter<$PrismaModel = never> = {
+    equals?: $Enums.Feature[] | ListEnumFeatureFieldRefInput<$PrismaModel> | null
+    has?: $Enums.Feature | EnumFeatureFieldRefInput<$PrismaModel> | null
+    hasEvery?: $Enums.Feature[] | ListEnumFeatureFieldRefInput<$PrismaModel>
+    hasSome?: $Enums.Feature[] | ListEnumFeatureFieldRefInput<$PrismaModel>
+    isEmpty?: boolean
+  }
+
   export type DateTimeFilter<$PrismaModel = never> = {
     equals?: Date | string | DateTimeFieldRefInput<$PrismaModel>
     in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel>
@@ -19358,6 +19417,7 @@ export namespace Prisma {
     emailHash?: SortOrder
     limitsId?: SortOrder
     role?: SortOrder
+    features?: SortOrder
     sharingBlockedAt?: SortOrder
     companyId?: SortOrder
     employeeId?: SortOrder
@@ -20081,6 +20141,10 @@ export namespace Prisma {
     _max?: NestedEnumFeedbackTypeFilter<$PrismaModel>
   }
 
+  export type UserCreatefeaturesInput = {
+    set: $Enums.Feature[]
+  }
+
   export type StringFieldUpdateOperationsInput = {
     set?: string
   }
@@ -20095,6 +20159,11 @@ export namespace Prisma {
 
   export type EnumRoleFieldUpdateOperationsInput = {
     set?: $Enums.Role
+  }
+
+  export type UserUpdatefeaturesInput = {
+    set?: $Enums.Feature[]
+    push?: $Enums.Feature | $Enums.Feature[]
   }
 
   export type DateTimeFieldUpdateOperationsInput = {

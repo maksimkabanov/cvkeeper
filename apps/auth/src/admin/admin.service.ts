@@ -4,6 +4,7 @@ import {
   SHARING_BLOCK_AUDIENCE,
 } from '@repo/common-auth';
 
+import { Feature } from '../generated/client';
 import { InternalApiService } from '../internal-api.service';
 import { CompanyMembershipsService } from '../company/company-memberships.service';
 import { AccountPlansService } from '../plans/account-plans.service';
@@ -53,6 +54,7 @@ export class AdminService {
           emailVerified: true,
           createdAt: true,
           sharingBlockedAt: true,
+          features: true,
           limitsId: true,
         },
       }),
@@ -115,5 +117,14 @@ export class AdminService {
       where: { id },
       data: { sharingBlockedAt: blocked ? new Date() : null },
     });
+  }
+
+  /** Replaces the rare tools of an account; it has them from the next start of the app. */
+  async setFeatures(id: string, features: Feature[]): Promise<void> {
+    const { count } = await this.prisma.user.updateMany({
+      where: { id, deletedAt: null },
+      data: { features },
+    });
+    if (count === 0) throw new NotFoundException();
   }
 }

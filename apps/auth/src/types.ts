@@ -1,3 +1,4 @@
+import type { Feature } from './generated/client';
 import type { AccountPlanDto } from './plans/account-plans.dto';
 import type { ActiveUser } from './users';
 
@@ -9,12 +10,13 @@ export type SafeUser = Pick<
 
 /**
  * The account of the session; `admin` is only in the answer to an admin,
- * `ofCompany` only to an employee whose company made the account, `newPlans` only
- * to who was not told of a plan yet.
+ * `ofCompany` only to an employee whose company made the account, `features`
+ * only to who was given any, `newPlans` only to who was not told of a plan yet.
  */
 export type CurrentAccount = SafeUser & {
   admin?: true;
   ofCompany?: true;
+  features?: Feature[];
   newPlans?: AccountPlanDto[];
 };
 

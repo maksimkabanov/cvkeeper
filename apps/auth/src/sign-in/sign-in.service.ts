@@ -212,6 +212,7 @@ export class SignInService {
       // Nothing at all for the others, so their answer does not hint at it
       ...(user.role === Role.ADMIN && { admin: true as const }),
       ...(user.companyId && { ofCompany: true as const }),
+      ...(user.features.length > 0 && { features: user.features }),
       ...(newPlans.length > 0 && { newPlans }),
     };
   }

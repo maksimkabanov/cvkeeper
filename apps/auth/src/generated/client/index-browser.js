@@ -131,6 +131,7 @@ exports.Prisma.UserScalarFieldEnum = {
   emailHash: 'emailHash',
   limitsId: 'limitsId',
   role: 'role',
+  features: 'features',
   sharingBlockedAt: 'sharingBlockedAt',
   companyId: 'companyId',
   employeeId: 'employeeId',
@@ -282,6 +283,10 @@ exports.Prisma.NullsOrder = {
 exports.Role = exports.$Enums.Role = {
   USER: 'USER',
   ADMIN: 'ADMIN'
+};
+
+exports.Feature = exports.$Enums.Feature = {
+  PROFILE_JSON: 'PROFILE_JSON'
 };
 
 exports.PlanCode = exports.$Enums.PlanCode = {

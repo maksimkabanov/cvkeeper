@@ -100,6 +100,9 @@ A new such service needs all of this, and a line in "How the services talk" of `
   limits of `auth` itself (codes, email changes, feedback) guard against abuse and are not reset.
 - Blocking an account from sharing resumes is enforced by `api`; `User.sharingBlockedAt` here is what the admin sees, written
   only after `api` confirmed. A new account of the same email inherits it with the `limitsId`.
+- `User.features` holds the rare tools an admin gave the account (`Feature`), as JSON of a profile; an admin has none by the role
+  alone. `GET /api/auth/me` names them for the workplace. They only decide what it shows: what must be refused to the
+  others needs a check in the service that holds the data.
 - `auth` calls `api` only through `InternalApiService`, with a token for one purpose.
 - `src/admin/steps` counts how far people get: the accounts made in a day or week and how many of them took each step since. It
   records nothing about a person for it, and `api` answers with totals alone. What the databases do not keep is not seen, such as a

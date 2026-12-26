@@ -7,6 +7,7 @@ import { notifications } from "@mantine/notifications";
 import { Search } from "lucide-react";
 import { AdminService } from "@repo/api-client";
 import { statusOf } from "../features/profile-data/api";
+import { FeaturesDialog } from "../features/admin/components/features-dialog";
 import { PlanDialog } from "../features/admin/components/plan-dialog";
 import { useAdminT } from "../features/admin/i18n";
 import { usePageTitle } from "../features/page-title/use-page-title";
@@ -32,6 +33,8 @@ export default function AdminUsersPage() {
 
   /** Whose plan is being changed. */
   const [planOf, setPlanOf] = useState<AdminUser>();
+  /** Whose features are being changed. */
+  const [featuresOf, setFeaturesOf] = useState<AdminUser>();
 
   const fetchPage = useCallback<FetchPage<AdminUser>>(
     async (cursor) => {
@@ -146,7 +149,7 @@ export default function AdminUsersPage() {
       ) : users.length === 0 ? (
         <Text c="dimmed">{tr("admin.users.empty")}</Text>
       ) : (
-        <Table.ScrollContainer minWidth={980}>
+        <Table.ScrollContainer minWidth={1120}>
           <Table striped highlightOnHover>
             <Table.Thead>
               <Table.Tr>
@@ -154,6 +157,7 @@ export default function AdminUsersPage() {
                 <Table.Th>{tr("admin.users.email")}</Table.Th>
                 <Table.Th>{tr("admin.users.registered")}</Table.Th>
                 <Table.Th>{tr("admin.plans.plan")}</Table.Th>
+                <Table.Th>{tr("admin.features.column")}</Table.Th>
                 <Table.Th>{tr("admin.users.limits")}</Table.Th>
                 <Table.Th>{tr("admin.users.sharing")}</Table.Th>
               </Table.Tr>
@@ -211,6 +215,23 @@ export default function AdminUsersPage() {
                     )}
                   </Table.Td>
                   <Table.Td>
+                    <Group gap="xs" wrap="nowrap" justify="space-between">
+                      <Text size="sm" c={user.features.length === 0 ? "dimmed" : undefined}>
+                        {user.features.map((feature) => tr(`admin.features.${feature}.name`)).join(", ") ||
+                          tr("admin.features.none")}
+                      </Text>
+                      <Button
+                        size="xs"
+                        variant="default"
+                        flex="none"
+                        aria-label={tr("admin.features.changeOf", { email: user.email ?? "" })}
+                        onClick={() => setFeaturesOf(user)}
+                      >
+                        {tr("admin.features.change")}
+                      </Button>
+                    </Group>
+                  </Table.Td>
+                  <Table.Td>
                     <Button
                       size="xs"
                       variant="default"
@@ -246,6 +267,16 @@ export default function AdminUsersPage() {
             </Table.Tbody>
           </Table>
         </Table.ScrollContainer>
+      )}
+
+      {featuresOf && (
+        <FeaturesDialog
+          user={featuresOf}
+          onChanged={(features) =>
+            list.update((shown) => shown.map((user) => (user.id === featuresOf.id ? { ...user, features } : user)))
+          }
+          onClose={() => setFeaturesOf(undefined)}
+        />
       )}
 
       {planOf && (

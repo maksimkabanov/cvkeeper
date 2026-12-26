@@ -16,6 +16,7 @@ import {
 } from 'class-validator';
 import { EMAIL_CODE_PATTERN } from '../email-codes/email-code.service';
 import { NormalizeEmail } from '../email';
+import { Feature } from '../generated/client';
 import { User } from '../generated/dto/user';
 import { AccountPlanDto } from '../plans/account-plans.dto';
 import type { SafeUser } from '../types';
@@ -250,6 +251,15 @@ export class CurrentAccountDto extends OmitType(AccountDto, [
       'Only for an account a company made for an employee: its email cannot be changed, and only the company deletes it.',
   })
   ofCompany?: true;
+
+  @ApiPropertyOptional({
+    enum: Feature,
+    enumName: 'Feature',
+    isArray: true,
+    description:
+      'Only when there are any: rare tools the interface offers to this account.',
+  })
+  features?: Feature[];
 
   @ApiPropertyOptional({
     type: () => [AccountPlanDto],

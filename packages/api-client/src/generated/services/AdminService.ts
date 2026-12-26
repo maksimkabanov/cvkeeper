@@ -94,6 +94,7 @@ export class AdminService {
             name: string;
             email?: string;
             emailVerified?: string;
+            features: Array<'PROFILE_JSON'>;
             sharingBlockedAt?: string;
             createdAt: string;
             /**
@@ -199,6 +200,34 @@ export class AdminService {
             path: {
                 'id': id,
             },
+            errors: {
+                403: `The account is not an admin`,
+                404: `No such account`,
+            },
+        });
+    }
+    /**
+     * Set which rare tools an account has
+     * In place of those it had. An empty list takes all away.
+     * @param id
+     * @param requestBody
+     * @returns void
+     * @throws ApiError
+     */
+    public static adminControllerSetFeatures(
+        id: string,
+        requestBody: {
+            features: Array<'PROFILE_JSON'>;
+        },
+    ): CancelablePromise<void> {
+        return __request(OpenAPI, {
+            method: 'PUT',
+            url: '/api/auth/admin/users/{id}/features',
+            path: {
+                'id': id,
+            },
+            body: requestBody,
+            mediaType: 'application/json',
             errors: {
                 403: `The account is not an admin`,
                 404: `No such account`,
