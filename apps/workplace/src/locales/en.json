@@ -1266,6 +1266,15 @@
     "loadFailed": "Could not load the plans",
     "note": "A request is not an order: we charge nothing, and your limits stay as they are for now. The final price and contents may change before the start.",
     "companyMore": "Need more than the largest plan? Write to us with the feedback button.",
+    "given": {
+      "title": "You have {plan}",
+      "until": "It is yours for free until {date}.",
+      "endless": "It is yours for free, without an end.",
+      "after": "It takes over when {plan} ends.",
+      "company": "It is for your whole company.",
+      "details": "My plan",
+      "start": "Great"
+    },
     "invitation": {
       "title": "An invitation to {plan}",
       "text": "{plan} for free: {duration}.",
