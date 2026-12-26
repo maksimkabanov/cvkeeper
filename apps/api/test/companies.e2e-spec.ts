@@ -153,6 +153,61 @@ describe('companies (e2e)', () => {
     },
   );
 
+  describe('the limit of different names', () => {
+    const add = (person: Awaited<ReturnType<typeof newPerson>>, name: string) =>
+      person.send('post', PROFILES, {
+        title: 'CV',
+        content: { basics: { name } },
+      });
+
+    it('holds for profiles added and renamed at the same moment', async () => {
+      const person = await newPerson();
+      const ids: string[] = [];
+      for (let i = 0; i < 9; i += 1) {
+        const { body } = await add(person, ' Ann  Lee').expect(201);
+        ids.push((body as { id: string }).id);
+      }
+
+      const answers = await Promise.all([
+        add(person, 'Added'),
+        ...ids.slice(1).map((id, index) =>
+          person.send('patch', `${PROFILES}/${id}`, {
+            content: { basics: { name: `Renamed ${index}` } },
+          }),
+        ),
+      ]);
+
+      const passed = answers.filter(({ status }) => status < 300);
+      const refused = answers.filter(({ status }) => status === 403);
+      expect(passed).toHaveLength(2);
+      expect(refused).toHaveLength(7);
+      for (const { body } of refused) {
+        expect(body).toMatchObject({ metric: 'names', limit: 3 });
+      }
+      const rows = await prisma.profileData.findMany({
+        where: { createdById: person.userId },
+        select: { content: true },
+      });
+      const names = rows.map(
+        ({ content }) => (content as { basics: { name: string } }).basics.name,
+      );
+      expect(new Set(names).size).toBe(3);
+    });
+
+    it('is not for a company', async () => {
+      const owner = await newOwner();
+      for (const name of ['A', 'B', 'C', 'D']) {
+        await add(owner, name).expect(201);
+      }
+      const printed = await owner.send('post', '/api/prints/jobs', {
+        templateId: 'classic',
+        data: { basics: { name: 'E' } },
+      });
+      expect(printed.status).toBe(202);
+      await prisma.job.deleteMany({ where: { createdById: owner.userId } });
+    });
+  });
+
   it('takes the account and its profiles into the new company', async () => {
     const person = await newPerson();
     await person.addProfile('First').expect(201);

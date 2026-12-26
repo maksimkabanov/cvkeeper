@@ -49,6 +49,11 @@ const TYPE = JobType.PRINT;
 
 export type ClaimedPrint = Run & { request: Uint8Array };
 
+/** The name on the resume to print; the renderer checks the rest. */
+const nameIn = (request: unknown): unknown =>
+  (request as { data?: { basics?: { name?: unknown } | null } | null } | null)
+    ?.data?.basics?.name;
+
 /**
  * The queue of PDFs to print. The oldest goes first, but a user has one
  * running print at a time, so many prints of one do not hold up the others.
@@ -92,6 +97,11 @@ export class PrintQueue extends JobQueue {
             HttpStatus.TOO_MANY_REQUESTS,
           );
         }
+        await this.entitlements.assertMayPrintName(
+          tx,
+          account,
+          nameIn(request),
+        );
         const use = await this.entitlements.spend(tx, account, 'prints');
         const { id } = await tx.job.create({
           data: {

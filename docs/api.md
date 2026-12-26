@@ -16,6 +16,10 @@ The rules behind [`apps/api`](../apps/api/README.md), one by one.
   on Plus. A plan ends by the clock, without a job; what is above the limit then stays, only new things are refused. A check takes an advisory lock per user first, so parallel requests cannot
   pass a limit together. A limit over time counts from the first use, not from the start of a calendar week or month.
   An admin can start the limits over time of one user anew.
+- **Names.** Once company accounts are on, a personal account holds profiles with at most 3 different names, in every plan: a
+  person may be spelled differently in several languages, while resumes of employees and candidates belong to a company. Case and
+  extra spaces make no difference, a renamed profile frees its old name, and an account above the limit keeps the names it has.
+  When the names are used up, a resume with another one is not printed either.
 - **PDFs.** The user asks `api`, which counts the PDF (20 in 30 days) and puts it into a queue in the same transaction.
   Two are printed at a time by `renderer`, one of a user at a time. A print that fails is tried once more, then the use
   is given back; one whose container crashed is taken over by another. The PDF waits an hour for the user, or less when the files of all take more than 5 GB. The wait is

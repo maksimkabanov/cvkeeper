@@ -105,7 +105,7 @@ describe('records of a user (e2e)', () => {
 
       const saves = await Promise.allSettled(
         Array.from({ length: 5 }, (_, index) =>
-          profiles.update(id, userId, {
+          profiles.update(id, accountOf(userId), {
             title: `CV ${index}`,
             updatedAt: updatedAt.toISOString(),
           }),
@@ -199,7 +199,7 @@ describe('records of a user (e2e)', () => {
       await expect(readerSees()).resolves.toBeUndefined();
 
       const content = { basics: { name: 'Jane', phone: '+34 600 000 000' } };
-      await profiles.update(profileDataId, userId, { content });
+      await profiles.update(profileDataId, accountOf(userId), { content });
       await expect(readerSees()).resolves.toMatchObject({
         data: { basics: { name: 'Jane' } },
       });

@@ -37,6 +37,9 @@ of emoji. A text that comes another way (a model, the name of a file) goes throu
   row of `AccountPlans` may hold plans of both kinds: `heldPlans` reads one kind and leaves the other out.
 - `COMPANY_PLANS.FREE` is what a company has without a plan or after its end. Its paid calls stay those of a person on Free, or
   anyone could make a company to get more.
+- The names of people in the profiles of an individual have a limit too (`names`), while `COMPANIES_ENABLED` is on: resumes of
+  many people belong to a company. It counts the different `basics.name` after a change (`withinNames`) and refuses only a new one,
+  so an account above the limit goes on with its names. `assertMayPrintName` keeps prints of unsaved resumes to it.
 - Check a limit in the transaction that uses it, after `UsersService.lockActive`.
 - `spend` counts a use of a limit over time; call `giveBack` when what it paid for fails.
 - An account costs one email, so a paid call to an outside service also needs a cap of the whole service:
@@ -51,7 +54,8 @@ of emoji. A text that comes another way (a model, the name of a file) goes throu
 - Whose profiles a user may read and change is asked of `ProfileAccess` (`src/access`) only: every query of `ProfileData` for a
   user takes its filter from there, in Prisma or in SQL. A new way to a profile gets a line in
   `test/profile-access.e2e-spec.ts`, which tries each as its owner and as a stranger.
-- Every way to add a profile goes through `insert` of `ProfileDataService`, which checks the limit.
+- Every way to add a profile goes through `insert` of `ProfileDataService`, which checks the limits. Every other way to change
+  the `content` of an individual goes through `Entitlements.withinNames`, after `UsersService.lockActive`.
 - `PATCH` checks `updatedAt`, writes and returns in one statement: never read the record back separately. Keep the column
   at `TIMESTAMP(3)`, as it is compared exactly. A client that sends `content` must send `updatedAt`.
 - `project` is the user's own note: never part of the resume, never copied to a duplicate.
@@ -66,7 +70,7 @@ of emoji. A text that comes another way (a model, the name of a file) goes throu
 
 - `src/companies`, off unless `COMPANIES_ENABLED=true`: on in staging, off in production. While it is off, `CompaniesGuard` answers
   404: put it on every route for companies but `GET /api/company`, which tells the workplace whether they are on. The flag
-  guards only the routes: who sees a profile depends on the rows (`membershipOf`).
+  guards only the routes and the limit of names: who sees a profile depends on the rows (`membershipOf`).
 - An account belongs to one company for good (`User.organizationId`), an individual to none. Only an account with a row in
   `OrganizationManager` works on the profiles of the company, and only the owner
   gives it (`EmployeesService.setManager`). The others read what is shared with them: profiles of their own `Employee` with

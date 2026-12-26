@@ -67,7 +67,8 @@ export class ProfileDataController {
   })
   @ApiResponse({
     status: 403,
-    description: 'The user has as many records as they may have',
+    description:
+      'The user has as many records, or different names in them, as they may have',
     type: LimitReachedDto,
   })
   async create(
@@ -146,15 +147,20 @@ export class ProfileDataController {
   })
   @ApiResponse({ status: 404, description: 'Profile data not found' })
   @ApiResponse({
+    status: 403,
+    description: 'The user would have too many different names in the records',
+    type: LimitReachedDto,
+  })
+  @ApiResponse({
     status: 409,
     description: 'The record was changed since the given `updatedAt`',
   })
   async update(
-    @CurrentUserId() userId: string,
+    @CurrentAccount() account: Account,
     @Param('id') id: string,
     @Body() updateProfileDataDto: UpdateProfileDataDto,
   ) {
-    return this.profileDataService.update(id, userId, updateProfileDataDto);
+    return this.profileDataService.update(id, account, updateProfileDataDto);
   }
 
   @Post('replace/preview')
@@ -197,14 +203,19 @@ export class ProfileDataController {
     description: 'A path has no match, or its new value would not be valid',
   })
   @ApiResponse({
+    status: 403,
+    description: 'The user would have too many different names in the records',
+    type: LimitReachedDto,
+  })
+  @ApiResponse({
     status: 409,
     description: 'A record was changed or deleted since the preview',
   })
   async replace(
-    @CurrentUserId() userId: string,
+    @CurrentAccount() account: Account,
     @Body() dto: ReplaceTextDto,
   ): Promise<ReplaceResultDto> {
-    return this.replaceTextService.replace(userId, dto);
+    return this.replaceTextService.replace(account, dto);
   }
 
   @Post(':id/duplicate')
@@ -222,7 +233,8 @@ export class ProfileDataController {
   @ApiResponse({ status: 404, description: 'Profile data not found' })
   @ApiResponse({
     status: 403,
-    description: 'The user has as many records as they may have',
+    description:
+      'The user has as many records, or different names in them, as they may have',
     type: LimitReachedDto,
   })
   async duplicate(

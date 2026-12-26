@@ -34,6 +34,8 @@ type Counter = {
 /** Keeps the one counter these tests use, as the database would. */
 let counter: Counter | null = null;
 let deletedAt: Date | null = null;
+/** Names in the saved profiles of the user. */
+let savedNames: string[] = [];
 
 type Job = Record<string, unknown> & { id: string; status: string };
 let jobs: Job[] = [];
@@ -48,8 +50,11 @@ const prisma = {
     upsert: () => Promise.resolve({ id: 'user-a', deletedAt }),
     findUnique: () => Promise.resolve(null),
   },
-  // The claim of the worker: the oldest job that waits
-  $queryRaw: () => {
+  // The saved names, or the claim of the worker: the oldest job that waits
+  $queryRaw: ({ raw }: TemplateStringsArray) => {
+    if (raw.join('').includes('basics,name')) {
+      return Promise.resolve(savedNames.map((name) => ({ name })));
+    }
     const job = jobs.find(({ status }) => status === 'QUEUED');
     if (!job) return Promise.resolve([]);
     job.status = 'RUNNING';
@@ -170,6 +175,7 @@ describe('prints HTTP API', () => {
     jobs = [];
     counter = null;
     deletedAt = null;
+    savedNames = [];
     renderer.mockReset();
     renderer.mockImplementation(() =>
       Promise.resolve(
@@ -223,6 +229,51 @@ describe('prints HTTP API', () => {
     });
     expect(await allowance()).toMatchObject({ remaining: 0, availableAt });
     expect(renderer).not.toHaveBeenCalled();
+  });
+
+  describe('of a person with as many names as allowed', () => {
+    beforeEach(() => {
+      process.env.COMPANIES_ENABLED = 'true';
+      savedNames = ['Ann', 'Анна', 'Anna'];
+    });
+    afterEach(() => {
+      delete process.env.COMPANIES_ENABLED;
+    });
+
+    const printAs = (path: string, name: unknown) =>
+      request(app.getHttpServer())
+        .post(`${URL}${path}`)
+        .set('Authorization', `Bearer ${token}`)
+        .send({ ...BODY, data: { basics: { name } } });
+
+    it.each(['', '/jobs'])(
+      'refuses one more at %p and does not count it',
+      async (path) => {
+        const { body } = await printAs(path, 'Bob').expect(403);
+
+        expect(body).toMatchObject({
+          code: 'LIMIT_REACHED',
+          metric: 'names',
+          limit: 3,
+        });
+        expect(jobs).toEqual([]);
+        expect(await allowance()).toMatchObject({ remaining: limit });
+      },
+    );
+
+    it.each([' ANN ', '', undefined])('prints the name %p', async (name) => {
+      await printAs('', name).expect(200);
+    });
+
+    it('prints a name that is not saved while there is room for it', async () => {
+      savedNames = ['Ann', 'ann', 'Anna'];
+      await printAs('', 'Bob').expect(200);
+    });
+
+    it('prints any name while there are no company accounts', async () => {
+      delete process.env.COMPANIES_ENABLED;
+      await printAs('', 'Bob').expect(200);
+    });
   });
 
   it('prints through the queue', async () => {

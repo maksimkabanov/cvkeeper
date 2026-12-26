@@ -1,10 +1,12 @@
 import { ForbiddenException, Injectable } from '@nestjs/common';
 import type { Account, AccountPlansOrder } from '@repo/common-auth';
 import { lockCompany, membershipOf } from '../access/membership';
+import { companiesEnabled } from '../companies/companies-enabled';
 import type { Prisma } from '../generated/client';
 import { PrismaService } from '../prisma.service';
 import { heldPlans, HeldPlans } from './held-plans';
 import { LimitReachedDto, LimitReachedException } from './limit-reached';
+import { nameKey } from './person-name';
 import {
   COMPANY_PLANS,
   CompanyLimits,
@@ -196,6 +198,78 @@ export class Entitlements {
     await this.lockCompanyOf(tx, account);
     const refusal = await this.stockRefusal(tx, account, 'links');
     if (refusal) throw refusal;
+  }
+
+  /**
+   * Whether the account may keep only so many different names: an individual,
+   * once there are company accounts to move to.
+   */
+  async limitsNames(
+    { userId }: Pick<Account, 'userId'>,
+    db: Pick<Prisma.TransactionClient, 'user'> = this.prisma,
+  ): Promise<boolean> {
+    return companiesEnabled() && !(await membershipOf(db, userId));
+  }
+
+  /**
+   * Makes a change of the profiles and refuses it (403), which undoes the
+   * transaction, when it has brought a new name and there are too many now. An
+   * account above the limit goes on with the names it has. Every way to write
+   * `ProfileData.content` goes through it. Call under `UsersService.lockActive`,
+   * or parallel requests pass the limit together.
+   */
+  async withinNames<T>(
+    tx: Prisma.TransactionClient,
+    account: Account,
+    write: () => Promise<T>,
+  ): Promise<T> {
+    if (!(await this.limitsNames(account, tx))) return write();
+    const before = await this.namesOf(tx, account);
+    const result = await write();
+    const after = await this.namesOf(tx, account);
+    const limit = await this.nameLimit(tx, account);
+    if (after.size > limit && [...after].some((name) => !before.has(name))) {
+      throw new LimitReachedException('names', limit);
+    }
+    return result;
+  }
+
+  /**
+   * Refuses (403) to print a name no profile has when there is no room for one
+   * more. While there is, a resume may be printed before it is saved.
+   */
+  async assertMayPrintName(
+    tx: Prisma.TransactionClient,
+    account: Account,
+    name: unknown,
+  ): Promise<void> {
+    const key = nameKey(name);
+    if (!key || !(await this.limitsNames(account, tx))) return;
+    const saved = await this.namesOf(tx, account);
+    const limit = await this.nameLimit(tx, account);
+    if (saved.size >= limit && !saved.has(key)) {
+      throw new LimitReachedException('names', limit);
+    }
+  }
+
+  private async nameLimit(
+    db: Pick<Prisma.TransactionClient, 'accountPlans'>,
+    account: Account,
+  ): Promise<number> {
+    return INDIVIDUAL_PLANS[(await this.individualPlans(account, db)).plan]
+      .names;
+  }
+
+  /** The different names in the profiles of an individual. */
+  private async namesOf(
+    tx: Prisma.TransactionClient,
+    { userId }: Account,
+  ): Promise<ReadonlySet<string>> {
+    // In SQL, as the documents with their photos are large
+    const rows = await tx.$queryRaw<{ name: string | null }[]>`
+      SELECT content #>> '{basics,name}' AS name FROM "ProfileData"
+      WHERE "createdById" = ${userId}`;
+    return new Set(rows.flatMap(({ name }) => nameKey(name) ?? []));
   }
 
   /** How many employees a company has and may have. */

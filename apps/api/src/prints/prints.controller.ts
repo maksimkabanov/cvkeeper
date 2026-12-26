@@ -57,7 +57,8 @@ export class PrintsController {
   @ApiResponse({ status: 202, type: PrintJobDto })
   @ApiResponse({
     status: 403,
-    description: 'The limit of the account is reached',
+    description:
+      'The limit of the account is reached: of prints, or of different names when no saved resume has this one',
     type: LimitReachedDto,
   })
   @ApiResponse({
@@ -125,7 +126,8 @@ export class PrintsController {
   })
   @ApiResponse({
     status: 403,
-    description: 'The limit of the account is reached',
+    description:
+      'The limit of the account is reached: of prints, or of different names when no saved resume has this one',
     type: LimitReachedDto,
   })
   @ApiResponse({ status: 422, description: 'Refused by the renderer' })

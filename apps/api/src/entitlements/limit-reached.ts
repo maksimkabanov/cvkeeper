@@ -4,7 +4,7 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import type { CompanyLimits } from './plans';
+import type { CompanyLimits, IndividualLimits } from './plans';
 
 const METRICS = [
   'profiles',
@@ -18,7 +18,8 @@ const METRICS = [
   'employees',
   'managers',
   'offers',
-] as const satisfies (keyof CompanyLimits)[];
+  'names',
+] as const satisfies (keyof CompanyLimits | keyof IndividualLimits)[];
 
 /** Body of the 403 for a limit, so clients can name it. */
 export class LimitReachedDto {
