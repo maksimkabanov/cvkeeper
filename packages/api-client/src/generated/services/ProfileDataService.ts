@@ -242,7 +242,7 @@ export class ProfileDataService {
                     /**
                      * Language of headings, dates and durations
                      */
-                    language?: 'en' | 'es' | 'fr' | 'pt' | 'ru';
+                    language?: 'en' | 'es' | 'ru';
                 };
             };
             /**
@@ -305,7 +305,7 @@ export class ProfileDataService {
                 /**
                  * Language of headings, dates and durations
                  */
-                language?: 'en' | 'es' | 'fr' | 'pt' | 'ru';
+                language?: 'en' | 'es' | 'ru';
             };
         } | null;
     }> {
@@ -513,7 +513,7 @@ export class ProfileDataService {
                 /**
                  * Language of headings, dates and durations
                  */
-                language?: 'en' | 'es' | 'fr' | 'pt' | 'ru';
+                language?: 'en' | 'es' | 'ru';
             };
         } | null;
     }> {
@@ -766,7 +766,7 @@ export class ProfileDataService {
                     /**
                      * Language of headings, dates and durations
                      */
-                    language?: 'en' | 'es' | 'fr' | 'pt' | 'ru';
+                    language?: 'en' | 'es' | 'ru';
                 };
             };
             /**
@@ -837,7 +837,7 @@ export class ProfileDataService {
                 /**
                  * Language of headings, dates and durations
                  */
-                language?: 'en' | 'es' | 'fr' | 'pt' | 'ru';
+                language?: 'en' | 'es' | 'ru';
             };
         } | null;
     }> {
@@ -1077,7 +1077,7 @@ export class ProfileDataService {
                 /**
                  * Language of headings, dates and durations
                  */
-                language?: 'en' | 'es' | 'fr' | 'pt' | 'ru';
+                language?: 'en' | 'es' | 'ru';
             };
         } | null;
     }> {

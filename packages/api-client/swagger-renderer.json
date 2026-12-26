@@ -182,12 +182,6 @@
           "es": {
             "$ref": "#/components/schemas/TemplateLocaleDto"
           },
-          "fr": {
-            "$ref": "#/components/schemas/TemplateLocaleDto"
-          },
-          "pt": {
-            "$ref": "#/components/schemas/TemplateLocaleDto"
-          },
           "ru": {
             "$ref": "#/components/schemas/TemplateLocaleDto"
           }
@@ -195,8 +189,6 @@
         "required": [
           "en",
           "es",
-          "fr",
-          "pt",
           "ru"
         ]
       },
@@ -329,8 +321,6 @@
             "enum": [
               "en",
               "es",
-              "fr",
-              "pt",
               "ru"
             ],
             "default": "en"

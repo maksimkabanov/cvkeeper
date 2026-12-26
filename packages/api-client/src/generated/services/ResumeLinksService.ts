@@ -50,7 +50,7 @@ export class ResumeLinksService {
                 /**
                  * Language of headings, dates and durations
                  */
-                language?: 'en' | 'es' | 'fr' | 'pt' | 'ru';
+                language?: 'en' | 'es' | 'ru';
             };
             access?: 'ANYONE' | 'SIGNED_IN';
             /**
@@ -126,7 +126,7 @@ export class ResumeLinksService {
             /**
              * Language of headings, dates and durations
              */
-            language?: 'en' | 'es' | 'fr' | 'pt' | 'ru';
+            language?: 'en' | 'es' | 'ru';
         };
         profileDataId: string;
         /**
@@ -215,7 +215,7 @@ export class ResumeLinksService {
                 /**
                  * Language of headings, dates and durations
                  */
-                language?: 'en' | 'es' | 'fr' | 'pt' | 'ru';
+                language?: 'en' | 'es' | 'ru';
             };
             profileDataId: string;
             /**
@@ -287,7 +287,7 @@ export class ResumeLinksService {
                 /**
                  * Language of headings, dates and durations
                  */
-                language?: 'en' | 'es' | 'fr' | 'pt' | 'ru';
+                language?: 'en' | 'es' | 'ru';
             };
             access?: 'ANYONE' | 'SIGNED_IN';
             /**
@@ -371,7 +371,7 @@ export class ResumeLinksService {
             /**
              * Language of headings, dates and durations
              */
-            language?: 'en' | 'es' | 'fr' | 'pt' | 'ru';
+            language?: 'en' | 'es' | 'ru';
         };
         profileDataId: string;
         /**

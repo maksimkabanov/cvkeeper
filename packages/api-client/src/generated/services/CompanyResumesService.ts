@@ -124,7 +124,7 @@ export class CompanyResumesService {
              * Stands instead of the name; the initials when empty
              */
             alias?: string;
-            language?: 'en' | 'es' | 'fr' | 'pt' | 'ru';
+            language?: 'en' | 'es' | 'ru';
         },
     ): CancelablePromise<{
         data: Record<string, any>;
