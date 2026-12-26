@@ -18,6 +18,8 @@ import { Outlet, useMatch } from "react-router-dom";
 import { useTranslation } from "@repo/i18n";
 import { NotificationBell } from "../features/company/notification-bell";
 import { useCompany } from "../features/company/use-company";
+import { WaitingResults } from "../features/waiting-results/waiting-results";
+import { WaitingResultsProvider } from "../features/waiting-results/waiting-results-provider";
 import { FeedbackButton } from "../features/feedback/feedback-button";
 
 /**
@@ -99,7 +101,7 @@ export function WorkplaceShell() {
   ];
 
   return (
-    <>
+    <WaitingResultsProvider>
       <ShellFrame
         corner={
           <>
@@ -126,6 +128,8 @@ export function WorkplaceShell() {
                 <NavLink key={item.route} to={item.route} label={item.label} icon={item.icon} narrow={manages} />
               ))}
             </nav>
+            {/* In the editor too: it is there only while something waits */}
+            <WaitingResults />
 
             <div className="hidden space-y-2 p-4 md:block">
               <AccountLink className="w-full" />
@@ -146,6 +150,6 @@ export function WorkplaceShell() {
         </Suspense>
       </ShellFrame>
       <FeedbackButton />
-    </>
+    </WaitingResultsProvider>
   );
 }

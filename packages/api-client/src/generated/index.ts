@@ -32,3 +32,4 @@ export { SharedOffersService } from './services/SharedOffersService';
 export { SharedResumesService } from './services/SharedResumesService';
 export { SiteCountsService } from './services/SiteCountsService';
 export { TailoringService } from './services/TailoringService';
+export { WaitingResultsService } from './services/WaitingResultsService';

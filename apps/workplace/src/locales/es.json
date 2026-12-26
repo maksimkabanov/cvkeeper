@@ -184,7 +184,7 @@
       "doneLast": "El currículum se ha reconocido. Era el último archivo por ahora: el siguiente se podrá leer a partir del {date}.",
       "notStored": "El currículum se ha leído, pero no se pudo guardar el perfil. No se pierde nada: inténtalo de nuevo aquí en un plazo de 7 días.",
       "waiting": "Ahora mismo tenemos mucha actividad. Espera, por favor: tu archivo se leerá solo.",
-      "canLeave": "Puedes cerrar esta ventana o la página: el resultado te esperará aquí.",
+      "canLeave": "Puedes cerrar esta ventana y seguir con otra cosa. El menú te avisará cuando el currículum esté listo, y te esperará en «Perfiles» durante 7 días.",
       "stateReading": "Leyendo el PDF…",
       "stateReady": "Currículum listo",
       "stateFailed": "PDF no leído",
@@ -243,7 +243,7 @@
     "backToEdits": "Volver a los cambios",
     "reading": "Leyendo la vacante. Suele tardar entre 10 y 20 segundos.",
     "waiting": "Ahora mismo hay mucha demanda. Espera, la vacante se leerá sola.",
-    "canLeave": "Puedes salir de esta página: los cambios te esperarán aquí.",
+    "canLeave": "Puedes salir de esta página. El menú te avisará cuando los cambios estén listos, y te esperarán en «Adaptar a una vacante» de este perfil durante 7 días.",
     "another": "Otra vacante",
     "requirements": "Requisitos: {shown} visibles en el perfil, {hidden} fáciles de pasar por alto, {missing} no están en el perfil.",
     "changed": "El perfil ha cambiado desde que se hicieron estas propuestas. Las que ya no encajan están marcadas.",
@@ -318,6 +318,31 @@
     "text": "Se perderán los cambios desde el último guardado.",
     "leave": "Salir",
     "stay": "Quedarse"
+  },
+  "waitingResults": {
+    "label": "Resultados",
+    "import": {
+      "active": "Leyendo tu PDF…",
+      "ready": "Tu currículum está leído",
+      "failed": "No se pudo leer el PDF"
+    },
+    "tailoring": {
+      "active": "Preparando cambios: {name}",
+      "ready": "Cambios listos: {name}",
+      "failed": "No se pudieron preparar los cambios: {name}"
+    },
+    "tailorings": {
+      "active": "Preparando cambios para varios perfiles",
+      "ready": "Cambios listos para varios perfiles",
+      "failed": "No se pudieron preparar los cambios para varios perfiles"
+    },
+    "uploads": {
+      "active": "Leyendo los currículums subidos…",
+      "ready": "Currículums subidos por revisar: {count}",
+      "failed": "Archivos subidos sin leer: {count}"
+    },
+    "open": "Abrir",
+    "mark": "Los cambios para una vacante están listos"
   },
   "guide": {
     "intro": "Rellena lo que puedas y omite el resto. Podrás cambiarlo todo después.",
@@ -1257,7 +1282,7 @@
       "stay": "No cierres esta página hasta que se envíen todos los archivos.",
       "reading": "Se están leyendo los archivos.",
       "busy": "Ahora mismo estamos muy ocupados. Tus archivos se leerán solos.",
-      "canLeave": "Puedes cerrar esta página: los archivos te esperarán aquí.",
+      "canLeave": "Puedes cerrar esta página. El menú te avisará cuando los archivos estén leídos, y te esperarán en «Empleados» → «Subir currículums».",
       "failedTitle": "No leídos",
       "readingTitle": "Leyéndose",
       "readTitle": "Esperan tu decisión: {count}",
@@ -1289,6 +1314,7 @@
       "dismiss": "Quitar «{file}» de la lista"
     },
     "tailoring": {
+      "canLeave": "Puedes salir de esta página. El menú te avisará cuando los cambios estén listos, y te esperarán en «Adaptar a una vacante» de cada perfil durante 7 días.",
       "title": "Adaptar varios currículums a una vacante",
       "description": "La IA compara cada perfil con la vacante y propone cambios. Nada cambia hasta que los aceptes y los guardes.",
       "profiles": "Qué currículums",

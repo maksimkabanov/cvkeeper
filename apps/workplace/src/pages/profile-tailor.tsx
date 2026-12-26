@@ -45,6 +45,7 @@ import { answersToWord, wordedAnswers } from "../features/tailoring/model/wordin
 import { useProblemText } from "../features/tailoring/use-problem-text";
 import { useUnsavedChanges } from "../features/unsaved/use-unsaved-changes";
 import { useAsking } from "../features/waiting/use-asking";
+import { useSeen } from "../features/waiting-results/waiting-results-context";
 import { isActive, useWaitNotice } from "../features/waiting/use-wait-notice";
 
 const POLL_MS = 2_000;
@@ -109,6 +110,7 @@ function ProfileTailor({ id }: { id: string }) {
   useEffect(() => void load(), [load]);
 
   useAsking(active, loadStatus, POLL_MS);
+  useSeen(job && !active ? [job.id] : []);
 
   useEffect(() => {
     if (!doneId) return;

@@ -184,7 +184,7 @@
       "doneLast": "The resume has been recognized. It was the last file for now: the next one can be read from {date}.",
       "notStored": "The resume was read, but the profile could not be saved. Nothing is lost: try again here within 7 days.",
       "waiting": "We are very busy right now. Please wait, your file will be read by itself.",
-      "canLeave": "You can close this window or the page: the result will wait for you here.",
+      "canLeave": "You can close this window and go on with something else. The menu will tell when the resume is ready, and it will wait for you in “Profiles” for 7 days.",
       "stateReading": "Reading the PDF…",
       "stateReady": "Resume is ready",
       "stateFailed": "PDF was not read",
@@ -243,7 +243,7 @@
     "backToEdits": "Back to the edits",
     "reading": "Reading the vacancy. This usually takes 10–20 seconds.",
     "waiting": "We are very busy right now. Please wait, the vacancy will be read by itself.",
-    "canLeave": "You can leave this page: the edits will wait for you here.",
+    "canLeave": "You can leave this page. The menu will tell when the edits are ready, and they will wait for you in “Tailor to a vacancy” of this profile for 7 days.",
     "another": "Another vacancy",
     "requirements": "Requirements: {shown} shown in the profile, {hidden} easy to miss, {missing} not in the profile.",
     "changed": "The profile has changed since these edits were made. Those that no longer fit are marked.",
@@ -318,6 +318,31 @@
     "text": "Your changes since the last save will be lost.",
     "leave": "Leave",
     "stay": "Stay"
+  },
+  "waitingResults": {
+    "label": "Results",
+    "import": {
+      "active": "Reading your PDF…",
+      "ready": "Your resume is read",
+      "failed": "The PDF was not read"
+    },
+    "tailoring": {
+      "active": "Preparing edits: {name}",
+      "ready": "Edits are ready: {name}",
+      "failed": "Edits failed: {name}"
+    },
+    "tailorings": {
+      "active": "Preparing edits for several profiles",
+      "ready": "Edits are ready for several profiles",
+      "failed": "Edits failed for several profiles"
+    },
+    "uploads": {
+      "active": "Reading the uploaded resumes…",
+      "ready": "Uploaded resumes to check: {count}",
+      "failed": "Uploaded files not read: {count}"
+    },
+    "open": "Open",
+    "mark": "Edits for a vacancy are ready"
   },
   "guide": {
     "intro": "Fill in what you can, skip the rest. You can change everything later.",
@@ -1257,7 +1282,7 @@
       "stay": "Keep this page open until all files are sent.",
       "reading": "The files are being read.",
       "busy": "We are very busy right now. Your files will be read by themselves.",
-      "canLeave": "You can close this page: the files will wait for you here.",
+      "canLeave": "You can close this page. The menu will tell when the files are read, and they will wait for you in “Employees” → “Upload resumes”.",
       "failedTitle": "Not read",
       "readingTitle": "Being read",
       "readTitle": "Waiting for your decision: {count}",
@@ -1289,6 +1314,7 @@
       "dismiss": "Remove “{file}” from the list"
     },
     "tailoring": {
+      "canLeave": "You can leave this page. The menu will tell when the edits are ready, and they will wait for you in “Tailor to a vacancy” of each profile for 7 days.",
       "title": "Tailor several resumes to a vacancy",
       "description": "AI compares each profile with the vacancy and suggests edits. Nothing changes until you accept and save them.",
       "profiles": "Whose resumes",

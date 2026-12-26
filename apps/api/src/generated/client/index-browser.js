@@ -350,7 +350,8 @@ exports.Prisma.JobScalarFieldEnum = {
   createdAt: 'createdAt',
   startedAt: 'startedAt',
   finishedAt: 'finishedAt',
-  usedAt: 'usedAt'
+  usedAt: 'usedAt',
+  seenAt: 'seenAt'
 };
 
 exports.Prisma.SortOrder = {

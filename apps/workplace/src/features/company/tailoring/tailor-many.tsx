@@ -13,6 +13,7 @@ import { useProblemText } from "../../tailoring/use-problem-text";
 import { useUnsavedChanges } from "../../unsaved/use-unsaved-changes";
 import { useAsking } from "../../waiting/use-asking";
 import { isActive, useWaitNotice } from "../../waiting/use-wait-notice";
+import { useSeen } from "../../waiting-results/waiting-results-context";
 import { ProfileChooser } from "../profile-chooser";
 import { TAILOR_MANY_ROUTE } from "./route";
 import { nameOf, TailoringRow, type Tailorings } from "./tailoring-row";
@@ -75,6 +76,8 @@ export function TailorMany() {
   }, [sent, waiting, list, chosen]);
 
   const asking = formOpen && !waiting;
+  // The form stands in place of the list
+  useSeen(asking ? [] : items.flatMap((item) => (isActive(item) ? [] : [item.id])));
   useUnsavedChanges(asking && !sending && (asked.vacancy.trim() !== "" || asked.wishes.trim() !== ""));
 
   const send = async () => {
@@ -189,7 +192,7 @@ export function TailorMany() {
                   </Text>
                 )}
                 <Text size="sm" c="dimmed">
-                  {tr("tailor.canLeave")}
+                  {tr("company.tailoring.canLeave")}
                 </Text>
               </>
             )}
