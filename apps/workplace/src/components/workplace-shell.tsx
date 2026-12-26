@@ -91,7 +91,8 @@ function WorkplaceLayout({ children }: WorkplaceShellProps) {
   const main = useRef<HTMLElement>(null);
   // A profile has a way back of its own, and on a phone its fields need the room
   const profile = useMatch("/profiles/:id");
-  const inEditor = profile !== null && profile.params.id !== "replace";
+  const offered = useMatch("/profiles/offered/:id");
+  const inEditor = offered !== null || (profile !== null && profile.params.id !== "replace");
 
   const navItems = [
     {

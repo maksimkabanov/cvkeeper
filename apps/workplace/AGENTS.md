@@ -65,6 +65,8 @@ holds only what is easy to break without noticing; how a feature works is in the
 - The exception is the editor (`profiles/:id`, under `KnownRole`): with `employeeAccess` `EDIT` the employee changes a copy of
   their own there (`features/company/working-copy.ts`) and proposes it. The profile itself never changes from it, so nothing
   in the editor may print, share or save elsewhere what the company has not accepted: hide such an action when `proposes`.
+- The same editor under `profiles/offered/:id` (`offers`) edits a new profile the employee offers the company
+  (`features/company/offered-profiles.ts`). What only a profile of the company can do is offered there with `owns`.
 - A manager decides on the review page (`profiles/:id/review`) about the two versions on the screen: after a 409 show the
   latest ones, never resend. What accepting would undo of the company's later changes is marked (`undoes` of `revision-diff.ts`).
 - The bell (`notification-bell.tsx`) is only for accounts of a company. A new kind of notification needs a text in

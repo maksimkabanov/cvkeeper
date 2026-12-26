@@ -1070,7 +1070,10 @@
         "REVISION_ACCEPTED": "L’entreprise a accepté vos modifications",
         "REVISION_REJECTED": "L’entreprise a gardé sa version de votre profil",
         "PROFILE_SHARED": "L’entreprise a partagé un profil avec vous",
-        "PROFILE_CHANGED": "L’entreprise a modifié votre profil"
+        "PROFILE_CHANGED": "L’entreprise a modifié votre profil",
+        "DRAFT_SENT": "{name} propose un nouveau profil",
+        "DRAFT_ACCEPTED": "L’entreprise a accepté le profil que vous avez proposé",
+        "DRAFT_REJECTED": "L’entreprise n’a pas accepté le profil que vous avez proposé"
       }
     },
     "propose": {
@@ -1191,6 +1194,53 @@
       "openFor": "Ouvrir les modifications : {name}",
       "tooManyToday": "Vous en avez choisi {count}, mais seulement {remaining} de plus peuvent être lus aujourd’hui. Choisissez-en moins.",
       "gone": "L’un des profils choisis n’existe plus. Choisissez-les à nouveau : l’offre est toujours là."
+    },
+    "offered": {
+      "title": "Profils que vous proposez à l’entreprise",
+      "titleForManager": "Nouveaux profils des salariés",
+      "description": "Préparez un nouveau profil et envoyez-le. Personne ne le voit avant. Si l’entreprise l’accepte, il devient l’un de ses profils et vous pourrez y proposer des modifications. Vous pouvez en avoir jusqu’à {limit} à la fois.",
+      "full": "Vous en avez {limit}, le maximum à la fois. Supprimez-en un ou attendez que l’entreprise en accepte un.",
+      "start": "Proposer un nouveau profil",
+      "titleHint": "Par exemple, le poste ou le type de projet visé.",
+      "from": "Partir de",
+      "blank": "Un profil vide",
+      "tooMany": "Vous en avez déjà le maximum possible à la fois.",
+      "loadFailed": "Impossible de charger les profils proposés",
+      "delete": "Supprimer « {title} »",
+      "deleteTitle": "Supprimer ce profil ?",
+      "deleteText": "« {title} » sera supprimé. Cette action est irréversible.",
+      "states": {
+        "DRAFT": "Non envoyé",
+        "PENDING": "En attente de l’entreprise",
+        "REJECTED": "Non accepté"
+      },
+      "texts": {
+        "DRAFT": "Vous seul le voyez. Envoyez-le quand il est prêt : les gestionnaires de l’entreprise décideront.",
+        "PENDING": "Les gestionnaires le voient avec chaque modification enregistrée et décident. Vous pouvez le retirer jusque-là.",
+        "REJECTED": "Vous seul le voyez maintenant. Vous pouvez le modifier et le renvoyer."
+      },
+      "comment": "L’entreprise écrit : {comment}",
+      "send": "Envoyer à l’entreprise",
+      "sent": "Envoyé. Nous vous dirons ce que l’entreprise décide.",
+      "withdraw": "Retirer",
+      "withdrawn": "Vous seul le voyez maintenant.",
+      "saveFirst": "Enregistrez d’abord vos modifications.",
+      "changed": "L’entreprise a déjà décidé, ou le profil a été modifié dans un autre onglet.",
+      "gone": "Entre-temps, l’entreprise a accepté ce profil ou il a été supprimé dans un autre onglet. Vos dernières modifications n’y sont pas.",
+      "review": {
+        "title": "Nouveau profil d’un salarié",
+        "description": "Si vous l’acceptez, il devient un profil de l’entreprise. Le salarié le voit et peut y proposer des modifications.",
+        "accept": "Accepter",
+        "refuse": "Refuser",
+        "refuseTitle": "Refuser ce profil ?",
+        "comment": "Commentaire pour le salarié",
+        "commentHint": "Facultatif. Le salarié peut modifier le profil et le renvoyer.",
+        "accepted": "C’est maintenant un profil de l’entreprise.",
+        "refused": "Refusé. Le salarié en sera informé.",
+        "changed": "Le salarié l’a modifié, ou un autre gestionnaire a décidé. Veuillez le relire.",
+        "nothing": "Il a déjà fait l’objet d’une décision, ou le salarié l’a retiré",
+        "empty": "Ce profil est vide."
+      }
     }
   },
   "print": {
