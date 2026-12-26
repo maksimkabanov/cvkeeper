@@ -60,9 +60,9 @@ const InvitationWelcome = lazy(() =>
 
 const JoinPage = lazy(() => loadPage(() => import("../pages/join").then((page) => ({ default: page.JoinPage }))));
 
-type AuthContextValue = {
+export type AuthContextValue = {
   accountId: string;
-  /** Shows the admin link and pages; every admin route of the server checks the access itself. */
+  /** Shows the admin switch and pages; every admin route of the server checks the access itself. */
   isAdmin: boolean;
   /** A company made the account for its employee, and only it changes the email or deletes the account. */
   ofCompany: boolean;
@@ -77,7 +77,8 @@ type AuthContextValue = {
   deleteAccount: (password: string) => Promise<void>;
 };
 
-const AuthContext = createContext<AuthContextValue | null>(null);
+/** Exported for tests: the app reads it with `useAuth`. */
+export const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function useAuth(): AuthContextValue {
   const context = useContext(AuthContext);

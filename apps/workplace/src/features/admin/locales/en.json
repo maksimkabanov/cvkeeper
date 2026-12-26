@@ -1,6 +1,7 @@
 {
   "admin": {
     "menu": "Admin",
+    "waiting": "Waiting for an answer: {count}",
     "steps": {
       "title": "Steps of new users",
       "visitsNote": "Visits are not people: whoever comes twice counts twice. Days are in UTC, and “—” means not counted or too early to tell.",
@@ -150,7 +151,7 @@
       }
     },
     "businessRequests": {
-      "title": "Requests of companies",
+      "title": "Company requests",
       "state": "Show",
       "states": {
         "waiting": "Waiting",
