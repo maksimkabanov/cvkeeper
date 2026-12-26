@@ -239,7 +239,7 @@ export class ProfileDataService {
             body: requestBody,
             mediaType: 'application/json',
             errors: {
-                403: `The user has as many records as they may have`,
+                403: `The user has as many records, or different names in them, as they may have`,
             },
         });
     }
@@ -656,6 +656,7 @@ export class ProfileDataService {
             body: requestBody,
             mediaType: 'application/json',
             errors: {
+                403: `The user would have too many different names in the records`,
                 404: `Profile data not found`,
                 409: `The record was changed since the given \`updatedAt\``,
             },
@@ -810,6 +811,7 @@ export class ProfileDataService {
             mediaType: 'application/json',
             errors: {
                 400: `A path has no match, or its new value would not be valid`,
+                403: `The user would have too many different names in the records`,
                 409: `A record was changed or deleted since the preview`,
             },
         });
@@ -856,7 +858,7 @@ export class ProfileDataService {
             body: requestBody,
             mediaType: 'application/json',
             errors: {
-                403: `The user has as many records as they may have`,
+                403: `The user has as many records, or different names in them, as they may have`,
                 404: `Profile data not found`,
             },
         });

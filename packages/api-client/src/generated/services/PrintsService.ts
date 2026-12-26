@@ -54,7 +54,7 @@ export class PrintsService {
             body: requestBody,
             mediaType: 'application/json',
             errors: {
-                403: `The limit of the account is reached`,
+                403: `The limit of the account is reached: of prints, or of different names when no saved resume has this one`,
                 422: `Refused by the renderer`,
                 429: `Too many prints of the user wait or run`,
                 503: `The print failed or took too long`,
@@ -88,7 +88,7 @@ export class PrintsService {
             body: requestBody,
             mediaType: 'application/json',
             errors: {
-                403: `The limit of the account is reached`,
+                403: `The limit of the account is reached: of prints, or of different names when no saved resume has this one`,
                 429: `Too many prints of the user wait or run`,
             },
         });

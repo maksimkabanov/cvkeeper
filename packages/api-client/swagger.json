@@ -697,7 +697,7 @@
             }
           },
           "403": {
-            "description": "The user has as many records as they may have",
+            "description": "The user has as many records, or different names in them, as they may have",
             "content": {
               "application/json": {
                 "schema": {
@@ -729,7 +729,8 @@
                         "sharedPrints",
                         "employees",
                         "managers",
-                        "offers"
+                        "offers",
+                        "names"
                       ]
                     },
                     "limit": {
@@ -1905,6 +1906,64 @@
               }
             }
           },
+          "403": {
+            "description": "The user would have too many different names in the records",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "number",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "LIMIT_REACHED"
+                      ]
+                    },
+                    "metric": {
+                      "type": "string",
+                      "enum": [
+                        "profiles",
+                        "links",
+                        "parses",
+                        "parseAttempts",
+                        "aiActions",
+                        "aiAttempts",
+                        "prints",
+                        "sharedPrints",
+                        "employees",
+                        "managers",
+                        "offers",
+                        "names"
+                      ]
+                    },
+                    "limit": {
+                      "type": "number",
+                      "example": 10
+                    },
+                    "availableAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "When a limit over time allows the next use"
+                    }
+                  },
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "code",
+                    "metric",
+                    "limit"
+                  ]
+                }
+              }
+            }
+          },
           "404": {
             "description": "Profile data not found"
           },
@@ -2217,6 +2276,64 @@
           "400": {
             "description": "A path has no match, or its new value would not be valid"
           },
+          "403": {
+            "description": "The user would have too many different names in the records",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "number",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "LIMIT_REACHED"
+                      ]
+                    },
+                    "metric": {
+                      "type": "string",
+                      "enum": [
+                        "profiles",
+                        "links",
+                        "parses",
+                        "parseAttempts",
+                        "aiActions",
+                        "aiAttempts",
+                        "prints",
+                        "sharedPrints",
+                        "employees",
+                        "managers",
+                        "offers",
+                        "names"
+                      ]
+                    },
+                    "limit": {
+                      "type": "number",
+                      "example": 10
+                    },
+                    "availableAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "When a limit over time allows the next use"
+                    }
+                  },
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "code",
+                    "metric",
+                    "limit"
+                  ]
+                }
+              }
+            }
+          },
           "409": {
             "description": "A record was changed or deleted since the preview"
           }
@@ -2348,7 +2465,7 @@
             }
           },
           "403": {
-            "description": "The user has as many records as they may have",
+            "description": "The user has as many records, or different names in them, as they may have",
             "content": {
               "application/json": {
                 "schema": {
@@ -2380,7 +2497,8 @@
                         "sharedPrints",
                         "employees",
                         "managers",
-                        "offers"
+                        "offers",
+                        "names"
                       ]
                     },
                     "limit": {
@@ -3041,7 +3159,8 @@
                         "sharedPrints",
                         "employees",
                         "managers",
-                        "offers"
+                        "offers",
+                        "names"
                       ]
                     },
                     "limit": {
@@ -3261,7 +3380,8 @@
                         "sharedPrints",
                         "employees",
                         "managers",
-                        "offers"
+                        "offers",
+                        "names"
                       ]
                     },
                     "limit": {
@@ -4272,7 +4392,8 @@
                         "sharedPrints",
                         "employees",
                         "managers",
-                        "offers"
+                        "offers",
+                        "names"
                       ]
                     },
                     "limit": {
@@ -5296,7 +5417,7 @@
             }
           },
           "403": {
-            "description": "The limit of the account is reached",
+            "description": "The limit of the account is reached: of prints, or of different names when no saved resume has this one",
             "content": {
               "application/pdf": {
                 "schema": {
@@ -5328,7 +5449,8 @@
                         "sharedPrints",
                         "employees",
                         "managers",
-                        "offers"
+                        "offers",
+                        "names"
                       ]
                     },
                     "limit": {
@@ -5431,7 +5553,7 @@
             }
           },
           "403": {
-            "description": "The limit of the account is reached",
+            "description": "The limit of the account is reached: of prints, or of different names when no saved resume has this one",
             "content": {
               "application/json": {
                 "schema": {
@@ -5463,7 +5585,8 @@
                         "sharedPrints",
                         "employees",
                         "managers",
-                        "offers"
+                        "offers",
+                        "names"
                       ]
                     },
                     "limit": {
@@ -6171,7 +6294,8 @@
                         "sharedPrints",
                         "employees",
                         "managers",
-                        "offers"
+                        "offers",
+                        "names"
                       ]
                     },
                     "limit": {
@@ -11518,7 +11642,8 @@
                                 "sharedPrints",
                                 "employees",
                                 "managers",
-                                "offers"
+                                "offers",
+                                "names"
                               ]
                             },
                             "limit": {
@@ -11703,7 +11828,8 @@
                                 "sharedPrints",
                                 "employees",
                                 "managers",
-                                "offers"
+                                "offers",
+                                "names"
                               ]
                             },
                             "limit": {
@@ -11820,7 +11946,8 @@
                         "sharedPrints",
                         "employees",
                         "managers",
-                        "offers"
+                        "offers",
+                        "names"
                       ]
                     },
                     "limit": {
@@ -12609,7 +12736,8 @@
                                 "sharedPrints",
                                 "employees",
                                 "managers",
-                                "offers"
+                                "offers",
+                                "names"
                               ]
                             },
                             "limit": {
@@ -12791,7 +12919,8 @@
                         "sharedPrints",
                         "employees",
                         "managers",
-                        "offers"
+                        "offers",
+                        "names"
                       ]
                     },
                     "limit": {
@@ -14205,7 +14334,8 @@
                         "sharedPrints",
                         "employees",
                         "managers",
-                        "offers"
+                        "offers",
+                        "names"
                       ]
                     },
                     "limit": {
@@ -14326,7 +14456,8 @@
                                 "sharedPrints",
                                 "employees",
                                 "managers",
-                                "offers"
+                                "offers",
+                                "names"
                               ]
                             },
                             "limit": {
@@ -14528,7 +14659,8 @@
                                 "sharedPrints",
                                 "employees",
                                 "managers",
-                                "offers"
+                                "offers",
+                                "names"
                               ]
                             },
                             "limit": {
@@ -14635,7 +14767,8 @@
                         "sharedPrints",
                         "employees",
                         "managers",
-                        "offers"
+                        "offers",
+                        "names"
                       ]
                     },
                     "limit": {
@@ -15314,7 +15447,8 @@
                         "sharedPrints",
                         "employees",
                         "managers",
-                        "offers"
+                        "offers",
+                        "names"
                       ]
                     },
                     "limit": {

@@ -43,7 +43,7 @@ export class ResumeUploadsService {
             statusCode: number;
             message: string;
             code: 'LIMIT_REACHED';
-            metric: 'profiles' | 'links' | 'parses' | 'parseAttempts' | 'aiActions' | 'aiAttempts' | 'prints' | 'sharedPrints' | 'employees' | 'managers' | 'offers';
+            metric: 'profiles' | 'links' | 'parses' | 'parseAttempts' | 'aiActions' | 'aiAttempts' | 'prints' | 'sharedPrints' | 'employees' | 'managers' | 'offers' | 'names';
             limit: number;
             /**
              * When a limit over time allows the next use

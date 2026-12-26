@@ -42,7 +42,7 @@
             }
           },
           "403": {
-            "description": "The user has as many records as they may have",
+            "description": "The user has as many records, or different names in them, as they may have",
             "content": {
               "application/json": {
                 "schema": {
@@ -291,6 +291,16 @@
               }
             }
           },
+          "403": {
+            "description": "The user would have too many different names in the records",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LimitReachedDto"
+                }
+              }
+            }
+          },
           "404": {
             "description": "Profile data not found"
           },
@@ -409,6 +419,16 @@
           "400": {
             "description": "A path has no match, or its new value would not be valid"
           },
+          "403": {
+            "description": "The user would have too many different names in the records",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LimitReachedDto"
+                }
+              }
+            }
+          },
           "409": {
             "description": "A record was changed or deleted since the preview"
           }
@@ -460,7 +480,7 @@
             }
           },
           "403": {
-            "description": "The user has as many records as they may have",
+            "description": "The user has as many records, or different names in them, as they may have",
             "content": {
               "application/json": {
                 "schema": {
@@ -1518,7 +1538,7 @@
             }
           },
           "403": {
-            "description": "The limit of the account is reached",
+            "description": "The limit of the account is reached: of prints, or of different names when no saved resume has this one",
             "content": {
               "application/pdf": {
                 "schema": {
@@ -1576,7 +1596,7 @@
             }
           },
           "403": {
-            "description": "The limit of the account is reached",
+            "description": "The limit of the account is reached: of prints, or of different names when no saved resume has this one",
             "content": {
               "application/json": {
                 "schema": {
@@ -4145,7 +4165,8 @@
               "sharedPrints",
               "employees",
               "managers",
-              "offers"
+              "offers",
+              "names"
             ]
           },
           "limit": {
