@@ -24,8 +24,8 @@ version. An existing resume can be imported from PDF. The interface and the resu
   without network access while it prints.
 - **[Job queue in PostgreSQL](docs/architecture.md#decisions-and-their-price).** Workers take jobs with `SKIP LOCKED` and a
   lease, so the job of a crashed worker is done again. A failed one is tried once more, then given back with a reason.
-- **[Backups that are watched](deploy/README.md#off-site-backups).** Encrypted copies leave the server daily, a monitor
-  writes when they stop, and a script proves that they can be restored.
+- **[Backups](deploy/README.md#off-site-backups).** The databases are dumped daily. An optional service sends encrypted copies
+  to S3 storage, and a script checks that they can be restored.
 - **[Deploys without downtime](deploy/README.md#how-a-change-reaches-production).** A green `main` goes to staging by itself and
   to people by a command, one container at a time.
 
