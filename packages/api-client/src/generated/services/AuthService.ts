@@ -79,6 +79,9 @@ export class AuthService {
         requestBody: {
             name: string;
             email: string;
+            /**
+             * At most 72 bytes in UTF-8
+             */
             password: string;
             /**
              * Cloudflare Turnstile token; required when `GET /api/auth/captcha` returns a site key
@@ -220,7 +223,7 @@ export class AuthService {
              */
             code: string;
             /**
-             * New password
+             * At most 72 bytes in UTF-8
              */
             password: string;
         },
@@ -263,7 +266,7 @@ export class AuthService {
              */
             currentPassword: string;
             /**
-             * New password
+             * At most 72 bytes in UTF-8
              */
             newPassword: string;
         },
@@ -917,7 +920,7 @@ export class AuthService {
              */
             code: string;
             /**
-             * Of the account from now on
+             * At most 72 bytes in UTF-8
              */
             password: string;
             rememberMe?: boolean;

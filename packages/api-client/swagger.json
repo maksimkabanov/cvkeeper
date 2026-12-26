@@ -23423,7 +23423,8 @@
                   "name": {
                     "type": "string",
                     "example": "John Doe",
-                    "minLength": 2
+                    "minLength": 2,
+                    "maxLength": 200
                   },
                   "email": {
                     "type": "string",
@@ -23431,8 +23432,9 @@
                   },
                   "password": {
                     "type": "string",
-                    "example": "password123",
-                    "minLength": 6
+                    "minLength": 6,
+                    "description": "At most 72 bytes in UTF-8",
+                    "example": "newPassword123"
                   },
                   "captchaToken": {
                     "type": "string",
@@ -23837,8 +23839,8 @@
                   },
                   "password": {
                     "type": "string",
-                    "description": "New password",
                     "minLength": 6,
+                    "description": "At most 72 bytes in UTF-8",
                     "example": "newPassword123"
                   }
                 },
@@ -23918,8 +23920,8 @@
                   },
                   "newPassword": {
                     "type": "string",
-                    "description": "New password",
                     "minLength": 6,
+                    "description": "At most 72 bytes in UTF-8",
                     "example": "newPassword123"
                   }
                 },
@@ -27457,7 +27459,8 @@
                   "password": {
                     "type": "string",
                     "minLength": 6,
-                    "description": "Of the account from now on"
+                    "description": "At most 72 bytes in UTF-8",
+                    "example": "newPassword123"
                   },
                   "rememberMe": {
                     "type": "boolean"
