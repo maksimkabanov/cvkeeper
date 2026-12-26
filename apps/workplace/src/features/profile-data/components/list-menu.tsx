@@ -1,5 +1,5 @@
 import { ActionIcon, Menu } from "@mantine/core";
-import { Replace, SlidersHorizontal, Sparkles } from "lucide-react";
+import { Handshake, Replace, SlidersHorizontal, Sparkles } from "lucide-react";
 import { useCompany } from "../../company/use-company";
 import { useProfileT } from "../i18n";
 import { PROFILE_GROUPS, PROFILE_SORTS, type Arrangement } from "../model/arrange";
@@ -12,6 +12,7 @@ export function ListMenu({
   onArrange,
   onReplace,
   onTailor,
+  onOffer,
 }: {
   /** Left out while there is nothing to arrange. */
   arrangement: Arrangement | undefined;
@@ -20,6 +21,8 @@ export function ListMenu({
   onReplace?: () => void;
   /** Sends one vacancy for many profiles; only for managers of a company, while tailoring is on. */
   onTailor?: () => void;
+  /** Puts several people into an offer to a client; only for managers of a company. */
+  onOffer?: () => void;
 }) {
   const { tr } = useProfileT();
   const { manages } = useCompany();
@@ -80,6 +83,11 @@ export function ListMenu({
         {onTailor && (
           <Menu.Item leftSection={<Sparkles size={14} />} onClick={onTailor}>
             {tr("company.tailoring.title")}
+          </Menu.Item>
+        )}
+        {onOffer && (
+          <Menu.Item leftSection={<Handshake size={14} />} onClick={onOffer}>
+            {tr("company.search.toOffer")}
           </Menu.Item>
         )}
       </Menu.Dropdown>

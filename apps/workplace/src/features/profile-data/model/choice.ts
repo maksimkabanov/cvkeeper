@@ -1,9 +1,34 @@
+import { PEOPLE_MAX } from "../../company/offers/offers";
+import { TAILOR_MANY_ROUTE } from "../../company/tailoring/route";
 import { groupKeyOf, type ProfileGroup } from "./arrange";
+import { requestSchema } from "./schema";
 import type { ProfileDataSummary } from "./types";
 
-/** What is done with several profiles that are chosen in the list first, and the page where it goes on. */
-export const CHOICE_PAGES = { replace: "/profiles/replace" } as const;
-export type ChoiceAction = keyof typeof CHOICE_PAGES;
+type Choice = {
+  /** What the list calls it. */
+  title: string;
+  /** The page where it goes on; without one, a window of the list. */
+  page?: string;
+  /** How many may be chosen. */
+  max?: number;
+  /** Only for managers of a company. */
+  company?: true;
+};
+
+/** What is done with several profiles that are chosen in the list first. */
+export const CHOICES = {
+  replace: { title: "profileReplace.title", page: "/profiles/replace" },
+  tailor: {
+    title: "company.tailoring.title",
+    page: TAILOR_MANY_ROUTE,
+    max: requestSchema("CreateTailoringsDto").properties?.profileIds?.maxItems ?? 1,
+    company: true,
+  },
+  offer: { title: "company.search.toOffer", max: PEOPLE_MAX, company: true },
+} as const satisfies Record<string, Choice>;
+export type ChoiceAction = keyof typeof CHOICES;
+
+export const choiceOf = (action: ChoiceAction): Choice => CHOICES[action];
 
 const PARAMETER = "choose";
 
@@ -12,7 +37,7 @@ export const choicePath = (action: ChoiceAction) => `/profiles?${new URLSearchPa
 
 export function choiceActionOf(search: URLSearchParams): ChoiceAction | undefined {
   const asked = search.get(PARAMETER);
-  return (Object.keys(CHOICE_PAGES) as ChoiceAction[]).find((action) => action === asked);
+  return (Object.keys(CHOICES) as ChoiceAction[]).find((action) => action === asked);
 }
 
 /** The address with the choice for an action, or without one; the rest of it stays. */

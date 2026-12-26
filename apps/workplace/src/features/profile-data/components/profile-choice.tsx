@@ -60,11 +60,13 @@ export function GroupBox({
 /** How many are chosen and the way on, always in sight. */
 export function ChoiceBar({
   count,
+  max = Infinity,
   busy,
   onCancel,
   onNext,
 }: {
   count: number;
+  max?: number;
   busy: boolean;
   onCancel: () => void;
   onNext: () => void;
@@ -76,12 +78,13 @@ export function ChoiceBar({
       <Group justify="space-between" gap="xs">
         <Text size="sm" fw={500} role="status">
           {tr("profiles.choice.chosen", { count })}
+          {count > max && ` · ${tr("profiles.choice.max", { max })}`}
         </Text>
         <Group gap="xs">
           <Button variant="default" onClick={onCancel}>
             {tr("profiles.cancel")}
           </Button>
-          <Button onClick={onNext} loading={busy} disabled={count === 0}>
+          <Button onClick={onNext} loading={busy} disabled={count === 0 || count > max}>
             {tr("profiles.choice.next")}
           </Button>
         </Group>

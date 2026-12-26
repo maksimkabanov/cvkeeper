@@ -1,35 +1,39 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Alert, Anchor, Button, Card, Center, Group, Input, Loader, Stack, Text, Title } from "@mantine/core";
 import { ArrowLeft } from "lucide-react";
-import { Link, Navigate } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { TailoringService } from "@repo/api-client";
 import { usePageTitle } from "../../page-title/use-page-title";
 import { useProfileT } from "../../profile-data/i18n";
 import { statusOf } from "../../profile-data/api";
-import { requestSchema } from "../../profile-data/model/schema";
+import { choiceOf, choicePath, chosenOf } from "../../profile-data/model/choice";
 import { VacancyForm, type Asked } from "../../tailoring/components/vacancy-form";
 import { limitProblemOf, tailoringProblemOf } from "../../tailoring/model/tailoring-problem";
 import { useProblemText } from "../../tailoring/use-problem-text";
 import { useUnsavedChanges } from "../../unsaved/use-unsaved-changes";
 import { isActive, useWaitNotice } from "../../waiting/use-wait-notice";
 import { ProfileChooser } from "../profile-chooser";
+import { TAILOR_MANY_ROUTE } from "./route";
 import { nameOf, TailoringRow, type Tailorings } from "./tailoring-row";
 
 const POLL_MS = 2_000;
-const PROFILES_MAX = requestSchema("CreateTailoringsDto").properties?.profileIds?.maxItems ?? 1;
+const PROFILES_MAX = choiceOf("tailor").max ?? 1;
 const NOTHING_ASKED: Asked = { vacancy: "", wishes: "" };
 
-/** One vacancy for many profiles of a company. The edits of each are decided on its own page. */
+/** One vacancy for many profiles of a company, which are chosen in the list first. The edits of each are decided on its own page. */
 export function TailorMany() {
   const { tr, locale } = useProfileT();
   usePageTitle(tr("company.tailoring.title"));
   const problemText = useProblemText();
   const [list, setList] = useState<Tailorings>();
   const [failed, setFailed] = useState(false);
-  const [chosen, setChosen] = useState<string[]>([]);
+  const navigate = useNavigate();
+  const { state } = useLocation();
+  const [chosen, setChosen] = useState(() => chosenOf(state).slice(0, PROFILES_MAX));
+  /** The choice is changed here, so that the text of the vacancy stays. */
+  const [choosing, setChoosing] = useState(false);
   const [asked, setAsked] = useState(NOTHING_ASKED);
-  /** The form is open over the edits that are there. */
-  const [askingAgain, setAskingAgain] = useState(false);
+  const [formOpen, setFormOpen] = useState(chosen.length > 0);
   const [problem, setProblem] = useState<string>();
   const [sending, setSending] = useState(false);
   /** The texts and the choice stay until the edits are there, for another try with what failed. */
@@ -73,7 +77,7 @@ export function TailorMany() {
     if (left.length === 0) setAsked(NOTHING_ASKED);
   }, [sent, waiting, list, chosen]);
 
-  const asking = items.length === 0 || askingAgain;
+  const asking = formOpen && !waiting;
   useUnsavedChanges(asking && !sending && (asked.vacancy.trim() !== "" || asked.wishes.trim() !== ""));
 
   const send = async () => {
@@ -90,11 +94,15 @@ export function TailorMany() {
       shown.current = ++latest.current;
       setList(answer);
       setSent(true);
-      setAskingAgain(false);
+      setFormOpen(false);
+      setChoosing(false);
+      // A reload must not open the form for them again
+      navigate(TAILOR_MANY_ROUTE, { replace: true, state: null });
     } catch (error) {
       if (statusOf(error) === 404) {
         setChosen([]);
         setChooser((count) => count + 1);
+        setChoosing(true);
         setProblem(tr("company.tailoring.gone"));
       } else {
         setProblem(problemText(tailoringProblemOf(error)));
@@ -109,7 +117,10 @@ export function TailorMany() {
     .filter(({ status, profile }) => status === "DONE" && chosen.includes(profile.id))
     .map(({ profile }) => nameOf(profile));
 
-  if (list && !list.enabled && items.length === 0) return <Navigate to="/profiles" replace />;
+  if (list && items.length === 0) {
+    if (!list.enabled) return <Navigate to="/profiles" replace />;
+    if (!formOpen) return <Navigate to={choicePath("tailor")} replace />;
+  }
 
   const content = () => {
     if (!list) {
@@ -135,7 +146,7 @@ export function TailorMany() {
           refusal={list.refusal && problemText(limitProblemOf(list.refusal))}
           sending={sending}
           onSend={() => void send()}
-          onCancel={items.length > 0 ? () => setAskingAgain(false) : undefined}
+          onCancel={items.length > 0 ? () => setFormOpen(false) : undefined}
           replaces={
             replaced.length > 0 ? tr("company.tailoring.replaces", { names: replaced.join(", ") }) : undefined
           }
@@ -150,7 +161,16 @@ export function TailorMany() {
                 <Input.Description size="md" mb="xs">
                   {tr("company.tailoring.profilesHint", { max: PROFILES_MAX })}
                 </Input.Description>
-                <ProfileChooser key={chooser} chosen={chosen} onChange={setChosen} max={PROFILES_MAX} disabled={sending} />
+                {choosing ? (
+                  <ProfileChooser key={chooser} chosen={chosen} onChange={setChosen} max={PROFILES_MAX} disabled={sending} />
+                ) : (
+                  <Group gap="sm">
+                    <Text>{tr("profiles.choice.chosen", { count: chosen.length })}</Text>
+                    <Button variant="default" size="xs" onClick={() => setChoosing(true)} disabled={sending}>
+                      {tr("profiles.choice.change")}
+                    </Button>
+                  </Group>
+                )}
               </div>
             ),
           }}
@@ -177,7 +197,11 @@ export function TailorMany() {
               </>
             )}
           </div>
-          <Button variant="default" disabled={waiting || !list.enabled} onClick={() => setAskingAgain(true)}>
+          <Button variant="default" disabled={waiting || !list.enabled} onClick={() => {
+              // Those that failed are still chosen, with the text of the vacancy
+              if (chosen.length > 0) setFormOpen(true);
+              else navigate(choicePath("tailor"));
+            }}>
             {tr("tailor.another")}
           </Button>
         </Group>
