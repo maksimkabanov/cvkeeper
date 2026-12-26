@@ -11,8 +11,12 @@
       "description": "Seis pasos para adaptar el currículum a una oferta a mano y un ejemplo de lo que propone la IA: los cambios, de dónde salen y qué no se inventa."
     },
     "business": {
-      "title": "Los currículums de todo tu equipo, para empresas",
-      "description": "Guarda los currículums de tu equipo en un solo lugar, encuentra quién encaja en un proyecto, oculta los nombres y envía al cliente un enlace. Acceso por solicitud."
+      "title": "Currículums sin nombres y con un mismo estilo, para empresas",
+      "description": "Convierte los currículums de tu equipo en páginas sin nombres, con un mismo estilo y tu logotipo. Adapta copias a una petición con IA y envía al cliente un enlace."
+    },
+    "businessFeatures": {
+      "title": "Todas las funciones para empresas",
+      "description": "Lo que una empresa puede hacer en cvkeeper: subir muchos PDF, ocultar nombres, mantener un estilo, adaptar copias con IA, buscar y reemplazar, buscar por habilidades, enviar ofertas y aprobar cambios."
     },
     "templates": {
       "title": "Plantillas de currículum",
@@ -279,8 +283,8 @@
       "all": "Comparar las plantillas"
     },
     "business": {
-      "title": "¿Ofreces a tu equipo a clientes?",
-      "text": "Una empresa guarda aquí los currículums de todo su equipo, encuentra quién encaja en un proyecto y envía al cliente un solo enlace, sin nombres si hace falta.",
+      "title": "¿Envías currículums de tu equipo a clientes?",
+      "text": "cvkeeper los convierte en currículums sin nombres, con un mismo estilo y tu logotipo. Después puedes adaptar copias a una petición y enviarlas con un solo enlace.",
       "link": "Ver qué ofrece a las empresas"
     },
     "data": {
@@ -396,11 +400,139 @@
     "limit": "Adaptar el currículum a 3 ofertas cada 30 días es gratis. A mano puedes hacer tantas versiones como quepan en 5 perfiles."
   },
   "business": {
-    "title": "Los currículums de tu equipo,",
-    "titleAccent": "listos para el próximo cliente.",
-    "intro": "Para empresas que ofrecen a sus profesionales a clientes. Todos los currículums en un solo lugar, búsqueda de quién encaja en el proyecto y un enlace en vez de diez archivos.",
+    "title": "Currículums sin nombres,",
+    "titleAccent": "todos con el mismo estilo.",
+    "intro": "Para empresas que ofrecen a sus profesionales a clientes. Sube los currículums tal como están: cvkeeper les da a todos el mismo diseño, con tu logotipo, y pone un código en lugar del nombre.",
+    "more": "Ver todas las funciones",
     "cta": "Solicitar un plan",
     "status": "Por ahora damos acceso a las empresas por solicitud. Respondemos por correo.",
+    "style": {
+      "before": "Como los escribió tu equipo",
+      "after": "Como los recibe tu cliente",
+      "names": [
+        "Alex Morgan",
+        "Dana Reyes",
+        "Sam Lee"
+      ],
+      "people": [
+        {
+          "code": "DEV-14",
+          "role": "Desarrollo Go"
+        },
+        {
+          "code": "DEV-08",
+          "role": "Backend"
+        },
+        {
+          "code": "QA-03",
+          "role": "Pruebas"
+        }
+      ]
+    },
+    "flow": {
+      "title": "De una carpeta de PDF a páginas listas para enviar",
+      "text": "Sin copiar textos a una plantilla ni tachar nombres a mano.",
+      "steps": [
+        {
+          "title": "Sube lo que tienes",
+          "text": "Muchos PDF a la vez. La IA los convierte en perfiles y tú confirmas de quién es cada uno."
+        },
+        {
+          "title": "Elige un solo diseño",
+          "text": "Una plantilla, un color y tu logotipo. El texto se guarda aparte del diseño, así que no hay que maquetar nada de nuevo."
+        },
+        {
+          "title": "Oculta los nombres",
+          "text": "Un interruptor. Revisas las páginas y envías un PDF, o un enlace con varias personas."
+        }
+      ]
+    },
+    "names": {
+      "title": "El cliente ve las habilidades, no el nombre",
+      "text": "Un interruptor quita el nombre, la foto, los contactos, los enlaces y las referencias. En su lugar aparecen un código y tu logotipo.",
+      "points": [
+        "Los nombres de clientes anteriores se sustituyen por una descripción, como «un gran banco minorista». La escribes una vez y vale para todos los currículums",
+        "El perfil original no cambia"
+      ],
+      "check": "Los nombres dentro de los textos solo se encuentran si están escritos igual que en sus campos: revisa las páginas antes de enviarlas.",
+      "inside": "En tu empresa",
+      "outside": "Para el cliente",
+      "person": "Alex Morgan",
+      "role": "Desarrollo Go sénior",
+      "client": "Harbor Bank",
+      "clientHidden": "Un gran banco minorista"
+    },
+    "versions": {
+      "title": "Después, adáptalos a la petición",
+      "text": "Cada petición tiene sus propias copias. Cámbialas como quieras: los originales se quedan como estaban.",
+      "copies": {
+        "title": "Una copia para cada petición",
+        "text": "Copia un currículum o guarda los cambios de la IA como copia. Las copias se pueden agrupar por proyecto, y se ve qué se preparó para quién.",
+        "project": "Servicio de pagos",
+        "original": "Originales",
+        "items": [
+          "Alex Morgan, desarrollo Go",
+          "Dana Reyes, backend"
+        ],
+        "mark": "copia"
+      },
+      "ai": {
+        "title": "La IA sugiere cambios",
+        "text": "Pega la petición y elige hasta 10 currículums. La IA destaca lo que encaja y tú aceptas o rechazas cada cambio.",
+        "mock": {
+          "asksFor": "La petición pide: pagos",
+          "before": "Trabajo en el módulo de facturación",
+          "after": "Desarrollo del módulo de facturación, que cobra con tarjeta en 12 países",
+          "evidence": "Del currículum: proyecto «Facturación», pagos con tarjeta, 12 países",
+          "accept": "Aceptar",
+          "edit": "Editar",
+          "reject": "Rechazar"
+        }
+      },
+      "replace": {
+        "title": "Buscar y reemplazar en muchos currículums",
+        "text": "¿El cliente escribe Kubernetes y tu equipo puso K8s? Cámbialo en todos a la vez o solo en las copias que marques.",
+        "find": "Buscar",
+        "replacement": "Reemplazar por",
+        "rows": [
+          {
+            "who": "Alex Morgan, copia",
+            "before": "Migración de 12 servicios a",
+            "after": ""
+          },
+          {
+            "who": "Dana Reyes, copia",
+            "before": "Configuración de",
+            "after": "para los entornos de prueba"
+          },
+          {
+            "who": "Alex Morgan, original",
+            "before": "Migración de 12 servicios a",
+            "after": ""
+          }
+        ],
+        "button": "Reemplazar: 2"
+      }
+    },
+    "rest": {
+      "title": "Y todo lo demás que los rodea",
+      "text": "Con los currículums en un solo lugar, la siguiente petición exige menos búsquedas y menos mensajes.",
+      "items": [
+        {
+          "title": "Encuentra quién encaja",
+          "text": "Busca por tecnología y años de experiencia, por puesto, idioma o cualquier palabra."
+        },
+        {
+          "title": "Envía un solo enlace",
+          "text": "El cliente ve a las personas, cuándo están disponibles y, si quieres, las tarifas. Todos los currículums se descargan en un archivo."
+        },
+        {
+          "title": "Deja que cada persona actualice su currículum",
+          "text": "El empleado propone cambios, y un gestor ve qué es distinto y decide."
+        }
+      ],
+      "more": "Todas las funciones para empresas"
+    },
     "offer": {
       "label": "Lo que abre tu cliente",
       "company": "Harbor Systems",
@@ -426,67 +558,11 @@
       "download": "Descargar todo",
       "until": "Válida hasta el 31 de enero"
     },
-    "flow": {
-      "title": "De una carpeta de PDF a una respuesta para el cliente",
-      "text": "La petición ha llegado hoy y el cliente te compara con otros. Esto es lo que ya no haces a mano.",
-      "steps": [
-        {
-          "title": "Sube los currículums que tienes",
-          "text": "Muchos PDF a la vez. La IA los convierte en perfiles y tú confirmas de quién es cada uno."
-        },
-        {
-          "title": "Encuentra quién encaja",
-          "text": "Busca por tecnología y años de experiencia, por puesto, idioma o cualquier palabra."
-        },
-        {
-          "title": "Adáptalos a la petición",
-          "text": "La IA sugiere cambios para hasta 10 currículums a la vez. Solo lo que la persona ha hecho de verdad, y tú aceptas cada cambio."
-        },
-        {
-          "title": "Envía un solo enlace",
-          "text": "El cliente ve a las personas, cuándo están disponibles y, si quieres, las tarifas. Todos los currículums se descargan en un archivo."
-        }
-      ]
-    },
-    "names": {
-      "title": "El cliente ve las habilidades, no el nombre",
-      "text": "Un interruptor quita el nombre, la foto, los contactos, los enlaces y las referencias. En su lugar aparecen un código y tu logotipo.",
-      "points": [
-        "Los nombres de clientes anteriores se sustituyen por una descripción, como «un gran banco minorista»",
-        "El perfil original no cambia",
-        "Todos los currículums tienen el mismo aspecto, los escriba quien los escriba"
-      ],
-      "check": "Los nombres dentro de los textos solo se encuentran si están escritos igual que en sus campos: revisa las páginas antes de enviarlas.",
-      "inside": "En tu empresa",
-      "outside": "Para el cliente",
-      "person": "Alex Morgan",
-      "role": "Desarrollo Go sénior",
-      "client": "Harbor Bank",
-      "clientHidden": "Un gran banco minorista"
-    },
-    "team": {
-      "title": "Currículums al día sin perseguir a nadie por el chat",
-      "text": "Cada persona sabe mejor que nadie qué hizo el último trimestre. Deja que lo escriba y quédate con la última palabra.",
-      "roles": [
-        {
-          "title": "El empleado",
-          "text": "Ve los currículums que compartes con él y propone cambios."
-        },
-        {
-          "title": "El gestor",
-          "text": "Ve en la página qué ha cambiado y lo acepta o no. Trabaja con los currículums de toda la empresa."
-        },
-        {
-          "title": "El propietario",
-          "text": "Invita a las personas, elige a los gestores y cierra el acceso cuando alguien se va. Los currículums se quedan en la empresa."
-        }
-      ]
-    },
     "notYet": {
       "title": "Lo que todavía no hay",
       "text": "Mejor saberlo antes de escribirnos:",
       "items": [
-        "Importación de empleados desde una tabla o un sistema de RR. HH.: se añaden a mano o con su currículum",
+        "Importación de empleados desde una tabla (CSV) o un sistema de RR. HH.: está prevista; por ahora se añaden a mano o con su currículum",
         "Archivos de Word: los currículums se leen de PDF y se descargan en PDF",
         "Plantillas propias: hay cinco, con tu color y tu logotipo"
       ]
@@ -558,6 +634,160 @@
           "answer": "Puedes guardar los currículums de candidatos en una cuenta de empresa, con la búsqueda y los enlaces para clientes. No hay fases de selección ni notas sobre candidatos."
         }
       ]
+    },
+    "features": {
+      "nav": "Funciones para empresas",
+      "title": "Todo lo que cvkeeper hace por una empresa",
+      "intro": "De un montón de currículums distintos a páginas con un mismo estilo y sin nombres, y lo que ayuda a tenerlos al día y a responder a los clientes.",
+      "contents": "En esta página",
+      "cta": "Solicitar un plan",
+      "ctaTitle": "¿Lo probamos con tus currículums?",
+      "ctaText": "Cuéntanos sobre tu equipo. Las primeras empresas tienen un mes gratis.",
+      "sections": [
+        {
+          "id": "upload",
+          "title": "Sube muchos currículums a la vez",
+          "text": [
+            "Arrastra una carpeta entera de PDF. La IA convierte cada uno en un perfil: empleos, proyectos, habilidades, formación, idiomas. Puedes cerrar la página: los archivos te esperan."
+          ],
+          "points": [
+            "En cada archivo ves de quién parece ser: de un empleado que ya tienes o de uno nuevo, que se añade con él",
+            "Si la persona ya tiene un perfil, elige entre añadir otro o reemplazarlo",
+            "No se guarda nada hasta que confirmas. La IA puede equivocarse, así que revisa los perfiles después"
+          ]
+        },
+        {
+          "id": "without-names",
+          "title": "Oculta nombres y clientes",
+          "text": [
+            "Un interruptor quita el nombre, la foto, los contactos, los enlaces, las publicaciones y las referencias. En su lugar aparece un código, como DEV-14, o las iniciales. El perfil no cambia, así que puedes enviar el mismo currículum con el nombre a otra persona."
+          ],
+          "points": [
+            "Los clientes anteriores se convierten en descripciones. Describe «Harbor Bank» una vez, y todos tus currículums sin nombres dirán «un gran banco minorista»",
+            "Una empresa que no has descrito se omite: no aparece por accidente",
+            "También puedes sustituir otras palabras que delaten a un cliente, como el nombre de un producto",
+            "Los nombres dentro de los textos solo se encuentran si están escritos igual que en sus campos: revisa las páginas antes de enviarlas"
+          ]
+        },
+        {
+          "id": "one-style",
+          "title": "Un mismo estilo para todos",
+          "text": [
+            "El texto de un currículum se guarda aparte de su diseño. Por eso uno escrito hace cinco años en Word y guardado como PDF se ve igual que uno de ayer."
+          ],
+          "points": [
+            "Cinco plantillas, con colores y fuentes para elegir",
+            "Tu logotipo y tus contactos encabezan los currículums sin nombres",
+            "En una oferta a un cliente todos los currículums tienen el mismo diseño",
+            "Los saltos de página se cuidan solos: un proyecto que cabe en una página no se parte en dos"
+          ]
+        },
+        {
+          "id": "copies",
+          "title": "Copias para cada petición",
+          "text": [
+            "Una petición necesita pagos y otra, mentoría. Haz una copia del currículum y trabaja solo en ella: el original se queda como estaba."
+          ],
+          "points": [
+            "Las copias se pueden agrupar por proyecto o por empleado",
+            "Edita directamente en la página del currículum o en un formulario",
+            "La copia sigue siendo del mismo empleado y no se pierde entre archivos"
+          ]
+        },
+        {
+          "id": "ai",
+          "title": "Cambios de la IA para una petición",
+          "text": [
+            "Pega la petición del cliente y elige hasta 10 currículums. La IA compara cada uno con ella y sugiere cambios: una línea más clara sobre un proyecto, una palabra clave, otro resumen."
+          ],
+          "points": [
+            "Junto a cada cambio ves de qué parte del currículum sale",
+            "Aceptas, editas o rechazas cada cambio y guardas el resultado como copia",
+            "Lo que pide el cliente y no está en el currículum se convierte en una pregunta, no en una línea inventada",
+            "Las empresas, los puestos, las fechas y la formación no cambian nunca"
+          ]
+        },
+        {
+          "id": "find-and-replace",
+          "title": "Buscar y reemplazar en todos los currículums",
+          "text": [
+            "Una tecnología cambió de nombre o el cliente usa su propio término. Cambia una palabra o una frase en muchos currículums a la vez."
+          ],
+          "points": [
+            "Ves cada coincidencia en su sitio antes de cambiar nada",
+            "Desmarca lo que deba quedarse: una línea o un currículum entero",
+            "Los enlaces, correos, teléfonos y fechas no se tocan"
+          ]
+        },
+        {
+          "id": "search",
+          "title": "Búsqueda por habilidades",
+          "text": [
+            "¿Quién tiene al menos tres años de Go y habla inglés? Pide varias tecnologías con sus años, un puesto, un idioma con su nivel o cualquier palabra."
+          ],
+          "points": [
+            "Los años se cuentan a partir de los empleos y proyectos que nombran la tecnología",
+            "Marca a quienes encajan y añádelos a una oferta"
+          ]
+        },
+        {
+          "id": "offers",
+          "title": "Un solo enlace para el cliente",
+          "text": [
+            "Una oferta es una página con las personas que propones: el papel, por qué encaja cada una, cuándo está disponible, su dedicación y, si quieres, la tarifa."
+          ],
+          "points": [
+            "Hasta 20 personas en una oferta. El cliente abre cada currículum o los descarga todos en un archivo",
+            "El cliente recibe los currículums tal como estaban cuando los añadiste. Tú decides cuándo actualizarlos",
+            "El enlace se cierra en la fecha que pongas o cuando lo cierres tú"
+          ]
+        },
+        {
+          "id": "approvals",
+          "title": "Cambios de los empleados y cómo se aprueban",
+          "text": [
+            "Cada persona sabe mejor que nadie qué hizo el último trimestre. El empleado abre el currículum que compartes, lo cambia y te lo envía. Hasta que un gestor decide, el currículum, su PDF y sus enlaces se quedan como estaban."
+          ],
+          "points": [
+            "El gestor ve qué es nuevo, qué ha cambiado y qué se ha quitado: en una lista o marcado en el currículum entero",
+            "Acepta todo o conserva la versión de la empresa. El empleado recibe un aviso",
+            "Si aceptar deshace algo que la empresa cambió entretanto, esos lugares están marcados",
+            "Mientras un gestor revisa, el empleado no puede cambiar el texto",
+            "El empleado también puede ofrecer un currículum nuevo entero, que se acepta o se devuelve con un comentario"
+          ]
+        },
+        {
+          "id": "roles",
+          "title": "Quién ve y hace qué",
+          "text": [],
+          "points": [
+            "El empleado ve solo los currículums que compartes con él y propone cambios si lo permites",
+            "Si lo permites, los empleados también adaptan sus currículums con IA, hasta el número de usos que fijes",
+            "El gestor trabaja con los currículums, los enlaces y las ofertas de toda la empresa",
+            "El propietario invita a las personas, elige a los gestores y cierra la cuenta de quien se va. Los currículums se quedan en la empresa"
+          ]
+        }
+      ],
+      "notYet": "Lo que todavía no hay",
+      "review": {
+        "title": "Dana Reyes propone cambios",
+        "items": [
+          {
+            "kind": "Nuevo",
+            "text": "Proyecto «Pagos con tarjeta», 2026"
+          },
+          {
+            "kind": "Cambiado",
+            "text": "Resumen: «6 años en backend» en vez de «5 años en backend»"
+          },
+          {
+            "kind": "Quitado",
+            "text": "Habilidad: SVN"
+          }
+        ],
+        "accept": "Aceptar todo",
+        "keep": "Conservar la nuestra"
+      }
     }
   },
   "templates": {
@@ -686,8 +916,8 @@
         "id": "companies",
         "title": "cvkeeper para una empresa",
         "paragraphs": [
-          "Una empresa que ofrece a sus profesionales a clientes tiene el mismo problema multiplicado: decenas de currículums con estilos distintos y una petición que necesita tres de ellos hoy. En una cuenta de empresa todos son perfiles en un solo lugar. Se pueden subir muchos PDF a la vez, buscar personas por tecnología y años de experiencia y comparar una petición con hasta 10 perfiles.",
-          "El cliente recibe un enlace con las personas elegidas, cuándo están disponibles y, si la empresa quiere, sus tarifas. Se pueden ocultar nombres, fotos y contactos, y sustituir a los clientes anteriores por descripciones. Los empleados ven los currículums que se comparten con ellos y proponen cambios; un gestor decide sobre cada uno.",
+          "Una empresa que ofrece a sus profesionales a clientes recibe currículums con estilos distintos, con nombres y contactos, y tiene que enviarlos con un mismo estilo y a menudo sin nombres. En una cuenta de empresa se pueden subir muchos PDF a la vez. Todos los currículums toman la misma plantilla con el logotipo de la empresa, y un interruptor pone un código en lugar del nombre, oculta la foto y los contactos y sustituye a los clientes anteriores por descripciones.",
+          "Para cada petición la empresa hace copias: la IA sugiere cambios para hasta 10 currículums a la vez, buscar y reemplazar cambia una palabra en muchos de ellos, y los originales se quedan como estaban. Se puede buscar a las personas por tecnología y años de experiencia, y el cliente recibe un enlace con las elegidas. Los empleados ven los currículums que se comparten con ellos y proponen cambios; un gestor decide sobre cada propuesta.",
           "Por ahora las empresas entran por solicitud, en la página «Para empresas». Sin plan, una empresa puede tener hasta 5 empleados. Hay planes previstos para hasta 25, 100 y 300 empleados, por 29, 89 y 219 € al mes sin IVA."
         ]
       },
@@ -797,7 +1027,7 @@
         },
         {
           "label": "Para empresas",
-          "value": "Por solicitud: currículums de empleados, búsqueda por habilidades, currículums sin nombre, un enlace para el cliente"
+          "value": "Por solicitud: currículums sin nombres con un mismo estilo, copias para cada petición con cambios de la IA, búsqueda por habilidades, un enlace para el cliente"
         },
         {
           "label": "IA",
