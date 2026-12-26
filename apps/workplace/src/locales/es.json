@@ -319,6 +319,45 @@
     "leave": "Salir",
     "stay": "Quedarse"
   },
+  "guide": {
+    "intro": "Rellena lo que puedas y omite el resto. Podrás cambiarlo todo después.",
+    "close": "Mostrar todas las secciones",
+    "back": "Atrás",
+    "skip": "Omitir por ahora",
+    "look": "Ver la página",
+    "steps": {
+      "label": "Pasos",
+      "done": "(hecho)",
+      "basics": "Sobre ti",
+      "work": "Trabajo",
+      "education": "Formación",
+      "skills": "Habilidades",
+      "ready": "Listo"
+    },
+    "hints": {
+      "basics": "El titular es el puesto que buscas, por ejemplo «Contable». En el resumen cuenta en dos o tres frases qué haces mejor; puedes escribirlo al final.",
+      "work": "Empieza por tu último trabajo. Cuenta qué hiciste y qué se consiguió: «Pasé la contabilidad a un sistema nuevo y el informe mensual tarda un día en lugar de cuatro». ¿Aún no has trabajado? Omite este paso y añade tus proyectos al final.",
+      "education": "Primero lo más reciente. Los cursos también cuentan si tienen que ver con el puesto que buscas.",
+      "skills": "Reúne en un grupo las habilidades relacionadas: «Contabilidad» con NIIF, Excel, SAP. Nombra las que piden las ofertas que te gustan, si las tienes."
+    },
+    "advice": {
+      "name": "Añade tu nombre",
+      "label": "Indica qué puesto buscas",
+      "contacts": "Añade un correo o un teléfono",
+      "summary": "Escribe unas palabras sobre ti",
+      "work": "Añade un trabajo o un proyecto propio",
+      "education": "Añade tu formación",
+      "skills": "Añade tus habilidades"
+    },
+    "ready": {
+      "title": "Tu currículum está listo",
+      "almost": "Este es tu currículum",
+      "text": "Elige una plantilla y descarga el PDF, o envía un enlace.",
+      "editPage": "Editar en la página",
+      "advice": "Conviene añadir",
+      "more": "Añade más si lo tienes"
+    }
+  },
   "profileEditor": {
     "saved": "Guardado",
     "saveFailed": "No se pudo guardar. Inténtalo de nuevo.",

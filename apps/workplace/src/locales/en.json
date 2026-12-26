@@ -319,6 +319,45 @@
     "leave": "Leave",
     "stay": "Stay"
   },
+  "guide": {
+    "intro": "Fill in what you can, skip the rest. You can change everything later.",
+    "close": "Show all sections",
+    "back": "Back",
+    "skip": "Skip for now",
+    "look": "See the page",
+    "steps": {
+      "label": "Steps",
+      "done": "(done)",
+      "basics": "About you",
+      "work": "Work",
+      "education": "Education",
+      "skills": "Skills",
+      "ready": "Ready"
+    },
+    "hints": {
+      "basics": "The headline is the job you want, such as “Accountant”. In the summary say in two or three sentences what you do best; you can write it last.",
+      "work": "Begin with your latest job. Say what you did and what came of it: “Moved the accounts to a new system, and the monthly report takes one day instead of four.” No jobs yet? Skip this and add your own projects at the end.",
+      "education": "The latest place comes first. Courses count too when they are about the job you want.",
+      "skills": "Put skills that belong together into one group: “Accounting” with IFRS, Excel, SAP. Name those the vacancies you like ask for, if you have them."
+    },
+    "advice": {
+      "name": "Add your name",
+      "label": "Say which job you want",
+      "contacts": "Add an email or a phone",
+      "summary": "Write a few words about yourself",
+      "work": "Add a job or a project of your own",
+      "education": "Add your education",
+      "skills": "Add your skills"
+    },
+    "ready": {
+      "title": "Your resume is ready",
+      "almost": "Here is your resume",
+      "text": "Choose a template and download the PDF, or send a link to it.",
+      "editPage": "Edit on the page",
+      "advice": "Worth adding",
+      "more": "Add more if you have it"
+    }
+  },
   "profileEditor": {
     "saved": "Saved",
     "saveFailed": "Could not save. Please try again.",
