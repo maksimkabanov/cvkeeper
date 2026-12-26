@@ -36,7 +36,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ProfileData"
+                  "$ref": "#/components/schemas/ProfileDataDto"
                 }
               }
             }
@@ -239,7 +239,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ProfileData"
+                  "$ref": "#/components/schemas/ProfileDataDto"
                 }
               }
             }
@@ -286,7 +286,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ProfileData"
+                  "$ref": "#/components/schemas/ProfileDataDto"
                 }
               }
             }
@@ -474,7 +474,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ProfileData"
+                  "$ref": "#/components/schemas/ProfileDataDto"
                 }
               }
             }
@@ -528,6 +528,222 @@
         "summary": "The plan of the user and what is left of it",
         "tags": [
           "plan"
+        ]
+      }
+    },
+    "/api/prints": {
+      "get": {
+        "operationId": "PrintsController_allowance",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrintAllowanceDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "How many PDFs the user may still get",
+        "tags": [
+          "Prints"
+        ]
+      },
+      "post": {
+        "description": "The same queue as `POST /api/prints/jobs`, but the answer is the PDF. A print that takes over 50 seconds is given up.",
+        "operationId": "PrintsController_print",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The PDF, as an attachment named after the person",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The limit of the account is reached: of prints, or of different names when no saved resume has this one",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "$ref": "#/components/schemas/LimitReachedDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Refused by the renderer"
+          },
+          "429": {
+            "description": "Too many prints of the user wait or run"
+          },
+          "503": {
+            "description": "The print failed or took too long"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Print a resume to an A4 PDF within one request",
+        "tags": [
+          "Prints"
+        ]
+      }
+    },
+    "/api/prints/jobs": {
+      "post": {
+        "description": "Takes the body of `POST /api/render/preview`; the renderer checks it when the print runs. A print that gives no PDF is not counted.",
+        "operationId": "PrintsController_add",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrintJobDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The limit of the account is reached: of prints, or of different names when no saved resume has this one",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LimitReachedDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many prints of the user wait or run"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Put a print of a resume into the queue, counted by the limit",
+        "tags": [
+          "Prints"
+        ]
+      }
+    },
+    "/api/prints/jobs/{id}": {
+      "get": {
+        "description": "Answers when the print is over, or after 25 seconds with its state: ask again then. A waiting print nobody asks for is given up after 15 seconds and not counted.",
+        "operationId": "PrintsController_wait",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrintJobDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such print, or it is too old"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Wait for a print to end",
+        "tags": [
+          "Prints"
+        ]
+      }
+    },
+    "/api/prints/jobs/{id}/pdf": {
+      "get": {
+        "operationId": "PrintsController_pdf",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The PDF, as an attachment named after the person",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "There is no PDF, or no longer"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The PDF of a print, kept for an hour",
+        "tags": [
+          "Prints"
         ]
       }
     },
@@ -1550,222 +1766,6 @@
         "summary": "The PDF of a shared resume, once it is made",
         "tags": [
           "shared-resumes"
-        ]
-      }
-    },
-    "/api/prints": {
-      "get": {
-        "operationId": "PrintsController_allowance",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PrintAllowanceDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "How many PDFs the user may still get",
-        "tags": [
-          "Prints"
-        ]
-      },
-      "post": {
-        "description": "The same queue as `POST /api/prints/jobs`, but the answer is the PDF. A print that takes over 50 seconds is given up.",
-        "operationId": "PrintsController_print",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "additionalProperties": true
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "The PDF, as an attachment named after the person",
-            "content": {
-              "application/pdf": {
-                "schema": {
-                  "type": "string",
-                  "format": "binary"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "The limit of the account is reached: of prints, or of different names when no saved resume has this one",
-            "content": {
-              "application/pdf": {
-                "schema": {
-                  "$ref": "#/components/schemas/LimitReachedDto"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Refused by the renderer"
-          },
-          "429": {
-            "description": "Too many prints of the user wait or run"
-          },
-          "503": {
-            "description": "The print failed or took too long"
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Print a resume to an A4 PDF within one request",
-        "tags": [
-          "Prints"
-        ]
-      }
-    },
-    "/api/prints/jobs": {
-      "post": {
-        "description": "Takes the body of `POST /api/render/preview`; the renderer checks it when the print runs. A print that gives no PDF is not counted.",
-        "operationId": "PrintsController_add",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "additionalProperties": true
-              }
-            }
-          }
-        },
-        "responses": {
-          "202": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PrintJobDto"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "The limit of the account is reached: of prints, or of different names when no saved resume has this one",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/LimitReachedDto"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too many prints of the user wait or run"
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Put a print of a resume into the queue, counted by the limit",
-        "tags": [
-          "Prints"
-        ]
-      }
-    },
-    "/api/prints/jobs/{id}": {
-      "get": {
-        "description": "Answers when the print is over, or after 25 seconds with its state: ask again then. A waiting print nobody asks for is given up after 15 seconds and not counted.",
-        "operationId": "PrintsController_wait",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PrintJobDto"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "No such print, or it is too old"
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Wait for a print to end",
-        "tags": [
-          "Prints"
-        ]
-      }
-    },
-    "/api/prints/jobs/{id}/pdf": {
-      "get": {
-        "operationId": "PrintsController_pdf",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The PDF, as an attachment named after the person",
-            "content": {
-              "application/pdf": {
-                "schema": {
-                  "type": "string",
-                  "format": "binary"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "There is no PDF, or no longer"
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "The PDF of a print, kept for an hour",
-        "tags": [
-          "Prints"
         ]
       }
     },
@@ -4745,6 +4745,99 @@
           }
         }
       },
+      "ResumeSettingsDto": {
+        "type": "object",
+        "properties": {
+          "tagStyle": {
+            "type": "string",
+            "enum": [
+              "plain",
+              "pill"
+            ]
+          },
+          "accentColor": {
+            "type": "string",
+            "example": "#1f2937",
+            "pattern": "^#[0-9a-fA-F]{6}$"
+          },
+          "showPhoto": {
+            "type": "boolean"
+          },
+          "showSkillLevel": {
+            "type": "boolean",
+            "description": "Show the level of each skill after its name"
+          },
+          "showDuration": {
+            "type": "boolean",
+            "description": "Show how long each job and separate project lasted after its dates"
+          },
+          "smartPageBreaks": {
+            "type": "boolean",
+            "default": true,
+            "description": "Keep paragraphs, entries and headings together across pages; when off, the content runs on to the next page like plain text"
+          },
+          "font": {
+            "type": "string",
+            "enum": [
+              "arial",
+              "times",
+              "roboto",
+              "inter"
+            ],
+            "description": "Font of the whole page"
+          },
+          "sectionOrder": {
+            "type": "array",
+            "description": "Sections from top to bottom; those left out follow in the default order",
+            "items": {
+              "type": "string",
+              "enum": [
+                "summary",
+                "skills",
+                "work",
+                "projects",
+                "education",
+                "volunteer",
+                "certificates",
+                "awards",
+                "publications",
+                "interests",
+                "references",
+                "languages"
+              ]
+            }
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "es",
+              "fr",
+              "pt",
+              "ru"
+            ],
+            "description": "Language of headings, dates and durations"
+          }
+        }
+      },
+      "ResumeLookDto": {
+        "type": "object",
+        "properties": {
+          "templateId": {
+            "type": "string",
+            "example": "classic",
+            "pattern": "^[a-z0-9-]{1,64}$",
+            "description": "Id of a template from GET /api/render/templates"
+          },
+          "settings": {
+            "$ref": "#/components/schemas/ResumeSettingsDto"
+          }
+        },
+        "required": [
+          "templateId",
+          "settings"
+        ]
+      },
       "ProfileVisibility": {
         "type": "string",
         "enum": [
@@ -4789,6 +4882,14 @@
               }
             ]
           },
+          "look": {
+            "description": "What the resume looks like. It has no look when not given",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ResumeLookDto"
+              }
+            ]
+          },
           "employeeId": {
             "type": "string",
             "nullable": true,
@@ -4816,7 +4917,7 @@
           "content"
         ]
       },
-      "ProfileData": {
+      "ProfileDataDto": {
         "type": "object",
         "properties": {
           "id": {
@@ -4861,6 +4962,16 @@
           "updatedAt": {
             "format": "date-time",
             "type": "string"
+          },
+          "look": {
+            "nullable": true,
+            "description": "What the resume looks like; null until a look is saved",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ResumeLookDto"
+              }
+            ]
           }
         },
         "required": [
@@ -4872,7 +4983,8 @@
           "visibility",
           "employeeAccess",
           "createdAt",
-          "updatedAt"
+          "updatedAt",
+          "look"
         ]
       },
       "LimitReachedDto": {
@@ -5151,6 +5263,14 @@
             "allOf": [
               {
                 "$ref": "#/components/schemas/JsonResumeDto"
+              }
+            ]
+          },
+          "look": {
+            "description": "What the resume looks like, also to the readers of links that follow the record. Replaces the stored look as a whole",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ResumeLookDto"
               }
             ]
           },
@@ -5563,6 +5683,71 @@
           "plan",
           "company",
           "limits"
+        ]
+      },
+      "PrintAllowanceDto": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "number",
+            "description": "PDFs the user may get in a period"
+          },
+          "days": {
+            "type": "number",
+            "description": "Length of the period in days"
+          },
+          "remaining": {
+            "type": "number",
+            "description": "PDFs the user may still get now"
+          },
+          "renewsAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the whole limit is available again, if any of it is used"
+          },
+          "availableAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the next PDF may be printed, if none may be now"
+          }
+        },
+        "required": [
+          "limit",
+          "days",
+          "remaining"
+        ]
+      },
+      "PrintJobDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "QUEUED",
+              "RUNNING",
+              "DONE",
+              "FAILED"
+            ]
+          },
+          "secondsLeft": {
+            "type": "number",
+            "description": "About how long until the PDF is there, until it is"
+          },
+          "problem": {
+            "type": "string",
+            "enum": [
+              "REFUSED",
+              "FAILED"
+            ],
+            "description": "Why there is no PDF: REFUSED when the renderer does not take the request, so trying again does not help"
+          }
+        },
+        "required": [
+          "id",
+          "status"
         ]
       },
       "ManagerRole": {
@@ -6218,81 +6403,6 @@
           "names"
         ]
       },
-      "ResumeSettingsDto": {
-        "type": "object",
-        "properties": {
-          "tagStyle": {
-            "type": "string",
-            "enum": [
-              "plain",
-              "pill"
-            ]
-          },
-          "accentColor": {
-            "type": "string",
-            "example": "#1f2937",
-            "pattern": "^#[0-9a-fA-F]{6}$"
-          },
-          "showPhoto": {
-            "type": "boolean"
-          },
-          "showSkillLevel": {
-            "type": "boolean",
-            "description": "Show the level of each skill after its name"
-          },
-          "showDuration": {
-            "type": "boolean",
-            "description": "Show how long each job and separate project lasted after its dates"
-          },
-          "smartPageBreaks": {
-            "type": "boolean",
-            "default": true,
-            "description": "Keep paragraphs, entries and headings together across pages; when off, the content runs on to the next page like plain text"
-          },
-          "font": {
-            "type": "string",
-            "enum": [
-              "arial",
-              "times",
-              "roboto",
-              "inter"
-            ],
-            "description": "Font of the whole page"
-          },
-          "sectionOrder": {
-            "type": "array",
-            "description": "Sections from top to bottom; those left out follow in the default order",
-            "items": {
-              "type": "string",
-              "enum": [
-                "summary",
-                "skills",
-                "work",
-                "projects",
-                "education",
-                "volunteer",
-                "certificates",
-                "awards",
-                "publications",
-                "interests",
-                "references",
-                "languages"
-              ]
-            }
-          },
-          "language": {
-            "type": "string",
-            "enum": [
-              "en",
-              "es",
-              "fr",
-              "pt",
-              "ru"
-            ],
-            "description": "Language of headings, dates and durations"
-          }
-        }
-      },
       "CreateResumeLinkDto": {
         "type": "object",
         "properties": {
@@ -6343,6 +6453,11 @@
             "type": "string",
             "maxLength": 60,
             "description": "Stands instead of the name in an anonymous resume; the initials when empty"
+          },
+          "followsProfile": {
+            "type": "boolean",
+            "default": false,
+            "description": "Readers get the look saved with the profile; templateId and settings count only while it has none"
           }
         },
         "required": [
@@ -6394,9 +6509,14 @@
             "type": "string",
             "description": "Empty when the initials are shown"
           },
+          "followsProfile": {
+            "type": "boolean",
+            "description": "Readers get the look saved with the profile"
+          },
           "templateId": {
             "type": "string",
-            "example": "classic"
+            "example": "classic",
+            "description": "As readers get it now"
           },
           "settings": {
             "$ref": "#/components/schemas/ResumeSettingsDto"
@@ -6426,6 +6546,7 @@
           "hidden",
           "anonymous",
           "alias",
+          "followsProfile",
           "templateId",
           "settings",
           "profileDataId",
@@ -6529,6 +6650,10 @@
             "type": "string",
             "maxLength": 60,
             "description": "Stands instead of the name in an anonymous resume; the initials when empty"
+          },
+          "followsProfile": {
+            "type": "boolean",
+            "description": "Whether readers get the look saved with the profile. A change of templateId or settings alone makes it false"
           }
         }
       },
@@ -6608,71 +6733,6 @@
           "statusCode",
           "message",
           "code"
-        ]
-      },
-      "PrintAllowanceDto": {
-        "type": "object",
-        "properties": {
-          "limit": {
-            "type": "number",
-            "description": "PDFs the user may get in a period"
-          },
-          "days": {
-            "type": "number",
-            "description": "Length of the period in days"
-          },
-          "remaining": {
-            "type": "number",
-            "description": "PDFs the user may still get now"
-          },
-          "renewsAt": {
-            "type": "string",
-            "format": "date-time",
-            "description": "When the whole limit is available again, if any of it is used"
-          },
-          "availableAt": {
-            "type": "string",
-            "format": "date-time",
-            "description": "When the next PDF may be printed, if none may be now"
-          }
-        },
-        "required": [
-          "limit",
-          "days",
-          "remaining"
-        ]
-      },
-      "PrintJobDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "QUEUED",
-              "RUNNING",
-              "DONE",
-              "FAILED"
-            ]
-          },
-          "secondsLeft": {
-            "type": "number",
-            "description": "About how long until the PDF is there, until it is"
-          },
-          "problem": {
-            "type": "string",
-            "enum": [
-              "REFUSED",
-              "FAILED"
-            ],
-            "description": "Why there is no PDF: REFUSED when the renderer does not take the request, so trying again does not help"
-          }
-        },
-        "required": [
-          "id",
-          "status"
         ]
       },
       "OfferSummaryDto": {

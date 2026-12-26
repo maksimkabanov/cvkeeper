@@ -208,6 +208,44 @@ export class ProfileDataService {
                 };
             };
             /**
+             * What the resume looks like. It has no look when not given
+             */
+            look?: {
+                /**
+                 * Id of a template from GET /api/render/templates
+                 */
+                templateId: string;
+                settings: {
+                    tagStyle?: 'plain' | 'pill';
+                    accentColor?: string;
+                    showPhoto?: boolean;
+                    /**
+                     * Show the level of each skill after its name
+                     */
+                    showSkillLevel?: boolean;
+                    /**
+                     * Show how long each job and separate project lasted after its dates
+                     */
+                    showDuration?: boolean;
+                    /**
+                     * Keep paragraphs, entries and headings together across pages; when off, the content runs on to the next page like plain text
+                     */
+                    smartPageBreaks?: boolean;
+                    /**
+                     * Font of the whole page
+                     */
+                    font?: 'arial' | 'times' | 'roboto' | 'inter';
+                    /**
+                     * Sections from top to bottom; those left out follow in the default order
+                     */
+                    sectionOrder?: Array<'summary' | 'skills' | 'work' | 'projects' | 'education' | 'volunteer' | 'certificates' | 'awards' | 'publications' | 'interests' | 'references' | 'languages'>;
+                    /**
+                     * Language of headings, dates and durations
+                     */
+                    language?: 'en' | 'es' | 'fr' | 'pt' | 'ru';
+                };
+            };
+            /**
              * The employee of the company whose resume it is; null for nobody. Only for records of a company
              */
             employeeId?: string | null;
@@ -232,6 +270,44 @@ export class ProfileDataService {
         employeeAccess: 'READ' | 'EDIT';
         createdAt: string;
         updatedAt: string;
+        /**
+         * What the resume looks like; null until a look is saved
+         */
+        look: {
+            /**
+             * Id of a template from GET /api/render/templates
+             */
+            templateId: string;
+            settings: {
+                tagStyle?: 'plain' | 'pill';
+                accentColor?: string;
+                showPhoto?: boolean;
+                /**
+                 * Show the level of each skill after its name
+                 */
+                showSkillLevel?: boolean;
+                /**
+                 * Show how long each job and separate project lasted after its dates
+                 */
+                showDuration?: boolean;
+                /**
+                 * Keep paragraphs, entries and headings together across pages; when off, the content runs on to the next page like plain text
+                 */
+                smartPageBreaks?: boolean;
+                /**
+                 * Font of the whole page
+                 */
+                font?: 'arial' | 'times' | 'roboto' | 'inter';
+                /**
+                 * Sections from top to bottom; those left out follow in the default order
+                 */
+                sectionOrder?: Array<'summary' | 'skills' | 'work' | 'projects' | 'education' | 'volunteer' | 'certificates' | 'awards' | 'publications' | 'interests' | 'references' | 'languages'>;
+                /**
+                 * Language of headings, dates and durations
+                 */
+                language?: 'en' | 'es' | 'fr' | 'pt' | 'ru';
+            };
+        } | null;
     }> {
         return __request(OpenAPI, {
             method: 'POST',
@@ -402,6 +478,44 @@ export class ProfileDataService {
         employeeAccess: 'READ' | 'EDIT';
         createdAt: string;
         updatedAt: string;
+        /**
+         * What the resume looks like; null until a look is saved
+         */
+        look: {
+            /**
+             * Id of a template from GET /api/render/templates
+             */
+            templateId: string;
+            settings: {
+                tagStyle?: 'plain' | 'pill';
+                accentColor?: string;
+                showPhoto?: boolean;
+                /**
+                 * Show the level of each skill after its name
+                 */
+                showSkillLevel?: boolean;
+                /**
+                 * Show how long each job and separate project lasted after its dates
+                 */
+                showDuration?: boolean;
+                /**
+                 * Keep paragraphs, entries and headings together across pages; when off, the content runs on to the next page like plain text
+                 */
+                smartPageBreaks?: boolean;
+                /**
+                 * Font of the whole page
+                 */
+                font?: 'arial' | 'times' | 'roboto' | 'inter';
+                /**
+                 * Sections from top to bottom; those left out follow in the default order
+                 */
+                sectionOrder?: Array<'summary' | 'skills' | 'work' | 'projects' | 'education' | 'volunteer' | 'certificates' | 'awards' | 'publications' | 'interests' | 'references' | 'languages'>;
+                /**
+                 * Language of headings, dates and durations
+                 */
+                language?: 'en' | 'es' | 'fr' | 'pt' | 'ru';
+            };
+        } | null;
     }> {
         return __request(OpenAPI, {
             method: 'GET',
@@ -618,6 +732,44 @@ export class ProfileDataService {
                 };
             };
             /**
+             * What the resume looks like, also to the readers of links that follow the record. Replaces the stored look as a whole
+             */
+            look?: {
+                /**
+                 * Id of a template from GET /api/render/templates
+                 */
+                templateId: string;
+                settings: {
+                    tagStyle?: 'plain' | 'pill';
+                    accentColor?: string;
+                    showPhoto?: boolean;
+                    /**
+                     * Show the level of each skill after its name
+                     */
+                    showSkillLevel?: boolean;
+                    /**
+                     * Show how long each job and separate project lasted after its dates
+                     */
+                    showDuration?: boolean;
+                    /**
+                     * Keep paragraphs, entries and headings together across pages; when off, the content runs on to the next page like plain text
+                     */
+                    smartPageBreaks?: boolean;
+                    /**
+                     * Font of the whole page
+                     */
+                    font?: 'arial' | 'times' | 'roboto' | 'inter';
+                    /**
+                     * Sections from top to bottom; those left out follow in the default order
+                     */
+                    sectionOrder?: Array<'summary' | 'skills' | 'work' | 'projects' | 'education' | 'volunteer' | 'certificates' | 'awards' | 'publications' | 'interests' | 'references' | 'languages'>;
+                    /**
+                     * Language of headings, dates and durations
+                     */
+                    language?: 'en' | 'es' | 'fr' | 'pt' | 'ru';
+                };
+            };
+            /**
              * Deletes the links to the record in the same change, so that no reader sees it. A refused change deletes none
              */
             closeLinks?: boolean;
@@ -650,6 +802,44 @@ export class ProfileDataService {
         employeeAccess: 'READ' | 'EDIT';
         createdAt: string;
         updatedAt: string;
+        /**
+         * What the resume looks like; null until a look is saved
+         */
+        look: {
+            /**
+             * Id of a template from GET /api/render/templates
+             */
+            templateId: string;
+            settings: {
+                tagStyle?: 'plain' | 'pill';
+                accentColor?: string;
+                showPhoto?: boolean;
+                /**
+                 * Show the level of each skill after its name
+                 */
+                showSkillLevel?: boolean;
+                /**
+                 * Show how long each job and separate project lasted after its dates
+                 */
+                showDuration?: boolean;
+                /**
+                 * Keep paragraphs, entries and headings together across pages; when off, the content runs on to the next page like plain text
+                 */
+                smartPageBreaks?: boolean;
+                /**
+                 * Font of the whole page
+                 */
+                font?: 'arial' | 'times' | 'roboto' | 'inter';
+                /**
+                 * Sections from top to bottom; those left out follow in the default order
+                 */
+                sectionOrder?: Array<'summary' | 'skills' | 'work' | 'projects' | 'education' | 'volunteer' | 'certificates' | 'awards' | 'publications' | 'interests' | 'references' | 'languages'>;
+                /**
+                 * Language of headings, dates and durations
+                 */
+                language?: 'en' | 'es' | 'fr' | 'pt' | 'ru';
+            };
+        } | null;
     }> {
         return __request(OpenAPI, {
             method: 'PATCH',
@@ -852,6 +1042,44 @@ export class ProfileDataService {
         employeeAccess: 'READ' | 'EDIT';
         createdAt: string;
         updatedAt: string;
+        /**
+         * What the resume looks like; null until a look is saved
+         */
+        look: {
+            /**
+             * Id of a template from GET /api/render/templates
+             */
+            templateId: string;
+            settings: {
+                tagStyle?: 'plain' | 'pill';
+                accentColor?: string;
+                showPhoto?: boolean;
+                /**
+                 * Show the level of each skill after its name
+                 */
+                showSkillLevel?: boolean;
+                /**
+                 * Show how long each job and separate project lasted after its dates
+                 */
+                showDuration?: boolean;
+                /**
+                 * Keep paragraphs, entries and headings together across pages; when off, the content runs on to the next page like plain text
+                 */
+                smartPageBreaks?: boolean;
+                /**
+                 * Font of the whole page
+                 */
+                font?: 'arial' | 'times' | 'roboto' | 'inter';
+                /**
+                 * Sections from top to bottom; those left out follow in the default order
+                 */
+                sectionOrder?: Array<'summary' | 'skills' | 'work' | 'projects' | 'education' | 'volunteer' | 'certificates' | 'awards' | 'publications' | 'interests' | 'references' | 'languages'>;
+                /**
+                 * Language of headings, dates and durations
+                 */
+                language?: 'en' | 'es' | 'fr' | 'pt' | 'ru';
+            };
+        } | null;
     }> {
         return __request(OpenAPI, {
             method: 'POST',

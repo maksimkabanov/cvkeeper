@@ -65,6 +65,10 @@ export class ResumeLinksService {
              * Stands instead of the name in an anonymous resume; the initials when empty
              */
             alias?: string;
+            /**
+             * Readers get the look saved with the profile; templateId and settings count only while it has none
+             */
+            followsProfile?: boolean;
         },
     ): CancelablePromise<{
         id: string;
@@ -87,6 +91,13 @@ export class ResumeLinksService {
          * Empty when the initials are shown
          */
         alias: string;
+        /**
+         * Readers get the look saved with the profile
+         */
+        followsProfile: boolean;
+        /**
+         * As readers get it now
+         */
         templateId: string;
         settings: {
             tagStyle?: 'plain' | 'pill';
@@ -169,6 +180,13 @@ export class ResumeLinksService {
              * Empty when the initials are shown
              */
             alias: string;
+            /**
+             * Readers get the look saved with the profile
+             */
+            followsProfile: boolean;
+            /**
+             * As readers get it now
+             */
             templateId: string;
             settings: {
                 tagStyle?: 'plain' | 'pill';
@@ -292,6 +310,10 @@ export class ResumeLinksService {
              * Stands instead of the name in an anonymous resume; the initials when empty
              */
             alias?: string;
+            /**
+             * Whether readers get the look saved with the profile. A change of templateId or settings alone makes it false
+             */
+            followsProfile?: boolean;
         },
     ): CancelablePromise<{
         id: string;
@@ -314,6 +336,13 @@ export class ResumeLinksService {
          * Empty when the initials are shown
          */
         alias: string;
+        /**
+         * Readers get the look saved with the profile
+         */
+        followsProfile: boolean;
+        /**
+         * As readers get it now
+         */
         templateId: string;
         settings: {
             tagStyle?: 'plain' | 'pill';
