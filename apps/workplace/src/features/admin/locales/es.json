@@ -134,6 +134,37 @@
         "MANAGERS": "Límite de gestores"
       }
     },
+    "businessRequests": {
+      "title": "Solicitudes de empresas",
+      "state": "Mostrar",
+      "states": {
+        "waiting": "Pendientes",
+        "answered": "Respondidas",
+        "all": "Todas"
+      },
+      "waitingCount": "Pendientes: {count}",
+      "larger": "Más de 300 empleados",
+      "price": "{price} al mes sin IVA",
+      "tasks": {
+        "ONE_STYLE": "Todos los currículums con un mismo estilo",
+        "CLIENT_OFFERS": "Presentar personas a clientes",
+        "TAILORING": "Currículums para la petición de un cliente",
+        "RECRUITING": "Currículums de candidatos",
+        "OTHER": "Otra cosa"
+      },
+      "language": "Idioma de la página: {language}",
+      "write": "Escribir un correo",
+      "invite": "Crear un enlace de plan",
+      "answer": "Marcar como respondida",
+      "reopen": "Volver a pendiente",
+      "answeredAt": "Respondida: {date}",
+      "delete": "Eliminar",
+      "deleteTitle": "¿Eliminar la solicitud?",
+      "deleteText": "La solicitud de {company} se elimina para siempre.",
+      "empty": "No hay nada aquí.",
+      "loadFailed": "No se pudieron cargar las solicitudes",
+      "saveFailed": "No se pudo guardar el cambio. Inténtalo de nuevo."
+    },
     "feedback": {
       "title": "Comentarios",
       "openCount": "Abiertos: {count}",

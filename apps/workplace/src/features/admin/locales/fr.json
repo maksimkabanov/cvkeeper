@@ -134,6 +134,37 @@
         "MANAGERS": "Limite de gestionnaires"
       }
     },
+    "businessRequests": {
+      "title": "Demandes d’entreprises",
+      "state": "Afficher",
+      "states": {
+        "waiting": "En attente",
+        "answered": "Traitées",
+        "all": "Toutes"
+      },
+      "waitingCount": "En attente : {count}",
+      "larger": "Plus de 300 employés",
+      "price": "{price} par mois hors TVA",
+      "tasks": {
+        "ONE_STYLE": "Tous les CV dans un même style",
+        "CLIENT_OFFERS": "Présenter des personnes à des clients",
+        "TAILORING": "Des CV pour la demande d’un client",
+        "RECRUITING": "CV de candidats",
+        "OTHER": "Autre chose"
+      },
+      "language": "Langue de la page : {language}",
+      "write": "Écrire un e-mail",
+      "invite": "Créer un lien de formule",
+      "answer": "Marquer comme traitée",
+      "reopen": "Remettre en attente",
+      "answeredAt": "Traitée : {date}",
+      "delete": "Supprimer",
+      "deleteTitle": "Supprimer la demande ?",
+      "deleteText": "La demande de {company} est supprimée définitivement.",
+      "empty": "Rien ici.",
+      "loadFailed": "Impossible de charger les demandes",
+      "saveFailed": "Impossible d’enregistrer le changement. Réessayez."
+    },
     "feedback": {
       "title": "Avis",
       "openCount": "Ouverts : {count}",

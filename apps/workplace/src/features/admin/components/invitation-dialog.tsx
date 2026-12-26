@@ -17,12 +17,17 @@ const PLAN_CODES: readonly PlanCode[] = [...PERSON_PLAN_CODES, ...COMPANY_PLAN_C
 /** `INVITATION_USES_MAX` of auth. */
 const USES_MAX = 10_000;
 
-type Props = { onMade: (invitation: AdminInvitation) => void; onClose: () => void };
+type Props = {
+  /** Chosen at first. */
+  initialPlan?: PlanCode;
+  onMade: (invitation: AdminInvitation) => void;
+  onClose: () => void;
+};
 
 /** Makes a link that gives a plan for a time. */
-export function InvitationDialog({ onMade, onClose }: Props) {
+export function InvitationDialog({ initialPlan = "PLUS", onMade, onClose }: Props) {
   const { tr } = useAdminT();
-  const [plan, setPlan] = useState<PlanCode>("PLUS");
+  const [plan, setPlan] = useState<PlanCode>(initialPlan);
   const [duration, setDuration] = useState<Duration>({ count: 1, unit: "MONTH" });
   const [maxUses, setMaxUses] = useState(1);
   const [openFor, setOpenFor] = useState<Duration>({ count: 1, unit: "MONTH" });

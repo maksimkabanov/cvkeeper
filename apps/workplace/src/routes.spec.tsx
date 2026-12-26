@@ -24,6 +24,7 @@ describe("WorkplaceRoutes", () => {
     "/admin/users",
     "/admin/plan-invitations",
     "/admin/plan-requests",
+    "/admin/business-requests",
     "/admin/feedback",
     "/admin/steps",
   ])(
@@ -51,7 +52,7 @@ describe("AdminRoutes", () => {
 
   it("lists the pages at /admin", () => {
     const html = admin("/admin");
-    for (const path of ["users", "plan-invitations", "plan-requests", "feedback"]) {
+    for (const path of ["users", "plan-invitations", "plan-requests", "business-requests", "feedback"]) {
       expect(html).toContain(`href="/admin/${path}"`);
     }
   });
@@ -61,6 +62,7 @@ describe("AdminRoutes", () => {
     ["users", adminTexts.admin.users.title],
     ["plan-invitations", adminTexts.admin.invitations.title],
     ["plan-requests", adminTexts.admin.planRequests.title],
+    ["business-requests", adminTexts.admin.businessRequests.title],
     ["feedback", adminTexts.admin.feedback.title],
   ])("opens /admin/%s with a way back", (path, title) => {
     const html = admin(`/admin/${path}`);

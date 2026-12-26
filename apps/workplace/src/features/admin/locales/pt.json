@@ -134,6 +134,37 @@
         "MANAGERS": "Limite de gestores"
       }
     },
+    "businessRequests": {
+      "title": "Pedidos de empresas",
+      "state": "Mostrar",
+      "states": {
+        "waiting": "Aguardando",
+        "answered": "Respondidos",
+        "all": "Todos"
+      },
+      "waitingCount": "Aguardando: {count}",
+      "larger": "Mais de 300 funcionários",
+      "price": "{price} por mês sem impostos",
+      "tasks": {
+        "ONE_STYLE": "Todos os currículos em um só estilo",
+        "CLIENT_OFFERS": "Apresentar pessoas a clientes",
+        "TAILORING": "Currículos para o pedido de um cliente",
+        "RECRUITING": "Currículos de candidatos",
+        "OTHER": "Outra coisa"
+      },
+      "language": "Idioma da página: {language}",
+      "write": "Escrever um e-mail",
+      "invite": "Criar um link de plano",
+      "answer": "Marcar como respondido",
+      "reopen": "Voltar a aguardar",
+      "answeredAt": "Respondido: {date}",
+      "delete": "Excluir",
+      "deleteTitle": "Excluir o pedido?",
+      "deleteText": "O pedido de {company} será excluído para sempre.",
+      "empty": "Nada por aqui.",
+      "loadFailed": "Não foi possível carregar os pedidos",
+      "saveFailed": "Não foi possível salvar a alteração. Tente de novo."
+    },
     "feedback": {
       "title": "Feedback",
       "openCount": "Abertos: {count}",
