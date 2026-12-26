@@ -28,12 +28,16 @@ export class CompanyResumesService {
          * May be empty
          */
         phone: string;
+        /**
+         * Above the resumes that name the person too, not only above the anonymous; stays as it is when left out
+         */
+        onNamedResumes?: boolean;
     }> {
         return __request(OpenAPI, {
             method: 'GET',
             url: '/api/company/brand',
             errors: {
-                403: `The user manages no company`,
+                403: `The user manages no company, where only managers are let in`,
                 404: `Companies are off`,
             },
         });
@@ -62,6 +66,10 @@ export class CompanyResumesService {
              * May be empty
              */
             phone: string;
+            /**
+             * Above the resumes that name the person too, not only above the anonymous; stays as it is when left out
+             */
+            onNamedResumes?: boolean;
         },
     ): CancelablePromise<void> {
         return __request(OpenAPI, {
@@ -70,7 +78,34 @@ export class CompanyResumesService {
             body: requestBody,
             mediaType: 'application/json',
             errors: {
-                403: `The user manages no company`,
+                403: `The user manages no company, where only managers are let in`,
+                404: `Companies are off`,
+            },
+        });
+    }
+    /**
+     * What stands above a resume that names the person
+     * For everybody in the company, to preview and print; empty when nothing does.
+     * @returns any
+     * @throws ApiError
+     */
+    public static anonymousResumesControllerNamedBrand(): CancelablePromise<{
+        /**
+         * Goes to the renderer as it is
+         */
+        brand?: {
+            name: string;
+            logo?: string;
+            website?: string;
+            email?: string;
+            phone?: string;
+        };
+    }> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/company/named-resume-brand',
+            errors: {
+                403: `The user manages no company, where only managers are let in`,
                 404: `Companies are off`,
             },
         });
@@ -102,7 +137,7 @@ export class CompanyResumesService {
             body: requestBody,
             mediaType: 'application/json',
             errors: {
-                403: `The user manages no company`,
+                403: `The user manages no company, where only managers are let in`,
                 404: `Companies are off`,
             },
         });
@@ -152,7 +187,7 @@ export class CompanyResumesService {
             body: requestBody,
             mediaType: 'application/json',
             errors: {
-                403: `The user manages no company`,
+                403: `The user manages no company, where only managers are let in`,
                 404: `Companies are off`,
             },
         });

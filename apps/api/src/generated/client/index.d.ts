@@ -28,7 +28,7 @@ export type User = $Result.DefaultSelection<Prisma.$UserPayload>
 export type Organization = $Result.DefaultSelection<Prisma.$OrganizationPayload>
 /**
  * Model OrganizationBrand
- * What a company puts above its anonymous resumes, see src/anonymous-resumes.
+ * What a company puts above its resumes, see src/anonymous-resumes.
  * Apart from `Organization`, as the logo is large.
  */
 export type OrganizationBrand = $Result.DefaultSelection<Prisma.$OrganizationBrandPayload>
@@ -5904,6 +5904,7 @@ export namespace Prisma {
     website: string | null
     email: string | null
     phone: string | null
+    onNamedResumes: boolean | null
   }
 
   export type OrganizationBrandMaxAggregateOutputType = {
@@ -5912,6 +5913,7 @@ export namespace Prisma {
     website: string | null
     email: string | null
     phone: string | null
+    onNamedResumes: boolean | null
   }
 
   export type OrganizationBrandCountAggregateOutputType = {
@@ -5920,6 +5922,7 @@ export namespace Prisma {
     website: number
     email: number
     phone: number
+    onNamedResumes: number
     _all: number
   }
 
@@ -5930,6 +5933,7 @@ export namespace Prisma {
     website?: true
     email?: true
     phone?: true
+    onNamedResumes?: true
   }
 
   export type OrganizationBrandMaxAggregateInputType = {
@@ -5938,6 +5942,7 @@ export namespace Prisma {
     website?: true
     email?: true
     phone?: true
+    onNamedResumes?: true
   }
 
   export type OrganizationBrandCountAggregateInputType = {
@@ -5946,6 +5951,7 @@ export namespace Prisma {
     website?: true
     email?: true
     phone?: true
+    onNamedResumes?: true
     _all?: true
   }
 
@@ -6027,6 +6033,7 @@ export namespace Prisma {
     website: string
     email: string
     phone: string
+    onNamedResumes: boolean
     _count: OrganizationBrandCountAggregateOutputType | null
     _min: OrganizationBrandMinAggregateOutputType | null
     _max: OrganizationBrandMaxAggregateOutputType | null
@@ -6052,6 +6059,7 @@ export namespace Prisma {
     website?: boolean
     email?: boolean
     phone?: boolean
+    onNamedResumes?: boolean
     organization?: boolean | OrganizationDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["organizationBrand"]>
 
@@ -6061,6 +6069,7 @@ export namespace Prisma {
     website?: boolean
     email?: boolean
     phone?: boolean
+    onNamedResumes?: boolean
     organization?: boolean | OrganizationDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["organizationBrand"]>
 
@@ -6070,6 +6079,7 @@ export namespace Prisma {
     website?: boolean
     email?: boolean
     phone?: boolean
+    onNamedResumes?: boolean
     organization?: boolean | OrganizationDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["organizationBrand"]>
 
@@ -6079,9 +6089,10 @@ export namespace Prisma {
     website?: boolean
     email?: boolean
     phone?: boolean
+    onNamedResumes?: boolean
   }
 
-  export type OrganizationBrandOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"organizationId" | "logo" | "website" | "email" | "phone", ExtArgs["result"]["organizationBrand"]>
+  export type OrganizationBrandOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"organizationId" | "logo" | "website" | "email" | "phone" | "onNamedResumes", ExtArgs["result"]["organizationBrand"]>
   export type OrganizationBrandInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     organization?: boolean | OrganizationDefaultArgs<ExtArgs>
   }
@@ -6106,6 +6117,10 @@ export namespace Prisma {
       website: string
       email: string
       phone: string
+      /**
+       * Above the resumes that name the person too, not only above the anonymous.
+       */
+      onNamedResumes: boolean
     }, ExtArgs["result"]["organizationBrand"]>
     composites: {}
   }
@@ -6535,6 +6550,7 @@ export namespace Prisma {
     readonly website: FieldRef<"OrganizationBrand", 'String'>
     readonly email: FieldRef<"OrganizationBrand", 'String'>
     readonly phone: FieldRef<"OrganizationBrand", 'String'>
+    readonly onNamedResumes: FieldRef<"OrganizationBrand", 'Boolean'>
   }
     
 
@@ -27056,7 +27072,8 @@ export namespace Prisma {
     logo: 'logo',
     website: 'website',
     email: 'email',
-    phone: 'phone'
+    phone: 'phone',
+    onNamedResumes: 'onNamedResumes'
   };
 
   export type OrganizationBrandScalarFieldEnum = (typeof OrganizationBrandScalarFieldEnum)[keyof typeof OrganizationBrandScalarFieldEnum]
@@ -27418,6 +27435,13 @@ export namespace Prisma {
 
 
   /**
+   * Reference to a field of type 'Boolean'
+   */
+  export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
+    
+
+
+  /**
    * Reference to a field of type 'ManagerRole'
    */
   export type EnumManagerRoleFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ManagerRole'>
@@ -27442,13 +27466,6 @@ export namespace Prisma {
    * Reference to a field of type 'QueryMode'
    */
   export type EnumQueryModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'QueryMode'>
-    
-
-
-  /**
-   * Reference to a field of type 'Boolean'
-   */
-  export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
     
 
 
@@ -27786,6 +27803,7 @@ export namespace Prisma {
     website?: StringFilter<"OrganizationBrand"> | string
     email?: StringFilter<"OrganizationBrand"> | string
     phone?: StringFilter<"OrganizationBrand"> | string
+    onNamedResumes?: BoolFilter<"OrganizationBrand"> | boolean
     organization?: XOR<OrganizationScalarRelationFilter, OrganizationWhereInput>
   }
 
@@ -27795,6 +27813,7 @@ export namespace Prisma {
     website?: SortOrder
     email?: SortOrder
     phone?: SortOrder
+    onNamedResumes?: SortOrder
     organization?: OrganizationOrderByWithRelationInput
   }
 
@@ -27807,6 +27826,7 @@ export namespace Prisma {
     website?: StringFilter<"OrganizationBrand"> | string
     email?: StringFilter<"OrganizationBrand"> | string
     phone?: StringFilter<"OrganizationBrand"> | string
+    onNamedResumes?: BoolFilter<"OrganizationBrand"> | boolean
     organization?: XOR<OrganizationScalarRelationFilter, OrganizationWhereInput>
   }, "organizationId">
 
@@ -27816,6 +27836,7 @@ export namespace Prisma {
     website?: SortOrder
     email?: SortOrder
     phone?: SortOrder
+    onNamedResumes?: SortOrder
     _count?: OrganizationBrandCountOrderByAggregateInput
     _max?: OrganizationBrandMaxOrderByAggregateInput
     _min?: OrganizationBrandMinOrderByAggregateInput
@@ -27830,6 +27851,7 @@ export namespace Prisma {
     website?: StringWithAggregatesFilter<"OrganizationBrand"> | string
     email?: StringWithAggregatesFilter<"OrganizationBrand"> | string
     phone?: StringWithAggregatesFilter<"OrganizationBrand"> | string
+    onNamedResumes?: BoolWithAggregatesFilter<"OrganizationBrand"> | boolean
   }
 
   export type ClientNameWhereInput = {
@@ -29436,6 +29458,7 @@ export namespace Prisma {
     website?: string
     email?: string
     phone?: string
+    onNamedResumes?: boolean
     organization: OrganizationCreateNestedOneWithoutBrandInput
   }
 
@@ -29445,6 +29468,7 @@ export namespace Prisma {
     website?: string
     email?: string
     phone?: string
+    onNamedResumes?: boolean
   }
 
   export type OrganizationBrandUpdateInput = {
@@ -29452,6 +29476,7 @@ export namespace Prisma {
     website?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     phone?: StringFieldUpdateOperationsInput | string
+    onNamedResumes?: BoolFieldUpdateOperationsInput | boolean
     organization?: OrganizationUpdateOneRequiredWithoutBrandNestedInput
   }
 
@@ -29461,6 +29486,7 @@ export namespace Prisma {
     website?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     phone?: StringFieldUpdateOperationsInput | string
+    onNamedResumes?: BoolFieldUpdateOperationsInput | boolean
   }
 
   export type OrganizationBrandCreateManyInput = {
@@ -29469,6 +29495,7 @@ export namespace Prisma {
     website?: string
     email?: string
     phone?: string
+    onNamedResumes?: boolean
   }
 
   export type OrganizationBrandUpdateManyMutationInput = {
@@ -29476,6 +29503,7 @@ export namespace Prisma {
     website?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     phone?: StringFieldUpdateOperationsInput | string
+    onNamedResumes?: BoolFieldUpdateOperationsInput | boolean
   }
 
   export type OrganizationBrandUncheckedUpdateManyInput = {
@@ -29484,6 +29512,7 @@ export namespace Prisma {
     website?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     phone?: StringFieldUpdateOperationsInput | string
+    onNamedResumes?: BoolFieldUpdateOperationsInput | boolean
   }
 
   export type ClientNameCreateInput = {
@@ -31323,6 +31352,11 @@ export namespace Prisma {
     _max?: NestedIntFilter<$PrismaModel>
   }
 
+  export type BoolFilter<$PrismaModel = never> = {
+    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
+    not?: NestedBoolFilter<$PrismaModel> | boolean
+  }
+
   export type OrganizationScalarRelationFilter = {
     is?: OrganizationWhereInput
     isNot?: OrganizationWhereInput
@@ -31334,6 +31368,7 @@ export namespace Prisma {
     website?: SortOrder
     email?: SortOrder
     phone?: SortOrder
+    onNamedResumes?: SortOrder
   }
 
   export type OrganizationBrandMaxOrderByAggregateInput = {
@@ -31342,6 +31377,7 @@ export namespace Prisma {
     website?: SortOrder
     email?: SortOrder
     phone?: SortOrder
+    onNamedResumes?: SortOrder
   }
 
   export type OrganizationBrandMinOrderByAggregateInput = {
@@ -31350,6 +31386,15 @@ export namespace Prisma {
     website?: SortOrder
     email?: SortOrder
     phone?: SortOrder
+    onNamedResumes?: SortOrder
+  }
+
+  export type BoolWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
+    not?: NestedBoolWithAggregatesFilter<$PrismaModel> | boolean
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedBoolFilter<$PrismaModel>
+    _max?: NestedBoolFilter<$PrismaModel>
   }
 
   export type ClientNameOrganizationIdKeyCompoundUniqueInput = {
@@ -32031,11 +32076,6 @@ export namespace Prisma {
     isEmpty?: boolean
   }
 
-  export type BoolFilter<$PrismaModel = never> = {
-    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
-    not?: NestedBoolFilter<$PrismaModel> | boolean
-  }
-
   export type EnumLinkAccessFilter<$PrismaModel = never> = {
     equals?: $Enums.LinkAccess | EnumLinkAccessFieldRefInput<$PrismaModel>
     in?: $Enums.LinkAccess[] | ListEnumLinkAccessFieldRefInput<$PrismaModel>
@@ -32095,14 +32135,6 @@ export namespace Prisma {
     createdById?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
-  }
-
-  export type BoolWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
-    not?: NestedBoolWithAggregatesFilter<$PrismaModel> | boolean
-    _count?: NestedIntFilter<$PrismaModel>
-    _min?: NestedBoolFilter<$PrismaModel>
-    _max?: NestedBoolFilter<$PrismaModel>
   }
 
   export type EnumLinkAccessWithAggregatesFilter<$PrismaModel = never> = {
@@ -33216,6 +33248,10 @@ export namespace Prisma {
     connect?: OrganizationWhereUniqueInput
   }
 
+  export type BoolFieldUpdateOperationsInput = {
+    set?: boolean
+  }
+
   export type OrganizationUpdateOneRequiredWithoutBrandNestedInput = {
     create?: XOR<OrganizationCreateWithoutBrandInput, OrganizationUncheckedCreateWithoutBrandInput>
     connectOrCreate?: OrganizationCreateOrConnectWithoutBrandInput
@@ -33973,10 +34009,6 @@ export namespace Prisma {
     push?: string | string[]
   }
 
-  export type BoolFieldUpdateOperationsInput = {
-    set?: boolean
-  }
-
   export type EnumLinkAccessFieldUpdateOperationsInput = {
     set?: $Enums.LinkAccess
   }
@@ -34570,6 +34602,19 @@ export namespace Prisma {
     not?: NestedFloatFilter<$PrismaModel> | number
   }
 
+  export type NestedBoolFilter<$PrismaModel = never> = {
+    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
+    not?: NestedBoolFilter<$PrismaModel> | boolean
+  }
+
+  export type NestedBoolWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
+    not?: NestedBoolWithAggregatesFilter<$PrismaModel> | boolean
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedBoolFilter<$PrismaModel>
+    _max?: NestedBoolFilter<$PrismaModel>
+  }
+
   export type NestedEnumManagerRoleFilter<$PrismaModel = never> = {
     equals?: $Enums.ManagerRole | EnumManagerRoleFieldRefInput<$PrismaModel>
     in?: $Enums.ManagerRole[] | ListEnumManagerRoleFieldRefInput<$PrismaModel>
@@ -34758,24 +34803,11 @@ export namespace Prisma {
     _max?: NestedEnumNotificationTypeFilter<$PrismaModel>
   }
 
-  export type NestedBoolFilter<$PrismaModel = never> = {
-    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
-    not?: NestedBoolFilter<$PrismaModel> | boolean
-  }
-
   export type NestedEnumLinkAccessFilter<$PrismaModel = never> = {
     equals?: $Enums.LinkAccess | EnumLinkAccessFieldRefInput<$PrismaModel>
     in?: $Enums.LinkAccess[] | ListEnumLinkAccessFieldRefInput<$PrismaModel>
     notIn?: $Enums.LinkAccess[] | ListEnumLinkAccessFieldRefInput<$PrismaModel>
     not?: NestedEnumLinkAccessFilter<$PrismaModel> | $Enums.LinkAccess
-  }
-
-  export type NestedBoolWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: boolean | BooleanFieldRefInput<$PrismaModel>
-    not?: NestedBoolWithAggregatesFilter<$PrismaModel> | boolean
-    _count?: NestedIntFilter<$PrismaModel>
-    _min?: NestedBoolFilter<$PrismaModel>
-    _max?: NestedBoolFilter<$PrismaModel>
   }
 
   export type NestedEnumLinkAccessWithAggregatesFilter<$PrismaModel = never> = {
@@ -35802,6 +35834,7 @@ export namespace Prisma {
     website?: string
     email?: string
     phone?: string
+    onNamedResumes?: boolean
   }
 
   export type OrganizationBrandUncheckedCreateWithoutOrganizationInput = {
@@ -35809,6 +35842,7 @@ export namespace Prisma {
     website?: string
     email?: string
     phone?: string
+    onNamedResumes?: boolean
   }
 
   export type OrganizationBrandCreateOrConnectWithoutOrganizationInput = {
@@ -36061,6 +36095,7 @@ export namespace Prisma {
     website?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     phone?: StringFieldUpdateOperationsInput | string
+    onNamedResumes?: BoolFieldUpdateOperationsInput | boolean
   }
 
   export type OrganizationBrandUncheckedUpdateWithoutOrganizationInput = {
@@ -36068,6 +36103,7 @@ export namespace Prisma {
     website?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     phone?: StringFieldUpdateOperationsInput | string
+    onNamedResumes?: BoolFieldUpdateOperationsInput | boolean
   }
 
   export type ClientNameUpsertWithWhereUniqueWithoutOrganizationInput = {
