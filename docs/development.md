@@ -57,6 +57,7 @@ The commands used every day are in [`AGENTS.md`](../AGENTS.md).
 ## Tests of single packages
 
 - Unit tests of the API client: `pnpm --filter @repo/api-client test` (Vitest, `*.spec.ts` next to the code)
+- Unit tests of the search over the features on the site: `pnpm --filter web test` (Vitest)
 - Unit tests of the choice of a language: `pnpm --filter @repo/i18n test` (Vitest)
 - Unit tests of the paginator: `pnpm --filter @repo/resume-paginator test` (Vitest; the DOM side has no unit tests, check
   page breaks in a browser)
