@@ -282,7 +282,8 @@ export const JobType: {
   PRINT: 'PRINT',
   SHARED_PRINT: 'SHARED_PRINT',
   TAILOR: 'TAILOR',
-  WORD_ANSWERS: 'WORD_ANSWERS'
+  WORD_ANSWERS: 'WORD_ANSWERS',
+  LETTER: 'LETTER'
 };
 
 export type JobType = (typeof JobType)[keyof typeof JobType]
@@ -26000,7 +26001,7 @@ export namespace Prisma {
       /**
        * What was read, kept until the user saves it or it expires. Of a PRINT:
        * `{ disposition }`, the `Content-Disposition` of its PDF. Of a TAILOR: the
-       * suggested edits, see `StoredTailoring`.
+       * suggested edits, see `StoredTailoring`. Of a LETTER: `StoredLetter`.
        */
       result: Prisma.JsonValue | null
       /**
@@ -26059,7 +26060,7 @@ export namespace Prisma {
        */
       contentHash: string | null
       /**
-       * Of a TAILOR: its profile, whose texts go with it when it is deleted.
+       * Of a TAILOR or a LETTER: its profile, whose texts go with it when it is deleted.
        */
       profileDataId: string | null
       /**
@@ -26084,7 +26085,7 @@ export namespace Prisma {
        */
       usedAt: Date | null
       /**
-       * Of a TAILOR: when the user first saw how it ended. Until then the app
+       * Of a TAILOR or a LETTER: when the user first saw how it ended. Until then the app
        * tells about it on every page.
        */
       seenAt: Date | null

@@ -38,13 +38,13 @@ const REPLACEABLE: [RegExp, number][] = [
 const KEYWORD_LIST = /^(\/(?:work|projects|skills)\/\d+)\/keywords$/;
 
 /** At least a field of `basics` or an entry: a whole section proves nothing. */
-const EVIDENCE = /^\/[^/]+\/[^/]+/;
+export const EVIDENCE = /^\/[^/]+\/[^/]+/;
 
 /** Links between entries: their digits are no facts. */
 const NOT_FACTS = new Set(['id', 'workId']);
 
 /** The value a JSON Pointer names; undefined when there is none. */
-function valueAt(document: unknown, pointer: string): unknown {
+export function valueAt(document: unknown, pointer: string): unknown {
   if (!pointer.startsWith('/')) return undefined;
   let value = document;
   for (const part of pointer.slice(1).split('/')) {

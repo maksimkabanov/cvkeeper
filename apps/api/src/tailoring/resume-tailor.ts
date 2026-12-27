@@ -1,4 +1,5 @@
 import type { ResumeLanguage } from '../resume-settings/resume-settings.dto';
+import type { Letter, LetterInput } from './letter';
 import type { WordedAnswer, WordingInput } from './wording';
 
 /** Why the texts of the user cannot be worked with. */
@@ -73,4 +74,7 @@ export abstract class ResumeTailor {
 
   /** Words what a person says about requirements; throws as `tailor` does. */
   abstract word(input: WordingInput): Promise<WordedAnswer[]>;
+
+  /** Writes a cover letter; throws as `tailor` does. */
+  abstract write(input: LetterInput): Promise<Letter>;
 }

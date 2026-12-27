@@ -70,7 +70,8 @@ type ForVersion = { profileUpdatedAt: string };
 
 export type ClaimedTailoring = Run & { input: TailoringInput & ForVersion };
 
-export type StoredTailoring = Tailoring & ForVersion;
+/** `vacancyText`: for the next request about the same vacancy, see `LetterQueue.lastVacancy`. */
+export type StoredTailoring = Tailoring & ForVersion & { vacancyText?: string };
 
 const conflict = (code: TailoringConflictDto['code'], message: string) => {
   const body: TailoringConflictDto = {
@@ -376,7 +377,7 @@ export class TailorQueue extends JobQueue {
   async result(
     userId: string,
     id: string,
-  ): Promise<StoredTailoring | undefined> {
+  ): Promise<(Tailoring & ForVersion) | undefined> {
     const job = await this.prisma.job.findFirst({
       where: {
         id,
@@ -388,7 +389,9 @@ export class TailorQueue extends JobQueue {
       },
       select: { result: true },
     });
-    return job ? (job.result as StoredTailoring) : undefined;
+    if (!job) return undefined;
+    const { vacancyText: _text, ...edits } = job.result as StoredTailoring;
+    return edits;
   }
 
   claim(): Promise<ClaimedTailoring | undefined> {
@@ -403,12 +406,45 @@ export class TailorQueue extends JobQueue {
     { input, ...run }: ClaimedTailoring,
     tailoring: Tailoring,
   ): Promise<boolean> {
-    const { profileUpdatedAt } = input;
-    const result: StoredTailoring = { ...tailoring, profileUpdatedAt };
+    const { profileUpdatedAt, vacancy: vacancyText } = input;
+    const result: StoredTailoring = {
+      ...tailoring,
+      profileUpdatedAt,
+      vacancyText,
+    };
     // A model may write what the database refuses, after it has been paid
     return this.finishDone(run, {
       result: storable(result) as Prisma.InputJsonObject,
     });
+  }
+
+  /**
+   * Forgets the edits, but not the vacancy: who has saved them may want a letter
+   * next. Without its profile no other query finds the job, and it expires.
+   */
+  override async dismiss(userId: string, id: string): Promise<boolean> {
+    const edited = {
+      id,
+      createdById: userId,
+      type: TYPE,
+      status: JobStatus.DONE,
+      profileDataId: { not: null },
+    };
+    const job = await this.prisma.job.findFirst({
+      where: edited,
+      select: { result: true },
+    });
+    const vacancyText = (job?.result as StoredTailoring | undefined)
+      ?.vacancyText;
+    if (vacancyText === undefined) return super.dismiss(userId, id);
+    const [{ count }] = await this.prisma.$transaction([
+      this.prisma.job.updateMany({
+        where: edited,
+        data: { result: { vacancyText }, profileDataId: null },
+      }),
+      this.prisma.job.deleteMany({ where: { tailoringId: id } }),
+    ]);
+    return count > 0;
   }
 
   /** Ends the job without edits and gives the use back to the user. */
