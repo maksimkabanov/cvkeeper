@@ -115,25 +115,8 @@
     "hero": {
       "title": "Un currículum.",
       "titleAccent": "Una versión para cada oferta.",
-      "subtitle": "Un creador de currículums gratuito. Guarda toda tu experiencia en un solo lugar y, para cada oferta, haz una copia que muestre lo que busca esa empresa.",
+      "subtitle": "Un creador de currículums gratuito. Toda tu experiencia en un solo lugar y una copia para cada oferta.",
       "account": "¿Ya tienes cuenta?",
-      "steps": {
-        "title": "Cómo funciona",
-        "items": [
-          {
-            "title": "Crea una cuenta",
-            "text": "Gratis y sin tarjeta"
-          },
-          {
-            "title": "Cuenta tu experiencia",
-            "text": "Escríbela o sube un PDF antiguo"
-          },
-          {
-            "title": "Haz una versión y descarga el PDF",
-            "text": "Edita una copia para la oferta y elige plantilla"
-          }
-        ]
-      },
       "imageAlt": "El mismo currículum en la plantilla {template}",
       "example": {
         "label": "¿Para qué oferta es esta versión?",
@@ -176,54 +159,37 @@
           "Fui mentor de cinco desarrolladores",
           "Dividí las entregas: cuatro equipos publican por su cuenta"
         ]
+      },
+      "list": "Qué puedes hacer aquí"
+    },
+    "functions": {
+      "tailor": {
+        "note": "La IA propone cambios, tú eliges",
+        "text": "Pega su texto. La IA muestra qué destacar y de qué parte de tu currículum sale. Tú aceptas o rechazas cada cambio."
+      },
+      "pdf-import": {
+        "note": "O de LinkedIn, en 10–20 segundos",
+        "text": "Sube el archivo y la IA rellena los campos: tú solo los revisas. También sirve un perfil de LinkedIn guardado como PDF."
+      },
+      "versions": {
+        "note": "El original se queda como estaba",
+        "text": "Copia el currículum principal y pon primero lo que pide esta oferta. En la aplicación, cada versión se llama perfil."
+      },
+      "share": {
+        "note": "Una corrección se ve al instante",
+        "text": "Corrígelo y guarda. Quien abra el enlace verá la versión nueva y podrá descargar un PDF."
+      },
+      "find-and-replace": {
+        "note": "Ves cada cambio antes de guardarlo",
+        "text": "No. Reemplázala en todas a la vez o solo en las versiones que marques."
+      },
+      "templates": {
+        "note": "Cinco plantillas, tu color y tu foto",
+        "text": "No. Elige otra plantilla y las páginas se maquetan solas."
       }
     },
-    "versions": {
-      "title": "¿Otra oferta? Cambia una copia, no el original",
-      "text": "Copia tu currículum principal y destaca lo que busca esa empresa. El principal se queda como estaba.",
-      "base": {
-        "name": "Currículum principal",
-        "position": "Desarrollo full stack",
-        "skills": ["React", "Node.js", "PostgreSQL"]
-      },
-      "copies": [
-        {
-          "name": "Para Northwind Analytics",
-          "position": "Desarrollo backend",
-          "skills": ["Node.js", "PostgreSQL", "React"]
-        },
-        {
-          "name": "Para Lumen Health",
-          "position": "Desarrollo frontend",
-          "skills": ["React", "TypeScript", "Accesibilidad"]
-        }
-      ],
-      "points": [
-        {
-          "title": "¿Te piden un cambio?",
-          "text": "Abre la versión de esa empresa, corrígela y vuelve a descargar el PDF. Si enviaste un enlace en lugar de un archivo, basta con guardar."
-        },
-        {
-          "title": "¿React.js en un sitio y React en otro?",
-          "text": "Reemplázalo en todas las versiones a la vez. Ves cada cambio antes de guardarlo."
-        },
-        {
-          "title": "¿Muchas candidaturas?",
-          "text": "Agrupa las versiones por oferta y encontrarás enseguida la que buscas."
-        }
-      ],
-      "note": "En la aplicación, cada versión se llama perfil."
-    },
+    "more": "Más información",
     "tailoring": {
-      "title": "¿Has encontrado una oferta? Mira qué cambiar",
-      "text": "Pega su texto: la IA lo compara con tu currículum y propone cambios. Tú aceptas o rechazas cada uno.",
-      "points": [
-        "Destaca lo que tienes pero es fácil pasar por alto",
-        "Junto a cada cambio ves de qué parte del currículum sale",
-        "Lo que te falta se convierte en una pregunta, no en un invento"
-      ],
-      "limit": "3 ofertas cada 30 días",
-      "more": "Ver un ejemplo",
       "mock": {
         "asksFor": "La oferta pide: páginas web más rápidas",
         "before": "Trabajé en el catálogo de la tienda en línea",
@@ -235,18 +201,6 @@
       }
     },
     "pdf": {
-      "title": "Empieza con el currículum que ya tienes",
-      "text": "No hace falta volver a escribirlo todo. La IA lee el archivo y rellena los campos, normalmente en 10–20 segundos.",
-      "points": [
-        "Trabajos, proyectos, habilidades y estudios, cada uno en su sitio",
-        "Tú revisas el resultado: la IA puede equivocarse",
-        "El archivo se borra en cuanto se lee"
-      ],
-      "linkedin": {
-        "title": "¿No tienes currículum, pero sí perfil de LinkedIn?",
-        "text": "En un ordenador, abre tu perfil, guárdalo como PDF desde su menú y sube ese archivo. LinkedIn solo incluye algunas de tus habilidades: añade las demás."
-      },
-      "limit": "3 archivos cada 30 días, de hasta unas 10 páginas",
       "file": "CV_final_2.pdf",
       "mock": {
         "position": "Puesto",
@@ -256,10 +210,34 @@
         "periodValue": "abr 2021 – actualidad"
       }
     },
-    "look": {
-      "title": "Cinco plantillas para cualquier versión",
-      "text": "Tu color, tu foto y títulos en tres idiomas. El texto no cambia.",
-      "all": "Comparar las plantillas"
+    "share": {
+      "name": "Currículum para Northwind",
+      "sent": "Enviado el lunes",
+      "before": "Dirigí un equipo de 3 personas",
+      "after": "Dirigí un equipo de 5 personas",
+      "saved": "Guardado. El mismo enlace muestra la versión nueva"
+    },
+    "replace": {
+      "find": "Buscar",
+      "replacement": "Reemplazar por",
+      "rows": [
+        {
+          "who": "Para Northwind Analytics",
+          "before": "Migración de 12 servicios a",
+          "after": ""
+        },
+        {
+          "who": "Para Lumen Health",
+          "before": "Configuración de",
+          "after": "para los entornos de prueba"
+        },
+        {
+          "who": "Currículum principal",
+          "before": "Migración de 12 servicios a",
+          "after": ""
+        }
+      ],
+      "button": "Reemplazar: 2"
     },
     "business": {
       "title": "¿Envías currículums de tu equipo a clientes?",
@@ -271,7 +249,7 @@
       "items": [
         {
           "title": "Gratis y sin tarjeta",
-          "text": "Hasta 5 versiones, y 20 PDF cada 30 días."
+          "text": "5 versiones y, cada 30 días, 20 PDF, 3 importaciones de PDF y adaptación a 3 ofertas."
         },
         {
           "title": "Llévatelo o bórralo",
