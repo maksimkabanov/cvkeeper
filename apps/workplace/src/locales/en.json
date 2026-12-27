@@ -689,7 +689,11 @@
   },
   "resumeEditor": {
     "downloadPdf": "Download PDF",
-    "pdfsTooFew": "You have chosen {count} profiles, but only {remaining} PDFs are left. Choose fewer.",
+    "pdfsTooFew": "Not enough PDFs left: {remaining}. Choose fewer profiles. Those you have downloaded lately and not changed do not count.",
+    "pdfAgainFree": "Downloading an unchanged resume again within 7 days is free.",
+    "spendTitle": "Spend one of the last PDFs?",
+    "spendText": "Check the pages of the resume before you download it: after a change, the next download counts again.",
+    "spendCancel": "Not now",
     "pdfsMaking": "Making PDF {number} of {count}",
     "pdfsStay": "They will download as one file. Please keep this tab open.",
     "pdfsPartly": "Only {ready} of {count} PDFs are in the file.",
