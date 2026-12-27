@@ -8,7 +8,7 @@ export type PrintJob = Awaited<ReturnType<typeof PrintsService.printsControllerA
 
 const JOBS = "/api/prints/jobs";
 
-/** A printed PDF, which the API keeps for an hour. */
+/** A printed PDF, which the API keeps for a week. */
 export type PrintedResume = { pdf: Blob; open: () => Promise<void> };
 
 /** Requests in a row that may get no answer before the print is given up. */
@@ -16,8 +16,9 @@ const LOST_ANSWERS_MAX = 5;
 const RETRY_DELAY_MS = 2_000;
 
 /**
- * Asks for an A4 PDF of the resume, counted against the user's limit. Never
- * repeat it: each request counts another print.
+ * Asks for an A4 PDF of the resume, counted against the user's limit unless
+ * the API still has the PDF of the same resume. Never repeat it: the PDF may be
+ * gone, and the request then counts another print.
  *
  * Asked with axios itself: the generated client reads every answer as text,
  * which breaks binary data. The global axios instance still refreshes the

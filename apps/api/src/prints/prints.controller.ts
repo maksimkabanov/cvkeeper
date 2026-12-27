@@ -51,7 +51,8 @@ export class PrintsController {
     summary: 'Put a print of a resume into the queue, counted by the limit',
     description:
       'Takes the body of `POST /api/render/preview`; the renderer checks it ' +
-      'when the print runs. A print that gives no PDF is not counted.',
+      'when the print runs. A print that gives no PDF is not counted, nor is ' +
+      'the same resume again while its PDF is kept: the answer is that print.',
   })
   @ApiBody({ schema: { type: 'object', additionalProperties: true } })
   @ApiResponse({ status: 202, type: PrintJobDto })
@@ -94,7 +95,7 @@ export class PrintsController {
   }
 
   @Get('jobs/:id/pdf')
-  @ApiOperation({ summary: 'The PDF of a print, kept for an hour' })
+  @ApiOperation({ summary: 'The PDF of a print, kept for 7 days' })
   @ApiProduces('application/pdf')
   @ApiResponse({
     status: 200,
@@ -115,7 +116,7 @@ export class PrintsController {
     summary: 'Print a resume to an A4 PDF within one request',
     description:
       'The same queue as `POST /api/prints/jobs`, but the answer is the PDF. ' +
-      'A print that takes over 50 seconds is given up.',
+      'After 50 seconds it answers 503.',
   })
   @ApiBody({ schema: { type: 'object', additionalProperties: true } })
   @ApiProduces('application/pdf')

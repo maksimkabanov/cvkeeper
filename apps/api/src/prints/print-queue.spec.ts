@@ -114,7 +114,7 @@ describe('PrintQueue', () => {
     });
 
     job.updateMany.mockResolvedValue({ count: 0 });
-    await expect(queue.abandon('job-1')).resolves.toBe(false);
+    await expect(queue.fail(RUN, 'FAILED')).resolves.toBe(false);
     expect(entitlements.giveBack).toHaveBeenCalledTimes(1);
   });
 });

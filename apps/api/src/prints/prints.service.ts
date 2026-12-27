@@ -84,7 +84,8 @@ export class PrintsService {
 
   /**
    * Prints within one request, for pages of the workplace that know no jobs.
-   * A print that takes too long is given up, as nobody would fetch its PDF.
+   * One that takes too long is left to the queue: another tab may wait for the
+   * same print, and without one it is given up like any other.
    */
   async print(
     account: Account,
@@ -93,22 +94,16 @@ export class PrintsService {
   ): Promise<PrintedPdf> {
     const { userId } = account;
     const { id } = await this.add(account, request);
-    let job = await this.wait(userId, id, { waitMs });
+    const job = await this.wait(userId, id, { waitMs });
     if (!isOver(job)) {
-      if (await this.queue.abandon(id)) {
-        const error = new ServiceUnavailableException(
-          'Printing took too long, try again',
-        );
-        reportError(error, { operation: 'print-queue' });
-        throw error;
-      }
-      // It ended at the last moment
-      job = await this.job(userId, id);
+      const error = new ServiceUnavailableException(
+        'Printing took too long, try again',
+      );
+      reportError(error, { operation: 'print-queue' });
+      throw error;
     }
     if (job.status === JobStatus.DONE) {
-      const printed = await this.pdf(userId, id);
-      await this.queue.dismiss(userId, id);
-      return printed;
+      return this.pdf(userId, id);
     }
     throw job.problem === 'REFUSED'
       ? new UnprocessableEntityException('The document cannot be printed')

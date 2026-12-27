@@ -1,10 +1,11 @@
 import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import type { Account } from '@repo/common-auth';
 import { Entitlements } from '../entitlements/entitlements.service';
-import { JobStatus, JobType } from '../generated/client';
+import { JobStatus, JobType, type Prisma } from '../generated/client';
 import { ACTIVE, JobQueue, type Run } from '../jobs/job-queue';
 import { PrismaService } from '../prisma.service';
 import { UsersService } from '../users/users.service';
+import { contentHashOf } from './content-hash';
 import type { PrintJobDto, PrintProblem } from './dto/print-job.dto';
 import type { PrintedPdf } from './renderer-client';
 
@@ -43,7 +44,13 @@ const RETRY_DELAY_MS = 5_000;
 const WAIT_MAX_MS = 15 * 60 * 1000;
 
 /** The privacy policy promises it. */
-export const PDF_KEPT_MS = 60 * 60 * 1000;
+export const PDF_KEPT_MS = 7 * 24 * 60 * 60 * 1000;
+
+/**
+ * What a PDF given out again has left at least: a browser inside an app fetches
+ * it only when the user taps a button.
+ */
+const FETCH_MS = 60 * 60 * 1000;
 
 const TYPE = JobType.PRINT;
 
@@ -77,13 +84,20 @@ export class PrintQueue extends JobQueue {
     });
   }
 
-  /** Stores the request and counts the print in one transaction. */
+  /**
+   * Stores the request and counts the print in one transaction. The same resume
+   * again is the print that is there, which costs nothing, also over the limit.
+   */
   async add(account: Account, request: unknown): Promise<string> {
+    const contentHash = contentHashOf(request);
     // Prints the user has left must not count against this one
     await this.cancelAbandoned(account.userId);
     return this.prisma.$transaction(
       async (tx) => {
+        // Also makes two clicks wait for each other
         await this.users.lockActive(tx, account.userId);
+        const same = await this.reuse(tx, account.userId, contentHash);
+        if (same) return same;
         const mine = await tx.job.count({
           where: {
             createdById: account.userId,
@@ -108,6 +122,7 @@ export class PrintQueue extends JobQueue {
             createdById: account.userId,
             type: TYPE,
             fileName: '',
+            contentHash,
             // Bytes, as JSONB refuses the NUL characters a text may have
             file: new Uint8Array(Buffer.from(JSON.stringify(request))),
             usePeriodStart: use.periodStart,
@@ -121,6 +136,44 @@ export class PrintQueue extends JobQueue {
       // Many prints at once wait for a connection instead of failing
       { maxWait: 15_000, timeout: 15_000 },
     );
+  }
+
+  /** The print of the same content that waits, runs or has its PDF, kept for who asks now. */
+  private async reuse(
+    tx: Prisma.TransactionClient,
+    userId: string,
+    contentHash: string,
+  ): Promise<string | undefined> {
+    const now = Date.now();
+    const states = [
+      {
+        where: { status: { in: ACTIVE } },
+        data: { keptUntil: new Date(now + FIRST_AWAY_MS) },
+      },
+      // Second, as the print may end in between
+      {
+        where: {
+          status: JobStatus.DONE,
+          finishedAt: { gt: new Date(now - PDF_KEPT_MS + FETCH_MS) },
+        },
+        data: { usedAt: new Date(now) },
+      },
+    ];
+    for (const { where, data } of states) {
+      const same = { ...where, createdById: userId, type: TYPE, contentHash };
+      const job = await tx.job.findFirst({
+        where: same,
+        select: { id: true },
+      });
+      if (!job) continue;
+      // Asked again: it may be over, or deleted for room
+      const { count } = await tx.job.updateMany({
+        where: { ...same, id: job.id },
+        data,
+      });
+      if (count > 0) return job.id;
+    }
+    return undefined;
   }
 
   async find(userId: string, id: string): Promise<PrintJobDto | undefined> {
@@ -271,10 +324,5 @@ export class PrintQueue extends JobQueue {
   /** Ends the job without a PDF and gives the print back to the user. */
   fail(run: Run, problem: PrintProblem): Promise<boolean> {
     return this.finishFailed(run, problem);
-  }
-
-  /** Ends a print nobody waits for any more. False when it was over. */
-  abandon(id: string): Promise<boolean> {
-    return this.finishFailed({ id }, 'FAILED');
   }
 }

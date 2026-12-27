@@ -24,10 +24,8 @@ describe('PrintsService', () => {
     add: jest.fn(),
     find: jest.fn(),
     pdf: jest.fn(),
-    dismiss: jest.fn(),
     keep: jest.fn(),
     secondsLeft: jest.fn(),
-    abandon: jest.fn(),
   };
   const worker = {
     wake: jest.fn(),
@@ -104,29 +102,17 @@ describe('PrintsService', () => {
   });
 
   describe('within one request', () => {
-    it('gives the PDF and does not keep it', async () => {
+    it('gives the PDF', async () => {
       queue.find.mockResolvedValue(state('DONE'));
       await expect(service.print(ACCOUNT, {})).resolves.toBe(PRINTED);
-      expect(queue.dismiss).toHaveBeenCalledWith('user-a', 'job-1');
     });
 
-    it('gives up and reports a print that takes too long', async () => {
+    it('stops waiting for a print that takes too long and reports it', async () => {
       queue.find.mockResolvedValue(state('RUNNING'));
-      queue.abandon.mockResolvedValue(true);
       await expect(service.print(ACCOUNT, {}, 0)).rejects.toThrow(
         ServiceUnavailableException,
       );
       expect(reportError).toHaveBeenCalledTimes(1);
-    });
-
-    it('takes a PDF that came at the last moment', async () => {
-      queue.find
-        .mockResolvedValueOnce(state('QUEUED'))
-        .mockResolvedValueOnce(state('RUNNING'))
-        .mockResolvedValue(state('DONE'));
-      queue.abandon.mockResolvedValue(false);
-      await expect(service.print(ACCOUNT, {}, 0)).resolves.toBe(PRINTED);
-      expect(reportError).not.toHaveBeenCalled();
     });
 
     it('tells a wrong request from a failure', async () => {
