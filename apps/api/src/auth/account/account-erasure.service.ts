@@ -72,6 +72,7 @@ export class AccountErasure {
           name: '',
           email: null,
           passwordHash: null,
+          googleSub: null,
           emailHash: keepHash ? hashEmail(email) : null,
           limitsId: limitsIdOf({ id, limitsId }),
           companyId: null,

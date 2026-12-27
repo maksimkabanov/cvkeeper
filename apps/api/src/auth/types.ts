@@ -10,11 +10,14 @@ export type SafeUser = Pick<
 
 /**
  * The account of the session; `admin` is only in the answer to an admin,
+ * `google` only to who signs in with Google too, `noPassword` only to who does so alone,
  * `ofCompany` only to an employee whose company made the account, `features`
  * only to who was given any, `newPlans` only to who was not told of a plan yet.
  */
 export type CurrentAccount = SafeUser & {
   admin?: true;
+  google?: true;
+  noPassword?: true;
   ofCompany?: true;
   features?: Feature[];
   newPlans?: AccountPlanDto[];

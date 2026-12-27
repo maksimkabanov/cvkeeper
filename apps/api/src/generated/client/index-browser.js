@@ -359,6 +359,7 @@ exports.Prisma.AccountScalarFieldEnum = {
   emailVerified: 'emailVerified',
   emailChangedAt: 'emailChangedAt',
   passwordHash: 'passwordHash',
+  googleSub: 'googleSub',
   deletedAt: 'deletedAt',
   emailHash: 'emailHash',
   limitsId: 'limitsId',

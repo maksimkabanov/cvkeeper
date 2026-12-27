@@ -22,6 +22,7 @@ const user = {
   email: 'user@example.com',
   name: 'Test User',
   passwordHash: 'hash',
+  googleSub: null,
   emailVerified: null,
   deletedAt: null,
   emailHash: null,

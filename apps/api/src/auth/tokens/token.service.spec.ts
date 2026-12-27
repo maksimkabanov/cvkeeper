@@ -19,6 +19,7 @@ const createdUser = {
   email: 'user@example.com',
   name: 'Test User',
   passwordHash: 'hash',
+  googleSub: null,
   emailVerified: new Date(),
   deletedAt: null,
   emailHash: null,

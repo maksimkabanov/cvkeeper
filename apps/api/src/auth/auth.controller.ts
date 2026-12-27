@@ -30,11 +30,13 @@ import {
   ChangePasswordDto,
   ConfirmEmailChangeDto,
   DeleteAccountDto,
+  DisconnectGoogleDto,
   EmailDto,
   LoginDto,
   LoginResult,
   RegisterDto,
   RegisterResult,
+  SignInOptionsDto,
   CodeSentDto,
   EmailNotVerifiedDto,
   ResetPasswordDto,
@@ -50,6 +52,7 @@ import { EmailChangeService } from './email-change/email-change.service';
 import { type MailLanguage, RequestLanguage } from './mail/mail-language';
 import { AddFeedbackDto } from './feedback/feedback.dto';
 import { FeedbackService } from './feedback/feedback.service';
+import { GoogleClient } from './google/google.client';
 import { JwtRefreshGuard } from './jwt-refresh.strategy';
 import { authCookieOptions, sendSession } from './auth-cookies';
 import { CredentialRateLimit, MailRateLimit } from './rate-limits';
@@ -77,6 +80,7 @@ export class AuthController {
     private readonly planRequests: PlanRequestsService,
     private readonly plans: AccountPlansService,
     private readonly feedback: FeedbackService,
+    private readonly google: GoogleClient,
   ) {}
 
   @Post('login')
@@ -124,6 +128,13 @@ export class AuthController {
   @ApiResponse({ status: 200, type: CaptchaConfigDto })
   captchaConfig(): CaptchaConfigDto {
     return { siteKey: this.captcha.siteKey };
+  }
+
+  @Get('sign-in-options')
+  @ApiOperation({ summary: 'Ways to sign in besides the email and password' })
+  @ApiResponse({ status: 200, type: SignInOptionsDto })
+  signInOptions(): SignInOptionsDto {
+    return { google: this.google.enabled };
   }
 
   @Post('register')
@@ -284,6 +295,39 @@ export class AuthController {
       userId,
       dto.currentPassword,
       dto.newPassword,
+      cookies?.refresh_token,
+    );
+    return sendSession(res, session);
+  }
+
+  @Post('disconnect-google')
+  @UseGuards(CommonJwtAuthGuard)
+  @CredentialRateLimit()
+  @HttpCode(HttpStatus.OK)
+  @ApiBody({ type: DisconnectGoogleDto })
+  @ApiOperation({
+    summary: 'Stop signing in to the account with Google',
+    description:
+      'Signs the user out on every other device and sets new cookies on this one. An account without a password sets one first.',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Disconnected, new cookies set',
+    type: LoginResult,
+  })
+  @ApiResponse({ status: 401, description: 'Not signed in' })
+  @ApiResponse({ status: 403, description: 'Wrong current password' })
+  async disconnectGoogle(
+    @Res({ passthrough: true }) res: express.Response,
+    @Req() req: express.Request,
+    @CurrentUserId() userId: string,
+    @Body() dto: DisconnectGoogleDto,
+  ): Promise<LoginResult> {
+    const cookies = req.cookies as
+      Record<string, string | undefined> | undefined;
+    const session = await this.account.disconnectGoogle(
+      userId,
+      dto.currentPassword,
       cookies?.refresh_token,
     );
     return sendSession(res, session);

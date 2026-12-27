@@ -19,6 +19,9 @@ import { BusinessRequestsService } from './business-requests/business-requests.s
 import { CaptchaService } from './captcha/captcha.service';
 import { CleanupService } from './cleanup/cleanup.service';
 import { FeedbackService } from './feedback/feedback.service';
+import { GoogleClient } from './google/google.client';
+import { GoogleController } from './google/google.controller';
+import { GoogleSignInService } from './google/google-sign-in.service';
 import { HealthController } from './health.controller';
 import { CommonAuthModule } from '@repo/common-auth';
 import { JwtRefreshGuard, JwtRefreshStrategy } from './jwt-refresh.strategy';
@@ -44,6 +47,7 @@ import { TokenService } from './tokens/token.service';
   ],
   controllers: [
     AuthController,
+    GoogleController,
     AdminController,
     PlanInvitationsController,
     BusinessRequestsController,
@@ -67,6 +71,8 @@ import { TokenService } from './tokens/token.service';
     CaptchaService,
     CleanupService,
     SignInService,
+    GoogleClient,
+    GoogleSignInService,
     PasswordResetService,
     TokenService,
     JwtRefreshStrategy,

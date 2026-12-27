@@ -2,6 +2,7 @@ import { ConflictException, UnauthorizedException } from '@nestjs/common';
 
 import { Prisma, Account } from '../generated/client';
 import { normalizeEmail } from './email';
+import { hashEmail } from './email-hash';
 import { PrismaService } from '../prisma.service';
 
 /** An account that is not deleted: only those have an email. */
@@ -59,8 +60,9 @@ export async function lockActiveUser(
 }
 
 /**
- * As `lockActiveUser`, but `null` also when the email or the password is no
- * longer that of `checked`: what a request proved with them does not hold.
+ * As `lockActiveUser`, but `null` also when the email, the password or the
+ * account of Google is no longer that of `checked`: what a request proved with
+ * them does not hold.
  */
 export async function lockUnchangedUser(
   tx: Prisma.TransactionClient,
@@ -68,7 +70,8 @@ export async function lockUnchangedUser(
 ): Promise<ActiveUser | null> {
   const user = await lockActiveUser(tx, checked.id);
   return user?.email === checked.email &&
-    user.passwordHash === checked.passwordHash
+    user.passwordHash === checked.passwordHash &&
+    user.googleSub === checked.googleSub
     ? user
     : null;
 }
@@ -76,6 +79,24 @@ export async function lockUnchangedUser(
 /** The id whose counters the limits of the user are kept under. */
 export const limitsIdOf = (user: Pick<Account, 'id' | 'limitsId'>) =>
   user.limitsId ?? user.id;
+
+/**
+ * What a new account takes over from a deleted one of the same email: the limits
+ * it used and the block on sharing, which `api` keeps under the same `limitsId`.
+ */
+export async function inheritedByEmail(
+  db: Pick<Prisma.TransactionClient, 'account'>,
+  email: string,
+): Promise<Pick<Account, 'limitsId' | 'sharingBlockedAt'>> {
+  const deleted = await db.account.findFirst({
+    where: { emailHash: hashEmail(email), deletedAt: { not: null } },
+    orderBy: { deletedAt: 'desc' },
+  });
+  return {
+    limitsId: deleted && limitsIdOf(deleted),
+    sharingBlockedAt: deleted?.sharingBlockedAt ?? null,
+  };
+}
 
 /**
  * The ids of the accounts that share the limits of the user: a deleted account

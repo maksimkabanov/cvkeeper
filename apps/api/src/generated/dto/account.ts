@@ -20,6 +20,9 @@ export class Account {
   @ApiPropertyOptional({ type: String })
   passwordHash?: string;
 
+  @ApiPropertyOptional({ type: String })
+  googleSub?: string;
+
   @ApiPropertyOptional({ type: Date })
   deletedAt?: Date;
 

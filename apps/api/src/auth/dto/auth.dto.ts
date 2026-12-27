@@ -28,7 +28,7 @@ import type { SafeUser } from '../types';
 // ==========================================
 
 /** As the name of an employee in `api`. */
-const NAME_MAX_LENGTH = 200;
+export const NAME_MAX_LENGTH = 200;
 
 export class LoginDto {
   @ApiProperty({
@@ -148,6 +148,17 @@ export class ResetPasswordDto {
   password!: string;
 }
 
+export class DisconnectGoogleDto {
+  @ApiProperty({
+    type: String,
+    description: 'Current password',
+    example: 'Password482',
+  })
+  @IsString()
+  @IsNotEmpty()
+  currentPassword!: string;
+}
+
 export class DeleteAccountDto {
   @ApiProperty({
     type: String,
@@ -235,6 +246,22 @@ export class CurrentAccountDto extends OmitType(AccountDto, [
     type: Boolean,
     enum: [true],
     description:
+      'Only for an account its owner can sign in to with Google. `disconnect-google` ends that.',
+  })
+  google?: true;
+
+  @ApiPropertyOptional({
+    type: Boolean,
+    enum: [true],
+    description:
+      'Only for an account without a password, whose owner signs in with Google. `forgot-password` sets one; changing the email and deleting the account ask for it.',
+  })
+  noPassword?: true;
+
+  @ApiPropertyOptional({
+    type: Boolean,
+    enum: [true],
+    description:
       'Only for an account a company made for an employee: its email cannot be changed, and only the company deletes it.',
   })
   ofCompany?: true;
@@ -283,6 +310,14 @@ export class CaptchaConfigDto {
     description: 'Cloudflare Turnstile site key; null when the captcha is off',
   })
   siteKey!: string | null;
+}
+
+export class SignInOptionsDto {
+  @ApiProperty({
+    description:
+      'Whether the browser can open `/api/auth/google` to sign in, or sign up, with Google',
+  })
+  google!: boolean;
 }
 
 export class SuccessResponseDto {

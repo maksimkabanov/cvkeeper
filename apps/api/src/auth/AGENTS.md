@@ -61,6 +61,20 @@ rest directly, in its own transaction where both change something.
 - A new account of an email whose account was deleted inherits its `limitsId`, which goes into the access token. Count
   a new per-user limit by `limitsId`, not by `id`.
 
+## Sign-in with Google
+
+- `google`: off without its key. The browser opens `GET /api/auth/google` and comes back to `callback`, which redirects to the
+  sign-in form with the outcome (`GoogleProblemCode`) in every case, errors included: these two are pages, never JSON.
+- A person is known by `Account.googleSub`. The email decides only the first time, and only while `ownsMailbox` holds: Google
+  confirms an address of another provider once, so `email_verified` alone does not say whose it is now.
+- Connecting an account whose email was never confirmed takes away its password, codes and name: who made it may be waiting for the
+  owner of the email. An account of a company is never connected.
+- `passwordHash` may be empty (`noPassword` of `GET /api/auth/me`). Such an account sets a password with `forgot-password`, and whatever
+  asks for the password goes on asking: do not let a session alone change the email or delete the account.
+- A changed email or password leaves Google connected, as the person is known by `sub`; `disconnect-google` ends it, with the password.
+- Every way to make an account spreads `inheritedByEmail` into it.
+- No token of Google is stored, and nothing but `sub`, the email and the name is read.
+
 ## Accounts of companies
 
 - `company`: an account a company made for an employee has `Account.companyId` and `employeeId`. The owner of a company has
