@@ -215,6 +215,91 @@ export class EmployeesService {
         });
     }
     /**
+     * The profiles of the company that have no employee, newest first
+     * @returns any
+     * @throws ApiError
+     */
+    public static employeesControllerProfilesWithout(): CancelablePromise<Array<{
+        id: string;
+        title: string;
+        /**
+         * Whom the resume names
+         */
+        name: string | null;
+        /**
+         * As the resume has it: it may be no address at all
+         */
+        email: string | null;
+    }>> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/company/employees/missing',
+            errors: {
+                403: `The user manages no company`,
+            },
+        });
+    }
+    /**
+     * Give profiles without an employee to new or known employees
+     * All or none. A new one with the email of an employee is that employee. The employees do not see the profiles, and nobody is invited.
+     * @param requestBody
+     * @returns any
+     * @throws ApiError
+     */
+    public static employeesControllerAssignProfiles(
+        requestBody: {
+            people: Array<{
+                /**
+                 * Those that are gone, or have an employee by now, are left out
+                 */
+                profileIds: Array<string>;
+                /**
+                 * An employee of the company; else `newEmployee` is needed
+                 */
+                employeeId?: string;
+                newEmployee?: {
+                    fullName: string;
+                    /**
+                     * The work email; null for none
+                     */
+                    email?: string | null;
+                };
+            }>;
+        },
+    ): CancelablePromise<{
+        /**
+         * How many employees were added
+         */
+        added: number;
+        /**
+         * The version of these profiles now
+         */
+        updatedAt: string;
+        profiles: Array<{
+            id: string;
+            /**
+             * Whose resume it is now
+             */
+            employeeId: string;
+            /**
+             * Its version until now: who has this one open has missed nothing else
+             */
+            before: string;
+        }>;
+    }> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/company/employees/from-profiles',
+            body: requestBody,
+            mediaType: 'application/json',
+            errors: {
+                400: `A profile is named twice, or an employee is not there`,
+                403: `The user manages no company, or the new ones are more than it may have`,
+                404: `All of the profiles are gone or have an employee by now`,
+            },
+        });
+    }
+    /**
      * Change the name or the email of an employee
      * @param id
      * @param requestBody
