@@ -115,25 +115,8 @@
     "hero": {
       "title": "One resume.",
       "titleAccent": "A version for every job.",
-      "subtitle": "A free resume builder. Keep all your experience in one place, and for every job make a copy that shows what this company is looking for.",
+      "subtitle": "A free resume builder. All your experience in one place, and a copy of it for every job.",
       "account": "Already have an account?",
-      "steps": {
-        "title": "How it works",
-        "items": [
-          {
-            "title": "Create an account",
-            "text": "Free, no card needed"
-          },
-          {
-            "title": "Add your experience",
-            "text": "Type it in or upload an old PDF"
-          },
-          {
-            "title": "Make a version, get a PDF",
-            "text": "Edit a copy for the job and pick a template"
-          }
-        ]
-      },
       "imageAlt": "The same resume in the {template} template",
       "example": {
         "label": "Which job is this version for?",
@@ -176,54 +159,37 @@
           "Mentored five developers",
           "Split releases so that four teams ship on their own"
         ]
+      },
+      "list": "What you can do here"
+    },
+    "functions": {
+      "tailor": {
+        "note": "AI suggests edits, you choose",
+        "text": "Paste its text. AI shows what to bring forward and where in your resume it comes from. You accept or reject each edit."
+      },
+      "pdf-import": {
+        "note": "Or from LinkedIn, in 10–20 seconds",
+        "text": "Upload the file, and AI fills in the fields: you only check them. A LinkedIn profile saved as a PDF works too."
+      },
+      "versions": {
+        "note": "The original stays as it was",
+        "text": "Copy the main resume and put first what this job needs. In the app each version is called a profile."
+      },
+      "share": {
+        "note": "A correction shows at once",
+        "text": "Fix it and save. Whoever opens the link sees the new version and can download a PDF."
+      },
+      "find-and-replace": {
+        "note": "You see each change before it is saved",
+        "text": "No. Replace it everywhere at once, or only in the versions you tick."
+      },
+      "templates": {
+        "note": "Five templates, your colour and photo",
+        "text": "No. Pick another template, and the pages are laid out for you."
       }
     },
-    "versions": {
-      "title": "A different job? Change a copy, not the original",
-      "text": "Copy your main resume and bring forward what this company is looking for. The main one stays as it was.",
-      "base": {
-        "name": "Main resume",
-        "position": "Full-stack developer",
-        "skills": ["React", "Node.js", "PostgreSQL"]
-      },
-      "copies": [
-        {
-          "name": "For Northwind Analytics",
-          "position": "Backend developer",
-          "skills": ["Node.js", "PostgreSQL", "React"]
-        },
-        {
-          "name": "For Lumen Health",
-          "position": "Frontend developer",
-          "skills": ["React", "TypeScript", "Accessibility"]
-        }
-      ],
-      "points": [
-        {
-          "title": "The recruiter asks for a change?",
-          "text": "Open that company’s version, fix it and download the PDF again. If you sent a link instead of a file, saving is enough."
-        },
-        {
-          "title": "React.js in one place, React in another?",
-          "text": "Replace it in all versions at once. You see every change before it is saved."
-        },
-        {
-          "title": "Lots of applications?",
-          "text": "Group the versions by job, so the right one is easy to find."
-        }
-      ],
-      "note": "In the app, each version is called a profile."
-    },
+    "more": "Read more",
     "tailoring": {
-      "title": "Found a vacancy? See what to change for it",
-      "text": "Paste its text, and AI compares it with your resume and suggests edits. You accept or reject each one.",
-      "points": [
-        "It brings out what you have but a reader could miss",
-        "Beside each edit you see where in your resume it comes from",
-        "What you lack becomes a question, not a made-up line"
-      ],
-      "limit": "3 vacancies in 30 days",
-      "more": "See an example",
       "mock": {
         "asksFor": "The vacancy asks for: faster web pages",
         "before": "Worked on the online shop’s catalogue",
@@ -235,18 +201,6 @@
       }
     },
     "pdf": {
-      "title": "Start with the resume you have",
-      "text": "No need to type it all again. AI reads the file and fills in the fields, usually in 10–20 seconds.",
-      "points": [
-        "Jobs, projects, skills and education go to their places",
-        "You check the result: AI can make mistakes",
-        "The file is deleted once it is read"
-      ],
-      "linkedin": {
-        "title": "No resume, but a LinkedIn profile?",
-        "text": "On a computer, open your profile, save it as a PDF from its menu and upload that file. LinkedIn puts only a few of your skills in it, so add the rest."
-      },
-      "limit": "3 files in 30 days, each up to about 10 pages",
       "file": "Resume_final_2.pdf",
       "mock": {
         "position": "Position",
@@ -256,10 +210,34 @@
         "periodValue": "Apr 2021 – present"
       }
     },
-    "look": {
-      "title": "Five templates for any version",
-      "text": "Your colour, your photo, headings in three languages. The text stays the same.",
-      "all": "Compare the templates"
+    "share": {
+      "name": "Resume for Northwind",
+      "sent": "Sent on Monday",
+      "before": "Led a team of 3",
+      "after": "Led a team of 5",
+      "saved": "Saved. The same link shows the new version"
+    },
+    "replace": {
+      "find": "Find",
+      "replacement": "Replace with",
+      "rows": [
+        {
+          "who": "For Northwind Analytics",
+          "before": "Moved 12 services to",
+          "after": ""
+        },
+        {
+          "who": "For Lumen Health",
+          "before": "Set up",
+          "after": "for the test stands"
+        },
+        {
+          "who": "Main resume",
+          "before": "Moved 12 services to",
+          "after": ""
+        }
+      ],
+      "button": "Replace: 2"
     },
     "business": {
       "title": "Do you send resumes of your people to clients?",
@@ -271,7 +249,7 @@
       "items": [
         {
           "title": "Free, no card needed",
-          "text": "Up to 5 versions, and 20 PDFs in 30 days."
+          "text": "5 versions, and in 30 days 20 PDFs, 3 PDF imports and tailoring to 3 vacancies."
         },
         {
           "title": "Take it or delete it",

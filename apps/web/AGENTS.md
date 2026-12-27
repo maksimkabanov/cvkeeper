@@ -17,21 +17,22 @@ This version has breaking changes — APIs, conventions, and file structure may 
   browser, then the English one, and no shared cache may keep the answer. Its canonical address is the one with the
   locale. On such a page `usePathname()` differs between the build and the browser: what is drawn from it must be the
   same for both (`withLocale`).
-- The first screen of the home page shows the idea instead of telling it: `LiveExample` is one resume that changes with the
-  job the visitor picks (`lib/version-example.ts` and `home.hero.example`: every version takes its facts from the same six).
-  It must also show that more follows: at 1440x800 the steps under it are on screen without scrolling, at 375x812 the
-  top of the example is. Keep sections short: a heading, a sentence and a picture, and say
-  a thing once.
-- The home page is for someone who looks for a job now and has never heard of the product. Its one idea is versions: one
-  resume and a copy of it for every job. The first screen says it and, in plain words, what this is (a resume builder)
-  and what you do. Then come the versions, tailoring to a vacancy, the start from an old PDF, the look, and price with
-  data. A feature gets a place there only as an answer to a situation of the reader ("the recruiter asks for a change");
-  the rest goes to `/about` and `/faq`.
+- The first screen of the home page says the idea (one resume, a version for every job) and lists what the product does
+  (`HOME_FUNCTIONS` of `lib/home-functions.ts`). Every line leads down to its section, in the same order. It must be obvious that more follows:
+  arrows point down, at 1366x650 the title of the first section is on screen without scrolling, at 375x660 the first lines of
+  the list are.
+- A section of the home page has the function as its title ("Tailor a resume to a vacancy"), then in small a question, one or
+  two sentences and a picture. The title and the question come from `content/features`, the rest from `home.functions`. No lists
+  of points and no limits there: details are behind "Read more". Say a thing once.
+- The home page is for someone who looks for a job now and has never heard of the product. A function gets a place there
+  only when it alone is a reason to try the product, instead of a weaker one; the rest goes to `/faq`.
+- `LiveExample` (the section on versions) is one resume that changes with the job the visitor picks
+  (`lib/version-example.ts` and `home.hero.example`: every version takes its facts from the same six).
 - Plain words on the home page: "version", not "profile" (a note there says that the app calls it so), and no "ATS"
   without an explanation. No promo page names JSON Resume: only an admin is offered it (`apps/workplace/AGENTS.md`), and
   the others download their data as one file.
-- The home page shows a few templates as small pictures near its end, never on the first screen: the product is about versions,
-  and pictures of templates there made it look like a gallery. All of them, and their colours, are on `/templates`.
+- The home page shows a few templates as small pictures in its last function, never on the first screen: pictures of templates
+  there made the product look like a gallery. All of them, and their colours, are on `/templates`.
 - For companies the home page has one short block that leads to `/business`.
 - One way in: "Sign in" and "Create a resume" in the header of every page, and one large "Create a resume" in the hero.
   Do not add more buttons to the sign-up, under this or another name.

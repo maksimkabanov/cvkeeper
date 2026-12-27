@@ -1,7 +1,10 @@
 import { Check } from "lucide-react";
 import type { resources } from "../../lib/i18n";
 
-type Texts = (typeof resources)["en"]["business"]["versions"]["replace"];
+type Texts = Omit<
+  (typeof resources)["en"]["business"]["versions"]["replace"],
+  "title" | "text"
+>;
 
 const FIND = "K8s";
 const REPLACEMENT = "Kubernetes";

@@ -3,7 +3,6 @@ import { ArrowRight, FileText } from "lucide-react";
 import { type Locale } from "@repo/i18n";
 import { resources } from "../../lib/i18n";
 import { templateShot } from "../../lib/template-shots";
-import { Points } from "./points";
 
 function Field({ label, value }: { label: string; value: string }) {
   return (
@@ -22,42 +21,30 @@ export function PdfImport({ locale }: { locale: Locale }) {
   const { mock } = pdf;
 
   return (
-    <section className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-8 border-t border-border px-4 py-10 sm:px-6 sm:py-14 lg:grid-cols-2 lg:gap-16">
-      <Points title={pdf.title} text={pdf.text} points={pdf.points}>
-        <p className="mt-5 text-sm text-muted-foreground">{pdf.limit}</p>
-        <p className="mt-5 border-l-2 border-primary/30 pl-4 leading-relaxed text-muted-foreground">
-          <strong className="block font-semibold text-foreground">
-            {pdf.linkedin.title}
-          </strong>
-          {pdf.linkedin.text}
+    <div
+      aria-hidden
+      className="flex items-center justify-center gap-3 rounded-3xl bg-mist p-5 sm:gap-5 sm:p-7"
+    >
+      <div className="w-1/3 max-w-40 shrink-0">
+        <Image
+          src={templateShot(locale, "simple", "slate")}
+          alt=""
+          unoptimized
+          className="-rotate-3 rounded-[3px] shadow-sheet"
+        />
+        <p className="mt-4 flex items-center justify-center gap-1.5 text-xs font-medium">
+          <FileText className="size-3.5 shrink-0 text-primary" />
+          <span className="truncate">{pdf.file}</span>
         </p>
-      </Points>
-
-      <div
-        aria-hidden
-        className="flex items-center justify-center gap-3 rounded-3xl bg-mist p-5 sm:gap-5 sm:p-7"
-      >
-        <div className="w-1/3 max-w-40 shrink-0">
-          <Image
-            src={templateShot(locale, "simple", "slate")}
-            alt=""
-            unoptimized
-            className="-rotate-3 rounded-[3px] shadow-sheet"
-          />
-          <p className="mt-4 flex items-center justify-center gap-1.5 text-xs font-medium">
-            <FileText className="size-3.5 shrink-0 text-primary" />
-            <span className="truncate">{pdf.file}</span>
-          </p>
-        </div>
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary text-white">
-          <ArrowRight className="size-4" />
-        </span>
-        <div className="min-w-0 flex-1 space-y-3 rounded-2xl border border-border bg-white p-4 shadow-sm">
-          <Field label={mock.position} value={mock.positionValue} />
-          <Field label={mock.company} value="Northwind Analytics" />
-          <Field label={mock.period} value={mock.periodValue} />
-        </div>
       </div>
-    </section>
+      <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary text-white">
+        <ArrowRight className="size-4" />
+      </span>
+      <div className="min-w-0 flex-1 space-y-3 rounded-2xl border border-border bg-white p-4 shadow-sm">
+        <Field label={mock.position} value={mock.positionValue} />
+        <Field label={mock.company} value="Northwind Analytics" />
+        <Field label={mock.period} value={mock.periodValue} />
+      </div>
+    </div>
   );
 }
