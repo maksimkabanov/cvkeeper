@@ -8,7 +8,11 @@ import {
 } from '../generated/client';
 import { tellEmployees } from '../notifications/notify';
 import { PrismaService } from '../prisma.service';
-import type { ResumeLookDto } from '../resume-settings/resume-settings.dto';
+import { languageOfText } from '../resume-settings/language-of-text';
+import type {
+  ResumeLanguage,
+  ResumeLookDto,
+} from '../resume-settings/resume-settings.dto';
 import type {
   ChangedProfilesDto,
   ChangeLooksDto,
@@ -84,13 +88,15 @@ export class ChosenProfilesService {
 
 /**
  * Each keeps the language its readers get: its own, or while it has no look
- * that of a link which follows it (`lookOf`). Lock the profiles first.
+ * that of a link which follows it (`lookOf`), else that of its text. The one of
+ * the given look is for those left. Lock the profiles first.
  */
 export async function giveLook(
   tx: Prisma.TransactionClient,
   ids: string[],
   { templateId, settings: { language, ...settings } }: ResumeLookDto,
 ): Promise<void> {
+  const languages = JSON.stringify(await languagesOfTexts(tx, ids));
   await tx.$executeRaw`
     UPDATE "ProfileData" p SET look = given.look, "updatedAt" = ${new Date()}
     FROM (
@@ -103,12 +109,34 @@ export async function giveLook(
               SELECT l.settings ->> 'language' FROM "ResumeLink" l
               WHERE l."profileDataId" = own.id AND l."followsProfile"
               ORDER BY l."updatedAt" DESC LIMIT 1
-            ), ${language ?? null}::text)
+            ), ${languages}::jsonb ->> own.id, ${language ?? null}::text)
           END))
       ) AS look
       FROM "ProfileData" own WHERE id = ANY(${ids})
     ) given
     WHERE p.id = given.id AND p.look IS DISTINCT FROM given.look`;
+}
+
+/** So many resumes are read at once: one may take a megabyte. */
+const TEXTS_AT_ONCE = 50;
+
+/** The languages of the profiles without a look, where the text tells it. */
+async function languagesOfTexts(
+  tx: Prisma.TransactionClient,
+  ids: string[],
+): Promise<Record<string, ResumeLanguage>> {
+  const languages: Record<string, ResumeLanguage> = {};
+  for (let start = 0; start < ids.length; start += TEXTS_AT_ONCE) {
+    const rows = await tx.$queryRaw<{ id: string; content: unknown }[]>`
+      SELECT id, content #- '{basics,image}' AS content FROM "ProfileData"
+      WHERE id = ANY(${ids.slice(start, start + TEXTS_AT_ONCE)})
+        AND look IS NULL AND jsonb_typeof(content) = 'object'`;
+    for (const { id, content } of rows) {
+      const language = languageOfText(content);
+      if (language) languages[id] = language;
+    }
+  }
+  return languages;
 }
 
 function changed(profiles: number): ChangedProfilesDto {

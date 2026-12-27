@@ -46,10 +46,17 @@ describe('look of a company (e2e)', () => {
     });
     return { id, owner: await newPerson(id, 'OWNER') };
   };
-  const add = (userId: string, look?: ResumeLookDto) =>
+  const RUSSIAN = {
+    basics: { summary: 'Опыт в разработке на Java и Kotlin для банков' },
+  };
+  const inLanguage = (language: 'en' | 'es' | 'ru') => ({
+    ...LOOK,
+    settings: { ...LOOK.settings, language },
+  });
+  const add = (userId: string, look?: ResumeLookDto, content = {}) =>
     profiles.create(
       { userId, limitsId: userId },
-      { title: 'CV', content: {}, look },
+      { title: 'CV', content, look },
     );
   const lookOf = async (id: string) =>
     (await prisma.profileData.findUniqueOrThrow({ where: { id } })).look;
@@ -91,6 +98,10 @@ describe('look of a company (e2e)', () => {
     await expect(looks.find(manager)).resolves.toEqual({ look: LOOK });
     expect((await add(manager)).look).toEqual(LOOK);
     expect((await add(manager, OWN)).look).toEqual(OWN);
+    expect((await add(manager, undefined, RUSSIAN)).look).toEqual(
+      inLanguage('ru'),
+    );
+    expect((await add(manager, OWN, RUSSIAN)).look).toEqual(OWN);
     expect((await add(stranger)).look).toBeNull();
 
     await looks.set(owner, { look: null });
@@ -102,17 +113,23 @@ describe('look of a company (e2e)', () => {
     const { owner } = await newCompany();
     const other = await newCompany();
     const [bare, styled] = [await add(owner), await add(owner, OWN)];
+    const russian = await add(owner, undefined, RUSSIAN);
+    const spanish = await add(
+      owner,
+      { templateId: 'simple', settings: { language: 'es' } },
+      RUSSIAN,
+    );
     const foreign = await add(other.owner, OWN);
     await expect(looks.apply(owner)).rejects.toThrow(BadRequestException);
 
     await looks.set(owner, { look: LOOK });
     expect(await lookOf(styled.id)).toEqual(OWN);
-    await expect(looks.apply(owner)).resolves.toEqual({ profiles: 2 });
+    await expect(looks.apply(owner)).resolves.toEqual({ profiles: 4 });
     expect(await lookOf(bare.id)).toEqual(LOOK);
-    expect(await lookOf(styled.id)).toEqual({
-      ...LOOK,
-      settings: { ...LOOK.settings, language: 'ru' },
-    });
+    expect(await lookOf(styled.id)).toEqual(inLanguage('ru'));
+    expect(await lookOf(russian.id)).toEqual(inLanguage('ru'));
+    // Chosen before, whatever the text says
+    expect(await lookOf(spanish.id)).toEqual(inLanguage('es'));
     expect(await lookOf(foreign.id)).toEqual(OWN);
   });
 

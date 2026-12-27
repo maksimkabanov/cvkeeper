@@ -1047,7 +1047,7 @@ export class ProfileDataService {
              */
             profileIds: Array<string>;
             /**
-             * Replaces the look of each. A resume keeps the language it has; the one given here is for those without any
+             * Replaces the look of each. A resume keeps the language it has; one without any gets that of its text, or the one given here when the text does not tell it
              */
             look: {
                 /**

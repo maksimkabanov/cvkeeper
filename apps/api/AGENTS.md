@@ -164,6 +164,8 @@ of emoji. A text that comes another way (a model, the name of a file) goes throu
 
 - `Organization.look` (`company-look.service.ts`) is copied into a new profile that comes without a look (`insert`), however it is
   made. Profiles there are change only when the owner applies it; a change of it alone reaches nobody.
+- The language of a look given this way or to many profiles is only a start: the one chosen before, else that of the text
+  (`languageOfText`), else that of the look.
 
 ## Offers to clients
 

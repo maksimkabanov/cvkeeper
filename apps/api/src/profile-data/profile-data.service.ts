@@ -27,6 +27,7 @@ import { PrismaService } from '../prisma.service';
 import { storableText } from '../storable-text';
 import { RendererClient } from '../prints/renderer-client';
 import { assertTemplate } from '../resume-links/link-parts';
+import { languageOfText } from '../resume-settings/language-of-text';
 import type { ResumeLookDto } from '../resume-settings/resume-settings.dto';
 import { UsersService } from '../users/users.service';
 import {
@@ -240,17 +241,24 @@ export function toSummary(row: SummaryRow): ProfileDataSummaryDto {
   };
 }
 
-/** What a profile without a look of its own starts with. */
+/**
+ * What a profile without a look of its own starts with: the look of the company
+ * in the language of the text, if that is clear.
+ */
 async function companyLook(
   tx: Prisma.TransactionClient,
   membership: Membership | undefined,
-) {
+  content: unknown,
+): Promise<Prisma.InputJsonObject | undefined> {
   if (!membership) return undefined;
   const company = await tx.organization.findUnique({
     where: { id: membership.organizationId },
     select: { look: true },
   });
-  return company?.look ?? undefined;
+  if (!company?.look) return undefined;
+  const { templateId, settings } = company.look as unknown as ResumeLookDto;
+  const language = languageOfText(content) ?? settings.language;
+  return toJson({ templateId, settings: { ...settings, language } });
 }
 
 @Injectable()
@@ -318,7 +326,7 @@ export class ProfileDataService {
     if (data.employeeId) {
       await this.assertEmployee(tx, createdById, data.employeeId);
     }
-    const look = data.look ?? (await companyLook(tx, membership));
+    const look = data.look ?? (await companyLook(tx, membership, data.content));
     const created = await this.entitlements.withinNames(tx, account, () =>
       tx.profileData.create({
         data: {
