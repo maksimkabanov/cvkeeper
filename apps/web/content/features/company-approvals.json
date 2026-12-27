@@ -1,0 +1,21 @@
+{
+  "more": "business/features#approvals",
+  "en": {
+    "title": "Let employees update their resumes",
+    "question": "Who checks what they change?",
+    "answer": "An employee proposes changes, and a manager accepts or declines them. Until then the resume of the company stays as it was.",
+    "search": "company roles permissions approve review manager access invite colleagues rights"
+  },
+  "es": {
+    "title": "Dejar que los empleados actualicen su currículum",
+    "question": "¿Quién revisa lo que cambian?",
+    "answer": "Un empleado propone cambios y un gestor los acepta o los rechaza. Hasta entonces, el currículum de la empresa se queda como estaba.",
+    "search": "empresa roles permisos aprobar revisión gestor acceso invitar compañeros derechos"
+  },
+  "ru": {
+    "title": "Дать сотрудникам обновлять резюме",
+    "question": "Кто проверяет их правки?",
+    "answer": "Сотрудник предлагает изменения, а менеджер принимает их или отклоняет. До этого резюме компании остаётся прежним.",
+    "search": "компания роли права доступ согласование проверка менеджер пригласить коллеги"
+  }
+}

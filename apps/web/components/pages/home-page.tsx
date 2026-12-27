@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { type Locale } from "@repo/i18n";
 import { getLocalizedHref } from "@repo/ui/lib/utils";
+import { allFeatures } from "../../content/features";
 import { resources } from "../../lib/i18n";
 import { productJsonLd } from "../../lib/structured-data";
 import { FaqList } from "../faq-list";
@@ -12,11 +13,11 @@ import { Tailoring } from "../home/tailoring";
 import { TemplateExamples } from "../home/template-examples";
 import { Versions } from "../home/versions";
 
-/** How many of the questions the home page shows. */
-const FAQ_COUNT = 3;
+/** The features whose questions the home page answers. */
+const ASKED_FIRST = ["free", "ai-honesty", "ats"];
 
 export function HomePage({ locale }: { locale: Locale }) {
-  const { home, faq } = resources[locale];
+  const { home } = resources[locale];
 
   return (
     <>
@@ -66,7 +67,11 @@ export function HomePage({ locale }: { locale: Locale }) {
             {home.faq.more}
           </Link>
         </div>
-        <FaqList items={faq.items.slice(0, FAQ_COUNT)} />
+        <FaqList
+          items={allFeatures(locale).filter(({ id }) =>
+            ASKED_FIRST.includes(id),
+          )}
+        />
       </section>
     </>
   );

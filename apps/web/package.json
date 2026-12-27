@@ -9,7 +9,8 @@
     "lint": "eslint . --max-warnings 0",
     "capture:templates": "node scripts/capture-templates.mjs",
     "draw:social": "node scripts/draw-social.mjs",
-    "draw:icons": "node scripts/draw-icons.mjs"
+    "draw:icons": "node scripts/draw-icons.mjs",
+    "test": "vitest run"
   },
   "dependencies": {
     "@fontsource-variable/geist": "^5.3.1",
@@ -33,6 +34,7 @@
     "eslint": "^9.39.5",
     "globals": "^16.5.0",
     "tailwindcss": "^4.3.5",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "vitest": "^2.1.9"
   }
 }

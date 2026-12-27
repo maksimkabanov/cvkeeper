@@ -27,8 +27,8 @@
       "description": "How cvkeeper keeps your experience in one place and tailors a resume to a vacancy, what AI does and does not do, who it suits, what it costs and what it cannot do yet."
     },
     "faq": {
-      "title": "Questions and answers",
-      "description": "How profiles, templates, PDF files, import and export work in cvkeeper, and what happens to your data."
+      "title": "Features and answers",
+      "description": "Everything cvkeeper can do, with a search: tailoring to a vacancy, PDF import, versions, links, templates, limits, your data and companies."
     },
     "socialAlt": "One resume and the version of it for a frontend job, with the changes highlighted"
   },
@@ -103,7 +103,7 @@
     "tailoring": "For a vacancy",
     "business": "For companies",
     "about": "Why cvkeeper",
-    "faq": "FAQ",
+    "faq": "Features",
     "signIn": "Sign in",
     "create": "Create a resume",
     "language": "Language",
@@ -147,26 +147,17 @@
           {
             "name": "Frontend",
             "title": "Frontend developer",
-            "asks": [
-              "fast pages",
-              "accessibility"
-            ]
+            "asks": ["fast pages", "accessibility"]
           },
           {
             "name": "Backend",
             "title": "Backend developer",
-            "asks": [
-              "APIs",
-              "large databases"
-            ]
+            "asks": ["APIs", "large databases"]
           },
           {
             "name": "Team lead",
             "title": "Team lead",
-            "asks": [
-              "mentoring",
-              "independent releases"
-            ]
+            "asks": ["mentoring", "independent releases"]
           }
         ],
         "skills": [
@@ -193,30 +184,18 @@
       "base": {
         "name": "Main resume",
         "position": "Full-stack developer",
-        "skills": [
-          "React",
-          "Node.js",
-          "PostgreSQL"
-        ]
+        "skills": ["React", "Node.js", "PostgreSQL"]
       },
       "copies": [
         {
           "name": "For Northwind Analytics",
           "position": "Backend developer",
-          "skills": [
-            "Node.js",
-            "PostgreSQL",
-            "React"
-          ]
+          "skills": ["Node.js", "PostgreSQL", "React"]
         },
         {
           "name": "For Lumen Health",
           "position": "Frontend developer",
-          "skills": [
-            "React",
-            "TypeScript",
-            "Accessibility"
-          ]
+          "skills": ["React", "TypeScript", "Accessibility"]
         }
       ],
       "points": [
@@ -307,7 +286,7 @@
     },
     "faq": {
       "title": "Common questions",
-      "more": "All questions"
+      "more": "All features and answers"
     }
   },
   "tailoring": {
@@ -409,11 +388,7 @@
     "style": {
       "before": "As your people wrote them",
       "after": "As your client gets them",
-      "names": [
-        "Alex Morgan",
-        "Dana Reyes",
-        "Sam Lee"
-      ],
+      "names": ["Alex Morgan", "Dana Reyes", "Sam Lee"],
       "people": [
         {
           "code": "DEV-14",
@@ -470,10 +445,7 @@
         "text": "Copy a resume, or save the edits of AI as a copy. Copies can be grouped by project, so you see what was made for whom.",
         "project": "Payment service",
         "original": "Originals",
-        "items": [
-          "Alex Morgan, Go developer",
-          "Dana Reyes, backend"
-        ],
+        "items": ["Alex Morgan, Go developer", "Dana Reyes, backend"],
         "mark": "copy"
       },
       "ai": {
@@ -1088,58 +1060,13 @@
     }
   },
   "faq": {
-    "title": "Questions and answers",
-    "subtitle": "Short and to the point. If something is missing, write to {email}.",
-    "items": [
-      {
-        "question": "Is it free?",
-        "answer": "Yes. Today every feature is free, and no card is needed. An account can have up to 5 profiles, and in 30 days it can download 20 PDFs and tailor a resume to 3 vacancies. Paid plans are planned but not on sale yet: Plus for €3.99 a month (up to 50 profiles, 30 PDF imports a month and 20 PDFs a day) and Plus with AI for €11.99 (also tailoring to 100 vacancies in 30 days), VAT included. You can ask for one on the Account page; it charges nothing, and we will email you when the plan opens."
-      },
-      {
-        "question": "What is the difference between a profile and a resume?",
-        "answer": "A profile is your experience as data: jobs, projects, skills. A resume is a profile shown with a template, a colour and a language. One profile can be printed with any template."
-      },
-      {
-        "question": "Which languages are supported?",
-        "answer": "The site and the app work in English, Spanish and Russian. Resume headings and dates come in the same languages. The text of the resume itself can be in any language you write it in; it is not translated."
-      },
-      {
-        "question": "How do I adapt a resume to a vacancy?",
-        "answer": "Choose “Tailor to a vacancy” in the menu of a profile and paste the text of the vacancy. AI suggests edits: accept the ones that are true and save them as a copy, so the original stays as it was. Three vacancies in 30 days are free. You can also duplicate the profile and change the copy by hand. If the same correction is needed in several profiles, use find and replace."
-      },
-      {
-        "question": "Can AI make up experience I do not have?",
-        "answer": "It is told not to, and edits with a number or a technology that your profile does not support are dropped before you see them. What you lack is shown as a question, not written in. A wording can still say more than you did, so read each edit before you accept it."
-      },
-      {
-        "question": "Can I import the resume I already have?",
-        "answer": "Yes. Import a PDF, and AI fills in a profile from it for you to check: three files in 30 days, each up to about 10 pages. Word files are not read: save them as a PDF first. No resume, but a LinkedIn profile? On a computer, open your profile, save it as a PDF from its menu and upload that file. LinkedIn puts only a few of your skills in it, so add the rest."
-      },
-      {
-        "question": "Can I edit the resume right on its page?",
-        "answer": "Yes. A profile opens as its page: the resume is shown as it will print. Click a text, a date or a tag to change it; buttons beside an entry add, move and remove it. The form with all fields is still there, and both change the same profile."
-      },
-      {
-        "question": "Can I share a resume by a link instead of a file?",
-        "answer": "Yes. Choose Share in an open profile or in its menu, and send the link. It opens as a page and shows the profile as you last saved it, so a correction needs no new link. Readers can download it as a PDF, which takes nothing from your own PDFs. You decide whether anyone may open it or only signed-in users, and whether the email, phone, photo and references are shown; the phone and references are hidden at first. You can delete a link at any time and have up to 5 at once. We ask search engines not to list these pages."
-      },
-      {
-        "question": "Will an applicant tracking system read the PDF?",
-        "answer": "The PDF contains real text in reading order, and links are written out as text. We cannot promise how a particular system behaves, but nothing in our files gets in its way. If in doubt, choose the Simple template."
-      },
-      {
-        "question": "Can I change fonts or make my own template?",
-        "answer": "You can choose one of four fonts: Arial, Times New Roman, Roboto or Inter. You can also change the accent colour, photo, style of skills and language. Making your own template is not possible yet."
-      },
-      {
-        "question": "Is it for companies too?",
-        "answer": "Yes. A company keeps the resumes of its people together, finds who fits a project, hides names and sends a client one link to several resumes. Employees propose changes, and managers accept them. Companies join by request for now: choose “For companies” at the top of the site. Planned prices are €29 a month for up to 25 employees, €89 for up to 100 and €219 for up to 300, without VAT."
-      },
-      {
-        "question": "How do I delete my data?",
-        "answer": "Open Account in the app and choose Delete account. It removes the account with all profiles and resumes and cannot be undone, so export what you want to keep first. The privacy policy says how long backups are kept."
-      }
-    ]
+    "title": "Everything cvkeeper can do",
+    "subtitle": "Type what you need, or look through the list. Something missing? Write to {email}.",
+    "search": "Search the features",
+    "placeholder": "For example: linkedin, delete account",
+    "nothing": "Nothing found. Try another word or write to {email}.",
+    "found": "Found: {count}",
+    "more": "Read more"
   },
   "footer": {
     "rights": "All rights reserved.",

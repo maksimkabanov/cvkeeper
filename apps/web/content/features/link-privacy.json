@@ -1,0 +1,20 @@
+{
+  "en": {
+    "title": "Decide what a link shows",
+    "question": "Who will see my phone number?",
+    "answer": "Nobody, until you allow it: a new link hides the phone and references. You choose whether to show the email, phone, photo and references, and whether anyone or only signed-in users may open it. We ask search engines not to list these pages.",
+    "search": "private privacy hide contacts access google index public secret visible security"
+  },
+  "es": {
+    "title": "Decidir qué muestra un enlace",
+    "question": "¿Quién verá mi teléfono?",
+    "answer": "Nadie, hasta que lo permitas: un enlace nuevo oculta el teléfono y las referencias. Tú eliges si se ven el correo, el teléfono, la foto y las referencias, y si puede abrirlo cualquiera o solo usuarios con sesión iniciada. Pedimos a los buscadores que no muestren estas páginas.",
+    "search": "privado privacidad ocultar contactos acceso google público secreto visible seguridad"
+  },
+  "ru": {
+    "title": "Решить, что видно по ссылке",
+    "question": "Кто увидит мой телефон?",
+    "answer": "Никто, пока вы не разрешите: в новой ссылке телефон и рекомендатели скрыты. Вы выбираете, показывать ли email, телефон, фото и рекомендателей и кто откроет ссылку: все или только вошедшие пользователи. Мы просим поисковики не показывать эти страницы.",
+    "search": "приватность скрыть спрятать контакты номер доступ гугл яндекс google публично видно безопасность"
+  }
+}

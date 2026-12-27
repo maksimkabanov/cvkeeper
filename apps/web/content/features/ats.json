@@ -1,0 +1,21 @@
+{
+  "more": "about#ats",
+  "en": {
+    "title": "A PDF that hiring systems can read",
+    "question": "Will an ATS understand my resume?",
+    "answer": "The PDF holds real text in reading order, and links are written out. We cannot promise how a particular system behaves, but nothing in our files gets in its way. If in doubt, choose the Simple template.",
+    "search": "ats applicant tracking system robot parser scan friendly workday greenhouse score check filter"
+  },
+  "es": {
+    "title": "Un PDF que leen los sistemas de selección",
+    "question": "¿Entenderá mi currículum un ATS?",
+    "answer": "El PDF contiene texto real en orden de lectura, y los enlaces aparecen escritos. No podemos prometer cómo se comporta cada sistema, pero nada en nuestros archivos se lo impide. Si dudas, elige la plantilla Sencilla.",
+    "search": "ats robot filtro automático analizar escanear compatible workday greenhouse puntuación"
+  },
+  "ru": {
+    "title": "PDF, который читают системы отбора",
+    "question": "Поймёт ли моё резюме ATS?",
+    "answer": "В PDF настоящий текст в порядке чтения, ссылки тоже написаны текстом. Поведение конкретной системы мы обещать не можем, но в наших файлах ей ничего не мешает. Если сомневаетесь, берите шаблон «Простой».",
+    "search": "ats атс робот фильтр автоматический парсер сканирование проверка workday greenhouse hh балл"
+  }
+}

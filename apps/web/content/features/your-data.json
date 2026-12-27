@@ -1,0 +1,21 @@
+{
+  "more": "privacy",
+  "en": {
+    "title": "Take your data or delete it",
+    "question": "How do I delete my account?",
+    "answer": "Both are on the Account page. “Download my data” gives you all your profiles as one file. “Delete account” removes the account with all profiles and links for good. We do not sell resumes or show them to recruiters.",
+    "search": "remove erase close gdpr export backup privacy personal data leave security sell"
+  },
+  "es": {
+    "title": "Llevarte tus datos o borrarlos",
+    "question": "¿Cómo elimino mi cuenta?",
+    "answer": "Las dos cosas están en la página Cuenta. «Descargar mis datos» te da todos tus perfiles en un archivo. «Eliminar la cuenta» la borra para siempre con todos los perfiles y enlaces. No vendemos los currículums ni los mostramos a reclutadores.",
+    "search": "borrar quitar cerrar baja rgpd gdpr exportar copia de seguridad privacidad datos personales vender"
+  },
+  "ru": {
+    "title": "Забрать данные или удалить их",
+    "question": "Как удалить аккаунт?",
+    "answer": "И то и другое на странице «Аккаунт». «Скачать мои данные» отдаст все профили одним файлом. «Удалить аккаунт» стирает его навсегда вместе со всеми профилями и ссылками. Мы не продаём резюме и не показываем их рекрутерам.",
+    "search": "удаление стереть закрыть gdpr экспорт выгрузить резервная копия конфиденциальность персональные данные безопасность продавать"
+  }
+}

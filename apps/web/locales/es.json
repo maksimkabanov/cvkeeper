@@ -27,8 +27,8 @@
       "description": "Cómo cvkeeper guarda tu experiencia en un solo lugar y adapta el currículum a una oferta, qué hace y qué no hace la IA, para quién es, cuánto cuesta y qué no hace todavía."
     },
     "faq": {
-      "title": "Preguntas y respuestas",
-      "description": "Cómo funcionan los perfiles, las plantillas, el PDF, la importación y la exportación en cvkeeper, y qué pasa con tus datos."
+      "title": "Funciones y respuestas",
+      "description": "Todo lo que hace cvkeeper, con buscador: adaptar a una oferta, importar un PDF, versiones, enlaces, plantillas, límites, tus datos y empresas."
     },
     "socialAlt": "Un currículum y su versión para una oferta de frontend, con los cambios resaltados"
   },
@@ -103,7 +103,7 @@
     "tailoring": "Para una oferta",
     "business": "Para empresas",
     "about": "Por qué cvkeeper",
-    "faq": "Preguntas",
+    "faq": "Funciones",
     "signIn": "Entrar",
     "create": "Crear currículum",
     "language": "Idioma",
@@ -147,26 +147,17 @@
           {
             "name": "Frontend",
             "title": "Desarrollo frontend",
-            "asks": [
-              "páginas rápidas",
-              "accesibilidad"
-            ]
+            "asks": ["páginas rápidas", "accesibilidad"]
           },
           {
             "name": "Backend",
             "title": "Desarrollo backend",
-            "asks": [
-              "API",
-              "grandes bases de datos"
-            ]
+            "asks": ["API", "grandes bases de datos"]
           },
           {
             "name": "Liderazgo",
             "title": "Liderazgo de equipo",
-            "asks": [
-              "mentoría",
-              "entregas independientes"
-            ]
+            "asks": ["mentoría", "entregas independientes"]
           }
         ],
         "skills": [
@@ -193,30 +184,18 @@
       "base": {
         "name": "Currículum principal",
         "position": "Desarrollo full stack",
-        "skills": [
-          "React",
-          "Node.js",
-          "PostgreSQL"
-        ]
+        "skills": ["React", "Node.js", "PostgreSQL"]
       },
       "copies": [
         {
           "name": "Para Northwind Analytics",
           "position": "Desarrollo backend",
-          "skills": [
-            "Node.js",
-            "PostgreSQL",
-            "React"
-          ]
+          "skills": ["Node.js", "PostgreSQL", "React"]
         },
         {
           "name": "Para Lumen Health",
           "position": "Desarrollo frontend",
-          "skills": [
-            "React",
-            "TypeScript",
-            "Accesibilidad"
-          ]
+          "skills": ["React", "TypeScript", "Accesibilidad"]
         }
       ],
       "points": [
@@ -307,7 +286,7 @@
     },
     "faq": {
       "title": "Preguntas frecuentes",
-      "more": "Todas las preguntas"
+      "more": "Todas las funciones y respuestas"
     }
   },
   "tailoring": {
@@ -409,11 +388,7 @@
     "style": {
       "before": "Como los escribió tu equipo",
       "after": "Como los recibe tu cliente",
-      "names": [
-        "Alex Morgan",
-        "Dana Reyes",
-        "Sam Lee"
-      ],
+      "names": ["Alex Morgan", "Dana Reyes", "Sam Lee"],
       "people": [
         {
           "code": "DEV-14",
@@ -470,10 +445,7 @@
         "text": "Copia un currículum o guarda los cambios de la IA como copia. Las copias se pueden agrupar por proyecto, y se ve qué se preparó para quién.",
         "project": "Servicio de pagos",
         "original": "Originales",
-        "items": [
-          "Alex Morgan, desarrollo Go",
-          "Dana Reyes, backend"
-        ],
+        "items": ["Alex Morgan, desarrollo Go", "Dana Reyes, backend"],
         "mark": "copia"
       },
       "ai": {
@@ -1088,58 +1060,13 @@
     }
   },
   "faq": {
-    "title": "Preguntas y respuestas",
-    "subtitle": "Breve y al grano. Si falta algo, escribe a {email}.",
-    "items": [
-      {
-        "question": "¿Es gratis?",
-        "answer": "Sí. Hoy todas las funciones son gratuitas y no hace falta tarjeta. Una cuenta puede tener hasta 5 perfiles y, cada 30 días, descargar 20 PDF y adaptar el currículum a 3 ofertas. Preparamos planes de pago, pero aún no están a la venta: Plus por 3,99 € al mes (hasta 50 perfiles, 30 importaciones de PDF al mes y 20 PDF al día) y Plus con IA por 11,99 € (además, adaptación a 100 ofertas cada 30 días), IVA incluido. Puedes solicitar uno en la página Cuenta: no cobramos nada y te escribiremos cuando esté disponible."
-      },
-      {
-        "question": "¿Qué diferencia hay entre un perfil y un currículum?",
-        "answer": "Un perfil es tu experiencia en forma de datos: trabajos, proyectos, habilidades. Un currículum es un perfil visto con una plantilla, un color y un idioma. Un perfil se puede imprimir con cualquier plantilla."
-      },
-      {
-        "question": "¿Qué idiomas hay?",
-        "answer": "El sitio y la aplicación funcionan en español, inglés y ruso. Los títulos y las fechas del currículum están en esos mismos idiomas. El texto puede estar en cualquier idioma en que lo escribas; no se traduce."
-      },
-      {
-        "question": "¿Cómo adapto el currículum a una oferta?",
-        "answer": "Elige «Adaptar a una vacante» en el menú de un perfil y pega el texto de la oferta. La IA propone cambios: acepta los que sean ciertos y guárdalos como copia, así el original se queda como estaba. Tres ofertas cada 30 días son gratis. También puedes duplicar el perfil y cambiar la copia a mano. Si necesitas la misma corrección en varios perfiles, usa buscar y reemplazar."
-      },
-      {
-        "question": "¿Puede la IA inventar experiencia que no tengo?",
-        "answer": "Tiene instrucciones de no hacerlo, y los cambios con una cifra o una tecnología que tu perfil no respalda se descartan antes de que los veas. Lo que te falta se muestra como una pregunta, no se añade. Aun así, una frase puede decir más de lo que hiciste, así que lee cada cambio antes de aceptarlo."
-      },
-      {
-        "question": "¿Puedo importar el currículum que ya tengo?",
-        "answer": "Sí. Importa un PDF y la IA rellenará un perfil para que lo revises: tres archivos cada 30 días, de hasta unas 10 páginas cada uno. No leemos archivos de Word: guárdalos antes como PDF. ¿No tienes currículum, pero sí perfil de LinkedIn? En un ordenador, abre tu perfil, guárdalo como PDF desde su menú y sube ese archivo. LinkedIn solo incluye algunas de tus habilidades: añade las demás."
-      },
-      {
-        "question": "¿Puedo editar el currículum en su propia página?",
-        "answer": "Sí. Un perfil se abre como página: el currículum se ve tal como se imprimirá. Haz clic en un texto, una fecha o una etiqueta para cambiarlo; los botones junto a una entrada la añaden, mueven o quitan. El formulario con todos los campos sigue ahí, y ambos cambian el mismo perfil."
-      },
-      {
-        "question": "¿Puedo compartir el currículum con un enlace en lugar de un archivo?",
-        "answer": "Sí. Elige Compartir en un perfil abierto o en su menú y envía el enlace. Se abre como una página y muestra el perfil tal como lo guardaste por última vez, así que una corrección no necesita un enlace nuevo. Los lectores pueden descargarlo en PDF, y eso no gasta tus propios PDF. Tú decides si puede abrirlo cualquiera o solo usuarios con sesión iniciada, y si se ven el correo, el teléfono, la foto y las referencias; al principio, el teléfono y las referencias están ocultos. Puedes eliminar un enlace en cualquier momento y tener hasta 5 a la vez. Pedimos a los buscadores que no muestren estas páginas."
-      },
-      {
-        "question": "¿Leerá el PDF un sistema de selección (ATS)?",
-        "answer": "El PDF contiene texto real en orden de lectura, y los enlaces también aparecen como texto. No podemos prometer cómo se comporta cada sistema, pero nada en nuestros archivos se lo impide. Si dudas, elige la plantilla Sencilla."
-      },
-      {
-        "question": "¿Puedo cambiar la fuente o crear mi propia plantilla?",
-        "answer": "Puedes elegir una de cuatro fuentes: Arial, Times New Roman, Roboto o Inter. También puedes cambiar el color de acento, la foto, el estilo de las habilidades y el idioma. Crear tu propia plantilla todavía no es posible."
-      },
-      {
-        "question": "¿Sirve también para empresas?",
-        "answer": "Sí. Una empresa guarda juntos los currículums de su equipo, encuentra quién encaja en un proyecto, oculta los nombres y envía al cliente un enlace con varios currículums. Los empleados proponen cambios y los gestores los aceptan. Por ahora damos acceso por solicitud: elige «Para empresas» en la parte superior del sitio. Los precios previstos son 29 € al mes hasta 25 empleados, 89 € hasta 100 y 219 € hasta 300, sin IVA."
-      },
-      {
-        "question": "¿Cómo borro mis datos?",
-        "answer": "Abre Cuenta en la aplicación y elige borrar la cuenta. Se elimina con todos los perfiles y currículums y no se puede deshacer, así que exporta antes lo que quieras conservar. La política de privacidad indica cuánto se guardan las copias de seguridad."
-      }
-    ]
+    "title": "Todo lo que hace cvkeeper",
+    "subtitle": "Escribe lo que necesitas o recorre la lista. ¿Falta algo? Escribe a {email}.",
+    "search": "Buscar funciones",
+    "placeholder": "Por ejemplo: linkedin, borrar cuenta",
+    "nothing": "No hay resultados. Prueba con otra palabra o escribe a {email}.",
+    "found": "Resultados: {count}",
+    "more": "Más información"
   },
   "footer": {
     "rights": "Todos los derechos reservados.",

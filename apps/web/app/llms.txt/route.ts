@@ -1,4 +1,5 @@
 import { defaultLocale } from "@repo/i18n";
+import { allFeatures } from "../../content/features";
 import { resources } from "../../lib/i18n";
 import { CONTACT_EMAIL, SITE_OWNER } from "../../lib/legal";
 import { SITE_NAME, SITE_URL } from "../../lib/site";
@@ -67,7 +68,10 @@ export function GET() {
       answer,
     ]),
     `## ${faq.title}`,
-    ...faq.items.flatMap(({ question, answer }) => [`### ${question}`, answer]),
+    ...allFeatures(defaultLocale).flatMap(({ title, question, answer }) => [
+      `### ${title}`,
+      `${question} ${answer}`,
+    ]),
     "## Pages",
     [
       link("", SITE_NAME, meta.home.description),
