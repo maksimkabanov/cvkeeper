@@ -40,7 +40,7 @@ export class PrintsService {
     }
     /**
      * Print a resume to an A4 PDF within one request
-     * The same queue as `POST /api/prints/jobs`, but the answer is the PDF. A print that takes over 50 seconds is given up.
+     * The same queue as `POST /api/prints/jobs`, but the answer is the PDF. After 50 seconds it answers 503.
      * @param requestBody
      * @returns binary The PDF, as an attachment named after the person
      * @throws ApiError
@@ -63,7 +63,7 @@ export class PrintsService {
     }
     /**
      * Put a print of a resume into the queue, counted by the limit
-     * Takes the body of `POST /api/render/preview`; the renderer checks it when the print runs. A print that gives no PDF is not counted.
+     * Takes the body of `POST /api/render/preview`; the renderer checks it when the print runs. A print that gives no PDF is not counted, nor is the same resume again while its PDF is kept: the answer is that print.
      * @param requestBody
      * @returns any
      * @throws ApiError
@@ -126,7 +126,7 @@ export class PrintsService {
         });
     }
     /**
-     * The PDF of a print, kept for an hour
+     * The PDF of a print, kept for 7 days
      * @param id
      * @returns binary The PDF, as an attachment named after the person
      * @throws ApiError

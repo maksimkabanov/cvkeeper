@@ -204,7 +204,8 @@ describe('prints HTTP API', () => {
     // Not the token of the user: the queue may outlive it
     expect(JSON.stringify(init?.headers)).not.toContain(token);
     expect(JSON.parse((init?.body as Buffer).toString())).toEqual(BODY);
-    expect(jobs).toEqual([]);
+    // The request is gone, the PDF is kept
+    expect(jobs).toMatchObject([{ status: 'DONE', file: null }]);
     expect(counter).toMatchObject({
       userId: 'first-a',
       metric: 'prints',

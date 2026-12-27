@@ -21,8 +21,10 @@ export const COMPANY_FILES_MAX_BYTES = 300 * MB;
 export const JUST_USED_SECONDS = 5 * 60;
 
 /**
- * Called before a file is stored: deletes finished PDFs, those not used for the
- * longest time first, until the new file fits under both limits. A PDF can be
+ * Called before a file is stored: deletes finished PDFs until the new file
+ * fits under both limits: those of users first, as printing one for the readers
+ * of a link again takes from a limit they cannot help, and of each kind those
+ * not used for the longest time. A PDF can be
  * printed again; an upload cannot, nor can a job that waits or runs.
  *
  * The file is stored even when nothing is left to delete: nobody is told to come
@@ -86,7 +88,7 @@ function deleteUnused(
 ): Promise<number> {
   return prisma.$executeRaw`
     WITH "sized" AS (
-      SELECT "id", (${UNUSED}) AS "unused",
+      SELECT "id", "type", (${UNUSED}) AS "unused",
         COALESCE("usedAt", "finishedAt") AS "lastUse",
         COALESCE(pg_column_size("file"), 0)
           + COALESCE(pg_column_size("pdf"), 0) AS "bytes"
@@ -94,7 +96,9 @@ function deleteUnused(
     ), "ranked" AS (
       SELECT "id",
         (SELECT SUM("bytes") FROM "sized") - ${maxBytes}::bigint AS "excess",
-        SUM("bytes") OVER (ORDER BY "lastUse", "id") - "bytes" AS "deletedBefore"
+        SUM("bytes") OVER (
+          ORDER BY "type" = 'SHARED_PRINT', "lastUse", "id"
+        ) - "bytes" AS "deletedBefore"
       FROM "sized" WHERE "unused"
     )
     DELETE FROM "Job" WHERE "id" IN (

@@ -245,6 +245,8 @@ of emoji. A text that comes another way (a model, the name of a file) goes throu
   request it is given up and given back. A new way to wait must call `PrintQueue.keep` too. A running print always ends.
   `secondsLeft` counts the queue: ask it once for an answer, not in a loop.
 - A user has at most `USER_PRINTS_MAX` prints that wait or run; there is no limit for all users together.
+- The same resume of a user is one print while its PDF is kept (`contentHashOf`), not counted again. Whatever else the PDF comes
+  to depend on goes into the hash; raise `PRINT_VERSION` when a template or the renderer changes how the same request looks.
 - The request is deleted when the print ends and the PDF after `PDF_KEPT_MS`: the privacy policy promises both.
 - `PRINT_TIMEOUT_MS` must stay below `LEASE_SECONDS` of `PrintQueue` and `stop_grace_period` of
   `deploy/docker-compose.yml`, `PDF_WAIT_MS` below the 60 s the gateway waits for the api.
@@ -262,7 +264,7 @@ of emoji. A text that comes another way (a model, the name of a file) goes throu
 - Every change of a running job checks `attempts`, which tells its runs apart: without it a late worker overwrites the
   result of the next one or gives the use back twice. After a change of a queue run the e2e tests.
 - A file is stored in `Job` only after `makeRoom` (`job-files.ts`), which keeps the files under a limit for all and one for
-  an owner by deleting finished PDFs, those not used for the longest time first. So a PDF may be gone before its time: add
+  an owner by deleting finished PDFs, those of users before those of readers, each kind by its last use. So a PDF may be gone before its time: add
   a new kind to `UNUSED` only when it can be made again, and call `keepUsed` when telling somebody that it is there.
   Nobody is refused for want of room.
 - `Job` stays out of the backups (`deploy/docker-compose.yml`), which the privacy policy promises.

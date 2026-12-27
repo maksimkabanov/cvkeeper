@@ -51,6 +51,9 @@ describe('the queue of prints (e2e)', () => {
     const userId = `e2e-print-${process.pid}-${Date.now()}-${++users}`;
     return { userId, limitsId: userId };
   };
+  /** A resume that no other print has. */
+  let resumes = 0;
+  const another = () => ({ resume: ++resumes });
   const left = async (account: ReturnType<typeof newAccount>) =>
     (await containers[0].get(Entitlements).allowance(account, 'prints'))
       .remaining;
@@ -91,8 +94,8 @@ describe('the queue of prints (e2e)', () => {
     const accounts = Array.from({ length: 6 }, newAccount);
     await Promise.all(
       accounts.flatMap((account) =>
-        Array.from({ length: 4 }, () =>
-          queue.add(account, { user: account.userId }),
+        Array.from({ length: 4 }, (_, number) =>
+          queue.add(account, { user: account.userId, number }),
         ),
       ),
     );
@@ -113,8 +116,8 @@ describe('the queue of prints (e2e)', () => {
   it('does not hold a user up with the many prints of another', async () => {
     const many = newAccount();
     const one = newAccount();
-    const first = await queue.add(many, {});
-    await queue.add(many, {});
+    const first = await queue.add(many, another());
+    await queue.add(many, another());
     const single = await queue.add(one, {});
 
     // Claimed at the same moment, by both containers
@@ -128,9 +131,9 @@ describe('the queue of prints (e2e)', () => {
     await expect(queue.claim()).resolves.toBeUndefined();
   });
 
-  it('gives the PDF to its owner only and forgets it after an hour', async () => {
+  it('gives the PDF to its owner only and forgets it after a week', async () => {
     const account = newAccount();
-    const id = await queue.add(account, {});
+    const id = await queue.add(account, another());
     await containers[0].get(PrintWorker).runNext();
 
     await expect(queue.pdf(account.userId, id)).resolves.toEqual(PRINTED);
@@ -149,7 +152,7 @@ describe('the queue of prints (e2e)', () => {
 
   it('hands the print of a dead worker to another one, then gives it up', async () => {
     const account = newAccount();
-    const id = await queue.add(account, {});
+    const id = await queue.add(account, another());
     const dead = await queue.claim();
     await expect(queue.claim()).resolves.toBeUndefined();
     await expireLeases();
@@ -174,10 +177,10 @@ describe('the queue of prints (e2e)', () => {
   it('refuses a print over the limit and stores nothing', async () => {
     const account = newAccount();
     for (let i = 0; i < LIMIT; i += 1) {
-      await queue.add(account, {});
+      await queue.add(account, another());
       await prisma.job.updateMany({ data: { status: 'DONE' } });
     }
-    await expect(queue.add(account, {})).rejects.toMatchObject({
+    await expect(queue.add(account, another())).rejects.toMatchObject({
       status: 403,
     });
     expect(await prisma.job.count()).toBe(LIMIT);
@@ -186,7 +189,9 @@ describe('the queue of prints (e2e)', () => {
   it('lets each user have a few prints at a time', async () => {
     const account = newAccount();
     const added = await Promise.allSettled(
-      Array.from({ length: USER_PRINTS_MAX + 1 }, () => queue.add(account, {})),
+      Array.from({ length: USER_PRINTS_MAX + 1 }, () =>
+        queue.add(account, another()),
+      ),
     );
     expect(added.filter(({ status }) => status === 'rejected')).toMatchObject([
       { reason: { status: 429 } },
@@ -195,6 +200,67 @@ describe('the queue of prints (e2e)', () => {
     await expect(queue.add(newAccount(), {})).resolves.toEqual(
       expect.any(String),
     );
+  });
+
+  describe('of the same resume again', () => {
+    const RESUME = {
+      templateId: 'classic',
+      data: { basics: { name: 'Jane' } },
+    };
+    const worker = () => containers[0].get(PrintWorker);
+
+    it('gives the PDF that is there, also when the limit is used up', async () => {
+      const account = newAccount();
+      const id = await queue.add(account, RESUME);
+      await worker().runNext();
+      for (let i = 1; i < LIMIT; i += 1) {
+        await queue.add(account, another());
+        await worker().runNext();
+      }
+      expect(await left(account)).toBe(0);
+
+      const { data, templateId } = RESUME;
+      await expect(queue.add(account, { data, templateId })).resolves.toBe(id);
+
+      await expect(queue.pdf(account.userId, id)).resolves.toEqual(PRINTED);
+      await expect(queue.add(account, another())).rejects.toMatchObject({
+        status: 403,
+      });
+    });
+
+    it('counts two clicks at once as one print', async () => {
+      const account = newAccount();
+      const ids = await Promise.all(
+        containers.map((each) => each.get(PrintQueue).add(account, RESUME)),
+      );
+      expect(ids[0]).toBe(ids[1]);
+      expect(await left(account)).toBe(LIMIT - 1);
+    });
+
+    it('is a print of its own for another user', async () => {
+      const first = await queue.add(newAccount(), RESUME);
+      const other = newAccount();
+      await expect(queue.add(other, RESUME)).resolves.not.toBe(first);
+      expect(await left(other)).toBe(LIMIT - 1);
+    });
+
+    it('prints it anew after a failure', async () => {
+      const account = newAccount();
+      const id = await queue.add(account, RESUME);
+      await queue.fail((await queue.claim())!, 'FAILED');
+      await expect(queue.add(account, RESUME)).resolves.not.toBe(id);
+      expect(await left(account)).toBe(LIMIT - 1);
+    });
+
+    it('prints it anew when the PDF is about to be deleted', async () => {
+      const account = newAccount();
+      const id = await queue.add(account, RESUME);
+      await worker().runNext();
+      await prisma.job.updateMany({
+        data: { finishedAt: new Date(Date.now() - PDF_KEPT_MS + 30 * 60_000) },
+      });
+      await expect(queue.add(account, RESUME)).resolves.not.toBe(id);
+    });
   });
 
   describe('when the user has closed the page', () => {
@@ -210,7 +276,7 @@ describe('the queue of prints (e2e)', () => {
 
     it('gives a waiting print back once and does not print it', async () => {
       const account = newAccount();
-      const id = await queue.add(account, {});
+      const id = await queue.add(account, another());
       await cancel();
       await expect(queue.find(account.userId, id)).resolves.toMatchObject({
         status: 'QUEUED',
@@ -228,7 +294,7 @@ describe('the queue of prints (e2e)', () => {
 
     it('keeps the print of a user who is back in time', async () => {
       const account = newAccount();
-      const id = await queue.add(account, {});
+      const id = await queue.add(account, another());
       await passAway();
       await queue.keep('stranger', id);
       await queue.keep(account.userId, id);
@@ -238,7 +304,7 @@ describe('the queue of prints (e2e)', () => {
 
     it('keeps a print that fails once while the user waits', async () => {
       const account = newAccount();
-      const id = await queue.add(account, {});
+      const id = await queue.add(account, another());
       const run = await queue.claim();
       await passAway();
       await queue.keep(account.userId, id);
@@ -250,15 +316,16 @@ describe('the queue of prints (e2e)', () => {
 
     it('does not count the prints the user has left', async () => {
       const account = newAccount();
-      for (let i = 0; i < USER_PRINTS_MAX; i += 1) await queue.add(account, {});
+      for (let i = 0; i < USER_PRINTS_MAX; i += 1)
+        await queue.add(account, another());
       await passAway();
-      await queue.add(account, {});
+      await queue.add(account, another());
       expect(await left(account)).toBe(LIMIT - 1);
     });
 
     it('ends a running print normally', async () => {
       const account = newAccount();
-      const id = await queue.add(account, {});
+      const id = await queue.add(account, another());
       const run = await queue.claim();
       await passAway();
       await cancel();
@@ -268,7 +335,7 @@ describe('the queue of prints (e2e)', () => {
 
     it('leaves a print of the previous release alone', async () => {
       const account = newAccount();
-      const id = await queue.add(account, {});
+      const id = await queue.add(account, another());
       await prisma.job.updateMany({ data: { keptUntil: null } });
       await queue.keep(account.userId, id);
       await cancel();
@@ -286,7 +353,7 @@ describe('the queue of prints (e2e)', () => {
     // Each print takes ten seconds
     for (let i = 0; i < 100; i += 1) queue.tookMs(10_000);
     const secondsOf = async (account: typeof many) => {
-      const id = await queue.add(account, {});
+      const id = await queue.add(account, another());
       return (await queue.secondsLeft(account.userId, id))!;
     };
     for (let i = 0; i < 3; i += 1) times.push(await secondsOf(many));
@@ -306,7 +373,7 @@ describe('the queue of prints (e2e)', () => {
 
   it('stores no PDF for an account deleted during the print', async () => {
     const account = newAccount();
-    await queue.add(account, {});
+    await queue.add(account, another());
     const run = await queue.claim();
     await containers[0].get(UsersService).deleteUserData(account.userId);
     await expect(queue.succeed(run!, PRINTED)).resolves.toBe(false);

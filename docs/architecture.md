@@ -91,10 +91,14 @@ worker that polls every 2 seconds, and a file that leaves the server for the mod
 two are printed at a time, and a user has one running print and up to five in all, so many prints of one person do not
 hold up the others. A print nobody waits for any more, as the page was closed, leaves the queue and is given back.
 A failed print is tried once more, then given back. The price is that a copy of the resume and the PDF lie in the
-database for a while, the PDF for an hour at most.
+database for a while, the PDF for a week at most.
+
+**The same resume is printed once.** A print is known by a hash of all its PDF is made of, so a user who downloads an
+unchanged resume again gets the PDF that is there, and it is not counted, even when the limit is used up. The price is
+that the PDFs are kept longer.
 
 **Files of jobs have a limit of space, not only of age.** They lie in Postgres, which must never stop because a cache has
-filled its disk. Before a file is stored, finished PDFs make room for it, those not used for the longest time first, until
+filled its disk. Before a file is stored, finished PDFs make room for it, those of users before those of readers and the longest unused first, until
 all files take at most 5 GB and those of one owner 100 MB. A PDF can be printed again; an upload or work that is not over
 is never deleted, and nobody is refused. The price is that a PDF may be gone earlier than its time.
 

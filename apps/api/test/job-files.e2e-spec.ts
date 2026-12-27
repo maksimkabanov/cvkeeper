@@ -110,7 +110,7 @@ describe('the room for files of jobs (e2e)', () => {
   it('deletes as few as it must, those not used for the longest time first', async () => {
     const owner = await newOwner();
     await store(owner, 'oldest-but-used', 3000, { usedAt: ago(1000) });
-    await store(owner, 'old', 2500, { type: 'SHARED_PRINT' });
+    await store(owner, 'old', 2500);
     await store(owner, 'middle', 2000);
     await store(owner, 'new', 1500);
     await store(owner, 'newest', 1400);
@@ -118,6 +118,15 @@ describe('the room for files of jobs (e2e)', () => {
     await makeRoom(prisma, owner, 2 * FILE, LIMITS);
 
     expect(await left()).toEqual(['new', 'newest', 'oldest-but-used']);
+  });
+
+  it('deletes the PDFs of a user before those of the readers', async () => {
+    const owner = await newOwner();
+    await store(owner, 'for-readers', 5000, { type: 'SHARED_PRINT' });
+    await store(owner, 'old', 4000);
+    await store(owner, 'new', 3000);
+    await makeRoom(prisma, owner, FILE, { owner: 2 * FILE, all: 8 * FILE });
+    expect(await left()).toEqual(['for-readers']);
   });
 
   it('takes the room of an owner from their own files, then of all from anybody', async () => {
