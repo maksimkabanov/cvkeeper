@@ -27,7 +27,7 @@ import {
   TailorQueue,
 } from '../src/tailoring/tailor-queue';
 import { TailorWorker } from '../src/tailoring/tailor-worker';
-import { UsersService } from '../src/users/users.service';
+import { deleteUserData } from './delete-user-data';
 
 const URL = '/api/tailorings';
 const COMPANY_URL = '/api/company/tailorings';
@@ -291,10 +291,7 @@ describe('the queue of vacancies (e2e)', () => {
     [string, (person: { userId: string; id: string }) => Promise<unknown>]
   >([
     ['the profile', ({ id }) => prisma.profileData.delete({ where: { id } })],
-    [
-      'the account',
-      ({ userId }) => app.get(UsersService).deleteUserData(userId),
-    ],
+    ['the account', ({ userId }) => deleteUserData(app, userId)],
   ])('stores nothing once %s is deleted', async (_name, remove) => {
     const { ask, userId, profile } = await newPerson();
     await ask().expect(202);

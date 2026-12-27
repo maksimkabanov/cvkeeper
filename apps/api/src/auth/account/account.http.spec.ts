@@ -4,7 +4,6 @@ import type { Response } from 'supertest';
 import { cookiesOf, PASSWORD, useAuthApp } from '../../../test/auth/auth-app';
 import { CREDENTIAL_ATTEMPTS_PER_WINDOW } from '../rate-limits';
 import { EmailCodePurpose } from '../email-codes/email-code.service';
-import { AccountDeliveryService } from './account-delivery.service';
 
 /** The `limitsId` claim of the access token an answer set. */
 function limitsIdOf(answer: Response) {
@@ -14,14 +13,8 @@ function limitsIdOf(answer: Response) {
 }
 
 describe('POST /api/auth/delete-account', () => {
-  const deliver = jest.fn().mockResolvedValue(undefined);
-  const auth = useAuthApp({
-    override: (builder) =>
-      builder.overrideProvider(AccountDeliveryService).useValue({ deliver }),
-  });
+  const auth = useAuthApp();
   const { fake } = auth;
-
-  beforeEach(() => deliver.mockClear());
 
   const signedIn = async (email: string) => {
     const { id } = await auth.addUser(email);
@@ -69,10 +62,10 @@ describe('POST /api/auth/delete-account', () => {
         newEmail: null,
       }),
     ]);
-    expect(fake.accountDeletion.rows).toEqual([
-      expect.objectContaining({ userId: user.id }),
+    // The rest of the api refuses what the access token could still do
+    expect(fake.user.rows).toEqual([
+      expect.objectContaining({ id: user.id, deletedAt: expect.any(Date) }),
     ]);
-    expect(deliver).toHaveBeenCalledWith(user.id);
 
     // The old cookies are worth nothing any more
     await user.post('refresh').expect(401);
@@ -91,7 +84,7 @@ describe('POST /api/auth/delete-account', () => {
       email: 'careful@example.com',
       deletedAt: null,
     });
-    expect(deliver).not.toHaveBeenCalled();
+    expect(fake.user.rows.map(({ id }) => id)).not.toContain(user.id);
   });
 
   it('needs a session and a password', async () => {

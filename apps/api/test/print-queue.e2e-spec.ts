@@ -16,7 +16,7 @@ import { PrintWorker } from '../src/prints/print-worker';
 import { RendererClient } from '../src/prints/renderer-client';
 import { ParseQueue } from '../src/resume-import/parse-queue';
 import { UsersModule } from '../src/users/users.module';
-import { UsersService } from '../src/users/users.service';
+import { deleteUserData } from './delete-user-data';
 
 const PAST = new Date(Date.now() - 60_000);
 const LIMIT = FREE_PLAN.prints.limit;
@@ -386,7 +386,7 @@ describe('the queue of prints (e2e)', () => {
     const account = newAccount();
     await queue.add(account, another());
     const run = await queue.claim();
-    await containers[0].get(UsersService).deleteUserData(account.userId);
+    await deleteUserData(containers[0], account.userId);
     await expect(queue.succeed(run!, PRINTED)).resolves.toBe(false);
     expect(await prisma.job.count()).toBe(0);
   });

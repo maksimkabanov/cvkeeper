@@ -22,6 +22,7 @@ import {
 import { SharedPrintQueue } from '../src/resume-links/shared-print-queue';
 import { SharedPrintWorker } from '../src/resume-links/shared-print-worker';
 import { UsersService } from '../src/users/users.service';
+import { deleteUserData } from './delete-user-data';
 
 const OFFERS = '/api/company/offers';
 const SHARED = '/api/shared-offers';
@@ -435,7 +436,7 @@ describe('offers for clients (e2e)', () => {
       where: { id },
       data: { createdById: manager.userId },
     });
-    await app.get(UsersService).deleteUserData(manager.userId);
+    await deleteUserData(app, manager.userId);
     await read(`${code}/people/${ids[0]}/pdf`, 'post').expect(200, {
       ready: true,
     });

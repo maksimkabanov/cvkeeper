@@ -58,7 +58,7 @@ describe('DELETE /internal/usage', () => {
 
   it('takes neither an access token nor a token for something else', async () => {
     await resetWith().expect(401);
-    await resetWith('account-deletion').expect(401);
+    await resetWith('account-plans').expect(401);
     await request(app.getHttpServer()).delete('/internal/usage').expect(401);
     expect(reset).not.toHaveBeenCalled();
   });

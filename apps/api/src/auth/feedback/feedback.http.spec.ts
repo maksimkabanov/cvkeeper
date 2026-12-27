@@ -1,19 +1,13 @@
 import request from 'supertest';
 
 import { cookiesOf, PASSWORD, useAuthApp } from '../../../test/auth/auth-app';
-import { AccountDeliveryService } from '../account/account-delivery.service';
 import type { FeedbackPageDto } from './feedback.dto';
 import { FEEDBACK_A_DAY } from './feedback.service';
 
 const HOUR_MS = 60 * 60 * 1000;
 
 describe('Feedback', () => {
-  const auth = useAuthApp({
-    override: (builder) =>
-      builder
-        .overrideProvider(AccountDeliveryService)
-        .useValue({ deliver: () => Promise.resolve() }),
-  });
+  const auth = useAuthApp();
   const { fake } = auth;
 
   beforeEach(() => fake.feedback.rows.splice(0));

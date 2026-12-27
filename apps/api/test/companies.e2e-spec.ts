@@ -20,6 +20,7 @@ import { PrismaService } from '../src/prisma.service';
 import { RendererClient } from '../src/prints/renderer-client';
 import { LINKS_LIMIT_MAX } from '../src/resume-links/dto/resume-link.dto';
 import { UsersService } from '../src/users/users.service';
+import { deleteUserData } from './delete-user-data';
 
 const COMPANY = '/api/company';
 const EMPLOYEES = '/api/company/employees';
@@ -38,8 +39,8 @@ describe('companies (e2e)', () => {
   const run = `e2e-company-${process.pid}-${Date.now()}`;
   let people = 0;
   let app: NestExpressApplication;
-  let prisma: PrismaService;
   let users: UsersService;
+  let prisma: PrismaService;
 
   const newPerson = async () => {
     const userId = `${run}-${++people}`;
@@ -107,8 +108,8 @@ describe('companies (e2e)', () => {
       moduleRef.createNestApplication<NestExpressApplication>(),
     );
     await app.init();
-    prisma = app.get(PrismaService);
     users = app.get(UsersService);
+    prisma = app.get(PrismaService);
   });
 
   beforeEach(() => {
@@ -1015,7 +1016,7 @@ describe('companies (e2e)', () => {
         const { owner, manager } = await newTeam();
         const [, { status }] = await behind<[void, request.Response]>(
           (tx) => lockCompany(tx, owner.organizationId),
-          () => users.deleteUserData(owner.userId),
+          () => deleteUserData(app, owner.userId),
           () => manager.send('post', EMPLOYEES, { fullName: 'Zoe' }),
         );
         // The account of the manager goes with the company
@@ -1027,7 +1028,7 @@ describe('companies (e2e)', () => {
         const [, { status }] = await behind<[void, request.Response]>(
           (tx) =>
             tx.$queryRaw`SELECT id FROM "ProfileData" WHERE id = ${profileId} FOR UPDATE`,
-          () => users.deleteUserData(owner.userId),
+          () => deleteUserData(app, owner.userId),
           () =>
             manager.send('patch', `${PROFILES}/${profileId}`, { employeeId }),
         );
@@ -1048,7 +1049,7 @@ describe('companies (e2e)', () => {
         const [{ status }] = await behind<[request.Response, void]>(
           (tx) => lockCompany(tx, owner.organizationId),
           () => manager.send('delete', `${EMPLOYEES}/${employeeId}`),
-          () => users.deleteUserData(owner.userId),
+          () => deleteUserData(app, owner.userId),
         );
         expect(status).toBe(204);
       });
@@ -1207,7 +1208,7 @@ describe('companies (e2e)', () => {
 
     it('belong to the company from the start', async () => {
       const { ada, organizationId, claims } = await newTeam();
-      await order('put', claims).expect(204); // auth may ask again
+      await order('put', claims).expect(204);
 
       expect((await ada.company()).company).toEqual({
         id: organizationId,
@@ -1231,7 +1232,7 @@ describe('companies (e2e)', () => {
       expect(await prisma.user.count({ where: { id: userId } })).toBe(0);
     });
 
-    it.each([undefined, 'account-deletion'])(
+    it.each([undefined, 'account-plans'])(
       'are not opened with a token for %p',
       async (audience) => {
         const { claims } = await newTeam();
@@ -1566,7 +1567,7 @@ describe('companies (e2e)', () => {
         .expect(409);
       expect(body).toMatchObject({ code: 'EMPLOYEE_HAS_ACCOUNT' });
 
-      await users.deleteUserData(ada.userId);
+      await deleteUserData(app, ada.userId);
       expect(await owner.titles()).toEqual(['Other']);
       expect(await prisma.employee.count({ where: { id: employeeId } })).toBe(
         0,
@@ -1584,7 +1585,7 @@ describe('companies (e2e)', () => {
       const adding = Promise.all(
         Array.from({ length: 6 }, () => ada.addProfile()),
       );
-      await users.deleteUserData(owner.userId);
+      await deleteUserData(app, owner.userId);
       for (const { status } of await adding) {
         expect([201, 401]).toContain(status);
       }
@@ -1600,11 +1601,11 @@ describe('companies (e2e)', () => {
     const manager = await newColleague(organizationId, true);
     await manager.addProfile('Kept').expect(201);
 
-    await users.deleteUserData(manager.userId);
+    await deleteUserData(app, manager.userId);
     expect(await owner.titles()).toEqual(['Kept']);
 
-    await users.deleteUserData(owner.userId);
-    await users.deleteUserData(owner.userId); // auth may ask again
+    await deleteUserData(app, owner.userId);
+    await deleteUserData(app, owner.userId);
     expect(
       await prisma.organization.count({ where: { id: organizationId } }),
     ).toBe(0);

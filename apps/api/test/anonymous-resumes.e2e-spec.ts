@@ -13,7 +13,7 @@ import {
 import { PrismaService } from '../src/prisma.service';
 import { OpenLinks } from '../src/resume-links/open-links';
 import { SharedPdfsService } from '../src/resume-links/shared-pdfs.service';
-import { UsersService } from '../src/users/users.service';
+import { deleteUserData } from './delete-user-data';
 
 const BRAND = '/api/company/brand';
 const NAMES = '/api/company/client-names';
@@ -327,7 +327,7 @@ describe('anonymous resumes (e2e)', () => {
     await send('put', NAMES, {
       names: [{ name: 'A', shownAs: 'b' }],
     }).expect(204);
-    await app.get(UsersService).deleteUserData(userId);
+    await deleteUserData(app, userId);
     const where = { organizationId };
     expect(await prisma.organizationBrand.count({ where })).toBe(0);
     expect(await prisma.clientName.count({ where })).toBe(0);

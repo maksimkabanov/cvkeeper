@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
-import { AccountDeliveryService } from './account/account-delivery.service';
+import { UsersModule } from '../users/users.module';
+import { AccountErasure } from './account/account-erasure.service';
 import { AccountService } from './account/account.service';
 import { AdminController } from './admin/admin.controller';
 import { AdminGuard } from './admin/admin.guard';
@@ -36,7 +37,7 @@ import { SignInService } from './sign-in/sign-in.service';
 import { TokenService } from './tokens/token.service';
 
 @Module({
-  imports: [JwtModule.register({}), CommonAuthModule],
+  imports: [JwtModule.register({}), CommonAuthModule, UsersModule],
   controllers: [
     AuthController,
     AdminController,
@@ -48,7 +49,7 @@ import { TokenService } from './tokens/token.service';
   ],
   providers: [
     AccountService,
-    AccountDeliveryService,
+    AccountErasure,
     CompanyAccountsService,
     CompanyInvitationsService,
     CompanyTurnsService,

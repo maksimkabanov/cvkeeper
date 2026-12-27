@@ -288,11 +288,12 @@ describe('invitations to a company', () => {
 
     await accept(code).expect(410);
     expect((await owner.list()).invitations).toEqual([]);
-    expect(calls.at(-1)).toMatchObject({
-      method: 'DELETE',
-      path: '/internal/user-data',
-      claims: { sub: owner.employeeId },
-    });
+    expect(fake.user.rows).toContainEqual(
+      expect.objectContaining({
+        id: owner.employeeId,
+        deletedAt: expect.any(Date),
+      }),
+    );
     await (await newOwner()).remove(owner.employeeId).expect(404);
   });
 

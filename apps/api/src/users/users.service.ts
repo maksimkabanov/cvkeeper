@@ -95,57 +95,63 @@ export class UsersService {
   }
 
   /**
-   * Deletes everything the user owns and marks the user deleted. The owner of a
-   * company takes it along with all its profiles and accounts. An employee goes
-   * with the profiles of them; what a manager made of others
-   * stays with the company, but for links, which show their maker's choice. The usage
-   * counters stay: a new account of the same email goes on with them. Safe to
-   * repeat: the auth service asks again until it gets an answer.
+   * Deletes everything the user owns and marks the user deleted, in the
+   * transaction that deletes the account (`AccountErasure`). The owner of a
+   * company takes it along with all its profiles and users. An employee goes
+   * with the profiles of them; what a manager made of others stays with the
+   * company, but for links, which show their maker's choice. The usage counters
+   * stay: a new account of the same email goes on with them. Safe to repeat.
    */
-  async deleteUserData(userId: string): Promise<void> {
+  async deleteUserData(
+    tx: Prisma.TransactionClient,
+    userId: string,
+  ): Promise<void> {
     const deletedAt = new Date();
-    await this.prisma.$transaction(async (tx) => {
-      await lockUser(tx, userId);
-      await tx.user.upsert({
-        where: { id: userId },
-        create: { id: userId, deletedAt },
-        update: { deletedAt },
-      });
-      const membership = await membershipOf(tx, userId);
-      const owned =
-        membership?.role === 'OWNER' ? membership.organizationId : undefined;
-      // Each before the company, the order in which their own requests lock
-      if (owned) await this.lockColleagues(tx, owned, userId);
-      // Before any row, as those who delete an employee with links do
-      if (membership) await lockCompany(tx, membership.organizationId);
-      await tx.resumeLink.deleteMany({ where: { createdById: userId } });
-      await tx.organizationManager.deleteMany({ where: { userId } });
-      // With the profiles of them and the links to these
-      await tx.employee.deleteMany({ where: { userId } });
-      if (owned) {
-        const organizationId = owned;
-        // `auth` orders the deletion of each account too, but an access token
-        // must not turn one into that of an individual until then
-        await tx.user.updateMany({
-          where: { organizationId, deletedAt: null },
-          data: { deletedAt },
-        });
-        await tx.profileData.deleteMany({ where: { organizationId } });
-        await tx.organization.deleteMany({ where: { id: organizationId } });
-      }
-      await tx.profileData.deleteMany({
-        where: { createdById: userId, organizationId: null },
-      });
-      // Files for the company stay with it, or have just gone with it
-      await tx.job.deleteMany({
-        where: { createdById: userId, organizationId: null },
-      });
-      await tx.userPreferences.deleteMany({ where: { userId } });
-      // What is left after the profiles took theirs; last, as those who delete
-      // a profile lock it first
-      await tx.profileRevision.deleteMany({ where: { authorUserId: userId } });
-      await tx.notification.deleteMany({ where: { userId } });
+    await lockUser(tx, userId);
+    await tx.user.upsert({
+      where: { id: userId },
+      create: { id: userId, deletedAt },
+      update: { deletedAt },
     });
+    const membership = await membershipOf(tx, userId);
+    const owned =
+      membership?.role === 'OWNER' ? membership.organizationId : undefined;
+    // Each before the company, the order in which their own requests lock
+    if (owned) await this.lockColleagues(tx, owned, userId);
+    // Before any row, as those who delete an employee with links do
+    if (membership) await lockCompany(tx, membership.organizationId);
+    // Read under the lock of the company: an account may have been opened before it
+    const colleagues = owned
+      ? await tx.user.findMany({
+          where: { organizationId: owned, id: { not: userId } },
+          select: { id: true },
+        })
+      : [];
+    const gone = { in: [userId, ...colleagues.map(({ id }) => id)] };
+    await tx.resumeLink.deleteMany({ where: { createdById: gone } });
+    await tx.organizationManager.deleteMany({ where: { userId: gone } });
+    // With the profiles of them and the links to these
+    await tx.employee.deleteMany({ where: { userId: gone } });
+    if (owned) {
+      await tx.user.updateMany({
+        where: { id: gone, deletedAt: null },
+        data: { deletedAt },
+      });
+      await tx.profileData.deleteMany({ where: { organizationId: owned } });
+      await tx.organization.deleteMany({ where: { id: owned } });
+    }
+    await tx.profileData.deleteMany({
+      where: { createdById: gone, organizationId: null },
+    });
+    // Files for the company stay with it, or have just gone with it
+    await tx.job.deleteMany({
+      where: { createdById: gone, organizationId: null },
+    });
+    await tx.userPreferences.deleteMany({ where: { userId: gone } });
+    // What is left after the profiles took theirs; last, as those who delete
+    // a profile lock it first
+    await tx.profileRevision.deleteMany({ where: { authorUserId: gone } });
+    await tx.notification.deleteMany({ where: { userId: gone } });
   }
 
   /** Locks every other user of the company, always in the same order. */

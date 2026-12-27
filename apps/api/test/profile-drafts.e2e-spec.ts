@@ -14,7 +14,7 @@ import {
   type DraftListDto,
   DRAFTS_MAX,
 } from '../src/profile-drafts/profile-drafts.dto';
-import { UsersService } from '../src/users/users.service';
+import { deleteUserData } from './delete-user-data';
 
 const DRAFTS = '/api/profile-drafts';
 const PROFILES = '/api/profile-data';
@@ -442,7 +442,7 @@ describe('profiles employees offer (e2e)', () => {
     const { ada, owner, offer, organizationId } = await newTeam();
     await offer();
 
-    await app.get(UsersService).deleteUserData(ada.userId);
+    await deleteUserData(app, ada.userId);
 
     expect(await prisma.profileDraft.count({ where: { organizationId } })).toBe(
       0,

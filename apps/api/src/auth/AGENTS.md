@@ -42,14 +42,16 @@ per concern, in a folder of its own. Limits and lifetimes are constants next to 
 - Put `@NewPassword()` on a password that is being set, never on one that is checked, and `@CleanText()` on every other text a
   person types and the database keeps.
 - To add a row only when there is none, use `createMany` with `skipDuplicates`: of two `upsert` at once Prisma fails one.
-- No session before the email is confirmed. So an account not confirmed in 7 days is deleted here alone, without
-  telling `api`.
+- No session before the email is confirmed. So an account not confirmed in 7 days is deleted here alone: the
+  rest of `api` holds nothing of it.
 - A wrong password of a signed-in user gets 403, not 401: clients answer a 401 by refreshing the session.
 - A changed or reset password and a changed email end all sessions; the device that made the change gets a new one, except
   after a reset. They also end a pending email change, and a changed email ends every code, as one may lie in the old
   mailbox.
-- Deleting an account is one transaction that also writes an `AccountDeletion` row, the order for `api` to delete its
-  data, repeated until `api` confirms. A new table with user data must be added to that transaction.
+- Deleting an account is one transaction, `AccountErasure.erase`: every way to delete one goes through it. A new table of
+  this module with user data must be added there, one of the rest of `api` to `UsersService.deleteUserData`, which it calls.
+- A transaction that locks both rows of accounts (`lockActiveUser`, `lockCompanyOf`) and what the rest of `api` locks
+  (`lockUser`, `lockCompany`) takes those of accounts first.
 - A deleted account keeps its `Account` row with `deletedAt`, without name, email and password: look users up only with
   `findUserByEmail` and `findActiveUser` (`users.ts`), which never return it. What counts toward a limit (email
   codes, counters in `api`) is kept, not deleted, so deleting an account does not start the limits anew.
@@ -73,20 +75,16 @@ per concern, in a folder of its own. Limits and lifetimes are constants next to 
   any number of emails whether they have an account.
 - What an invitation stores, and for how long, is in the privacy policy. Rows stay until a day after the link ends, as the limits
   count them; `erase` empties those of a deleted account or company.
-- The account of an owner takes the other accounts of the company along, in one transaction with an order for each. Whoever adds
+- The account of an owner takes the other accounts of the company along, in one transaction. Whoever adds
   an account to a company locks the owner and then the company first (`lockCompanyOf`), or it may be left behind.
 
 ## Deleting an account
 
-A service that stores data of a user must learn of the account's deletion. `auth` writes an order for it in the
-transaction that deletes the account and repeats it until the service confirms (`AccountDeliveryService`, today for `api`
-only). The service:
+An access token stays valid for up to 15 minutes after the deletion, so the id is kept in `User` with `deletedAt`, and
+every write of a deleted user is refused (401) inside the transaction of that write (`UsersService.lockActive`). A service of
+its own that stores data of a user must do the same and learn of the deletion.
 
-- deletes the data and keeps the user's id with `deletedAt`;
-- refuses (401) every write of a deleted user inside the transaction of that write (`UsersService.lockActive` in `api`), as
-  an access token stays valid for up to 15 minutes after the deletion.
-
-A new such service needs all of this, and a line in "How the services talk" of `docs/architecture.md`.
+After a dump is restored, `src/delete-accounts-again.ts` deletes again the accounts it brought back (`deploy/README.md`).
 
 ## Admin
 

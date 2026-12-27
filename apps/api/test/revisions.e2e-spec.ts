@@ -9,7 +9,7 @@ import type { ProfileData } from '../src/generated/client';
 import type { NotificationListDto } from '../src/notifications/notifications.dto';
 import { PrismaService } from '../src/prisma.service';
 import type { RevisionAnswerDto } from '../src/revisions/revisions.dto';
-import { UsersService } from '../src/users/users.service';
+import { deleteUserData } from './delete-user-data';
 
 type Method = 'get' | 'post' | 'put' | 'patch' | 'delete';
 
@@ -468,7 +468,7 @@ describe('revisions of employees (e2e)', () => {
       await propose();
 
       if (deleted === 'profile') await owner.send('delete', path).expect(200);
-      else await app.get(UsersService).deleteUserData(ada.userId);
+      else await deleteUserData(app, ada.userId);
 
       expect(await owner.told()).toEqual([]);
       const where = { profileDataId: id };

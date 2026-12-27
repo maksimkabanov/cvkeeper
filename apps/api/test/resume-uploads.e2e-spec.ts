@@ -18,7 +18,7 @@ import type {
   UploadListDto,
 } from '../src/resume-uploads/uploads.dto';
 import { COMPANY_UPLOADS_MAX } from '../src/resume-uploads/uploads.service';
-import { UsersService } from '../src/users/users.service';
+import { deleteUserData } from './delete-user-data';
 
 const URL = '/api/company/uploads';
 const PDF = Buffer.from('%PDF-1.7 test');
@@ -415,13 +415,13 @@ describe('resume files of a company (e2e)', () => {
     });
     await colleague.upload(json(resume('Bob')), 'bob.json').expect(202);
 
-    await app.get(UsersService).deleteUserData(colleague.userId);
+    await deleteUserData(app, colleague.userId);
     expect((await manager.list()).items).toMatchObject([
       { id: upload.id },
       { name: 'Bob' },
     ]);
 
-    await app.get(UsersService).deleteUserData(manager.userId);
+    await deleteUserData(app, manager.userId);
     expect(await prisma.job.count()).toBe(0);
   });
 

@@ -8,159 +8,31 @@ import * as bcrypt from 'bcrypt';
 import {
   assertNotDeactivated,
   assertOwnAccount,
-  forgottenInvitation,
 } from '../company/company-account';
 import { EmailCodePurpose } from '../email-codes/email-code.service';
-import { hashEmail } from '../email-hash';
 import { Prisma } from '../../generated/client';
 import { PrismaService } from '../../prisma.service';
 import { TokenService } from '../tokens/token.service';
 import { AuthSession } from '../types';
-import {
-  ActiveUser,
-  asActive,
-  findActiveUser,
-  limitsIdOf,
-  lockActiveUser,
-  lockCompanyOf,
-} from '../users';
-import { AccountDeliveryService } from './account-delivery.service';
-
-/** Of the transaction, as the owner of a company takes all its accounts along. */
-const DELETION_TIMEOUT_MS = 30 * 1000;
+import { ActiveUser, asActive, findActiveUser, lockActiveUser } from '../users';
+import { AccountErasure, ERASURE_TIMEOUT_MS } from './account-erasure.service';
 
 @Injectable()
 export class AccountService {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly delivery: AccountDeliveryService,
+    private readonly erasure: AccountErasure,
     private readonly tokens: TokenService,
   ) {}
 
-  /**
-   * Deletes the account: its name, email, password, sessions,
-   * requests for plans and what it wrote to us go, and every code stops
-   * working. The row stays, marked deleted, with an HMAC of the email, so a new
-   * account of that email keeps the limits already used
-   * (`SignInService.register`). The codes and the emptied feedback stay until
-   * the cleanup, as the daily limits count them. A note to delete the user's data in the api is
-   * left in the same transaction: the two databases share none, so the api is
-   * asked afterwards, until it confirms. The owner of a company takes the accounts
-   * of its employees along.
-   */
+  /** Deletes the account with everything of the person, see `AccountErasure`. */
   async deleteAccount(userId: string, password: string): Promise<void> {
     const user = await this.confirmPassword(userId, password);
     assertOwnAccount(user);
-
-    const deleted = await this.prisma.$transaction(
-      async (tx) => {
-        const owner = await this.lockChecked(tx, user);
-        const accounts = [...(await this.lockAccountsOf(tx, owner.id)), owner];
-        await this.erase(tx, accounts);
-        const company = await tx.company.findUnique({
-          where: { ownerId: owner.id },
-        });
-        if (company) {
-          await tx.companyInvitation.updateMany({
-            where: { companyId: company.id },
-            data: forgottenInvitation(),
-          });
-        }
-        await tx.company.deleteMany({ where: { ownerId: owner.id } });
-        return accounts;
-      },
-      { timeout: DELETION_TIMEOUT_MS },
+    await this.prisma.$transaction(
+      async (tx) => this.erasure.erase(tx, await this.lockChecked(tx, user)),
+      { timeout: ERASURE_TIMEOUT_MS },
     );
-
-    // Not awaited: the accounts are gone whether or not the api answers now
-    void this.deliverAll(deleted);
-  }
-
-  /** Deletes an account of a company, in a turn of it; `deliverDeletion` comes after. */
-  async eraseCompanyAccount(
-    tx: Prisma.TransactionClient,
-    userId: string,
-  ): Promise<void> {
-    const user = await lockActiveUser(tx, userId);
-    // Deleted by a parallel request, which has left the order
-    if (user) await this.erase(tx, [user]);
-  }
-
-  /** Waits for the api, if it answers, so that the list of employees shows it. */
-  deliverDeletion(userId: string): Promise<void> {
-    return this.delivery.deliver(userId);
-  }
-
-  /** The accounts that go with their company when its owner's does. */
-  private async lockAccountsOf(
-    tx: Prisma.TransactionClient,
-    ownerId: string,
-  ): Promise<ActiveUser[]> {
-    // Whoever adds an account to the company locks this row too
-    const company = await lockCompanyOf(tx, ownerId);
-    if (!company) return [];
-    await tx.$queryRaw`SELECT "id" FROM "Account" WHERE "companyId" = ${company.id} ORDER BY "id" FOR UPDATE`;
-    const accounts = await tx.account.findMany({
-      where: { companyId: company.id, deletedAt: null },
-    });
-    return accounts.map(asActive);
-  }
-
-  /**
-   * What `deleteAccount` does with each account, once its row is locked. A
-   * company may have hundreds, so only the row itself takes a query of its own.
-   */
-  private async erase(
-    tx: Prisma.TransactionClient,
-    users: ActiveUser[],
-  ): Promise<void> {
-    const now = new Date();
-    for (const { id, email, limitsId } of users) {
-      await tx.account.update({
-        where: { id },
-        data: {
-          deletedAt: now,
-          name: '',
-          email: null,
-          passwordHash: null,
-          emailHash: hashEmail(email),
-          limitsId: limitsIdOf({ id, limitsId }),
-          companyId: null,
-          employeeId: null,
-          features: [],
-        },
-      });
-    }
-    // The daily limits still count the rows of invitations
-    const employeeIds = users.flatMap(({ employeeId }) => employeeId ?? []);
-    await tx.companyInvitation.updateMany({
-      where: { employeeId: { in: employeeIds } },
-      data: forgottenInvitation(),
-    });
-    const ids = users.map(({ id }) => id);
-    const userId = { in: ids };
-    await tx.accountDeletion.createMany({
-      data: ids.map((id) => ({ userId: id })),
-    });
-    await tx.refreshToken.deleteMany({ where: { userId } });
-    await tx.planRequest.deleteMany({ where: { userId } });
-    await tx.feedback.updateMany({
-      where: { userId },
-      data: { text: null, page: '', browser: '', viewport: '' },
-    });
-    await tx.emailCode.updateMany({
-      where: { userId, consumedAt: null },
-      data: { consumedAt: now },
-    });
-    // The address an email change was asked for
-    await tx.emailCode.updateMany({
-      where: { userId, newEmail: { not: null } },
-      data: { newEmail: null },
-    });
-  }
-
-  private async deliverAll(users: ActiveUser[]): Promise<void> {
-    for (const { id } of users) await this.delivery.deliver(id);
   }
 
   /**
