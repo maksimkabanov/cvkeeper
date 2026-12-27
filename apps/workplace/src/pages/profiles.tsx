@@ -33,11 +33,13 @@ import {
   Sparkles,
   Star,
   Trash2,
+  UserPlus,
 } from "lucide-react";
 import { ProfileDataService } from "@repo/api-client";
 import { useAuth } from "../components/auth-guard";
 import { PickFile } from "../components/pick-file";
 import { EmployeeSelect } from "../features/company/employee-select";
+import { EmployeeFromProfile, type Assigned } from "../features/company/from-profiles/employee-from-profile";
 import { namesakeOf } from "../features/company/employees";
 import { reviewPath } from "../features/company/revision-notice";
 import { ShareWithEmployee, type Sharing } from "../features/company/share-with-employee";
@@ -109,6 +111,8 @@ function ProfileCard({
     onRename: () => void;
     onDuplicate: () => void;
     onDelete: () => void;
+    /** Makes an employee of whom it names; left out when it has one. */
+    onEmployee?: () => void;
     /** Asks what its employee may do with it; left out when it is of nobody. */
     onSharing?: () => void;
   };
@@ -189,6 +193,11 @@ function ProfileCard({
                 <Menu.Item leftSection={<Share2 size={14} />} onClick={edit.onShare}>
                   {tr("share.action")}
                 </Menu.Item>
+                {edit.onEmployee && (
+                  <Menu.Item leftSection={<UserPlus size={14} />} onClick={edit.onEmployee}>
+                    {tr("company.fromProfile.open")}
+                  </Menu.Item>
+                )}
                 {edit.onSharing && (
                   <Menu.Item leftSection={<Eye size={14} />} onClick={edit.onSharing} maw={320} className="wrap-anywhere">
                     {tr("company.sharing.open", { name: profile.employee?.fullName ?? "" })}
@@ -587,6 +596,15 @@ export function ProfilesPage() {
     }
   };
 
+  /** The profile whose employee is being made of it. */
+  const [withoutEmployee, setWithoutEmployee] = useState<ProfileDataSummary>();
+  const onAssigned = (profile: ProfileDataSummary, { employee, before, updatedAt }: Assigned) => {
+    // Somebody has changed more than what the card shows
+    if (before !== profile.updatedAt) return list.reload();
+    const after = { ...profile, employee, updatedAt, visibility: "INTERNAL", employeeAccess: "READ" } as const;
+    updateList(profile, after, (items) => items.map((item) => (item.id === profile.id ? after : item)));
+  };
+
   const onMain = async (profile: ProfileDataSummary) => {
     const { id, isMain } = profile;
     try {
@@ -675,6 +693,7 @@ export function ProfilesPage() {
               onRename: () => void onRename(profile),
               onDuplicate: () => void onDuplicate(profile),
               onDelete: () => void onDelete(profile),
+              onEmployee: manages && employees && !profile.employee ? () => setWithoutEmployee(profile) : undefined,
               onSharing: manages && profile.employee ? () => setSharingOf(profile) : undefined,
             }
           : undefined
@@ -710,6 +729,14 @@ export function ProfilesPage() {
       )}
       {print.dialog}
       {pdf.dialog}
+      {withoutEmployee && (
+        <EmployeeFromProfile
+          profileId={withoutEmployee.id}
+          onClose={() => setWithoutEmployee(undefined)}
+          onDone={(assigned) => onAssigned(withoutEmployee, assigned)}
+          onTaken={list.reload}
+        />
+      )}
       {sharingOf?.employee && (
         <ShareWithEmployee
           title={tr("company.sharing.title", { name: sharingOf.employee.fullName })}

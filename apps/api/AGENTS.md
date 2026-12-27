@@ -98,6 +98,8 @@ of emoji. A text that comes another way (a model, the name of a file) goes throu
 - `ProfileData.employeeId` is empty while nobody is
   chosen, and deleting an employee deletes their profiles with the links to these. Before writing an `employeeId` check, in the
   same transaction, that the employee is of the company of the user (`assertEmployee`).
+- `EmployeesService.assignProfiles` gives profiles to people only while they have no employee: what another manager has chosen in
+  the meantime stays. A new employee with a known email is that employee.
 - Whoever deletes or connects rows of a company takes `lockCompany` before touching any of them and reads the membership again
   after it: otherwise it deadlocks with the deletion of the owner.
 - Deleting the owner deletes the company with its profiles and marks all its users deleted at once, or an access token would turn

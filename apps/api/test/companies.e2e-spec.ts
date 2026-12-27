@@ -750,6 +750,154 @@ describe('companies (e2e)', () => {
       });
     });
 
+    describe('made from profiles without one', () => {
+      const FROM = `${EMPLOYEES}/from-profiles`;
+      const newProfile = async (
+        owner: Person,
+        basics: object = {},
+        data: object = {},
+      ) => {
+        const { body } = await owner
+          .send('post', PROFILES, { title: 'CV', content: { basics }, ...data })
+          .expect(201);
+        return (body as { id: string }).id;
+      };
+      const profileOf = (id: string) =>
+        prisma.profileData.findUniqueOrThrow({
+          where: { id },
+          select: { employeeId: true, visibility: true, updatedAt: true },
+        });
+      const countOf = (organizationId: string) =>
+        prisma.employee.count({ where: { organizationId } });
+
+      it('are suggested by the names of the resumes that have none', async () => {
+        const owner = await newOwner();
+        const known = await add(owner, 'Bob');
+        await newProfile(owner, { name: 'Bob' }, { employeeId: known });
+        const id = await newProfile(owner, { name: 'Ada', email: 'a@b.co' });
+        const stranger = await newOwner();
+
+        const { body } = await owner
+          .send('get', `${EMPLOYEES}/missing`)
+          .expect(200);
+        const others = await stranger
+          .send('get', `${EMPLOYEES}/missing`)
+          .expect(200);
+
+        expect(body).toEqual([
+          { id, title: 'CV', name: 'Ada', email: 'a@b.co' },
+        ]);
+        expect(others.body).toEqual([]);
+      });
+
+      it('get all profiles of a person, which stay hidden from them', async () => {
+        const owner = await newOwner();
+        const known = await add(owner, 'Bob');
+        const [first, second, third] = [
+          await newProfile(owner),
+          await newProfile(owner),
+          await newProfile(owner),
+        ];
+
+        const { updatedAt: before } = await profileOf(third);
+
+        const { body } = await owner
+          .send('post', FROM, {
+            people: [
+              { profileIds: [first, second], newEmployee: { fullName: 'Ada' } },
+              { profileIds: [third], employeeId: known },
+            ],
+          })
+          .expect(200);
+
+        expect(body).toMatchObject({ added: 1 });
+        expect((body as { profiles: object[] }).profiles).toContainEqual({
+          id: third,
+          employeeId: known,
+          before: before.toISOString(),
+        });
+        const ada = await profileOf(first);
+        expect(ada.employeeId).not.toBeNull();
+        expect(ada.visibility).toBe('INTERNAL');
+        expect(ada.updatedAt.toISOString()).toBe(
+          (body as { updatedAt: string }).updatedAt,
+        );
+        expect(await profileOf(second)).toEqual(ada);
+        expect((await profileOf(third)).employeeId).toBe(known);
+      });
+
+      it('leave a profile to whom another manager has given it', async () => {
+        const owner = await newOwner();
+        const known = await add(owner, 'Bob');
+        const taken = await newProfile(owner, {}, { employeeId: known });
+        const people = [
+          { profileIds: [taken], newEmployee: { fullName: 'Ada' } },
+        ];
+
+        await owner.send('post', FROM, { people }).expect(404);
+
+        expect((await profileOf(taken)).employeeId).toBe(known);
+        expect(await countOf(owner.organizationId)).toBe(1);
+      });
+
+      it('are not added twice with one email', async () => {
+        const owner = await newOwner();
+        const { body } = await owner
+          .send('post', EMPLOYEES, { fullName: 'Ada', email: 'Ada@acme.co' })
+          .expect(201);
+        const id = await newProfile(owner);
+        const newEmployee = { fullName: 'Ada L', email: 'ada@acme.co' };
+
+        await owner
+          .send('post', FROM, { people: [{ profileIds: [id], newEmployee }] })
+          .expect(200);
+
+        expect((await profileOf(id)).employeeId).toBe((body as EmployeeDto).id);
+        expect(await countOf(owner.organizationId)).toBe(1);
+      });
+
+      it('are all refused when they do not fit into the plan', async () => {
+        const owner = await newOwner();
+        const { employees: limit } = COMPANY_PLANS.COMPANY_25;
+        await prisma.employee.createMany({
+          data: Array.from({ length: limit - 1 }, (_, i) => ({
+            fullName: `Person ${i}`,
+            organizationId: owner.organizationId,
+          })),
+        });
+        const ids = [await newProfile(owner), await newProfile(owner)];
+        const people = ids.map((id) => ({
+          profileIds: [id],
+          newEmployee: { fullName: id },
+        }));
+
+        const { body } = await owner.send('post', FROM, { people }).expect(403);
+
+        expect(body).toMatchObject({ metric: 'employees', limit });
+        expect((await profileOf(ids[0])).employeeId).toBeNull();
+        expect(await countOf(owner.organizationId)).toBe(limit - 1);
+      });
+
+      it('are not for the profiles and employees of another company', async () => {
+        const [owner, stranger] = [await newOwner(), await newOwner()];
+        const colleague = await newColleague(owner.organizationId, false);
+        const foreign = await newProfile(stranger);
+        const own = await newProfile(owner);
+        const employeeId = await add(stranger, 'Eve');
+        const newEmployee = { fullName: 'Ada' };
+        const send = (person: Person, one: object) =>
+          person.send('post', FROM, { people: [one] });
+
+        await send(owner, { profileIds: [foreign], newEmployee }).expect(404);
+        await send(owner, { profileIds: [own], employeeId }).expect(400);
+        await send(owner, { profileIds: [own] }).expect(400);
+        await send(colleague, { profileIds: [own], newEmployee }).expect(403);
+
+        expect((await profileOf(foreign)).employeeId).toBeNull();
+        expect((await profileOf(own)).employeeId).toBeNull();
+      });
+    });
+
     it('have profiles, which are found by them and go with them', async () => {
       const owner = await newOwner();
       const ada = await add(owner, 'Ada Lovelace');

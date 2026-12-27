@@ -114,6 +114,9 @@ holds only what is easy to break without noticing; how a feature works is in the
   (`sender.ts`). Whose resume it is, is only suggested (`same-person.ts`, names in Latin and Cyrillic letters): with
   several candidates nobody is, and nothing is saved before the manager confirms. The email of a resume never becomes the
   work email of an employee.
+- An employee is made of a profile that has none in `features/company/from-profiles`. There the email of the resume is put into the
+  field, as the manager sees it before anything is saved. Who is alike is offered first, and the link is saved at once: the
+  editor goes on with the new version only when the api says that it has missed no other (`before`).
 - The import of employees (`features/company/import`) reads the CSV file in the browser and sends only the people the manager
   ticked, all in one request. The api leaves out known emails alone, so what is only alike (`similar`) must be shown and is
   never ticked for the manager.

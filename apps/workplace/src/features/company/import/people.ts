@@ -5,7 +5,7 @@ import type { Employee } from "../use-company";
 /** Which cells of a row are the name and the email. A name may be in several columns, joined in this order. */
 export type Columns = { name: number[]; email: number | undefined; header: boolean };
 
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+export const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /** What services and people call the columns, in the languages of the interface. */
 const FULL_NAME = [

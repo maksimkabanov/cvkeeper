@@ -11,7 +11,12 @@ export const lockProfiles = (
   ids: string[],
 ) =>
   tx.$queryRaw<
-    { id: string; employeeId: string | null; visibility: ProfileVisibility }[]
-  >`SELECT id, "employeeId", visibility FROM "ProfileData"
+    {
+      id: string;
+      employeeId: string | null;
+      visibility: ProfileVisibility;
+      updatedAt: Date;
+    }[]
+  >`SELECT id, "employeeId", visibility, "updatedAt" FROM "ProfileData"
     WHERE ${scopeSql(scope)} AND id = ANY(${ids})
     ORDER BY id FOR NO KEY UPDATE`;

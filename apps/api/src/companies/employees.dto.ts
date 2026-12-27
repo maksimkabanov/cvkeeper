@@ -15,6 +15,8 @@ import {
   ValidateIf,
   ValidateNested,
 } from 'class-validator';
+import { CHOSEN_PROFILES_MAX } from '../profile-data/dto/chosen-profiles.dto';
+import { ID_MAX_LENGTH } from '../profile-data/dto/profile-data.dto';
 import { COMPANY_PLANS, EMPLOYEE_TAILORINGS_MAX } from '../entitlements/plans';
 
 export const EMPLOYEE_NAME_MAX_LENGTH = 200;
@@ -68,6 +70,106 @@ export class AddedEmployeesDto {
     description: 'How many were added: the others have an email already known',
   })
   added: number;
+}
+
+/** Profiles of one person, who is an employee already or becomes one. */
+export class PersonOfProfilesDto {
+  @ApiProperty({
+    type: [String],
+    minItems: 1,
+    maxItems: CHOSEN_PROFILES_MAX,
+    description:
+      'Those that are gone, or have an employee by now, are left out',
+  })
+  @IsArray()
+  @ArrayNotEmpty()
+  @ArrayMaxSize(CHOSEN_PROFILES_MAX)
+  @IsString({ each: true })
+  @MaxLength(ID_MAX_LENGTH, { each: true })
+  profileIds: string[];
+
+  @ApiPropertyOptional({
+    maxLength: ID_MAX_LENGTH,
+    description: 'An employee of the company; else `newEmployee` is needed',
+  })
+  @IsOptional()
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(ID_MAX_LENGTH)
+  employeeId?: string;
+
+  @ApiPropertyOptional({ type: () => CreateEmployeeDto })
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => CreateEmployeeDto)
+  newEmployee?: CreateEmployeeDto;
+}
+
+export class PeopleOfProfilesDto {
+  @ApiProperty({
+    type: () => [PersonOfProfilesDto],
+    minItems: 1,
+    maxItems: CHOSEN_PROFILES_MAX,
+  })
+  @IsArray()
+  @ArrayNotEmpty()
+  @ArrayMaxSize(CHOSEN_PROFILES_MAX)
+  @ValidateNested({ each: true })
+  @Type(() => PersonOfProfilesDto)
+  people: PersonOfProfilesDto[];
+}
+
+export class AssignedProfileDto {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty({ description: 'Whose resume it is now' })
+  employeeId: string;
+
+  @ApiProperty({
+    type: 'string',
+    format: 'date-time',
+    description:
+      'Its version until now: who has this one open has missed nothing else',
+  })
+  before: Date;
+}
+
+export class AssignedProfilesDto {
+  @ApiProperty({ description: 'How many employees were added' })
+  added: number;
+
+  @ApiProperty({
+    type: 'string',
+    format: 'date-time',
+    description: 'The version of these profiles now',
+  })
+  updatedAt: Date;
+
+  @ApiProperty({ type: () => [AssignedProfileDto] })
+  profiles: AssignedProfileDto[];
+}
+
+export class ProfileWithoutEmployeeDto {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  title: string;
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description: 'Whom the resume names',
+  })
+  name: string | null;
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description: 'As the resume has it: it may be no address at all',
+  })
+  email: string | null;
 }
 
 export class UpdateEmployeeDto extends PartialType(CreateEmployeeDto, {
