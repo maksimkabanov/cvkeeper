@@ -952,10 +952,25 @@
       "limit": "Too many invitations for today. Please try again after {date}.",
       "loadFailed": "Could not load the accounts of employees",
       "state": {
+        "none": "Not invited",
+        "noAccount": "No account",
         "invited": "Invited until {date}",
         "active": "Has an account",
         "stopped": "Account is stopped"
       }
+    },
+    "inviteMany": {
+      "open": "Invite all without an account ({count})",
+      "title": "Invite employees",
+      "text": "Each gets a link by email to make an account of your company. There they see the profiles you choose to show them. They sign in with this email, and it cannot be changed later.",
+      "all": "Choose all",
+      "noEmail": "No email: add it to invite this person",
+      "send": "Invite: {count}",
+      "progress": "Sending invitations: {done} of {total}",
+      "sent": "Invitations sent: {count}. If one does not arrive, ask the person to check the spam folder.",
+      "failed": "Not invited: {count}",
+      "left": "Left for later: {count}",
+      "close": "Close"
     },
     "join": {
       "title": "{company} invites you",
@@ -1032,12 +1047,23 @@
       "fromResume": "Left empty, it is the employee named in the resume, if there is one.",
       "all": "All employees",
       "filter": "Profiles of the employee",
-      "noProfiles": "{name} has no profiles yet. Start with one of these:"
+      "noProfiles": "{name} has no profiles yet. Start with one of these:",
+      "inviteNow": "Send an invitation right away",
+      "inviteNowHint": "By email, to an account of your company. Needs an email: the person signs in with it, and it cannot be changed later.",
+      "status": "Status of the account",
+      "anyStatus": "Any status",
+      "statuses": {
+        "none": "Not invited",
+        "noAccount": "No account",
+        "invited": "Invited",
+        "active": "Has an account",
+        "stopped": "Account is stopped"
+      }
     },
     "import": {
       "open": "Import from CSV",
       "title": "Import employees from CSV",
-      "description": "Adds people from a table. You see everyone before anything is saved. Nobody is changed, deleted or invited.",
+      "description": "Adds people from a table. You see everyone before anything is saved. Nobody is changed or deleted, and people are invited only if you choose it.",
       "choose": "Choose a file",
       "another": "Choose another file",
       "hint": "Or drop it here: a CSV file with names and, if you have them, work emails. Most HR services and Excel can save one. The file stays on your computer: only the people you add are sent.",
@@ -1072,7 +1098,11 @@
         "known": "The same email as of {name}",
         "similar": "Looks like {name}. Tick it if this is another person."
       },
-      "done": "Employees added: {count}"
+      "done": "Employees added: {count}",
+      "invite": "Invite those with an email: {count}",
+      "inviteHint": "They get a link by email to make an account of your company. They sign in with this email, and it cannot be changed later.",
+      "notInvited": "The people are added, but not invited. Invite them from this list.",
+      "toList": "To the employees"
     },
     "offers": {
       "title": "Offers",
