@@ -838,6 +838,14 @@
     "close": "Cerrar"
   },
   "company": {
+    "copies": {
+      "title": "Duplicar para un cliente",
+      "text": "Copias que se crearán: {count}. Cada una conserva su empleado, título, texto y aspecto. Los empleados no ven las copias hasta que las compartas.",
+      "client": "Cliente o proyecto",
+      "done": "Copias para «{client}»: {count}",
+      "limit": "No caben más perfiles: {count}. La empresa puede tener hasta {limit}. No se ha duplicado nada.",
+      "gone": "Los perfiles elegidos ya no existen. Elígelos de nuevo."
+    },
     "main": {
       "mark": "Perfil principal",
       "add": "Marcar como principal",
