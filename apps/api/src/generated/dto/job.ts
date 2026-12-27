@@ -57,6 +57,9 @@ export class Job {
   page?: string;
 
   @ApiPropertyOptional({ type: String })
+  contentHash?: string;
+
+  @ApiPropertyOptional({ type: String })
   profileDataId?: string;
 
   @ApiPropertyOptional({ type: String })

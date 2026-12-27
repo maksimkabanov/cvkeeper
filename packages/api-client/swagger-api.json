@@ -754,7 +754,7 @@
         ]
       },
       "post": {
-        "description": "The same queue as `POST /api/prints/jobs`, but the answer is the PDF. A print that takes over 50 seconds is given up.",
+        "description": "The same queue as `POST /api/prints/jobs`, but the answer is the PDF. After 50 seconds it answers 503.",
         "operationId": "PrintsController_print",
         "parameters": [],
         "requestBody": {
@@ -813,7 +813,7 @@
     },
     "/api/prints/jobs": {
       "post": {
-        "description": "Takes the body of `POST /api/render/preview`; the renderer checks it when the print runs. A print that gives no PDF is not counted.",
+        "description": "Takes the body of `POST /api/render/preview`; the renderer checks it when the print runs. A print that gives no PDF is not counted, nor is the same resume again while its PDF is kept: the answer is that print.",
         "operationId": "PrintsController_add",
         "parameters": [],
         "requestBody": {
@@ -937,7 +937,7 @@
             "bearer": []
           }
         ],
-        "summary": "The PDF of a print, kept for an hour",
+        "summary": "The PDF of a print, kept for 7 days",
         "tags": [
           "Prints"
         ]

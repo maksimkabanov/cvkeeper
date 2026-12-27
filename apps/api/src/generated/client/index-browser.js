@@ -345,6 +345,7 @@ exports.Prisma.JobScalarFieldEnum = {
   linkId: 'linkId',
   offerPersonId: 'offerPersonId',
   page: 'page',
+  contentHash: 'contentHash',
   profileDataId: 'profileDataId',
   tailoringId: 'tailoringId',
   createdById: 'createdById',

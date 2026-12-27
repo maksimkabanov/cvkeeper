@@ -25475,6 +25475,7 @@ export namespace Prisma {
     linkId: string | null
     offerPersonId: string | null
     page: string | null
+    contentHash: string | null
     profileDataId: string | null
     tailoringId: string | null
     createdById: string | null
@@ -25503,6 +25504,7 @@ export namespace Prisma {
     linkId: string | null
     offerPersonId: string | null
     page: string | null
+    contentHash: string | null
     profileDataId: string | null
     tailoringId: string | null
     createdById: string | null
@@ -25533,6 +25535,7 @@ export namespace Prisma {
     linkId: number
     offerPersonId: number
     page: number
+    contentHash: number
     profileDataId: number
     tailoringId: number
     createdById: number
@@ -25571,6 +25574,7 @@ export namespace Prisma {
     linkId?: true
     offerPersonId?: true
     page?: true
+    contentHash?: true
     profileDataId?: true
     tailoringId?: true
     createdById?: true
@@ -25599,6 +25603,7 @@ export namespace Prisma {
     linkId?: true
     offerPersonId?: true
     page?: true
+    contentHash?: true
     profileDataId?: true
     tailoringId?: true
     createdById?: true
@@ -25629,6 +25634,7 @@ export namespace Prisma {
     linkId?: true
     offerPersonId?: true
     page?: true
+    contentHash?: true
     profileDataId?: true
     tailoringId?: true
     createdById?: true
@@ -25746,6 +25752,7 @@ export namespace Prisma {
     linkId: string | null
     offerPersonId: string | null
     page: string | null
+    contentHash: string | null
     profileDataId: string | null
     tailoringId: string | null
     createdById: string
@@ -25795,6 +25802,7 @@ export namespace Prisma {
     linkId?: boolean
     offerPersonId?: boolean
     page?: boolean
+    contentHash?: boolean
     profileDataId?: boolean
     tailoringId?: boolean
     createdById?: boolean
@@ -25832,6 +25840,7 @@ export namespace Prisma {
     linkId?: boolean
     offerPersonId?: boolean
     page?: boolean
+    contentHash?: boolean
     profileDataId?: boolean
     tailoringId?: boolean
     createdById?: boolean
@@ -25868,6 +25877,7 @@ export namespace Prisma {
     linkId?: boolean
     offerPersonId?: boolean
     page?: boolean
+    contentHash?: boolean
     profileDataId?: boolean
     tailoringId?: boolean
     createdById?: boolean
@@ -25904,6 +25914,7 @@ export namespace Prisma {
     linkId?: boolean
     offerPersonId?: boolean
     page?: boolean
+    contentHash?: boolean
     profileDataId?: boolean
     tailoringId?: boolean
     createdById?: boolean
@@ -25915,7 +25926,7 @@ export namespace Prisma {
     seenAt?: boolean
   }
 
-  export type JobOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "type" | "status" | "fileName" | "file" | "input" | "result" | "pdf" | "problem" | "usePeriodStart" | "limitsId" | "shareOfId" | "attempts" | "lockedUntil" | "keptUntil" | "linkId" | "offerPersonId" | "page" | "profileDataId" | "tailoringId" | "createdById" | "organizationId" | "createdAt" | "startedAt" | "finishedAt" | "usedAt" | "seenAt", ExtArgs["result"]["job"]>
+  export type JobOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "type" | "status" | "fileName" | "file" | "input" | "result" | "pdf" | "problem" | "usePeriodStart" | "limitsId" | "shareOfId" | "attempts" | "lockedUntil" | "keptUntil" | "linkId" | "offerPersonId" | "page" | "contentHash" | "profileDataId" | "tailoringId" | "createdById" | "organizationId" | "createdAt" | "startedAt" | "finishedAt" | "usedAt" | "seenAt", ExtArgs["result"]["job"]>
   export type JobInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     createdBy?: boolean | UserDefaultArgs<ExtArgs>
     organization?: boolean | Job$organizationArgs<ExtArgs>
@@ -25974,8 +25985,8 @@ export namespace Prisma {
        */
       result: Prisma.JsonValue | null
       /**
-       * The printed PDF, kept for an hour, of a SHARED_PRINT for 7 days; less when
-       * there is no room, see src/jobs/job-files.ts.
+       * The printed PDF, kept for 7 days; less when there is no room, see
+       * src/jobs/job-files.ts.
        */
       pdf: Prisma.Bytes | null
       /**
@@ -26023,6 +26034,11 @@ export namespace Prisma {
        * Of a SHARED_PRINT: the version of the resume (`OpenResume`).
        */
       page: string | null
+      /**
+       * Of a PRINT: what its PDF is made of (`contentHashOf`), so that the same one
+       * is not printed and counted again. Empty in those of the previous release.
+       */
+      contentHash: string | null
       /**
        * Of a TAILOR: its profile, whose texts go with it when it is deleted.
        */
@@ -26501,6 +26517,7 @@ export namespace Prisma {
     readonly linkId: FieldRef<"Job", 'String'>
     readonly offerPersonId: FieldRef<"Job", 'String'>
     readonly page: FieldRef<"Job", 'String'>
+    readonly contentHash: FieldRef<"Job", 'String'>
     readonly profileDataId: FieldRef<"Job", 'String'>
     readonly tailoringId: FieldRef<"Job", 'String'>
     readonly createdById: FieldRef<"Job", 'String'>
@@ -27339,6 +27356,7 @@ export namespace Prisma {
     linkId: 'linkId',
     offerPersonId: 'offerPersonId',
     page: 'page',
+    contentHash: 'contentHash',
     profileDataId: 'profileDataId',
     tailoringId: 'tailoringId',
     createdById: 'createdById',
@@ -29119,6 +29137,7 @@ export namespace Prisma {
     linkId?: StringNullableFilter<"Job"> | string | null
     offerPersonId?: StringNullableFilter<"Job"> | string | null
     page?: StringNullableFilter<"Job"> | string | null
+    contentHash?: StringNullableFilter<"Job"> | string | null
     profileDataId?: StringNullableFilter<"Job"> | string | null
     tailoringId?: StringNullableFilter<"Job"> | string | null
     createdById?: StringFilter<"Job"> | string
@@ -29156,6 +29175,7 @@ export namespace Prisma {
     linkId?: SortOrderInput | SortOrder
     offerPersonId?: SortOrderInput | SortOrder
     page?: SortOrderInput | SortOrder
+    contentHash?: SortOrderInput | SortOrder
     profileDataId?: SortOrderInput | SortOrder
     tailoringId?: SortOrderInput | SortOrder
     createdById?: SortOrder
@@ -29197,6 +29217,7 @@ export namespace Prisma {
     keptUntil?: DateTimeNullableFilter<"Job"> | Date | string | null
     linkId?: StringNullableFilter<"Job"> | string | null
     offerPersonId?: StringNullableFilter<"Job"> | string | null
+    contentHash?: StringNullableFilter<"Job"> | string | null
     profileDataId?: StringNullableFilter<"Job"> | string | null
     createdById?: StringFilter<"Job"> | string
     organizationId?: StringNullableFilter<"Job"> | string | null
@@ -29233,6 +29254,7 @@ export namespace Prisma {
     linkId?: SortOrderInput | SortOrder
     offerPersonId?: SortOrderInput | SortOrder
     page?: SortOrderInput | SortOrder
+    contentHash?: SortOrderInput | SortOrder
     profileDataId?: SortOrderInput | SortOrder
     tailoringId?: SortOrderInput | SortOrder
     createdById?: SortOrder
@@ -29271,6 +29293,7 @@ export namespace Prisma {
     linkId?: StringNullableWithAggregatesFilter<"Job"> | string | null
     offerPersonId?: StringNullableWithAggregatesFilter<"Job"> | string | null
     page?: StringNullableWithAggregatesFilter<"Job"> | string | null
+    contentHash?: StringNullableWithAggregatesFilter<"Job"> | string | null
     profileDataId?: StringNullableWithAggregatesFilter<"Job"> | string | null
     tailoringId?: StringNullableWithAggregatesFilter<"Job"> | string | null
     createdById?: StringWithAggregatesFilter<"Job"> | string
@@ -30845,6 +30868,7 @@ export namespace Prisma {
     lockedUntil?: Date | string | null
     keptUntil?: Date | string | null
     page?: string | null
+    contentHash?: string | null
     createdAt?: Date | string
     startedAt?: Date | string | null
     finishedAt?: Date | string | null
@@ -30878,6 +30902,7 @@ export namespace Prisma {
     linkId?: string | null
     offerPersonId?: string | null
     page?: string | null
+    contentHash?: string | null
     profileDataId?: string | null
     tailoringId?: string | null
     createdById: string
@@ -30907,6 +30932,7 @@ export namespace Prisma {
     lockedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     keptUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     page?: NullableStringFieldUpdateOperationsInput | string | null
+    contentHash?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -30940,6 +30966,7 @@ export namespace Prisma {
     linkId?: NullableStringFieldUpdateOperationsInput | string | null
     offerPersonId?: NullableStringFieldUpdateOperationsInput | string | null
     page?: NullableStringFieldUpdateOperationsInput | string | null
+    contentHash?: NullableStringFieldUpdateOperationsInput | string | null
     profileDataId?: NullableStringFieldUpdateOperationsInput | string | null
     tailoringId?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
@@ -30971,6 +30998,7 @@ export namespace Prisma {
     linkId?: string | null
     offerPersonId?: string | null
     page?: string | null
+    contentHash?: string | null
     profileDataId?: string | null
     tailoringId?: string | null
     createdById: string
@@ -30999,6 +31027,7 @@ export namespace Prisma {
     lockedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     keptUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     page?: NullableStringFieldUpdateOperationsInput | string | null
+    contentHash?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -31025,6 +31054,7 @@ export namespace Prisma {
     linkId?: NullableStringFieldUpdateOperationsInput | string | null
     offerPersonId?: NullableStringFieldUpdateOperationsInput | string | null
     page?: NullableStringFieldUpdateOperationsInput | string | null
+    contentHash?: NullableStringFieldUpdateOperationsInput | string | null
     profileDataId?: NullableStringFieldUpdateOperationsInput | string | null
     tailoringId?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
@@ -32408,6 +32438,7 @@ export namespace Prisma {
     linkId?: SortOrder
     offerPersonId?: SortOrder
     page?: SortOrder
+    contentHash?: SortOrder
     profileDataId?: SortOrder
     tailoringId?: SortOrder
     createdById?: SortOrder
@@ -32440,6 +32471,7 @@ export namespace Prisma {
     linkId?: SortOrder
     offerPersonId?: SortOrder
     page?: SortOrder
+    contentHash?: SortOrder
     profileDataId?: SortOrder
     tailoringId?: SortOrder
     createdById?: SortOrder
@@ -32468,6 +32500,7 @@ export namespace Prisma {
     linkId?: SortOrder
     offerPersonId?: SortOrder
     page?: SortOrder
+    contentHash?: SortOrder
     profileDataId?: SortOrder
     tailoringId?: SortOrder
     createdById?: SortOrder
@@ -35063,6 +35096,7 @@ export namespace Prisma {
     lockedUntil?: Date | string | null
     keptUntil?: Date | string | null
     page?: string | null
+    contentHash?: string | null
     createdAt?: Date | string
     startedAt?: Date | string | null
     finishedAt?: Date | string | null
@@ -35095,6 +35129,7 @@ export namespace Prisma {
     linkId?: string | null
     offerPersonId?: string | null
     page?: string | null
+    contentHash?: string | null
     profileDataId?: string | null
     tailoringId?: string | null
     organizationId?: string | null
@@ -35468,6 +35503,7 @@ export namespace Prisma {
     linkId?: StringNullableFilter<"Job"> | string | null
     offerPersonId?: StringNullableFilter<"Job"> | string | null
     page?: StringNullableFilter<"Job"> | string | null
+    contentHash?: StringNullableFilter<"Job"> | string | null
     profileDataId?: StringNullableFilter<"Job"> | string | null
     tailoringId?: StringNullableFilter<"Job"> | string | null
     createdById?: StringFilter<"Job"> | string
@@ -35807,6 +35843,7 @@ export namespace Prisma {
     lockedUntil?: Date | string | null
     keptUntil?: Date | string | null
     page?: string | null
+    contentHash?: string | null
     createdAt?: Date | string
     startedAt?: Date | string | null
     finishedAt?: Date | string | null
@@ -35839,6 +35876,7 @@ export namespace Prisma {
     linkId?: string | null
     offerPersonId?: string | null
     page?: string | null
+    contentHash?: string | null
     profileDataId?: string | null
     tailoringId?: string | null
     createdById: string
@@ -37095,6 +37133,7 @@ export namespace Prisma {
     lockedUntil?: Date | string | null
     keptUntil?: Date | string | null
     page?: string | null
+    contentHash?: string | null
     createdAt?: Date | string
     startedAt?: Date | string | null
     finishedAt?: Date | string | null
@@ -37127,6 +37166,7 @@ export namespace Prisma {
     linkId?: string | null
     offerPersonId?: string | null
     page?: string | null
+    contentHash?: string | null
     tailoringId?: string | null
     createdById: string
     organizationId?: string | null
@@ -38564,6 +38604,7 @@ export namespace Prisma {
     lockedUntil?: Date | string | null
     keptUntil?: Date | string | null
     page?: string | null
+    contentHash?: string | null
     createdAt?: Date | string
     startedAt?: Date | string | null
     finishedAt?: Date | string | null
@@ -38595,6 +38636,7 @@ export namespace Prisma {
     keptUntil?: Date | string | null
     offerPersonId?: string | null
     page?: string | null
+    contentHash?: string | null
     profileDataId?: string | null
     tailoringId?: string | null
     createdById: string
@@ -39130,6 +39172,7 @@ export namespace Prisma {
     lockedUntil?: Date | string | null
     keptUntil?: Date | string | null
     page?: string | null
+    contentHash?: string | null
     createdAt?: Date | string
     startedAt?: Date | string | null
     finishedAt?: Date | string | null
@@ -39161,6 +39204,7 @@ export namespace Prisma {
     keptUntil?: Date | string | null
     linkId?: string | null
     page?: string | null
+    contentHash?: string | null
     profileDataId?: string | null
     tailoringId?: string | null
     createdById: string
@@ -39713,6 +39757,7 @@ export namespace Prisma {
     lockedUntil?: Date | string | null
     keptUntil?: Date | string | null
     page?: string | null
+    contentHash?: string | null
     createdAt?: Date | string
     startedAt?: Date | string | null
     finishedAt?: Date | string | null
@@ -39745,6 +39790,7 @@ export namespace Prisma {
     linkId?: string | null
     offerPersonId?: string | null
     page?: string | null
+    contentHash?: string | null
     profileDataId?: string | null
     tailoringId?: string | null
     createdById: string
@@ -39778,6 +39824,7 @@ export namespace Prisma {
     lockedUntil?: Date | string | null
     keptUntil?: Date | string | null
     page?: string | null
+    contentHash?: string | null
     createdAt?: Date | string
     startedAt?: Date | string | null
     finishedAt?: Date | string | null
@@ -39810,6 +39857,7 @@ export namespace Prisma {
     linkId?: string | null
     offerPersonId?: string | null
     page?: string | null
+    contentHash?: string | null
     profileDataId?: string | null
     createdById: string
     organizationId?: string | null
@@ -40089,6 +40137,7 @@ export namespace Prisma {
     lockedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     keptUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     page?: NullableStringFieldUpdateOperationsInput | string | null
+    contentHash?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -40121,6 +40170,7 @@ export namespace Prisma {
     linkId?: NullableStringFieldUpdateOperationsInput | string | null
     offerPersonId?: NullableStringFieldUpdateOperationsInput | string | null
     page?: NullableStringFieldUpdateOperationsInput | string | null
+    contentHash?: NullableStringFieldUpdateOperationsInput | string | null
     profileDataId?: NullableStringFieldUpdateOperationsInput | string | null
     tailoringId?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
@@ -40160,6 +40210,7 @@ export namespace Prisma {
     lockedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     keptUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     page?: NullableStringFieldUpdateOperationsInput | string | null
+    contentHash?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -40192,6 +40243,7 @@ export namespace Prisma {
     linkId?: NullableStringFieldUpdateOperationsInput | string | null
     offerPersonId?: NullableStringFieldUpdateOperationsInput | string | null
     page?: NullableStringFieldUpdateOperationsInput | string | null
+    contentHash?: NullableStringFieldUpdateOperationsInput | string | null
     profileDataId?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
     organizationId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -40236,6 +40288,7 @@ export namespace Prisma {
     linkId?: string | null
     offerPersonId?: string | null
     page?: string | null
+    contentHash?: string | null
     profileDataId?: string | null
     tailoringId?: string | null
     organizationId?: string | null
@@ -40377,6 +40430,7 @@ export namespace Prisma {
     lockedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     keptUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     page?: NullableStringFieldUpdateOperationsInput | string | null
+    contentHash?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -40409,6 +40463,7 @@ export namespace Prisma {
     linkId?: NullableStringFieldUpdateOperationsInput | string | null
     offerPersonId?: NullableStringFieldUpdateOperationsInput | string | null
     page?: NullableStringFieldUpdateOperationsInput | string | null
+    contentHash?: NullableStringFieldUpdateOperationsInput | string | null
     profileDataId?: NullableStringFieldUpdateOperationsInput | string | null
     tailoringId?: NullableStringFieldUpdateOperationsInput | string | null
     organizationId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -40439,6 +40494,7 @@ export namespace Prisma {
     linkId?: NullableStringFieldUpdateOperationsInput | string | null
     offerPersonId?: NullableStringFieldUpdateOperationsInput | string | null
     page?: NullableStringFieldUpdateOperationsInput | string | null
+    contentHash?: NullableStringFieldUpdateOperationsInput | string | null
     profileDataId?: NullableStringFieldUpdateOperationsInput | string | null
     tailoringId?: NullableStringFieldUpdateOperationsInput | string | null
     organizationId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -40683,6 +40739,7 @@ export namespace Prisma {
     linkId?: string | null
     offerPersonId?: string | null
     page?: string | null
+    contentHash?: string | null
     profileDataId?: string | null
     tailoringId?: string | null
     createdById: string
@@ -40892,6 +40949,7 @@ export namespace Prisma {
     lockedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     keptUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     page?: NullableStringFieldUpdateOperationsInput | string | null
+    contentHash?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -40924,6 +40982,7 @@ export namespace Prisma {
     linkId?: NullableStringFieldUpdateOperationsInput | string | null
     offerPersonId?: NullableStringFieldUpdateOperationsInput | string | null
     page?: NullableStringFieldUpdateOperationsInput | string | null
+    contentHash?: NullableStringFieldUpdateOperationsInput | string | null
     profileDataId?: NullableStringFieldUpdateOperationsInput | string | null
     tailoringId?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
@@ -40954,6 +41013,7 @@ export namespace Prisma {
     linkId?: NullableStringFieldUpdateOperationsInput | string | null
     offerPersonId?: NullableStringFieldUpdateOperationsInput | string | null
     page?: NullableStringFieldUpdateOperationsInput | string | null
+    contentHash?: NullableStringFieldUpdateOperationsInput | string | null
     profileDataId?: NullableStringFieldUpdateOperationsInput | string | null
     tailoringId?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
@@ -41261,6 +41321,7 @@ export namespace Prisma {
     linkId?: string | null
     offerPersonId?: string | null
     page?: string | null
+    contentHash?: string | null
     tailoringId?: string | null
     createdById: string
     organizationId?: string | null
@@ -41378,6 +41439,7 @@ export namespace Prisma {
     lockedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     keptUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     page?: NullableStringFieldUpdateOperationsInput | string | null
+    contentHash?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -41410,6 +41472,7 @@ export namespace Prisma {
     linkId?: NullableStringFieldUpdateOperationsInput | string | null
     offerPersonId?: NullableStringFieldUpdateOperationsInput | string | null
     page?: NullableStringFieldUpdateOperationsInput | string | null
+    contentHash?: NullableStringFieldUpdateOperationsInput | string | null
     tailoringId?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
     organizationId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -41440,6 +41503,7 @@ export namespace Prisma {
     linkId?: NullableStringFieldUpdateOperationsInput | string | null
     offerPersonId?: NullableStringFieldUpdateOperationsInput | string | null
     page?: NullableStringFieldUpdateOperationsInput | string | null
+    contentHash?: NullableStringFieldUpdateOperationsInput | string | null
     tailoringId?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
     organizationId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -41643,6 +41707,7 @@ export namespace Prisma {
     keptUntil?: Date | string | null
     offerPersonId?: string | null
     page?: string | null
+    contentHash?: string | null
     profileDataId?: string | null
     tailoringId?: string | null
     createdById: string
@@ -41701,6 +41766,7 @@ export namespace Prisma {
     lockedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     keptUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     page?: NullableStringFieldUpdateOperationsInput | string | null
+    contentHash?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -41732,6 +41798,7 @@ export namespace Prisma {
     keptUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     offerPersonId?: NullableStringFieldUpdateOperationsInput | string | null
     page?: NullableStringFieldUpdateOperationsInput | string | null
+    contentHash?: NullableStringFieldUpdateOperationsInput | string | null
     profileDataId?: NullableStringFieldUpdateOperationsInput | string | null
     tailoringId?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
@@ -41762,6 +41829,7 @@ export namespace Prisma {
     keptUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     offerPersonId?: NullableStringFieldUpdateOperationsInput | string | null
     page?: NullableStringFieldUpdateOperationsInput | string | null
+    contentHash?: NullableStringFieldUpdateOperationsInput | string | null
     profileDataId?: NullableStringFieldUpdateOperationsInput | string | null
     tailoringId?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
@@ -41869,6 +41937,7 @@ export namespace Prisma {
     keptUntil?: Date | string | null
     linkId?: string | null
     page?: string | null
+    contentHash?: string | null
     profileDataId?: string | null
     tailoringId?: string | null
     createdById: string
@@ -41927,6 +41996,7 @@ export namespace Prisma {
     lockedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     keptUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     page?: NullableStringFieldUpdateOperationsInput | string | null
+    contentHash?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     finishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -41958,6 +42028,7 @@ export namespace Prisma {
     keptUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     linkId?: NullableStringFieldUpdateOperationsInput | string | null
     page?: NullableStringFieldUpdateOperationsInput | string | null
+    contentHash?: NullableStringFieldUpdateOperationsInput | string | null
     profileDataId?: NullableStringFieldUpdateOperationsInput | string | null
     tailoringId?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
@@ -41988,6 +42059,7 @@ export namespace Prisma {
     keptUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     linkId?: NullableStringFieldUpdateOperationsInput | string | null
     page?: NullableStringFieldUpdateOperationsInput | string | null
+    contentHash?: NullableStringFieldUpdateOperationsInput | string | null
     profileDataId?: NullableStringFieldUpdateOperationsInput | string | null
     tailoringId?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
