@@ -29,6 +29,7 @@ holds only what is easy to break without noticing; how a feature works is in the
 - Where an action makes sense for several items of a list, selection comes first (`features/lists`): `SelectButton` beside the
   search shows the boxes, a search or a filter keeps what is selected, and `SelectionBar` has the actions with how many of
   the selected each fits. The box over the list takes all that was found. Nothing is deleted for several items at once.
+  A list that is there only to choose from has its boxes always, and `SelectFound` above it.
 - A plain list section of the profile editor is an entry of `LIST_SECTIONS` (`sections/definitions.ts`), not a new file.
   Their order there is the way through the editor: what every resume needs comes first. The page orders them by its template.
 - A new blank profile opens with the guide (`features/profile-guide`, `?guide=<step>`): the sections every resume needs, one

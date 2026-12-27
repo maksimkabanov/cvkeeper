@@ -34,7 +34,8 @@ export function SelectionBar({
   actions: SelectionAction[];
   busy?: boolean;
   onClear: () => void;
-  onCancel: () => void;
+  /** Left out where the boxes are always there. */
+  onCancel?: () => void;
 }) {
   const { tr } = useProfileT();
   const wide = useMediaQuery("(min-width: 64rem)", true, { getInitialValueInEffect: false });
@@ -65,14 +66,14 @@ export function SelectionBar({
             </Button>
           )}
           {/* On phones the actions have a line of their own */}
-          {!wide && (
+          {!wide && onCancel && (
             <Button size="compact-sm" variant="subtle" disabled={busy} onClick={onCancel} className="pointer-coarse:h-10">
               {tr("profiles.cancel")}
             </Button>
           )}
         </Group>
         <Group gap="xs" className="max-lg:pr-14">
-          {wide && (
+          {wide && onCancel && (
             <Button variant="default" onClick={onCancel} disabled={busy}>
               {tr("profiles.cancel")}
             </Button>

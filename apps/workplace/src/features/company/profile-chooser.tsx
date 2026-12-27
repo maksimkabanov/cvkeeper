@@ -5,6 +5,7 @@ import { Search } from "lucide-react";
 import { ProfileDataService } from "@repo/api-client";
 import { useInfiniteList, type FetchPage } from "../lists/infinite-list";
 import { LoadMore } from "../lists/load-more";
+import { SelectFound } from "../lists/select-found";
 import { ProfileHeading } from "../profile-data/components/profile-heading";
 import { useProfileT } from "../profile-data/i18n";
 import type { ProfileDataSummary } from "../profile-data/model/types";
@@ -44,6 +45,17 @@ export function ProfileChooser({ chosen, onChange, max, added = NONE, disabled, 
         value={search}
         onChange={(event) => setSearch(event.currentTarget.value)}
       />
+      {list.items && (
+        <SelectFound
+          selected={new Set(chosen)}
+          found={list.items.map(({ id }) => id).filter((id) => !added.has(id))}
+          complete={!list.hasMore}
+          max={max}
+          disabled={disabled}
+          onAdd={(ids) => onChange([...chosen, ...ids])}
+          onClear={() => onChange([])}
+        />
+      )}
       <div className="max-h-[45dvh] overflow-y-auto">
         <Stack gap={0}>
           {list.items?.map(({ id, ...profile }) => (
