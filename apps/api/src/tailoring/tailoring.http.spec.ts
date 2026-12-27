@@ -177,11 +177,9 @@ describe('tailoring HTTP API', () => {
   });
 
   it.each([
-    [true, { ANTHROPIC_API_KEY: 'key', TAILORING_ENABLED: 'true' }],
-    [false, { ANTHROPIC_API_KEY: 'key' }],
-    [false, { ANTHROPIC_API_KEY: 'key', TAILORING_ENABLED: '' }],
-    [false, { ANTHROPIC_API_KEY: 'key', TAILORING_ENABLED: 'false' }],
-    [false, { TAILORING_ENABLED: 'true' }],
+    [true, { ANTHROPIC_API_KEY: 'key' }],
+    [false, { ANTHROPIC_API_KEY: '' }],
+    [false, {}],
   ])('is switched on: %s with %j, in every NODE_ENV', (enabled, env) => {
     for (const NODE_ENV of ['production', 'development']) {
       expect(createResumeTailor({ ...env, NODE_ENV }).enabled).toBe(enabled);

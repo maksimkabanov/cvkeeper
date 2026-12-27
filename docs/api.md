@@ -50,7 +50,7 @@ The rules behind [`apps/api`](../apps/api/README.md), one by one.
   states a number or a technology the profile lacks; the user decides on the rest. Three in 30 days per user, a
   failed one is given back. Once for each vacancy the model also words what the user says about requirements the profile
   lacks, without counting it. A manager of a company may send one vacancy for up to 10 profiles at once: each counts as one
-  request, all are taken or none, and users take turns in the queue. It is off unless `TAILORING_ENABLED=true`.
+  request, all are taken or none, and users take turns in the queue. It is off without `ANTHROPIC_API_KEY`.
 - **Lists.** Paged by a cursor on `(updatedAt, id)` with a matching index. Summary fields are read out of the JSONB
   document in SQL; the document and the photo stay in the database.
 - **Preferences.** How the user arranges the list of profiles, the look they chose last (a new profile starts with it), the language and whether to ask before
