@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { boxOf, choiceActionOf, choiceState, chosenOf, hasWholeGroup, withChoice, withProfiles } from "./choice";
+import { boxOf, choiceActionOf, choiceState, chosenOf, fits, hasWholeGroup, withChoice, withProfiles } from "./choice";
 import type { ProfileDataSummary } from "./types";
 
 const profile = (id: string, project = "") => ({ id, project }) as ProfileDataSummary;
@@ -49,4 +49,9 @@ describe("boxOf", () => {
 it("a group is whole once another one follows it", () => {
   expect(hasWholeGroup([a, b], "project", "bank")).toBe(false);
   expect(hasWholeGroup([a, b, c], "project", "bank")).toBe(true);
+});
+
+it("only profiles without an employee are chosen to make employees of", () => {
+  const assigned = { ...a, employee: { id: "e", fullName: "Ada" } };
+  expect([fits("employees", a), fits("employees", assigned), fits("sharing", assigned)]).toEqual([true, false, true]);
 });

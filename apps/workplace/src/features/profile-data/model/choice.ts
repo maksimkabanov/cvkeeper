@@ -1,4 +1,5 @@
 import { PEOPLE_MAX } from "../../company/offers/offers";
+import { FROM_PROFILES_ROUTE } from "../../company/from-profiles/route";
 import { TAILOR_MANY_ROUTE } from "../../company/tailoring/route";
 import { groupKeyOf, type ProfileGroup } from "./arrange";
 import { requestSchema } from "./schema";
@@ -13,12 +14,17 @@ type Choice = {
   max?: number;
   /** Only for managers of a company. */
   company?: true;
+  /** Only profiles without an employee can be chosen. */
+  unassigned?: true;
   /** Also for employees who only read what the company shares with them. */
   readers?: true;
 };
 
 /** They are printed one after another, a second or two each, while the page is open. */
 const PDFS_MAX = 20;
+
+/** Each becomes a row with fields that the manager looks through. */
+const EMPLOYEES_MAX = 200;
 
 /** What is done with several profiles that are chosen in the list first. */
 export const CHOICES = {
@@ -37,11 +43,22 @@ export const CHOICES = {
     max: requestSchema("DuplicateProfilesDto").properties?.profileIds?.maxItems ?? 1,
     company: true,
   },
+  employees: {
+    title: "company.fromProfiles.title",
+    page: FROM_PROFILES_ROUTE,
+    max: EMPLOYEES_MAX,
+    company: true,
+    unassigned: true,
+  },
   offer: { title: "company.search.toOffer", max: PEOPLE_MAX, company: true },
 } as const satisfies Record<string, Choice>;
 export type ChoiceAction = keyof typeof CHOICES;
 
 export const choiceOf = (action: ChoiceAction): Choice => CHOICES[action];
+
+/** Whether a profile can be chosen for an action. */
+export const fits = (action: ChoiceAction | undefined, { employee }: ProfileDataSummary) =>
+  !action || !choiceOf(action).unassigned || !employee;
 
 const PARAMETER = "choose";
 

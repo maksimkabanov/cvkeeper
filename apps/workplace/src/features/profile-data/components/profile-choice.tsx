@@ -9,10 +9,13 @@ import { ProfileHeading } from "./profile-heading";
 export function ChoiceCard({
   profile,
   checked,
+  disabled,
   onChange,
 }: {
   profile: ProfileDataSummary;
   checked: boolean;
+  /** Not for this action. */
+  disabled: boolean;
   onChange: (checked: boolean) => void;
 }) {
   const { tr } = useProfileT();
@@ -20,6 +23,7 @@ export function ChoiceCard({
     <Card withBorder radius="lg" padding={0} className="transition-colors has-[:checked]:border-primary has-[:checked]:bg-primary/5">
       <Checkbox
         checked={checked}
+        disabled={disabled}
         onChange={(event) => onChange(event.currentTarget.checked)}
         label={
           <div className="flex items-start justify-between gap-2">
@@ -32,7 +36,7 @@ export function ChoiceCard({
         styles={{
           labelWrapper: { minWidth: 0, flex: 1 },
           inner: { margin: "18px 0 0 16px" },
-          label: { padding: "16px 16px 16px 12px", cursor: "pointer" },
+          label: { padding: "16px 16px 16px 12px", cursor: disabled ? "not-allowed" : "pointer" },
         }}
       />
     </Card>

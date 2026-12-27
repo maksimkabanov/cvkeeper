@@ -66,7 +66,7 @@ import { useArrangedProfiles } from "../features/profile-data/components/use-arr
 import { useProfileT } from "../features/profile-data/i18n";
 import { OfferedSection } from "../features/company/offered-section";
 import { groupKeyOf, groupsOf, MAIN_KEY } from "../features/profile-data/model/arrange";
-import { boxOf, choiceOf, hasWholeGroup, type ChoiceAction } from "../features/profile-data/model/choice";
+import { boxOf, choiceOf, fits, hasWholeGroup, type ChoiceAction } from "../features/profile-data/model/choice";
 import { freeTitle, profileHeading } from "../features/profile-data/model/names";
 import { asksForPdfImport, withoutPdfImport } from "../features/profile-data/model/pdf-request";
 import { profileTeaser, summaryOf } from "../features/profile-data/model/summary";
@@ -402,7 +402,10 @@ export function ProfilesPage() {
     // One profile gets its look in the editor
     ...(mayEdit && !single ? (["look"] as const) : []),
     ...(manages && tailoring ? (["tailor"] as const) : []),
-    ...(manages ? (["copies", "sharing", "offer"] as const) : []),
+    ...(manages ? (["copies", "sharing"] as const) : []),
+    // Until the list is whole there may be one without an employee further on
+    ...(manages && (list.hasMore || profiles?.some(({ employee }) => !employee)) ? (["employees"] as const) : []),
+    ...(manages ? (["offer"] as const) : []),
   ];
   /** From the choice on, for the actions without a page. */
   const goOnHere = () => {
@@ -703,8 +706,9 @@ export function ProfilesPage() {
   const { group } = arrangement;
   const choosing = choice.action !== undefined;
   const { title: choiceTitle, page: choicePage, max: choiceMax } = choice.action ? choiceOf(choice.action) : {};
+  const choosable = (items: ProfileDataSummary[]) => items.filter((profile) => fits(choice.action, profile));
   /** Not where it would only choose too many. */
-  const allFit = choiceMax === undefined || (!list.hasMore && (profiles?.length ?? 0) <= choiceMax);
+  const allFit = choiceMax === undefined || (!list.hasMore && choosable(profiles ?? []).length <= choiceMax);
 
   return (
     <Stack gap="lg" maw={1100}>
@@ -759,6 +763,11 @@ export function ProfilesPage() {
               ? tr("profiles.choice.description", { action: tr(choiceTitle) })
               : tr(onlyReads ? "company.reader.description" : "workplace.profiles.description")}
           </Text>
+          {choice.action === "employees" && (
+            <Text size="sm" mt={4}>
+              {tr("company.fromProfiles.choose")}
+            </Text>
+          )}
           {choice.action === "tailor" && (
             <Anchor component={Link} to={TAILOR_MANY_ROUTE} size="sm" underline="always">
               {tr("company.tailoring.recent")}
@@ -874,11 +883,11 @@ export function ProfilesPage() {
           {choosing && allFit && (
             <Checkbox
               label={tr("profiles.choice.all")}
-              {...boxOf(choice.chosen, profiles, !list.hasMore)}
+              {...boxOf(choice.chosen, choosable(profiles), !list.hasMore)}
               disabled={choice.filling}
               onChange={({ currentTarget: { checked } }) =>
                 checked
-                  ? void choice.fill(() => true, () => false)
+                  ? void choice.fill((profile) => fits(choice.action, profile), () => false)
                   : choice.choose(profiles.map(({ id }) => id), false)
               }
             />
@@ -895,12 +904,12 @@ export function ProfilesPage() {
                     {choosing ? (
                       <GroupBox
                         title={heading}
-                        box={boxOf(choice.chosen, items, whole)}
-                        disabled={choice.filling}
+                        box={boxOf(choice.chosen, choosable(items), whole)}
+                        disabled={choice.filling || (whole && choosable(items).length === 0)}
                         onChange={(checked) =>
                           checked
                             ? void choice.fill(
-                                (profile) => groupKeyOf(profile, group) === key,
+                                (profile) => groupKeyOf(profile, group) === key && fits(choice.action, profile),
                                 (loaded) => whole || hasWholeGroup(loaded, group, key),
                               )
                             : choice.choose(items.map(({ id }) => id), false)
@@ -921,6 +930,7 @@ export function ProfilesPage() {
                         key={profile.id}
                         profile={profile}
                         checked={choice.chosen.has(profile.id)}
+                        disabled={!fits(choice.action, profile)}
                         onChange={(checked) => choice.choose([profile.id], checked)}
                       />
                     ) : (
