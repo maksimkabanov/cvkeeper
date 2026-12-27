@@ -9,6 +9,7 @@ import { AppModule } from '../app.module';
 import { configureApp } from '../configure-app';
 import { FREE_PLAN } from '../entitlements/plans';
 import { PrismaService } from '../prisma.service';
+import { docxOf, p } from '../../test/docx-file';
 import { ParseQueue } from './parse-queue';
 import { ResumeExtractor } from './resume-extractor';
 import { RESUME_FILE_MAX_BYTES } from './resume-import.service';
@@ -125,6 +126,14 @@ describe('resume import HTTP API', () => {
     expect(status).toEqual(body);
   });
 
+  it('queues a Word file too', async () => {
+    const file = docxOf(p('Jane Doe'));
+
+    await upload(file, 'cv.docx').expect(202);
+
+    expect(queue.add).toHaveBeenCalledWith(expect.anything(), 'cv.docx', file);
+  });
+
   it("counts the limits of a token issued before limitsId as the user's own", async () => {
     await request(app.getHttpServer())
       .post(URL)
@@ -175,10 +184,13 @@ describe('resume import HTTP API', () => {
   });
 
   it('refuses a wrong file without queueing it', async () => {
-    const { body } = await upload(Buffer.from('PK\u0003\u0004 docx')).expect(
+    const { body } = await upload(Buffer.from('PK\u0003\u0004 zip')).expect(
       422,
     );
-    expect(body).toMatchObject({ statusCode: 422, code: 'NOT_A_PDF' });
+    expect(body).toMatchObject({ statusCode: 422, code: 'WRONG_FORMAT' });
+    const old = Buffer.from('d0cf11e0a1b11ae1', 'hex');
+    const { body: refused } = await upload(old, 'cv.doc').expect(422);
+    expect(refused).toMatchObject({ code: 'OLD_WORD' });
     await upload(Buffer.alloc(RESUME_FILE_MAX_BYTES + 1)).expect(413);
     await request(app.getHttpServer())
       .post(URL)

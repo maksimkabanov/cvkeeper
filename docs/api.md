@@ -32,7 +32,7 @@ The rules behind [`apps/api`](../apps/api/README.md), one by one.
   made, readers wait for their turn in the database and are told how long it takes. The link is read on every request, so
   a closed one stops working at once. A user has at most five links; deleting the profile closes them. An admin can stop a user from sharing: the links open for nobody, as if closed, until the admin allows it again. A new account of the
   email of a deleted one keeps the block, as it does the limits.
-- **Reading a resume file.** A PDF goes to a Claude model, which answers in a fixed JSON format; the result is a draft the
+- **Reading a resume file.** A PDF, or the text of a Word file (DOCX), goes to a Claude model, which answers in a fixed JSON format; the result is a draft the
   user checks before saving. Three files in 30 days per user; a failed reading is
   given back, but at most three files a day reach the model. As an account costs only an email, the whole service also
   sends at most 200 files a day, which bounds the bill whatever the number of accounts.
@@ -41,7 +41,7 @@ The rules behind [`apps/api`](../apps/api/README.md), one by one.
   and a lease: two containers of a deploy never read the same file at once, and the file of a crashed one is read again. An answer that
   comes after the lease is over is dropped. The model's failures are tried twice. The file is deleted once it is read,
   the draft after 7 days, and neither gets into the backups.
-- **Many files of a company.** Its managers upload many PDF and JSON Resume files, each a request of its own, and
+- **Many files of a company.** Its managers upload many PDF, Word and JSON Resume files, each a request of its own, and
   then decide on a list whose resume each is: of an employee, of a new one, or of nobody. Nothing becomes a profile before
   that. Accounts take turns in the queue, and a company has at most two files read at once, so its long list does not hold
   up others. The list may have 200 files and 100 MB.

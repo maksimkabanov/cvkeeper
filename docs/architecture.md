@@ -51,7 +51,7 @@ repeating it is harmless. The whole stack runs on one machine with 8 GB of memor
 thing to run, back up and monitor for very little traffic. A broker becomes worth it when several consumers need the same
 events.
 
-**Reading a resume file is a job in a Postgres queue.** A PDF goes to a Claude model, which answers in a fixed JSON
+**Reading a resume file is a job in a Postgres queue.** A PDF, or the text of a DOCX file, goes to a Claude model, which answers in a fixed JSON
 format; the result is a draft profile the user checks before saving. A reading takes tens of seconds and costs money, so
 an upload is answered at once with the time left, and workers take jobs with `FOR UPDATE SKIP LOCKED` and a
 lease: three files are read at a time, two containers of a rolling deploy never read the same file, and a file of a

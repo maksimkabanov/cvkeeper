@@ -14,6 +14,7 @@ import { useImportReport } from "../../profile-data/components/resume-import";
 import { useJsonTools } from "../../profile-json/use-json-tools";
 import { useProfileT } from "../../profile-data/i18n";
 import { jobProblemOf, limitProblemOf } from "../../profile-data/model/pdf-problem";
+import { RESUME_FILES } from "../../profile-data/model/resume-files";
 import { importDocument, titleForImport, type ImportedDocument } from "../../profile-data/model/transfer";
 import { openLinksOf } from "../../resume-links/api";
 import { useResumeLinks } from "../../resume-links/links-context";
@@ -83,7 +84,7 @@ export function Uploads() {
 
   const takesFiles = list !== undefined && (list.readsPdf || jsonTools !== undefined);
   const add = (files: File[]) =>
-    takesFiles && sender.add(files, { pdf: list.maxPdfBytes, json: jsonTools ? list.maxJsonBytes : undefined });
+    takesFiles && sender.add(files, { resume: list.maxPdfBytes, json: jsonTools ? list.maxJsonBytes : undefined });
 
   const onChange = useCallback((id: string, change: Choice) => {
     setChoices((all) => ({ ...all, [id]: { ...all[id], ...change } }));
@@ -333,7 +334,7 @@ export function Uploads() {
         <>
           <Card withBorder radius="lg" padding="lg" className={dragged ? "border-dashed bg-muted" : "border-dashed"} {...drop}>
             <Stack gap="sm" align="flex-start">
-              <PickFiles accept={`application/pdf,.pdf${jsonTools ? `,${jsonTools.JSON_FILES}` : ""}`} onPick={add}>
+              <PickFiles accept={`${RESUME_FILES}${jsonTools ? `,${jsonTools.JSON_FILES}` : ""}`} onPick={add}>
                 {(props) => (
                   <Button {...props} disabled={!takesFiles} leftSection={<UploadIcon size={16} />} className="max-md:w-full">
                     {tr("company.uploads.choose")}

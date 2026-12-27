@@ -66,7 +66,9 @@ export class ResumeImportController {
       defParamCharset: 'utf8',
     }),
   )
-  @ApiOperation({ summary: 'Put a PDF into the queue of files to read' })
+  @ApiOperation({
+    summary: 'Put a PDF or DOCX file into the queue of files to read',
+  })
   @ApiConsumes('multipart/form-data')
   @ApiBody({ type: ResumeFileDto })
   @ApiResponse({
@@ -87,7 +89,7 @@ export class ResumeImportController {
   @ApiResponse({ status: 413, description: 'The file is too large' })
   @ApiResponse({
     status: 422,
-    description: 'The file is not a PDF',
+    description: 'The file is neither a PDF nor a DOCX document',
     type: ResumeFileProblemDto,
   })
   @ApiResponse({

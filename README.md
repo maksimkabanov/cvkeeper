@@ -5,7 +5,7 @@ A resume builder where the pages you see are the pages you print. Live at **[cvk
 [![CI](https://github.com/maksimkabanov/cvkeeper/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/maksimkabanov/cvkeeper/actions/workflows/ci.yml)
 
 Write about your experience once, pick a template and download a PDF, or send a link that always shows the last saved
-version. For every job, make a copy that shows what this company is looking for. An existing resume can be imported from PDF. The interface and the resumes come in three languages.
+version. For every job, make a copy that shows what this company is looking for. An existing resume can be imported from a PDF or Word file. The interface and the resumes come in three languages.
 
 | Profile editor | Template, settings and live preview |
 | --- | --- |

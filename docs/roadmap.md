@@ -29,7 +29,7 @@ The steps of new users (admin pages) may change the order:
 | What we see | What comes first |
 | ----------- | ---------------- |
 | Many visitors, few accounts | Item 30 |
-| Accounts without a profile | The first minutes in the app: the empty list, the PDF import |
+| Accounts without a profile | The first minutes in the app: the empty list, the import of a file |
 | Profiles without a PDF | Templates (item 3) |
 | Requests for a paid plan | Items 27 and 12 |
 | Nobody comes back in two weeks | Talk to those who tried, before building anything |
@@ -60,8 +60,7 @@ How it opens (decided on 2026-12-26):
 4. Everybody: a company without a plan stays free, with small limits.
 
 [Tailoring to a vacancy](roadmap/27-tailoring-to-a-vacancy.md) works for profiles of companies too. After the first
-version: clearer suggestions for uploaded resumes and notifications by email (item 6), the Tasks screen (item 4)
-and DOCX files ([item 10](roadmap/10-reading-a-resume-file.md)).
+version: clearer suggestions for uploaded resumes and notifications by email (item 6) and the Tasks screen (item 4).
 
 ### On request
 
@@ -145,6 +144,5 @@ Not planned yet; each needs its own decision before it gets a number.
 - Payment provider (item 12).
 - Prices and limits of the plans (item 12): the first ones are in use, to be tuned by what people do.
 - Tailorings per plan (item 27): 3 in 30 days on Free is a guess until the cost is measured.
-- How to read DOCX files (item 10): convert them to PDF, extract the text, or refuse them.
 - Whether people may try the editor without an account (item 30).
 - How overrides of a variant behave when the profile entry they refer to changes or is deleted (item 19).
