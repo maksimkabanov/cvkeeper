@@ -23,7 +23,7 @@ the steps of new users on the admin pages. Then, in this order:
 | [30. Trying it without an account](roadmap/30-trying-it-without-an-account.md) | If many visit and few sign up |
 | [15. Monitoring](roadmap/15-monitoring.md) | Readable errors of the workplace, errors of `web` |
 | [27. Tailoring to a vacancy](roadmap/27-tailoring-to-a-vacancy.md) | The next large feature, and what the paid plan promises |
-| [36. Accounts without orders](roadmap/36-accounts-without-orders.md) | Started: accounts are a module of `api` now, but still talk to it as another service |
+| [36. Accounts without orders](roadmap/36-accounts-without-orders.md) | Almost done: the tables of the orders are left to drop |
 
 The steps of new users (admin pages) may change the order:
 

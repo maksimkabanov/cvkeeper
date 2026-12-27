@@ -1,10 +1,9 @@
 import { Module } from '@nestjs/common';
-import { ProductStepsController } from './product-steps.controller';
 import { ProductStepsService } from './product-steps.service';
 
-/** Totals for the page of the admin, asked for by `auth`. */
+/** Totals for the page of the admin, asked for by `src/auth`. */
 @Module({
-  controllers: [ProductStepsController],
   providers: [ProductStepsService],
+  exports: [ProductStepsService],
 })
 export class ProductStepsModule {}

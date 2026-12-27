@@ -19,10 +19,8 @@ Follow `src/profile-data`.
 - `PrismaService` comes from the global `PrismaModule`: do not list it in `providers`.
 
 Accounts, sign-in and plans are in `src/auth`, with an `AGENTS.md` of their own; it was a service until December 2026. The table of
-accounts is `Account`; `User` is what the rest of `api` keeps of the same person, under the same id.
-
-Routes under `/internal` are for `src/auth` only, until transactions replace them; add none. They are outside `/api`, so the gateway never reaches them, closed to access tokens
-and left out of Swagger.
+accounts is `Account`; `User` is what the rest of `api` keeps of the same person, under the same id. Import from it only what
+`src/auth/index.ts` exports.
 
 ## Texts of clients
 
@@ -239,7 +237,7 @@ of emoji, but for fields named `...password`, which are only hashed. A text that
   lists of `site-events.ts`, which also bound the rows of a day, and into the policy when it tells something new.
 - The browser decides what a visit is and names its source (`@repo/api-client/site-counts`), so that no address of
   a page or of a referrer is sent. Pages are kept by caches: a count on the server would miss them.
-- `src/product-steps` answers `src/auth`, which asks for the admin, with totals only: how many of the given accounts took a step.
+- `src/product-steps` answers the page of the admin in `src/auth` with totals only: how many of the given accounts took a step.
 - Visits are not people: nothing recognizes who comes again. Say so wherever the numbers are shown.
 
 ## Printing

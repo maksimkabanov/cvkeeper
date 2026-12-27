@@ -1,4 +1,3 @@
-import { JwtService } from '@nestjs/jwt';
 import request from 'supertest';
 
 import {
@@ -7,7 +6,6 @@ import {
   useAuthApp,
 } from '../../../../test/auth/auth-app';
 
-type AskedAccount = { group: string; id: string; returned: boolean };
 type Row = Record<string, unknown> & { from: string };
 
 /** A Thursday. */
@@ -16,8 +14,6 @@ const NOW = new Date('2026-12-24T12:00:00Z');
 describe('GET /api/auth/admin/steps', () => {
   const auth = useAuthApp();
   const { fake } = auth;
-  let since: string | null = '2026-12-16';
-  let asked: AskedAccount[] = [];
 
   const addUser = async (createdAt: string, more: object = {}) => {
     const { id } = await auth.addUser(`u${Date.parse(createdAt)}@example.com`);
@@ -68,66 +64,35 @@ describe('GET /api/auth/admin/steps', () => {
     await fake.unconfirmedAccounts.create({
       data: { day: new Date('2026-12-08'), count: 4 },
     });
+    // What the rest of the api knows of the one who left
+    await fake.profileData.create({
+      data: { createdById: left, updatedAt: new Date('2026-12-14T00:00:00Z') },
+    });
+    await fake.usageCounter.create({
+      data: {
+        userId: left,
+        metric: 'prints',
+        value: 1,
+        periodStart: new Date('2026-12-14T00:00:00Z'),
+      },
+    });
+    const visit = { event: 'visit', count: 5 };
+    for (const data of [
+      { ...visit, day: new Date('2026-12-16'), source: 'direct' },
+      { ...visit, day: new Date('2026-12-20'), source: 'linkedin' },
+      { ...visit, day: new Date('2026-12-24'), source: 'linkedin' },
+      {
+        event: 'signUpForm',
+        count: 2,
+        day: new Date('2026-12-24'),
+        source: '',
+      },
+    ]) {
+      await fake.siteCount.create({ data });
+    }
   });
 
   afterAll(() => jest.useRealTimers());
-
-  beforeEach(() => {
-    since = '2026-12-16';
-    asked = [];
-    jest.spyOn(globalThis, 'fetch').mockImplementation((url, init) => {
-      const token = new Headers(init?.headers)
-        .get('Authorization')!
-        .replace('Bearer ', '');
-      new JwtService({}).verify(token, {
-        publicKey: process.env.JWT_PUBLIC_KEY,
-        algorithms: ['RS256'],
-        audience: 'product-steps',
-      });
-      const body = JSON.parse(init?.body as string) as {
-        accounts: AskedAccount[];
-      };
-      const { pathname } = new URL(url as string);
-      if (pathname === '/internal/product-steps/site-counts') {
-        const visit = { event: 'visit', count: 5 };
-        return Promise.resolve(
-          Response.json({
-            since,
-            counts: since
-              ? [
-                  { ...visit, day: '2026-12-16', source: 'direct' },
-                  { ...visit, day: '2026-12-20', source: 'linkedin' },
-                  { ...visit, day: '2026-12-24', source: 'linkedin' },
-                  {
-                    day: '2026-12-24',
-                    event: 'signUpForm',
-                    source: '',
-                    count: 2,
-                  },
-                ]
-              : [],
-          }),
-        );
-      }
-      expect(pathname).toBe('/internal/product-steps/accounts');
-      asked.push(...body.accounts);
-      return Promise.resolve(
-        Response.json(
-          [...new Set(body.accounts.map(({ group }) => group))].map(
-            (group) => ({
-              group,
-              profiles: 1,
-              imports: 1,
-              prints: 1,
-              returned: 1,
-            }),
-          ),
-        ),
-      );
-    });
-  });
-
-  afterEach(() => jest.restoreAllMocks());
 
   const stepsAs = async (email: string, by: string) => {
     const answer = await auth.login(email, PASSWORD).expect(200);
@@ -156,9 +121,9 @@ describe('GET /api/auth/admin/steps', () => {
         signUpForms: 2,
         accounts: 1,
         confirmed: 1,
-        profiles: 1,
-        imports: 1,
-        prints: 1,
+        profiles: 0,
+        imports: 0,
+        prints: 0,
         returned: null,
       },
       // Counting began in the middle of it
@@ -176,6 +141,10 @@ describe('GET /api/auth/admin/steps', () => {
         signUpForms: null,
         accounts: 6,
         confirmed: 1,
+        profiles: 1,
+        imports: 0,
+        prints: 1,
+        // Seen a week after the sign-up at the earliest: one of the two
         returned: 1,
       }),
     ]);
@@ -196,21 +165,12 @@ describe('GET /api/auth/admin/steps', () => {
       confirmed: 0,
     });
     // The admin signed up earlier
-    expect(asked).toHaveLength(3);
-  });
-
-  it('tells the api who came back, a week after the sign-up at the earliest', async () => {
-    await rowsBy('week');
-    const returned = asked.filter((account) => account.returned);
-    // The admin, who has just signed in, and one of the two of that week
-    expect(returned.map(({ group }) => group).sort()).toEqual([
-      '2026-11-02',
-      '2026-12-07',
-    ]);
+    const signedUp = rows.map(({ accounts }) => Number(accounts));
+    expect(signedUp.reduce((sum, count) => sum + count)).toBe(3 + 4);
   });
 
   it('knows no visits before anything was counted', async () => {
-    since = null;
+    fake.siteCount.rows.splice(0);
     const { rows, sources } = await rowsBy('day');
     expect(rows.every(({ visits }) => visits === null)).toBe(true);
     expect(sources).toEqual([]);

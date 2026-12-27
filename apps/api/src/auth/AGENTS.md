@@ -9,6 +9,9 @@ How sign-in works and why is in [`docs/auth.md`](../../../../docs/auth.md); this
 per concern, in a folder of its own. Limits and lifetimes are constants next to the code that applies them (`token-lifetimes.ts`, `rate-limits.ts`,
 `email-codes/email-code.service.ts`, `cleanup/cleanup.service.ts`): read them there.
 
+The rest of `api` imports only what `index.ts` exports, which ESLint checks. This module calls services and functions of the
+rest directly, in its own transaction where both change something.
+
 ## Tests
 
 - A flow is tested over HTTP in the `*.http.spec.ts` of its folder, with `useAuthApp()` from `test/auth/auth-app.ts`: the whole
@@ -28,8 +31,8 @@ per concern, in a folder of its own. Limits and lifetimes are constants next to 
   in its transaction (`lockActiveUser`) and refuses when what the request proved no longer holds (`lockUnchangedUser`):
   a check before the transaction misses a parallel change. After a change pass `createSession` the row it returned.
   Tested in `test/auth/session-end.e2e-spec.ts`.
-- A token for one purpose between services carries an `aud` claim (the constants `..._AUDIENCE` of `@repo/common-auth`);
-  access tokens have none, and `CommonJwtStrategy` rejects a token that has one.
+- Access tokens have no `aud` claim, and `CommonJwtStrategy` rejects a token that has one: a token for any other purpose, should
+  one be needed again, must carry it.
 - "Remember me" is stored with the refresh token and carried over whenever a session is renewed.
 
 ## Accounts
@@ -100,14 +103,12 @@ After a dump is restored, `src/delete-accounts-again.ts` deletes again the accou
 - "Reset limits" clears the usage counters of `api` (`Entitlements.reset`) by the account's `limitsId`, not its `id`. The
   limits of `auth` itself (codes, email changes, feedback) guard against abuse and are not reset.
 - Blocking an account from sharing resumes is enforced by `api`; `Account.sharingBlockedAt` here is what the admin sees, written
-  only after `api` confirmed. A new account of the same email inherits it with the `limitsId`.
+  in the same transaction. A new account of the same email inherits it with the `limitsId`.
 - `Account.features` holds the rare tools an admin gave the account (`Feature`), as JSON of a profile; an admin has none by the role
   alone. `GET /api/auth/me` names them for the workplace. They only decide what it shows: what must be refused to the
   others needs a check in the service that holds the data.
-- `auth` calls `api` only through `InternalApiService`, with a token for one purpose. It reaches this very process on a port of
-  its own (`InternalListener`), as the public one is closed at the start and at the end.
 - `admin/steps` counts how far people get: the accounts made in a day or week and how many of them took each step since. It
-  records nothing about a person for it, and `api` answers with totals alone. What the databases do not keep is not seen, such as a
+  records nothing about a person for it, and `src/product-steps` answers with totals alone. What the databases do not keep is not seen, such as a
   deleted profile or a return after which nothing was changed and the session has ended: say so on the page. Unconfirmed accounts are
   deleted after a week, so the cleanup keeps their number (`UnconfirmedAccounts`).
 

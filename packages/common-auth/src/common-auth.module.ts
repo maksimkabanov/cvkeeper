@@ -2,15 +2,6 @@ import { Module } from "@nestjs/common";
 import { PassportModule } from "@nestjs/passport";
 import { CommonJwtStrategy } from "./jwt.strategy";
 import { CommonJwtAuthGuard } from "./guards";
-import { LimitsResetGuard, LimitsResetStrategy } from "./limits-reset.strategy";
-import {
-  ProductStepsGuard,
-  ProductStepsStrategy,
-} from "./product-steps.strategy";
-import {
-  SharingBlockGuard,
-  SharingBlockStrategy,
-} from "./sharing-block.strategy";
 
 /**
  * Verifies access tokens. Every service imports it; it needs only the
@@ -21,19 +12,10 @@ import {
   providers: [
     CommonJwtStrategy,
     CommonJwtAuthGuard,
-    LimitsResetStrategy,
-    LimitsResetGuard,
-    ProductStepsStrategy,
-    ProductStepsGuard,
-    SharingBlockStrategy,
-    SharingBlockGuard,
   ],
   exports: [
     PassportModule,
     CommonJwtAuthGuard,
-    LimitsResetGuard,
-    ProductStepsGuard,
-    SharingBlockGuard,
   ],
 })
 export class CommonAuthModule {}

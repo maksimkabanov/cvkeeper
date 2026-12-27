@@ -85,9 +85,13 @@ export class UsersService {
    * Stops a user from sharing resumes, or allows it again. The user may have
    * stored nothing here yet. Safe to repeat.
    */
-  async setSharingBlocked(userId: string, blocked: boolean): Promise<void> {
+  async setSharingBlocked(
+    userId: string,
+    blocked: boolean,
+    db: Prisma.TransactionClient = this.prisma,
+  ): Promise<void> {
     const sharingBlockedAt = blocked ? new Date() : null;
-    await this.prisma.user.upsert({
+    await db.user.upsert({
       where: { id: userId },
       create: { id: userId, sharingBlockedAt },
       update: { sharingBlockedAt },

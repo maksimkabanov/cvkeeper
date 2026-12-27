@@ -201,16 +201,15 @@ async function closeRequests(
 
 /**
  * Call first in a transaction that changes plans: makes the changes of one
- * account wait for each other, by the lock of its row. Nothing here reads the
- * row. The previous release does: during a deploy it takes the same lock, and
- * it brings its copy of the plans up to date from an order not confirmed yet,
- * also after a return to it. With the table goes this row, and a
- * `pg_advisory_xact_lock` takes its place.
+ * account wait for each other. The row is written, never read, for the previous
+ * release: during a deploy it locks the row alone. The next release takes only
+ * the advisory lock, and then the table can go.
  */
 async function lockPlans(
   tx: Prisma.TransactionClient,
   limitsId: string,
 ): Promise<void> {
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`plans:${limitsId}`}, 0))`;
   await tx.accountPlansOrder.createMany({
     data: [{ limitsId }],
     skipDuplicates: true,

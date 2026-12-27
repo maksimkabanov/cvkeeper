@@ -1,11 +1,30 @@
 import { Injectable } from '@nestjs/common';
 import type { FlowMetric } from '../entitlements/plans';
 import { PrismaService } from '../prisma.service';
-import type { AccountOfGroupDto, StepsOfGroupDto } from './product-steps.dto';
 
 const IMPORT: FlowMetric = 'parses';
 const PRINT: FlowMetric = 'prints';
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+
+export type AccountOfGroup = {
+  /** What the answer is added up by. */
+  group: string;
+  id: string;
+  /** Under which its uses are counted (`UsageCounter.userId`), maybe with those of a deleted account of the same email. */
+  limitsId: string;
+  createdAt: Date;
+  deletedAt?: Date | null;
+  /** Known from its sessions already. */
+  returned: boolean;
+};
+
+export type StepsOfGroup = {
+  group: string;
+  profiles: number;
+  imports: number;
+  prints: number;
+  returned: number;
+};
 
 /**
  * How many accounts took each step, from what is stored anyway: nothing is
@@ -31,7 +50,7 @@ export class ProductStepsService {
     };
   }
 
-  async ofAccounts(accounts: AccountOfGroupDto[]): Promise<StepsOfGroupDto[]> {
+  async ofAccounts(accounts: AccountOfGroup[]): Promise<StepsOfGroup[]> {
     const ids = accounts.map(({ id }) => id);
     const limitsIds = accounts.map(({ limitsId }) => limitsId);
     const [profiles, preferences, counters] = await Promise.all([
@@ -66,7 +85,7 @@ export class ProductStepsService {
       ]),
     );
 
-    const groups = new Map<string, StepsOfGroupDto>();
+    const groups = new Map<string, StepsOfGroup>();
     for (const account of accounts) {
       const { group, id, limitsId, createdAt, deletedAt, returned } = account;
       const weekLater = new Date(createdAt.getTime() + WEEK_MS);

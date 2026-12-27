@@ -135,7 +135,7 @@ This repository (`cvkeeper`) is a Turborepo monorepo managed with `pnpm`.
 
 - Deleting an account must reach every service that stores data of a user, and such a service refuses writes of a deleted
   user: read "Deleting an account" in `apps/api/src/auth/AGENTS.md` before adding one.
-- A token for one purpose between services carries an `aud` claim, an access token none: see `apps/api/src/auth/AGENTS.md`, Tokens.
+- A token that is no access token must carry an `aud` claim, an access token has none: see `apps/api/src/auth/AGENTS.md`, Tokens.
 
 ### Error reports
 

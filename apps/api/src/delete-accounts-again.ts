@@ -4,11 +4,7 @@ import { text } from 'node:stream/consumers';
 import { Module } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 
-import {
-  AccountErasure,
-  ERASURE_TIMEOUT_MS,
-} from './auth/account/account-erasure.service';
-import { lockActiveUser } from './auth/users';
+import { AccountErasure, ERASURE_TIMEOUT_MS, lockActiveUser } from './auth';
 import { PrismaModule } from './prisma.module';
 import { PrismaService } from './prisma.service';
 import { UsersService } from './users/users.service';

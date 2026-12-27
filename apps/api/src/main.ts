@@ -5,7 +5,7 @@ import type { NestExpressApplication } from '@nestjs/platform-express';
 import { SwaggerModule } from '@nestjs/swagger';
 import { startErrorReports } from '@repo/error-reporting';
 import { AppModule } from './app.module';
-import { publicApiDocument } from './auth/api-document';
+import { publicApiDocument } from './auth';
 import { configureApp } from './configure-app';
 import { coreApiDocument } from './core-document';
 import { DiskSpaceWatch } from './health/disk-space';
