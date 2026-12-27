@@ -1,20 +1,20 @@
 {
   "en": {
-    "title": "Make a resume from an old PDF",
+    "title": "Make a resume from an old PDF or Word file",
     "question": "Do I have to type it all again?",
-    "answer": "No. Upload a PDF, and AI fills in the fields for you to check, usually in 10–20 seconds. 3 files in 30 days, each up to about 10 pages. A Word file has to be saved as a PDF first.",
+    "answer": "No. Upload a PDF or a Word file (DOCX), and AI fills in the fields for you to check, usually in 10–20 seconds. 3 files in 30 days, each up to about 10 pages. An old Word file (DOC) has to be saved as DOCX or PDF first.",
     "search": "import upload file word doc docx convert parse read existing ready scan"
   },
   "es": {
-    "title": "Hacer un currículum a partir de un PDF antiguo",
+    "title": "Hacer un currículum a partir de un PDF o Word antiguo",
     "question": "¿Tengo que volver a escribirlo todo?",
-    "answer": "No. Sube un PDF y la IA rellenará los campos para que los revises, normalmente en 10–20 segundos. 3 archivos cada 30 días, de hasta unas 10 páginas. Un archivo de Word hay que guardarlo antes como PDF.",
+    "answer": "No. Sube un PDF o un archivo de Word (DOCX) y la IA rellenará los campos para que los revises, normalmente en 10–20 segundos. 3 archivos cada 30 días, de hasta unas 10 páginas. Un archivo antiguo de Word (DOC) hay que guardarlo antes como DOCX o PDF.",
     "search": "importar subir cargar archivo fichero word doc docx convertir leer cv existente"
   },
   "ru": {
-    "title": "Сделать резюме из старого PDF",
+    "title": "Сделать резюме из старого PDF или Word",
     "question": "Нужно набирать всё заново?",
-    "answer": "Нет. Загрузите PDF, и ИИ заполнит поля, обычно за 10–20 секунд, а вы проверите. 3 файла за 30 дней, каждый примерно до 10 страниц. Файл Word сначала сохраните в PDF.",
+    "answer": "Нет. Загрузите PDF или файл Word (DOCX), и ИИ заполнит поля, обычно за 10–20 секунд, а вы проверите. 3 файла за 30 дней, каждый примерно до 10 страниц. Старый файл Word (DOC) сначала сохраните в DOCX или PDF.",
     "search": "импорт импортировать загрузить файл ворд word doc docx документ пдф конвертировать прочитать готовое есть резюме"
   }
 }

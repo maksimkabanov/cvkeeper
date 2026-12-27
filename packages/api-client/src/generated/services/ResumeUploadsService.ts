@@ -13,11 +13,11 @@ export class ResumeUploadsService {
      */
     public static uploadsControllerList(): CancelablePromise<{
         /**
-         * False when reading PDFs is switched off; JSON files still go
+         * False when reading PDF and DOCX files is switched off; JSON files still go
          */
         readsPdf: boolean;
         /**
-         * Largest PDF in bytes
+         * Largest PDF or DOCX file in bytes
          */
         maxPdfBytes: number;
         /**
@@ -29,15 +29,15 @@ export class ResumeUploadsService {
          */
         maxFiles: number;
         /**
-         * PDFs the company may read in a period
+         * PDF and DOCX files the company may read in a period
          */
         limit: number;
         /**
-         * PDFs the company may still read now
+         * PDF and DOCX files the company may still read now
          */
         remaining: number;
         /**
-         * The limit that would refuse a PDF now, if one would
+         * The limit that would refuse a PDF or DOCX file now, if one would
          */
         refusal?: {
             statusCode: number;
@@ -71,7 +71,7 @@ export class ResumeUploadsService {
             /**
              * Why the reading failed; FAILED when the file is not to blame
              */
-            problem?: 'NOT_A_PDF' | 'UNREADABLE' | 'TOO_LONG' | 'NOT_A_RESUME' | 'FAILED';
+            problem?: 'WRONG_FORMAT' | 'OLD_WORD' | 'UNREADABLE' | 'TOO_LONG' | 'NOT_A_RESUME' | 'FAILED';
             createdAt: string;
             /**
              * When what was read from the file is deleted
@@ -100,7 +100,7 @@ export class ResumeUploadsService {
         });
     }
     /**
-     * Upload one of the resume files, a PDF or a JSON Resume document
+     * Upload one of the resume files, a PDF, DOCX or JSON Resume document
      * Many files are many requests, so none stops the others.
      * @param formData
      * @returns any Accepted: it is in the list now
@@ -109,7 +109,7 @@ export class ResumeUploadsService {
     public static uploadsControllerAdd(
         formData: {
             /**
-             * One PDF
+             * One PDF or Word file (DOCX)
              */
             file: Blob;
         },
@@ -124,7 +124,7 @@ export class ResumeUploadsService {
                 403: `The user manages no company, or a limit of it is reached`,
                 409: `The files in the list take all the room (\`UPLOADS_FULL\`)`,
                 413: `The file is too large`,
-                422: `Neither a PDF nor a JSON document`,
+                422: `Neither a PDF nor a DOCX or JSON document`,
                 503: `Switched off, no room, or the files of the day are read (\`SERVICE_LIMIT_REACHED\`)`,
             },
         });

@@ -32,6 +32,7 @@ import {
   type PdfJob,
   type PdfProblem,
 } from "../model/pdf-problem";
+import { RESUME_FILES } from "../model/resume-files";
 import { titleSchema } from "../model/schema";
 import { importDocument, titleForImport } from "../model/transfer";
 import type { JsonResume } from "../model/types";
@@ -53,7 +54,7 @@ export type PdfImportAction = {
 };
 
 /**
- * Makes a profile from a PDF: a dialog and the action that opens it, left out
+ * Makes a profile from a PDF or Word file: a dialog and the action that opens it, left out
  * while the api cannot read files. The api reads the file in the background:
  * the user may leave, and the action then tells how the reading goes.
  */
@@ -383,7 +384,7 @@ export function usePdfImport({
               label={tr("profiles.pdf.file")}
               placeholder={tr("profiles.pdf.choose")}
               leftSection={<FileText size={16} />}
-              accept="application/pdf,.pdf"
+              accept={RESUME_FILES}
               clearable
               value={file}
               onChange={onFile}

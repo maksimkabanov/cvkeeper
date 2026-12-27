@@ -1,7 +1,7 @@
 {
   "linkPreview": {
     "title": "cvkeeper: a free resume builder with a version for every job",
-    "description": "Upload an old PDF or type in your experience, make a copy for each job, change what matters and download a PDF. Free.",
+    "description": "Upload an old resume or type in your experience, make a copy for each job, change what matters and download a PDF. Free.",
     "imageAlt": "Two resume pages made with cvkeeper"
   },
   "common": {
@@ -179,13 +179,13 @@
       }
     },
     "pdf": {
-      "import": "Upload a PDF resume",
+      "import": "Upload a PDF or Word resume",
       "title": "Recognize a resume",
-      "text": "AI reads your resume and fills in a new profile. It can make mistakes, so check the result. The photo is not imported, and neither are links whose address is not written out.",
+      "text": "AI reads your resume and fills in a new profile. It can make mistakes, so check the result. The photo is not imported, and from a PDF neither are links whose address is not written out.",
       "privacy": "The file is sent to Anthropic, whose AI reads it. We delete the file once it is read, and keep the result until you save it, for up to 7 days.",
       "privacyLink": "Privacy policy",
       "file": "Resume file",
-      "choose": "Choose a PDF",
+      "choose": "Choose a PDF or Word file",
       "start": "Recognize",
       "reading": "Reading the resume. This usually takes 10–20 seconds, for a long one up to a minute.",
       "remaining": "Files left to recognize: {remaining} of {limit}.",
@@ -197,15 +197,16 @@
       "notStored": "The resume was read, but the profile could not be saved. Nothing is lost: try again here within 7 days.",
       "waiting": "We are very busy right now. Please wait, your file will be read by itself.",
       "canLeave": "You can close this window and go on with something else. The menu will tell when the resume is ready, and it will wait for you in “Profiles” for 7 days.",
-      "stateReading": "Reading the PDF…",
+      "stateReading": "Reading the file…",
       "stateReady": "Resume is ready",
-      "stateFailed": "PDF was not read",
+      "stateFailed": "File was not read",
       "ready": "“{file}” has been read. Give the new profile a name and save it.",
       "save": "Save as a profile",
       "discard": "Delete",
       "problems": {
-        "NOT_A_PDF": "This is not a PDF. Save the resume as a PDF and try again.",
-        "UNREADABLE": "This PDF could not be opened. It may be damaged or protected with a password.",
+        "WRONG_FORMAT": "This is neither a PDF nor a Word file (DOCX). Save the resume in one of these formats and try again.",
+        "OLD_WORD": "This is a Word file of the old format (DOC). Open it in Word, save it as DOCX or PDF and try again.",
+        "UNREADABLE": "This file could not be opened. It may be damaged or protected with a password.",
         "TOO_LONG": "The file is too long: about 10 pages can be read.",
         "NOT_A_RESUME": "This does not look like a resume.",
         "tooLarge": "The file is too large: up to {size} MB is allowed.",
@@ -371,9 +372,9 @@
   "waitingResults": {
     "label": "Results",
     "import": {
-      "active": "Reading your PDF…",
+      "active": "Reading your resume…",
       "ready": "Your resume is read",
-      "failed": "The PDF was not read"
+      "failed": "The file was not read"
     },
     "tailoring": {
       "active": "Preparing edits: {name}",
@@ -1440,13 +1441,13 @@
     "uploads": {
       "title": "Upload resumes",
       "description": "Choose many files at once. Once they are read, you decide whose resume each one is.",
-      "menuText": "Many PDF files for your employees.",
+      "menuText": "Many PDF and Word files for your employees.",
       "waiting": "Files that wait for you: {count}",
       "choose": "Choose files",
-      "dropHint": "Or drop them here: PDF files of about 10 pages at most.",
+      "dropHint": "Or drop them here: PDF and Word (DOCX) files of about 10 pages at most.",
       "off": "Files cannot be read right now. Please try again later.",
-      "privacy": "The files are sent to Anthropic, whose AI reads them. We delete a PDF once it is read, and keep the result until you decide, for up to 7 days.",
-      "wrongType": "Only PDF files can be read. Save the resume as a PDF and try again.",
+      "privacy": "The files are sent to Anthropic, whose AI reads them. We delete a file once it is read, and keep the result until you decide, for up to 7 days.",
+      "wrongType": "Only PDF and Word files (DOCX) can be read. Save the resume in one of these formats and try again.",
       "full": "Too many files wait here. Decide on some of them, then try again.",
       "sending": "Sending files: {count}",
       "stay": "Keep this page open until all files are sent.",
@@ -1662,7 +1663,7 @@
       "profiles": "Profiles",
       "links": "Links to resumes",
       "prints": "PDFs",
-      "parses": "Resumes recognized from PDF",
+      "parses": "Resumes recognized from files",
       "aiActions": "AI actions",
       "used": "{used} of {limit}",
       "left": "{remaining} of {limit} left in {days} days",
@@ -1724,7 +1725,7 @@
       "name": "Plus",
       "features": {
         "profiles": "Up to 50 profiles",
-        "parses": "30 resumes recognized from PDF a month, up to 10 a day",
+        "parses": "30 resumes recognized from files a month, up to 10 a day",
         "prints": "20 PDFs a day"
       }
     },
@@ -1752,7 +1753,7 @@
       "profiles": "Profiles: {count}",
       "links": "Open links to resumes: {count}",
       "prints": "PDFs a month: {count}",
-      "parses": "Resumes recognized from PDF a month: {count}",
+      "parses": "Resumes recognized from files a month: {count}",
       "aiActions": "AI actions a month: {count}"
     }
   },

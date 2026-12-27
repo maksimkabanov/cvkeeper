@@ -33,9 +33,9 @@ import {
 } from '../resume-import/resume-extractor';
 import {
   FILE_NAME_MAX,
-  isPdf,
   RESUME_FILE_MAX_BYTES,
 } from '../resume-import/resume-import.service';
+import { kindOf, problemOfKind } from '../resume-import/resume-file';
 import { storableText } from '../storable-text';
 import { UsersService } from '../users/users.service';
 import { documentOf } from './json-file';
@@ -59,7 +59,7 @@ export const COMPANY_UPLOADS_MAX_BYTES = 100 * MB;
 
 /**
  * The same of all companies together, as making one costs only an email. Only
- * for the disk: PDFs alone cannot reach it (`COMPANY_SERVICE_READS`).
+ * for the disk: files for the model alone cannot reach it (`COMPANY_SERVICE_READS`).
  */
 export const ALL_UPLOADS_MAX_BYTES = 2 * 1024 * MB;
 
@@ -148,7 +148,7 @@ export class UploadsService {
       ORDER BY "createdAt", "id"`;
   }
 
-  /** Takes one file: a PDF into the queue, JSON as it is. */
+  /** Takes one file: a PDF or DOCX into the queue, JSON as it is. */
   async add(
     account: Account,
     { buffer, originalname }: { buffer: Buffer; originalname: string },
@@ -156,15 +156,15 @@ export class UploadsService {
     // Before anything is read: only managers may make us work
     await managedBy(this.prisma, account.userId);
     const fileName = storableText(originalname.slice(0, FILE_NAME_MAX));
-    const pdf = isPdf(buffer);
-    if (pdf && !this.extractor.enabled) {
+    const forModel = kindOf(buffer) !== undefined;
+    if (forModel && !this.extractor.enabled) {
       throw new ServiceUnavailableException('Reading files is switched off');
     }
-    if (!pdf && buffer.length > JSON_FILE_MAX_BYTES) {
+    if (!forModel && buffer.length > JSON_FILE_MAX_BYTES) {
       throw new PayloadTooLargeException();
     }
-    const document = pdf ? undefined : documentOf(buffer);
-    if (!pdf && !document) throw notAResume(fileName);
+    const document = forModel ? undefined : documentOf(buffer);
+    if (!forModel && !document) throw notAResume(fileName, buffer);
 
     await makeRoom(this.prisma, null, buffer.length);
     await this.prisma.$transaction(async (tx) => {
@@ -194,7 +194,7 @@ export class UploadsService {
         select: { id: true },
       });
     }, UPLOAD_TRANSACTION);
-    if (pdf) this.worker.wake();
+    if (forModel) this.worker.wake();
   }
 
   /** Refuses a file the company, or the disk, has no room for. */
@@ -326,11 +326,11 @@ function toDto(row: UploadRow): UploadDto {
   };
 }
 
-function notAResume(fileName: string) {
+function notAResume(fileName: string, file: Buffer) {
   const body: ResumeFileProblemDto = {
     statusCode: HttpStatus.UNPROCESSABLE_ENTITY,
-    message: 'The file is neither a PDF nor a JSON document',
-    code: /\.json$/i.test(fileName) ? 'NOT_A_RESUME' : 'NOT_A_PDF',
+    message: 'The file is neither a PDF nor a DOCX or JSON document',
+    code: /\.json$/i.test(fileName) ? 'NOT_A_RESUME' : problemOfKind(file),
   };
   return new UnprocessableEntityException(body);
 }
