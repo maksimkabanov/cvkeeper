@@ -203,6 +203,11 @@ export function createFakePrisma() {
   const id = (prefix: string) => `${prefix}-${++nextId}`;
   const now = () => new Date();
 
+  const users = table(
+    (data) => ({ id: id('user'), deletedAt: null, ...data }),
+    ['id'],
+  );
+
   const fake = {
     account: table(
       (data) => ({
@@ -254,13 +259,29 @@ export function createFakePrisma() {
       (data) => ({ id: id('day'), count: 0, ...data }),
       ['day'],
     ),
-    accountDeletion: table(
-      (data) => ({
-        id: id('deletion'),
-        requestedAt: now(),
-        ...data,
-      }),
-      ['userId'],
+    /** What the rest of the api keeps of the same person: only the mark of a deletion is looked at. */
+    user: {
+      ...users,
+      upsert: async ({ where, create, update }: Record<string, object>) =>
+        (await users.findUnique({ where: where as { id: string } }))
+          ? users.update({
+              where: where as { id: string },
+              data: { ...update },
+            })
+          : users.create({ data: { ...create } }),
+    },
+    // Never filled: deleting the data of a user looks into each
+    ...Object.fromEntries(
+      [
+        'resumeLink',
+        'organizationManager',
+        'employee',
+        'profileData',
+        'job',
+        'userPreferences',
+        'profileRevision',
+        'notification',
+      ].map((name) => [name, table((data) => ({ id: id(name), ...data }))]),
     ),
     planRequest: table(
       (data) => ({
@@ -310,8 +331,9 @@ export function createFakePrisma() {
       work: Promise<unknown>[] | ((tx: unknown) => Promise<unknown>),
     ): Promise<unknown> =>
       typeof work === 'function' ? work(fake) : Promise.all(work),
-    /** Only row locks are sent as raw SQL; there is nothing to lock here. */
+    /** Only locks are sent as raw SQL; there is nothing to lock here. */
     $queryRaw: () => Promise.resolve([]),
+    $executeRaw: () => Promise.resolve(0),
   };
 
   return { fake, prisma: fake as unknown as PrismaService };

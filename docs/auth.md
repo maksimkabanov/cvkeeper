@@ -28,7 +28,7 @@ The rules behind [`src/auth`](../apps/api/src/auth) of `api`, one by one.
   and is told afterwards. The unique column decides when two accounts want one address. It changes at most once in 30
   days (`Account.emailChangedAt`).
 - **Deleting an account.** One transaction clears the name, email and password, marks the row deleted, deletes the
-  sessions, ends the codes and writes an order to delete their data, repeated every minute until it is done. The row keeps an
+  sessions, ends the codes and deletes all data of the person: everything goes, or nothing. The row keeps an
   HMAC of the email for 30 days: an account made again with that email gets a new id and none of the old data, but its
   token carries the first account's id as `limitsId`, so the limits it already used do not start anew. The HMAC key is
   derived from `JWT_REFRESH_SECRET`; a new secret only makes deleted accounts unrecognizable.

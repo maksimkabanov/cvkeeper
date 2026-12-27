@@ -16,7 +16,7 @@ describe('auth at the same moment (e2e)', () => {
   let fetchMock: jest.SpiedFunction<typeof fetch>;
   const prisma = new PrismaService();
 
-  // The api, which is told about deleted accounts
+  // The rest of the api, which is asked about companies
   beforeAll(() => {
     fetchMock = jest.spyOn(globalThis, 'fetch').mockImplementation((url) =>
       Promise.resolve(
@@ -48,7 +48,7 @@ describe('auth at the same moment (e2e)', () => {
     await prisma.accountPlansOrder.deleteMany({ where: { limitsId } });
     await prisma.planInvitationUse.deleteMany({ where: { limitsId } });
     await prisma.planInvitation.deleteMany({ where: { id: { in: invited } } });
-    await prisma.accountDeletion.deleteMany({ where: { userId } });
+    await prisma.user.deleteMany({ where: { id: userId } });
     const startsWith = RUN;
     await prisma.company.deleteMany({ where: { id: { startsWith } } });
     await prisma.companyInvitation.deleteMany({
@@ -242,12 +242,18 @@ describe('auth at the same moment (e2e)', () => {
   });
 
   describe('an invitation to a company', () => {
-    const newGuest = async () => ({
-      cookies: await signUp(newEmail()),
-      email: newEmail(),
-      employeeId: `${RUN}-employee-${count}`,
-    });
-    const invite = async (guest?: Awaited<ReturnType<typeof newGuest>>) => {
+    const newGuest = async () => {
+      const owner = newEmail();
+      return {
+        owner,
+        cookies: await signUp(owner),
+        email: newEmail(),
+        employeeId: `${RUN}-employee-${count}`,
+      };
+    };
+    const invite = async (
+      guest?: Omit<Awaited<ReturnType<typeof newGuest>>, 'owner'>,
+    ) => {
       const { cookies, email, employeeId } = guest ?? (await newGuest());
       await post(
         'company/invitations',
@@ -347,7 +353,11 @@ describe('auth at the same moment (e2e)', () => {
 
     it('leaves no account behind when the owner goes', async () => {
       for (let round = 0; round < AT_ONCE; round++) {
-        const { cookies, employeeId, accept } = await invite();
+        const guest = await newGuest();
+        const { cookies, employeeId, accept } = await invite(guest);
+        const { id: ownerId } = await prisma.account.findUniqueOrThrow({
+          where: { email: guest.owner },
+        });
 
         const [accepted, gone] = await Promise.all([
           accept(),
@@ -357,9 +367,8 @@ describe('auth at the same moment (e2e)', () => {
         expect(gone.status).toBe(200);
         expect([200, 401, 410]).toContain(accepted.status);
         expect(await prisma.account.count({ where: { employeeId } })).toBe(0);
+        deleted.push(ownerId, employeeId);
       }
-      const orders = await prisma.accountDeletion.findMany();
-      deleted.push(...orders.map(({ userId }) => userId));
     });
   });
 

@@ -26,9 +26,9 @@ as the user's own access token may run out while the print waits.
 
 **Accounts are a module of `api`, `src/auth`.** It was a service of its own until December 2026 (see the decision below) and
 still tells the rest of `api` of a change as it did then: over HTTP, on routes the gateway does not expose, with a token for one
-purpose. A deletion and a change of a plan are orders written in the transaction that makes the change and repeated every
+purpose. A change of a plan is an order written in the transaction that makes the change and repeated every
 minute until confirmed; repeating one is harmless. With one database a transaction can replace each of them, and they go one
-by one.
+by one: deleting an account already is one.
 
 **An access token cannot be taken back** and stays valid for up to 15 minutes after its account is deleted, in another
 browser too. It cannot store anything: `api` checks the mark of the deletion in the same transaction that would write, and

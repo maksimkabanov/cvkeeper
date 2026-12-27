@@ -15,6 +15,7 @@ import { OFFER_RESUMES_MAX_BYTES } from '../src/offers/offers.service';
 import { PrismaService } from '../src/prisma.service';
 import { RendererClient } from '../src/prints/renderer-client';
 import { UsersService } from '../src/users/users.service';
+import { deleteUserData } from './delete-user-data';
 
 const OFFERS = '/api/company/offers';
 const PROFILES = '/api/profile-data';
@@ -34,8 +35,8 @@ describe('offers of a company (e2e)', () => {
   const run = `e2e-offers-${process.pid}-${Date.now()}`;
   let people = 0;
   let app: NestExpressApplication;
-  let prisma: PrismaService;
   let users: UsersService;
+  let prisma: PrismaService;
 
   const newPerson = async (organizationId?: string, manages = false) => {
     const userId = `${run}-${++people}`;
@@ -110,8 +111,8 @@ describe('offers of a company (e2e)', () => {
       moduleRef.createNestApplication<NestExpressApplication>(),
     );
     await app.init();
-    prisma = app.get(PrismaService);
     users = app.get(UsersService);
+    prisma = app.get(PrismaService);
   });
 
   afterAll(async () => {
@@ -463,7 +464,7 @@ describe('offers of a company (e2e)', () => {
     const { id, profile } = await newFilled(owner);
     const made = await manager.newOffer();
     // An offer stays with the company when its maker leaves
-    await users.deleteUserData(manager.userId);
+    await deleteUserData(app, manager.userId);
     expect((await owner.offers()).items.map((offer) => offer.id)).toContain(
       made.id,
     );
@@ -471,7 +472,7 @@ describe('offers of a company (e2e)', () => {
     expect((await owner.change('get', id)).people).toEqual([]);
 
     await newFilled(owner);
-    await users.deleteUserData(owner.userId);
+    await deleteUserData(app, owner.userId);
     const { organizationId } = owner;
     expect(await prisma.offer.count({ where: { organizationId } })).toBe(0);
   });

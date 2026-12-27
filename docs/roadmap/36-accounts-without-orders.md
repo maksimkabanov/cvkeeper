@@ -8,15 +8,17 @@ confirmed. One transaction can do each of these. Clients must notice nothing: th
 
 One PR each, in this order. The first four stop using a table; the last one drops it.
 
-1. **Deleting an account.** `UsersService.deleteUserData` runs in the transaction that deletes the account. No `AccountDeletion`, no
-   `AccountDeliveryService`. Restoring a dump (`deploy/README.md`) uses that table: give it another way to delete the data again.
+1. **Deleting an account.** Done: `AccountErasure`. Until the table goes: once a release with this step has replaced the last
+   container without it, give the ids left in `AccountDeletion` to `dist/delete-accounts-again.js` (`deploy/README.md`, Restore a
+   dump), as nothing reads the table any more.
 2. **Plans.** `AccountPlan` is the only source; `Entitlements` reads it. No copy in `AccountPlans`, no `AccountPlansOrder`, no
    `PlansDeliveryService`.
 3. **Companies.** Inviting, accepting, stopping and deleting an account of an employee are one transaction each. No
    `CompanyTurnsService`, no undoing, no question to `api` about who has a company. `Company` of `src/auth` goes.
 4. **Admin.** Resetting limits, blocking from sharing and the totals of the steps call the services directly. Then
    `InternalApiService`, `InternalListener`, the routes under `/internal` and the strategies of `@repo/common-auth` for one purpose go.
-5. **Leftovers.** Drop the tables and columns nothing reads. Correct the documents.
+5. **Leftovers.** Drop the tables and columns nothing reads, `AccountDeletion` only when it is empty on staging and in production.
+   Correct the documents.
 
 ## Decisions
 

@@ -20,7 +20,7 @@ import {
   ResumeExtractor,
   ResumeFileError,
 } from '../src/resume-import/resume-extractor';
-import { UsersService } from '../src/users/users.service';
+import { deleteUserData } from './delete-user-data';
 
 const URL = '/api/resume-import';
 const PDF = Buffer.from('%PDF-1.7 test');
@@ -334,7 +334,7 @@ describe('the queue of resume files (e2e)', () => {
       await sender.upload().expect(202);
 
       // They are of the company, so they stay when the sender leaves
-      await apps[0].get(UsersService).deleteUserData(userId);
+      await deleteUserData(apps[0], userId);
       expect(await prisma.job.findMany({ select: { id: true } })).toEqual([
         { id: run!.id },
       ]);
@@ -402,7 +402,7 @@ describe('the queue of resume files (e2e)', () => {
     await as(userId).upload().expect(202);
     const run = await queue.claim();
 
-    await apps[0].get(UsersService).deleteUserData(userId);
+    await deleteUserData(apps[0], userId);
 
     await expect(queue.succeed(run!, {})).resolves.toBe(false);
     expect(await prisma.job.count()).toBe(0);

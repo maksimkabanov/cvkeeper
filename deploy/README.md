@@ -570,22 +570,11 @@ Run these in `~/cvkeeper-deploy/deploy`:
   docker compose exec -T postgres psql -U cvkeeper -d cvkeeper_api -Atc 'SELECT id FROM "User" WHERE "deletedAt" IS NOT NULL' > deleted-users.txt
   ```
 
-  After restoring, delete them again (the email hash that would carry their limits over to a new
-  account cannot be made in SQL, so they lose it); `api` then deletes their data within a minute of its
-  start:
+  After restoring, delete them again with all their data (without the email hash that would carry their limits over to
+  a new account). It is safe to repeat:
 
   ```bash
-  { echo 'CREATE TEMP TABLE gone (id text); COPY gone FROM stdin;'; cat deleted-users.txt; echo '\.'; cat <<'SQL'
-  INSERT INTO "AccountDeletion" ("userId") SELECT id FROM gone ON CONFLICT DO NOTHING;
-  DELETE FROM "RefreshToken" WHERE "userId" IN (SELECT id FROM gone);
-  DELETE FROM "EmailCode" WHERE "userId" IN (SELECT id FROM gone);
-  DELETE FROM "PlanRequest" WHERE "userId" IN (SELECT id FROM gone);
-  DELETE FROM "Feedback" WHERE "userId" IN (SELECT id FROM gone);
-  UPDATE "Account" SET "deletedAt" = now(), "name" = '', "email" = NULL, "passwordHash" = NULL,
-    "limitsId" = COALESCE("limitsId", "id")
-    WHERE id IN (SELECT id FROM gone) AND "deletedAt" IS NULL;
-  SQL
-  } | docker compose exec -T postgres psql -U cvkeeper -d cvkeeper_api -1 -v ON_ERROR_STOP=1
+  docker compose exec -T api node dist/delete-accounts-again.js < deleted-users.txt
   ```
 
 - Make an account an admin, who can open the list of accounts at `/workplace/admin/users`, the links that invite

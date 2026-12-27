@@ -64,7 +64,6 @@ The rules behind [`apps/api`](../apps/api/README.md), one by one.
   these are visits, not people. The list of sources is fixed, crawlers are left out, and an IP address may add 20 a minute.
 - **Find and replace.** A preview lists every match in the chosen profiles, then those that are kept change in one transaction. If a profile was
   edited in between, nothing is changed.
-- **Deleted accounts.** `src/auth` orders the deletion through a route the gateway does not expose, with a token made for
-  this purpose only. The id of the deleted user is kept, because their access token stays valid for up to 15 minutes and
+- **Deleted accounts.** The data goes in the transaction that deletes the account. The id of the deleted user is kept, because their access token stays valid for up to 15 minutes and
   must not create the data again. Usage counters are kept: they are counted under the `limitsId` of the token, which
   a new account of the same email shares with the deleted one.

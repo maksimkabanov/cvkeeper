@@ -5,7 +5,7 @@ import {
   NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
-import { Test } from '@nestjs/testing';
+import { Test, type TestingModule } from '@nestjs/testing';
 import type { AccountPlansOrder } from '@repo/common-auth';
 import { AccessModule } from '../src/access/access.module';
 import { EntitlementsModule } from '../src/entitlements/entitlements.module';
@@ -23,6 +23,7 @@ import { OpenLinks } from '../src/resume-links/open-links';
 import { SharedResumesService } from '../src/resume-links/shared-resumes.service';
 import { UsersModule } from '../src/users/users.module';
 import { UsersService } from '../src/users/users.service';
+import { deleteUserData } from './delete-user-data';
 
 /** What the records of a user rely on Postgres for: locks, keys, order. */
 /** An account whose limits are its own. */
@@ -32,10 +33,10 @@ describe('records of a user (e2e)', () => {
   const run = `e2e-records-${process.pid}-${Date.now()}`;
   let count = 0;
   let userId: string;
-  let close: () => Promise<void>;
+  let app: TestingModule;
+  let users: UsersService;
   let prisma: PrismaService;
   let profiles: ProfileDataService;
-  let users: UsersService;
   let entitlements: Entitlements;
   let links: ResumeLinksService;
   let shared: SharedResumesService;
@@ -57,7 +58,7 @@ describe('records of a user (e2e)', () => {
   );
 
   beforeAll(async () => {
-    const moduleRef = await Test.createTestingModule({
+    app = await Test.createTestingModule({
       imports: [PrismaModule, AccessModule, EntitlementsModule, UsersModule],
       providers: [
         ProfileDataService,
@@ -70,15 +71,14 @@ describe('records of a user (e2e)', () => {
         { provide: RendererClient, useValue: { sharedPage } },
       ],
     }).compile();
-    await moduleRef.init();
-    close = () => moduleRef.close();
-    prisma = moduleRef.get(PrismaService);
-    profiles = moduleRef.get(ProfileDataService);
-    openLinks = moduleRef.get(OpenLinks);
-    users = moduleRef.get(UsersService);
-    entitlements = moduleRef.get(Entitlements);
-    links = moduleRef.get(ResumeLinksService);
-    shared = moduleRef.get(SharedResumesService);
+    await app.init();
+    users = app.get(UsersService);
+    prisma = app.get(PrismaService);
+    profiles = app.get(ProfileDataService);
+    openLinks = app.get(OpenLinks);
+    entitlements = app.get(Entitlements);
+    links = app.get(ResumeLinksService);
+    shared = app.get(SharedResumesService);
   });
 
   beforeEach(() => {
@@ -96,7 +96,7 @@ describe('records of a user (e2e)', () => {
     await prisma.usageCounter.deleteMany({ where: { userId: createdById } });
     await prisma.accountPlans.deleteMany({ where: { limitsId: createdById } });
     await prisma.user.deleteMany({ where: { id: createdById } });
-    await close();
+    await app.close();
   });
 
   describe('profiles', () => {
@@ -581,8 +581,8 @@ describe('records of a user (e2e)', () => {
         counters: await prisma.usageCounter.count({ where: { userId: owner } }),
       });
 
-      await users.deleteUserData(userId);
-      await users.deleteUserData(userId);
+      await deleteUserData(app, userId);
+      await deleteUserData(app, userId);
 
       await expect(left(userId)).resolves.toEqual({
         profiles: 0,
@@ -607,7 +607,7 @@ describe('records of a user (e2e)', () => {
 
       await prisma.$transaction(async (tx) => {
         await users.lockActive(tx, userId);
-        deletion = users.deleteUserData(userId);
+        deletion = deleteUserData(app, userId);
         // Long enough for a deletion that does not wait to be over
         await new Promise((resolve) => setTimeout(resolve, 300));
         await tx.profileData.create({

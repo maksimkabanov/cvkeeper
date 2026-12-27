@@ -14,7 +14,7 @@ Follow `src/profile-data`.
   filters by it; a record of another user gets 404.
 - Creating a record that needs no other record of the user starts its transaction with `UsersService.lockActive`: it refuses
   (401) a deleted user, whose access token stays valid for up to 15 minutes.
-- Add it to `UsersService.deleteUserData`, which must stay safe to repeat.
+- Add it to `UsersService.deleteUserData`, which runs in the transaction that deletes the account and must stay safe to repeat.
 - Lists are paged with `src/pagination/pagination.ts` and return summaries: select only the fields a list shows.
 - `PrismaService` comes from the global `PrismaModule`: do not list it in `providers`.
 
@@ -97,7 +97,7 @@ of emoji, but for fields named `...password`, which are only hashed. A text that
 - Inside a transaction pass it to `membershipOf` and `ProfileAccess`: a second connection for each request would use up the pool.
 - An `Employee` is a person the company keeps profiles of. `Employee.userId` is their account, which `src/auth` makes and tells of here
   (`CompanyAccountsService`): `open` connects it, `stop` ends what its access token still allows and takes the permission to
-  manage away. An employee with an account is deleted only with it, by an order of `src/auth`.
+  manage away. An employee with an account is deleted only with it, by `src/auth`.
 - `ProfileData.employeeId` is empty while nobody is
   chosen, and deleting an employee deletes their profiles with the links to these. Before writing an `employeeId` check, in the
   same transaction, that the employee is of the company of the user (`assertEmployee`).

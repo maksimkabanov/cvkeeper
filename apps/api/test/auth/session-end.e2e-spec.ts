@@ -15,24 +15,14 @@ const NEW_PASSWORD = 'Password715';
 describe('ending every session (e2e)', () => {
   const prisma = new PrismaService();
   const userIds: string[] = [];
-  let fetchMock: jest.SpiedFunction<typeof fetch>;
 
-  // The api, which is told about deleted accounts
-  beforeAll(() => {
-    fetchMock = jest
-      .spyOn(globalThis, 'fetch')
-      .mockImplementation(() =>
-        Promise.resolve(new Response(null, { status: 204 })),
-      );
-  });
   // Before `useAuthApp`, whose hook closes the connection
   afterAll(async () => {
     const userId = { in: userIds };
     await prisma.refreshToken.deleteMany({ where: { userId } });
     await prisma.emailCode.deleteMany({ where: { userId } });
-    await prisma.accountDeletion.deleteMany({ where: { userId } });
+    await prisma.user.deleteMany({ where: { id: userId } });
     await prisma.account.deleteMany({ where: { id: userId } });
-    fetchMock.mockRestore();
   });
 
   const { post, codeFor } = useAuthApp({

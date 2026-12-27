@@ -3,15 +3,13 @@ import {
   NotFoundException,
   ServiceUnavailableException,
 } from '@nestjs/common';
-import {
-  ACCOUNT_DELETION_AUDIENCE,
-  type CompanyAccountClaims,
-} from '@repo/common-auth';
+import type { CompanyAccountClaims } from '@repo/common-auth';
 import { reportError } from '@repo/error-reporting';
 
-import { AccountService } from '../account/account.service';
+import { AccountErasure } from '../account/account-erasure.service';
 import { InternalApiService } from '../internal-api.service';
 import { PrismaService } from '../../prisma.service';
+import { UsersService } from '../../users/users.service';
 import { activeOrNull, type ActiveUser, lockActiveUser } from '../users';
 import { forgottenInvitation, openInvitation } from './company-account';
 import { askInvited, stopInApi } from './company-api';
@@ -24,7 +22,8 @@ export class CompanyAccountsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly api: InternalApiService,
-    private readonly account: AccountService,
+    private readonly erasure: AccountErasure,
+    private readonly users: UsersService,
     private readonly turns: CompanyTurnsService,
   ) {}
 
@@ -86,15 +85,16 @@ export class CompanyAccountsService {
     });
   }
 
-  /** Deletes the account; the api deletes the employee and their profiles. */
+  /** Deletes the account with the employee and their profiles. */
   async delete(ownerId: string, employeeId: string): Promise<void> {
     const account = await this.prisma.account.count({ where: { employeeId } });
     if (!account && (await this.deleteUnfinished(ownerId, employeeId))) return;
     const { id } = await this.accountOf(ownerId, employeeId);
-    await this.turns.take(ownerId, ({ tx }) =>
-      this.account.eraseCompanyAccount(tx, id),
-    );
-    await this.account.deliverDeletion(id);
+    await this.turns.take(ownerId, async ({ tx }) => {
+      const account = await lockActiveUser(tx, id);
+      // Else a parallel request has deleted it
+      if (account) await this.erasure.erase(tx, account);
+    });
   }
 
   /**
@@ -111,15 +111,7 @@ export class CompanyAccountsService {
       if (await tx.account.count({ where: { employeeId } })) return false;
       const { connected } = await askInvited(this.api, ownerId, employeeId);
       if (!connected) throw notFound();
-      try {
-        await this.api.delete('/internal/user-data', {
-          subject: employeeId,
-          audience: ACCOUNT_DELETION_AUDIENCE,
-        });
-      } catch (error) {
-        reportError(error, { operation: 'delete-unfinished-account' });
-        throw new ServiceUnavailableException('Try again later');
-      }
+      await this.users.deleteUserData(tx, employeeId);
       await tx.companyInvitation.updateMany({
         where: { employeeId },
         data: forgottenInvitation(),

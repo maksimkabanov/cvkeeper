@@ -50,6 +50,10 @@ describe('accounts of a company', () => {
   };
   const rowOf = (id: string) => fake.account.rows.find((row) => row.id === id)!;
 
+  /** Whose data the rest of the api has deleted. */
+  const deletedUsers = () =>
+    fake.user.rows.filter((row) => row.deletedAt).map(({ id }) => id);
+
   /** Requests other than POST from a signed-in device. */
   const send = async (
     email: string,
@@ -187,13 +191,8 @@ describe('accounts of a company', () => {
       employeeId: null,
     });
     expect(rowOf(zoe.id).deletedAt).toBeNull();
-    expect(calls).toMatchObject([
-      {
-        method: 'DELETE',
-        path: '/internal/user-data',
-        claims: { sub: ada.id },
-      },
-    ]);
+    expect(deletedUsers()).toContain(ada.id);
+    expect(deletedUsers()).not.toContain(zoe.id);
     await auth
       .post('register', {
         name: 'Ada',
@@ -239,10 +238,6 @@ describe('accounts of a company', () => {
     }
     expect(rowOf(stays.id).deletedAt).toBeNull();
     expect(fake.company.rows.map(({ id }) => id)).not.toContain(company.id);
-    await new Promise((resolve) => setTimeout(resolve, 20));
-    expect(calls.map(({ claims }) => (claims as { sub: string }).sub)).toEqual(
-      gone,
-    );
     await auth.login(ada.email).expect(401);
   });
 });
