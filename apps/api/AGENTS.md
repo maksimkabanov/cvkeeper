@@ -61,7 +61,9 @@ of emoji. A text that comes another way (a model, the name of a file) goes throu
   at `TIMESTAMP(3)`, as it is compared exactly. A client that sends `content` must send `updatedAt`.
 - `look` (the template and its settings) belongs to the profile and is saved with it; links that follow it show it to readers.
   One look for many (`ChosenProfilesService`) leaves each its language. It is null until one is saved, a template the renderer does not know is refused, and a change of it alone is told to no employee.
-- `project` is the user's own note: never part of the resume, never copied to a duplicate.
+- `project` is the user's own note: never part of the resume, never copied to a duplicate. In a company it names the client.
+- `isMain` is a mark of the managers of a company, never copied. It is no change of the profile: `updatedAt` stays. Grouped by
+  `project`, the main ones are a group of their own (`MAIN_KEY`).
 - A new text field of the document goes into one of the lists of `replace-text.ts`, or into the unsearched fields of
   `replace-text.spec.ts`.
 - The list is sorted and grouped by `profile-order.ts`. The workplace does the same in the browser for a list it has whole
@@ -86,8 +88,8 @@ of emoji. A text that comes another way (a model, the name of a file) goes throu
   company for it, asks `editable`.
 - A profile given to another employee is `INTERNAL` again unless the same request says otherwise.
   A `visibility` comes with the `employeeId` it is for, or another manager's choice could be shared by mistake.
-- An employee sees a shared profile whole, with its title, but never its `project`, a note of the company that may name a client
-  (`hidesNotes`): an answer with a profile must empty it for them.
+- An employee sees a shared profile whole, with its title, but never its `project`, a note of the company that may name a client,
+  nor its `isMain` (`hidesNotes`): an answer with a profile must empty both for them.
 - Inside a transaction pass it to `membershipOf` and `ProfileAccess`: a second connection for each request would use up the pool.
 - An `Employee` is a person the company keeps profiles of. `Employee.userId` is their account, which `auth` makes and tells of here
   (`CompanyAccountsService`): `open` connects it, `stop` ends what its access token still allows and takes the permission to

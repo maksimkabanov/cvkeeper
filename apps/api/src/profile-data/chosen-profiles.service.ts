@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { lockManaged } from '../access/membership';
-import { ProfileAccess } from '../access/profile-access';
+import { lockManaged, managedBy } from '../access/membership';
+import { ProfileAccess, scopeSql } from '../access/profile-access';
 import {
   NotificationType,
   type Prisma,
@@ -44,6 +44,21 @@ export class ChosenProfilesService {
       await giveLook(tx, ids, look);
       return changed(ids.length);
     }, SAVE_WAIT);
+  }
+
+  /**
+   * Marks a profile of a company as main, or takes the mark away. It is no change
+   * of the profile: `updatedAt` stays, with its place in the list and the
+   * version an open editor saves over.
+   */
+  async markMain(userId: string, id: string, isMain: boolean): Promise<void> {
+    const organizationId = await managedBy(this.prisma, userId);
+    const marked = await this.prisma.$executeRaw`
+      UPDATE "ProfileData" SET "isMain" = ${isMain}
+      WHERE ${scopeSql({ organizationId })} AND id = ${id}`;
+    if (marked === 0) {
+      throw new NotFoundException(`ProfileData with ID ${id} not found`);
+    }
   }
 
   /** Says what employees may do with their profiles. */

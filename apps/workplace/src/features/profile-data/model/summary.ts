@@ -41,6 +41,7 @@ export function summaryOf(
     id: record.id,
     title: record.title,
     project: record.project,
+    isMain: record.isMain,
     createdAt: record.createdAt,
     updatedAt: record.updatedAt,
     employee: employee ? { id: employee.id, fullName: employee.fullName } : null,

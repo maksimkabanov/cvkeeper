@@ -55,7 +55,7 @@ export class ProfileDataQueryDto extends PageQueryDto {
   @ApiPropertyOptional({
     enum: PROFILE_GROUPS,
     description:
-      'Keeps records with the same project, basics.label, basics.name or name of the employee together, case and extra spaces ignored: groups by name, records without a value last',
+      'Keeps records with the same project, basics.label, basics.name or name of the employee together, case and extra spaces ignored: groups by name, records without a value last. By project, the main records are a group of their own, before the others',
   })
   @IsOptional()
   @IsIn(PROFILE_GROUPS)
@@ -107,6 +107,12 @@ export class ProfileDataSummaryDto {
     description: 'The vacancy or project it is meant for; empty when none',
   })
   project: string;
+
+  @ApiProperty({
+    description:
+      'A manager of the company marked it as main; always false for employees',
+  })
+  isMain: boolean;
 
   @ApiProperty({ type: 'string', format: 'date-time' })
   createdAt: Date;

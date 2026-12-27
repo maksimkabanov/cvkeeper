@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   arrangeProfiles,
   groupsOf,
+  MAIN_KEY,
   parseArrangement,
 } from "./arrange";
 import type { ProfileDataSummary } from "./types";
@@ -62,6 +63,28 @@ describe("arrangeProfiles", () => {
 });
 
 describe("groupsOf", () => {
+  // The same as in test/profile-list.e2e-spec.ts of the api
+  it("puts the main profiles before the projects, and nowhere else", () => {
+    const profiles = [
+      profile("a", { project: "" }),
+      profile("b", { project: "-1 Acme" }),
+      profile("c", { project: "Acme", isMain: true }),
+      profile("d", { isMain: true }),
+    ];
+    const by = (group: "project" | "label") =>
+      groupsOf(arrangeProfiles(profiles, { sort: "updated_desc", group }), group).map(({ key, title, items }) => [
+        key,
+        title,
+        idsOf(items),
+      ]);
+    expect(by("project")).toEqual([
+      [MAIN_KEY, "", "dc"],
+      ["-1 acme", "-1 Acme", "b"],
+      ["", "", "a"],
+    ]);
+    expect(by("label")).toEqual([["", "", "dcba"]]);
+  });
+
   it("names the groups of employees, namesakes together and nobody last", () => {
     const of = (id: string, fullName: string) => profile(id, { employee: { id: `e-${id}`, fullName } });
     const arranged = arrangeProfiles([profile("a", {}), of("b", "Zoe"), of("c", "Ada"), of("d", "ada ")], {

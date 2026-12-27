@@ -204,6 +204,7 @@ exports.Prisma.ProfileDataScalarFieldEnum = {
   title: 'title',
   project: 'project',
   content: 'content',
+  isMain: 'isMain',
   look: 'look',
   createdById: 'createdById',
   organizationId: 'organizationId',

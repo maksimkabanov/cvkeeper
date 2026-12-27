@@ -852,8 +852,8 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
                   onChange={(event) => setProject(event.currentTarget.value)}
                   maxLength={projectSchema.maxLength}
                   variant="unstyled"
-                  placeholder={tr("profiles.projectLabel")}
-                  aria-label={tr("profiles.projectLabel")}
+                  placeholder={tr(manages ? "company.client.label" : "profiles.projectLabel")}
+                  aria-label={tr(manages ? "company.client.label" : "profiles.projectLabel")}
                   className={manages ? "min-w-0 flex-1" : "lg:min-w-0 lg:flex-1"}
                   styles={{ input: { height: 26, minHeight: 26, color: "var(--mantine-color-dimmed)" } }}
                 />

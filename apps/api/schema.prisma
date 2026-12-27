@@ -222,6 +222,8 @@ model ProfileData {
   /// The vacancy or project the record is meant for; empty when not given.
   project        String            @default("")
   content        Json              @db.JsonB
+  /// A manager marked it as one others start from; only in a company.
+  isMain         Boolean           @default(false)
   /// The template and its settings, see ResumeLookDto; empty until one is saved.
   look           Json?             @db.JsonB
   /// The user the record belongs to, unless it is of a company.

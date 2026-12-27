@@ -112,6 +112,7 @@ export type SummaryRow = {
   id: string;
   title: string;
   project: string;
+  isMain: boolean;
   createdAt: Date;
   updatedAt: Date;
   /** Only in a grouped list. */
@@ -185,7 +186,7 @@ export function summaryQuery(
     : Prisma.empty;
   const image = Prisma.sql`content #>> '{basics,image}'`;
   return Prisma.sql`
-    SELECT id, title, ${hideProject ? Prisma.sql`'' AS project` : Prisma.sql`project`}, "createdAt", "updatedAt",
+    SELECT id, title, ${hideProject ? Prisma.sql`'' AS project, false AS "isMain"` : Prisma.sql`project, "isMain"`}, "createdAt", "updatedAt",
       visibility, "employeeAccess", ${HAS_REVISION} AS "hasRevision",
       "employeeId", ${EMPLOYEE_NAME} AS "employeeName",
       ${arrangement.group ? Prisma.sql`"groupKey",` : Prisma.empty}
@@ -222,6 +223,7 @@ export function toSummary(row: SummaryRow): ProfileDataSummaryDto {
     id: row.id,
     title: row.title,
     project: row.project,
+    isMain: row.isMain,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
     employee:
@@ -463,7 +465,9 @@ export class ProfileDataService {
 
     if (!profileData) throw notFound(id);
 
-    return hidesNotes(scope) ? { ...profileData, project: '' } : profileData;
+    return hidesNotes(scope)
+      ? { ...profileData, project: '', isMain: false }
+      : profileData;
   }
 
   /** The same for a change: 403 for who may only read the record. */
