@@ -112,7 +112,10 @@ export function evidenceOf(content: JsonResume, edit: Edit): string[] {
 }
 
 /** The vacancy as the note a profile has about what it is meant for. */
-export function projectOf({ title, company }: Tailoring["vacancy"], maxLength = Infinity): string {
+export function projectOf(
+  { title, company }: Pick<Tailoring["vacancy"], "title" | "company">,
+  maxLength = Infinity,
+): string {
   return [title, company]
     .map((part) => part.trim())
     .filter(Boolean)

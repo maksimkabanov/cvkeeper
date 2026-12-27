@@ -8,6 +8,7 @@ import companyStart from "./company-start.json";
 import companyStyle from "./company-style.json";
 import companyTailor from "./company-tailor.json";
 import companyUpload from "./company-upload.json";
+import coverLetter from "./cover-letter.json";
 import editOnPage from "./edit-on-page.json";
 import findAndReplace from "./find-and-replace.json";
 import free from "./free.json";
@@ -54,6 +55,7 @@ const GROUPS: FeatureGroup[] = [
     title: { en: "For a vacancy", es: "Para una oferta", ru: "Под вакансию" },
     features: {
       tailor,
+      "cover-letter": coverLetter,
       versions,
       "find-and-replace": findAndReplace,
       "ai-honesty": aiHonesty,

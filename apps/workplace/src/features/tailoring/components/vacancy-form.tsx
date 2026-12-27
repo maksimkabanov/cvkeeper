@@ -26,19 +26,24 @@ type Props = {
    * chosen, and how many more may be read today.
    */
   many?: { field: ReactNode; count: number; attempts: number };
+  /** The vacancy is the one sent last, which the user has not touched: empties the form for another one. */
+  onClear?: () => void;
+  /** What is asked for. */
+  texts?: "tailor" | "letter";
   /** What the new edits replace; without it, those of the one profile. */
   replaces?: string;
 };
 
 /** The first step: the text of the vacancy and what the user wants besides. */
 export function VacancyForm(props: Props) {
-  const { value, onChange, status, failure, problem, refusal, sending, onSend, onCancel, many } = props;
+  const { value, onChange, status, failure, problem, refusal, sending, onSend, onCancel, onClear, many } = props;
+  const { texts = "tailor" } = props;
   const { tr, locale } = useProfileT();
   const uses = many?.count ?? 1;
   const room = Math.min(status.remaining, many?.attempts ?? Infinity);
   const tooMany = many !== undefined && !refusal && uses > room;
   const ready = value.vacancy.trim() !== "" && uses > 0 && !tooMany && !refusal && status.enabled;
-  const replaces = props.replaces ?? (onCancel && !many ? tr("tailor.replaces") : undefined);
+  const replaces = props.replaces ?? (onCancel && !many && texts === "tailor" ? tr("tailor.replaces") : undefined);
   const dateText = (date: string) =>
     new Intl.DateTimeFormat(locale, { dateStyle: "long", timeStyle: "short" }).format(new Date(date));
 
@@ -65,10 +70,18 @@ export function VacancyForm(props: Props) {
           readOnly={sending}
           onChange={(event) => onChange({ ...value, vacancy: event.currentTarget.value })}
         />
+        {onClear && (
+          <Group gap="sm">
+            <Text size="sm">{tr("letter.lastVacancy")}</Text>
+            <Button size="xs" variant="default" onClick={onClear} disabled={sending} className="pointer-coarse:h-10">
+              {tr("letter.clearVacancy")}
+            </Button>
+          </Group>
+        )}
         <Textarea
-          label={tr("tailor.wishes")}
-          description={tr("tailor.wishesHint")}
-          placeholder={tr("tailor.wishesExample")}
+          label={tr(`${texts}.wishes`)}
+          description={tr(`${texts}.wishesHint`)}
+          placeholder={tr(`${texts}.wishesExample`)}
           autosize
           minRows={2}
           maxRows={8}
@@ -78,7 +91,7 @@ export function VacancyForm(props: Props) {
           onChange={(event) => onChange({ ...value, wishes: event.currentTarget.value })}
         />
         <Text size="sm" c="dimmed">
-          {tr("tailor.privacy")}{" "}
+          {tr(`${texts}.privacy`)}{" "}
           <Anchor href={`/${locale}/privacy`} target="_blank" size="sm" underline="always">
             {tr("profiles.pdf.privacyLink")}
           </Anchor>
@@ -105,11 +118,11 @@ export function VacancyForm(props: Props) {
           <Group gap="sm">
             {onCancel && (
               <Button variant="default" onClick={onCancel} disabled={sending}>
-                {tr("tailor.backToEdits")}
+                {tr(texts === "letter" ? "letter.back" : "tailor.backToEdits")}
               </Button>
             )}
             <Button type="submit" leftSection={<Sparkles size={16} />} loading={sending} disabled={!ready}>
-              {tr("tailor.start")}
+              {tr(`${texts}.start`)}
             </Button>
           </Group>
         </Group>

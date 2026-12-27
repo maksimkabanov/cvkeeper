@@ -110,5 +110,5 @@ it.each([
   ["Engineer", "", 100, "Engineer"],
   ["Engineer", "Acme", 9, "Engineer"],
 ])("names the vacancy %s of %s", (title, company, max, text) => {
-  expect(projectOf({ title, company, language: "en", requirements: [] }, max)).toBe(text);
+  expect(projectOf({ title, company }, max)).toBe(text);
 });

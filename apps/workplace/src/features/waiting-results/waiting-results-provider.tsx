@@ -29,13 +29,21 @@ export function WaitingResultsProvider({ children }: { children: ReactNode }) {
 
   const goesOn =
     results !== undefined &&
-    (isActive(results.import) || results.tailorings.some(isActive) || (results.uploads?.reading ?? 0) > 0);
+    (isActive(results.import) || results.tailorings.some(isActive) || results.letters?.some(isActive) || (results.uploads?.reading ?? 0) > 0);
   useAsking(goesOn, load, POLL_MS);
 
   const see = useCallback(
     (ids: string[]) => {
       latest.current++;
-      setResults((current) => current && { ...current, tailorings: current.tailorings.filter(({ id }) => !ids.includes(id)) });
+      const unseen = ({ id }: { id: string }) => !ids.includes(id);
+      setResults(
+        (current) =>
+          current && {
+            ...current,
+            tailorings: current.tailorings.filter(unseen),
+            letters: current.letters?.filter(unseen),
+          },
+      );
       // Not marked, they are only told about once more
       void WaitingResultsService.waitingResultsControllerSee({ ids })
         .catch(() => undefined)

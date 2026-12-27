@@ -259,6 +259,9 @@ holds only what is easy to break without noticing; how a feature works is in the
 - Every way to the page asks `useTailoringEnabled` first; the page itself leads to the editor while it is switched off.
 - A manager of a company sends one vacancy for many profiles on `/profiles/tailor` (`features/company/tailoring`): the profiles are chosen in the list, then the same form,
   then a list that leads to the page of each profile, where its edits are decided.
+- Cover letters (`pages/profile-letter.tsx`) use the same form. What the page shows of the form, the wait and the letters is decided by
+  `shownOf`. Copying saves the text too, so what was sent is what is found later. For who may edit (`mayEdit`) only.
+- Both forms start with the vacancy sent last (`useLastVacancy`), never over a text that is typed or edits that are there.
 - The form says what is sent to the model: change that text with `profileForModel` of `api` and the privacy policy.
 
 ## Templates, resumes and printing
