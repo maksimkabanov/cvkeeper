@@ -94,6 +94,28 @@
         ]
       }
     },
+    "/api/auth/sign-in-options": {
+      "get": {
+        "operationId": "AuthController_signInOptions",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignInOptionsDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Ways to sign in besides the email and password",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
     "/api/auth/register": {
       "post": {
         "description": "Creates an account and emails a verification code. Sign-in happens on verify-email.",
@@ -367,6 +389,48 @@
           }
         },
         "summary": "Set a new password, confirmed with the current one",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/auth/disconnect-google": {
+      "post": {
+        "description": "Signs the user out on every other device and sets new cookies on this one. An account without a password sets one first.",
+        "operationId": "AuthController_disconnectGoogle",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DisconnectGoogleDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Disconnected, new cookies set",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in"
+          },
+          "403": {
+            "description": "Wrong current password"
+          },
+          "429": {
+            "description": "Too many requests from this IP; try again in a minute"
+          }
+        },
+        "summary": "Stop signing in to the account with Google",
         "tags": [
           "auth"
         ]
@@ -2022,6 +2086,18 @@
           "siteKey"
         ]
       },
+      "SignInOptionsDto": {
+        "type": "object",
+        "properties": {
+          "google": {
+            "type": "boolean",
+            "description": "Whether the browser can open `/api/auth/google` to sign in, or sign up, with Google"
+          }
+        },
+        "required": [
+          "google"
+        ]
+      },
       "RegisterDto": {
         "type": "object",
         "properties": {
@@ -2182,6 +2258,19 @@
           "newPassword"
         ]
       },
+      "DisconnectGoogleDto": {
+        "type": "object",
+        "properties": {
+          "currentPassword": {
+            "type": "string",
+            "description": "Current password",
+            "example": "Password482"
+          }
+        },
+        "required": [
+          "currentPassword"
+        ]
+      },
       "ChangeEmailDto": {
         "type": "object",
         "properties": {
@@ -2297,6 +2386,20 @@
               true
             ],
             "description": "Only in the answer to an admin: shows the menu of the admin pages. Access is checked by each admin route."
+          },
+          "google": {
+            "type": "boolean",
+            "enum": [
+              true
+            ],
+            "description": "Only for an account its owner can sign in to with Google. `disconnect-google` ends that."
+          },
+          "noPassword": {
+            "type": "boolean",
+            "enum": [
+              true
+            ],
+            "description": "Only for an account without a password, whose owner signs in with Google. `forgot-password` sets one; changing the email and deleting the account ask for it."
           },
           "ofCompany": {
             "type": "boolean",

@@ -27097,6 +27097,7 @@ export namespace Prisma {
     emailVerified: Date | null
     emailChangedAt: Date | null
     passwordHash: string | null
+    googleSub: string | null
     deletedAt: Date | null
     emailHash: string | null
     limitsId: string | null
@@ -27116,6 +27117,7 @@ export namespace Prisma {
     emailVerified: Date | null
     emailChangedAt: Date | null
     passwordHash: string | null
+    googleSub: string | null
     deletedAt: Date | null
     emailHash: string | null
     limitsId: string | null
@@ -27135,6 +27137,7 @@ export namespace Prisma {
     emailVerified: number
     emailChangedAt: number
     passwordHash: number
+    googleSub: number
     deletedAt: number
     emailHash: number
     limitsId: number
@@ -27157,6 +27160,7 @@ export namespace Prisma {
     emailVerified?: true
     emailChangedAt?: true
     passwordHash?: true
+    googleSub?: true
     deletedAt?: true
     emailHash?: true
     limitsId?: true
@@ -27176,6 +27180,7 @@ export namespace Prisma {
     emailVerified?: true
     emailChangedAt?: true
     passwordHash?: true
+    googleSub?: true
     deletedAt?: true
     emailHash?: true
     limitsId?: true
@@ -27195,6 +27200,7 @@ export namespace Prisma {
     emailVerified?: true
     emailChangedAt?: true
     passwordHash?: true
+    googleSub?: true
     deletedAt?: true
     emailHash?: true
     limitsId?: true
@@ -27288,6 +27294,7 @@ export namespace Prisma {
     emailVerified: Date | null
     emailChangedAt: Date | null
     passwordHash: string | null
+    googleSub: string | null
     deletedAt: Date | null
     emailHash: string | null
     limitsId: string | null
@@ -27325,6 +27332,7 @@ export namespace Prisma {
     emailVerified?: boolean
     emailChangedAt?: boolean
     passwordHash?: boolean
+    googleSub?: boolean
     deletedAt?: boolean
     emailHash?: boolean
     limitsId?: boolean
@@ -27345,6 +27353,7 @@ export namespace Prisma {
     emailVerified?: boolean
     emailChangedAt?: boolean
     passwordHash?: boolean
+    googleSub?: boolean
     deletedAt?: boolean
     emailHash?: boolean
     limitsId?: boolean
@@ -27365,6 +27374,7 @@ export namespace Prisma {
     emailVerified?: boolean
     emailChangedAt?: boolean
     passwordHash?: boolean
+    googleSub?: boolean
     deletedAt?: boolean
     emailHash?: boolean
     limitsId?: boolean
@@ -27385,6 +27395,7 @@ export namespace Prisma {
     emailVerified?: boolean
     emailChangedAt?: boolean
     passwordHash?: boolean
+    googleSub?: boolean
     deletedAt?: boolean
     emailHash?: boolean
     limitsId?: boolean
@@ -27398,7 +27409,7 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type AccountOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "email" | "emailVerified" | "emailChangedAt" | "passwordHash" | "deletedAt" | "emailHash" | "limitsId" | "role" | "features" | "sharingBlockedAt" | "companyId" | "employeeId" | "deactivatedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["account"]>
+  export type AccountOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "email" | "emailVerified" | "emailChangedAt" | "passwordHash" | "googleSub" | "deletedAt" | "emailHash" | "limitsId" | "role" | "features" | "sharingBlockedAt" | "companyId" | "employeeId" | "deactivatedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["account"]>
 
   export type $AccountPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "Account"
@@ -27419,6 +27430,12 @@ export namespace Prisma {
        * @DtoHide
        */
       passwordHash: string | null
+      /**
+       * Who the person is for Google (`sub` of its ID tokens), once they signed in
+       * with it. Such an account may have no password.
+       * @DtoHide
+       */
+      googleSub: string | null
       /**
        * When the account was deleted.
        */
@@ -27894,6 +27911,7 @@ export namespace Prisma {
     readonly emailVerified: FieldRef<"Account", 'DateTime'>
     readonly emailChangedAt: FieldRef<"Account", 'DateTime'>
     readonly passwordHash: FieldRef<"Account", 'String'>
+    readonly googleSub: FieldRef<"Account", 'String'>
     readonly deletedAt: FieldRef<"Account", 'DateTime'>
     readonly emailHash: FieldRef<"Account", 'String'>
     readonly limitsId: FieldRef<"Account", 'String'>
@@ -39260,6 +39278,7 @@ export namespace Prisma {
     emailVerified: 'emailVerified',
     emailChangedAt: 'emailChangedAt',
     passwordHash: 'passwordHash',
+    googleSub: 'googleSub',
     deletedAt: 'deletedAt',
     emailHash: 'emailHash',
     limitsId: 'limitsId',
@@ -41419,6 +41438,7 @@ export namespace Prisma {
     emailVerified?: DateTimeNullableFilter<"Account"> | Date | string | null
     emailChangedAt?: DateTimeNullableFilter<"Account"> | Date | string | null
     passwordHash?: StringNullableFilter<"Account"> | string | null
+    googleSub?: StringNullableFilter<"Account"> | string | null
     deletedAt?: DateTimeNullableFilter<"Account"> | Date | string | null
     emailHash?: StringNullableFilter<"Account"> | string | null
     limitsId?: StringNullableFilter<"Account"> | string | null
@@ -41439,6 +41459,7 @@ export namespace Prisma {
     emailVerified?: SortOrderInput | SortOrder
     emailChangedAt?: SortOrderInput | SortOrder
     passwordHash?: SortOrderInput | SortOrder
+    googleSub?: SortOrderInput | SortOrder
     deletedAt?: SortOrderInput | SortOrder
     emailHash?: SortOrderInput | SortOrder
     limitsId?: SortOrderInput | SortOrder
@@ -41455,6 +41476,7 @@ export namespace Prisma {
   export type AccountWhereUniqueInput = Prisma.AtLeast<{
     id?: string
     email?: string
+    googleSub?: string
     employeeId?: string
     AND?: AccountWhereInput | AccountWhereInput[]
     OR?: AccountWhereInput[]
@@ -41473,7 +41495,7 @@ export namespace Prisma {
     deactivatedAt?: DateTimeNullableFilter<"Account"> | Date | string | null
     createdAt?: DateTimeFilter<"Account"> | Date | string
     updatedAt?: DateTimeFilter<"Account"> | Date | string
-  }, "id" | "email" | "employeeId">
+  }, "id" | "email" | "googleSub" | "employeeId">
 
   export type AccountOrderByWithAggregationInput = {
     id?: SortOrder
@@ -41482,6 +41504,7 @@ export namespace Prisma {
     emailVerified?: SortOrderInput | SortOrder
     emailChangedAt?: SortOrderInput | SortOrder
     passwordHash?: SortOrderInput | SortOrder
+    googleSub?: SortOrderInput | SortOrder
     deletedAt?: SortOrderInput | SortOrder
     emailHash?: SortOrderInput | SortOrder
     limitsId?: SortOrderInput | SortOrder
@@ -41508,6 +41531,7 @@ export namespace Prisma {
     emailVerified?: DateTimeNullableWithAggregatesFilter<"Account"> | Date | string | null
     emailChangedAt?: DateTimeNullableWithAggregatesFilter<"Account"> | Date | string | null
     passwordHash?: StringNullableWithAggregatesFilter<"Account"> | string | null
+    googleSub?: StringNullableWithAggregatesFilter<"Account"> | string | null
     deletedAt?: DateTimeNullableWithAggregatesFilter<"Account"> | Date | string | null
     emailHash?: StringNullableWithAggregatesFilter<"Account"> | string | null
     limitsId?: StringNullableWithAggregatesFilter<"Account"> | string | null
@@ -43937,6 +43961,7 @@ export namespace Prisma {
     emailVerified?: Date | string | null
     emailChangedAt?: Date | string | null
     passwordHash?: string | null
+    googleSub?: string | null
     deletedAt?: Date | string | null
     emailHash?: string | null
     limitsId?: string | null
@@ -43957,6 +43982,7 @@ export namespace Prisma {
     emailVerified?: Date | string | null
     emailChangedAt?: Date | string | null
     passwordHash?: string | null
+    googleSub?: string | null
     deletedAt?: Date | string | null
     emailHash?: string | null
     limitsId?: string | null
@@ -43977,6 +44003,7 @@ export namespace Prisma {
     emailVerified?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     emailChangedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     passwordHash?: NullableStringFieldUpdateOperationsInput | string | null
+    googleSub?: NullableStringFieldUpdateOperationsInput | string | null
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     emailHash?: NullableStringFieldUpdateOperationsInput | string | null
     limitsId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -43997,6 +44024,7 @@ export namespace Prisma {
     emailVerified?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     emailChangedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     passwordHash?: NullableStringFieldUpdateOperationsInput | string | null
+    googleSub?: NullableStringFieldUpdateOperationsInput | string | null
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     emailHash?: NullableStringFieldUpdateOperationsInput | string | null
     limitsId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -44017,6 +44045,7 @@ export namespace Prisma {
     emailVerified?: Date | string | null
     emailChangedAt?: Date | string | null
     passwordHash?: string | null
+    googleSub?: string | null
     deletedAt?: Date | string | null
     emailHash?: string | null
     limitsId?: string | null
@@ -44037,6 +44066,7 @@ export namespace Prisma {
     emailVerified?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     emailChangedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     passwordHash?: NullableStringFieldUpdateOperationsInput | string | null
+    googleSub?: NullableStringFieldUpdateOperationsInput | string | null
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     emailHash?: NullableStringFieldUpdateOperationsInput | string | null
     limitsId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -44057,6 +44087,7 @@ export namespace Prisma {
     emailVerified?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     emailChangedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     passwordHash?: NullableStringFieldUpdateOperationsInput | string | null
+    googleSub?: NullableStringFieldUpdateOperationsInput | string | null
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     emailHash?: NullableStringFieldUpdateOperationsInput | string | null
     limitsId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -46321,6 +46352,7 @@ export namespace Prisma {
     emailVerified?: SortOrder
     emailChangedAt?: SortOrder
     passwordHash?: SortOrder
+    googleSub?: SortOrder
     deletedAt?: SortOrder
     emailHash?: SortOrder
     limitsId?: SortOrder
@@ -46341,6 +46373,7 @@ export namespace Prisma {
     emailVerified?: SortOrder
     emailChangedAt?: SortOrder
     passwordHash?: SortOrder
+    googleSub?: SortOrder
     deletedAt?: SortOrder
     emailHash?: SortOrder
     limitsId?: SortOrder
@@ -46360,6 +46393,7 @@ export namespace Prisma {
     emailVerified?: SortOrder
     emailChangedAt?: SortOrder
     passwordHash?: SortOrder
+    googleSub?: SortOrder
     deletedAt?: SortOrder
     emailHash?: SortOrder
     limitsId?: SortOrder

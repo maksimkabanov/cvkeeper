@@ -69,6 +69,22 @@ export class AuthService {
         });
     }
     /**
+     * Ways to sign in besides the email and password
+     * @returns any
+     * @throws ApiError
+     */
+    public static authControllerSignInOptions(): CancelablePromise<{
+        /**
+         * Whether the browser can open `/api/auth/google` to sign in, or sign up, with Google
+         */
+        google: boolean;
+    }> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/auth/sign-in-options',
+        });
+    }
+    /**
      * User registration
      * Creates an account and emails a verification code. Sign-in happens on verify-email.
      * @param requestBody
@@ -293,6 +309,42 @@ export class AuthService {
         });
     }
     /**
+     * Stop signing in to the account with Google
+     * Signs the user out on every other device and sets new cookies on this one. An account without a password sets one first.
+     * @param requestBody
+     * @returns any Disconnected, new cookies set
+     * @throws ApiError
+     */
+    public static authControllerDisconnectGoogle(
+        requestBody: {
+            /**
+             * Current password
+             */
+            currentPassword: string;
+        },
+    ): CancelablePromise<{
+        user: {
+            id: string;
+            name: string;
+            email?: string;
+            emailVerified?: string;
+            createdAt: string;
+            updatedAt: string;
+        };
+    }> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/auth/disconnect-google',
+            body: requestBody,
+            mediaType: 'application/json',
+            errors: {
+                401: `Not signed in`,
+                403: `Wrong current password`,
+                429: `Too many requests from this IP; try again in a minute`,
+            },
+        });
+    }
+    /**
      * Send a code to a new email of the account
      * The email changes only with confirm-email-change, at most once in 30 days. At most one code a minute and ten a day.
      * @param requestBody
@@ -440,6 +492,14 @@ export class AuthService {
          * Only in the answer to an admin: shows the menu of the admin pages. Access is checked by each admin route.
          */
         admin?: boolean;
+        /**
+         * Only for an account its owner can sign in to with Google. `disconnect-google` ends that.
+         */
+        google?: boolean;
+        /**
+         * Only for an account without a password, whose owner signs in with Google. `forgot-password` sets one; changing the email and deleting the account ask for it.
+         */
+        noPassword?: boolean;
         /**
          * Only for an account a company made for an employee: its email cannot be changed, and only the company deletes it.
          */
