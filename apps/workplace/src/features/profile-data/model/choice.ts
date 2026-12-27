@@ -32,6 +32,11 @@ export const CHOICES = {
   pdfs: { title: "profiles.choice.pdfs", max: PDFS_MAX, readers: true },
   look: { title: "profiles.choice.look" },
   sharing: { title: "company.sharing.many", company: true },
+  copies: {
+    title: "company.copies.title",
+    max: requestSchema("DuplicateProfilesDto").properties?.profileIds?.maxItems ?? 1,
+    company: true,
+  },
   offer: { title: "company.search.toOffer", max: PEOPLE_MAX, company: true },
 } as const satisfies Record<string, Choice>;
 export type ChoiceAction = keyof typeof CHOICES;

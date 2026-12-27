@@ -345,6 +345,112 @@ describe('companies (e2e)', () => {
     expect(answers.map(({ status }) => status).sort()).toEqual([201, 403]);
   });
 
+  describe('copies for a client', () => {
+    const LOOK = { templateId: 'classic', settings: { language: 'es' } };
+    const copy = (
+      { send }: Awaited<ReturnType<typeof newPerson>>,
+      profileIds: string[],
+    ) =>
+      send('post', `${PROFILES}/duplicate`, { profileIds, project: 'Globex' });
+
+    it('are like their sources, but not shared, main or for another client', async () => {
+      const owner = await newOwner();
+      const { organizationId, userId } = owner;
+      const employee = await prisma.employee.create({
+        data: { organizationId, fullName: 'Ada' },
+      });
+      const look = { templateId: 'compact', settings: { language: 'en' } };
+      await prisma.organization.update({
+        where: { id: organizationId },
+        data: { look: LOOK },
+      });
+      const source = {
+        title: 'Hers',
+        project: 'Initech',
+        content: { basics: { name: 'Ada' } },
+        look,
+        employeeId: employee.id,
+        visibility: 'SHARED_WITH_EMPLOYEE' as const,
+        employeeAccess: 'EDIT' as const,
+        isMain: true,
+        createdById: userId,
+        organizationId,
+      };
+      const add = (data: object) =>
+        prisma.profileData.create({ data: { ...source, ...data } });
+      const hers = await add({});
+      const plain = await add({ title: 'No look', look: undefined });
+      const other = await newOwner();
+      const { body } = await other.addProfile('Of another').expect(201);
+      const foreign = (body as { id: string }).id;
+
+      const manager = await newColleague(organizationId, true);
+      const reader = await newColleague(organizationId, false);
+      await copy(reader, [hers.id]).expect(403);
+      await copy(await newPerson(), [hers.id]).expect(403);
+      await copy(owner, [foreign]).expect(404);
+      await copy(manager, [hers.id, plain.id, hers.id, foreign]).expect(201, {
+        profiles: 2,
+      });
+
+      const copies = await prisma.profileData.findMany({
+        where: { organizationId, project: 'Globex' },
+        orderBy: { title: 'asc' },
+      });
+      const expected = {
+        ...source,
+        project: 'Globex',
+        visibility: 'INTERNAL',
+        employeeAccess: 'READ',
+        isMain: false,
+        createdById: manager.userId,
+      };
+      expect(copies).toEqual([
+        expect.objectContaining(expected),
+        // As a new profile, it starts with the look of the company
+        expect.objectContaining({ ...expected, title: 'No look', look: LOOK }),
+      ]);
+      // The search of people reads a copy of its own
+      await expect(
+        prisma.searchedProfile.count({
+          where: { profileDataId: { in: copies.map(({ id }) => id) } },
+        }),
+      ).resolves.toBe(2);
+      await expect(
+        prisma.profileData.findUnique({ where: { id: hers.id } }),
+      ).resolves.toEqual(hers);
+    });
+
+    it('are all made, or none without room for all', async () => {
+      const owner = await newOwner();
+      const { organizationId, userId } = owner;
+      const limit = COMPANY_PLANS.COMPANY_25.profiles;
+      const rows = await prisma.profileData.createManyAndReturn({
+        data: Array.from({ length: limit - 2 }, () => ({
+          title: 'CV',
+          content: {},
+          createdById: userId,
+          organizationId,
+        })),
+        select: { id: true },
+      });
+      const ids = rows.map(({ id }) => id);
+      const count = () =>
+        prisma.profileData.count({ where: { organizationId } });
+
+      const { body } = await copy(owner, ids.slice(0, 3)).expect(403);
+      expect(body).toMatchObject({ metric: 'profiles', limit });
+      expect(await count()).toBe(limit - 2);
+      // Two managers at once do not pass the limit together
+      const answers = await Promise.all([
+        copy(owner, ids.slice(0, 2)),
+        copy(await newColleague(organizationId, true), ids.slice(0, 2)),
+      ]);
+      expect(answers.map(({ status }) => status).sort()).toEqual([201, 403]);
+      expect(await count()).toBe(limit);
+    });
+  });
+
   it('goes on with the uses its owner has counted', async () => {
     const person = await newPerson();
     const { userId } = person;

@@ -1,5 +1,5 @@
 import { ActionIcon, Menu } from "@mantine/core";
-import { Eye, FileDown, Handshake, Palette, Replace, SlidersHorizontal, Sparkles } from "lucide-react";
+import { CopyPlus, Eye, FileDown, Handshake, Palette, Replace, SlidersHorizontal, Sparkles } from "lucide-react";
 import { useCompany } from "../../company/use-company";
 import { useProfileT } from "../i18n";
 import { choiceOf, type ChoiceAction } from "../model/choice";
@@ -13,6 +13,7 @@ const ICONS = {
   look: Palette,
   tailor: Sparkles,
   sharing: Eye,
+  copies: CopyPlus,
   offer: Handshake,
 } as const satisfies Record<ChoiceAction, unknown>;
 

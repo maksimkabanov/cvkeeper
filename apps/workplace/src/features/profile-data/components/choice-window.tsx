@@ -4,6 +4,7 @@ import { modals } from "@mantine/modals";
 import { notifications } from "@mantine/notifications";
 import { ApiError, ProfileDataService } from "@repo/api-client";
 import { ToOffer } from "../../company/people/chosen-people";
+import { CopiesForClient } from "../../company/copies-for-client";
 import { ShareWithEmployee, type Sharing } from "../../company/share-with-employee";
 import { preferenceOf } from "../../preferences/preferences";
 import { openLinksOf, type LinkOptions, type Look } from "../../resume-links/api";
@@ -77,6 +78,9 @@ export function ChoiceWindow({
   };
 
   if (action === "offer") return <ToOffer opened onClose={onClose} profileDataIds={profileIds} />;
+  if (action === "copies") {
+    return <CopiesForClient profileIds={profileIds} onClose={onClose} onSend={onSend} />;
+  }
   if (action === "sharing") {
     return (
       <ShareWithEmployee
