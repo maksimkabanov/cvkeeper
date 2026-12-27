@@ -97,6 +97,9 @@ holds only what is easy to break without noticing; how a feature works is in the
   `company.bell.types` and an address in `targetOf`.
 - `auth` has the accounts of employees and shows them only to the owner (`useEmployeeAccounts`); the employees and who manages come
   from `api`. After an action on an account load both again. An employee with an account is deleted through `auth`.
+- Several employees are invited one request after another (`inviteAll`), which stops at a limit of the day; those left stay
+  "Not invited", so the button of the list goes on with them. Nobody is invited by adding alone: the owner ticks it. A manager
+  who is not the owner sees only who has an account (`statusOfEmployee`).
 - An invitation of a company (`pages/join.tsx`) opens outside of the app also for who is signed in, and accepting it starts
   the app anew, as the account changes. Its code is after `#`: never put it into a request's address. What it warns
   of is promised by the privacy policy and the terms: change them together.

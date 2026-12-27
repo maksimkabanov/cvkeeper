@@ -3,12 +3,14 @@ import { Alert, Button, Group, Stack, Text, TextInput } from "@mantine/core";
 import { AuthService } from "@repo/api-client";
 import { availableAtText } from "../account/limit-refusal";
 import { useProfileT } from "../profile-data/i18n";
-import { inviteProblemOf, type EmployeeAccount } from "./employee-accounts";
+import { inviteProblemOf, type EmployeeAccount, type InviteProblem } from "./employee-accounts";
 import type { Employee } from "./use-company";
 
 type Props = {
   employee: Employee;
   account: EmployeeAccount;
+  /** Why the invitation sent before the form opened was refused. */
+  refused?: InviteProblem;
   busy: boolean;
   onBusy: (busy: boolean) => void;
   onCancel: () => void;
@@ -16,10 +18,10 @@ type Props = {
 };
 
 /** Sends the link with which an employee makes an account of the company, or gets back into a stopped one. */
-export function InviteForm({ employee, account, busy, onBusy, onCancel, onSent }: Props) {
+export function InviteForm({ employee, account, refused, busy, onBusy, onCancel, onSent }: Props) {
   const { tr, locale } = useProfileT();
   const [email, setEmail] = useState(account.fixedEmail ?? account.email ?? employee.email ?? "");
-  const [problem, setProblem] = useState<string>();
+  const [problem, setProblem] = useState(refused);
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
@@ -31,8 +33,7 @@ export function InviteForm({ employee, account, busy, onBusy, onCancel, onSent }
       await AuthService.companyInvitationsControllerSend({ employeeId: employee.id, email: sent });
       onSent(sent);
     } catch (error) {
-      const { message, availableAt } = inviteProblemOf(error);
-      setProblem(tr(message, { date: availableAt ? availableAtText(availableAt, locale) : "" }));
+      setProblem(inviteProblemOf(error));
     } finally {
       onBusy(false);
     }
@@ -60,7 +61,7 @@ export function InviteForm({ employee, account, busy, onBusy, onCancel, onSent }
         />
         {problem && (
           <Alert color="yellow" role="alert">
-            {problem}
+            {tr(problem.message, { date: problem.availableAt ? availableAtText(problem.availableAt, locale) : "" })}
           </Alert>
         )}
       </Stack>

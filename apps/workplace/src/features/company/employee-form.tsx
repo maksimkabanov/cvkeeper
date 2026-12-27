@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { Alert, Button, Group, Stack, TextInput } from "@mantine/core";
+import { Alert, Button, Checkbox, Group, Stack, TextInput } from "@mantine/core";
 import { EmployeesService } from "@repo/api-client";
 import { EMPLOYEE_EMAIL_MAX_LENGTH, EMPLOYEE_NAME_MAX_LENGTH } from "./employees";
 import { usePlanOffer } from "../plans/offer-context";
@@ -13,15 +13,18 @@ type Props = {
   busy: boolean;
   onBusy: (busy: boolean) => void;
   onCancel: () => void;
-  onSaved: (employee: Employee) => void;
+  /** Whether a new one can be invited to an account at once: only the owner invites. */
+  mayInvite: boolean;
+  onSaved: (employee: Employee, invite: boolean) => void;
 };
 
 /** Adds an employee or changes the name and the email of one. */
-export function EmployeeForm({ employee, busy, onBusy, onCancel, onSaved }: Props) {
+export function EmployeeForm({ employee, busy, onBusy, onCancel, mayInvite, onSaved }: Props) {
   const { tr } = useProfileT();
   const { offerPlans } = usePlanOffer();
   const [fullName, setFullName] = useState(employee?.fullName ?? "");
   const [email, setEmail] = useState(employee?.email ?? "");
+  const [invite, setInvite] = useState(false);
   const [problem, setProblem] = useState<string>();
 
   const problemOf = (error: unknown) => {
@@ -40,6 +43,7 @@ export function EmployeeForm({ employee, busy, onBusy, onCancel, onSaved }: Prop
         employee
           ? await EmployeesService.employeesControllerUpdate(employee.id, sent)
           : await EmployeesService.employeesControllerCreate(sent),
+        invite && sent.email !== null,
       );
     } catch (error) {
       const limit = limitReachedOf(error, "employees");
@@ -74,6 +78,15 @@ export function EmployeeForm({ employee, busy, onBusy, onCancel, onSaved }: Prop
           onChange={(event) => setEmail(event.currentTarget.value)}
           readOnly={busy}
         />
+        {mayInvite && !employee && (
+          <Checkbox
+            label={tr("company.employees.inviteNow")}
+            description={tr("company.employees.inviteNowHint")}
+            checked={invite && email.trim() !== ""}
+            onChange={(event) => setInvite(event.currentTarget.checked)}
+            disabled={busy || !email.trim()}
+          />
+        )}
         {problem && <Alert color="yellow" role="alert">{problem}</Alert>}
       </Stack>
       <Group justify="flex-end" mt="md" gap="xs">

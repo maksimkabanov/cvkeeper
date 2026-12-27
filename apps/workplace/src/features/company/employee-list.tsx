@@ -9,6 +9,7 @@ import {
   Group,
   Loader,
   Menu,
+  Select,
   Stack,
   Text,
   TextInput,
@@ -21,6 +22,7 @@ import {
   FileSpreadsheet,
   MailPlus,
   MailX,
+  Mails,
   MoreHorizontal,
   Pencil,
   Plus,
@@ -38,15 +40,19 @@ import { useProfileT } from "../profile-data/i18n";
 import { freeTitle } from "../profile-data/model/names";
 import { useResumeLinks } from "../resume-links/links-context";
 import { Modal } from "../windows/windows";
-import { useEmployeeAccounts, type EmployeeAccount } from "./employee-accounts";
+import { inviteProblemOf, useEmployeeAccounts, type EmployeeAccount, type InviteProblem } from "./employee-accounts";
 import { EmployeeForm } from "./employee-form";
 import { EmployeeTailoringCard, useEmployeeTailoring } from "./employee-tailoring";
 import { findEmployees } from "./employees";
 import { IMPORT_ROUTE } from "./import/route";
+import { statusOfEmployee, type EmployeeStatus } from "./invitations";
 import { InviteForm } from "./invite-form";
+import { InviteMany } from "./invite-many";
 import { UploadsLink } from "./uploads/uploads-link";
 import { useCompany, type Employee } from "./use-company";
 import { profilesOf } from "./use-employee-filter";
+
+const STATUSES: EmployeeStatus[] = ["none", "noAccount", "invited", "active", "stopped"];
 
 /** The people the company keeps profiles of. */
 export function EmployeeList() {
@@ -67,8 +73,10 @@ export function EmployeeList() {
   const [busy, setBusy] = useState(false);
   const accounts = useEmployeeAccounts();
   const { tailoring, setTailoring } = useEmployeeTailoring();
-  const [invited, setInvited] = useState<{ employee: Employee; account: EmployeeAccount }>();
+  const [invited, setInvited] = useState<{ employee: Employee; account: EmployeeAccount; refused?: InviteProblem }>();
   const [inviting, setInviting] = useState(false);
+  const [invitingMany, setInvitingMany] = useState(false);
+  const [status, setStatus] = useState<EmployeeStatus | null>(null);
 
   // The provider asks for them once; the numbers of profiles may have changed since
   const known = useRef(list !== undefined);
@@ -82,15 +90,19 @@ export function EmployeeList() {
     setOpened(true);
   };
 
-  const onSaved = (saved: Employee) => {
+  const onSaved = (saved: Employee, invite: boolean) => {
     setOpened(false);
     changeEmployees((items) => [...items.filter(({ id }) => id !== saved.id), saved]);
     // Or the search would hide the new one
-    if (!edited) setSearch("");
+    if (!edited) {
+      setSearch("");
+      setStatus(null);
+    }
     notifications.show({
       color: "green",
       message: tr(edited ? "company.employees.saved" : "company.employees.added", { name: saved.fullName }),
     });
+    if (invite && saved.email) void inviteNew(saved, saved.email);
   };
 
   const fail = () => notifications.show({ color: "red", message: tr("profiles.errorGeneric") });
@@ -127,8 +139,8 @@ export function EmployeeList() {
     }
   };
 
-  const openInvite = (employee: Employee) => {
-    setInvited({ employee, account: accounts.of(employee) ?? { state: "none" } });
+  const openInvite = (employee: Employee, refused?: InviteProblem) => {
+    setInvited({ employee, account: accounts.of(employee) ?? { state: "none" }, refused });
     setVisit((count) => count + 1);
     setInviting(true);
   };
@@ -137,6 +149,21 @@ export function EmployeeList() {
     setInviting(false);
     void accounts.reload();
     notifications.show({ color: "green", message: tr("company.accounts.sent", { email }) });
+  };
+
+  /** The person stays added when it fails, and the form tells why and lets the email be corrected. */
+  const inviteNew = async (employee: Employee, email: string) => {
+    try {
+      await AuthService.companyInvitationsControllerSend({ employeeId: employee.id, email });
+      onInvited(email);
+    } catch (error) {
+      openInvite(employee, inviteProblemOf(error));
+    }
+  };
+
+  const openInviteMany = () => {
+    setVisit((count) => count + 1);
+    setInvitingMany(true);
   };
 
   /** Does what concerns the account of an employee, and shows how things are after it. */
@@ -259,7 +286,17 @@ export function EmployeeList() {
   };
 
   const items = list?.items;
-  const found = items && findEmployees(items, search);
+  const statusIn = (employee: Employee) =>
+    statusOfEmployee(employee, { owns: accounts.owns, account: accounts.of(employee) });
+  const uninvited = items?.filter((employee) => statusIn(employee) === "none") ?? [];
+  const statuses = STATUSES.map((value) => ({
+    value,
+    count: items?.filter((employee) => statusIn(employee) === value).length ?? 0,
+  })).filter(({ count }) => count > 0);
+  // The last one with it may have changed
+  const shownStatus = statuses.some(({ value }) => value === status) ? status : null;
+  const found =
+    items && findEmployees(items, search).filter((employee) => !shownStatus || statusIn(employee) === shownStatus);
   const addButton = (
     <Button leftSection={<Plus size={16} />} onClick={() => openForm(null)} className="max-md:w-full">
       {tr("company.employees.add")}
@@ -292,6 +329,7 @@ export function EmployeeList() {
           busy={busy}
           onBusy={setBusy}
           onCancel={() => setOpened(false)}
+          mayInvite={accounts.owns}
           onSaved={onSaved}
         />
       </Modal>
@@ -311,6 +349,21 @@ export function EmployeeList() {
             onSent={onInvited}
           />
         )}
+      </Modal>
+      <Modal
+        opened={invitingMany}
+        onClose={() => !busy && setInvitingMany(false)}
+        withCloseButton={!busy}
+        title={tr("company.inviteMany.title")}
+      >
+        <InviteMany
+          key={visit}
+          employees={uninvited}
+          busy={busy}
+          onBusy={setBusy}
+          onClose={() => setInvitingMany(false)}
+          onDone={() => void accounts.reload()}
+        />
       </Modal>
       <Group justify="space-between" align="flex-end" gap="md">
         <div>
@@ -377,6 +430,34 @@ export function EmployeeList() {
             value={search}
             onChange={(event) => setSearch(event.currentTarget.value)}
           />
+          {(statuses.length > 1 || uninvited.length > 0) && (
+            <Group justify="space-between" gap="xs">
+              {statuses.length > 1 && (
+                <Select
+                  aria-label={tr("company.employees.status")}
+                  placeholder={tr("company.employees.anyStatus")}
+                  data={statuses.map(({ value, count }) => ({
+                    value,
+                    label: `${tr(`company.employees.statuses.${value}`)} (${count})`,
+                  }))}
+                  clearable
+                  value={shownStatus}
+                  onChange={(value) => setStatus(value as EmployeeStatus | null)}
+                  className="max-md:w-full"
+                />
+              )}
+              {uninvited.length > 0 && (
+                <Button
+                  variant="default"
+                  leftSection={<Mails size={16} />}
+                  onClick={openInviteMany}
+                  className="max-md:w-full"
+                >
+                  {tr("company.inviteMany.open", { count: uninvited.length })}
+                </Button>
+              )}
+            </Group>
+          )}
           {accounts.failed && (
             <Alert color="red" title={tr("company.accounts.loadFailed")}>
               <Button size="xs" variant="light" color="red" onClick={() => void accounts.reload()}>
@@ -395,6 +476,7 @@ export function EmployeeList() {
                   key={employee.id}
                   employee={employee}
                   account={accounts.of(employee)}
+                  status={statusIn(employee)}
                   tailored={tailoring?.employees.find(({ id }) => id === employee.id)?.used}
                   accountActions={accountActions(employee)}
                   onNewProfile={() => void startProfile(employee)}
@@ -418,9 +500,19 @@ type AccountActions = {
   onManager: () => void;
 };
 
+const NOT_IN = { variant: "outline", color: "gray" };
+const STATUS_LOOKS: Record<EmployeeStatus, { variant: string; color: string }> = {
+  none: NOT_IN,
+  noAccount: NOT_IN,
+  invited: { variant: "light", color: "yellow" },
+  active: { variant: "light", color: "green" },
+  stopped: { variant: "light", color: "gray" },
+};
+
 function EmployeeRow({
   employee,
   account,
+  status,
   tailored,
   accountActions: { onInvite, onCancelInvitation, onStop, onManager },
   onNewProfile,
@@ -430,6 +522,8 @@ function EmployeeRow({
   employee: Employee;
   /** Only the owner sees it. */
   account: EmployeeAccount | undefined;
+  /** Undefined until it is known. */
+  status: EmployeeStatus | undefined;
   /** How often they have tailored at the cost of the company in their running period. */
   tailored: number | undefined;
   accountActions: AccountActions;
@@ -458,16 +552,16 @@ function EmployeeRow({
             .filter(Boolean)
             .join(" · ")}
         </Text>
-        {(manages || state !== "none") && (
+        {(manages || status) && (
           <Group gap={6} mt={6}>
             {manages && (
               <Badge variant="light" tt="none">
                 {tr("company.accounts.manager")}
               </Badge>
             )}
-            {state !== "none" && (
-              <Badge variant="outline" color="gray" tt="none">
-                {tr(`company.accounts.state.${state}`, { date: until ?? "" })}
+            {status && (
+              <Badge {...STATUS_LOOKS[status]} tt="none" className="text-foreground">
+                {tr(`company.accounts.state.${status}`, { date: until ?? "" })}
               </Badge>
             )}
           </Group>
