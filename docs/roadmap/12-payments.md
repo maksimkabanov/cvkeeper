@@ -13,6 +13,6 @@ an admin or by an invitation link (`apps/api/src/auth/plans`). Paying becomes a 
   building. The first ones may get Plus by hand.
 - Prices are shown to consumers with VAT.
 - An AI action is one changed resume or one cover letter; editing five resumes takes five. Its cost is measured (item 27)
-  before the plan is sold. Cover letters are promised in the texts of the plan but not built.
+  before the plan is sold.
 - `SERVICE_READS` (200 files a day for everyone) must grow with the number of plans sold.
 - Plans of companies have estimated prices; an admin gives them for free, and requests for them are collected, in the workplace and on the site (item 6).

@@ -5,6 +5,10 @@ import { EntitlementsModule } from '../entitlements/entitlements.module';
 import { UsersModule } from '../users/users.module';
 import { ClaudeResumeTailor } from './claude-resume-tailor';
 import { CompanyTailoringsController } from './company-tailorings.controller';
+import { LetterQueue } from './letter-queue';
+import { LetterWorker } from './letter-worker';
+import { LettersController } from './letters.controller';
+import { LettersService } from './letters.service';
 import { ResumeTailor } from './resume-tailor';
 import { TailorQueue } from './tailor-queue';
 import { TailorWorker } from './tailor-worker';
@@ -20,13 +24,20 @@ export function createResumeTailor(env: NodeJS.ProcessEnv): ResumeTailor {
 
 @Module({
   imports: [AccessModule, EntitlementsModule, UsersModule],
-  controllers: [TailoringController, CompanyTailoringsController],
+  controllers: [
+    TailoringController,
+    CompanyTailoringsController,
+    LettersController,
+  ],
   providers: [
     TailoringService,
     TailorQueue,
     TailorWorker,
     WordingQueue,
     WordingWorker,
+    LettersService,
+    LetterQueue,
+    LetterWorker,
     {
       provide: ResumeTailor,
       useFactory: () => createResumeTailor(process.env),

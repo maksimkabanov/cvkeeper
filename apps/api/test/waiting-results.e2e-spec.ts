@@ -128,6 +128,26 @@ describe('the results that wait for a user (e2e)', () => {
     expect(await prisma.job.count({ where: { id: done.id } })).toBe(1);
   });
 
+  it('names letters apart from edits until their end was seen', async () => {
+    const person = await newPerson();
+    const { id: profileDataId } = await person.addProfile('CV');
+    const letter = await person.addJob('LETTER', 'DONE', { profileDataId });
+    expect(await person.waiting()).toEqual({
+      tailorings: [],
+      letters: [
+        {
+          id: letter.id,
+          status: 'DONE',
+          profile: { id: profileDataId, title: 'CV', employee: null },
+        },
+      ],
+    });
+
+    await person.see(letter.id);
+
+    expect(await person.waiting()).toEqual({ tailorings: [] });
+  });
+
   it('names the file of a person, but no other job', async () => {
     const person = await newPerson();
     await person.addJob('PRINT', 'DONE');

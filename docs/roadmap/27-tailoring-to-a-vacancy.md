@@ -111,7 +111,7 @@ claims ("led", "designed") cannot be found by code: the card shows the evidence 
   7 days, or until the next ones for the same profile. One running request per user, as for parsing.
 - The edits are applied in the workplace to the version they were made for (`updatedAt`). If the profile changed
   meanwhile, edits whose old text is still there remain and the others are marked as outdated.
-- The vacancy itself is not stored as a record; that comes with tracking which resume went where (later ideas).
+- The text of the vacancy is kept with the edits, so that a letter needs no second paste. It is no record of its own; that comes with tracking which resume went where (later ideas).
 - **Limits:** a metric of its own, AI actions, 3 in 30 days on Free as a first draft, plus a daily cap on attempts.
 - **Model:** Claude Sonnet 5.6. On 20 made-up pairs of profile and vacancy (`pnpm --filter api compare:tailoring`) neither it nor
   Claude Haiku 5.5 claimed a fact the profile lacks. Sonnet brought out 20 of 21 facts that were easy to miss, Haiku 16, and
@@ -123,6 +123,22 @@ claims ("led", "designed") cannot be found by code: the card shows the evidence 
   for each tailoring, on every plan and without using an AI action. The model gets only the requirements, the answers and the
   jobs or projects they are about. `api` drops a text with a number or a name that neither the answer nor the entry has.
   The tests cannot tell an overstated text or a number written as a word: the person sees each before accepting it.
+
+## Cover letter
+
+"Cover letter" in the menu of a profile and beside the edits opens `/profiles/:id/letter`. The form has the vacancy sent last and an
+optional field for what to mention.
+
+- One letter is one AI action, given back when it fails (`/api/letters`). A profile may have several letters, each kept for 30 days,
+  longer than edits, as employers take weeks to answer. The person edits, copies and deletes them there.
+- The letter is in the language of the vacancy, 120 to 220 words, and says nothing of what the profile lacks.
+- The answer comes in sentences, those about the person with `evidence`. `api` drops one with a number or a technology its
+  evidence lacks. Unlike the wishes of tailoring, the notes may bring facts ("I can start in March"). Technologies that
+  only the vacancy has are named under the letter for the person to check.
+- The name is not sent: `api` signs the letter.
+- Managers of a company have it for the profiles they edit, as it costs nothing to offer. Left out for companies: letters
+  by employees, for several profiles at once and in the name of the company.
+- Left out for everybody: a PDF or a Word file of the letter, and letters in several versions.
 
 ## Employees of a company
 
@@ -143,4 +159,4 @@ and, since 2026-12-25, in production; the texts of the site (`home`, `tailoring`
 can use.
 
 1. The limit of AI actions opens the plans, as the limit of files does: `auth` needs a source of its own for it.
-2. Later, by what people do: reordering bullets and sections, a cover letter, a vacancy kept as a record.
+2. Later, by what people do: reordering bullets and sections, a vacancy kept as a record.
