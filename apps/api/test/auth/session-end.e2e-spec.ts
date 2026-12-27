@@ -6,7 +6,7 @@ import { PrismaService } from '../../src/prisma.service';
 import { cookiesOf, PASSWORD, useAuthApp } from './auth-app';
 
 const RUN = `e2e-end-${process.pid}-${Date.now()}`;
-const NEW_PASSWORD = 'password456';
+const NEW_PASSWORD = 'Password715';
 
 /**
  * What ends every session must also end one that starts at the same moment. The
@@ -205,7 +205,7 @@ describe('ending every session (e2e)', () => {
         name: 'does not get another password with the old one',
         changed: 'password',
         path: 'change-password',
-        body: () => ({ currentPassword: PASSWORD, newPassword: 'password789' }),
+        body: () => ({ currentPassword: PASSWORD, newPassword: 'Password936' }),
         status: 403,
       },
       {

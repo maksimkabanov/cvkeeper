@@ -61,6 +61,14 @@
     "resetTitle": "Set a new password",
     "newPasswordLabel": "New password",
     "passwordHint": "We recommend a strong password that you use nowhere else.",
+    "passwordNeeds": {
+      "length": "At least {min} characters",
+      "uppercase": "An uppercase letter",
+      "lowercase": "A lowercase letter",
+      "digit": "A digit, but no three in order like 123",
+      "met": "done",
+      "notMet": "still missing"
+    },
     "repeatPasswordLabel": "Repeat the new password",
     "resetButton": "Save password",
     "backToSignIn": "Back to sign in",
@@ -815,7 +823,6 @@
       "new": "New password",
       "repeat": "Repeat the new password",
       "submit": "Change password",
-      "tooShort": "At least {min} characters",
       "differ": "Passwords do not match",
       "failed": "Could not change the password. Please try again.",
       "done": "Password changed."

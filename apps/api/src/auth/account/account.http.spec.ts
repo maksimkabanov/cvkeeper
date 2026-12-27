@@ -109,7 +109,7 @@ describe('POST /api/auth/delete-account', () => {
   });
 
   describe('signing up again with the email of a deleted account', () => {
-    const register = (email: string, password = 'another-pass') =>
+    const register = (email: string, password = 'Another-pass-4') =>
       auth.post('register', { name: 'New Name', email, password }).expect(201);
     const verify = async (email: string) =>
       auth
@@ -141,7 +141,7 @@ describe('POST /api/auth/delete-account', () => {
         updatedAt: expect.any(String),
       });
       expect(limitsIdOf(signedUp)).toBe(oldId);
-      await auth.login('back@example.com', 'another-pass').expect(200);
+      await auth.login('back@example.com', 'Another-pass-4').expect(200);
     });
 
     it('keeps the limits of the first account over many deletions', async () => {

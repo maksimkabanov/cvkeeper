@@ -44,7 +44,7 @@ export class LoginDto {
     type: String,
     description: 'User password',
     minLength: 6,
-    example: 'password123',
+    example: 'Password482',
   })
   @IsString()
   @MinLength(6)
@@ -152,7 +152,7 @@ export class DeleteAccountDto {
   @ApiProperty({
     type: String,
     description: 'Current password, to confirm the deletion',
-    example: 'password123',
+    example: 'Password482',
   })
   @IsString()
   @IsNotEmpty()
@@ -163,7 +163,7 @@ export class ChangePasswordDto {
   @ApiProperty({
     type: String,
     description: 'Current password',
-    example: 'password123',
+    example: 'Password482',
   })
   @IsString()
   @IsNotEmpty()
@@ -186,7 +186,7 @@ export class ChangeEmailDto {
   @ApiProperty({
     type: String,
     description: 'Current password',
-    example: 'password123',
+    example: 'Password482',
   })
   @IsString()
   @IsNotEmpty()

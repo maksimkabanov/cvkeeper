@@ -143,7 +143,7 @@ describe('accounts of a company', () => {
     ]);
     await device('refresh').expect(401);
     // The access token is still valid
-    const change = { currentPassword: PASSWORD, newPassword: 'password456' };
+    const change = { currentPassword: PASSWORD, newPassword: 'Password715' };
     await device('change-password', change).expect(401);
     const { body } = await auth.login(ada.email).expect(403);
     expect(body).toMatchObject({ code: 'ACCOUNT_DEACTIVATED' });

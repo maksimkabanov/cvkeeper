@@ -97,7 +97,7 @@ describe('Email change', () => {
     await here('reset-password', {
       email: 'reset-new@example.com',
       code: reset,
-      password: 'attacker-password',
+      password: 'Attacker-482',
     }).expect(400);
     expect(await emailOf(user.id)).toBe('reset-new@example.com');
   });

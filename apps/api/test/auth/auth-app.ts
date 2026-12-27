@@ -17,7 +17,7 @@ import {
 import { PrismaService } from '../../src/prisma.service';
 import { createFakePrisma } from './fake-prisma';
 
-export const PASSWORD = 'password123';
+export const PASSWORD = 'Password482';
 
 type Options = {
   /** Environment variables besides the keys. */

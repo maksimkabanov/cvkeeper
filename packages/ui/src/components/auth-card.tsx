@@ -1,7 +1,8 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useTranslation } from "@repo/i18n";
-import { isPasswordTooLong } from "../lib/password";
+import { isPasswordTooLong, meetsPasswordRequirements } from "../lib/password";
 import { getLocalizedHref } from "../lib/utils";
+import { PasswordHint } from "./password-hint";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import {
@@ -145,11 +146,14 @@ export function AuthCard({
   const [shownPage, setShownPage] = useState(page);
   const [codeStep, setCodeStep] = useState<CodeStep | null>(null);
   const mode: Mode = codeStep ?? page;
+  const setsPassword = mode === "register" || mode === "reset";
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState(initialEmail);
   const [password, setPassword] = useState("");
   const [passwordRepeat, setPasswordRepeat] = useState("");
+  const [attempted, setAttempted] = useState(false);
+  const passwordInput = useRef<HTMLInputElement>(null);
   const [code, setCode] = useState("");
   const [rememberMe, setRememberMe] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -172,6 +176,7 @@ export function AuthCard({
     setCode("");
     setPassword("");
     setPasswordRepeat("");
+    setAttempted(false);
   }
 
   // Also when the page changes from outside, by "back" of the browser
@@ -215,7 +220,12 @@ export function AuthCard({
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
 
-    if ((mode === "register" || mode === "reset") && isPasswordTooLong(password)) {
+    if (setsPassword && !meetsPasswordRequirements(password)) {
+      setError(null);
+      passwordInput.current?.focus();
+      return;
+    }
+    if (setsPassword && isPasswordTooLong(password)) {
       setError(t("authCard.errorPasswordTooLong"));
       return;
     }
@@ -390,14 +400,19 @@ export function AuthCard({
               }
             >
               <Input
+                ref={passwordInput}
                 type="password"
                 required
-                minLength={6}
+                // Shorter ones the server refuses as a wrong request, not as a wrong password
+                minLength={mode === "login" ? 6 : undefined}
                 id={passwordField}
                 name={passwordField}
                 autoComplete={passwordField}
                 aria-describedby={
                   mode === "login" ? undefined : "password-hint"
+                }
+                aria-invalid={
+                  (setsPassword && attempted && !meetsPasswordRequirements(password)) || undefined
                 }
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -406,10 +421,10 @@ export function AuthCard({
               />
             </Field>
           )}
-          {(mode === "register" || mode === "reset") && (
-            <p id="password-hint" className="text-xs text-muted-foreground">
-              {t("authCard.passwordHint")}
-            </p>
+          {setsPassword && (
+            <div id="password-hint">
+              <PasswordHint password={password} attempted={attempted} />
+            </div>
           )}
 
           {mode === "reset" && (
@@ -417,7 +432,6 @@ export function AuthCard({
               <Input
                 type="password"
                 required
-                minLength={6}
                 id="new-password-repeat"
                 name="new-password-repeat"
                 autoComplete="new-password"
@@ -460,6 +474,8 @@ export function AuthCard({
             type="submit"
             className="w-full h-10 mt-2 cursor-pointer"
             disabled={loading}
+            // Not on submit: the browser holds that back while another field is empty
+            onClick={() => setAttempted(true)}
           >
             {loading ? t("authCard.loading") : buttons[mode]}
           </Button>

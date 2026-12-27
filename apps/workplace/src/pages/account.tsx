@@ -13,7 +13,8 @@ import {
 import { notifications } from "@mantine/notifications";
 import { LogOut } from "lucide-react";
 import { AuthService } from "@repo/api-client";
-import { isPasswordTooLong } from "@repo/ui/lib/password";
+import { PasswordHint } from "@repo/ui/components/password-hint";
+import { isPasswordTooLong, meetsPasswordRequirements } from "@repo/ui/lib/password";
 import { useAuth } from "../components/auth-guard";
 import { LanguagePicker } from "../components/language-picker";
 import { Modal } from "../features/windows/windows";
@@ -33,9 +34,6 @@ import { preferenceOf, setPreference } from "../features/preferences/preferences
 import { useProfileT } from "../features/profile-data/i18n";
 
 type Me = { name: string; email: string };
-
-/** As the api requires of a new password. */
-const PASSWORD_MIN_LENGTH = 6;
 
 /** How often, and how many times, to ask whether an accepted plan has reached the api. */
 const PLAN_ASK_MS = 5_000;
@@ -208,11 +206,16 @@ function ChangePasswordForm({ email }: { email?: string }) {
     message: string;
   }>();
   const [saving, setSaving] = useState(false);
+  const [attempted, setAttempted] = useState(false);
+  const nextInput = useRef<HTMLInputElement>(null);
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
-    if (next.length < PASSWORD_MIN_LENGTH) {
-      return setProblem({ field: "next", message: "account.password.tooShort" });
+    setAttempted(true);
+    if (!meetsPasswordRequirements(next)) {
+      setProblem(undefined);
+      nextInput.current?.focus();
+      return;
     }
     if (isPasswordTooLong(next)) {
       return setProblem({ field: "next", message: "authCard.errorPasswordTooLong" });
@@ -230,6 +233,7 @@ function ChangePasswordForm({ email }: { email?: string }) {
       setCurrent("");
       setNext("");
       setRepeat("");
+      setAttempted(false);
       notifications.show({ color: "green", message: tr("account.password.done") });
     } catch (error) {
       setProblem({ field: "current", message: passwordProblemOf(error, "password") });
@@ -238,8 +242,7 @@ function ChangePasswordForm({ email }: { email?: string }) {
     }
   };
   const errorOf = (field: "current" | "next" | "repeat") =>
-    problem?.field === field &&
-    tr(problem.message, { min: PASSWORD_MIN_LENGTH });
+    problem?.field === field && tr(problem.message);
 
   return (
     <form onSubmit={(event) => void submit(event)}>
@@ -257,12 +260,14 @@ function ChangePasswordForm({ email }: { email?: string }) {
         />
         <PasswordInput
           label={tr("account.password.new")}
-          description={tr("authCard.passwordHint")}
+          ref={nextInput}
+          description={<PasswordHint password={next} attempted={attempted} />}
+          inputWrapperOrder={["label", "input", "description", "error"]}
           name="new-password"
           autoComplete="new-password"
           value={next}
           onChange={(event) => setNext(event.currentTarget.value)}
-          error={errorOf("next")}
+          error={errorOf("next") || (attempted && !meetsPasswordRequirements(next))}
         />
         <PasswordInput
           label={tr("account.password.repeat")}
