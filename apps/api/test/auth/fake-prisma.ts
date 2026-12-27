@@ -234,7 +234,6 @@ export function createFakePrisma() {
       }),
       ['email'],
     ),
-    company: table((data) => ({ id: id('company'), ...data }), ['ownerId']),
     companyInvitation: table(
       (data) => ({
         id: id('company-invitation'),
@@ -318,10 +317,6 @@ export function createFakePrisma() {
     accountPlan: table(
       (data) => ({ id: id('plan'), endsAt: null, seenAt: null, ...data }),
       ['limitsId', 'plan'],
-    ),
-    accountPlansOrder: table(
-      (data) => ({ id: id('order'), version: 0, confirmed: false, ...data }),
-      ['limitsId'],
     ),
     planInvitation: table((data) => ({
       id: id('invitation'),

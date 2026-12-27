@@ -41,8 +41,6 @@ export class AccountErasure {
         data: forgottenInvitation(),
       });
     }
-    // Written for the previous release only (`CompanyInvitationsService.send`)
-    await tx.company.deleteMany({ where: { ownerId: account.id } });
     // Last: its locks come after those of the accounts everywhere
     await this.users.deleteUserData(tx, account.id);
   }

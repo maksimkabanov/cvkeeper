@@ -28,7 +28,6 @@ describe('auth at the same moment (e2e)', () => {
     await prisma.planRequest.deleteMany({ where: { userId } });
     const limitsId = userId;
     await prisma.accountPlan.deleteMany({ where: { limitsId } });
-    await prisma.accountPlansOrder.deleteMany({ where: { limitsId } });
     await prisma.planInvitationUse.deleteMany({ where: { limitsId } });
     await prisma.planInvitation.deleteMany({ where: { id: { in: invited } } });
     const startsWith = RUN;
@@ -44,7 +43,6 @@ describe('auth at the same moment (e2e)', () => {
       },
     });
     await prisma.organization.deleteMany({ where: { id: { startsWith } } });
-    await prisma.company.deleteMany({ where: { id: { startsWith } } });
     await prisma.companyInvitation.deleteMany({
       where: { companyId: { startsWith } },
     });
@@ -186,10 +184,6 @@ describe('auth at the same moment (e2e)', () => {
 
     const where = { limitsId: id };
     await expect(prisma.accountPlan.count({ where })).resolves.toBe(1);
-    // For the previous release, should it run again
-    await expect(
-      prisma.accountPlansOrder.findUnique({ where }),
-    ).resolves.toMatchObject({ version: AT_ONCE, confirmed: false });
   });
 
   it('lets no more people accept an invitation than it is for', async () => {

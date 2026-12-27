@@ -91,12 +91,6 @@ export class CompanyInvitationsService {
         throw new NotFoundException('No such employee in a company of yours');
       }
       const { organizationId, companyName, fullName } = invited;
-      // Nothing reads it any more but the previous release, which deletes the
-      // accounts of a company by it. Goes with the table
-      await tx.company.createMany({
-        data: [{ id: organizationId, ownerId }],
-        skipDuplicates: true,
-      });
       const now = new Date();
       const limits = {
         limitsId: limitsIdOf(owner),
