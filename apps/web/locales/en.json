@@ -106,6 +106,7 @@
     "faq": "Features",
     "signIn": "Sign in",
     "create": "Create a resume",
+    "account": "My account",
     "language": "Language",
     "menu": "Menu",
     "skip": "Skip to content",
@@ -116,7 +117,6 @@
       "title": "One resume.",
       "titleAccent": "A version for every job.",
       "subtitle": "A free resume builder. All your experience in one place, and a copy of it for every job.",
-      "account": "Already have an account?",
       "imageAlt": "The same resume in the {template} template",
       "example": {
         "label": "Which job is this version for?",
@@ -584,9 +584,6 @@
       "title": "Everything cvkeeper does for a company",
       "intro": "From a pile of different resumes to pages in one style without names, and what helps to keep them up to date and to answer clients.",
       "contents": "On this page",
-      "cta": "Request a plan",
-      "ctaTitle": "Shall we try it on your resumes?",
-      "ctaText": "Tell us about your team. The first companies get a month for free.",
       "sections": [
         {
           "id": "upload",
