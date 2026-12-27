@@ -28,6 +28,7 @@ import type { Response } from 'express';
 import { LimitReachedDto } from '../entitlements/limit-reached';
 import { PrintAllowanceDto } from './dto/print-allowance.dto';
 import { PrintJobDto } from './dto/print-job.dto';
+import { PrintReadyDto } from './dto/print-ready.dto';
 import { PrintsService } from './prints.service';
 import type { PrintedPdf } from './renderer-client';
 
@@ -43,6 +44,21 @@ export class PrintsController {
   @ApiResponse({ status: 200, type: PrintAllowanceDto })
   allowance(@CurrentAccount() account: Account): Promise<PrintAllowanceDto> {
     return this.prints.allowance(account);
+  }
+
+  @Post('ready')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Whether the PDF of a resume is kept, so that it is free',
+    description: 'Takes the body of `POST /api/prints/jobs`; counts nothing.',
+  })
+  @ApiBody({ schema: { type: 'object', additionalProperties: true } })
+  @ApiResponse({ status: 200, type: PrintReadyDto })
+  ready(
+    @CurrentUserId() userId: string,
+    @Body() body: Record<string, unknown>,
+  ): Promise<PrintReadyDto> {
+    return this.prints.ready(userId, body);
   }
 
   @Post('jobs')

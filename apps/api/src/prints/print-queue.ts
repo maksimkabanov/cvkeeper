@@ -138,6 +138,15 @@ export class PrintQueue extends JobQueue {
     );
   }
 
+  /**
+   * Whether `add` would give a print that is there. Its PDF is then kept for a
+   * while, as the user is about to ask for it.
+   */
+  async isReady(userId: string, request: unknown): Promise<boolean> {
+    const id = await this.reuse(this.prisma, userId, contentHashOf(request));
+    return id !== undefined;
+  }
+
   /** The print of the same content that waits, runs or has its PDF, kept for who asks now. */
   private async reuse(
     tx: Prisma.TransactionClient,

@@ -10,6 +10,7 @@ import { Entitlements } from '../entitlements/entitlements.service';
 import { JobStatus } from '../generated/client';
 import type { PrintAllowanceDto } from './dto/print-allowance.dto';
 import type { PrintJobDto } from './dto/print-job.dto';
+import type { PrintReadyDto } from './dto/print-ready.dto';
 import { PrintQueue } from './print-queue';
 import { PrintWorker } from './print-worker';
 import type { PrintedPdf } from './renderer-client';
@@ -41,6 +42,11 @@ export class PrintsService {
 
   allowance(account: Account): Promise<PrintAllowanceDto> {
     return this.entitlements.allowance(account, 'prints');
+  }
+
+  /** Whether asking for this print would cost nothing. */
+  async ready(userId: string, request: unknown): Promise<PrintReadyDto> {
+    return { ready: await this.queue.isReady(userId, request) };
   }
 
   /** Puts a print into the queue and answers with the time left. */

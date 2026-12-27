@@ -42,4 +42,8 @@ export type PrintAllowance = Awaited<
   ReturnType<typeof PrintsService.printsControllerAllowance>
 >;
 
+/** Whether the api still has this PDF, so that downloading it costs nothing. */
+export const isPrintReady = async (request: PrintRequest): Promise<boolean> =>
+  (await PrintsService.printsControllerReady(request)).ready;
+
 export const printAllowance = () => PrintsService.printsControllerAllowance();
