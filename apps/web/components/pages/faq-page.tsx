@@ -6,6 +6,7 @@ import { ContactText } from "../contact-text";
 import { FeatureSearch } from "../feature-search";
 import { JsonLd } from "../json-ld";
 import { PageIntro } from "../page-intro";
+import { StartHint } from "../start-hint";
 
 /** Everything the product can do, with a search (`content/features`). */
 export function FaqPage({ locale }: { locale: Locale }) {
@@ -21,6 +22,7 @@ export function FaqPage({ locale }: { locale: Locale }) {
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
         <FeatureSearch groups={featureGroups(locale)} texts={texts} />
       </div>
+      <StartHint locale={locale} />
     </>
   );
 }

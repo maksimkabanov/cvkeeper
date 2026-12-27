@@ -9,6 +9,7 @@ import {
 import { JsonLd } from "../json-ld";
 import { PageIntro } from "../page-intro";
 import { TemplateShowcase } from "../template-showcase";
+import { StartHint } from "../start-hint";
 
 /** The default colours of the templates themselves. */
 const INITIAL_COLORS: Record<TemplateId, ShotColor> = {
@@ -60,6 +61,7 @@ export function TemplatesPage({ locale }: { locale: Locale }) {
           </ul>
         </div>
       </section>
+      <StartHint locale={locale} />
     </>
   );
 }
