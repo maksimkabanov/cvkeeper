@@ -1,11 +1,11 @@
 import { generateKeyPairSync } from 'node:crypto';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
-import type { HeldPlan } from '@repo/common-auth';
-import { sign, type SignOptions } from 'jsonwebtoken';
+import { sign } from 'jsonwebtoken';
 import request from 'supertest';
 import { AppModule } from '../app.module';
 import { configureApp } from '../configure-app';
+import type { AccountPlan } from '../generated/client';
 import { PrismaService } from '../prisma.service';
 import type { PlanDto } from './plan.dto';
 
@@ -16,38 +16,17 @@ const keys = generateKeyPairSync('rsa', {
 });
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-type Row = { limitsId: string; plans: HeldPlan[]; version: number };
-
-/** `AccountPlans` in memory, and a user with twelve profiles. */
+/** `AccountPlan` in memory, and a user with twelve profiles. */
 function createPrisma() {
-  const rows: Row[] = [];
+  const rows: Pick<AccountPlan, 'limitsId' | 'plan' | 'endsAt'>[] = [];
   return {
     rows,
     user: { findUnique: () => Promise.resolve(null) },
-    accountPlans: {
-      findUnique: ({ where }: { where: { limitsId: string } }) =>
+    accountPlan: {
+      findMany: ({ where }: { where: { limitsId: string } }) =>
         Promise.resolve(
-          rows.find(({ limitsId }) => limitsId === where.limitsId) ?? null,
+          rows.filter(({ limitsId }) => limitsId === where.limitsId),
         ),
-      createMany: ({ data: [row] }: { data: Row[] }) => {
-        const taken = rows.some(({ limitsId }) => limitsId === row.limitsId);
-        if (!taken) rows.push(row);
-        return Promise.resolve({ count: taken ? 0 : 1 });
-      },
-      updateMany: ({
-        where,
-        data,
-      }: {
-        where: { limitsId: string; version: { lt: number } };
-        data: Partial<Row>;
-      }) => {
-        const found = rows.filter(
-          (row) =>
-            row.limitsId === where.limitsId && row.version < where.version.lt,
-        );
-        found.forEach((row) => Object.assign(row, data));
-        return Promise.resolve({ count: found.length });
-      },
     },
     profileData: { count: () => Promise.resolve(12) },
     resumeLink: { count: () => Promise.resolve(1) },
@@ -80,35 +59,19 @@ describe('the plans of an account', () => {
     else process.env.JWT_PUBLIC_KEY = savedKey;
   });
 
-  const token = (claims: object, options: SignOptions) =>
-    `Bearer ${sign(claims, keys.privateKey, { algorithm: 'RS256', expiresIn: '1m', ...options })}`;
-
-  const tell = (plans: HeldPlan[], version: number, audience?: string) =>
-    request(app.getHttpServer())
-      .put('/internal/account-plans')
-      .set(
-        'Authorization',
-        token(
-          { plans, version },
-          { subject: 'first-id', ...(audience && { audience }) },
-        ),
-      );
-  const order = (plans: HeldPlan[], version: number) =>
-    tell(plans, version, 'account-plans').expect(204);
+  const token = () =>
+    `Bearer ${sign({ limitsId: 'first-id' }, keys.privateKey, { algorithm: 'RS256', expiresIn: '1m', subject: 'user-1' })}`;
 
   /** What the user sees, whose account has the limits of `first-id`. */
   const shown = async () => {
     const { body } = await request(app.getHttpServer())
       .get('/api/plan')
-      .set(
-        'Authorization',
-        token({ limitsId: 'first-id' }, { subject: 'user-1' }),
-      )
+      .set('Authorization', token())
       .expect(200);
     return body as PlanDto;
   };
 
-  it('is Free until auth says otherwise', async () => {
+  it('is Free without one', async () => {
     expect(await shown()).toEqual({
       company: false,
       plan: 'FREE',
@@ -123,11 +86,12 @@ describe('the plans of an account', () => {
   });
 
   it('has the limits of the plan until its end, without a job', async () => {
-    const endsAt = new Date(Date.now() + DAY_MS).toISOString();
-    await order([{ plan: 'AI', endsAt }], 1);
+    const endsAt = new Date(Date.now() + DAY_MS);
+    prisma.rows.push({ limitsId: 'first-id', plan: 'AI', endsAt });
+    prisma.rows.push({ limitsId: 'other-id', plan: 'COMPANY_25', endsAt });
     expect(await shown()).toMatchObject({
       plan: 'AI',
-      endsAt,
+      endsAt: endsAt.toISOString(),
       limits: {
         profiles: { limit: 50 },
         parses: { limit: 30 },
@@ -136,27 +100,10 @@ describe('the plans of an account', () => {
       },
     });
 
-    prisma.rows[0].plans[0].endsAt = new Date(Date.now() - 1).toISOString();
+    prisma.rows[0].endsAt = new Date(Date.now() - 1);
     expect(await shown()).toMatchObject({
       plan: 'FREE',
       limits: { profiles: { limit: 5, used: 12 } },
     });
-  });
-
-  it('takes an order again and ignores one that comes late', async () => {
-    const plus = [{ plan: 'PLUS', endsAt: null }];
-    await order(plus, 2);
-    await order(plus, 2);
-    await order([], 1);
-    expect(await shown()).toMatchObject({ plan: 'PLUS' });
-    await order([], 3);
-    expect(await shown()).toMatchObject({ plan: 'FREE' });
-  });
-
-  it('gives nothing for an access token or an order for something else', async () => {
-    const plus = [{ plan: 'PLUS', endsAt: null }];
-    await tell(plus, 1).expect(401);
-    await tell(plus, 1, 'limits-reset').expect(401);
-    expect(prisma.rows).toEqual([]);
   });
 });

@@ -60,7 +60,7 @@ describe('tailoring HTTP API', () => {
     const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
       .overrideProvider(PrismaService)
       .useValue({
-        accountPlans: { findUnique: () => Promise.resolve(null) },
+        accountPlan: { findMany: () => Promise.resolve([]) },
         user: { findUnique: () => Promise.resolve(null) },
         usageCounter: { findUnique: () => Promise.resolve(null) },
       })

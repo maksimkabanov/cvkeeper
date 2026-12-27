@@ -8,7 +8,7 @@ describe('Plans the person was not told about yet', () => {
   const { fake } = auth;
 
   beforeEach(() => {
-    // The api, which knows no company and is told the plans
+    // The api, which knows no company
     jest
       .spyOn(globalThis, 'fetch')
       .mockImplementation((url) =>

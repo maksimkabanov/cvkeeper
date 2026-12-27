@@ -6,13 +6,12 @@ import { PrismaService } from '../../prisma.service';
 import { findActiveUser, limitsIdOf } from '../users';
 import { AccountPlanDto, GivePlanDto, SeenPlanDto } from './account-plans.dto';
 import { addDuration, DurationDto } from './duration';
-import { PlansDeliveryService } from './plans-delivery.service';
 import { assertPlanFits } from './plan-kind';
 import { isCompanyPlan, planCodes, rankOf } from './plans';
 
 /**
  * Who has which plan. Kept by `limitsId`, as the limits are. What a plan allows
- * is decided by `Entitlements` of the api, which is told every change.
+ * is decided by `Entitlements`, which reads the same table.
  *
  * A company has the `limitsId` of its owner. The plans it has and those the owner
  * had alone stand there side by side: each change touches one kind only.
@@ -21,7 +20,6 @@ import { isCompanyPlan, planCodes, rankOf } from './plans';
 export class AccountPlansService {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly delivery: PlansDeliveryService,
     private readonly memberships: CompanyMembershipsService,
   ) {}
 
@@ -109,7 +107,7 @@ export class AccountPlansService {
 
   /**
    * Adds the time of a plan to what the account has, in a transaction of the
-   * caller, who calls `tell` after it. Nothing gets shorter or lower: the time
+   * caller. Nothing gets shorter or lower: the time
    * starts when this plan and every better one have ended, and what was left of
    * a lower plan then goes on after it. `false`, and nothing changes, when this
    * plan or a better one has no end.
@@ -120,7 +118,7 @@ export class AccountPlansService {
     plan: PlanCode,
     duration: DurationDto,
   ): Promise<boolean> {
-    await startChange(tx, limitsId);
+    await lockPlans(tx, limitsId);
     const held = await tx.accountPlan.findMany({
       where: { limitsId, plan: { in: planCodes(isCompanyPlan(plan)) } },
     });
@@ -145,31 +143,20 @@ export class AccountPlansService {
     return true;
   }
 
-  /**
-   * Tells the api a committed change. Awaited, so the new limits hold by the
-   * time of the answer; when the api is away, the order is repeated and the
-   * change stays.
-   */
-  tell(limitsId: string): Promise<void> {
-    return this.delivery.deliver(limitsId);
-  }
-
   private async limitsIdOfUser(userId: string): Promise<string> {
     const user = await findActiveUser(this.prisma, userId);
     if (!user) throw new NotFoundException();
     return limitsIdOf(user);
   }
 
-  /** Changes the plans of an account and tells the api. */
   private async change(
     limitsId: string,
     work: (tx: Prisma.TransactionClient, limitsId: string) => Promise<void>,
   ): Promise<void> {
     await this.prisma.$transaction(async (tx) => {
-      await startChange(tx, limitsId);
+      await lockPlans(tx, limitsId);
       await work(tx, limitsId);
     });
-    await this.tell(limitsId);
   }
 }
 
@@ -205,11 +192,14 @@ async function closeRequests(
 }
 
 /**
- * Call first in a transaction that changes plans: writes the order for the api
- * and makes the changes of one account wait for each other, by the lock of its
- * row.
+ * Call first in a transaction that changes plans: makes the changes of one
+ * account wait for each other, by the lock of its row. Nothing here reads the
+ * row. The previous release does: during a deploy it takes the same lock, and
+ * it brings its copy of the plans up to date from an order not confirmed yet,
+ * also after a return to it. With the table goes this row, and a
+ * `pg_advisory_xact_lock` takes its place.
  */
-async function startChange(
+async function lockPlans(
   tx: Prisma.TransactionClient,
   limitsId: string,
 ): Promise<void> {

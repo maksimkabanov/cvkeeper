@@ -192,9 +192,10 @@ describe('auth at the same moment (e2e)', () => {
 
     const where = { limitsId: id };
     await expect(prisma.accountPlan.count({ where })).resolves.toBe(1);
+    // For the previous release, should it run again
     await expect(
       prisma.accountPlansOrder.findUnique({ where }),
-    ).resolves.toMatchObject({ version: AT_ONCE, confirmed: true });
+    ).resolves.toMatchObject({ version: AT_ONCE, confirmed: false });
   });
 
   it('lets no more people accept an invitation than it is for', async () => {

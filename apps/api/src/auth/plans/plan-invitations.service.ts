@@ -153,7 +153,6 @@ export class PlanInvitationsService {
         return { limitsId, ofCompany: isCompanyPlan(plan) };
       },
     );
-    await this.plans.tell(limitsId);
     const plans = (await this.plans.plansOf([limitsId])).get(limitsId) ?? [];
     return plans.filter(({ plan }) => isCompanyPlan(plan) === ofCompany);
   }

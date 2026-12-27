@@ -97,7 +97,7 @@ const prisma = {
       return Promise.resolve({ count: 1 });
     },
   },
-  accountPlans: { findUnique: () => Promise.resolve(null) },
+  accountPlan: { findMany: () => Promise.resolve([]) },
   usageCounter: {
     findUnique: () => Promise.resolve(counter && { ...counter }),
     update: () => {

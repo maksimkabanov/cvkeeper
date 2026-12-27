@@ -40,7 +40,7 @@ The rules behind [`src/auth`](../apps/api/src/auth) of `api`, one by one.
   follows, and the owner never sees it: only its hash is stored. An email that has an account is refused without a word on
   whose it is. A link for a stopped account lets it in again.
 - **Plans given by an admin.** An admin can give an account Plus or Plus with AI for free, until a date or without an end.
-  `src/auth` keeps who has what, and `Entitlements` applies the limits. A plan belongs to the `limitsId`, so a new account
+  `src/auth` decides who has what, and `Entitlements` applies the limits, from the same table. A plan belongs to the `limitsId`, so a new account
   of the same email still has it.
 - **Invitations to a plan.** An admin makes a link that gives a plan for some days or months to a set number of people, until
   a date, and can stop it. Whoever opens it sees the offer and accepts it signed in, once per person: also a new account of

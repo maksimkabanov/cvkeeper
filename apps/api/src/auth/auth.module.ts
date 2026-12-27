@@ -32,7 +32,6 @@ import { AccountPlansService } from './plans/account-plans.service';
 import { PlanInvitationsController } from './plans/plan-invitations.controller';
 import { PlanInvitationsService } from './plans/plan-invitations.service';
 import { PlanRequestsService } from './plans/plan-requests.service';
-import { PlansDeliveryService } from './plans/plans-delivery.service';
 import { SignInService } from './sign-in/sign-in.service';
 import { TokenService } from './tokens/token.service';
 
@@ -61,7 +60,6 @@ import { TokenService } from './tokens/token.service';
     InternalApiService,
     InternalListener,
     AccountPlansService,
-    PlansDeliveryService,
     PlanInvitationsService,
     PlanRequestsService,
     FeedbackService,

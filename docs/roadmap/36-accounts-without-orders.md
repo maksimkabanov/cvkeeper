@@ -11,8 +11,8 @@ One PR each, in this order. The first four stop using a table; the last one drop
 1. **Deleting an account.** Done: `AccountErasure`. Until the table goes: once a release with this step has replaced the last
    container without it, give the ids left in `AccountDeletion` to `dist/delete-accounts-again.js` (`deploy/README.md`, Restore a
    dump), as nothing reads the table any more.
-2. **Plans.** `AccountPlan` is the only source; `Entitlements` reads it. No copy in `AccountPlans`, no `AccountPlansOrder`, no
-   `PlansDeliveryService`.
+2. **Plans.** Done: `Entitlements` reads `AccountPlan`. Each change still writes an `AccountPlansOrder`, for the previous release
+   and as the lock: it goes with the table, and `lockPlans` then takes an advisory lock.
 3. **Companies.** Inviting, accepting, stopping and deleting an account of an employee are one transaction each. No
    `CompanyTurnsService`, no undoing, no question to `api` about who has a company. `Company` of `src/auth` goes.
 4. **Admin.** Resetting limits, blocking from sharing and the totals of the steps call the services directly. Then

@@ -40,7 +40,7 @@ describe('/api/auth/plan-invitations', () => {
     company = undefined;
     companiesOpen = true;
     away = false;
-    // The api, which knows the companies and is told the plans
+    // The api, which knows the companies
     jest.spyOn(globalThis, 'fetch').mockImplementation((url, init) => {
       if ((url as string).endsWith('/internal/company-memberships/open')) {
         return Promise.resolve(Response.json({ open: companiesOpen }));
