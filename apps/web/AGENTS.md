@@ -39,7 +39,8 @@ This version has breaking changes — APIs, conventions, and file structure may 
   page, `/tailoring`, `/templates`, `/about` and `/faq`. The pages for companies lead to their form instead.
   No large or bright button to the sign-up or to the request, no dark strip with an appeal. But when an appeal goes, a
   visitor who knows nothing must still see what to do next.
-- Changing the language keeps the page and the place on it (`LanguageLinks`: the line at the very top and the footer).
+- Changing the language keeps the page and the place on it (`LanguageLinks`: a small menu in the header, the
+  mobile menu and the footer). The header is one row: put no line above it.
 - The site remembers no language: the one a visitor chose is in the address, so every link of a page must keep it, also
   those to the workplace (`getLocalizedHref`, `signUpPath`). Do not bring back a cookie for it: links are loaded ahead,
   and a shared link would change the reader's language.
