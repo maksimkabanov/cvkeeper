@@ -12,13 +12,11 @@ One PR each, in this order. The first four stop using a table; the last one drop
 1. **Deleting an account.** Done: `AccountErasure`. Until the table goes: once a release with this step has replaced the last
    container without it, give the ids left in `AccountDeletion` to `dist/delete-accounts-again.js` (`deploy/README.md`, Restore a
    dump), as nothing reads the table any more.
-2. **Plans.** Done: `Entitlements` reads `AccountPlan`. Each change takes an advisory lock and, for the previous release, still
-   writes an `AccountPlansOrder`.
-3. **Companies.** Done: `src/companies/company-accounts.ts`. `Company` of `src/auth` is written, never read, for the previous
-   release.
+2. **Plans.** Done: `Entitlements` reads `AccountPlan`. Each change takes an advisory lock.
+3. **Companies.** Done: `src/companies/company-accounts.ts`.
 4. **Admin.** Done: direct calls. Nothing is told over HTTP any more.
 5. **Leftovers,** in two PRs with a release after each, as the release before a migration must not use what it drops:
-   - stop writing `AccountPlansOrder` and `Company`;
+   - done: nothing writes `AccountPlansOrder` and `Company`;
    - drop the tables and columns nothing uses, `AccountDeletion` only when it is empty on staging and in production. Correct the
      documents.
 

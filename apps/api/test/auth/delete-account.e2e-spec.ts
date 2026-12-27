@@ -26,7 +26,6 @@ describe('deleting an account (e2e)', () => {
     await prisma.organizationManager.deleteMany({ where: { organizationId } });
     await prisma.user.deleteMany({ where: { id: { startsWith } } });
     await prisma.organization.deleteMany({ where: { id: { startsWith } } });
-    await prisma.company.deleteMany({ where: { id: { startsWith } } });
     await prisma.refreshToken.deleteMany({
       where: { userId: { startsWith } },
     });
@@ -74,9 +73,6 @@ describe('deleting an account (e2e)', () => {
         fullName: 'Ada',
         userId: ada.id,
       },
-    });
-    await prisma.company.create({
-      data: { id: organizationId, ownerId: owner.id },
     });
     await prisma.account.update({
       where: { id: ada.id },
@@ -127,7 +123,6 @@ describe('deleting an account (e2e)', () => {
     expect(await stateOf(ada.id)).toEqual(GONE);
     const where = { id: organizationId };
     expect(await prisma.organization.count({ where })).toBe(0);
-    expect(await prisma.company.count({ where })).toBe(0);
   });
 
   it('changes nothing when a part of the data cannot be deleted', async () => {
