@@ -77,7 +77,15 @@
     "errorPasswordTooLong": "This password is too long. Please choose a shorter one.",
     "legal": "By signing up you confirm that you are at least 16 and accept the {terms}. How we handle your data: {privacy}.",
     "termsLink": "terms of use",
-    "privacyLink": "privacy policy"
+    "privacyLink": "privacy policy",
+    "google": {
+      "button": "Continue with Google",
+      "or": "or with your email",
+      "errorEmail": "Google cannot confirm that this address is still yours, as another service runs the mailbox. Please sign in or sign up with the email and a password.",
+      "errorCompany": "This account belongs to your company. Please sign in with the email and password.",
+      "errorOther": "The account with this email is connected to another Google account. Please sign in with the email and password.",
+      "errorFailed": "The sign-in with Google did not work. Please try again or use your email."
+    }
   },
   "workplace": {
     "title": "Workplace",
@@ -886,6 +894,24 @@
       "checkFailed": "Could not check what will be deleted",
       "failed": "Could not delete the account. Please try again.",
       "done": "Your account has been deleted."
+    },
+    "setPassword": {
+      "title": "Set a password",
+      "description": "You sign in with Google and have no password. To set one, we will send a code to your email. You will be signed out on your other devices within 15 minutes.",
+      "submit": "Set password",
+      "done": "Password set.",
+      "beforeEmail": "To change your email, set a password first, in the section below.",
+      "beforeDelete": "To delete the account, set a password first, in the section “Set a password” of this page. We ask for it so that nobody else at your computer can delete your account.",
+      "understood": "OK"
+    },
+    "google": {
+      "title": "Sign-in with Google",
+      "description": "You can sign in with your Google account. It stays that way when you change your email or password.",
+      "only": "You sign in with your Google account. To disconnect it, set a password first.",
+      "warning": "Your Google account will no longer open this one. If your account email is the address of that Google account, change it first: otherwise the next sign-in with Google connects them again.",
+      "disconnect": "Disconnect Google",
+      "failed": "Could not disconnect Google. Please try again.",
+      "done": "Google is disconnected."
     }
   },
   "nameLimit": {
