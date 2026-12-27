@@ -31,7 +31,7 @@ model User {
   sharingBlockedAt DateTime?
   /// The company the account belongs to, for good; empty for an individual.
   organizationId   String?
-  /// When the company stopped the account. `auth` lets nobody sign in to it, and
+  /// When the company stopped the account. `src/auth` lets nobody sign in to it, and
   /// this ends what an access token would still allow.
   deactivatedAt    DateTime?
 
@@ -175,16 +175,6 @@ model UsageCounter {
   value       Int
 
   @@id([userId, metric])
-}
-
-/// Not used any more: dropped once the previous release does not run anywhere.
-model AccountPlans {
-  /// The `limitsId` of the access token, see `UsageCounter.userId`.
-  limitsId String @id
-  /// Of `HeldPlan`: ended ones may be among them, the reader leaves them out.
-  plans    Json   @db.JsonB
-  /// Grows with every change in `auth`: an order that comes late is ignored.
-  version  Int
 }
 
 /// How often something happened on the public site in a day, see
@@ -672,14 +662,14 @@ model Account {
   /// Rare tools an admin gave the account. They only decide what the workplace
   /// shows: nothing behind them is refused to the others.
   features  Feature[]  @default([])
-  /// When an admin stopped the account from sharing resumes. `api` enforces it
-  /// and has its own copy; this one is what the admin sees.
+  /// When an admin stopped the account from sharing resumes: what the admin
+  /// sees. `User.sharingBlockedAt`, written with it, is what is enforced.
   sharingBlockedAt DateTime?
   /// Of an account a company made for an employee: the company, which chose its
   /// email and alone may delete it. Empty for an individual and for the owner of
-  /// a company, who is in `Company`.
+  /// a company, who has the role OWNER in `OrganizationManager`.
   companyId  String?
-  /// The employee the account is for (`Employee` of `api`).
+  /// The employee the account is for (`Employee`).
   employeeId String?   @unique
   /// When the company stopped the account: nobody can sign in to it.
   deactivatedAt DateTime?
@@ -689,16 +679,6 @@ model Account {
 
   @@index([emailHash])
   @@index([companyId])
-}
-
-/// A company that has, or had, accounts of employees. `api` keeps everything
-/// else about companies; this tells whose accounts go when the owner deletes
-/// theirs.
-model Company {
-  /// `Organization.id` of `api`.
-  id      String @id
-  /// The account that made the company. It never changes.
-  ownerId String @unique
 }
 
 /// A one-time link that makes an account of a company for an employee, or lets
@@ -791,12 +771,6 @@ model EmailCode {
   @@index([sentVia, createdAt])
 }
 
-/// Not used any more: dropped once the previous release does not run anywhere.
-model AccountDeletion {
-  userId      String   @id
-  requestedAt DateTime @default(now())
-}
-
 /// Plans above Free, those of a person and those of a company, each from the least
 /// to the best. An account gets one from an admin or an invitation (see
 /// src/plans); none is on sale yet, people can only ask for one.
@@ -824,17 +798,6 @@ model AccountPlan {
   seenAt   DateTime?
 
   @@id([limitsId, plan])
-}
-
-/// Read by the previous release only, which has a copy of the plans; its row is
-/// the lock of a change (see src/auth/plans). Dropped with `AccountPlans`.
-model AccountPlansOrder {
-  limitsId  String  @id
-  /// Grows with every change, so the api knows an order that comes late.
-  version   Int     @default(0)
-  confirmed Boolean @default(false)
-
-  @@index([confirmed])
 }
 
 enum DurationUnit {
