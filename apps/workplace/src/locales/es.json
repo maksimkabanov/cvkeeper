@@ -952,10 +952,25 @@
       "limit": "Demasiadas invitaciones por hoy. Inténtalo de nuevo después del {date}.",
       "loadFailed": "No se pudieron cargar las cuentas de los empleados",
       "state": {
+        "none": "Sin invitar",
+        "noAccount": "Sin cuenta",
         "invited": "Invitación hasta el {date}",
         "active": "Tiene cuenta",
         "stopped": "Cuenta desactivada"
       }
+    },
+    "inviteMany": {
+      "open": "Invitar a todos los que no tienen cuenta ({count})",
+      "title": "Invitar a empleados",
+      "text": "Cada persona recibirá por correo un enlace para crear una cuenta de tu empresa. Allí verá los perfiles que decidas mostrarle. Inicia sesión con este correo y no se puede cambiar después.",
+      "all": "Elegir a todos",
+      "noEmail": "Sin correo: añádelo para invitar a esta persona",
+      "send": "Invitar: {count}",
+      "progress": "Enviando invitaciones: {done} de {total}",
+      "sent": "Invitaciones enviadas: {count}. Si alguna no llega, pide que miren en la carpeta de spam.",
+      "failed": "Sin invitar: {count}",
+      "left": "Pendientes para más tarde: {count}",
+      "close": "Cerrar"
     },
     "join": {
       "title": "{company} te invita",
@@ -1032,12 +1047,23 @@
       "fromResume": "Si lo dejas vacío, será el empleado que nombra el currículum, si existe.",
       "all": "Todos los empleados",
       "filter": "Perfiles del empleado",
-      "noProfiles": "{name} aún no tiene perfiles. Empieza de una de estas formas:"
+      "noProfiles": "{name} aún no tiene perfiles. Empieza de una de estas formas:",
+      "inviteNow": "Enviar una invitación ahora",
+      "inviteNowHint": "Por correo, a una cuenta de tu empresa. Hace falta un correo: la persona inicia sesión con él y no se puede cambiar después.",
+      "status": "Estado de la cuenta",
+      "anyStatus": "Cualquier estado",
+      "statuses": {
+        "none": "Sin invitar",
+        "noAccount": "Sin cuenta",
+        "invited": "Con invitación",
+        "active": "Tiene cuenta",
+        "stopped": "Cuenta desactivada"
+      }
     },
     "import": {
       "open": "Importar de CSV",
       "title": "Importar empleados de un CSV",
-      "description": "Añade personas desde una tabla. Las ves a todas antes de guardar. No se cambia, elimina ni invita a nadie.",
+      "description": "Añade personas desde una tabla. Las ves a todas antes de guardar. No se cambia ni elimina a nadie, y solo se invita si tú lo eliges.",
       "choose": "Elegir un archivo",
       "another": "Elegir otro archivo",
       "hint": "O suéltalo aquí: un archivo CSV con nombres y, si los tienes, correos de trabajo. Excel y la mayoría de los servicios de RR. HH. pueden guardarlo. El archivo se queda en tu ordenador: solo se envían las personas que añades.",
@@ -1072,7 +1098,11 @@
         "known": "El mismo correo que {name}",
         "similar": "Se parece a {name}. Márcalo si es otra persona."
       },
-      "done": "Empleados añadidos: {count}"
+      "done": "Empleados añadidos: {count}",
+      "invite": "Invitar a quienes tienen correo: {count}",
+      "inviteHint": "Recibirán por correo un enlace para crear una cuenta de tu empresa. Inician sesión con este correo y no se puede cambiar después.",
+      "notInvited": "Las personas se han añadido, pero no se han invitado. Invítalas desde esta lista.",
+      "toList": "Ir a los empleados"
     },
     "offers": {
       "title": "Ofertas",

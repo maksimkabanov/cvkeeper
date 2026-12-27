@@ -10,7 +10,10 @@ import { usePlanOffer } from "../../plans/offer-context";
 import { limitReachedOf, statusOf } from "../../profile-data/api";
 import { useProfileT } from "../../profile-data/i18n";
 import { useEmployeeAccounts } from "../employee-accounts";
+import { newInvitees } from "../invitations";
+import { InviteResult } from "../invite-result";
 import { useCompany } from "../use-company";
+import { useInviting } from "../use-inviting";
 import { decodeText, isWorkbook, parseCsv } from "./csv";
 import { canAdd, chosenOf, columnsOf, peopleOf, type Columns, type Person, type Ticks } from "./people";
 
@@ -25,7 +28,7 @@ export function ImportEmployees() {
   const { tr } = useProfileT();
   usePageTitle(tr("company.import.title"));
   const { employees, employeesFailed, loadEmployees } = useCompany();
-  const { of: accountOf } = useEmployeeAccounts();
+  const { of: accountOf, owns } = useEmployeeAccounts();
   const { offerPlans } = usePlanOffer();
   const navigate = useNavigate();
   const [table, setTable] = useState<Table>();
@@ -33,6 +36,8 @@ export function ImportEmployees() {
   const [ticks, setTicks] = useState<Ticks>({});
   const [problem, setProblem] = useState<string>();
   const [busy, setBusy] = useState(false);
+  const [inviteToo, setInviteToo] = useState(false);
+  const { progress, report, invite } = useInviting();
   const [dragged, setDragged] = useState(false);
 
   const people = useMemo(() => {
@@ -43,6 +48,7 @@ export function ImportEmployees() {
   }, [table, columns, employees, accountOf]);
   const room = employees ? employees.limit - employees.items.length : 0;
   const { chosen, over } = useMemo(() => chosenOf(people, ticks, room), [people, ticks, room]);
+  const emails = chosen.flatMap(({ email }) => (email ? [email] : []));
   const chosenRows = new Set(chosen.map(({ row }) => row));
 
   const read = async (file: File) => {
@@ -78,9 +84,15 @@ export function ImportEmployees() {
       const { added } = await EmployeesService.employeesControllerAddMany({
         employees: chosen.map(({ fullName, email }) => ({ fullName, email: email || null })),
       });
-      await loadEmployees();
+      const latest = await loadEmployees();
       notifications.show({ color: "green", message: tr("company.import.done", { count: added }) });
-      navigate("/employees");
+      if (!inviteToo || emails.length === 0) return navigate("/employees");
+      // Without the list nobody's id is known: the list has a button to invite them
+      if (!latest) {
+        notifications.show({ color: "yellow", message: tr("company.import.notInvited") });
+        return navigate("/employees");
+      }
+      await invite(newInvitees(employees?.items ?? [], latest.items, emails));
     } catch (error) {
       const limit = limitReachedOf(error, "employees");
       if (limit !== undefined) offerPlans("EMPLOYEES", tr("company.employees.limitReached", { limit }));
@@ -129,7 +141,18 @@ export function ImportEmployees() {
         </Text>
       </div>
 
-      {!employees ? (
+      {progress || report ? (
+        <Card withBorder radius="lg" padding="lg">
+          <Stack gap="md" align="flex-start">
+            <InviteResult progress={progress} report={report} />
+            {report && (
+              <Button component={Link} to="/employees">
+                {tr("company.import.toList")}
+              </Button>
+            )}
+          </Stack>
+        </Card>
+      ) : !employees ? (
         employeesFailed ? (
           <Alert color="red" title={tr("company.employees.loadFailed")}>
             <Button size="xs" variant="light" color="red" onClick={() => void loadEmployees()}>
@@ -213,6 +236,15 @@ export function ImportEmployees() {
                     {tr("company.import.add", { count: chosen.length })}
                   </Button>
                 </Group>
+                {owns && (
+                  <Checkbox
+                    label={tr("company.import.invite", { count: emails.length })}
+                    description={tr("company.import.inviteHint")}
+                    checked={inviteToo && emails.length > 0}
+                    onChange={(event) => setInviteToo(event.currentTarget.checked)}
+                    disabled={busy || emails.length === 0}
+                  />
+                )}
                 {over.size > 0 && (
                   <Alert color="yellow">
                     <Group justify="space-between" gap="sm">
