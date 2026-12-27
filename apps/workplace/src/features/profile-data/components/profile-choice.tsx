@@ -1,5 +1,5 @@
 import { useId } from "react";
-import { Button, Card, Checkbox, Group, Text, Title } from "@mantine/core";
+import { Card, Checkbox, Title } from "@mantine/core";
 import { Star } from "lucide-react";
 import { useProfileT } from "../i18n";
 import type { ProfileDataSummary } from "../model/types";
@@ -9,13 +9,10 @@ import { ProfileHeading } from "./profile-heading";
 export function ChoiceCard({
   profile,
   checked,
-  disabled,
   onChange,
 }: {
   profile: ProfileDataSummary;
   checked: boolean;
-  /** Not for this action. */
-  disabled: boolean;
   onChange: (checked: boolean) => void;
 }) {
   const { tr } = useProfileT();
@@ -23,7 +20,6 @@ export function ChoiceCard({
     <Card withBorder radius="lg" padding={0} className="transition-colors has-[:checked]:border-primary has-[:checked]:bg-primary/5">
       <Checkbox
         checked={checked}
-        disabled={disabled}
         onChange={(event) => onChange(event.currentTarget.checked)}
         label={
           <div className="flex items-start justify-between gap-2">
@@ -36,7 +32,7 @@ export function ChoiceCard({
         styles={{
           labelWrapper: { minWidth: 0, flex: 1 },
           inner: { margin: "18px 0 0 16px" },
-          label: { padding: "16px 16px 16px 12px", cursor: disabled ? "not-allowed" : "pointer" },
+          label: { padding: "16px 16px 16px 12px", cursor: "pointer" },
         }}
       />
     </Card>
@@ -67,41 +63,5 @@ export function GroupBox({
         </label>
       </Title>
     </>
-  );
-}
-
-/** How many are chosen and the way on, always in sight. */
-export function ChoiceBar({
-  count,
-  max = Infinity,
-  busy,
-  onCancel,
-  onNext,
-}: {
-  count: number;
-  max?: number;
-  busy: boolean;
-  onCancel: () => void;
-  onNext: () => void;
-}) {
-  const { tr } = useProfileT();
-  return (
-    // The feedback button has the corner
-    <div className="sticky bottom-0 z-10 border-t border-border/60 bg-background py-3 pr-14">
-      <Group justify="space-between" gap="xs">
-        <Text size="sm" fw={500} role="status">
-          {tr("profiles.choice.chosen", { count })}
-          {count > max && ` · ${tr("profiles.choice.max", { max })}`}
-        </Text>
-        <Group gap="xs">
-          <Button variant="default" onClick={onCancel}>
-            {tr("profiles.cancel")}
-          </Button>
-          <Button onClick={onNext} loading={busy} disabled={count === 0 || count > max}>
-            {tr("profiles.choice.next")}
-          </Button>
-        </Group>
-      </Group>
-    </div>
   );
 }

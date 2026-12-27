@@ -16,10 +16,13 @@ import type { ProfileDataSummary } from "../model/types";
  */
 export function useArrangedProfiles({
   employeeId,
+  search,
   waiting = false,
 }: {
   /** Only the profiles of this employee of the company. */
   employeeId?: string;
+  /** Only those whose title, project or employee has this text. */
+  search?: string;
   /** It is not known yet what to ask for. */
   waiting?: boolean;
 } = {}) {
@@ -33,13 +36,13 @@ export function useArrangedProfiles({
       ProfileDataService.profileDataControllerFindPage(
         undefined,
         cursor,
-        undefined,
+        search || undefined,
         // The default is not named: an api of the previous release refuses it
         asked.sort === PROFILE_SORTS[0] ? undefined : asked.sort,
         asked.group,
         employeeId,
       ),
-    [asked, employeeId, waiting],
+    [asked, employeeId, search, waiting],
   );
   const list = useInfiniteList(fetchPage);
   const complete = list.items !== undefined && !list.hasMore;
