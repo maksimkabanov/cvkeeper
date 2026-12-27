@@ -6,14 +6,19 @@ import { JsonResumeDto } from '../../profile-data/dto/json-resume.dto';
 import type { ParseProblem, ResumeFileProblem } from '../resume-extractor';
 
 const PROBLEMS = [
-  'NOT_A_PDF',
+  'WRONG_FORMAT',
+  'OLD_WORD',
   'UNREADABLE',
   'TOO_LONG',
   'NOT_A_RESUME',
 ] as const satisfies ResumeFileProblem[];
 
 export class ResumeFileDto {
-  @ApiProperty({ type: 'string', format: 'binary', description: 'One PDF' })
+  @ApiProperty({
+    type: 'string',
+    format: 'binary',
+    description: 'One PDF or Word file (DOCX)',
+  })
   file: Blob;
 }
 

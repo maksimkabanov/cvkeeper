@@ -4,7 +4,7 @@
     "tagline": "One career. A resume for every job.",
     "home": {
       "title": "cvkeeper: a free resume builder with a version for every job",
-      "description": "Upload an old PDF or type in your experience, make a copy for each job, change what matters and download a PDF. Free."
+      "description": "Upload an old resume or type in your experience, make a copy for each job, change what matters and download a PDF. Free."
     },
     "tailoring": {
       "title": "How to tailor a resume to a vacancy, with an example",
@@ -16,7 +16,7 @@
     },
     "businessFeatures": {
       "title": "All features for companies",
-      "description": "What a company can do in cvkeeper: upload many PDFs, hide names, keep one style, tailor copies with AI, find and replace, search by skills, offers to clients, changes of employees."
+      "description": "What a company can do in cvkeeper: upload many resumes, hide names, keep one style, tailor copies with AI, find and replace, search by skills, offers to clients, changes of employees."
     },
     "templates": {
       "title": "Resume templates",
@@ -28,7 +28,7 @@
     },
     "faq": {
       "title": "Features and answers",
-      "description": "Everything cvkeeper can do, with a search: tailoring to a vacancy, PDF import, versions, links, templates, limits, your data and companies."
+      "description": "Everything cvkeeper can do, with a search: tailoring to a vacancy, import of PDF and Word files, versions, links, templates, limits, your data and companies."
     },
     "socialAlt": "One resume and the version of it for a frontend job, with the changes highlighted"
   },
@@ -176,7 +176,7 @@
       },
       "pdf-import": {
         "note": "Or from LinkedIn, in 10–20 seconds",
-        "text": "Upload the file, and AI fills in the fields: you only check them. A LinkedIn profile saved as a PDF works too."
+        "text": "Upload a PDF or Word file, and AI fills in the fields: you only check them. A LinkedIn profile saved as a PDF works too."
       },
       "versions": {
         "note": "The original stays as it was",
@@ -256,7 +256,7 @@
       "items": [
         {
           "title": "Free, no card needed",
-          "text": "5 versions, and in 30 days 20 PDFs, 3 PDF imports and 3 tailored resumes or cover letters."
+          "text": "5 versions, and in 30 days 20 PDFs, 3 imported files and 3 tailored resumes or cover letters."
         },
         {
           "title": "Take it or delete it",
@@ -381,8 +381,8 @@
         "text": "No. Choose the look once, and every resume takes it."
       },
       "company-upload": {
-        "note": "AI reads a whole folder of PDFs",
-        "text": "Drop all the PDFs together. AI makes a profile of each, and you confirm whose it is."
+        "note": "AI reads a whole folder of PDF and Word files",
+        "text": "Drop all the files together. AI makes a profile of each, and you confirm whose it is."
       },
       "company-tailor": {
         "note": "AI edits for up to 10 at a time",
@@ -513,7 +513,7 @@
       "text": "Better to know before you write to us:",
       "items": [
         "Connection to an HR system: people come from a CSV file, by hand or with their resumes",
-        "Word files: resumes are read from PDF and leave as PDF",
+        "Download as Word: resumes are read from PDF and Word files and leave as PDF",
         "Templates of your own: there are five, with your colour and logo"
       ]
     },
@@ -530,7 +530,7 @@
       "includes": {
         "managers": "Managers: {count}",
         "profiles": "Profiles: {count}",
-        "parses": "PDFs read a month: {count}",
+        "parses": "Resumes read a month: {count}",
         "aiActions": "Tailored resumes a month: {count}"
       },
       "tasksTitle": "What do you need it for?",
@@ -577,7 +577,7 @@
         },
         {
           "question": "What does AI get to see?",
-          "answer": "Only what you send it: the PDF you upload, or the texts of a profile and the request when you tailor it. For tailoring, the fields with the name, contacts, photo and links are left out. Anthropic, whose model it is, does not train on this data."
+          "answer": "Only what you send it: the file you upload, or the texts of a profile and the request when you tailor it. For tailoring, the fields with the name, contacts, photo and links are left out. Anthropic, whose model it is, does not train on this data."
         },
         {
           "question": "We recruit for others. Does it suit us?",
@@ -595,7 +595,7 @@
           "id": "upload",
           "title": "Upload many resumes at once",
           "text": [
-            "Drop a whole folder of PDFs. AI reads each into a profile: jobs, projects, skills, education, languages. You can close the page, and the files will wait for you."
+            "Drop a whole folder of PDF and Word files. AI reads each into a profile: jobs, projects, skills, education, languages. You can close the page, and the files will wait for you."
           ],
           "points": [
             "For each file you see whose resume it seems to be: of an employee you have, or of a new one, who is added with it",
@@ -632,7 +632,7 @@
           "id": "one-style",
           "title": "One style for everybody",
           "text": [
-            "The text of a resume is kept apart from its look. So a resume written five years ago in Word and saved as a PDF looks the same as one written yesterday."
+            "The text of a resume is kept apart from its look. So a resume written five years ago in Word looks the same as one written yesterday."
           ],
           "points": [
             "Five templates, with colours and fonts to choose from",
@@ -850,7 +850,7 @@
         "id": "ai",
         "title": "What AI does here, and what it does not",
         "paragraphs": [
-          "AI helps with three things, and only when you ask: it reads a PDF you upload, it suggests edits for a vacancy, and it writes a cover letter. All are done by Claude, a model made by Anthropic.",
+          "AI helps with three things, and only when you ask: it reads a resume file you upload, it suggests edits for a vacancy, and it writes a cover letter. All are done by Claude, a model made by Anthropic.",
           "Tailoring does not touch employers, positions, dates or education. An edit with a number or a technology that is missing from the part of your profile it is based on is dropped before you see it. What the vacancy asks for and your profile lacks becomes a question: if you have done it, say where, in your own words.",
           "AI can still say more than you did: “helped” may turn into “led”. So read each edit and each letter, and keep only what is true. For tailoring and for letters we do not send the fields with your name, contacts, photo and links, but what you wrote in other texts is sent. Anthropic does not train its models on this data."
         ]
@@ -859,7 +859,7 @@
         "id": "pdf-import",
         "title": "You do not start from an empty page",
         "paragraphs": [
-          "Upload the resume you already have as a PDF. AI reads it and fills in the profile, usually in 10–20 seconds. It can make mistakes, so look through the result.",
+          "Upload the resume you already have as a PDF or Word file. AI reads it and fills in the profile, usually in 10–20 seconds. It can make mistakes, so look through the result.",
           "Then edit the way you like: in a form, or right on the page of the resume, by clicking the text you want to change."
         ]
       },
@@ -875,7 +875,7 @@
         "id": "companies",
         "title": "cvkeeper for a company",
         "paragraphs": [
-          "A company that offers its people to clients gets their resumes in different styles, with names and contacts, and has to send them in one style and often without names. In a company account many PDFs can be uploaded at once. All resumes take the same template with the company’s logo, and one switch puts a code in place of the name, hides the photo and contacts and replaces former clients with descriptions.",
+          "A company that offers its people to clients gets their resumes in different styles, with names and contacts, and has to send them in one style and often without names. In a company account many PDF and Word files can be uploaded at once. All resumes take the same template with the company’s logo, and one switch puts a code in place of the name, hides the photo and contacts and replaces former clients with descriptions.",
           "For each request a company makes copies: AI suggests edits for up to 10 resumes at a time, find and replace changes a word in many of them, and the originals stay as they were. People are found by technology and years of experience, and a client gets one link with the chosen people. Employees see the resumes shared with them and propose changes; a manager decides on each proposal.",
           "Companies join by request for now, on the page “For companies”. Without a plan a company has up to 5 employees. Planned plans are for up to 25, 100 and 300 employees, at €29, €89 and €219 a month without VAT."
         ]
@@ -949,7 +949,7 @@
             "want your experience made up for you: AI works only with what you have told it",
             "need a unique design of your own: there are five templates and four fonts, and you cannot add your own",
             "want the text translated: only headings and dates are",
-            "need a Word file: cvkeeper makes PDFs"
+            "need to download a Word file: cvkeeper reads them but makes PDFs"
           ]
         }
       ]
@@ -982,7 +982,7 @@
         },
         {
           "label": "Free limits",
-          "value": "5 profiles, 5 links to resumes; in 30 days 20 PDFs, 3 PDF imports and 3 tailored resumes or cover letters"
+          "value": "5 profiles, 5 links to resumes; in 30 days 20 PDFs, 3 imported files and 3 tailored resumes or cover letters"
         },
         {
           "label": "For companies",
@@ -990,7 +990,7 @@
         },
         {
           "label": "AI",
-          "value": "Claude by Anthropic: reads a PDF, suggests edits for a vacancy and writes a cover letter"
+          "value": "Claude by Anthropic: reads a resume file, suggests edits for a vacancy and writes a cover letter"
         },
         {
           "label": "Templates",
@@ -1070,7 +1070,7 @@
         "paragraphs": [],
         "items": [
           "Account: your name, email address, whether it is confirmed, the language of the app, and whether we stopped it from sharing resumes. Of your password, only a hash.",
-          "Profiles and resumes: everything you enter or import, such as contacts, photo, work history and education, the settings of your resumes, and how you last arranged the list of profiles and printed. A PDF you import is stored only until it is read, and its name and the text read from it until you save them as a profile or delete them. When you ask to tailor a profile to a vacancy, your wishes and a copy of the profile without your name, contacts, photo, links and references are stored only until the AI has answered; the text of the vacancy, so that you do not have to paste it again, the suggested edits, what the vacancy asks for and the AI’s notes on wishes it could not follow, for up to 7 days. When you ask for a cover letter, what you want to mention and the same copy of the profile with your name are stored only until the AI has answered; the letter, with your changes, and the text of its vacancy for up to 30 days. The same goes for your answers about requirements your profile lacks, if you ask the AI to word them, and for the texts it makes of them. When you print a resume, a copy of it is stored until it is printed, and the finished PDF for up to 7 days, so that you can download it again.",
+          "Profiles and resumes: everything you enter or import, such as contacts, photo, work history and education, the settings of your resumes, and how you last arranged the list of profiles and printed. A file you import is stored only until it is read, and its name and the text read from it until you save them as a profile or delete them. When you ask to tailor a profile to a vacancy, your wishes and a copy of the profile without your name, contacts, photo, links and references are stored only until the AI has answered; the text of the vacancy, so that you do not have to paste it again, the suggested edits, what the vacancy asks for and the AI’s notes on wishes it could not follow, for up to 7 days. When you ask for a cover letter, what you want to mention and the same copy of the profile with your name are stored only until the AI has answered; the letter, with your changes, and the text of its vacancy for up to 30 days. The same goes for your answers about requirements your profile lacks, if you ask the AI to word them, and for the texts it makes of them. When you print a resume, a copy of it is stored until it is printed, and the finished PDF for up to 7 days, so that you can download it again.",
           "Sign-in sessions and one-time email codes, as hashes with their dates. While you change your email, the new address is kept with its code.",
           "Requests for a paid plan, if you leave one: the plan, the price shown, the date and whether you came from a limit or from the Account page, and when we answered it with a plan.",
           "Requests of companies for a plan, sent from the page “For companies”: your name, work email, company and what else you fill in (its website, your role, the size of the team, what you need and your comment), the price shown, the language of the page, the date and when we answered.",
@@ -1083,7 +1083,7 @@
       {
         "title": "What to leave out",
         "paragraphs": [
-          "A resume does not need information about your health, religion, political views, trade union membership, ethnic origin or sexual orientation. Please do not add it. If you add other people, such as references, make sure they agree. The same goes for a PDF you import and for your wishes when you tailor a profile to a vacancy or ask for a cover letter."
+          "A resume does not need information about your health, religion, political views, trade union membership, ethnic origin or sexual orientation. Please do not add it. If you add other people, such as references, make sure they agree. The same goes for a file you import and for your wishes when you tailor a profile to a vacancy or ask for a cover letter."
         ],
         "items": []
       },
@@ -1134,12 +1134,12 @@
           "They may process data outside the European Economic Area, including in the United States. The safeguards the GDPR requires for this, such as the European Commission’s standard contractual clauses, are part of their data processing terms. We may also have to disclose data when the law requires it."
         ],
         "items": [
-          "Contabo: runs that server, so everything we store is on its disks. It also keeps daily copies of the whole server for 10 days to restore it after a failure; until they expire, they still hold data you have deleted, an imported or printed PDF included.",
+          "Contabo: runs that server, so everything we store is on its disks. It also keeps daily copies of the whole server for 10 days to restore it after a failure; until they expire, they still hold data you have deleted, an imported file or a printed PDF included.",
           "Cloudflare: all traffic between your browser and our server passes through its network, which also protects the site from attacks. It also stores our backups in the European Union, encrypted so that it cannot read them.",
           "Cloudflare Turnstile: when you open the sign-up form or start to fill in a request of a company, it checks that you are not a bot. For this Cloudflare receives your IP address and technical details of your browser. We get only the result.",
           "Resend: delivers sign-up codes, so it receives your email address and the text of that email. Other emails go from our own mail server straight to yours.",
           "Sentry: receives technical reports of errors in our services and in the app in your browser, stored in the European Union: the kind of error, the place in our code, the kind of request or the page, and the app version. We leave out your name, email address, IP address and the contents of your resumes.",
-          "Anthropic: its AI model Claude works for you only in three cases, and only when you ask for it. When you import a PDF, it reads the file and returns the text for your profile; Anthropic receives the whole file. When you tailor a profile to a vacancy, it suggests edits; Anthropic receives the text of the vacancy, your wishes and the text of the profile without the fields for your name, contacts, photo and links and without references. If you then ask it to word what you say about requirements your profile lacks, Anthropic receives these requirements, your answers and the texts of the jobs and projects they are about. When you ask for a cover letter, it writes one; Anthropic receives the text of the vacancy, what you want to mention and the text of the profile without the same fields, and we add your name to the letter ourselves. What you wrote in other texts of the profile, such as a name in a job description, is sent as it is. In none of these cases does Anthropic receive your account details. It does not train its models on this data and deletes it within 30 days, or keeps it longer if the law or the enforcement of its usage policy requires that."
+          "Anthropic: its AI model Claude works for you only in three cases, and only when you ask for it. When you import a resume file, it reads the file and returns the text for your profile; Anthropic receives the whole file if it is a PDF, and the text of the file with the addresses of its links if it is a Word document. When you tailor a profile to a vacancy, it suggests edits; Anthropic receives the text of the vacancy, your wishes and the text of the profile without the fields for your name, contacts, photo and links and without references. If you then ask it to word what you say about requirements your profile lacks, Anthropic receives these requirements, your answers and the texts of the jobs and projects they are about. When you ask for a cover letter, it writes one; Anthropic receives the text of the vacancy, what you want to mention and the text of the profile without the same fields, and we add your name to the letter ourselves. What you wrote in other texts of the profile, such as a name in a job description, is sent as it is. In none of these cases does Anthropic receive your account details. It does not train its models on this data and deletes it within 30 days, or keeps it longer if the law or the enforcement of its usage policy requires that."
         ]
       },
       {
@@ -1163,7 +1163,7 @@
       {
         "title": "How long we keep it",
         "paragraphs": [
-          "We keep your data until you delete it or your account. You can delete the account on the Account page of the workspace; this removes your account, profiles, resumes, requests for paid plans and feedback right away, or within minutes if part of the service is down. To withdraw only a request for a paid plan or a feedback message, write to {email}. Sign-in sessions and email codes are deleted within about two days after they stop working. An imported PDF is deleted as soon as it is read, usually within minutes and at the latest after about a day; the text read from it, if you do not save it, after 7 days. When the managers of a company upload many files at once, what was read from each, JSON files included, is kept until one of them decides on it, for 7 days at most. When you send a vacancy, your wishes and the copy of the profile are deleted as soon as the AI has answered, usually within a minute and at the latest after about a day; the suggested edits, with the notes on your wishes, after 7 days, or earlier when you save them into the same profile, ask for new ones for it or delete it. A cover letter is deleted after 30 days, or earlier when you delete it or the profile. The text of a vacancy is deleted within 7 days after the edits were made, and with the letter if you asked for one. Your answers about requirements the profile lacks and the texts the AI makes of them are deleted in the same way. The copy of a resume you print is deleted once it is printed, and the finished PDF within 7 days, even if you delete the profile earlier. A PDF made for the readers of your link is kept for up to 7 days for the next readers; it is deleted together with the link, and within minutes after you change the resume. None of these gets into our backups, only into the copies of the server Contabo keeps for 10 days. An account a company made for you is deleted by the company.",
+          "We keep your data until you delete it or your account. You can delete the account on the Account page of the workspace; this removes your account, profiles, resumes, requests for paid plans and feedback right away, or within minutes if part of the service is down. To withdraw only a request for a paid plan or a feedback message, write to {email}. Sign-in sessions and email codes are deleted within about two days after they stop working. An imported file is deleted as soon as it is read, usually within minutes and at the latest after about a day; the text read from it, if you do not save it, after 7 days. When the managers of a company upload many files at once, what was read from each, JSON files included, is kept until one of them decides on it, for 7 days at most. When you send a vacancy, your wishes and the copy of the profile are deleted as soon as the AI has answered, usually within a minute and at the latest after about a day; the suggested edits, with the notes on your wishes, after 7 days, or earlier when you save them into the same profile, ask for new ones for it or delete it. A cover letter is deleted after 30 days, or earlier when you delete it or the profile. The text of a vacancy is deleted within 7 days after the edits were made, and with the letter if you asked for one. Your answers about requirements the profile lacks and the texts the AI makes of them are deleted in the same way. The copy of a resume you print is deleted once it is printed, and the finished PDF within 7 days, even if you delete the profile earlier. A PDF made for the readers of your link is kept for up to 7 days for the next readers; it is deleted together with the link, and within minutes after you change the resume. None of these gets into our backups, only into the copies of the server Contabo keeps for 10 days. An account a company made for you is deleted by the company.",
           "A request of a company for a plan is deleted a year after it was sent, or earlier if you write to {email}.",
           "After that, this remains:",
           "If you do not confirm your email after signing up, we delete the account within about eight days."

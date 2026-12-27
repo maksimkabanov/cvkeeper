@@ -4,6 +4,8 @@ import {
   ClaudeResumeExtractor,
   INPUT_TOKENS_MAX,
 } from './claude-resume-extractor';
+import { docxOf, p } from '../../test/docx-file';
+import { TEXT_MAX_LENGTH } from './docx/docx-part';
 
 const PDF = Buffer.from('%PDF-1.7 test');
 
@@ -99,6 +101,47 @@ describe('ClaudeResumeExtractor', () => {
       },
     });
   });
+
+  it('sends the text of a DOCX file, not the file', async () => {
+    create.mockResolvedValue(
+      answer({ isResume: true, resume: { basics: { name: 'Jane Doe' } } }),
+    );
+
+    await extractor.read(docxOf(p('Jane Doe') + p('Engineer')));
+
+    const [request] = create.mock.calls[0] as [
+      Anthropic.MessageCreateParamsNonStreaming,
+    ];
+    expect(request.messages[0].content[0]).toEqual({
+      type: 'document',
+      source: {
+        type: 'text',
+        media_type: 'text/plain',
+        data: 'Jane Doe\nEngineer',
+      },
+    });
+  });
+
+  it.each([
+    ['TOO_LONG', docxOf(p('a'.repeat(TEXT_MAX_LENGTH + 1)))],
+    ['NOT_A_RESUME', docxOf(p(''))],
+    [
+      'UNREADABLE',
+      docxOf('', { files: { 'word/document.xml': '<w>Jane Doe' } }),
+    ],
+  ])(
+    'blames a DOCX file before asking the model: %s',
+    async (problem, file) => {
+      const error: unknown = await extractor
+        .read(file)
+        .catch((e: unknown) => e);
+
+      expect(error).toMatchObject({ problem });
+      // A cause is logged, and it may quote the file
+      expect(error).not.toHaveProperty('cause');
+      expect(countTokens).not.toHaveBeenCalled();
+    },
+  );
 
   it('refuses a long file before paying for it', async () => {
     countTokens.mockResolvedValue({ input_tokens: INPUT_TOKENS_MAX + 1 });

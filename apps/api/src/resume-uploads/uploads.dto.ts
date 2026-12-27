@@ -48,11 +48,12 @@ export class UploadDto extends PickType(ParseJobDto, [
 
 export class UploadListDto {
   @ApiProperty({
-    description: 'False when reading PDFs is switched off; JSON files still go',
+    description:
+      'False when reading PDF and DOCX files is switched off; JSON files still go',
   })
   readsPdf: boolean;
 
-  @ApiProperty({ description: 'Largest PDF in bytes' })
+  @ApiProperty({ description: 'Largest PDF or DOCX file in bytes' })
   maxPdfBytes: number;
 
   @ApiProperty({ description: 'Largest JSON file in bytes' })
@@ -61,15 +62,20 @@ export class UploadListDto {
   @ApiProperty({ description: 'How many files may wait here at a time' })
   maxFiles: number;
 
-  @ApiProperty({ description: 'PDFs the company may read in a period' })
+  @ApiProperty({
+    description: 'PDF and DOCX files the company may read in a period',
+  })
   limit: number;
 
-  @ApiProperty({ description: 'PDFs the company may still read now' })
+  @ApiProperty({
+    description: 'PDF and DOCX files the company may still read now',
+  })
   remaining: number;
 
   @ApiPropertyOptional({
     type: () => LimitReachedDto,
-    description: 'The limit that would refuse a PDF now, if one would',
+    description:
+      'The limit that would refuse a PDF or DOCX file now, if one would',
   })
   refusal?: LimitReachedDto;
 

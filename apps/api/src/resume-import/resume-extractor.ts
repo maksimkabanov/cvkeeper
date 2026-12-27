@@ -1,6 +1,6 @@
 /** Why a file cannot become a profile, when the file itself is the reason. */
 export type ResumeFileProblem =
-  'NOT_A_PDF' | 'UNREADABLE' | 'TOO_LONG' | 'NOT_A_RESUME';
+  'WRONG_FORMAT' | 'OLD_WORD' | 'UNREADABLE' | 'TOO_LONG' | 'NOT_A_RESUME';
 
 /** `FAILED`: the file was not to blame. */
 export type ParseProblem = ResumeFileProblem | 'FAILED';
@@ -23,9 +23,9 @@ export abstract class ResumeExtractor {
   abstract readonly enabled: boolean;
 
   /**
-   * The document as written in the file: its values may break the rules of
+   * The document as written in a PDF or DOCX file: its values may break the rules of
    * `JsonResumeDto`. Throws `ResumeFileError` when the file is to blame and
    * `UnpaidModelError` when the model is not paid for.
    */
-  abstract read(pdf: Buffer): Promise<Record<string, unknown>>;
+  abstract read(file: Buffer): Promise<Record<string, unknown>>;
 }

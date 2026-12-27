@@ -1,5 +1,6 @@
 import { statusOf } from "../../profile-data/api";
 import { pdfProblemOf, type PdfProblem } from "../../profile-data/model/pdf-problem";
+import { isResumeFile } from "../../profile-data/model/resume-files";
 
 export type SendProblem = PdfProblem | { key: "type" } | { key: "full" };
 
@@ -14,21 +15,22 @@ export type Outgoing = {
 const AT_ONCE = 3;
 
 /** Problems of the file itself: it would be refused again. */
-const LASTING = ["type", "tooLarge", "NOT_A_PDF", "NOT_A_RESUME"];
+const LASTING = ["type", "tooLarge", "WRONG_FORMAT", "OLD_WORD", "NOT_A_RESUME"];
 
-/** Problems every other PDF would have too; a JSON file is not read by a model. */
-const OF_ALL_PDFS = ["limit", "attempts", "serviceLimit"];
+/** Problems every other file for the model would have too; a JSON file is not read by one. */
+const OF_ALL_RESUMES = ["limit", "attempts", "serviceLimit"];
 
 export const canRetry = ({ problem }: Outgoing) => problem !== undefined && !LASTING.includes(problem.key);
 
-export function fileKind({ name, type }: Pick<File, "name" | "type">): "pdf" | "json" | undefined {
-  if (type === "application/pdf" || /\.pdf$/i.test(name)) return "pdf";
-  if (type === "application/json" || /\.json$/i.test(name)) return "json";
+/** A "resume" is read by the model, JSON as it is. */
+export function fileKind(file: Pick<File, "name" | "type">): "resume" | "json" | undefined {
+  if (isResumeFile(file)) return "resume";
+  if (file.type === "application/json" || /\.json$/i.test(file.name)) return "json";
   return undefined;
 }
 
 /** How many bytes a file of each kind may have; without `json` such files are not taken. */
-type MaxBytes = { pdf: number; json?: number };
+type MaxBytes = { resume: number; json?: number };
 
 /** Why a file is not worth sending. */
 function problemOf(file: File, max: MaxBytes): SendProblem | undefined {
@@ -68,7 +70,7 @@ export function createSender(options: {
       const problem: SendProblem = statusOf(error) === 409 ? { key: "full" } : pdfProblemOf(error);
       const others = (item: Outgoing) =>
         item.state === "waiting" &&
-        (problem.key === "full" || (OF_ALL_PDFS.includes(problem.key) && fileKind(item.file) === "pdf"));
+        (problem.key === "full" || (OF_ALL_RESUMES.includes(problem.key) && fileKind(item.file) === "resume"));
       change((item) => item.key === key || others(item), "refused", problem);
     }
     if (!stopped) options.onAnswer();

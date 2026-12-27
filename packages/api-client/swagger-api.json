@@ -3781,7 +3781,7 @@
             "description": "The file is too large"
           },
           "422": {
-            "description": "The file is not a PDF",
+            "description": "The file is neither a PDF nor a DOCX document",
             "content": {
               "application/json": {
                 "schema": {
@@ -3806,7 +3806,7 @@
             "bearer": []
           }
         ],
-        "summary": "Put a PDF into the queue of files to read",
+        "summary": "Put a PDF or DOCX file into the queue of files to read",
         "tags": [
           "Resume import"
         ]
@@ -3948,7 +3948,7 @@
             "description": "The file is too large"
           },
           "422": {
-            "description": "Neither a PDF nor a JSON document",
+            "description": "Neither a PDF nor a DOCX or JSON document",
             "content": {
               "application/json": {
                 "schema": {
@@ -3973,7 +3973,7 @@
             "bearer": []
           }
         ],
-        "summary": "Upload one of the resume files, a PDF or a JSON Resume document",
+        "summary": "Upload one of the resume files, a PDF, DOCX or JSON Resume document",
         "tags": [
           "Resume uploads"
         ]
@@ -8977,7 +8977,8 @@
           "problem": {
             "type": "string",
             "enum": [
-              "NOT_A_PDF",
+              "WRONG_FORMAT",
+              "OLD_WORD",
               "UNREADABLE",
               "TOO_LONG",
               "NOT_A_RESUME",
@@ -9056,7 +9057,7 @@
           "file": {
             "type": "string",
             "format": "binary",
-            "description": "One PDF"
+            "description": "One PDF or Word file (DOCX)"
           }
         },
         "required": [
@@ -9076,7 +9077,8 @@
           "code": {
             "type": "string",
             "enum": [
-              "NOT_A_PDF",
+              "WRONG_FORMAT",
+              "OLD_WORD",
               "UNREADABLE",
               "TOO_LONG",
               "NOT_A_RESUME"
@@ -9161,7 +9163,8 @@
           "problem": {
             "type": "string",
             "enum": [
-              "NOT_A_PDF",
+              "WRONG_FORMAT",
+              "OLD_WORD",
               "UNREADABLE",
               "TOO_LONG",
               "NOT_A_RESUME",
@@ -9203,11 +9206,11 @@
         "properties": {
           "readsPdf": {
             "type": "boolean",
-            "description": "False when reading PDFs is switched off; JSON files still go"
+            "description": "False when reading PDF and DOCX files is switched off; JSON files still go"
           },
           "maxPdfBytes": {
             "type": "number",
-            "description": "Largest PDF in bytes"
+            "description": "Largest PDF or DOCX file in bytes"
           },
           "maxJsonBytes": {
             "type": "number",
@@ -9219,14 +9222,14 @@
           },
           "limit": {
             "type": "number",
-            "description": "PDFs the company may read in a period"
+            "description": "PDF and DOCX files the company may read in a period"
           },
           "remaining": {
             "type": "number",
-            "description": "PDFs the company may still read now"
+            "description": "PDF and DOCX files the company may still read now"
           },
           "refusal": {
-            "description": "The limit that would refuse a PDF now, if one would",
+            "description": "The limit that would refuse a PDF or DOCX file now, if one would",
             "allOf": [
               {
                 "$ref": "#/components/schemas/LimitReachedDto"

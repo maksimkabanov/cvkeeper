@@ -15,7 +15,7 @@ describe("sourceOfPdfProblem", () => {
   it("offers plans only for limits that a plan raises", () => {
     expect(sourceOfPdfProblem("limit")).toBe("PARSES");
     expect(sourceOfPdfProblem("profiles")).toBe("PROFILES");
-    for (const key of ["attempts", "serviceLimit", "busy", "NOT_A_PDF"]) {
+    for (const key of ["attempts", "serviceLimit", "busy", "WRONG_FORMAT"]) {
       expect(sourceOfPdfProblem(key)).toBeUndefined();
     }
   });
