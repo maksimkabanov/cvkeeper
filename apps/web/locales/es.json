@@ -256,7 +256,7 @@
       "items": [
         {
           "title": "Gratis y sin tarjeta",
-          "text": "5 versiones y, cada 30 días, 20 PDF, 3 importaciones de PDF y adaptación a 3 ofertas."
+          "text": "5 versiones y, cada 30 días, 20 PDF, 3 importaciones de PDF y 3 currículums adaptados o cartas de presentación."
         },
         {
           "title": "Llévatelo o bórralo",
@@ -361,7 +361,7 @@
       "text": "Empresas, puestos, fechas y estudios. Cambia lo que cuentas y en qué orden, no lo que pasó. La IA de cvkeeper sigue la misma regla: no toca esos campos.",
       "link": "Qué hace aquí la IA y qué no"
     },
-    "limit": "Adaptar el currículum a 3 ofertas cada 30 días es gratis. A mano puedes hacer tantas versiones como quepan en 5 perfiles."
+    "limit": "3 currículums adaptados o cartas de presentación cada 30 días son gratis. A mano puedes hacer tantas versiones como quepan en 5 perfiles."
   },
   "business": {
     "title": "Currículums sin nombres,",
@@ -842,7 +842,7 @@
         "title": "Cómo adaptar el currículum a una oferta",
         "paragraphs": [
           "Pega el texto de la oferta y la IA lo compara con tu perfil. Busca lo que tienes pero es fácil pasar por alto y propone cambios: una línea más clara sobre un proyecto, una palabra clave, otro resumen. Junto a cada cambio ves qué pide la oferta y de qué parte de tu perfil sale.",
-          "Aceptas, editas o rechazas cada cambio y guardas el resultado como copia, así que el perfil principal se queda como estaba. Leer una oferta suele llevar entre 10 y 20 segundos, y 3 ofertas cada 30 días son gratis.",
+          "Aceptas, editas o rechazas cada cambio y guardas el resultado como copia, así que el perfil principal se queda como estaba. Leer una oferta suele llevar entre 10 y 20 segundos, y 3 currículums adaptados o cartas de presentación cada 30 días son gratis.",
           "También puedes hacerlo a mano: copia el perfil, sube los proyectos que importan y quita lo que no viene al caso. Los perfiles se pueden agrupar por oferta. Si hay que cambiar una expresión en varios, buscar y reemplazar muestra cada cambio antes de guardarlo."
         ]
       },
@@ -850,9 +850,9 @@
         "id": "ai",
         "title": "Qué hace aquí la IA y qué no",
         "paragraphs": [
-          "La IA ayuda en dos cosas, y solo cuando lo pides: lee un PDF que subes y propone cambios para una oferta. De ambas se encarga Claude, un modelo de Anthropic.",
+          "La IA ayuda en tres cosas, y solo cuando lo pides: lee un PDF que subes, propone cambios para una oferta y escribe una carta de presentación. De todas se encarga Claude, un modelo de Anthropic.",
           "Al adaptar un perfil no toca empresas, puestos, fechas ni estudios. Un cambio con una cifra o una tecnología que no está en la parte del perfil en la que se basa se descarta antes de que lo veas. Lo que pide la oferta y no está en tu perfil se convierte en una pregunta: si lo has hecho, cuenta dónde, con tus propias palabras.",
-          "Aun así, la IA puede decir más de lo que hiciste: «ayudé» puede convertirse en «dirigí». Por eso, lee cada cambio y acepta solo lo que sea cierto. Para adaptar un perfil no enviamos los campos con tu nombre, contactos, foto y enlaces, pero sí lo que hayas escrito en otros textos. Anthropic no entrena sus modelos con estos datos."
+          "Aun así, la IA puede decir más de lo que hiciste: «ayudé» puede convertirse en «dirigí». Por eso, lee cada cambio y cada carta y quédate solo con lo que sea cierto. Para adaptar un perfil o escribir una carta no enviamos los campos con tu nombre, contactos, foto y enlaces, pero sí lo que hayas escrito en otros textos. Anthropic no entrena sus modelos con estos datos."
         ]
       },
       {
@@ -982,7 +982,7 @@
         },
         {
           "label": "Límites gratuitos",
-          "value": "5 perfiles, 5 enlaces a currículums; cada 30 días, 20 PDF, 3 importaciones de PDF y adaptación a 3 ofertas"
+          "value": "5 perfiles, 5 enlaces a currículums; cada 30 días, 20 PDF, 3 importaciones de PDF y 3 currículums adaptados o cartas de presentación"
         },
         {
           "label": "Para empresas",
@@ -990,7 +990,7 @@
         },
         {
           "label": "IA",
-          "value": "Claude, de Anthropic: lee un PDF y propone cambios para una oferta"
+          "value": "Claude, de Anthropic: lee un PDF, propone cambios para una oferta y escribe una carta de presentación"
         },
         {
           "label": "Plantillas",
@@ -1022,7 +1022,7 @@
     "business": {
       "title": "Cómo gana dinero cvkeeper",
       "paragraphs": [
-        "Hoy cvkeeper es gratuito y todavía no hay nada a la venta. Los planes de pago están en preparación: Plus por 3,99 € al mes, con límites más altos, y Plus con IA por 11,99 € al mes, que añade la adaptación a 100 ofertas cada 30 días. El IVA está incluido.",
+        "Hoy cvkeeper es gratuito y todavía no hay nada a la venta. Los planes de pago están en preparación: Plus por 3,99 € al mes, con límites más altos, y Plus con IA por 11,99 € al mes, que añade 100 currículums adaptados o cartas de presentación cada 30 días. El IVA está incluido.",
         "El dinero debe venir de quienes necesitan más, no de sus datos. No vendemos currículums, no los mostramos a reclutadores y no ponemos anuncios a su lado."
       ]
     },

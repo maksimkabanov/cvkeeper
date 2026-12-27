@@ -256,7 +256,7 @@
       "items": [
         {
           "title": "Free, no card needed",
-          "text": "5 versions, and in 30 days 20 PDFs, 3 PDF imports and tailoring to 3 vacancies."
+          "text": "5 versions, and in 30 days 20 PDFs, 3 PDF imports and 3 tailored resumes or cover letters."
         },
         {
           "title": "Take it or delete it",
@@ -361,7 +361,7 @@
       "text": "Employers, positions, dates and education. Change what you tell and in what order, not what happened. The AI of cvkeeper follows the same rule: it does not touch these fields.",
       "link": "What AI does here, and what it does not"
     },
-    "limit": "Tailoring to 3 vacancies in 30 days is free. By hand, you can make as many versions as fit into 5 profiles."
+    "limit": "3 tailored resumes or cover letters in 30 days are free. By hand, you can make as many versions as fit into 5 profiles."
   },
   "business": {
     "title": "Resumes without names,",
@@ -842,7 +842,7 @@
         "title": "How to tailor a resume to a vacancy",
         "paragraphs": [
           "Paste the text of the vacancy, and AI compares it with your profile. It looks for what you have but a reader could miss, and suggests edits: a clearer line about a project, a keyword, another summary. Beside each edit you see what the vacancy asks for and which part of your profile the edit comes from.",
-          "You accept, change or reject each edit, then save the result as a copy, so the main profile stays as it was. Reading a vacancy usually takes 10–20 seconds, and 3 vacancies in 30 days are free.",
+          "You accept, change or reject each edit, then save the result as a copy, so the main profile stays as it was. Reading a vacancy usually takes 10–20 seconds, and 3 tailored resumes or cover letters in 30 days are free.",
           "You can do it by hand too: copy the profile, move the right projects up and remove what does not matter for this job. Profiles can be grouped by vacancy. When a wording has to change in several of them, find and replace shows every change before it is saved."
         ]
       },
@@ -850,9 +850,9 @@
         "id": "ai",
         "title": "What AI does here, and what it does not",
         "paragraphs": [
-          "AI helps with two things, and only when you ask: it reads a PDF you upload, and it suggests edits for a vacancy. Both are done by Claude, a model made by Anthropic.",
+          "AI helps with three things, and only when you ask: it reads a PDF you upload, it suggests edits for a vacancy, and it writes a cover letter. All are done by Claude, a model made by Anthropic.",
           "Tailoring does not touch employers, positions, dates or education. An edit with a number or a technology that is missing from the part of your profile it is based on is dropped before you see it. What the vacancy asks for and your profile lacks becomes a question: if you have done it, say where, in your own words.",
-          "AI can still say more than you did: “helped” may turn into “led”. So read each edit and accept only what is true. For tailoring we do not send the fields with your name, contacts, photo and links, but what you wrote in other texts is sent. Anthropic does not train its models on this data."
+          "AI can still say more than you did: “helped” may turn into “led”. So read each edit and each letter, and keep only what is true. For tailoring and for letters we do not send the fields with your name, contacts, photo and links, but what you wrote in other texts is sent. Anthropic does not train its models on this data."
         ]
       },
       {
@@ -982,7 +982,7 @@
         },
         {
           "label": "Free limits",
-          "value": "5 profiles, 5 links to resumes; in 30 days 20 PDFs, 3 PDF imports and tailoring to 3 vacancies"
+          "value": "5 profiles, 5 links to resumes; in 30 days 20 PDFs, 3 PDF imports and 3 tailored resumes or cover letters"
         },
         {
           "label": "For companies",
@@ -990,7 +990,7 @@
         },
         {
           "label": "AI",
-          "value": "Claude by Anthropic: reads a PDF and suggests edits for a vacancy"
+          "value": "Claude by Anthropic: reads a PDF, suggests edits for a vacancy and writes a cover letter"
         },
         {
           "label": "Templates",
@@ -1022,7 +1022,7 @@
     "business": {
       "title": "How cvkeeper earns money",
       "paragraphs": [
-        "Today cvkeeper is free, and nothing is on sale yet. Paid plans are planned: Plus for €3.99 a month with higher limits, and Plus with AI for €11.99 a month, which adds tailoring to 100 vacancies in 30 days. Prices include VAT.",
+        "Today cvkeeper is free, and nothing is on sale yet. Paid plans are planned: Plus for €3.99 a month with higher limits, and Plus with AI for €11.99 a month, which adds 100 tailored resumes or cover letters in 30 days. Prices include VAT.",
         "Money is meant to come from people who need more, not from their data. We do not sell resumes, do not show them to recruiters and do not place ads next to them."
       ]
     },

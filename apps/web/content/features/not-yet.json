@@ -3,19 +3,19 @@
   "en": {
     "title": "What cvkeeper cannot do yet",
     "question": "What should I not count on?",
-    "answer": "There are no Word files, cover letters, translation of your text or templates of your own. We say it here so that you do not have to look for it.",
-    "search": "word doc docx cover letter motivation translate custom template own design google docs mobile app missing"
+    "answer": "There are no Word files, translation of your text or templates of your own. We say it here so that you do not have to look for it.",
+    "search": "word doc docx translate custom template own design google docs mobile app missing"
   },
   "es": {
     "title": "Lo que cvkeeper aún no hace",
     "question": "¿Con qué no debo contar?",
-    "answer": "No hay archivos de Word, cartas de presentación, traducción del texto ni plantillas propias. Lo decimos aquí para que no tengas que buscarlo.",
-    "search": "word doc docx carta de presentación motivación traducir plantilla personalizada diseño propio google docs aplicación móvil falta"
+    "answer": "No hay archivos de Word, traducción del texto ni plantillas propias. Lo decimos aquí para que no tengas que buscarlo.",
+    "search": "word doc docx traducir plantilla personalizada diseño propio google docs aplicación móvil falta"
   },
   "ru": {
     "title": "Чего cvkeeper пока не умеет",
     "question": "На что не стоит рассчитывать?",
-    "answer": "Нет файлов Word, сопроводительных писем, перевода текста и собственных шаблонов. Говорим сразу, чтобы вы не искали.",
-    "search": "ворд word doc docx сопроводительное письмо мотивационное перевести свой шаблон собственный дизайн google docs мобильное приложение нет"
+    "answer": "Нет файлов Word, перевода текста и собственных шаблонов. Говорим сразу, чтобы вы не искали.",
+    "search": "ворд word doc docx перевести свой шаблон собственный дизайн google docs мобильное приложение нет"
   }
 }
