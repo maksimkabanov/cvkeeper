@@ -1090,6 +1090,30 @@
       "done": "The profile is linked: {name}. The employee does not see it until you share it.",
       "taken": "This profile already has an employee, or it was deleted."
     },
+    "fromProfiles": {
+      "title": "Create employees",
+      "choose": "Only profiles without an employee can be chosen.",
+      "back": "Change the choice",
+      "description": "One employee for each person, with all their profiles. Check everyone before saving: nobody is invited, and employees do not see the profiles until you share them.",
+      "profiles": "Profiles: {titles}",
+      "count": "New employees: {added}. Profiles to link: {profiles}",
+      "create": "Create employees",
+      "link": "Link the profiles",
+      "over": "The plan has no room for {count} of them. Leave some out or choose a larger plan.",
+      "nobody": "The chosen profiles already have employees, or they were deleted.",
+      "left": "Left out, as they already have an employee or were deleted: {count}",
+      "apart": "These are different people",
+      "several": "Several employees are alike: {names}. Choose one of them, or tick the box to add a new one.",
+      "emailHint": "From the resume: is it a work email?",
+      "problem": {
+        "noName": "Enter a name, or the profile is left out.",
+        "wrongEmail": "This is not an email address.",
+        "usedEmail": "Another person has this email already."
+      },
+      "done": "New employees: {added}. Linked profiles: {profiles}",
+      "refused": "Some names or emails were not accepted, or an employee was deleted. Nothing is saved: check the list.",
+      "failed": "Could not save. Look at the list again: it shows the profiles that still have no employee."
+    },
     "import": {
       "open": "Import from CSV",
       "title": "Import employees from CSV",

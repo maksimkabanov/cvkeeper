@@ -1090,6 +1090,30 @@
       "done": "El perfil está vinculado: {name}. El empleado no lo verá hasta que lo compartas.",
       "taken": "Este perfil ya tiene un empleado o se ha eliminado."
     },
+    "fromProfiles": {
+      "title": "Crear empleados",
+      "choose": "Solo se pueden elegir perfiles sin empleado.",
+      "back": "Cambiar la selección",
+      "description": "Un empleado por persona, con todos sus perfiles. Revisa la lista antes de guardar: no se envían invitaciones y los empleados no ven los perfiles hasta que los compartas.",
+      "profiles": "Perfiles: {titles}",
+      "count": "Empleados nuevos: {added}. Perfiles por vincular: {profiles}",
+      "create": "Crear empleados",
+      "link": "Vincular los perfiles",
+      "over": "En el plan no hay sitio para {count} de ellos. Quita a alguien o elige un plan mayor.",
+      "nobody": "Los perfiles elegidos ya tienen empleado o se han eliminado.",
+      "left": "Omitidos porque ya tienen empleado o se han eliminado: {count}",
+      "apart": "Son personas distintas",
+      "several": "Hay varios empleados parecidos: {names}. Elige uno de ellos o marca la casilla para añadir uno nuevo.",
+      "emailHint": "Del currículum: ¿es el correo de trabajo?",
+      "problem": {
+        "noName": "Escribe un nombre o el perfil se omitirá.",
+        "wrongEmail": "No es una dirección de correo.",
+        "usedEmail": "Otra persona ya tiene este correo."
+      },
+      "done": "Empleados nuevos: {added}. Perfiles vinculados: {profiles}",
+      "refused": "Algunos nombres o correos no se han aceptado, o se ha eliminado un empleado. No se ha guardado nada: revisa la lista.",
+      "failed": "No se ha podido guardar. Mira la lista de nuevo: muestra los perfiles que siguen sin empleado."
+    },
     "import": {
       "open": "Importar de CSV",
       "title": "Importar empleados de un CSV",
