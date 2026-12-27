@@ -1,0 +1,20 @@
+{
+  "en": {
+    "title": "Write a resume from scratch",
+    "question": "Where do I start if I have nothing?",
+    "answer": "Choose “Start from scratch”: the app takes you through the sections every resume needs, one at a time, and then shows the finished page.",
+    "search": "new blank empty first create begin beginner student guide wizard example help write"
+  },
+  "es": {
+    "title": "Escribir un currículum desde cero",
+    "question": "¿Por dónde empiezo si no tengo nada?",
+    "answer": "Elige «Empezar desde cero»: la aplicación te lleva por las secciones que todo currículum necesita, una a una, y al final muestra la página terminada.",
+    "search": "nuevo vacío blanco primero crear comenzar principiante estudiante guía asistente ejemplo ayuda redactar"
+  },
+  "ru": {
+    "title": "Написать резюме с нуля",
+    "question": "С чего начать, если ничего нет?",
+    "answer": "Выберите «Начать с нуля»: приложение проведёт по разделам, которые нужны в любом резюме, по одному за раз, а потом покажет готовую страницу.",
+    "search": "новое пустое первое создать составить начинающий студент без опыта мастер подсказки пример помощь"
+  }
+}

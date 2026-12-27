@@ -1,0 +1,20 @@
+{
+  "en": {
+    "title": "Keep a version for every company",
+    "question": "How do I change a resume for one job only?",
+    "answer": "Choose “Duplicate” in the menu of a profile and change the copy: the original stays as it was. Group the copies by vacancy, and the right one is easy to find. An account can have 5 profiles.",
+    "search": "copy duplicate several many multiple variants group folder sort list limit how many resumes"
+  },
+  "es": {
+    "title": "Tener una versión para cada empresa",
+    "question": "¿Cómo cambio el currículum solo para una oferta?",
+    "answer": "Elige «Duplicar» en el menú de un perfil y cambia la copia: el original se queda como estaba. Agrupa las copias por vacante y encontrarás enseguida la que buscas. Una cuenta puede tener 5 perfiles.",
+    "search": "copia copiar duplicar varios muchos variantes grupo carpeta ordenar lista límite cuántos currículums"
+  },
+  "ru": {
+    "title": "Держать версию для каждой компании",
+    "question": "Как изменить резюме только под одну вакансию?",
+    "answer": "Выберите «Дублировать» в меню профиля и поправьте копию: исходный профиль останется прежним. Сгруппируйте копии по вакансиям, и нужная найдётся быстро. В аккаунте может быть 5 профилей.",
+    "search": "копия копировать дублировать дубликат несколько много разные варианты группа папка сортировка список лимит сколько резюме"
+  }
+}

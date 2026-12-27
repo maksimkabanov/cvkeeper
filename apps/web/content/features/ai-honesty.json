@@ -1,0 +1,21 @@
+{
+  "more": "about#ai",
+  "en": {
+    "title": "AI that does not make things up",
+    "question": "Can AI add experience I do not have?",
+    "answer": "It is told not to. Edits with a number or a technology your profile does not support are dropped before you see them, and what you lack becomes a question. A wording can still say more than you did, so read each edit before you accept it.",
+    "search": "invent fake lie hallucinate wrong false trust artificial intelligence claude anthropic chatgpt model train"
+  },
+  "es": {
+    "title": "Una IA que no inventa",
+    "question": "¿Puede la IA añadir experiencia que no tengo?",
+    "answer": "Tiene instrucciones de no hacerlo. Los cambios con una cifra o una tecnología que tu perfil no respalda se descartan antes de que los veas, y lo que te falta se convierte en una pregunta. Aun así, una frase puede decir más de lo que hiciste: lee cada cambio antes de aceptarlo.",
+    "search": "inventar mentir falso error alucinación inteligencia artificial claude anthropic chatgpt modelo entrenar"
+  },
+  "ru": {
+    "title": "ИИ, который не выдумывает",
+    "question": "Может ли ИИ приписать мне лишний опыт?",
+    "answer": "Ему это запрещено. Правки с числом или технологией, которых профиль не подтверждает, отбрасываются до того, как вы их увидите, а чего у вас нет, станет вопросом. Формулировка всё же может сказать больше, чем было, поэтому читайте каждую правку, прежде чем принять.",
+    "search": "придумать выдумать врать ложь обман ошибка галлюцинации нейросеть искусственный интеллект claude anthropic чатгпт chatgpt модель обучение"
+  }
+}

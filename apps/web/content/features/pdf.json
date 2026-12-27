@@ -1,0 +1,20 @@
+{
+  "en": {
+    "title": "Download a tidy PDF",
+    "question": "Will the page breaks move?",
+    "answer": "The PDF is printed from the pages you see on the screen, in A4, and a project that fits on a page is not cut in two. 20 PDFs in 30 days are free.",
+    "search": "export print save file a4 page break paper word docx download limit"
+  },
+  "es": {
+    "title": "Descargar un PDF cuidado",
+    "question": "¿Se moverán los saltos de página?",
+    "answer": "El PDF se imprime a partir de las páginas que ves en pantalla, en A4, y un proyecto que cabe en una página no se corta en dos. 20 PDF cada 30 días son gratis.",
+    "search": "exportar imprimir guardar archivo a4 salto papel word docx descarga límite"
+  },
+  "ru": {
+    "title": "Скачать аккуратный PDF",
+    "question": "Не съедут ли страницы?",
+    "answer": "PDF печатается с тех же страниц, что вы видите на экране, в формате A4. Проект, который помещается на страницу, не разрывается надвое. 20 PDF за 30 дней бесплатны.",
+    "search": "экспорт печать распечатать сохранить файл пдф а4 разрыв бумага ворд word docx скачивание лимит"
+  }
+}
