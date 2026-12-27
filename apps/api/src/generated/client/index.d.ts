@@ -14435,6 +14435,7 @@ export namespace Prisma {
     id: string | null
     title: string | null
     project: string | null
+    isMain: boolean | null
     createdById: string | null
     organizationId: string | null
     employeeId: string | null
@@ -14448,6 +14449,7 @@ export namespace Prisma {
     id: string | null
     title: string | null
     project: string | null
+    isMain: boolean | null
     createdById: string | null
     organizationId: string | null
     employeeId: string | null
@@ -14462,6 +14464,7 @@ export namespace Prisma {
     title: number
     project: number
     content: number
+    isMain: number
     look: number
     createdById: number
     organizationId: number
@@ -14478,6 +14481,7 @@ export namespace Prisma {
     id?: true
     title?: true
     project?: true
+    isMain?: true
     createdById?: true
     organizationId?: true
     employeeId?: true
@@ -14491,6 +14495,7 @@ export namespace Prisma {
     id?: true
     title?: true
     project?: true
+    isMain?: true
     createdById?: true
     organizationId?: true
     employeeId?: true
@@ -14505,6 +14510,7 @@ export namespace Prisma {
     title?: true
     project?: true
     content?: true
+    isMain?: true
     look?: true
     createdById?: true
     organizationId?: true
@@ -14593,6 +14599,7 @@ export namespace Prisma {
     title: string
     project: string
     content: JsonValue
+    isMain: boolean
     look: JsonValue | null
     createdById: string
     organizationId: string | null
@@ -14625,6 +14632,7 @@ export namespace Prisma {
     title?: boolean
     project?: boolean
     content?: boolean
+    isMain?: boolean
     look?: boolean
     createdById?: boolean
     organizationId?: boolean
@@ -14651,6 +14659,7 @@ export namespace Prisma {
     title?: boolean
     project?: boolean
     content?: boolean
+    isMain?: boolean
     look?: boolean
     createdById?: boolean
     organizationId?: boolean
@@ -14669,6 +14678,7 @@ export namespace Prisma {
     title?: boolean
     project?: boolean
     content?: boolean
+    isMain?: boolean
     look?: boolean
     createdById?: boolean
     organizationId?: boolean
@@ -14687,6 +14697,7 @@ export namespace Prisma {
     title?: boolean
     project?: boolean
     content?: boolean
+    isMain?: boolean
     look?: boolean
     createdById?: boolean
     organizationId?: boolean
@@ -14697,7 +14708,7 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type ProfileDataOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "title" | "project" | "content" | "look" | "createdById" | "organizationId" | "employeeId" | "visibility" | "employeeAccess" | "createdAt" | "updatedAt", ExtArgs["result"]["profileData"]>
+  export type ProfileDataOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "title" | "project" | "content" | "isMain" | "look" | "createdById" | "organizationId" | "employeeId" | "visibility" | "employeeAccess" | "createdAt" | "updatedAt", ExtArgs["result"]["profileData"]>
   export type ProfileDataInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     createdBy?: boolean | UserDefaultArgs<ExtArgs>
     organization?: boolean | ProfileData$organizationArgs<ExtArgs>
@@ -14744,6 +14755,10 @@ export namespace Prisma {
        */
       project: string
       content: Prisma.JsonValue
+      /**
+       * A manager marked it as one others start from; only in a company.
+       */
+      isMain: boolean
       /**
        * The template and its settings, see ResumeLookDto; empty until one is saved.
        */
@@ -15207,6 +15222,7 @@ export namespace Prisma {
     readonly title: FieldRef<"ProfileData", 'String'>
     readonly project: FieldRef<"ProfileData", 'String'>
     readonly content: FieldRef<"ProfileData", 'Json'>
+    readonly isMain: FieldRef<"ProfileData", 'Boolean'>
     readonly look: FieldRef<"ProfileData", 'Json'>
     readonly createdById: FieldRef<"ProfileData", 'String'>
     readonly organizationId: FieldRef<"ProfileData", 'String'>
@@ -27188,6 +27204,7 @@ export namespace Prisma {
     title: 'title',
     project: 'project',
     content: 'content',
+    isMain: 'isMain',
     look: 'look',
     createdById: 'createdById',
     organizationId: 'organizationId',
@@ -28276,6 +28293,7 @@ export namespace Prisma {
     title?: StringFilter<"ProfileData"> | string
     project?: StringFilter<"ProfileData"> | string
     content?: JsonFilter<"ProfileData">
+    isMain?: BoolFilter<"ProfileData"> | boolean
     look?: JsonNullableFilter<"ProfileData">
     createdById?: StringFilter<"ProfileData"> | string
     organizationId?: StringNullableFilter<"ProfileData"> | string | null
@@ -28301,6 +28319,7 @@ export namespace Prisma {
     title?: SortOrder
     project?: SortOrder
     content?: SortOrder
+    isMain?: SortOrder
     look?: SortOrderInput | SortOrder
     createdById?: SortOrder
     organizationId?: SortOrderInput | SortOrder
@@ -28329,6 +28348,7 @@ export namespace Prisma {
     title?: StringFilter<"ProfileData"> | string
     project?: StringFilter<"ProfileData"> | string
     content?: JsonFilter<"ProfileData">
+    isMain?: BoolFilter<"ProfileData"> | boolean
     look?: JsonNullableFilter<"ProfileData">
     createdById?: StringFilter<"ProfileData"> | string
     organizationId?: StringNullableFilter<"ProfileData"> | string | null
@@ -28354,6 +28374,7 @@ export namespace Prisma {
     title?: SortOrder
     project?: SortOrder
     content?: SortOrder
+    isMain?: SortOrder
     look?: SortOrderInput | SortOrder
     createdById?: SortOrder
     organizationId?: SortOrderInput | SortOrder
@@ -28375,6 +28396,7 @@ export namespace Prisma {
     title?: StringWithAggregatesFilter<"ProfileData"> | string
     project?: StringWithAggregatesFilter<"ProfileData"> | string
     content?: JsonWithAggregatesFilter<"ProfileData">
+    isMain?: BoolWithAggregatesFilter<"ProfileData"> | boolean
     look?: JsonNullableWithAggregatesFilter<"ProfileData">
     createdById?: StringWithAggregatesFilter<"ProfileData"> | string
     organizationId?: StringNullableWithAggregatesFilter<"ProfileData"> | string | null
@@ -29935,6 +29957,7 @@ export namespace Prisma {
     title: string
     project?: string
     content: JsonNullValueInput | InputJsonValue
+    isMain?: boolean
     look?: NullableJsonNullValueInput | InputJsonValue
     visibility?: $Enums.ProfileVisibility
     employeeAccess?: $Enums.EmployeeAccess
@@ -29957,6 +29980,7 @@ export namespace Prisma {
     title: string
     project?: string
     content: JsonNullValueInput | InputJsonValue
+    isMain?: boolean
     look?: NullableJsonNullValueInput | InputJsonValue
     createdById: string
     organizationId?: string | null
@@ -29979,6 +30003,7 @@ export namespace Prisma {
     title?: StringFieldUpdateOperationsInput | string
     project?: StringFieldUpdateOperationsInput | string
     content?: JsonNullValueInput | InputJsonValue
+    isMain?: BoolFieldUpdateOperationsInput | boolean
     look?: NullableJsonNullValueInput | InputJsonValue
     visibility?: EnumProfileVisibilityFieldUpdateOperationsInput | $Enums.ProfileVisibility
     employeeAccess?: EnumEmployeeAccessFieldUpdateOperationsInput | $Enums.EmployeeAccess
@@ -30001,6 +30026,7 @@ export namespace Prisma {
     title?: StringFieldUpdateOperationsInput | string
     project?: StringFieldUpdateOperationsInput | string
     content?: JsonNullValueInput | InputJsonValue
+    isMain?: BoolFieldUpdateOperationsInput | boolean
     look?: NullableJsonNullValueInput | InputJsonValue
     createdById?: StringFieldUpdateOperationsInput | string
     organizationId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -30023,6 +30049,7 @@ export namespace Prisma {
     title: string
     project?: string
     content: JsonNullValueInput | InputJsonValue
+    isMain?: boolean
     look?: NullableJsonNullValueInput | InputJsonValue
     createdById: string
     organizationId?: string | null
@@ -30038,6 +30065,7 @@ export namespace Prisma {
     title?: StringFieldUpdateOperationsInput | string
     project?: StringFieldUpdateOperationsInput | string
     content?: JsonNullValueInput | InputJsonValue
+    isMain?: BoolFieldUpdateOperationsInput | boolean
     look?: NullableJsonNullValueInput | InputJsonValue
     visibility?: EnumProfileVisibilityFieldUpdateOperationsInput | $Enums.ProfileVisibility
     employeeAccess?: EnumEmployeeAccessFieldUpdateOperationsInput | $Enums.EmployeeAccess
@@ -30050,6 +30078,7 @@ export namespace Prisma {
     title?: StringFieldUpdateOperationsInput | string
     project?: StringFieldUpdateOperationsInput | string
     content?: JsonNullValueInput | InputJsonValue
+    isMain?: BoolFieldUpdateOperationsInput | boolean
     look?: NullableJsonNullValueInput | InputJsonValue
     createdById?: StringFieldUpdateOperationsInput | string
     organizationId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -31850,6 +31879,7 @@ export namespace Prisma {
     title?: SortOrder
     project?: SortOrder
     content?: SortOrder
+    isMain?: SortOrder
     look?: SortOrder
     createdById?: SortOrder
     organizationId?: SortOrder
@@ -31864,6 +31894,7 @@ export namespace Prisma {
     id?: SortOrder
     title?: SortOrder
     project?: SortOrder
+    isMain?: SortOrder
     createdById?: SortOrder
     organizationId?: SortOrder
     employeeId?: SortOrder
@@ -31877,6 +31908,7 @@ export namespace Prisma {
     id?: SortOrder
     title?: SortOrder
     project?: SortOrder
+    isMain?: SortOrder
     createdById?: SortOrder
     organizationId?: SortOrder
     employeeId?: SortOrder
@@ -35032,6 +35064,7 @@ export namespace Prisma {
     title: string
     project?: string
     content: JsonNullValueInput | InputJsonValue
+    isMain?: boolean
     look?: NullableJsonNullValueInput | InputJsonValue
     visibility?: $Enums.ProfileVisibility
     employeeAccess?: $Enums.EmployeeAccess
@@ -35053,6 +35086,7 @@ export namespace Prisma {
     title: string
     project?: string
     content: JsonNullValueInput | InputJsonValue
+    isMain?: boolean
     look?: NullableJsonNullValueInput | InputJsonValue
     organizationId?: string | null
     employeeId?: string | null
@@ -35455,6 +35489,7 @@ export namespace Prisma {
     title?: StringFilter<"ProfileData"> | string
     project?: StringFilter<"ProfileData"> | string
     content?: JsonFilter<"ProfileData">
+    isMain?: BoolFilter<"ProfileData"> | boolean
     look?: JsonNullableFilter<"ProfileData">
     createdById?: StringFilter<"ProfileData"> | string
     organizationId?: StringNullableFilter<"ProfileData"> | string | null
@@ -35779,6 +35814,7 @@ export namespace Prisma {
     title: string
     project?: string
     content: JsonNullValueInput | InputJsonValue
+    isMain?: boolean
     look?: NullableJsonNullValueInput | InputJsonValue
     visibility?: $Enums.ProfileVisibility
     employeeAccess?: $Enums.EmployeeAccess
@@ -35800,6 +35836,7 @@ export namespace Prisma {
     title: string
     project?: string
     content: JsonNullValueInput | InputJsonValue
+    isMain?: boolean
     look?: NullableJsonNullValueInput | InputJsonValue
     createdById: string
     employeeId?: string | null
@@ -36504,6 +36541,7 @@ export namespace Prisma {
     title: string
     project?: string
     content: JsonNullValueInput | InputJsonValue
+    isMain?: boolean
     look?: NullableJsonNullValueInput | InputJsonValue
     visibility?: $Enums.ProfileVisibility
     employeeAccess?: $Enums.EmployeeAccess
@@ -36525,6 +36563,7 @@ export namespace Prisma {
     title: string
     project?: string
     content: JsonNullValueInput | InputJsonValue
+    isMain?: boolean
     look?: NullableJsonNullValueInput | InputJsonValue
     createdById: string
     organizationId?: string | null
@@ -37640,6 +37679,7 @@ export namespace Prisma {
     title: string
     project?: string
     content: JsonNullValueInput | InputJsonValue
+    isMain?: boolean
     look?: NullableJsonNullValueInput | InputJsonValue
     visibility?: $Enums.ProfileVisibility
     employeeAccess?: $Enums.EmployeeAccess
@@ -37661,6 +37701,7 @@ export namespace Prisma {
     title: string
     project?: string
     content: JsonNullValueInput | InputJsonValue
+    isMain?: boolean
     look?: NullableJsonNullValueInput | InputJsonValue
     createdById: string
     organizationId?: string | null
@@ -37698,6 +37739,7 @@ export namespace Prisma {
     title?: StringFieldUpdateOperationsInput | string
     project?: StringFieldUpdateOperationsInput | string
     content?: JsonNullValueInput | InputJsonValue
+    isMain?: BoolFieldUpdateOperationsInput | boolean
     look?: NullableJsonNullValueInput | InputJsonValue
     visibility?: EnumProfileVisibilityFieldUpdateOperationsInput | $Enums.ProfileVisibility
     employeeAccess?: EnumEmployeeAccessFieldUpdateOperationsInput | $Enums.EmployeeAccess
@@ -37719,6 +37761,7 @@ export namespace Prisma {
     title?: StringFieldUpdateOperationsInput | string
     project?: StringFieldUpdateOperationsInput | string
     content?: JsonNullValueInput | InputJsonValue
+    isMain?: BoolFieldUpdateOperationsInput | boolean
     look?: NullableJsonNullValueInput | InputJsonValue
     createdById?: StringFieldUpdateOperationsInput | string
     organizationId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -37740,6 +37783,7 @@ export namespace Prisma {
     title: string
     project?: string
     content: JsonNullValueInput | InputJsonValue
+    isMain?: boolean
     look?: NullableJsonNullValueInput | InputJsonValue
     visibility?: $Enums.ProfileVisibility
     employeeAccess?: $Enums.EmployeeAccess
@@ -37761,6 +37805,7 @@ export namespace Prisma {
     title: string
     project?: string
     content: JsonNullValueInput | InputJsonValue
+    isMain?: boolean
     look?: NullableJsonNullValueInput | InputJsonValue
     createdById: string
     organizationId?: string | null
@@ -37837,6 +37882,7 @@ export namespace Prisma {
     title?: StringFieldUpdateOperationsInput | string
     project?: StringFieldUpdateOperationsInput | string
     content?: JsonNullValueInput | InputJsonValue
+    isMain?: BoolFieldUpdateOperationsInput | boolean
     look?: NullableJsonNullValueInput | InputJsonValue
     visibility?: EnumProfileVisibilityFieldUpdateOperationsInput | $Enums.ProfileVisibility
     employeeAccess?: EnumEmployeeAccessFieldUpdateOperationsInput | $Enums.EmployeeAccess
@@ -37858,6 +37904,7 @@ export namespace Prisma {
     title?: StringFieldUpdateOperationsInput | string
     project?: StringFieldUpdateOperationsInput | string
     content?: JsonNullValueInput | InputJsonValue
+    isMain?: BoolFieldUpdateOperationsInput | boolean
     look?: NullableJsonNullValueInput | InputJsonValue
     createdById?: StringFieldUpdateOperationsInput | string
     organizationId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -37988,6 +38035,7 @@ export namespace Prisma {
     title: string
     project?: string
     content: JsonNullValueInput | InputJsonValue
+    isMain?: boolean
     look?: NullableJsonNullValueInput | InputJsonValue
     visibility?: $Enums.ProfileVisibility
     employeeAccess?: $Enums.EmployeeAccess
@@ -38009,6 +38057,7 @@ export namespace Prisma {
     title: string
     project?: string
     content: JsonNullValueInput | InputJsonValue
+    isMain?: boolean
     look?: NullableJsonNullValueInput | InputJsonValue
     createdById: string
     organizationId?: string | null
@@ -38150,6 +38199,7 @@ export namespace Prisma {
     title?: StringFieldUpdateOperationsInput | string
     project?: StringFieldUpdateOperationsInput | string
     content?: JsonNullValueInput | InputJsonValue
+    isMain?: BoolFieldUpdateOperationsInput | boolean
     look?: NullableJsonNullValueInput | InputJsonValue
     visibility?: EnumProfileVisibilityFieldUpdateOperationsInput | $Enums.ProfileVisibility
     employeeAccess?: EnumEmployeeAccessFieldUpdateOperationsInput | $Enums.EmployeeAccess
@@ -38171,6 +38221,7 @@ export namespace Prisma {
     title?: StringFieldUpdateOperationsInput | string
     project?: StringFieldUpdateOperationsInput | string
     content?: JsonNullValueInput | InputJsonValue
+    isMain?: BoolFieldUpdateOperationsInput | boolean
     look?: NullableJsonNullValueInput | InputJsonValue
     createdById?: StringFieldUpdateOperationsInput | string
     organizationId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -38247,6 +38298,7 @@ export namespace Prisma {
     title: string
     project?: string
     content: JsonNullValueInput | InputJsonValue
+    isMain?: boolean
     look?: NullableJsonNullValueInput | InputJsonValue
     visibility?: $Enums.ProfileVisibility
     employeeAccess?: $Enums.EmployeeAccess
@@ -38268,6 +38320,7 @@ export namespace Prisma {
     title: string
     project?: string
     content: JsonNullValueInput | InputJsonValue
+    isMain?: boolean
     look?: NullableJsonNullValueInput | InputJsonValue
     createdById: string
     organizationId?: string | null
@@ -38389,6 +38442,7 @@ export namespace Prisma {
     title?: StringFieldUpdateOperationsInput | string
     project?: StringFieldUpdateOperationsInput | string
     content?: JsonNullValueInput | InputJsonValue
+    isMain?: BoolFieldUpdateOperationsInput | boolean
     look?: NullableJsonNullValueInput | InputJsonValue
     visibility?: EnumProfileVisibilityFieldUpdateOperationsInput | $Enums.ProfileVisibility
     employeeAccess?: EnumEmployeeAccessFieldUpdateOperationsInput | $Enums.EmployeeAccess
@@ -38410,6 +38464,7 @@ export namespace Prisma {
     title?: StringFieldUpdateOperationsInput | string
     project?: StringFieldUpdateOperationsInput | string
     content?: JsonNullValueInput | InputJsonValue
+    isMain?: BoolFieldUpdateOperationsInput | boolean
     look?: NullableJsonNullValueInput | InputJsonValue
     createdById?: StringFieldUpdateOperationsInput | string
     organizationId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -38515,6 +38570,7 @@ export namespace Prisma {
     title: string
     project?: string
     content: JsonNullValueInput | InputJsonValue
+    isMain?: boolean
     look?: NullableJsonNullValueInput | InputJsonValue
     visibility?: $Enums.ProfileVisibility
     employeeAccess?: $Enums.EmployeeAccess
@@ -38536,6 +38592,7 @@ export namespace Prisma {
     title: string
     project?: string
     content: JsonNullValueInput | InputJsonValue
+    isMain?: boolean
     look?: NullableJsonNullValueInput | InputJsonValue
     createdById: string
     organizationId?: string | null
@@ -38720,6 +38777,7 @@ export namespace Prisma {
     title?: StringFieldUpdateOperationsInput | string
     project?: StringFieldUpdateOperationsInput | string
     content?: JsonNullValueInput | InputJsonValue
+    isMain?: BoolFieldUpdateOperationsInput | boolean
     look?: NullableJsonNullValueInput | InputJsonValue
     visibility?: EnumProfileVisibilityFieldUpdateOperationsInput | $Enums.ProfileVisibility
     employeeAccess?: EnumEmployeeAccessFieldUpdateOperationsInput | $Enums.EmployeeAccess
@@ -38741,6 +38799,7 @@ export namespace Prisma {
     title?: StringFieldUpdateOperationsInput | string
     project?: StringFieldUpdateOperationsInput | string
     content?: JsonNullValueInput | InputJsonValue
+    isMain?: BoolFieldUpdateOperationsInput | boolean
     look?: NullableJsonNullValueInput | InputJsonValue
     createdById?: StringFieldUpdateOperationsInput | string
     organizationId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -39083,6 +39142,7 @@ export namespace Prisma {
     title: string
     project?: string
     content: JsonNullValueInput | InputJsonValue
+    isMain?: boolean
     look?: NullableJsonNullValueInput | InputJsonValue
     visibility?: $Enums.ProfileVisibility
     employeeAccess?: $Enums.EmployeeAccess
@@ -39104,6 +39164,7 @@ export namespace Prisma {
     title: string
     project?: string
     content: JsonNullValueInput | InputJsonValue
+    isMain?: boolean
     look?: NullableJsonNullValueInput | InputJsonValue
     createdById: string
     organizationId?: string | null
@@ -39294,6 +39355,7 @@ export namespace Prisma {
     title?: StringFieldUpdateOperationsInput | string
     project?: StringFieldUpdateOperationsInput | string
     content?: JsonNullValueInput | InputJsonValue
+    isMain?: BoolFieldUpdateOperationsInput | boolean
     look?: NullableJsonNullValueInput | InputJsonValue
     visibility?: EnumProfileVisibilityFieldUpdateOperationsInput | $Enums.ProfileVisibility
     employeeAccess?: EnumEmployeeAccessFieldUpdateOperationsInput | $Enums.EmployeeAccess
@@ -39315,6 +39377,7 @@ export namespace Prisma {
     title?: StringFieldUpdateOperationsInput | string
     project?: StringFieldUpdateOperationsInput | string
     content?: JsonNullValueInput | InputJsonValue
+    isMain?: BoolFieldUpdateOperationsInput | boolean
     look?: NullableJsonNullValueInput | InputJsonValue
     createdById?: StringFieldUpdateOperationsInput | string
     organizationId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -39698,6 +39761,7 @@ export namespace Prisma {
     title: string
     project?: string
     content: JsonNullValueInput | InputJsonValue
+    isMain?: boolean
     look?: NullableJsonNullValueInput | InputJsonValue
     visibility?: $Enums.ProfileVisibility
     employeeAccess?: $Enums.EmployeeAccess
@@ -39719,6 +39783,7 @@ export namespace Prisma {
     title: string
     project?: string
     content: JsonNullValueInput | InputJsonValue
+    isMain?: boolean
     look?: NullableJsonNullValueInput | InputJsonValue
     createdById: string
     organizationId?: string | null
@@ -40072,6 +40137,7 @@ export namespace Prisma {
     title?: StringFieldUpdateOperationsInput | string
     project?: StringFieldUpdateOperationsInput | string
     content?: JsonNullValueInput | InputJsonValue
+    isMain?: BoolFieldUpdateOperationsInput | boolean
     look?: NullableJsonNullValueInput | InputJsonValue
     visibility?: EnumProfileVisibilityFieldUpdateOperationsInput | $Enums.ProfileVisibility
     employeeAccess?: EnumEmployeeAccessFieldUpdateOperationsInput | $Enums.EmployeeAccess
@@ -40093,6 +40159,7 @@ export namespace Prisma {
     title?: StringFieldUpdateOperationsInput | string
     project?: StringFieldUpdateOperationsInput | string
     content?: JsonNullValueInput | InputJsonValue
+    isMain?: BoolFieldUpdateOperationsInput | boolean
     look?: NullableJsonNullValueInput | InputJsonValue
     createdById?: StringFieldUpdateOperationsInput | string
     organizationId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -40260,6 +40327,7 @@ export namespace Prisma {
     title: string
     project?: string
     content: JsonNullValueInput | InputJsonValue
+    isMain?: boolean
     look?: NullableJsonNullValueInput | InputJsonValue
     organizationId?: string | null
     employeeId?: string | null
@@ -40362,6 +40430,7 @@ export namespace Prisma {
     title?: StringFieldUpdateOperationsInput | string
     project?: StringFieldUpdateOperationsInput | string
     content?: JsonNullValueInput | InputJsonValue
+    isMain?: BoolFieldUpdateOperationsInput | boolean
     look?: NullableJsonNullValueInput | InputJsonValue
     visibility?: EnumProfileVisibilityFieldUpdateOperationsInput | $Enums.ProfileVisibility
     employeeAccess?: EnumEmployeeAccessFieldUpdateOperationsInput | $Enums.EmployeeAccess
@@ -40383,6 +40452,7 @@ export namespace Prisma {
     title?: StringFieldUpdateOperationsInput | string
     project?: StringFieldUpdateOperationsInput | string
     content?: JsonNullValueInput | InputJsonValue
+    isMain?: BoolFieldUpdateOperationsInput | boolean
     look?: NullableJsonNullValueInput | InputJsonValue
     organizationId?: NullableStringFieldUpdateOperationsInput | string | null
     employeeId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -40404,6 +40474,7 @@ export namespace Prisma {
     title?: StringFieldUpdateOperationsInput | string
     project?: StringFieldUpdateOperationsInput | string
     content?: JsonNullValueInput | InputJsonValue
+    isMain?: BoolFieldUpdateOperationsInput | boolean
     look?: NullableJsonNullValueInput | InputJsonValue
     organizationId?: NullableStringFieldUpdateOperationsInput | string | null
     employeeId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -40711,6 +40782,7 @@ export namespace Prisma {
     title: string
     project?: string
     content: JsonNullValueInput | InputJsonValue
+    isMain?: boolean
     look?: NullableJsonNullValueInput | InputJsonValue
     createdById: string
     employeeId?: string | null
@@ -40881,6 +40953,7 @@ export namespace Prisma {
     title?: StringFieldUpdateOperationsInput | string
     project?: StringFieldUpdateOperationsInput | string
     content?: JsonNullValueInput | InputJsonValue
+    isMain?: BoolFieldUpdateOperationsInput | boolean
     look?: NullableJsonNullValueInput | InputJsonValue
     visibility?: EnumProfileVisibilityFieldUpdateOperationsInput | $Enums.ProfileVisibility
     employeeAccess?: EnumEmployeeAccessFieldUpdateOperationsInput | $Enums.EmployeeAccess
@@ -40902,6 +40975,7 @@ export namespace Prisma {
     title?: StringFieldUpdateOperationsInput | string
     project?: StringFieldUpdateOperationsInput | string
     content?: JsonNullValueInput | InputJsonValue
+    isMain?: BoolFieldUpdateOperationsInput | boolean
     look?: NullableJsonNullValueInput | InputJsonValue
     createdById?: StringFieldUpdateOperationsInput | string
     employeeId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -40923,6 +40997,7 @@ export namespace Prisma {
     title?: StringFieldUpdateOperationsInput | string
     project?: StringFieldUpdateOperationsInput | string
     content?: JsonNullValueInput | InputJsonValue
+    isMain?: BoolFieldUpdateOperationsInput | boolean
     look?: NullableJsonNullValueInput | InputJsonValue
     createdById?: StringFieldUpdateOperationsInput | string
     employeeId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -41156,6 +41231,7 @@ export namespace Prisma {
     title: string
     project?: string
     content: JsonNullValueInput | InputJsonValue
+    isMain?: boolean
     look?: NullableJsonNullValueInput | InputJsonValue
     createdById: string
     organizationId?: string | null
@@ -41186,6 +41262,7 @@ export namespace Prisma {
     title?: StringFieldUpdateOperationsInput | string
     project?: StringFieldUpdateOperationsInput | string
     content?: JsonNullValueInput | InputJsonValue
+    isMain?: BoolFieldUpdateOperationsInput | boolean
     look?: NullableJsonNullValueInput | InputJsonValue
     visibility?: EnumProfileVisibilityFieldUpdateOperationsInput | $Enums.ProfileVisibility
     employeeAccess?: EnumEmployeeAccessFieldUpdateOperationsInput | $Enums.EmployeeAccess
@@ -41207,6 +41284,7 @@ export namespace Prisma {
     title?: StringFieldUpdateOperationsInput | string
     project?: StringFieldUpdateOperationsInput | string
     content?: JsonNullValueInput | InputJsonValue
+    isMain?: BoolFieldUpdateOperationsInput | boolean
     look?: NullableJsonNullValueInput | InputJsonValue
     createdById?: StringFieldUpdateOperationsInput | string
     organizationId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -41228,6 +41306,7 @@ export namespace Prisma {
     title?: StringFieldUpdateOperationsInput | string
     project?: StringFieldUpdateOperationsInput | string
     content?: JsonNullValueInput | InputJsonValue
+    isMain?: BoolFieldUpdateOperationsInput | boolean
     look?: NullableJsonNullValueInput | InputJsonValue
     createdById?: StringFieldUpdateOperationsInput | string
     organizationId?: NullableStringFieldUpdateOperationsInput | string | null

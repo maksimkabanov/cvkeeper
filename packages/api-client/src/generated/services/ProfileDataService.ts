@@ -267,6 +267,7 @@ export class ProfileDataService {
         title: string;
         project: string;
         content: Record<string, any>;
+        isMain: boolean;
         createdById: string;
         organizationId?: string;
         employeeId?: string;
@@ -334,7 +335,7 @@ export class ProfileDataService {
      * @param cursor `nextCursor` of the previous page; omit for the first page
      * @param q Only records whose title, project or name of the employee contains this text, case ignored
      * @param sort The order of the list, or within each group; updated_desc when not given. A cursor belongs to the sort and the group it was made with
-     * @param group Keeps records with the same project, basics.label, basics.name or name of the employee together, case and extra spaces ignored: groups by name, records without a value last
+     * @param group Keeps records with the same project, basics.label, basics.name or name of the employee together, case and extra spaces ignored: groups by name, records without a value last. By project, the main records are a group of their own, before the others
      * @param employeeId Only records of this employee of the company
      * @returns any A page of summaries
      * @throws ApiError
@@ -354,6 +355,10 @@ export class ProfileDataService {
              * The vacancy or project it is meant for; empty when none
              */
             project: string;
+            /**
+             * A manager of the company marked it as main; always false for employees
+             */
+            isMain: boolean;
             createdAt: string;
             updatedAt: string;
             /**
@@ -479,6 +484,7 @@ export class ProfileDataService {
         title: string;
         project: string;
         content: Record<string, any>;
+        isMain: boolean;
         createdById: string;
         organizationId?: string;
         employeeId?: string;
@@ -811,6 +817,7 @@ export class ProfileDataService {
         title: string;
         project: string;
         content: Record<string, any>;
+        isMain: boolean;
         createdById: string;
         organizationId?: string;
         employeeId?: string;
@@ -1152,6 +1159,34 @@ export class ProfileDataService {
         });
     }
     /**
+     * Mark a profile data record of a company as main, or take it back
+     * Does not change `updatedAt`
+     * @param id
+     * @param requestBody
+     * @returns void
+     * @throws ApiError
+     */
+    public static profileDataControllerMarkMain(
+        id: string,
+        requestBody: {
+            isMain: boolean;
+        },
+    ): CancelablePromise<void> {
+        return __request(OpenAPI, {
+            method: 'PUT',
+            url: '/api/profile-data/{id}/main',
+            path: {
+                'id': id,
+            },
+            body: requestBody,
+            mediaType: 'application/json',
+            errors: {
+                403: `The user manages no company`,
+                404: `Profile data not found`,
+            },
+        });
+    }
+    /**
      * Duplicate a profile data record
      * Creates a copy. Without a title it is "<title> (copy)"; the project of the source is not copied.
      * @param id
@@ -1176,6 +1211,7 @@ export class ProfileDataService {
         title: string;
         project: string;
         content: Record<string, any>;
+        isMain: boolean;
         createdById: string;
         organizationId?: string;
         employeeId?: string;

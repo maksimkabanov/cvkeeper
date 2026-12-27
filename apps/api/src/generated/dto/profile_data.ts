@@ -14,6 +14,9 @@ export class ProfileData {
   @ApiProperty({ type: Object })
   content: object;
 
+  @ApiProperty({ type: Boolean })
+  isMain: boolean;
+
   @ApiPropertyOptional({ type: Object })
   look?: object;
 

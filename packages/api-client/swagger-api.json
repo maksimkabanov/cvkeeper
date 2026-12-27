@@ -117,7 +117,7 @@
             "name": "group",
             "required": false,
             "in": "query",
-            "description": "Keeps records with the same project, basics.label, basics.name or name of the employee together, case and extra spaces ignored: groups by name, records without a value last",
+            "description": "Keeps records with the same project, basics.label, basics.name or name of the employee together, case and extra spaces ignored: groups by name, records without a value last. By project, the main records are a group of their own, before the others",
             "schema": {
               "type": "string",
               "enum": [
@@ -526,6 +526,52 @@
           }
         ],
         "summary": "Say what employees may do with the chosen profile data of them",
+        "tags": [
+          "profile-data"
+        ]
+      }
+    },
+    "/api/profile-data/{id}/main": {
+      "put": {
+        "description": "Does not change `updatedAt`",
+        "operationId": "ProfileDataController_markMain",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MarkMainDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "403": {
+            "description": "The user manages no company"
+          },
+          "404": {
+            "description": "Profile data not found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Mark a profile data record of a company as main, or take it back",
         "tags": [
           "profile-data"
         ]
@@ -5309,6 +5355,9 @@
           "content": {
             "type": "object"
           },
+          "isMain": {
+            "type": "boolean"
+          },
           "createdById": {
             "type": "string"
           },
@@ -5356,6 +5405,7 @@
           "title",
           "project",
           "content",
+          "isMain",
           "createdById",
           "visibility",
           "employeeAccess",
@@ -5499,6 +5549,10 @@
             "type": "string",
             "description": "The vacancy or project it is meant for; empty when none"
           },
+          "isMain": {
+            "type": "boolean",
+            "description": "A manager of the company marked it as main; always false for employees"
+          },
           "createdAt": {
             "type": "string",
             "format": "date-time"
@@ -5580,6 +5634,7 @@
           "id",
           "title",
           "project",
+          "isMain",
           "createdAt",
           "updatedAt",
           "employee",
@@ -5998,6 +6053,17 @@
           "profiles",
           "visibility",
           "employeeAccess"
+        ]
+      },
+      "MarkMainDto": {
+        "type": "object",
+        "properties": {
+          "isMain": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "isMain"
         ]
       },
       "DuplicateProfileDataDto": {
