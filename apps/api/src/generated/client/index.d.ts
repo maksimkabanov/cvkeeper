@@ -65,9 +65,7 @@ export type UserPreferences = $Result.DefaultSelection<Prisma.$UserPreferencesPa
 export type UsageCounter = $Result.DefaultSelection<Prisma.$UsageCounterPayload>
 /**
  * Model AccountPlans
- * The plans of an account, as `auth` told them last (src/entitlements). No row:
- * the account has only the Free plan. Kept when the account is deleted, as
- * the counters above.
+ * Not used any more: dropped once the previous release does not run anywhere.
  */
 export type AccountPlans = $Result.DefaultSelection<Prisma.$AccountPlansPayload>
 /**
@@ -192,8 +190,8 @@ export type AccountDeletion = $Result.DefaultSelection<Prisma.$AccountDeletionPa
 export type AccountPlan = $Result.DefaultSelection<Prisma.$AccountPlanPayload>
 /**
  * Model AccountPlansOrder
- * What the api has to be told of the plans of an account. Written with every
- * change of them, repeated until the api confirms.
+ * Read by the previous release only, which has a copy of the plans; its row is
+ * the lock of a change (see src/auth/plans). Dropped with `AccountPlans`.
  */
 export type AccountPlansOrder = $Result.DefaultSelection<Prisma.$AccountPlansOrderPayload>
 /**

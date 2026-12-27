@@ -177,9 +177,7 @@ model UsageCounter {
   @@id([userId, metric])
 }
 
-/// The plans of an account, as `auth` told them last (src/entitlements). No row:
-/// the account has only the Free plan. Kept when the account is deleted, as
-/// the counters above.
+/// Not used any more: dropped once the previous release does not run anywhere.
 model AccountPlans {
   /// The `limitsId` of the access token, see `UsageCounter.userId`.
   limitsId String @id
@@ -829,8 +827,8 @@ model AccountPlan {
   @@id([limitsId, plan])
 }
 
-/// What the api has to be told of the plans of an account. Written with every
-/// change of them, repeated until the api confirms.
+/// Read by the previous release only, which has a copy of the plans; its row is
+/// the lock of a change (see src/auth/plans). Dropped with `AccountPlans`.
 model AccountPlansOrder {
   limitsId  String  @id
   /// Grows with every change, so the api knows an order that comes late.
