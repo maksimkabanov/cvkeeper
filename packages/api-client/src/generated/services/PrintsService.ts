@@ -62,6 +62,28 @@ export class PrintsService {
         });
     }
     /**
+     * Whether the PDF of a resume is kept, so that it is free
+     * Takes the body of `POST /api/prints/jobs`; counts nothing.
+     * @param requestBody
+     * @returns any
+     * @throws ApiError
+     */
+    public static printsControllerReady(
+        requestBody: Record<string, any>,
+    ): CancelablePromise<{
+        /**
+         * The PDF is there or being made, so asking for it is free
+         */
+        ready: boolean;
+    }> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/prints/ready',
+            body: requestBody,
+            mediaType: 'application/json',
+        });
+    }
+    /**
      * Put a print of a resume into the queue, counted by the limit
      * Takes the body of `POST /api/render/preview`; the renderer checks it when the print runs. A print that gives no PDF is not counted, nor is the same resume again while its PDF is kept: the answer is that print.
      * @param requestBody
