@@ -74,7 +74,7 @@ export function ListMenu({
             >
               {[NO_GROUP, ...groups].map((group) => (
                 <Menu.RadioItem key={group} value={group} closeMenuOnClick>
-                  {tr(`profiles.arrange.group.${group}`)}
+                  {tr(manages && group === "project" ? "company.client.group" : `profiles.arrange.group.${group}`)}
                 </Menu.RadioItem>
               ))}
             </Menu.RadioGroup>

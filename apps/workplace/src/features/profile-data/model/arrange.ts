@@ -38,12 +38,16 @@ const COMPARE: Record<ProfileSort, (a: ProfileDataSummary, b: ProfileDataSummary
 const valueOf = (profile: ProfileDataSummary, group: ProfileGroup) =>
   (group === "employee" ? profile.employee?.fullName : profile[group]) ?? "";
 
+/** The group of the main profiles, before those of the projects: no other key is a space. */
+export const MAIN_KEY = " ";
+
 /**
  * The key of a profile's group: case and extra spaces do not make another
  * one, and an empty key is the group of the profiles without a value.
  * `groupKeySql` of the api does the same: change both together.
  */
 export function groupKeyOf(profile: ProfileDataSummary, group: ProfileGroup): string {
+  if (group === "project" && profile.isMain) return MAIN_KEY;
   return valueOf(profile, group).replace(/\s+/g, " ").trim().toLowerCase();
 }
 
@@ -67,7 +71,7 @@ export function arrangeProfiles(
 
 export type ProfilesOfGroup = {
   key: string;
-  /** The value as the first profile has it; empty for those without one. */
+  /** The value as the first profile has it; empty for those without one and for the main ones. */
   title: string;
   items: ProfileDataSummary[];
   last: boolean;
@@ -87,7 +91,7 @@ export function groupsOf(
   }
   return [...groups].map(([key, items], index) => ({
     key,
-    title: group ? valueOf(items[0], group).trim() : "",
+    title: group && key !== MAIN_KEY ? valueOf(items[0], group).trim() : "",
     items,
     last: index === groups.size - 1,
   }));

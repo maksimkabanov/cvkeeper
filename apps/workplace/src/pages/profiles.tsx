@@ -31,6 +31,7 @@ import {
   Printer,
   Share2,
   Sparkles,
+  Star,
   Trash2,
 } from "lucide-react";
 import { ProfileDataService } from "@repo/api-client";
@@ -62,7 +63,7 @@ import { NewProfileMenu } from "../features/profile-data/components/new-profile-
 import { useArrangedProfiles } from "../features/profile-data/components/use-arranged-profiles";
 import { useProfileT } from "../features/profile-data/i18n";
 import { OfferedSection } from "../features/company/offered-section";
-import { groupKeyOf, groupsOf } from "../features/profile-data/model/arrange";
+import { groupKeyOf, groupsOf, MAIN_KEY } from "../features/profile-data/model/arrange";
 import { boxOf, choiceOf, hasWholeGroup, type ChoiceAction } from "../features/profile-data/model/choice";
 import { freeTitle, profileHeading } from "../features/profile-data/model/names";
 import { asksForPdfImport, withoutPdfImport } from "../features/profile-data/model/pdf-request";
@@ -86,6 +87,7 @@ function ProfileCard({
   onExport,
   onPropose,
   onTailor,
+  onMain,
   edit,
 }: {
   profile: ProfileDataSummary;
@@ -99,6 +101,8 @@ function ProfileCard({
   onPropose?: () => void;
   /** Left out while tailoring is switched off, or not offered to an employee. */
   onTailor?: () => void;
+  /** Marks it as main or takes that back, for managers of a company. */
+  onMain?: () => void;
   /** Left out for who may only read it. */
   edit?: {
     onShare: () => void;
@@ -139,6 +143,19 @@ function ProfileCard({
           <ProfileHeading profile={profile} size="lg" />
         </button>
         <SharedMark profileId={profile.id} />
+        {onMain && (
+          <ActionIcon
+            variant="subtle"
+            color="gray"
+            onClick={onMain}
+            aria-pressed={profile.isMain}
+            aria-label={tr("company.main.mark")}
+            title={tr(`company.main.${profile.isMain ? "remove" : "add"}`)}
+            className="shrink-0 pointer-coarse:-m-1.5 pointer-coarse:size-10"
+          >
+            <Star size={18} className={profile.isMain ? "fill-amber-400 text-amber-600" : undefined} />
+          </ActionIcon>
+        )}
         {(edit || onPropose || onExport) && <Menu position="bottom-end" withinPortal shadow="md">
           <Menu.Target>
             <ActionIcon
@@ -553,6 +570,17 @@ export function ProfilesPage() {
     }
   };
 
+  const onMain = async ({ id, isMain }: ProfileDataSummary) => {
+    try {
+      await ProfileDataService.profileDataControllerMarkMain(id, { isMain: !isMain });
+      // It may go to a group of a page that is not loaded, and the last one here would look whole
+      if (list.hasMore && arrangement.group === "project") return list.reload();
+      list.update((items) => items.map((item) => (item.id === id ? { ...item, isMain: !isMain } : item)));
+    } catch {
+      fail();
+    }
+  };
+
   /** What a question calls a profile: in a company many have the same title. */
   const nameOf = (profile: ProfileDataSummary) => {
     const { main } = profileHeading(profile, manages ? "COMPANY" : "PERSONAL");
@@ -612,6 +640,7 @@ export function ProfilesPage() {
           : undefined
       }
       onPrint={() => print.open(profile.id)}
+      onMain={manages ? () => void onMain(profile) : undefined}
       pdf={
         mayEdit
           ? {
@@ -813,7 +842,8 @@ export function ProfilesPage() {
           {groupsOf(profiles, group).map(({ key, title, items, last }) => {
             // The last group may go on with the next page
             const whole = !(last && list.hasMore);
-            const heading = group && (title || tr(`profiles.arrange.ungrouped.${group}`));
+            const none = manages && group === "project" ? "company.client.none" : `profiles.arrange.ungrouped.${group}`;
+            const heading = group && (title || tr(key === MAIN_KEY ? "company.main.group" : none));
             return (
               <section key={key}>
                 {group && heading && (

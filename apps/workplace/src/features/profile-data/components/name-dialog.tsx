@@ -102,7 +102,7 @@ function NameForm({
   onCancel: () => void;
 }) {
   const { tr } = useProfileT();
-  const { employees } = useCompany();
+  const { employees, manages } = useCompany();
   const [employeeId, setEmployeeId] = useState(request.employeeId ?? null);
   const [typed, setTyped] = useState<string>();
   const title = typed ?? request.titleFor?.(employeeId) ?? request.title;
@@ -149,7 +149,7 @@ function NameForm({
         />
         {request.project !== undefined && (
           <TextInput
-            label={tr("profiles.projectLabel")}
+            label={tr(manages ? "company.client.label" : "profiles.projectLabel")}
             description={tr("profiles.projectHint")}
             value={project}
             onChange={(event) => setProject(event.currentTarget.value)}

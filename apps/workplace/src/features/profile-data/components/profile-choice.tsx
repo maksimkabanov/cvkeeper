@@ -1,5 +1,6 @@
 import { useId } from "react";
 import { Button, Card, Checkbox, Group, Text, Title } from "@mantine/core";
+import { Star } from "lucide-react";
 import { useProfileT } from "../i18n";
 import type { ProfileDataSummary } from "../model/types";
 import { ProfileHeading } from "./profile-heading";
@@ -14,12 +15,20 @@ export function ChoiceCard({
   checked: boolean;
   onChange: (checked: boolean) => void;
 }) {
+  const { tr } = useProfileT();
   return (
     <Card withBorder radius="lg" padding={0} className="transition-colors has-[:checked]:border-primary has-[:checked]:bg-primary/5">
       <Checkbox
         checked={checked}
         onChange={(event) => onChange(event.currentTarget.checked)}
-        label={<ProfileHeading profile={profile} size="lg" />}
+        label={
+          <div className="flex items-start justify-between gap-2">
+            <ProfileHeading profile={profile} size="lg" />
+            {profile.isMain && (
+              <Star size={18} role="img" aria-label={tr("company.main.mark")} className="mt-1 shrink-0 fill-amber-400 text-amber-600" />
+            )}
+          </div>
+        }
         styles={{
           labelWrapper: { minWidth: 0, flex: 1 },
           inner: { margin: "18px 0 0 16px" },

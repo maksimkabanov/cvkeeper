@@ -64,13 +64,22 @@ const GROUP_VALUES: Record<ProfileGroup, Prisma.Sql> = {
 };
 
 /**
+ * The key of the main profiles, a group of their own before the projects: no
+ * other key is a space, and a space comes before all of them.
+ */
+const MAIN_KEY = Prisma.raw(`' '`);
+
+/**
  * The key of a group: case and extra spaces (no-break ones too) do not make another one, and an
  * empty key is the group of the records without a value. `groupKeyOf` of the
  * workplace (`model/arrange.ts`) does the same: change both together.
  */
 export function groupKeySql(group: ProfileGroup): Prisma.Sql {
   const spaces = Prisma.raw(String.raw`'[\s\u00a0]+'`);
-  return Prisma.sql`lower(btrim(regexp_replace(coalesce(${GROUP_VALUES[group]}, ''), ${spaces}, ' ', 'g')) COLLATE "natural_order")`;
+  const key = Prisma.sql`lower(btrim(regexp_replace(coalesce(${GROUP_VALUES[group]}, ''), ${spaces}, ' ', 'g')) COLLATE "natural_order")`;
+  return group === 'project'
+    ? Prisma.sql`CASE WHEN "isMain" THEN ${MAIN_KEY} ELSE ${key} END`
+    : key;
 }
 
 /** `ORDER BY`: groups by name, the one without a value last; then the sort. */

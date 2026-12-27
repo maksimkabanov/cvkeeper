@@ -94,6 +94,7 @@ describe('summaries of profiles (e2e)', () => {
       id,
       title: 'Backend CV',
       project: 'Initech',
+      isMain: false,
       createdAt,
       updatedAt,
       employee: null,

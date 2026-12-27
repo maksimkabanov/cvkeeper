@@ -4,6 +4,7 @@ import {
   ArrayMaxSize,
   ArrayMinSize,
   IsArray,
+  IsBoolean,
   IsEnum,
   IsNotEmpty,
   IsObject,
@@ -91,6 +92,12 @@ export class ShareProfilesDto {
   })
   @IsEnum(EmployeeAccess)
   employeeAccess: EmployeeAccess;
+}
+
+export class MarkMainDto {
+  @ApiProperty()
+  @IsBoolean()
+  isMain: boolean;
 }
 
 export class ChangedProfilesDto {

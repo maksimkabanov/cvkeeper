@@ -1140,6 +1140,43 @@ describe('companies (e2e)', () => {
       expect(await ada.titles()).toEqual([]);
     });
 
+    it('do not learn which profiles are main ones', async () => {
+      const { owner, ada, employeeId } = await newTeam();
+      const { body } = await owner
+        .send('post', PROFILES, {
+          title: 'Hers',
+          content: {},
+          employeeId,
+          visibility: 'SHARED_WITH_EMPLOYEE',
+        })
+        .expect(201);
+      const { id, updatedAt } = body as { id: string; updatedAt: string };
+      const mark = (person: typeof ada, isMain = true) =>
+        person.send('put', `${PROFILES}/${id}/main`, { isMain });
+      const seen = async (person: typeof ada) => {
+        const one = await person.send('get', `${PROFILES}/${id}`).expect(200);
+        const all = await person.send('get', PROFILES).expect(200);
+        type Seen = { isMain: boolean; updatedAt: string };
+        const [listed] = (all.body as { items: Seen[] }).items;
+        const { isMain, updatedAt } = one.body as Seen;
+        return [isMain, listed.isMain, updatedAt];
+      };
+
+      await mark(ada).expect(403);
+      await mark(await newPerson()).expect(403);
+      await mark(await newOwner()).expect(404);
+      await mark(owner).expect(204);
+      // An open editor may still save over the version it has
+      expect(await seen(owner)).toEqual([true, true, updatedAt]);
+      expect(await seen(ada)).toEqual([false, false, updatedAt]);
+      const copy = await owner
+        .send('post', `${PROFILES}/${id}/duplicate`, {})
+        .expect(201);
+      expect(copy.body).toMatchObject({ isMain: false });
+      await mark(owner, false).expect(204);
+      expect(await seen(owner)).toEqual([false, false, updatedAt]);
+    });
+
     it('do not get what was shared with a colleague', async () => {
       const { owner, ada, employeeId, organizationId } = await newTeam();
       const { body } = await owner

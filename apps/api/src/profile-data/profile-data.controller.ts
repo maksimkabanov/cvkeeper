@@ -2,6 +2,7 @@ import {
   Controller,
   Get,
   Post,
+  Put,
   Body,
   Patch,
   Param,
@@ -34,6 +35,7 @@ import { ChosenProfilesService } from './chosen-profiles.service';
 import {
   ChangedProfilesDto,
   ChangeLooksDto,
+  MarkMainDto,
   ShareProfilesDto,
 } from './dto/chosen-profiles.dto';
 import { ReplaceTextService } from './replace-text.service';
@@ -259,6 +261,23 @@ export class ProfileDataController {
     @Body() dto: ShareProfilesDto,
   ): Promise<ChangedProfilesDto> {
     return this.chosenProfilesService.share(userId, dto);
+  }
+
+  @Put(':id/main')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({
+    summary: 'Mark a profile data record of a company as main, or take it back',
+    description: 'Does not change `updatedAt`',
+  })
+  @ApiResponse({ status: 204 })
+  @ApiResponse({ status: 403, description: 'The user manages no company' })
+  @ApiResponse({ status: 404, description: 'Profile data not found' })
+  markMain(
+    @CurrentUserId() userId: string,
+    @Param('id') id: string,
+    @Body() { isMain }: MarkMainDto,
+  ): Promise<void> {
+    return this.chosenProfilesService.markMain(userId, id, isMain);
   }
 
   @Post(':id/duplicate')
