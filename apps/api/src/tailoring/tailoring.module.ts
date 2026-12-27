@@ -13,17 +13,9 @@ import { TailoringService } from './tailoring.service';
 import { WordingQueue } from './wording-queue';
 import { WordingWorker } from './wording-worker';
 
-/**
- * Needs `TAILORING_ENABLED` besides the key, which reading files uses too, so it
- * is released apart from them (item 27 of docs/roadmap.md).
- */
 export function createResumeTailor(env: NodeJS.ProcessEnv): ResumeTailor {
   const apiKey = env.ANTHROPIC_API_KEY;
-  return new ClaudeResumeTailor(
-    apiKey && env.TAILORING_ENABLED === 'true'
-      ? new Anthropic({ apiKey })
-      : undefined,
-  );
+  return new ClaudeResumeTailor(apiKey ? new Anthropic({ apiKey }) : undefined);
 }
 
 @Module({

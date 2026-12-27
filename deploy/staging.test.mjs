@@ -38,8 +38,6 @@ test("staging publishes ports to the server itself only, and pins its images", (
 });
 
 test("unreleased features are on in staging, and off in production unless its .env turns them on", () => {
-  assert.match(services(staging).api, /^ {6}TAILORING_ENABLED: "true"$/m);
-  assert.match(services(production).api, /^ {6}- TAILORING_ENABLED=\$\{TAILORING_ENABLED:-\}$/m);
   assert.match(services(staging).api, /^ {6}COMPANIES_ENABLED: "true"$/m);
   assert.match(services(production).api, /^ {6}- COMPANIES_ENABLED=\$\{COMPANIES_ENABLED:-\}$/m);
 });

@@ -138,10 +138,9 @@ Decided on 2026-12-26. The company pays, so it decides:
 ## Steps
 
 `api` (`apps/api/src/tailoring`), the page (`apps/workplace/src/features/tailoring`) and the privacy policy are done. The
-feature is off unless `api` has `TAILORING_ENABLED=true` and a key of the model: the page asks `api`. It is on in staging
+feature is off unless `api` has a key of the model: the page asks `api`. It is on in staging
 and, since 2026-12-25, in production; the texts of the site (`home`, `tailoring`, `faq`, `about`) name it as something one
 can use.
 
-1. Remove `TAILORING_ENABLED` once it has worked in production for a while.
-2. The limit of AI actions opens the plans, as the limit of files does: `auth` needs a source of its own for it.
-3. Later, by what people do: reordering bullets and sections, a cover letter, a vacancy kept as a record.
+1. The limit of AI actions opens the plans, as the limit of files does: `auth` needs a source of its own for it.
+2. Later, by what people do: reordering bullets and sections, a cover letter, a vacancy kept as a record.
