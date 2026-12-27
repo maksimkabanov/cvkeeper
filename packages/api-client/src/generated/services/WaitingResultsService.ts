@@ -35,6 +35,21 @@ export class WaitingResultsService {
             };
         }>;
         /**
+         * The same for cover letters; left out when there are none
+         */
+        letters?: Array<{
+            id: string;
+            status: 'QUEUED' | 'RUNNING' | 'DONE' | 'FAILED';
+            profile: {
+                id: string;
+                title: string;
+                /**
+                 * The name of the employee of a company it belongs to
+                 */
+                employee: string | null;
+            };
+        }>;
+        /**
          * The uploaded resume files of the company of a manager
          */
         uploads?: {
@@ -58,8 +73,8 @@ export class WaitingResultsService {
         });
     }
     /**
-     * Tell no more about requests for edits that are over
-     * The edits stay with their profiles. Unknown ids are ignored
+     * Tell no more about requests for edits or letters that are over
+     * The results stay with their profiles. Unknown ids are ignored
      * @param requestBody
      * @returns void
      * @throws ApiError
