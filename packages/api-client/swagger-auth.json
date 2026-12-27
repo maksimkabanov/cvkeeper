@@ -1924,7 +1924,7 @@
             "type": "string",
             "description": "User password",
             "minLength": 6,
-            "example": "password123"
+            "example": "Password482"
           },
           "rememberMe": {
             "type": "boolean",
@@ -2037,9 +2037,9 @@
           },
           "password": {
             "type": "string",
-            "minLength": 6,
-            "description": "At most 72 bytes in UTF-8",
-            "example": "newPassword123"
+            "minLength": 8,
+            "description": "An uppercase letter, a lowercase letter and a digit, without three digits in order such as 123 or 987. At most 72 bytes in UTF-8",
+            "example": "newPassword482"
           },
           "captchaToken": {
             "type": "string",
@@ -2139,9 +2139,9 @@
           },
           "password": {
             "type": "string",
-            "minLength": 6,
-            "description": "At most 72 bytes in UTF-8",
-            "example": "newPassword123"
+            "minLength": 8,
+            "description": "An uppercase letter, a lowercase letter and a digit, without three digits in order such as 123 or 987. At most 72 bytes in UTF-8",
+            "example": "newPassword482"
           }
         },
         "required": [
@@ -2168,13 +2168,13 @@
           "currentPassword": {
             "type": "string",
             "description": "Current password",
-            "example": "password123"
+            "example": "Password482"
           },
           "newPassword": {
             "type": "string",
-            "minLength": 6,
-            "description": "At most 72 bytes in UTF-8",
-            "example": "newPassword123"
+            "minLength": 8,
+            "description": "An uppercase letter, a lowercase letter and a digit, without three digits in order such as 123 or 987. At most 72 bytes in UTF-8",
+            "example": "newPassword482"
           }
         },
         "required": [
@@ -2193,7 +2193,7 @@
           "currentPassword": {
             "type": "string",
             "description": "Current password",
-            "example": "password123"
+            "example": "Password482"
           }
         },
         "required": [
@@ -2221,7 +2221,7 @@
           "password": {
             "type": "string",
             "description": "Current password, to confirm the deletion",
-            "example": "password123"
+            "example": "Password482"
           }
         },
         "required": [
@@ -3560,9 +3560,9 @@
           },
           "password": {
             "type": "string",
-            "minLength": 6,
-            "description": "At most 72 bytes in UTF-8",
-            "example": "newPassword123"
+            "minLength": 8,
+            "description": "An uppercase letter, a lowercase letter and a digit, without three digits in order such as 123 or 987. At most 72 bytes in UTF-8",
+            "example": "newPassword482"
           },
           "rememberMe": {
             "type": "boolean"

@@ -80,7 +80,7 @@ export class AuthService {
             name: string;
             email: string;
             /**
-             * At most 72 bytes in UTF-8
+             * An uppercase letter, a lowercase letter and a digit, without three digits in order such as 123 or 987. At most 72 bytes in UTF-8
              */
             password: string;
             /**
@@ -223,7 +223,7 @@ export class AuthService {
              */
             code: string;
             /**
-             * At most 72 bytes in UTF-8
+             * An uppercase letter, a lowercase letter and a digit, without three digits in order such as 123 or 987. At most 72 bytes in UTF-8
              */
             password: string;
         },
@@ -266,7 +266,7 @@ export class AuthService {
              */
             currentPassword: string;
             /**
-             * At most 72 bytes in UTF-8
+             * An uppercase letter, a lowercase letter and a digit, without three digits in order such as 123 or 987. At most 72 bytes in UTF-8
              */
             newPassword: string;
         },
@@ -920,7 +920,7 @@ export class AuthService {
              */
             code: string;
             /**
-             * At most 72 bytes in UTF-8
+             * An uppercase letter, a lowercase letter and a digit, without three digits in order such as 123 or 987. At most 72 bytes in UTF-8
              */
             password: string;
             rememberMe?: boolean;
