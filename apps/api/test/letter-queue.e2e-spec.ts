@@ -188,6 +188,12 @@ describe('the queue of letters (e2e)', () => {
       items: [{ status: 'FAILED', problem }],
     });
     expect(await person.lastVacancy()).toBe('');
+
+    // Nobody is told about it again once another letter is asked for
+    tailor.write.mockResolvedValue(LETTER);
+    await person.ask().expect(202);
+    await worker.runNext();
+    expect((await person.letters()).items).toMatchObject([{ status: 'DONE' }]);
   });
 
   it('is not for employees of a company, whatever they may read', async () => {

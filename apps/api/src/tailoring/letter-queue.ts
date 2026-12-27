@@ -127,6 +127,15 @@ export class LetterQueue extends JobQueue {
           vacancy,
           wishes,
         };
+        // A failure is told until the next request, not after it
+        await tx.job.deleteMany({
+          where: {
+            createdById,
+            type: TYPE,
+            profileDataId: profileId,
+            status: JobStatus.FAILED,
+          },
+        });
         await tx.job.create({
           data: {
             type: TYPE,

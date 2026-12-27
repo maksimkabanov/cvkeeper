@@ -27,6 +27,7 @@ import {
   Eye,
   FileDown,
   FileText,
+  Mail,
   MoreHorizontal,
   Pencil,
   Plus,
@@ -215,6 +216,11 @@ function ProfileCard({
             {onTailor && (
               <Menu.Item leftSection={<Sparkles size={14} />} onClick={onTailor}>
                 {tr("tailor.title")}
+              </Menu.Item>
+            )}
+            {onTailor && edit && (
+              <Menu.Item leftSection={<Mail size={14} />} component={Link} to={`/profiles/${profile.id}/letter`}>
+                {tr("letter.title")}
               </Menu.Item>
             )}
             {edit && (

@@ -42,6 +42,8 @@ import {
   type TailoringStatus,
 } from "../features/tailoring/model/tailoring-problem";
 import { answersToWord, wordedAnswers } from "../features/tailoring/model/wording";
+import { ASKS_FOR_LETTER } from "../features/tailoring/model/letter";
+import { useLastVacancy } from "../features/tailoring/use-last-vacancy";
 import { useProblemText } from "../features/tailoring/use-problem-text";
 import { useUnsavedChanges } from "../features/unsaved/use-unsaved-changes";
 import { useAsking } from "../features/waiting/use-asking";
@@ -87,6 +89,12 @@ function ProfileTailor({ id }: { id: string }) {
   const active = isActive(job);
   const notice = useWaitNotice(job);
   const doneId = job?.status === "DONE" ? job.id : undefined;
+
+  // Not over edits that are there: another vacancy is asked for then
+  const lastVacancy = useLastVacancy(status !== undefined && (!job || job.status === "FAILED"));
+  useEffect(() => {
+    if (lastVacancy) setAsked((current) => (current.vacancy ? current : { ...current, vacancy: lastVacancy }));
+  }, [lastVacancy]);
 
   const loadStatus = useCallback(async () => {
     const loaded = await TailoringService.tailoringControllerStatus(id);
@@ -162,7 +170,7 @@ function ProfileTailor({ id }: { id: string }) {
         (edited !== undefined && hasOpenAnswer(edited.content, answers))
       : false;
 
-  useUnsavedChanges(!active && (count > 0 || Object.keys(decisions).length > 0 || typing || asked.vacancy.trim() !== ""));
+  useUnsavedChanges(!active && (count > 0 || Object.keys(decisions).length > 0 || typing || (asked.vacancy.trim() !== "" && asked.vacancy !== lastVacancy)));
 
   const send = async () => {
     setBusy("send");
@@ -416,9 +424,16 @@ function ProfileTailor({ id }: { id: string }) {
             }
             disabled={busy !== undefined}
             action={
-              <Button size="sm" variant="default" onClick={() => setAskingAgain(true)}>
-                {tr("tailor.another")}
-              </Button>
+              <Group gap="xs">
+                <Button size="sm" variant="default" onClick={() => setAskingAgain(true)}>
+                  {tr("tailor.another")}
+                </Button>
+                {mayEdit && (
+                  <Button size="sm" variant="default" component={Link} to={`/profiles/${id}/letter`} state={ASKS_FOR_LETTER}>
+                    {tr("letter.write")}
+                  </Button>
+                )}
+              </Group>
             }
           />
           {(tailoring.edits.length > 0 || Object.keys(answers).length > 0) && (
@@ -462,6 +477,7 @@ function ProfileTailor({ id }: { id: string }) {
         sending={busy === "send"}
         onSend={() => void send()}
         onCancel={tailoring && (() => setAskingAgain(false))}
+        onClear={!tailoring && lastVacancy && asked.vacancy === lastVacancy ? () => setAsked(NOTHING_ASKED) : undefined}
       />
     );
   };

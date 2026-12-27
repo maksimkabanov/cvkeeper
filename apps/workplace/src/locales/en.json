@@ -307,6 +307,43 @@
       "companyLimit": "Your company has no uses left for now. The next vacancy can be read from {date}."
     }
   },
+  "letter": {
+    "title": "Cover letter",
+    "write": "Write a cover letter",
+    "description": "AI writes a letter for a vacancy from what your profile says. You read it, change it and send it yourself.",
+    "lastVacancy": "This is the vacancy you sent last.",
+    "clearVacancy": "Use another one",
+    "wishes": "What to mention (optional)",
+    "wishesHint": "Why this company, when you can start, the tone or the length. What you say here goes into the letter as a fact, so write only what is true.",
+    "wishesExample": "I can start in March; I have used your app for years",
+    "privacy": "The vacancy, what you want to mention and the profile are sent to Anthropic, whose AI writes the letter. The fields with your name, contacts, photo and links and the references are not sent, but what you wrote in other texts is. We sign the letter with your name ourselves, and keep it with the text of the vacancy for up to 30 days.",
+    "start": "Write the letter",
+    "back": "Back to the letter",
+    "writing": "Writing the letter. This usually takes 10–20 seconds.",
+    "waiting": "We are very busy right now. Please wait, the letter will be written by itself.",
+    "canLeave": "You can leave this page. The menu will tell when the letter is ready, and it will wait for you in “Cover letter” of this profile for 30 days.",
+    "text": "Text of the letter",
+    "check": "Read the letter before you send it: AI may say more than you did. Change whatever is not true.",
+    "notInProfile": "The letter names what your profile does not show: {names}. Make sure it does not claim that you have it.",
+    "copy": "Copy",
+    "copied": "Copied",
+    "copyFailed": "Copying did not work here. Select the text and copy it by hand.",
+    "save": "Save changes",
+    "saved": "The letter is saved",
+    "saveFailed": "The letter could not be saved. Please try again.",
+    "another": "Another letter",
+    "delete": "Delete",
+    "deleteTitle": "Delete this letter?",
+    "deleteText": "It cannot be brought back.",
+    "deleteFailed": "The letter could not be deleted. Please try again.",
+    "others": "Letters for this profile",
+    "othersHint": "Each is kept for 30 days.",
+    "untitled": "Vacancy without a title",
+    "problems": {
+      "running": "Another letter is being written, maybe for another profile. Wait until it is done.",
+      "failed": "The letter could not be written now. Please try again later."
+    }
+  },
   "errorPage": {
     "title": "This page stopped working",
     "text": "Reload it to go on. Changes you had not saved are lost.",
@@ -339,6 +376,11 @@
       "active": "Preparing edits for several profiles",
       "ready": "Edits are ready for several profiles",
       "failed": "Edits failed for several profiles"
+    },
+    "letter": {
+      "active": "Writing a letter: {name}",
+      "ready": "The letter is ready: {name}",
+      "failed": "The letter failed: {name}"
     },
     "uploads": {
       "active": "Reading the uploaded resumes…",
