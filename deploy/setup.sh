@@ -77,6 +77,10 @@ if [ ! -f .env ]; then
     echo "TURNSTILE_SITE_KEY="
     echo "TURNSTILE_SECRET_KEY="
     echo
+    echo "# Sign-in with Google (deploy/README.md, Sign-in with Google); off while both are empty"
+    echo "GOOGLE_CLIENT_ID="
+    echo "GOOGLE_CLIENT_SECRET="
+    echo
     echo "# Claude API key that reads uploaded resume files (deploy/README.md, Reading resume files); off while empty"
     echo "ANTHROPIC_API_KEY="
     echo

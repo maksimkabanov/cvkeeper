@@ -63,6 +63,9 @@ services:
       # Sign-up captcha (Cloudflare Turnstile); off while both are empty
       - TURNSTILE_SITE_KEY=${TURNSTILE_SITE_KEY:-}
       - TURNSTILE_SECRET_KEY=${TURNSTILE_SECRET_KEY:-}
+      # Sign-in with Google; off while both are empty
+      - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID:-}
+      - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET:-}
       # Prints the PDFs that api counts
       - RENDERER_INTERNAL_URL=http://renderer:3004
       # The secret with which api asks renderer for PDFs

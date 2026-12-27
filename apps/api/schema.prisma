@@ -649,6 +649,10 @@ model Account {
   emailChangedAt DateTime?
   /// @DtoHide
   passwordHash  String?
+  /// Who the person is for Google (`sub` of its ID tokens), once they signed in
+  /// with it. Such an account may have no password.
+  /// @DtoHide
+  googleSub String?    @unique
   /// When the account was deleted.
   deletedAt DateTime?
   /// Deleted accounts only: HMAC of the email the account had, to recognize it

@@ -31,10 +31,10 @@ import { AccountPlansService } from '../plans/account-plans.service';
 import { PrismaService } from '../../prisma.service';
 import { cleanUser, TokenService } from '../tokens/token.service';
 import { AuthSession, CurrentAccount } from '../types';
-import { hashEmail } from '../email-hash';
 import {
   asActive,
   findUserByEmail,
+  inheritedByEmail,
   limitsIdOf,
   rethrowTakenEmail,
   findActiveUser,
@@ -72,12 +72,6 @@ export class SignInService {
 
     const passwordHash = await bcrypt.hash(dto.password, 10);
     const email = normalizeEmail(dto.email);
-    // A deleted account of this email passes on the limits it used and the
-    // block on sharing, which `api` keeps under the same `limitsId`
-    const deleted = await this.prisma.account.findFirst({
-      where: { emailHash: hashEmail(email), deletedAt: { not: null } },
-      orderBy: { deletedAt: 'desc' },
-    });
 
     const user = asActive(
       await this.prisma.account
@@ -86,8 +80,7 @@ export class SignInService {
             email,
             name: dto.name,
             passwordHash,
-            limitsId: deleted && limitsIdOf(deleted),
-            sharingBlockedAt: deleted?.sharingBlockedAt,
+            ...(await inheritedByEmail(this.prisma, email)),
           },
         })
         .catch(rethrowTakenEmail),
@@ -211,6 +204,8 @@ export class SignInService {
       ...cleanUser(user),
       // Nothing at all for the others, so their answer does not hint at it
       ...(user.role === Role.ADMIN && { admin: true as const }),
+      ...(user.googleSub && { google: true as const }),
+      ...(!user.passwordHash && { noPassword: true as const }),
       ...(user.companyId && { ofCompany: true as const }),
       ...(user.features.length > 0 && { features: user.features }),
       ...(newPlans.length > 0 && { newPlans }),

@@ -220,6 +220,8 @@ export function createFakePrisma() {
         emailVerified: null,
         deletedAt: null,
         emailHash: null,
+        passwordHash: null,
+        googleSub: null,
         limitsId: null,
         emailChangedAt: null,
         sharingBlockedAt: null,

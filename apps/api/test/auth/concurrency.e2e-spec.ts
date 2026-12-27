@@ -1,6 +1,7 @@
 import request, { type Response } from 'supertest';
 
 import { lockCompany } from '../../src/access/membership';
+import { GoogleSignInService } from '../../src/auth/google/google-sign-in.service';
 import { AccountPlansService } from '../../src/auth/plans/account-plans.service';
 import { PlanInvitationsService } from '../../src/auth/plans/plan-invitations.service';
 import { PrismaService } from '../../src/prisma.service';
@@ -93,6 +94,18 @@ describe('auth at the same moment (e2e)', () => {
 
     expect(statuses(answers)).toEqual(onlyOne(201, 409));
     expect(mailTo(email)).toHaveLength(1);
+  });
+
+  it('makes one account of a person who comes from Google', async () => {
+    const email = newEmail();
+    const identity = { sub: email, email, name: RUN, ownsMailbox: true };
+    const google = app().get(GoogleSignInService);
+
+    const sessions = await Promise.all(
+      Array.from({ length: AT_ONCE }, () => google.signIn(identity, false)),
+    );
+
+    expect(new Set(sessions.map(({ user }) => user.id)).size).toBe(1);
   });
 
   it('starts one session with a code', async () => {

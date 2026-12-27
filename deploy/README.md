@@ -229,6 +229,30 @@ both keys are set it is off and anyone can sign up.
 The form asks `api` for the site key, so no image has to be rebuilt. If `api` cannot reach Cloudflare or the secret
 key is wrong, it lets sign-ups through and logs `Captcha not checked`.
 
+## Sign-in with Google
+
+The button is on the sign-in and sign-up forms once both variables below are set; without them everything works as before. Each stack
+has a client of its own in one project of Google Cloud, so a key of staging opens nothing in production.
+
+1. In the [Google Cloud console](https://console.cloud.google.com/) make a project `cvkeeper` and open **Google Auth Platform**.
+   App name `CVKeeper`, audience **External**, your email for support and contact.
+2. **Branding**: home page `https://cvkeeper.maxkab.com`, privacy policy `https://cvkeeper.maxkab.com/en/privacy`, terms
+   `https://cvkeeper.maxkab.com/en/terms`, authorized domain `maxkab.com`.
+3. **Data Access**: only `openid`, `.../auth/userinfo.email` and `.../auth/userinfo.profile`. None is sensitive, so the app itself
+   needs no review and has no limit of users.
+4. **Audience > Publish app**.
+5. **Clients > Create client**, type **Web application**, no JavaScript origins, one redirect URI. Once for each stack:
+   - production: `https://cvkeeper.maxkab.com/api/auth/google/callback`
+   - staging: `https://cvkeeper-staging.maxkab.com/api/auth/google/callback`
+6. In `deploy/.env` of that stack set `GOOGLE_CLIENT_ID=` and `GOOGLE_CLIENT_SECRET=`. With only one of them `api` does not
+   start, so save them together. The deployer applies them within a minute.
+
+Until Google has checked the brand (**Branding > Verify branding**), its page shows the domain instead of the name and the logo; signing in
+works all the same. The check needs `maxkab.com` confirmed in [Search Console](https://search.google.com/search-console) by the same
+Google account.
+
+To try it on your own machine, make a client with `http://localhost:8000/api/auth/google/callback` and set `SITE_URL=http://localhost:8000`.
+
 ## Reading resume files
 
 `api` sends an uploaded resume to the Claude API of Anthropic, which turns it into a profile. Without `ANTHROPIC_API_KEY`

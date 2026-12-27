@@ -6,12 +6,16 @@ export const SITE_URL = 'https://cvkeeper.maxkab.com';
 /** Where people write to us. The same as `CONTACT_EMAIL` of `apps/web/lib/legal.ts`. */
 export const CONTACT_EMAIL = 'ceo@maxkab.com';
 
+/** An address of the stack itself: `SITE_URL` names production everywhere. */
+export const siteUrl = (path: string): string =>
+  `${(process.env.SITE_URL?.trim() || SITE_URL).replace(/\/+$/, '')}${path}`;
+
 /**
  * Where the links of an email that open the workplace lead: each stack has its
  * own accounts, so staging links to staging.
  */
 export const workplaceUrl = (path: string): string =>
-  `${(process.env.SITE_URL?.trim() || SITE_URL).replace(/\/+$/, '')}/workplace${path}`;
+  siteUrl(`/workplace${path}`);
 
 /** Pictures are links to files of the site, never attachments. */
 const LOGO_URL = `${SITE_URL}/apple-icon.png`;

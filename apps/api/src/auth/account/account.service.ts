@@ -46,9 +46,31 @@ export class AccountService {
     refreshToken?: string,
   ): Promise<AuthSession> {
     const user = await this.confirmPassword(userId, currentPassword);
-    const persistent = await this.tokens.isPersistent(userId, refreshToken);
-
     const passwordHash = await bcrypt.hash(newPassword, 10);
+    return this.changeProof(user, { passwordHash }, refreshToken);
+  }
+
+  /**
+   * The account of Google no longer opens this one, as when it belongs to a job
+   * the person has left. Its mailbox still does while it is the email of the account.
+   */
+  async disconnectGoogle(
+    userId: string,
+    password: string,
+    refreshToken?: string,
+  ): Promise<AuthSession> {
+    const user = await this.confirmPassword(userId, password);
+    return this.changeProof(user, { googleSub: null }, refreshToken);
+  }
+
+  /** Changes what proves who the user is, and ends every session but that of the device that asked. */
+  private async changeProof(
+    user: ActiveUser,
+    data: { passwordHash: string } | { googleSub: null },
+    refreshToken?: string,
+  ): Promise<AuthSession> {
+    const userId = user.id;
+    const persistent = await this.tokens.isPersistent(userId, refreshToken);
     const now = new Date();
     const changed = await this.prisma.$transaction(async (tx) => {
       await this.lockChecked(tx, user);
@@ -56,7 +78,7 @@ export class AccountService {
         where: { userId, revokedAt: null },
         data: { revokedAt: now },
       });
-      // An email change asked for with the old password must not go through
+      // An email change asked for before, maybe by somebody else, must not go through
       await tx.emailCode.updateMany({
         where: {
           userId,
@@ -67,7 +89,7 @@ export class AccountService {
       });
       return tx.account.update({
         where: { id: userId },
-        data: { passwordHash },
+        data,
       });
     });
     return this.tokens.createSession(asActive(changed), persistent);

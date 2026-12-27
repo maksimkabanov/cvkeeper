@@ -9,6 +9,15 @@ The rules behind [`src/auth`](../apps/api/src/auth) of `api`, one by one.
   checks it again, so nothing begun with an old password or in an old mailbox outlives the change.
 - **New passwords.** At least 8 characters with an uppercase letter, a lowercase letter and a digit, and no three digits in
   order (123, 987). A special character is not required: length does more. Passwords from before these rules still work.
+- **Sign-in with Google.** The browser goes to Google and comes back with a code, which `api` exchanges for the identity
+  (OpenID Connect, with `state`, `nonce` and PKCE); no script of Google is loaded, and none of its tokens is kept. The first time, the email
+  finds the account or makes one; after that only the id of Google counts, so a changed email changes nothing; the person can
+  disconnect Google with their password, as after leaving the job whose account it was. Google must run the
+  mailbox itself (Gmail or Workspace): an address of another provider it has confirmed only once, maybe for an earlier
+  holder, so its owner signs in with a password. If someone else had signed up with the email and never confirmed it, their password,
+  codes and name are dropped. An account a company made is not connected.
+- **Accounts without a password.** Who came from Google has none and may set one with a code from an email. Changing the email and deleting
+  the account need it, so that a session left open on a shared computer is not enough for either.
 - **Codes.** Six digits, stored as a hash, valid for 15 minutes and 5 attempts. An account gets at most one a minute and 10 a day
   of each kind, so a reset code cannot be guessed over weeks. The price: someone who knows an email can use up its codes
   for the day. All accounts together get 2000 a day, so our own mail server does not suddenly send so much that inboxes

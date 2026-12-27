@@ -36,6 +36,7 @@ import {
   type ActiveUser,
   asActive,
   isDuplicate,
+  inheritedByEmail,
   limitsIdOf,
   lockActiveUser,
 } from '../users';
@@ -234,16 +235,8 @@ export class CompanyInvitationsService {
     tx: Prisma.TransactionClient,
     data: Prisma.AccountUncheckedCreateInput & { email: string },
   ): Promise<Account> {
-    const deleted = await tx.account.findFirst({
-      where: { emailHash: hashEmail(data.email), deletedAt: { not: null } },
-      orderBy: { deletedAt: 'desc' },
-    });
     return tx.account.create({
-      data: {
-        ...data,
-        limitsId: deleted && limitsIdOf(deleted),
-        sharingBlockedAt: deleted?.sharingBlockedAt,
-      },
+      data: { ...data, ...(await inheritedByEmail(tx, data.email)) },
     });
   }
 
