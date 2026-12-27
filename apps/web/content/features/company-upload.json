@@ -3,19 +3,19 @@
   "en": {
     "title": "Upload many resumes at once",
     "question": "How does a company move its resumes in?",
-    "answer": "Upload many PDFs together, and AI turns each into a profile for a manager to check. The list of employees comes from a table.",
-    "search": "company bulk import batch csv excel table spreadsheet employees migrate"
+    "answer": "Upload many PDF and Word files together, and AI turns each into a profile for a manager to check. The list of employees comes from a table.",
+    "search": "company word docx bulk import batch csv excel table spreadsheet employees migrate"
   },
   "es": {
     "title": "Subir muchos currículums a la vez",
     "question": "¿Cómo trae una empresa sus currículums?",
-    "answer": "Sube muchos PDF juntos y la IA convierte cada uno en un perfil para que un gestor lo revise. La lista de empleados se trae de una tabla.",
-    "search": "empresa importar masivo lote csv excel tabla hoja empleados migrar"
+    "answer": "Sube muchos archivos PDF y Word juntos y la IA convierte cada uno en un perfil para que un gestor lo revise. La lista de empleados se trae de una tabla.",
+    "search": "empresa word docx importar masivo lote csv excel tabla hoja empleados migrar"
   },
   "ru": {
     "title": "Загрузить много резюме сразу",
     "question": "Как компании перенести свои резюме?",
-    "answer": "Загрузите много PDF вместе, и ИИ сделает из каждого профиль, а менеджер проверит. Список сотрудников берётся из таблицы.",
-    "search": "компания импорт массово пакетно пачкой csv excel эксель таблица сотрудники перенос"
+    "answer": "Загрузите много файлов PDF и Word вместе, и ИИ сделает из каждого профиль, а менеджер проверит. Список сотрудников берётся из таблицы.",
+    "search": "компания ворд word docx импорт массово пакетно пачкой csv excel эксель таблица сотрудники перенос"
   }
 }

@@ -15,14 +15,12 @@ import {
 import { ParseQueue } from './parse-queue';
 import { ParseWorker } from './parse-worker';
 import { ResumeExtractor } from './resume-extractor';
+import { kindOf, problemOfKind } from './resume-file';
 
 /** Largest file; the gateway lets a little more through for this route. */
 export const RESUME_FILE_MAX_BYTES = 5 * 1024 * 1024;
 
 export const FILE_NAME_MAX = 255;
-
-/** The header may come after some other bytes, as PDF readers allow. */
-export const isPdf = (file: Buffer) => file.subarray(0, 1024).includes('%PDF-');
 
 @Injectable()
 export class ResumeImportService {
@@ -54,7 +52,7 @@ export class ResumeImportService {
     };
   }
 
-  /** Puts a PDF into the queue and answers with the time left. */
+  /** Puts a file into the queue and answers with the time left. */
   async add(
     account: Account,
     file: { buffer: Buffer; originalname: string },
@@ -62,7 +60,7 @@ export class ResumeImportService {
     if (!this.extractor.enabled) {
       throw new ServiceUnavailableException('Reading files is switched off');
     }
-    if (!isPdf(file.buffer)) throw notAPdf();
+    if (!kindOf(file.buffer)) throw notReadable(file.buffer);
     const name = storableText(file.originalname.slice(0, FILE_NAME_MAX));
     await this.queue.add(account, name, file.buffer);
     this.worker.wake();
@@ -83,12 +81,12 @@ export class ResumeImportService {
   }
 }
 
-function notAPdf() {
+function notReadable(file: Buffer) {
   const exception = new UnprocessableEntityException();
   const body: ResumeFileProblemDto = {
     statusCode: exception.getStatus(),
-    message: 'The file is not a PDF',
-    code: 'NOT_A_PDF',
+    message: 'The file is neither a PDF nor a DOCX document',
+    code: problemOfKind(file),
   };
   return new UnprocessableEntityException(body);
 }

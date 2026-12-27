@@ -72,7 +72,8 @@ export class UploadsController {
     }),
   )
   @ApiOperation({
-    summary: 'Upload one of the resume files, a PDF or a JSON Resume document',
+    summary:
+      'Upload one of the resume files, a PDF, DOCX or JSON Resume document',
     description: 'Many files are many requests, so none stops the others.',
   })
   @ApiConsumes('multipart/form-data')
@@ -91,7 +92,7 @@ export class UploadsController {
   @ApiResponse({ status: 413, description: 'The file is too large' })
   @ApiResponse({
     status: 422,
-    description: 'Neither a PDF nor a JSON document',
+    description: 'Neither a PDF nor a DOCX or JSON document',
     type: ResumeFileProblemDto,
   })
   @ApiResponse({

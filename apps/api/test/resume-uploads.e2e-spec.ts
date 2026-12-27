@@ -8,6 +8,7 @@ import { configureApp } from '../src/configure-app';
 import { COMPANY_PLANS } from '../src/entitlements/plans';
 import { PrismaService } from '../src/prisma.service';
 import { COMPANY_SERVICE_READS } from '../src/resume-import/parse-queue';
+import { docxOf, p } from './docx-file';
 import { ParseWorker } from '../src/resume-import/parse-worker';
 import {
   ResumeExtractor,
@@ -123,9 +124,9 @@ describe('resume files of a company (e2e)', () => {
       .mockRejectedValueOnce(new ResumeFileError('NOT_A_RESUME'));
 
     await manager.upload(PDF, 'Джейн.pdf').expect(202);
-    await manager.upload(PDF, 'menu.pdf').expect(202);
+    await manager.upload(docxOf(p('Menu')), 'menu.docx').expect(202);
     await manager.upload(json(resume('Ada')), 'ada.json').expect(202);
-    await manager.upload(Buffer.from('PK'), 'cv.docx').expect(422);
+    await manager.upload(Buffer.from('PK'), 'cv.zip').expect(422);
     await manager.upload(Buffer.from('{'), 'cv.json').expect(422);
 
     const before = await manager.list();
@@ -147,7 +148,7 @@ describe('resume files of a company (e2e)', () => {
         email: 'ada@home.example',
         label: 'Engineer',
       },
-      { fileName: 'menu.pdf', status: 'FAILED', problem: 'NOT_A_RESUME' },
+      { fileName: 'menu.docx', status: 'FAILED', problem: 'NOT_A_RESUME' },
       { fileName: 'ada.json', status: 'DONE', name: 'Ada' },
     ]);
     // Neither JSON nor a file nobody could read is counted

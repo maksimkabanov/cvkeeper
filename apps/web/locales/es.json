@@ -4,7 +4,7 @@
     "tagline": "Una carrera. Un currículum para cada oferta.",
     "home": {
       "title": "cvkeeper: creador de currículums gratis, con una versión para cada oferta",
-      "description": "Sube un PDF antiguo o escribe tu experiencia, haz una copia para cada oferta, cambia lo importante y descarga un PDF. Gratis."
+      "description": "Sube un currículum antiguo o escribe tu experiencia, haz una copia para cada oferta, cambia lo importante y descarga un PDF. Gratis."
     },
     "tailoring": {
       "title": "Cómo adaptar el currículum a una oferta, con un ejemplo",
@@ -16,7 +16,7 @@
     },
     "businessFeatures": {
       "title": "Todas las funciones para empresas",
-      "description": "Lo que una empresa puede hacer en cvkeeper: subir muchos PDF, ocultar nombres, mantener un estilo, adaptar copias con IA, buscar y reemplazar, buscar por habilidades, enviar ofertas y aprobar cambios."
+      "description": "Lo que una empresa puede hacer en cvkeeper: subir muchos currículums, ocultar nombres, mantener un estilo, adaptar copias con IA, buscar y reemplazar, buscar por habilidades, enviar ofertas y aprobar cambios."
     },
     "templates": {
       "title": "Plantillas de currículum",
@@ -28,7 +28,7 @@
     },
     "faq": {
       "title": "Funciones y respuestas",
-      "description": "Todo lo que hace cvkeeper, con buscador: adaptar a una oferta, importar un PDF, versiones, enlaces, plantillas, límites, tus datos y empresas."
+      "description": "Todo lo que hace cvkeeper, con buscador: adaptar a una oferta, importar archivos PDF y Word, versiones, enlaces, plantillas, límites, tus datos y empresas."
     },
     "socialAlt": "Un currículum y su versión para una oferta de frontend, con los cambios resaltados"
   },
@@ -176,7 +176,7 @@
       },
       "pdf-import": {
         "note": "O de LinkedIn, en 10–20 segundos",
-        "text": "Sube el archivo y la IA rellena los campos: tú solo los revisas. También sirve un perfil de LinkedIn guardado como PDF."
+        "text": "Sube un archivo PDF o Word y la IA rellena los campos: tú solo los revisas. También sirve un perfil de LinkedIn guardado como PDF."
       },
       "versions": {
         "note": "El original se queda como estaba",
@@ -256,7 +256,7 @@
       "items": [
         {
           "title": "Gratis y sin tarjeta",
-          "text": "5 versiones y, cada 30 días, 20 PDF, 3 importaciones de PDF y 3 currículums adaptados o cartas de presentación."
+          "text": "5 versiones y, cada 30 días, 20 PDF, 3 archivos importados y 3 currículums adaptados o cartas de presentación."
         },
         {
           "title": "Llévatelo o bórralo",
@@ -381,8 +381,8 @@
         "text": "No. Elige el diseño una vez y todos los currículums lo usan."
       },
       "company-upload": {
-        "note": "La IA lee una carpeta entera de PDF",
-        "text": "Suelta todos los PDF juntos. La IA hace un perfil de cada uno y tú confirmas de quién es."
+        "note": "La IA lee una carpeta entera de archivos PDF y Word",
+        "text": "Suelta todos los archivos juntos. La IA hace un perfil de cada uno y tú confirmas de quién es."
       },
       "company-tailor": {
         "note": "Cambios de la IA para hasta 10 a la vez",
@@ -513,7 +513,7 @@
       "text": "Mejor saberlo antes de escribirnos:",
       "items": [
         "Conexión con un sistema de RR. HH.: las personas se añaden desde un archivo CSV, a mano o con su currículum",
-        "Archivos de Word: los currículums se leen de PDF y se descargan en PDF",
+        "Descarga en Word: los currículums se leen de archivos PDF y Word y se descargan en PDF",
         "Plantillas propias: hay cinco, con tu color y tu logotipo"
       ]
     },
@@ -530,7 +530,7 @@
       "includes": {
         "managers": "Gestores: {count}",
         "profiles": "Perfiles: {count}",
-        "parses": "PDF leídos al mes: {count}",
+        "parses": "Currículums leídos al mes: {count}",
         "aiActions": "Currículums adaptados al mes: {count}"
       },
       "tasksTitle": "¿Para qué lo necesitas?",
@@ -577,7 +577,7 @@
         },
         {
           "question": "¿Qué ve la IA?",
-          "answer": "Solo lo que le envías: el PDF que subes, o los textos de un perfil y la petición cuando lo adaptas. Al adaptar no se envían los campos con el nombre, los contactos, la foto y los enlaces. El modelo es de Anthropic, que no lo entrena con estos datos."
+          "answer": "Solo lo que le envías: el archivo que subes, o los textos de un perfil y la petición cuando lo adaptas. Al adaptar no se envían los campos con el nombre, los contactos, la foto y los enlaces. El modelo es de Anthropic, que no lo entrena con estos datos."
         },
         {
           "question": "Seleccionamos personal para otros. ¿Nos sirve?",
@@ -595,7 +595,7 @@
           "id": "upload",
           "title": "Sube muchos currículums a la vez",
           "text": [
-            "Arrastra una carpeta entera de PDF. La IA convierte cada uno en un perfil: empleos, proyectos, habilidades, formación, idiomas. Puedes cerrar la página: los archivos te esperan."
+            "Arrastra una carpeta entera de archivos PDF y Word. La IA convierte cada uno en un perfil: empleos, proyectos, habilidades, formación, idiomas. Puedes cerrar la página: los archivos te esperan."
           ],
           "points": [
             "En cada archivo ves de quién parece ser: de un empleado que ya tienes o de uno nuevo, que se añade con él",
@@ -632,7 +632,7 @@
           "id": "one-style",
           "title": "Un mismo estilo para todos",
           "text": [
-            "El texto de un currículum se guarda aparte de su diseño. Por eso uno escrito hace cinco años en Word y guardado como PDF se ve igual que uno de ayer."
+            "El texto de un currículum se guarda aparte de su diseño. Por eso uno escrito hace cinco años en Word se ve igual que uno de ayer."
           ],
           "points": [
             "Cinco plantillas, con colores y fuentes para elegir",
@@ -850,7 +850,7 @@
         "id": "ai",
         "title": "Qué hace aquí la IA y qué no",
         "paragraphs": [
-          "La IA ayuda en tres cosas, y solo cuando lo pides: lee un PDF que subes, propone cambios para una oferta y escribe una carta de presentación. De todas se encarga Claude, un modelo de Anthropic.",
+          "La IA ayuda en tres cosas, y solo cuando lo pides: lee un archivo con tu currículum, propone cambios para una oferta y escribe una carta de presentación. De todas se encarga Claude, un modelo de Anthropic.",
           "Al adaptar un perfil no toca empresas, puestos, fechas ni estudios. Un cambio con una cifra o una tecnología que no está en la parte del perfil en la que se basa se descarta antes de que lo veas. Lo que pide la oferta y no está en tu perfil se convierte en una pregunta: si lo has hecho, cuenta dónde, con tus propias palabras.",
           "Aun así, la IA puede decir más de lo que hiciste: «ayudé» puede convertirse en «dirigí». Por eso, lee cada cambio y cada carta y quédate solo con lo que sea cierto. Para adaptar un perfil o escribir una carta no enviamos los campos con tu nombre, contactos, foto y enlaces, pero sí lo que hayas escrito en otros textos. Anthropic no entrena sus modelos con estos datos."
         ]
@@ -859,7 +859,7 @@
         "id": "pdf-import",
         "title": "No empiezas con una página en blanco",
         "paragraphs": [
-          "Sube en PDF el currículum que ya tienes. La IA lo lee y rellena el perfil, normalmente en 10–20 segundos. Puede equivocarse, así que repasa el resultado.",
+          "Sube en PDF o Word el currículum que ya tienes. La IA lo lee y rellena el perfil, normalmente en 10–20 segundos. Puede equivocarse, así que repasa el resultado.",
           "Después edita como prefieras: en un formulario o en la propia página del currículum, haciendo clic en el texto que quieras cambiar."
         ]
       },
@@ -875,7 +875,7 @@
         "id": "companies",
         "title": "cvkeeper para una empresa",
         "paragraphs": [
-          "Una empresa que ofrece a sus profesionales a clientes recibe currículums con estilos distintos, con nombres y contactos, y tiene que enviarlos con un mismo estilo y a menudo sin nombres. En una cuenta de empresa se pueden subir muchos PDF a la vez. Todos los currículums toman la misma plantilla con el logotipo de la empresa, y un interruptor pone un código en lugar del nombre, oculta la foto y los contactos y sustituye a los clientes anteriores por descripciones.",
+          "Una empresa que ofrece a sus profesionales a clientes recibe currículums con estilos distintos, con nombres y contactos, y tiene que enviarlos con un mismo estilo y a menudo sin nombres. En una cuenta de empresa se pueden subir muchos archivos PDF y Word a la vez. Todos los currículums toman la misma plantilla con el logotipo de la empresa, y un interruptor pone un código en lugar del nombre, oculta la foto y los contactos y sustituye a los clientes anteriores por descripciones.",
           "Para cada petición la empresa hace copias: la IA sugiere cambios para hasta 10 currículums a la vez, buscar y reemplazar cambia una palabra en muchos de ellos, y los originales se quedan como estaban. Se puede buscar a las personas por tecnología y años de experiencia, y el cliente recibe un enlace con las elegidas. Los empleados ven los currículums que se comparten con ellos y proponen cambios; un gestor decide sobre cada propuesta.",
           "Por ahora las empresas entran por solicitud, en la página «Para empresas». Sin plan, una empresa puede tener hasta 5 empleados. Hay planes previstos para hasta 25, 100 y 300 empleados, por 29, 89 y 219 € al mes sin IVA."
         ]
@@ -949,7 +949,7 @@
             "quieres que te inventen la experiencia: la IA trabaja solo con lo que le has contado",
             "necesitas un diseño propio y único: hay cinco plantillas y cuatro fuentes, y no puedes añadir las tuyas",
             "quieres que se traduzca el texto: solo se traducen los títulos y las fechas",
-            "necesitas un archivo de Word: cvkeeper genera PDF"
+            "necesitas descargar un archivo de Word: cvkeeper los lee, pero genera PDF"
           ]
         }
       ]
@@ -982,7 +982,7 @@
         },
         {
           "label": "Límites gratuitos",
-          "value": "5 perfiles, 5 enlaces a currículums; cada 30 días, 20 PDF, 3 importaciones de PDF y 3 currículums adaptados o cartas de presentación"
+          "value": "5 perfiles, 5 enlaces a currículums; cada 30 días, 20 PDF, 3 archivos importados y 3 currículums adaptados o cartas de presentación"
         },
         {
           "label": "Para empresas",
@@ -990,7 +990,7 @@
         },
         {
           "label": "IA",
-          "value": "Claude, de Anthropic: lee un PDF, propone cambios para una oferta y escribe una carta de presentación"
+          "value": "Claude, de Anthropic: lee un archivo con un currículum, propone cambios para una oferta y escribe una carta de presentación"
         },
         {
           "label": "Plantillas",
@@ -1070,7 +1070,7 @@
         "paragraphs": [],
         "items": [
           "Cuenta: tu nombre, tu correo electrónico, si está confirmado, el idioma de la aplicación y si le hemos impedido compartir currículums. De tu contraseña, solo un hash.",
-          "Perfiles y currículums: todo lo que introduces o importas, como contactos, foto, experiencia laboral y formación, los ajustes de tus currículums, y cómo ordenaste la lista de perfiles e imprimiste por última vez. Un PDF que importes se guarda solo hasta que se lee, y su nombre y el texto leído, hasta que los guardes como perfil o los elimines. Cuando pides adaptar un perfil a una vacante, tus preferencias y una copia del perfil sin tu nombre, contactos, foto, enlaces ni referencias se guardan solo hasta que la IA responde; el texto de la vacante, para que no tengas que pegarlo otra vez, los cambios propuestos, lo que pide la vacante y las notas de la IA sobre las preferencias que no pudo seguir, hasta 7 días. Cuando pides una carta de presentación, lo que quieres mencionar y la misma copia del perfil con tu nombre se guardan solo hasta que la IA responde; la carta, con tus cambios, y el texto de su vacante, hasta 30 días. Lo mismo vale para tus respuestas sobre requisitos que faltan en tu perfil, si pides a la IA que las redacte, y para los textos que ella propone. Cuando imprimes un currículum, se guarda una copia hasta que se imprime, y el PDF terminado, hasta 7 días, para que puedas volver a descargarlo.",
+          "Perfiles y currículums: todo lo que introduces o importas, como contactos, foto, experiencia laboral y formación, los ajustes de tus currículums, y cómo ordenaste la lista de perfiles e imprimiste por última vez. Un archivo que importes se guarda solo hasta que se lee, y su nombre y el texto leído, hasta que los guardes como perfil o los elimines. Cuando pides adaptar un perfil a una vacante, tus preferencias y una copia del perfil sin tu nombre, contactos, foto, enlaces ni referencias se guardan solo hasta que la IA responde; el texto de la vacante, para que no tengas que pegarlo otra vez, los cambios propuestos, lo que pide la vacante y las notas de la IA sobre las preferencias que no pudo seguir, hasta 7 días. Cuando pides una carta de presentación, lo que quieres mencionar y la misma copia del perfil con tu nombre se guardan solo hasta que la IA responde; la carta, con tus cambios, y el texto de su vacante, hasta 30 días. Lo mismo vale para tus respuestas sobre requisitos que faltan en tu perfil, si pides a la IA que las redacte, y para los textos que ella propone. Cuando imprimes un currículum, se guarda una copia hasta que se imprime, y el PDF terminado, hasta 7 días, para que puedas volver a descargarlo.",
           "Sesiones y códigos de un solo uso enviados por correo, en forma de hash y con sus fechas. Mientras cambias tu email, la nueva dirección se guarda junto a su código.",
           "Solicitudes de un plan de pago, si dejas alguna: el plan, el precio mostrado, la fecha y si llegaste por un límite o desde la página Cuenta, y cuándo respondimos con un plan.",
           "Solicitudes de un plan para empresas, enviadas desde la página «Para empresas»: tu nombre, correo de trabajo, empresa y lo demás que rellenes (su web, tu puesto, el tamaño del equipo, para qué lo necesitas y tu comentario), el precio mostrado, el idioma de la página, la fecha y cuándo respondimos.",
@@ -1083,7 +1083,7 @@
       {
         "title": "Qué es mejor no incluir",
         "paragraphs": [
-          "Un currículum no necesita datos sobre tu salud, religión, opiniones políticas, afiliación sindical, origen étnico u orientación sexual. Por favor, no los añadas. Si incluyes a otras personas, por ejemplo como referencias, asegúrate de que están de acuerdo. Lo mismo vale para un PDF que importes y para tus preferencias cuando adaptas un perfil a una vacante o pides una carta de presentación."
+          "Un currículum no necesita datos sobre tu salud, religión, opiniones políticas, afiliación sindical, origen étnico u orientación sexual. Por favor, no los añadas. Si incluyes a otras personas, por ejemplo como referencias, asegúrate de que están de acuerdo. Lo mismo vale para un archivo que importes y para tus preferencias cuando adaptas un perfil a una vacante o pides una carta de presentación."
         ],
         "items": []
       },
@@ -1134,12 +1134,12 @@
           "Pueden tratar datos fuera del Espacio Económico Europeo, también en Estados Unidos. Las garantías que exige el RGPD, como las cláusulas contractuales tipo de la Comisión Europea, forman parte de sus condiciones de tratamiento de datos. También podemos tener que comunicar datos cuando la ley lo exija."
         ],
         "items": [
-          "Contabo: gestiona ese servidor, así que todo lo que guardamos está en sus discos. Además guarda copias diarias del servidor completo durante 10 días para restaurarlo tras un fallo; hasta que caducan, contienen los datos que hayas eliminado, también un PDF importado o impreso.",
+          "Contabo: gestiona ese servidor, así que todo lo que guardamos está en sus discos. Además guarda copias diarias del servidor completo durante 10 días para restaurarlo tras un fallo; hasta que caducan, contienen los datos que hayas eliminado, también un archivo importado o un PDF impreso.",
           "Cloudflare: todo el tráfico entre tu navegador y nuestro servidor pasa por su red, que además protege el sitio de ataques. También guarda nuestras copias de seguridad en la Unión Europea, cifradas de modo que no puede leerlas.",
           "Cloudflare Turnstile: cuando abres el formulario de registro o empiezas a rellenar la solicitud de una empresa, comprueba que no eres un bot. Para ello Cloudflare recibe tu dirección IP y datos técnicos de tu navegador. Nosotros solo recibimos el resultado.",
           "Resend: entrega los códigos de registro, por lo que recibe tu dirección y el texto de ese mensaje. Los demás correos salen de nuestro propio servidor de correo directamente al tuyo.",
           "Sentry: recibe informes técnicos de los errores de nuestros servicios y de la aplicación en tu navegador, guardados en la Unión Europea: el tipo de error, el lugar en nuestro código, el tipo de petición o de página y la versión de la aplicación. No incluimos tu nombre, tu correo, tu dirección IP ni el contenido de tus currículums.",
-          "Anthropic: su modelo de IA Claude trabaja para ti solo en tres casos y solo cuando lo pides. Cuando importas un PDF, lee el archivo y devuelve el texto para tu perfil; Anthropic recibe el archivo completo. Cuando adaptas un perfil a una vacante, propone cambios; Anthropic recibe el texto de la vacante, tus preferencias y el texto del perfil sin los campos de nombre, contactos, foto y enlaces y sin las referencias. Si después le pides que redacte lo que cuentas sobre requisitos que faltan en tu perfil, Anthropic recibe esos requisitos, tus respuestas y los textos de los trabajos y proyectos a los que se refieren. Cuando pides una carta de presentación, la redacta; Anthropic recibe el texto de la vacante, lo que quieres mencionar y el texto del perfil sin esos mismos campos, y tu nombre lo añadimos nosotros a la carta. Lo que hayas escrito en otros textos del perfil, por ejemplo un nombre en la descripción de un empleo, se envía tal cual. En ninguno de estos casos recibe Anthropic los datos de tu cuenta. No entrena sus modelos con estos datos y los elimina en un plazo de 30 días, o los conserva más tiempo si lo exige la ley o el cumplimiento de su política de uso."
+          "Anthropic: su modelo de IA Claude trabaja para ti solo en tres casos y solo cuando lo pides. Cuando importas un archivo con tu currículum, lo lee y devuelve el texto para tu perfil; Anthropic recibe el archivo completo si es un PDF, y el texto del archivo con las direcciones de sus enlaces si es un documento de Word. Cuando adaptas un perfil a una vacante, propone cambios; Anthropic recibe el texto de la vacante, tus preferencias y el texto del perfil sin los campos de nombre, contactos, foto y enlaces y sin las referencias. Si después le pides que redacte lo que cuentas sobre requisitos que faltan en tu perfil, Anthropic recibe esos requisitos, tus respuestas y los textos de los trabajos y proyectos a los que se refieren. Cuando pides una carta de presentación, la redacta; Anthropic recibe el texto de la vacante, lo que quieres mencionar y el texto del perfil sin esos mismos campos, y tu nombre lo añadimos nosotros a la carta. Lo que hayas escrito en otros textos del perfil, por ejemplo un nombre en la descripción de un empleo, se envía tal cual. En ninguno de estos casos recibe Anthropic los datos de tu cuenta. No entrena sus modelos con estos datos y los elimina en un plazo de 30 días, o los conserva más tiempo si lo exige la ley o el cumplimiento de su política de uso."
         ]
       },
       {
@@ -1163,7 +1163,7 @@
       {
         "title": "Cuánto tiempo los conservamos",
         "paragraphs": [
-          "Conservamos tus datos hasta que los elimines o elimines tu cuenta. Puedes eliminarla en la página Cuenta del espacio de trabajo: la cuenta, los perfiles, los currículums, las solicitudes de planes de pago y los comentarios se borran al momento, o en unos minutos si una parte del servicio no está disponible. Para retirar solo la solicitud de un plan o un comentario, escribe a {email}. Las sesiones y los códigos de correo se eliminan en unos dos días desde que dejan de funcionar. Un PDF importado se elimina en cuanto se lee, normalmente en unos minutos y como máximo en un día aproximadamente; el texto leído, si no lo guardas, a los 7 días. Cuando los gestores de una empresa suben muchos archivos a la vez, lo leído de cada uno, también de los JSON, se guarda hasta que uno de ellos decide sobre él, como máximo 7 días. Cuando envías una vacante, tus preferencias y la copia del perfil se eliminan en cuanto la IA responde, normalmente en un minuto y como máximo en un día aproximadamente; los cambios propuestos, con las notas sobre tus preferencias, a los 7 días, o antes si los guardas en el mismo perfil, pides otros para él o lo eliminas. Una carta de presentación se elimina a los 30 días, o antes si la eliminas o eliminas el perfil. El texto de una vacante se elimina en los 7 días siguientes a la propuesta de cambios, y junto con la carta si la pediste. Tus respuestas sobre requisitos que faltan en el perfil y los textos que la IA redacta con ellas se eliminan del mismo modo. La copia del currículum que imprimes se elimina en cuanto se imprime, y el PDF terminado, en un plazo de 7 días, aunque elimines antes el perfil. El PDF creado para los lectores de tu enlace se guarda hasta 7 días para los siguientes lectores; se elimina junto con el enlace y pocos minutos después de que cambies el currículum. Nada de esto llega a nuestras copias de seguridad, solo a las copias del servidor que Contabo guarda durante 10 días. La cuenta que una empresa ha creado para ti la elimina la empresa.",
+          "Conservamos tus datos hasta que los elimines o elimines tu cuenta. Puedes eliminarla en la página Cuenta del espacio de trabajo: la cuenta, los perfiles, los currículums, las solicitudes de planes de pago y los comentarios se borran al momento, o en unos minutos si una parte del servicio no está disponible. Para retirar solo la solicitud de un plan o un comentario, escribe a {email}. Las sesiones y los códigos de correo se eliminan en unos dos días desde que dejan de funcionar. Un archivo importado se elimina en cuanto se lee, normalmente en unos minutos y como máximo en un día aproximadamente; el texto leído, si no lo guardas, a los 7 días. Cuando los gestores de una empresa suben muchos archivos a la vez, lo leído de cada uno, también de los JSON, se guarda hasta que uno de ellos decide sobre él, como máximo 7 días. Cuando envías una vacante, tus preferencias y la copia del perfil se eliminan en cuanto la IA responde, normalmente en un minuto y como máximo en un día aproximadamente; los cambios propuestos, con las notas sobre tus preferencias, a los 7 días, o antes si los guardas en el mismo perfil, pides otros para él o lo eliminas. Una carta de presentación se elimina a los 30 días, o antes si la eliminas o eliminas el perfil. El texto de una vacante se elimina en los 7 días siguientes a la propuesta de cambios, y junto con la carta si la pediste. Tus respuestas sobre requisitos que faltan en el perfil y los textos que la IA redacta con ellas se eliminan del mismo modo. La copia del currículum que imprimes se elimina en cuanto se imprime, y el PDF terminado, en un plazo de 7 días, aunque elimines antes el perfil. El PDF creado para los lectores de tu enlace se guarda hasta 7 días para los siguientes lectores; se elimina junto con el enlace y pocos minutos después de que cambies el currículum. Nada de esto llega a nuestras copias de seguridad, solo a las copias del servidor que Contabo guarda durante 10 días. La cuenta que una empresa ha creado para ti la elimina la empresa.",
           "La solicitud de un plan para empresas se elimina un año después de enviarla, o antes si escribes a {email}.",
           "Después queda:",
           "Si no confirmas tu correo después de registrarte, eliminamos la cuenta en un plazo aproximado de ocho días."

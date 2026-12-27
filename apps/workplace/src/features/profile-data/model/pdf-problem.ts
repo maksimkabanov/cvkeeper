@@ -7,10 +7,11 @@ export type PdfImportStatus = Awaited<
 /** The user's last reading on the server. */
 export type PdfJob = NonNullable<PdfImportStatus["job"]>;
 
-/** Why a PDF was not read: the key of a message under `profiles.pdf.problems`, and its values. */
+/** Why a file was not read: the key of a message under `profiles.pdf.problems`, and its values. */
 export type PdfProblem = {
   key:
-    | "NOT_A_PDF"
+    | "WRONG_FORMAT"
+    | "OLD_WORD"
     | "UNREADABLE"
     | "TOO_LONG"
     | "NOT_A_RESUME"
@@ -27,7 +28,7 @@ export type PdfProblem = {
   limit?: number;
 };
 
-const FILE_PROBLEMS = ["NOT_A_PDF", "UNREADABLE", "TOO_LONG", "NOT_A_RESUME"] as const;
+const FILE_PROBLEMS = ["WRONG_FORMAT", "OLD_WORD", "UNREADABLE", "TOO_LONG", "NOT_A_RESUME"] as const;
 
 const LIMITS = { parses: "limit", parseAttempts: "attempts", profiles: "profiles" } as const;
 

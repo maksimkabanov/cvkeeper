@@ -1,7 +1,7 @@
 {
   "linkPreview": {
     "title": "cvkeeper: creador de currículums gratis, con una versión para cada oferta",
-    "description": "Sube un PDF antiguo o escribe tu experiencia, haz una copia para cada oferta, cambia lo importante y descarga un PDF. Gratis.",
+    "description": "Sube un currículum antiguo o escribe tu experiencia, haz una copia para cada oferta, cambia lo importante y descarga un PDF. Gratis.",
     "imageAlt": "Dos páginas de currículum hechas con cvkeeper"
   },
   "common": {
@@ -171,13 +171,13 @@
       }
     },
     "pdf": {
-      "import": "Subir un currículum en PDF",
+      "import": "Subir un currículum en PDF o Word",
       "title": "Reconocer un currículum",
-      "text": "La IA lee tu currículum y rellena un perfil nuevo. Puede equivocarse, así que revisa el resultado. No se importan la foto ni los enlaces cuya dirección no está escrita.",
+      "text": "La IA lee tu currículum y rellena un perfil nuevo. Puede equivocarse, así que revisa el resultado. No se importa la foto ni, si es un PDF, los enlaces cuya dirección no está escrita.",
       "privacy": "El archivo se envía a Anthropic, cuya IA lo lee. Borramos el archivo en cuanto se lee y guardamos el resultado hasta que lo guardes, como máximo 7 días.",
       "privacyLink": "Política de privacidad",
       "file": "Archivo del currículum",
-      "choose": "Elegir un PDF",
+      "choose": "Elegir un archivo PDF o Word",
       "start": "Reconocer",
       "reading": "Leyendo el currículum. Suele tardar entre 10 y 20 segundos; si es largo, hasta un minuto.",
       "remaining": "Archivos que aún puedes reconocer: {remaining} de {limit}.",
@@ -189,15 +189,16 @@
       "notStored": "El currículum se ha leído, pero no se pudo guardar el perfil. No se pierde nada: inténtalo de nuevo aquí en un plazo de 7 días.",
       "waiting": "Ahora mismo tenemos mucha actividad. Espera, por favor: tu archivo se leerá solo.",
       "canLeave": "Puedes cerrar esta ventana y seguir con otra cosa. El menú te avisará cuando el currículum esté listo, y te esperará en «Perfiles» durante 7 días.",
-      "stateReading": "Leyendo el PDF…",
+      "stateReading": "Leyendo el archivo…",
       "stateReady": "Currículum listo",
-      "stateFailed": "PDF no leído",
+      "stateFailed": "Archivo no leído",
       "ready": "Se ha leído «{file}». Ponle nombre al nuevo perfil y guárdalo.",
       "save": "Guardar como perfil",
       "discard": "Eliminar",
       "problems": {
-        "NOT_A_PDF": "Esto no es un PDF. Guarda el currículum como PDF e inténtalo de nuevo.",
-        "UNREADABLE": "No se pudo abrir este PDF. Puede estar dañado o protegido con contraseña.",
+        "WRONG_FORMAT": "Esto no es un PDF ni un archivo de Word (DOCX). Guarda el currículum en uno de estos formatos e inténtalo de nuevo.",
+        "OLD_WORD": "Es un archivo de Word del formato antiguo (DOC). Ábrelo en Word, guárdalo como DOCX o PDF e inténtalo de nuevo.",
+        "UNREADABLE": "No se pudo abrir este archivo. Puede estar dañado o protegido con contraseña.",
         "TOO_LONG": "El archivo es demasiado largo: se pueden leer unas 10 páginas.",
         "NOT_A_RESUME": "Esto no parece un currículum.",
         "tooLarge": "El archivo es demasiado grande: se admiten hasta {size} MB.",
@@ -363,9 +364,9 @@
   "waitingResults": {
     "label": "Resultados",
     "import": {
-      "active": "Leyendo tu PDF…",
+      "active": "Leyendo tu currículum…",
       "ready": "Tu currículum está leído",
-      "failed": "No se pudo leer el PDF"
+      "failed": "No se pudo leer el archivo"
     },
     "tailoring": {
       "active": "Preparando cambios: {name}",
@@ -1414,13 +1415,13 @@
     "uploads": {
       "title": "Subir currículums",
       "description": "Elige muchos archivos a la vez. Cuando se hayan leído, decides de quién es cada currículum.",
-      "menuText": "Muchos archivos PDF para tus empleados.",
+      "menuText": "Muchos archivos PDF y Word para tus empleados.",
       "waiting": "Archivos que te esperan: {count}",
       "choose": "Elegir archivos",
-      "dropHint": "O suéltalos aquí: archivos PDF de unas 10 páginas como máximo.",
+      "dropHint": "O suéltalos aquí: archivos PDF y Word (DOCX) de unas 10 páginas como máximo.",
       "off": "Ahora mismo no se pueden leer archivos. Inténtalo más tarde.",
-      "privacy": "Los archivos se envían a Anthropic, cuya IA los lee. Eliminamos cada PDF en cuanto se lee y guardamos el resultado hasta que decidas, como máximo 7 días.",
-      "wrongType": "Solo se pueden leer archivos PDF. Guarda el currículum como PDF e inténtalo de nuevo.",
+      "privacy": "Los archivos se envían a Anthropic, cuya IA los lee. Eliminamos cada archivo en cuanto se lee y guardamos el resultado hasta que decidas, como máximo 7 días.",
+      "wrongType": "Solo se pueden leer archivos PDF y Word (DOCX). Guarda el currículum en uno de estos formatos e inténtalo de nuevo.",
       "full": "Hay demasiados archivos esperando aquí. Decide sobre algunos e inténtalo de nuevo.",
       "sending": "Enviando archivos: {count}",
       "stay": "No cierres esta página hasta que se envíen todos los archivos.",
@@ -1636,7 +1637,7 @@
       "profiles": "Perfiles",
       "links": "Enlaces a currículums",
       "prints": "PDF",
-      "parses": "Currículums reconocidos de PDF",
+      "parses": "Currículums reconocidos de archivos",
       "aiActions": "Acciones de IA",
       "used": "{used} de {limit}",
       "left": "Quedan {remaining} de {limit} en {days} días",
@@ -1698,7 +1699,7 @@
       "name": "Plus",
       "features": {
         "profiles": "Hasta 50 perfiles",
-        "parses": "30 currículums en PDF reconocidos al mes, hasta 10 al día",
+        "parses": "30 currículums reconocidos de archivos al mes, hasta 10 al día",
         "prints": "20 PDF al día"
       }
     },
@@ -1726,7 +1727,7 @@
       "profiles": "Perfiles: {count}",
       "links": "Enlaces abiertos a currículums: {count}",
       "prints": "PDF al mes: {count}",
-      "parses": "Currículums reconocidos de PDF al mes: {count}",
+      "parses": "Currículums reconocidos de archivos al mes: {count}",
       "aiActions": "Acciones de IA al mes: {count}"
     }
   },

@@ -1,7 +1,10 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { Logger } from '@nestjs/common';
 import { isUnpaid, tellingUnpaid } from '../language-model/unpaid';
+import { docxText } from './docx/docx-text';
+import { TooLongError } from './docx/too-long';
 import {
+  DOCX_NOTE,
   EXTRACTION_PARTS,
   EXTRACTION_PROMPT,
   withoutBlanks,
@@ -9,6 +12,7 @@ import {
 } from './extraction-schema';
 import { withLinksOfFile } from './file-links';
 import { ResumeExtractor, ResumeFileError } from './resume-extractor';
+import { kindOf } from './resume-file';
 
 const MODEL = 'claude-haiku-5-5';
 
@@ -28,7 +32,7 @@ export const INPUT_TOKENS_MAX = 30_000;
 /** As much as the model writes within the timeout. */
 const OUTPUT_TOKENS_MAX = 20_000;
 
-/** Reads the PDF with a Claude model. Nothing of the file is logged. */
+/** Reads the file with a Claude model. Nothing of the file is logged. */
 export class ClaudeResumeExtractor extends ResumeExtractor {
   private readonly logger = new Logger(ClaudeResumeExtractor.name);
 
@@ -40,32 +44,37 @@ export class ClaudeResumeExtractor extends ResumeExtractor {
     return this.client !== undefined;
   }
 
-  read(pdf: Buffer): Promise<Record<string, unknown>> {
-    return tellingUnpaid(() => this.ask(pdf));
+  read(file: Buffer): Promise<Record<string, unknown>> {
+    return tellingUnpaid(() => this.ask(file));
   }
 
-  private async ask(pdf: Buffer): Promise<Record<string, unknown>> {
+  private async ask(file: Buffer): Promise<Record<string, unknown>> {
     if (!this.client) throw new Error('No API key for the model');
     const { messages } = this.client;
     const options = {
       signal: AbortSignal.timeout(READ_TIMEOUT_MS),
       maxRetries: 1,
     };
-    const file: Anthropic.DocumentBlockParam = {
+    const isWord = kindOf(file) === 'docx';
+    const document: Anthropic.DocumentBlockParam = {
       type: 'document',
-      source: {
-        type: 'base64',
-        media_type: 'application/pdf',
-        data: pdf.toString('base64'),
-      },
+      source: isWord
+        ? { type: 'text', media_type: 'text/plain', data: textOfWord(file) }
+        : {
+            type: 'base64',
+            media_type: 'application/pdf',
+            data: file.toString('base64'),
+          },
     };
     const ask = (request: string) => ({
       model: MODEL,
-      system: EXTRACTION_PROMPT,
+      system: isWord
+        ? `${EXTRACTION_PROMPT}\n\n${DOCX_NOTE}`
+        : EXTRACTION_PROMPT,
       messages: [
         {
           role: 'user' as const,
-          content: [file, { type: 'text' as const, text: request }],
+          content: [document, { type: 'text' as const, text: request }],
         },
       ],
     });
@@ -96,7 +105,8 @@ export class ClaudeResumeExtractor extends ResumeExtractor {
     if (!answers[0].isResume || !content) {
       throw new ResumeFileError('NOT_A_RESUME');
     }
-    return withLinksOfFile(withValidLinks(content), pdf);
+    const resume = withValidLinks(content);
+    return isWord ? resume : withLinksOfFile(resume, file);
   }
 
   /** Refuses a file the API cannot open, or a long one, before paying. */
@@ -130,4 +140,19 @@ export class ClaudeResumeExtractor extends ResumeExtractor {
       resume: Record<string, unknown>;
     };
   }
+}
+
+/** The errors are not passed on: they may quote the file, and are logged. */
+function textOfWord(file: Buffer): string {
+  let text: string;
+  try {
+    text = docxText(file);
+  } catch (error) {
+    throw new ResumeFileError(
+      error instanceof TooLongError ? 'TOO_LONG' : 'UNREADABLE',
+    );
+  }
+  // Nothing but pictures, such as a scan
+  if (!text) throw new ResumeFileError('NOT_A_RESUME');
+  return text;
 }
