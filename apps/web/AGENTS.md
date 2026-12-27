@@ -18,7 +18,7 @@ This version has breaking changes — APIs, conventions, and file structure may 
   locale. On such a page `usePathname()` differs between the build and the browser: what is drawn from it must be the
   same for both (`withLocale`).
 - The first screen of the home page says the idea (one resume, a version for every job) and lists what the product does
-  (`HOME_FUNCTIONS` of `lib/home-functions.ts`). Every line leads down to its section, in the same order. It must be obvious that more follows:
+  (`HOME_FUNCTIONS` of `lib/functions.ts`). Every line leads down to its section, in the same order. It must be obvious that more follows:
   arrows point down, at 1366x650 the title of the first section is on screen without scrolling, at 375x660 the first lines of
   the list are.
 - A section of the home page has the function as its title ("Tailor a resume to a vacancy"), then in small a question, one or
@@ -33,7 +33,7 @@ This version has breaking changes — APIs, conventions, and file structure may 
   the others download their data as one file.
 - The home page shows a few templates as small pictures in its last function, never on the first screen: pictures of templates
   there made the product look like a gallery. All of them, and their colours, are on `/templates`.
-- For companies the home page has one short block that leads to `/business`.
+- For companies the home page has one line on the first screen and one short block near the end; both lead to `/business`.
 - One way in: "Sign in" and "Create a resume" in the header of every page, and one large "Create a resume" in the hero.
   Do not add more buttons to the sign-up, under this or another name.
 - Changing the language keeps the page and the place on it (`LanguageLinks`: the line at the very top and the footer).
@@ -50,8 +50,9 @@ This version has breaking changes — APIs, conventions, and file structure may 
   slogans; the home page has the short version. Its sections have addresses (`/about#ats`): the ids are the same in every
   language and must not change, as others link to them. Name what is only planned as planned, and no numbers we lack.
   Its limits must match `apps/api/src/entitlements/plans.ts`.
-- `/business` is for a company that offers its people to clients. Its first promise is resumes without names in one style; then come
-  copies for a request (AI edits, find and replace), and only then search, offers and the changes of employees. Companies join by request, so its one action is the form
+- `/business` is for a company that offers its people to clients, and is built as the home page is: a list of functions on the first
+  screen (`BUSINESS_FUNCTIONS`), then a section for each, with the same rules and the same parts (`FunctionList`, `FunctionSections`). Its
+  first promise is resumes without names in one style. Companies join by request, so its one action is the form
   (`components/business/request-form.tsx`, `POST /api/auth/business-requests`), and the page says what is missing too. Prices
   and limits are in `lib/company-plans.ts` and, in words, in `content/features` (`company-start`, `free`) and `about`: they must match `apps/api/src/entitlements/plans.ts` and
   `COMPANY_PLANS` of `src/auth` of `api`. When companies can sign up by themselves, all these texts change.

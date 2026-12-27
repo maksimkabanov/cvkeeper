@@ -1,0 +1,21 @@
+{
+  "more": "business/features#ai",
+  "en": {
+    "title": "Fit resumes to a request",
+    "question": "The client asks for something particular?",
+    "answer": "Paste the request and choose up to 10 resumes. AI suggests edits, you accept or reject each one and save the result as copies: the originals stay as they were. Find and replace changes a word in many of them at once.",
+    "search": "company tailor adapt request client ai several bulk copies project kubernetes replace"
+  },
+  "es": {
+    "title": "Adaptar los currículums a una petición",
+    "question": "¿El cliente pide algo concreto?",
+    "answer": "Pega la petición y elige hasta 10 currículums. La IA propone cambios, tú aceptas o rechazas cada uno y guardas el resultado como copias: los originales se quedan como estaban. Buscar y reemplazar cambia una palabra en muchos a la vez.",
+    "search": "empresa personalizar ajustar solicitud cliente ia varios copias proyecto reemplazar"
+  },
+  "ru": {
+    "title": "Подогнать резюме под запрос",
+    "question": "Клиент просит что-то конкретное?",
+    "answer": "Вставьте запрос и выберите до 10 резюме. ИИ предложит правки, вы примете или отклоните каждую и сохраните результат копиями: исходные резюме не изменятся. «Найти и заменить» меняет слово сразу во многих.",
+    "search": "компания адаптировать запрос заказчик ии несколько массово копии проект замена"
+  }
+}

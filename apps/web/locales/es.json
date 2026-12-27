@@ -160,7 +160,8 @@
           "Dividí las entregas: cuatro equipos publican por su cuenta"
         ]
       },
-      "list": "Qué puedes hacer aquí"
+      "list": "Qué puedes hacer aquí",
+      "business": "Para empresas: currículums sin nombres y con un mismo estilo"
     },
     "functions": {
       "tailor": {
@@ -359,10 +360,55 @@
   "business": {
     "title": "Currículums sin nombres,",
     "titleAccent": "todos con el mismo estilo.",
-    "intro": "Para empresas que ofrecen a sus profesionales a clientes. Sube los currículums tal como están: cvkeeper les da a todos el mismo diseño, con tu logotipo, y pone un código en lugar del nombre.",
+    "intro": "Para empresas que ofrecen a sus profesionales a clientes. Sube los currículums tal como están y envíalos sin nombres y con tu logotipo.",
     "more": "Ver todas las funciones",
     "cta": "Solicitar un plan",
     "status": "Por ahora damos acceso a las empresas por solicitud. Respondemos por correo.",
+    "list": "Qué puede hacer tu empresa",
+    "functions": {
+      "company-anonymous": {
+        "note": "Un código en lugar del nombre",
+        "text": "Sí. Un interruptor oculta el nombre, la foto y los contactos, y los clientes anteriores se convierten en descripciones. Revisa las páginas antes de enviarlas."
+      },
+      "company-style": {
+        "note": "Tu plantilla, tu color y tu logotipo",
+        "text": "No. Elige el diseño una vez y todos los currículums lo usan."
+      },
+      "company-upload": {
+        "note": "La IA lee una carpeta entera de PDF",
+        "text": "Suelta todos los PDF juntos. La IA hace un perfil de cada uno y tú confirmas de quién es."
+      },
+      "company-tailor": {
+        "note": "Cambios de la IA para hasta 10 a la vez",
+        "text": "Pega la petición. La IA propone cambios, tú aceptas o rechazas cada uno y los originales se quedan como estaban."
+      },
+      "company-offers": {
+        "note": "Personas, fechas y currículums en una página",
+        "text": "Encuentra quién encaja por tecnología y años de experiencia y envíalos a todos con un enlace."
+      },
+      "company-approvals": {
+        "note": "Nada cambia sin un gestor",
+        "text": "Un gestor. El empleado propone cambios y el currículum se queda como estaba hasta que se aceptan."
+      }
+    },
+    "upload": {
+      "title": "Archivos subidos: 3",
+      "files": [
+        {
+          "file": "cv_morgan_final.pdf",
+          "who": "Alex Morgan"
+        },
+        {
+          "file": "Curriculum (4).pdf",
+          "who": "Dana Reyes"
+        },
+        {
+          "file": "sam_2024_nuevo.pdf",
+          "who": "Nuevo empleado: Sam Lee"
+        }
+      ],
+      "button": "Confirmar"
+    },
     "style": {
       "before": "Como los escribió tu equipo",
       "after": "Como los recibe tu cliente",
@@ -382,32 +428,7 @@
         }
       ]
     },
-    "flow": {
-      "title": "De una carpeta de PDF a páginas listas para enviar",
-      "text": "Sin copiar textos a una plantilla ni tachar nombres a mano.",
-      "steps": [
-        {
-          "title": "Sube lo que tienes",
-          "text": "Muchos PDF a la vez. La IA los convierte en perfiles y tú confirmas de quién es cada uno."
-        },
-        {
-          "title": "Elige un solo diseño",
-          "text": "Una plantilla, un color y tu logotipo. El texto se guarda aparte del diseño, así que no hay que maquetar nada de nuevo."
-        },
-        {
-          "title": "Oculta los nombres",
-          "text": "Un interruptor. Revisas las páginas y envías un PDF, o un enlace con varias personas."
-        }
-      ]
-    },
     "names": {
-      "title": "El cliente ve las habilidades, no el nombre",
-      "text": "Un interruptor quita el nombre, la foto, los contactos, los enlaces y las referencias. En su lugar aparecen un código y tu logotipo.",
-      "points": [
-        "Los nombres de clientes anteriores se sustituyen por una descripción, como «un gran banco minorista». La escribes una vez y vale para todos los currículums",
-        "El perfil original no cambia"
-      ],
-      "check": "Los nombres dentro de los textos solo se encuentran si están escritos igual que en sus campos: revisa las páginas antes de enviarlas.",
       "inside": "En tu empresa",
       "outside": "Para el cliente",
       "person": "Alex Morgan",
@@ -416,19 +437,13 @@
       "clientHidden": "Un gran banco minorista"
     },
     "versions": {
-      "title": "Después, adáptalos a la petición",
-      "text": "Cada petición tiene sus propias copias. Cámbialas como quieras: los originales se quedan como estaban.",
       "copies": {
-        "title": "Una copia para cada petición",
-        "text": "Copia un currículum o guarda los cambios de la IA como copia. Las copias se pueden agrupar por proyecto, y se ve qué se preparó para quién.",
         "project": "Servicio de pagos",
         "original": "Originales",
         "items": ["Alex Morgan, desarrollo Go", "Dana Reyes, backend"],
         "mark": "copia"
       },
       "ai": {
-        "title": "La IA sugiere cambios",
-        "text": "Pega la petición y elige hasta 10 currículums. La IA destaca lo que encaja y tú aceptas o rechazas cada cambio.",
         "mock": {
           "asksFor": "La petición pide: pagos",
           "before": "Trabajo en el módulo de facturación",
@@ -440,8 +455,6 @@
         }
       },
       "replace": {
-        "title": "Buscar y reemplazar en muchos currículums",
-        "text": "¿El cliente escribe Kubernetes y tu equipo puso K8s? Cámbialo en todos a la vez o solo en las copias que marques.",
         "find": "Buscar",
         "replacement": "Reemplazar por",
         "rows": [
@@ -463,25 +476,6 @@
         ],
         "button": "Reemplazar: 2"
       }
-    },
-    "rest": {
-      "title": "Y todo lo demás que los rodea",
-      "text": "Con los currículums en un solo lugar, la siguiente petición exige menos búsquedas y menos mensajes.",
-      "items": [
-        {
-          "title": "Encuentra quién encaja",
-          "text": "Busca por tecnología y años de experiencia, por puesto, idioma o cualquier palabra."
-        },
-        {
-          "title": "Envía un solo enlace",
-          "text": "El cliente ve a las personas, cuándo están disponibles y, si quieres, las tarifas. Todos los currículums se descargan en un archivo."
-        },
-        {
-          "title": "Deja que cada persona actualice su currículum",
-          "text": "El empleado propone cambios, y un gestor ve qué es distinto y decide."
-        }
-      ],
-      "more": "Todas las funciones para empresas"
     },
     "offer": {
       "label": "Lo que abre tu cliente",
