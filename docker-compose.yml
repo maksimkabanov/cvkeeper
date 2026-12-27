@@ -9,7 +9,7 @@ volumes:
   postgres_data:
 
 services:
-  # One server with the databases cvkeeper_api and cvkeeper_auth (init-dbs.sql, run on first start only)
+  # The database cvkeeper_api is made by init-dbs.sql, on first start only
   postgres:
     image: postgres:16-alpine
     environment:
@@ -17,7 +17,6 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
       # For db-roles.sql
       API_DB_PASSWORD: ${API_DB_PASSWORD:?API_DB_PASSWORD is required}
-      AUTH_DB_PASSWORD: ${AUTH_DB_PASSWORD:?AUTH_DB_PASSWORD is required}
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./init-dbs.sql:/docker-entrypoint-initdb.d/init-dbs.sql:ro
@@ -41,19 +40,17 @@ services:
       - app-network
 
   # Applies its migrations on start
-  auth:
+  api:
     build:
       context: .
-      dockerfile: ./apps/auth/Dockerfile
+      dockerfile: ./apps/api/Dockerfile
     # Reaps what the migrations leave behind, and lets Nest end the process
     init: true
     environment:
-      - DATABASE_URL=postgresql://cvkeeper_auth:${AUTH_DB_PASSWORD:?AUTH_DB_PASSWORD is required}@postgres:5432/cvkeeper_auth
+      - DATABASE_URL=postgresql://cvkeeper_api:${API_DB_PASSWORD:?API_DB_PASSWORD is required}@postgres:5432/cvkeeper_api
       - JWT_PUBLIC_KEY=${JWT_PUBLIC_KEY:?JWT_PUBLIC_KEY is required}
       - JWT_PRIVATE_KEY=${JWT_PRIVATE_KEY:?JWT_PRIVATE_KEY is required}
       - JWT_REFRESH_SECRET=${JWT_REFRESH_SECRET:?JWT_REFRESH_SECRET is required}
-      # Asks the api to delete the data of deleted accounts
-      - API_INTERNAL_URL=http://api:3002
       # Mail for verification and password reset codes; defaults to Mailpit
       - SMTP_HOST=${SMTP_HOST:-mailpit}
       - SMTP_PORT=${SMTP_PORT:-1025}
@@ -70,24 +67,6 @@ services:
       # Sign-up captcha (Cloudflare Turnstile); off while both are empty
       - TURNSTILE_SITE_KEY=${TURNSTILE_SITE_KEY:-}
       - TURNSTILE_SECRET_KEY=${TURNSTILE_SECRET_KEY:-}
-    depends_on:
-      postgres:
-        condition: service_healthy
-      mailpit:
-        condition: service_started
-    networks:
-      - app-network
-
-  # Applies its migrations on start
-  api:
-    build:
-      context: .
-      dockerfile: ./apps/api/Dockerfile
-    # Reaps what the migrations leave behind, and lets Nest end the process
-    init: true
-    environment:
-      - DATABASE_URL=postgresql://cvkeeper_api:${API_DB_PASSWORD:?API_DB_PASSWORD is required}@postgres:5432/cvkeeper_api
-      - JWT_PUBLIC_KEY=${JWT_PUBLIC_KEY:?JWT_PUBLIC_KEY is required}
       # Prints the PDFs that api counts
       - RENDERER_INTERNAL_URL=http://renderer:3004
       # The secret with which api asks renderer for PDFs
@@ -101,6 +80,8 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      mailpit:
+        condition: service_started
       # Updated first on a deploy: the renderer takes the api of the previous release, not the other way round
       renderer:
         condition: service_started
@@ -138,11 +119,11 @@ services:
     networks:
       - app-network
 
-  # Swagger UI of auth and api at http://localhost/docs/
+  # Swagger UI of api at http://localhost/docs/
   docs:
     image: swaggerapi/swagger-ui
     environment:
-      URLS: "[{ url: '/docs/auth/', name: 'Auth Service' }, { url: '/docs/core/', name: 'Core API' }]"
+      URLS: "[{ url: '/docs/auth/', name: 'Accounts' }, { url: '/docs/core/', name: 'Core API' }]"
     networks:
       - app-network
 
@@ -153,7 +134,6 @@ services:
     depends_on:
       - web
       - workplace
-      - auth
       - api
       - renderer
       - docs

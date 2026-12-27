@@ -358,6 +358,152 @@ exports.Prisma.JobScalarFieldEnum = {
   seenAt: 'seenAt'
 };
 
+exports.Prisma.AccountScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  email: 'email',
+  emailVerified: 'emailVerified',
+  emailChangedAt: 'emailChangedAt',
+  passwordHash: 'passwordHash',
+  deletedAt: 'deletedAt',
+  emailHash: 'emailHash',
+  limitsId: 'limitsId',
+  role: 'role',
+  features: 'features',
+  sharingBlockedAt: 'sharingBlockedAt',
+  companyId: 'companyId',
+  employeeId: 'employeeId',
+  deactivatedAt: 'deactivatedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.CompanyScalarFieldEnum = {
+  id: 'id',
+  ownerId: 'ownerId'
+};
+
+exports.Prisma.CompanyInvitationScalarFieldEnum = {
+  id: 'id',
+  codeHash: 'codeHash',
+  companyId: 'companyId',
+  companyName: 'companyName',
+  employeeId: 'employeeId',
+  name: 'name',
+  email: 'email',
+  limitsId: 'limitsId',
+  emailHash: 'emailHash',
+  expiresAt: 'expiresAt',
+  acceptedAt: 'acceptedAt',
+  revokedAt: 'revokedAt',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.UnconfirmedAccountsScalarFieldEnum = {
+  day: 'day',
+  count: 'count'
+};
+
+exports.Prisma.RefreshTokenScalarFieldEnum = {
+  id: 'id',
+  tokenHash: 'tokenHash',
+  userId: 'userId',
+  expiresAt: 'expiresAt',
+  revokedAt: 'revokedAt',
+  persistent: 'persistent',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.EmailCodeScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  purpose: 'purpose',
+  codeHash: 'codeHash',
+  newEmail: 'newEmail',
+  attempts: 'attempts',
+  expiresAt: 'expiresAt',
+  consumedAt: 'consumedAt',
+  sentVia: 'sentVia',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.AccountDeletionScalarFieldEnum = {
+  userId: 'userId',
+  requestedAt: 'requestedAt'
+};
+
+exports.Prisma.AccountPlanScalarFieldEnum = {
+  limitsId: 'limitsId',
+  plan: 'plan',
+  endsAt: 'endsAt',
+  seenAt: 'seenAt'
+};
+
+exports.Prisma.AccountPlansOrderScalarFieldEnum = {
+  limitsId: 'limitsId',
+  version: 'version',
+  confirmed: 'confirmed'
+};
+
+exports.Prisma.PlanInvitationScalarFieldEnum = {
+  id: 'id',
+  code: 'code',
+  plan: 'plan',
+  durationCount: 'durationCount',
+  durationUnit: 'durationUnit',
+  maxUses: 'maxUses',
+  uses: 'uses',
+  expiresAt: 'expiresAt',
+  revokedAt: 'revokedAt',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.PlanInvitationUseScalarFieldEnum = {
+  invitationId: 'invitationId',
+  limitsId: 'limitsId',
+  usedAt: 'usedAt'
+};
+
+exports.Prisma.PlanRequestScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  plan: 'plan',
+  priceCents: 'priceCents',
+  source: 'source',
+  createdAt: 'createdAt',
+  closedAt: 'closedAt'
+};
+
+exports.Prisma.BusinessRequestScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  email: 'email',
+  company: 'company',
+  website: 'website',
+  position: 'position',
+  plan: 'plan',
+  priceCents: 'priceCents',
+  tasks: 'tasks',
+  comment: 'comment',
+  language: 'language',
+  createdAt: 'createdAt',
+  answeredAt: 'answeredAt'
+};
+
+exports.Prisma.FeedbackScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  type: 'type',
+  text: 'text',
+  page: 'page',
+  language: 'language',
+  browser: 'browser',
+  viewport: 'viewport',
+  version: 'version',
+  createdAt: 'createdAt',
+  fixedAt: 'fixedAt'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -451,6 +597,51 @@ exports.JobStatus = exports.$Enums.JobStatus = {
   FAILED: 'FAILED'
 };
 
+exports.Role = exports.$Enums.Role = {
+  USER: 'USER',
+  ADMIN: 'ADMIN'
+};
+
+exports.Feature = exports.$Enums.Feature = {
+  PROFILE_JSON: 'PROFILE_JSON'
+};
+
+exports.PlanCode = exports.$Enums.PlanCode = {
+  PLUS: 'PLUS',
+  AI: 'AI',
+  COMPANY_25: 'COMPANY_25',
+  COMPANY_100: 'COMPANY_100',
+  COMPANY_300: 'COMPANY_300'
+};
+
+exports.DurationUnit = exports.$Enums.DurationUnit = {
+  DAY: 'DAY',
+  MONTH: 'MONTH'
+};
+
+exports.PlanRequestSource = exports.$Enums.PlanRequestSource = {
+  PROFILES: 'PROFILES',
+  PARSES: 'PARSES',
+  PRINTS: 'PRINTS',
+  ACCOUNT: 'ACCOUNT',
+  EMPLOYEES: 'EMPLOYEES',
+  MANAGERS: 'MANAGERS'
+};
+
+exports.BusinessTask = exports.$Enums.BusinessTask = {
+  ONE_STYLE: 'ONE_STYLE',
+  CLIENT_OFFERS: 'CLIENT_OFFERS',
+  TAILORING: 'TAILORING',
+  RECRUITING: 'RECRUITING',
+  OTHER: 'OTHER'
+};
+
+exports.FeedbackType = exports.$Enums.FeedbackType = {
+  SUGGESTION: 'SUGGESTION',
+  BUG: 'BUG',
+  OTHER: 'OTHER'
+};
+
 exports.Prisma.ModelName = {
   User: 'User',
   Organization: 'Organization',
@@ -471,7 +662,21 @@ exports.Prisma.ModelName = {
   Offer: 'Offer',
   OfferPerson: 'OfferPerson',
   PageTicket: 'PageTicket',
-  Job: 'Job'
+  Job: 'Job',
+  Account: 'Account',
+  Company: 'Company',
+  CompanyInvitation: 'CompanyInvitation',
+  UnconfirmedAccounts: 'UnconfirmedAccounts',
+  RefreshToken: 'RefreshToken',
+  EmailCode: 'EmailCode',
+  AccountDeletion: 'AccountDeletion',
+  AccountPlan: 'AccountPlan',
+  AccountPlansOrder: 'AccountPlansOrder',
+  PlanInvitation: 'PlanInvitation',
+  PlanInvitationUse: 'PlanInvitationUse',
+  PlanRequest: 'PlanRequest',
+  BusinessRequest: 'BusinessRequest',
+  Feedback: 'Feedback'
 };
 
 /**

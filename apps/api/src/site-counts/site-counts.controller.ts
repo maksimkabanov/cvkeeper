@@ -16,8 +16,7 @@ import { SiteCountsService } from './site-counts.service';
 
 /**
  * Requests to one route an address may send in a minute: several people of an
- * office, but no flood. In the memory of the process, like the limit of
- * shared resumes, whose module sets the `ThrottlerModule` up for the app.
+ * office, but no flood. In the memory of the process, see `RateLimitModule`.
  */
 export const COUNTS_PER_MINUTE = 20;
 

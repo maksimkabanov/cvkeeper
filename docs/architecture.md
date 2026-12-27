@@ -8,76 +8,50 @@ flowchart LR
     browser([Browser]) --> gateway[gateway: Nginx]
     gateway --> web[web: Next.js, public site]
     gateway --> workplace[workplace: Vite + React, signed-in app]
-    gateway -->|/api/auth| auth[auth: NestJS]
-    gateway -->|/api| api[api: NestJS]
+    gateway -->|/api| api[api: NestJS, accounts included]
     gateway -->|/api/render| renderer[renderer: NestJS + Chromium]
-    auth --> authdb[(Postgres cvkeeper_auth)]
     api --> apidb[(Postgres cvkeeper_api, with the job queue)]
     api -->|resume PDF from the queue| claude[Claude API]
     api -->|PDFs and shared pages| renderer
-    auth -.->|delete user data, retried until confirmed; tell plans; reset limits; totals for the admin| api
 ```
 
 ## How the services talk
 
-**A request does not go to `auth`.** `auth` signs access tokens with its private key; `api` and `renderer` hold only the
-public key and check a token themselves, in memory. The browser calls `auth` only to sign in, to ask who it is when the
-app opens and to renew the access token every 15 minutes. So a busy `api` puts no load on `auth`, and while `auth` is
-down, editing goes on until the access token runs out.
+**`renderer` checks access tokens by itself.** `api` signs them with its private key; `renderer` holds only the public key
+and checks a token in memory, so it can verify one but never issue one, and asks `api` nothing.
 
 **`api` asks `renderer` for the PDFs and the pages of shared resumes.** A PDF is counted against the
 user's limit and waits in a queue in the database of `api`, as `renderer` has none. A worker of `api` sends the print to `renderer` with a secret only the two know,
 as the user's own access token may run out while the print waits.
 
-**Deleting an account goes from `auth` to the others.** Each service keeps its own database, so a deletion must reach
-every service that holds data of the user. Today that is `api`:
+**Accounts are a module of `api`, `src/auth`.** It was a service of its own until December 2026 (see the decision below) and
+still tells the rest of `api` of a change as it did then: over HTTP, on routes the gateway does not expose, with a token for one
+purpose. A deletion and a change of a plan are orders written in the transaction that makes the change and repeated every
+minute until confirmed; repeating one is harmless. With one database a transaction can replace each of them, and they go one
+by one.
 
-1. `auth`, in one transaction, clears the name, email and password, marks the user deleted, ends their sessions and
-   writes an order into its table `AccountDeletion`. Either all of it happens or none: the order cannot get lost.
-2. `auth` sends the order to `api` right away, over the internal network to a route the gateway does not expose, with a
-   token made for this purpose only. If `api` does not confirm, the order stays in the table and is sent again every
-   minute, also after a restart.
-3. `api` deletes the user's profiles, links, jobs and preferences and keeps a mark that the user is deleted. Doing it twice changes
-   nothing, so repeating an order is safe.
-4. `auth` deletes the order once `api` confirms.
-
-An access token cannot be taken back and stays valid for up to 15 minutes after the deletion, in another browser too.
-It cannot store anything: `api` checks the mark in the same transaction that would write, and answers 401. A request that
-starts at the same moment as the deletion waits for it, so it is either deleted with the rest or refused.
-
-**`auth` makes the accounts of employees, `api` keeps the companies.** So `auth` tells `api` whose account is new or stopped, with a
-token for this purpose, and waits for the answer: the account works only once `api` knows its company, and never as one of an
-individual. When `api` does not confirm, the person sees an error and tries again.
-
-**`auth` asks `api` who has a company** before it gives a plan, as a plan of a company and one of a person are of no use to each
-other. The plans themselves are told to `api` as an order that is repeated until confirmed, like a deletion.
-
-**An admin resets the limits of a user through `auth`.** Only `auth` knows who is an admin, and only `api` counts prints and
-read files. So `auth` checks the role and sends `api` an order the same way as a deletion, with a token for this purpose. It is
-not repeated: if `api` does not confirm, the admin sees an error and tries again.
-Blocking a user from sharing resumes goes the same way; `api` enforces it, and `auth` keeps a copy only to show it.
-
-**The plan of an account goes from `auth` to `api` as a deletion does:** written as an order in the transaction that changes
-it and repeated until `api` confirms. The order names everything the account has with the dates and a version, so a late
-one changes nothing, and `api` needs neither `auth` nor a job to end a plan in time.
-
-**The steps of the admin page come from both databases.** `auth` knows when an account was made and confirmed, `api` what it did.
-`auth` sends the ids of the accounts by day or week, and `api` answers how many of them have a profile, imported a file, made a
-PDF or came back. Nothing is recorded for it, so what was deleted is not counted.
+**An access token cannot be taken back** and stays valid for up to 15 minutes after its account is deleted, in another
+browser too. It cannot store anything: `api` checks the mark of the deletion in the same transaction that would write, and
+answers 401. A request that starts at the same moment as the deletion waits for it, so it is either deleted with the rest or
+refused.
 
 ## Decisions and their price
 
-**Three backend services, not one and not ten.** Each split has a reason beyond size. `auth` is alone because it is the
-only holder of the key that signs tokens; the others can verify a token but never issue one. `renderer` is alone because
-it runs Chromium on user input: it has no database, holds only the public key that verifies tokens, has no network while
-printing, and a crash there leaves editing untouched. Everything else is modules inside `api`. The price is that `auth` and `api` share no transaction, so
-deleting an account needs the next point.
+**Two backend services, after three.** `renderer` is alone because it runs Chromium on user input: it has no database, holds
+only the public key that verifies tokens, has no network while printing, and a crash there leaves editing untouched.
 
-**A table instead of a message broker.** Deleting an account writes an order for `api` in the same transaction that
-deletes the user (a transactional outbox). The order is sent at once and then every minute until `api` confirms, and
-repeating it is harmless. The whole stack runs on one machine with 8 GB of memory, where RabbitMQ or Redis would be one
-more thing to run, back up and monitor for very little traffic. A broker becomes worth it when several consumers need the
-same events.
+Accounts were a service too, `auth`, with a database of its own. It began as an exercise in services that verify tokens
+independently, and it did keep the signing key away from the rest. But almost every feature about people, plans or
+companies needed both databases. What one transaction does was done by orders repeated until confirmed, copies of plans kept in
+step by versions, and a table that made changes of one company wait for each other. Neither part was ever scaled, deployed or
+worked on without the other. So `auth` became a module of `api` with the same database. The price is that a hole in `api` now
+reaches the password hashes and the signing key, and that a crash of `api` stops sign-in too. A service of its own would be
+right again with a team of its own, or with other products that sign in with the same accounts.
+
+**A table instead of a message broker.** Work that must not get lost is a row written in the transaction that asks for it, and
+repeating it is harmless. The whole stack runs on one machine with 8 GB of memory, where RabbitMQ or Redis would be one more
+thing to run, back up and monitor for very little traffic. A broker becomes worth it when several consumers need the same
+events.
 
 **Reading a resume file is a job in a Postgres queue.** A PDF goes to a Claude model, which answers in a fixed JSON
 format; the result is a draft profile the user checks before saving. A reading takes tens of seconds and costs money, so
@@ -146,8 +120,7 @@ own: an account belongs to one or to none, and in a company the profiles are the
 
 ## Security and privacy
 
-- `api` and `auth` sign in to Postgres with roles of their own, and neither can connect to the database of the other. So a
-  hole in `api`, which reads files of strangers, opens neither the key that signs tokens nor the accounts.
+- `api` signs in to Postgres with a role that owns its database and nothing else; only dumps and people use the superuser.
 - Tokens travel only in `httpOnly` cookies. Access tokens (RS256) live 15 minutes; refresh tokens are stored as hashes
   and replaced on every use.
 - Sign-in, codes and mail are rate-limited, and the time of a sign-in or password reset answer does not tell whether the
@@ -172,7 +145,7 @@ One job dumps the databases daily, and an optional one sends encrypted copies of
 ## Known limits
 
 - Rate limits (per IP on public routes, per user on every route with an access token) live in the memory of one process.
-- The HTTP tests of `api` and `auth` run against in-memory stand-ins for Prisma. What only a real Postgres can show (raw
+- The HTTP tests of `api` run against in-memory stand-ins for Prisma. What only a real Postgres can show (raw
   SQL, locks, requests at the same moment) is in their e2e tests, which need a database and so run in CI, not in `pnpm test`.
 - `workplace` uses two component libraries, shadcn for the shell and Mantine for the editor's forms. It was faster to
   build and costs bundle size.

@@ -148,14 +148,13 @@ test("db-roles.sh writes the passwords into an older .env once, and not when the
   const written = fs.readFileSync(env(), "utf8");
   assert.match(written, /^POSTGRES_USER=cvkeeper$/m);
   assert.match(written, /^API_DB_PASSWORD=random$/m);
-  assert.match(written, /^AUTH_DB_PASSWORD=random$/m);
   assert.equal(run().status, 0);
   assert.equal(fs.readFileSync(env(), "utf8"), written);
 });
 
 test("db-roles.sh gives Postgres the password that compose reads from a quoted line", () => {
   fs.writeFileSync(path.join(root, "bin/docker"), `#!/bin/sh\necho "$API_DB_PASSWORD" > "${root}/password"\n`);
-  fs.writeFileSync(env(), 'API_DB_PASSWORD="quoted"\r\nAUTH_DB_PASSWORD=plain\n');
+  fs.writeFileSync(env(), 'API_DB_PASSWORD="quoted"\r\n');
 
   spawnSync(path.join(root, "deploy/db-roles.sh"), { env: { PATH: `${path.join(root, "bin")}:${process.env.PATH}` } });
   assert.equal(fs.readFileSync(path.join(root, "password"), "utf8"), "quoted\n");
@@ -163,7 +162,7 @@ test("db-roles.sh gives Postgres the password that compose reads from a quoted l
 
 test("starts with an .env from before the roles, and a release from before them", () => {
   setup("staging");
-  const older = fs.readFileSync(env(), "utf8").replace(/^(API|AUTH)_DB_PASSWORD=.*\n/gm, "");
+  const older = fs.readFileSync(env(), "utf8").replace(/^API_DB_PASSWORD=.*\n/gm, "");
   fs.writeFileSync(env(), `${older}TUNNEL_TOKEN=token\n`);
   assert.equal(setup("staging").status, 0);
   assert.match(fs.readFileSync(env(), "utf8"), /^API_DB_PASSWORD=random$/m);

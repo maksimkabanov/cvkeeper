@@ -55,7 +55,7 @@ holds only what is easy to break without noticing; how a feature works is in the
   `ADMIN_SECTIONS` (`admin-sections.ts`); one where something waits for an answer also into `waiting.ts`.
 - What both menus share is in `components/shell-frame.tsx`. What must outlive a change between them, such as a PDF being
   made, belongs in `App.tsx`, not in `WorkplaceShell`.
-- Rare tools are given to single accounts by an admin (`useAuth().features`, "Admin" in `apps/auth/AGENTS.md`); being an admin
+- Rare tools are given to single accounts by an admin (`useAuth().features`, "Admin" in `apps/api/src/auth/AGENTS.md`); being an admin
   gives none. Such a tool is a lazy module of its own with its own texts, and who was not given it downloads nothing of it.
 - JSON of a profile (import, export, the editor behind `</>`, files of a company) is such a tool, as most people do not know the
   format: `features/profile-json`, reached only through `useJsonTools`, which is undefined for the others. Do not name JSON in
@@ -100,8 +100,8 @@ holds only what is easy to break without noticing; how a feature works is in the
   changes marked on it (`revision-marks.ts`), are in `ReviewPanes`: compare and render the same `comparedResume`, as the marks count its entries.
 - The bell (`notification-bell.tsx`) is only for accounts of a company. A new kind of notification needs a text in
   `company.bell.types` and an address in `targetOf`.
-- `auth` has the accounts of employees and shows them only to the owner (`useEmployeeAccounts`); the employees and who manages come
-  from `api`. After an action on an account load both again. An employee with an account is deleted through `auth`.
+- `/api/auth` has the accounts of employees and shows them only to the owner (`useEmployeeAccounts`); the employees and who manages come
+  from `api`. After an action on an account load both again. An employee with an account is deleted through `/api/auth`.
 - Several employees are invited one request after another (`inviteAll`), which stops at a limit of the day; those left stay
   "Not invited", so the button of the list goes on with them. Nobody is invited by adding alone: the owner ticks it. A manager
   who is not the owner sees only who has an account (`statusOfEmployee`).
@@ -195,7 +195,7 @@ holds only what is easy to break without noticing; how a feature works is in the
 - A link to the home page is `homeAddress(locale)`: the site does not know the account, so the address names the
   language when it is not the one the site would show by itself.
 - The language changes in place, without a reload: a text kept in state, not made while rendering, stays in the old one.
-- `applyLanguage` sets `Accept-Language` of every axios request to the language of the interface: `auth` writes its
+- `applyLanguage` sets `Accept-Language` of every axios request to the language of the interface: `api` writes its
   emails in it.
 - Icons are files of `apps/web`. After changing one, raise `ICONS_VERSION` in `localized-pages.ts`.
 

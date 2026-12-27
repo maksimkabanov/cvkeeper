@@ -12,10 +12,9 @@ These rules cover the Dockerfiles, the compose files in the root and `deploy/`.
   production-only install and the build output, running as `node`. So whatever an app imports at runtime (`dotenv`
   included) must be in `dependencies`, not `devDependencies`. The root `.dockerignore` keeps `node_modules`, build
   output and `.env` files out of every image.
-- `api` and `auth` run `prisma migrate deploy` on start, then the app: the compose stacks need no separate migration
-  step (`pnpm db:migrate` is for databases on the host). `init-dbs.sql` creates both databases on Postgres' first start.
-- `api` and `auth` sign in with roles of their own (`db-roles.sql`), which own their database and cannot connect to the other
-  one: never give an app service `POSTGRES_USER`. A migration can do only what the owner of a database may, so an
+- `api` runs `prisma migrate deploy` on start, then the app: the compose stacks need no separate migration
+  step (`pnpm db:migrate` is for databases on the host). `init-dbs.sql` creates the database on Postgres' first start.
+- `api` signs in with a role of its own (`db-roles.sql`), which owns its database: never give an app service `POSTGRES_USER`. A migration can do only what the owner of a database may, so an
   extension that is not trusted needs the superuser. Whatever makes a database anew runs `deploy/db-roles.sh` after it.
 - Production deploys are rolling (`deploy/deployer.sh`, see `deploy/README.md`): the new container starts next to the
   old one and the old one stops once the new one is healthy. So every app service has a healthcheck in
@@ -48,7 +47,7 @@ These rules cover the Dockerfiles, the compose files in the root and `deploy/`.
 ## Commands
 
 - Server: `docker compose -f docker-compose.prod.yml up -d --build` (real SMTP, no Mailpit, TLS in front of port 80).
-- One image: `docker build -f apps/<app>/Dockerfile -t cvkeeper-<app> .` from the root (`api`, `auth`, `renderer`, `web`,
+- One image: `docker build -f apps/<app>/Dockerfile -t cvkeeper-<app> .` from the root (`api`, `renderer`, `web`,
   `workplace`; the gateway builds from `apps/gateway`).
 - Production: `deploy/docker-compose.yml` on a Contabo VPS (Ubuntu, x86), at https://cvkeeper.maxkab.com via a Cloudflare
   Tunnel. CI pushes amd64 images to GHCR after every green push to `main`; staging

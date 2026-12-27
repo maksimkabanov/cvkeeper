@@ -12,9 +12,10 @@ import { StorableTextPipe } from './storable-text';
 export const REQUEST_BODY_LIMIT = '1mb';
 
 /**
- * Proxies whose `X-Forwarded-For` is believed, as in `auth`: the gateway, on
- * the same host or in a private network. Then `req.ip`, which the limit of the
- * public route counts by, is the reader's address.
+ * Proxies whose `X-Forwarded-For` is believed: the gateway, on the same host or
+ * in a private (Docker) network. Then `req.ip`, which rate limits count by, is
+ * the client's address. A client cannot spoof it: the gateway appends the real
+ * address it sees.
  */
 export const TRUSTED_PROXIES = 'loopback, linklocal, uniquelocal';
 
@@ -28,8 +29,7 @@ export function configureApp(
   app.set('trust proxy', TRUSTED_PROXIES);
   app.useBodyParser('json', { limit: REQUEST_BODY_LIMIT });
 
-  // The auth service sets the access token as an `access_token` cookie;
-  // the JWT strategy reads it from `req.cookies`.
+  // The strategies of both tokens and logout read them from `req.cookies`
   app.use(cookieParser());
 
   app.useGlobalPipes(

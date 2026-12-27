@@ -48,7 +48,7 @@ This version has breaking changes — APIs, conventions, and file structure may 
   copies for a request (AI edits, find and replace), and only then search, offers and the changes of employees. Companies join by request, so its one action is the form
   (`components/business/request-form.tsx`, `POST /api/auth/business-requests`), and the page says what is missing too. Prices
   and limits are in `lib/company-plans.ts` and, in words, in `faq` and `about`: they must match `apps/api/src/entitlements/plans.ts` and
-  `COMPANY_PLANS` of `auth`. When companies can sign up by themselves, all these texts change.
+  `COMPANY_PLANS` of `src/auth` of `api`. When companies can sign up by themselves, all these texts change.
 - `/business/features` lists everything a company can do, a section for each feature with an address of its own (`#approvals`), the
   same in every language. A new feature for companies goes there, and out of `business.notYet` when it was named as missing.
 - The yellow of the highlighter (`marker`) means one thing: this was changed for the reader. Use it for nothing else but the

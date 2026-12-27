@@ -2,6 +2,8 @@ import { Module } from '@nestjs/common';
 import { CommonAuthModule } from '@repo/common-auth';
 import { AnonymousResumesModule } from './anonymous-resumes/anonymous-resumes.module';
 import { AppController } from './app.controller';
+import { AuthModule } from './auth/auth.module';
+import { RateLimitModule } from './auth/rate-limits';
 import { ClientErrorsModule } from './client-errors/client-errors.module';
 import { DiskSpaceWatch } from './health/disk-space';
 import { CompaniesModule } from './companies/companies.module';
@@ -27,7 +29,9 @@ import { UsersModule } from './users/users.module';
 @Module({
   imports: [
     CommonAuthModule,
+    RateLimitModule,
     PrismaModule,
+    AuthModule,
     UsersModule,
     ProfileDataModule,
     CompaniesModule,

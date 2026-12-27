@@ -8,7 +8,7 @@ import type { App } from 'supertest/types';
 import { AppModule } from '../app.module';
 import { configureApp } from '../configure-app';
 import { PrismaService } from '../prisma.service';
-import { PAGES_PER_MINUTE } from './resume-links.module';
+import { PAGES_PER_MINUTE } from './pages-per-minute';
 import { PAGES_AT_ONCE } from './page-queue';
 import { PageTickets, type Ticket } from './page-tickets';
 import { SharedPrintQueue } from './shared-print-queue';

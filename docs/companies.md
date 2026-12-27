@@ -63,7 +63,7 @@ Planned prices a month, without VAT. They are estimates and may change; nothing 
 | Tailored resumes in 30 days | 200 | 600 | 1,500 |
 
 A company without a plan has up to 5 employees and small limits. The source of these numbers is `COMPANY_PLANS` in
-[`api`](../apps/api/src/entitlements/plans.ts) (limits) and in [`auth`](../apps/auth/src/plans/plans.ts) (prices).
+[`api`](../apps/api/src/entitlements/plans.ts) (limits) and in [`src/auth`](../apps/api/src/auth/plans/plans.ts) (prices).
 
 ## What is not there yet
 
@@ -79,7 +79,7 @@ What comes next is in the [roadmap](roadmap/06-employees-and-company-accounts.md
 | Part | Where |
 | --- | --- |
 | Companies, employees, offers, uploads, search | [`apps/api`](../apps/api/README.md), rules in [How api behaves](api.md) |
-| Accounts of a company, invitations, plans, requests | [`apps/auth`](../apps/auth/README.md), rules in [How auth behaves](auth.md) |
+| Accounts of a company, invitations, plans, requests | [`src/auth`](../apps/api/src/auth) of `api`, rules in [How auth behaves](auth.md) |
 | The workspace of a company | [`apps/workplace`](../apps/workplace/README.md), `src/features/company` |
 | The page for companies and the page of an offer | [`apps/web`](../apps/web/README.md), `/business` and `/o/<code>` |
 

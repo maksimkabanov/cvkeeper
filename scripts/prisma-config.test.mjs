@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 
 // `prisma generate` runs in checkouts without an `.env`, so loading the config must not ask for a database.
-for (const app of ["api", "auth"]) {
+for (const app of ["api"]) {
   test(`the Prisma config of ${app} loads without DATABASE_URL`, () => {
     const env = { ...process.env };
     delete env.DATABASE_URL;

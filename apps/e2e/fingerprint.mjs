@@ -17,7 +17,7 @@ const NO_EFFECT = [
   /^(\.claude|\.vscode|deploy|docs)\//,
   // Unit tests; those of apps/e2e are the browser tests
   /^(?!apps\/e2e\/).*\.spec\.tsx?$/,
-  /^apps\/(api|auth)\/test\//,
+  /^apps\/api\/test\//,
 ];
 
 /** Comments that change what a compiler or a bundler does. A line that only looks like one costs a run, nothing more. */

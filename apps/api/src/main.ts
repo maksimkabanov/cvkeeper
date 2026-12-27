@@ -2,10 +2,12 @@ import 'dotenv/config';
 
 import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
-import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { SwaggerModule } from '@nestjs/swagger';
 import { startErrorReports } from '@repo/error-reporting';
 import { AppModule } from './app.module';
+import { publicApiDocument } from './auth/api-document';
 import { configureApp } from './configure-app';
+import { coreApiDocument } from './core-document';
 import { DiskSpaceWatch } from './health/disk-space';
 import { PrintWorker } from './prints/print-worker';
 import { SharedPrintWorker } from './resume-links/shared-print-worker';
@@ -21,14 +23,9 @@ async function bootstrap() {
   // On SIGTERM (a deploy stopping the old container) finish open requests and close the database pool.
   app.enableShutdownHooks();
 
-  const config = new DocumentBuilder()
-    .setTitle('CVKeeper API')
-    .setDescription('Core API Service')
-    .setVersion('1.0')
-    .build();
-
-  const document = SwaggerModule.createDocument(app, config);
-  SwaggerModule.setup('docs', app, document);
+  // Made at the first request. The gateway shows them to anyone at /docs/core/ and /docs/auth/
+  SwaggerModule.setup('docs', app, () => coreApiDocument(app));
+  SwaggerModule.setup('docs-auth', app, () => publicApiDocument(app));
 
   const port = process.env.PORT ?? 3002;
   await app.listen(port);

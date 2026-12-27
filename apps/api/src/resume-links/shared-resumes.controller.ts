@@ -20,6 +20,7 @@ import {
 import { ThrottlerGuard } from '@nestjs/throttler';
 import { CurrentUserId } from '@repo/common-auth';
 import type { Response } from 'express';
+import { PagesRateLimit } from './pages-per-minute';
 import {
   SharedPdfDto,
   SharedPdfLimitDto,
@@ -40,6 +41,7 @@ import { SharedResumesService } from './shared-resumes.service';
  * lets crawlers in for the pictures, so whatever shows a resume is `noindex`.
  */
 @ApiTags('shared-resumes')
+@PagesRateLimit()
 @UseGuards(ThrottlerGuard, OptionalJwtGuard)
 @Controller('api/shared-resumes')
 export class SharedResumesController {

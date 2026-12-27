@@ -1,8 +1,8 @@
 # How auth behaves
 
-The rules behind [`apps/auth`](../apps/auth/README.md), one by one.
+The rules behind [`src/auth`](../apps/api/src/auth) of `api`, one by one.
 
-- **Keys.** Access tokens are signed with RS256. Other services get only the public key, and the algorithm is pinned, so a
+- **Keys.** Access tokens are signed with RS256. `renderer` gets only the public key, and the algorithm is pinned, so a
   token forged with that public key is refused. A missing or wrong key stops the service at startup.
 - **Refresh.** The old token is revoked with a conditional update. Of two parallel requests with one token, only one gets a
   new pair. Whatever starts a session, sends a code or changes the email or password locks the account's row and
@@ -24,9 +24,9 @@ The rules behind [`apps/auth`](../apps/auth/README.md), one by one.
   fixed because random noise averages out. Mail is sent without waiting for it.
 - **Changing the email.** The code goes to the new address and confirms only that address. The old one works until then
   and is told afterwards. The unique column decides when two accounts want one address. It changes at most once in 30
-  days (`User.emailChangedAt`).
+  days (`Account.emailChangedAt`).
 - **Deleting an account.** One transaction clears the name, email and password, marks the row deleted, deletes the
-  sessions, ends the codes and writes an order for `api`, repeated every minute until `api` confirms. The row keeps an
+  sessions, ends the codes and writes an order to delete their data, repeated every minute until it is done. The row keeps an
   HMAC of the email for 30 days: an account made again with that email gets a new id and none of the old data, but its
   token carries the first account's id as `limitsId`, so the limits it already used do not start anew. The HMAC key is
   derived from `JWT_REFRESH_SECRET`; a new secret only makes deleted accounts unrecognizable.
@@ -38,7 +38,7 @@ The rules behind [`apps/auth`](../apps/auth/README.md), one by one.
   follows, and the owner never sees it: only its hash is stored. An email that has an account is refused without a word on
   whose it is. A link for a stopped account lets it in again.
 - **Plans given by an admin.** An admin can give an account Plus or Plus with AI for free, until a date or without an end.
-  `auth` keeps who has what and tells `api`, which applies the limits. A plan belongs to the `limitsId`, so a new account
+  `src/auth` keeps who has what, and `Entitlements` applies the limits. A plan belongs to the `limitsId`, so a new account
   of the same email still has it.
 - **Invitations to a plan.** An admin makes a link that gives a plan for some days or months to a set number of people, until
   a date, and can stop it. Whoever opens it sees the offer and accepts it signed in, once per person: also a new account of
@@ -46,7 +46,7 @@ The rules behind [`apps/auth`](../apps/auth/README.md), one by one.
   never makes a plan shorter or lower, and people who accept at once wait for each other, so the number holds.
 - **Requests for paid plans.** No plan is on sale yet; a user may ask for one, from the window that opens at a limit or from
   the account page. The request keeps the price that was shown and what led to it, so demand is known before payments are
-  built. It lives here and not in `api`, because only `auth` knows whom to write to. It changes no limit.
+  built. It changes no limit.
 - **Requests of companies.** Making a company is not open to everybody, so the site has a form: who asks, the size of the team and
   what it is for. It needs no account, and is guarded by the captcha, a limit by IP address and 100 requests a day for all. An
   admin gets an email that names nobody, answers by hand and gives the plan by a link. Nothing is sent to the address in the

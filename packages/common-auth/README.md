@@ -1,6 +1,6 @@
 # @repo/common-auth
 
-Verifies access tokens in the NestJS services, so a request does not have to go to `auth`.
+Verifies access tokens in the NestJS services, so a request does not have to go to `api`, which issues them.
 
 - **Verification.** A Passport strategy and a guard check RS256 tokens with the public key.
 - **Rate limit.** The guard also limits each signed-in user and answers 429 with `Retry-After`. Counters live in the memory

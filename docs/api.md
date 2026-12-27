@@ -12,7 +12,7 @@ The rules behind [`apps/api`](../apps/api/README.md), one by one.
   instead of being dropped, so nobody loses data without noticing.
 - **Save conflicts.** `PATCH` takes the `updatedAt` the edit started from. The check, the write and the answer are one
   statement, so two saves of the same version cannot both pass; the second gets a 409.
-- **Limits.** One service, `Entitlements`, knows what a user may do, from the plan `auth` told it: 5 profiles on Free, 50
+- **Limits.** One service, `Entitlements`, knows what a user may do, from the plan `src/auth` told it: 5 profiles on Free, 50
   on Plus. A plan ends by the clock, without a job; what is above the limit then stays, only new things are refused. A check takes an advisory lock per user first, so parallel requests cannot
   pass a limit together. A limit over time counts from the first use, not from the start of a calendar week or month.
   An admin can start the limits over time of one user anew.
@@ -64,7 +64,7 @@ The rules behind [`apps/api`](../apps/api/README.md), one by one.
   these are visits, not people. The list of sources is fixed, crawlers are left out, and an IP address may add 20 a minute.
 - **Find and replace.** A preview lists every match in the chosen profiles, then those that are kept change in one transaction. If a profile was
   edited in between, nothing is changed.
-- **Deleted accounts.** `auth` orders the deletion through a route the gateway does not expose, with a token made for
+- **Deleted accounts.** `src/auth` orders the deletion through a route the gateway does not expose, with a token made for
   this purpose only. The id of the deleted user is kept, because their access token stays valid for up to 15 minutes and
   must not create the data again. Usage counters are kept: they are counted under the `limitsId` of the token, which
   a new account of the same email shares with the deleted one.

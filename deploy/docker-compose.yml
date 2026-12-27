@@ -23,7 +23,7 @@ x-health: &health
   interval: 30s
   timeout: 3s
   retries: 3
-  # auth and api apply their migrations before they listen
+  # api applies its migrations before it listens
   start_period: 120s
   start_interval: 2s
 
@@ -38,7 +38,7 @@ x-logging: &logging
 
 services:
   # The production database: its own container and volume. Not published to the host.
-  # init-dbs.sql creates cvkeeper_api and cvkeeper_auth on first start only.
+  # init-dbs.sql creates cvkeeper_api on first start only.
   postgres:
     image: postgres:16.16-alpine@sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93
     restart: unless-stopped
@@ -56,7 +56,7 @@ services:
     networks:
       - app-network
 
-  # Daily dumps of both databases into deploy/backups/ (kept 7 days, 4 weeks, 6 months)
+  # Daily dumps of the database into deploy/backups/ (kept 7 days, 4 weeks, 6 months)
   backup:
     image: prodrigestivill/postgres-backup-local:16@sha256:3bf33549cd42c2556b6d3024e52ec2f97ab7e2be4d6f9a656baed100336daea3
     restart: unless-stopped
@@ -65,7 +65,7 @@ services:
     init: true
     environment:
       POSTGRES_HOST: postgres
-      POSTGRES_DB: cvkeeper_api,cvkeeper_auth
+      POSTGRES_DB: cvkeeper_api
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       SCHEDULE: "@daily"
@@ -132,21 +132,20 @@ services:
       - app-network
 
   # Applies its migrations on start
-  auth:
-    image: ghcr.io/maksimkabanov/cvkeeper-auth:${IMAGE_TAG:-only-the-deployer-starts-this}
+  api:
+    image: ghcr.io/maksimkabanov/cvkeeper-api:${IMAGE_TAG:-only-the-deployer-starts-this}
     restart: unless-stopped
     logging: *logging
     # Reaps what the migrations leave behind, and lets Nest end the process: a signal to itself does nothing as PID 1.
     init: true
-    # Lets the old container send the mail it has begun, through the second server too (SMTP_TIMEOUTS of auth)
-    stop_grace_period: 90s
+    # Lets the old container finish reading a resume file or a print (READ_TIMEOUT_MS, PRINT_TIMEOUT_MS: a minute), and
+    # after that send the mail it has begun, through the second server too (SMTP_TIMEOUTS: 80 s)
+    stop_grace_period: 150s
     environment:
-      - DATABASE_URL=postgresql://cvkeeper_auth:${AUTH_DB_PASSWORD:?AUTH_DB_PASSWORD is required}@postgres:5432/cvkeeper_auth
+      - DATABASE_URL=postgresql://cvkeeper_api:${API_DB_PASSWORD:?API_DB_PASSWORD is required}@postgres:5432/cvkeeper_api
       - JWT_PUBLIC_KEY=${JWT_PUBLIC_KEY:?JWT_PUBLIC_KEY is required}
       - JWT_PRIVATE_KEY=${JWT_PRIVATE_KEY:?JWT_PRIVATE_KEY is required}
       - JWT_REFRESH_SECRET=${JWT_REFRESH_SECRET:?JWT_REFRESH_SECRET is required}
-      # Asks the api to delete the data of deleted accounts
-      - API_INTERNAL_URL=http://api:3002
       # Verification codes, while its daily quota lasts: the transactional mail service (Resend, see deploy/README.md)
       - SMTP_HOST=${SMTP_HOST:?SMTP_HOST is required}
       - SMTP_PORT=${SMTP_PORT:-465}
@@ -163,32 +162,6 @@ services:
       # Sign-up captcha (Cloudflare Turnstile); off while both are empty
       - TURNSTILE_SITE_KEY=${TURNSTILE_SITE_KEY:-}
       - TURNSTILE_SECRET_KEY=${TURNSTILE_SECRET_KEY:-}
-      # Optional: where unexpected errors are reported (README.md, Error reports)
-      - SENTRY_DSN=${SENTRY_DSN:-}
-      - SENTRY_RELEASE=${IMAGE_TAG:-main}
-    healthcheck:
-      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
-      <<: *health
-    depends_on:
-      postgres:
-        condition: service_healthy
-      mail:
-        condition: service_started
-    networks:
-      - app-network
-
-  # Applies its migrations on start
-  api:
-    image: ghcr.io/maksimkabanov/cvkeeper-api:${IMAGE_TAG:-only-the-deployer-starts-this}
-    restart: unless-stopped
-    logging: *logging
-    # As for auth
-    init: true
-    # Lets the old container finish reading a resume file or a print (READ_TIMEOUT_MS, PRINT_TIMEOUT_MS of api)
-    stop_grace_period: 70s
-    environment:
-      - DATABASE_URL=postgresql://cvkeeper_api:${API_DB_PASSWORD:?API_DB_PASSWORD is required}@postgres:5432/cvkeeper_api
-      - JWT_PUBLIC_KEY=${JWT_PUBLIC_KEY:?JWT_PUBLIC_KEY is required}
       # Prints the PDFs that api counts
       - RENDERER_INTERNAL_URL=http://renderer:3004
       # The secret with which api asks renderer for PDFs
@@ -210,6 +183,8 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      mail:
+        condition: service_started
       # Updated first on a deploy: the renderer takes the api of the previous release, not the other way round
       renderer:
         condition: service_started
@@ -264,13 +239,13 @@ services:
     networks:
       - app-network
 
-  # Swagger UI of auth and api at /docs/; the gateway expects it
+  # Swagger UI of api at /docs/; the gateway expects it
   docs:
     image: swaggerapi/swagger-ui:latest@sha256:a6c9dae9b7bf7aa691ad8cf76574d0a9c3c8ce6e0d3946d6bb55acc36f24c4e5
     restart: unless-stopped
     logging: *logging
     environment:
-      URLS: "[{ url: '/docs/auth/', name: 'Auth Service' }, { url: '/docs/core/', name: 'Core API' }]"
+      URLS: "[{ url: '/docs/auth/', name: 'Accounts' }, { url: '/docs/core/', name: 'Core API' }]"
     healthcheck:
       test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8080/"]
       <<: *health
@@ -288,7 +263,6 @@ services:
     depends_on:
       - web
       - workplace
-      - auth
       - api
       - renderer
       - docs

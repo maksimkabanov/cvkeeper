@@ -39,6 +39,8 @@ beforeEach(() => {
     fs.writeFileSync(at("bin", name), `#!/bin/sh\n${body}\n`, { mode: 0o755 });
   }
   env = {
+    // Not only the one there is: each database is stored on its own
+    OFFSITE_DATABASES: "cvkeeper_api another",
     PATH: `${at("bin")}:${process.env.PATH}`,
     TMPDIR: at("tmp"),
     BUCKET: at("bucket"),
@@ -77,7 +79,7 @@ const pings = () =>
 
 const bothDumps = (day, options) => {
   dump("cvkeeper_api", day, options);
-  dump("cvkeeper_auth", day, options);
+  dump("another", day, options);
 };
 
 test("stores the newest dumps encrypted, daily and monthly, and reports", () => {
@@ -89,10 +91,10 @@ test("stores the newest dumps encrypted, daily and monthly, and reports", () => 
 
   assert.equal(status, 0, stderr);
   assert.deepEqual(bucket(), [
+    "daily/another-20261216.sql.gz.age",
     "daily/cvkeeper_api-20261216.sql.gz.age",
-    "daily/cvkeeper_auth-20261216.sql.gz.age",
+    "monthly/another-202612.sql.gz.age",
     "monthly/cvkeeper_api-202612.sql.gz.age",
-    "monthly/cvkeeper_auth-202612.sql.gz.age",
   ]);
   const copy = fs.readFileSync(at("bucket", bucket()[0]));
   assert.equal(copy.subarray(0, 10).toString(), "encrypted\n");
@@ -119,7 +121,7 @@ test("never overwrites a copy and keeps the first one of a month", () => {
 });
 
 test("does not report when a dump is old, damaged or cut off, but stores the other", () => {
-  dump("cvkeeper_auth", "20261216");
+  dump("another", "20261216");
   const cases = [
     { hoursOld: 27 },
     { content: gzipSync(DUMP).subarray(0, 20) },
@@ -130,8 +132,8 @@ test("does not report when a dump is old, damaged or cut off, but stores the oth
     assert.equal(offsite("once").status, 1);
   }
   assert.deepEqual(bucket(), [
-    "daily/cvkeeper_auth-20261216.sql.gz.age",
-    "monthly/cvkeeper_auth-202612.sql.gz.age",
+    "daily/another-20261216.sql.gz.age",
+    "monthly/another-202612.sql.gz.age",
   ]);
   assert.deepEqual(pings(), []);
 });

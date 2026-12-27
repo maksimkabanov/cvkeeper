@@ -16,7 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     services:
-      # For the e2e tests of api and auth only
+      # For the e2e tests of api only
       postgres:
         image: postgres:16-alpine
         env:
@@ -78,13 +78,6 @@ jobs:
         # Through Turbo, so they run only when api, its migrations, a package it uses or this file changed.
         run: pnpm --filter api db:migrate && pnpm turbo run test:e2e --filter=api
 
-      - name: E2E tests of auth
-        # Requests at the same moment against a real Postgres. A database of its own, made by the migration: both apps
-        # have a table "User".
-        env:
-          DATABASE_URL: postgresql://ci:ci@localhost:5432/ci_auth
-        run: pnpm --filter auth db:migrate && pnpm turbo run test:e2e --filter=auth
-
       - name: Check the deploy compose file
         # Placeholders only: the real values live in deploy/.env on the server.
         working-directory: deploy
@@ -93,7 +86,6 @@ jobs:
           POSTGRES_USER: ci
           POSTGRES_PASSWORD: ci
           API_DB_PASSWORD: ci
-          AUTH_DB_PASSWORD: ci
           JWT_PUBLIC_KEY: ci
           JWT_PRIVATE_KEY: ci
           JWT_REFRESH_SECRET: ci
@@ -219,7 +211,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { app: auth, context: ., file: apps/auth/Dockerfile }
           - { app: api, context: ., file: apps/api/Dockerfile }
           - { app: renderer, context: ., file: apps/renderer/Dockerfile }
           - { app: web, context: ., file: apps/web/Dockerfile }

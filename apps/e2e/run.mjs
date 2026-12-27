@@ -7,7 +7,7 @@
 //
 // The stack is a compose project of its own with a new database and throwaway keys. The root .env is never read, so no
 // real mail server or API key can get into it.
-import { execFileSync, spawn, spawnSync } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
@@ -68,24 +68,13 @@ if (!lock) {
 const folder = mkdtempSync(path.join(tmpdir(), "cvkeeper-e2e-"));
 const envFile = path.join(folder, "stack.env");
 const keys = execFileSync(process.execPath, [path.join(root, "scripts/generate-jwt-keys.mjs")], { encoding: "utf8" });
-const passwords = ["POSTGRES_USER", "POSTGRES_PASSWORD", "API_DB_PASSWORD", "AUTH_DB_PASSWORD"].map((name) => `${name}=e2e\n`);
+const passwords = ["POSTGRES_USER", "POSTGRES_PASSWORD", "API_DB_PASSWORD"].map((name) => `${name}=e2e\n`);
 writeFileSync(envFile, `${keys}\n${passwords.join("")}`, { mode: 0o600 });
 
 const composeOptions = ["compose", "-p", "cvkeeper-e2e", "--env-file", envFile, ...files.flatMap((file) => ["-f", file])];
 
 function compose(...command) {
   return run("docker", [...composeOptions, ...command], { cwd: root, env });
-}
-
-/** Whether Postgres keeps api and auth out of each other's database (db-roles.sql). */
-function databasesAreApart() {
-  return [["cvkeeper_api", "cvkeeper_auth"], ["cvkeeper_auth", "cvkeeper_api"]].every(([role, database]) => {
-    const command = ["exec", "-T", "postgres", "psql", "-h", "127.0.0.1", "-U", role, "-d", database, "-c", "SELECT 1"];
-    const { stderr } = spawnSync("docker", [...composeOptions, ...command], { cwd: root, env, encoding: "utf8" });
-    if (stderr?.includes("permission denied for database")) return true;
-    console.error(`${role} is not kept out of ${database}: ${stderr}`);
-    return false;
-  });
 }
 
 async function waitForSite() {
@@ -110,10 +99,10 @@ let status = 1;
 try {
   // A stack left by --keep has other keys and data
   await compose("down", "-v", "--remove-orphans");
-  if (!interrupted && (await compose("up", "-d", "--build")) === 0 && (await waitForSite()) && databasesAreApart()) {
+  if (!interrupted && (await compose("up", "-d", "--build")) === 0 && (await waitForSite())) {
     status = await run("pnpm", ["exec", "playwright", "test", ...playwrightArgs], { cwd: here });
   }
-  if (status !== 0 && !interrupted) await compose("logs", "--tail", "60", "auth", "api", "renderer", "gateway");
+  if (status !== 0 && !interrupted) await compose("logs", "--tail", "60", "api", "renderer", "gateway");
 } finally {
   if (!keep || interrupted) await compose("down", "-v", "--remove-orphans");
   rmSync(folder, { recursive: true, force: true });
