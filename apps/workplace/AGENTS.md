@@ -255,7 +255,9 @@ holds only what is easy to break without noticing; how a feature works is in the
 - `resolveSettings` (`features/resumes/model/settings.ts`) must keep the same precedence as the renderer.
 - Print only with `usePrints` (`PrintsProvider`): it waits for the print, tells how long (`@repo/api-client/wait-notice`)
   and remembers it in `sessionStorage`, so a reload goes on with it. It repeats only requests that count nothing: never
-  repeat `POST /api/prints/jobs`, each one counts a PDF of the user's limit.
+  repeat `POST /api/prints/jobs`, which may count a PDF of the user's limit.
+- A PDF the api still has is free (`isPrintReady`): never refuse a download in the page because nothing is left. Before one of the
+  last PDFs is spent the user is asked (`model/spending.ts`).
 - Several PDFs (`printAll`) are printed one after another by the page and zipped in it (`downloads/model/zip.ts`): the api knows no
   batch, so its limits and queue hold for each. The page must stay open, which it asks for.
 - Give files to the user only with `useSaveFile` (`features/downloads`): browsers inside apps, such as the one of LinkedIn,

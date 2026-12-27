@@ -9,12 +9,15 @@ import { useCompany } from "../../company/use-company";
 import { useNameLimit } from "../../name-limit/name-limit-context";
 import { usePlanOffer } from "../../plans/offer-context";
 import { useProfileT } from "../../profile-data/i18n";
-import { printAllowance, type PrintRequest } from "../api";
+import { isPrintReady, printAllowance, type PrintAllowance, type PrintRequest } from "../api";
+import { allowanceText } from "../model/allowance";
 import { printFailureOf } from "../model/print-failure";
 import { printProblemOf, refusesNext } from "../model/print-problem";
 import { rememberPrint, runningPrint, type RunningPrint } from "../model/running-print";
+import { enoughFor, maySpend } from "../model/spending";
 import { addPrint, printedResume, type PrintJob } from "../print-resume";
 import { PrintContext, type LoadPrint } from "../prints-context";
+import { SpendWindow, type Question } from "./spend-window";
 
 const NOTICE_ID = "print";
 const BATCH_NOTICE_ID = "prints";
@@ -35,6 +38,8 @@ export function PrintsProvider({ children }: { children: ReactNode }) {
   const { latestNamedBrand } = useCompany();
   const [printing, setPrinting] = useState(false);
   const busy = useRef(false);
+  /** Whether to spend one of the last PDFs, while the user decides. */
+  const [question, setQuestion] = useState<Question>();
 
   const showProblem = (error: unknown) => {
     const failure = printFailureOf(error);
@@ -57,8 +62,40 @@ export function PrintsProvider({ children }: { children: ReactNode }) {
   };
 
   /** An anonymous resume comes with the company above it, any other gets what the company has chosen for them. */
-  const start = async (request: PrintRequest) =>
-    addPrint({ ...request, brand: request.brand ?? (await latestNamedBrand()) });
+  const branded = async (request: PrintRequest): Promise<PrintRequest> => ({
+    ...request,
+    brand: request.brand ?? (await latestNamedBrand()),
+  });
+
+  const isReady = async (request: PrintRequest) => isPrintReady(await branded(request));
+
+  const agrees = (allowance: PrintAllowance) =>
+    new Promise<boolean>((answer) => setQuestion({ allowance, answer }));
+
+  /** Tells what is left once it is little, when something was counted. */
+  const tellLeft = async (before: PrintAllowance | undefined) => {
+    // Only a hint: the PDF is there already
+    const now = await printAllowance().catch(() => undefined);
+    if (!before || !now || now.remaining >= before.remaining) return;
+    const told = allowanceText(now, locale);
+    if (!told) return;
+    notifications.show({
+      color: "orange",
+      title: tr(told.key, told.values),
+      message: tr("resumeEditor.pdfAgainFree"),
+    });
+  };
+
+  const printOne = async (fileName: string, asked: PrintRequest) => {
+    const [request, allowance] = await Promise.all([
+      branded(asked),
+      printAllowance().catch(() => undefined),
+    ]);
+    if (!(await maySpend(request, allowance, isPrintReady, agrees))) return;
+    const job = await addPrint(request);
+    await finish({ id: job.id, fileName }, job);
+    await tellLeft(allowance);
+  };
 
   /** Waits for a print, telling about how long it takes, and gives the PDF to the user. */
   const finish = async (print: RunningPrint, job?: PrintJob) => {
@@ -114,9 +151,10 @@ export function PrintsProvider({ children }: { children: ReactNode }) {
 
   /** Prints one after another, as the api does with those of one user, and saves what has come out as a ZIP. */
   const finishAll = async (prints: LoadPrint[], archiveName: string, onStart: () => void) => {
-    const { remaining } = await printAllowance();
-    if (remaining < prints.length) {
-      offerPlans("PRINTS", tr("resumeEditor.pdfsTooFew", { count: prints.length, remaining }));
+    const allowance = await printAllowance();
+    const { remaining } = allowance;
+    if (!(await enoughFor(prints, remaining, isReady))) {
+      offerPlans("PRINTS", tr("resumeEditor.pdfsTooFew", { remaining }));
       return;
     }
     onStart();
@@ -140,7 +178,7 @@ export function PrintsProvider({ children }: { children: ReactNode }) {
         show(index);
         try {
           const { fileName, request } = await load();
-          const job = await start(request);
+          const job = await addPrint(await branded(request));
           const { pdf } = await printedResume(job.id, job, () => undefined);
           files.push({ name: fileName, data: new Uint8Array(await pdf.arrayBuffer()) });
         } catch (error) {
@@ -153,6 +191,7 @@ export function PrintsProvider({ children }: { children: ReactNode }) {
       notifications.hide(BATCH_NOTICE_ID);
     }
     if (files.length > 0) saveFile({ name: archiveName, blob: zip(files) });
+    await tellLeft(allowance);
     if (!problem) return;
     if (files.length > 0) {
       const values = { ready: files.length, count: prints.length };
@@ -176,17 +215,14 @@ export function PrintsProvider({ children }: { children: ReactNode }) {
   };
 
   // The latest functions, as the language may change while the page is open
-  const run = useRef({ start, finish, finishAll, oneAtATime });
+  const run = useRef({ printOne, finish, finishAll, oneAtATime });
   useEffect(() => {
-    run.current = { start, finish, finishAll, oneAtATime };
+    run.current = { printOne, finish, finishAll, oneAtATime };
   });
 
   const print = useCallback(
     (fileName: string, request: PrintRequest) =>
-      run.current.oneAtATime(async () => {
-        const job = await run.current.start(request);
-        await run.current.finish({ id: job.id, fileName }, job);
-      }),
+      run.current.oneAtATime(() => run.current.printOne(fileName, request)),
     [],
   );
 
@@ -210,5 +246,10 @@ export function PrintsProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const context = useMemo(() => ({ printing, print, printAll }), [printing, print, printAll]);
-  return <PrintContext.Provider value={context}>{children}</PrintContext.Provider>;
+  return (
+    <PrintContext.Provider value={context}>
+      {children}
+      <SpendWindow question={question} />
+    </PrintContext.Provider>
+  );
 }

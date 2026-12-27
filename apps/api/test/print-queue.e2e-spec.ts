@@ -228,6 +228,17 @@ describe('the queue of prints (e2e)', () => {
       });
     });
 
+    it('tells whether it is free, and counts nothing for that', async () => {
+      const account = newAccount();
+      const free = (userId: string) => queue.isReady(userId, RESUME);
+      expect(await free(account.userId)).toBe(false);
+      await queue.add(account, RESUME);
+      await worker().runNext();
+      expect(await free(account.userId)).toBe(true);
+      expect(await free('stranger')).toBe(false);
+      expect(await left(account)).toBe(LIMIT - 1);
+    });
+
     it('counts two clicks at once as one print', async () => {
       const account = newAccount();
       const ids = await Promise.all(

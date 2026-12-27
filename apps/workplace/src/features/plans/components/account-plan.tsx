@@ -71,7 +71,14 @@ export function AccountPlan({ onlyReads = false }: { onlyReads?: boolean }) {
             <Table.Tbody>
               {limitLines(held).map(({ metric, key, values }) => (
                 <Table.Tr key={metric}>
-                  <Table.Th scope="row" fw={400} pr="md">{tr(`plans.limits.${metric}`)}</Table.Th>
+                  <Table.Th scope="row" fw={400} pr="md">
+                    {tr(`plans.limits.${metric}`)}
+                    {metric === "prints" && (
+                      <Text size="xs" c="dimmed">
+                        {tr("resumeEditor.pdfAgainFree")}
+                      </Text>
+                    )}
+                  </Table.Th>
                   <Table.Td ta="right">{tr(`plans.limits.${key}`, values)}</Table.Td>
                 </Table.Tr>
               ))}

@@ -4155,6 +4155,54 @@
         ]
       }
     },
+    "/api/prints/ready": {
+      "post": {
+        "description": "Takes the body of `POST /api/prints/jobs`; counts nothing.",
+        "operationId": "PrintsController_ready",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ready": {
+                      "type": "boolean",
+                      "description": "The PDF is there or being made, so asking for it is free"
+                    }
+                  },
+                  "required": [
+                    "ready"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Whether the PDF of a resume is kept, so that it is free",
+        "tags": [
+          "Prints"
+        ]
+      }
+    },
     "/api/prints/jobs": {
       "post": {
         "description": "Takes the body of `POST /api/render/preview`; the renderer checks it when the print runs. A print that gives no PDF is not counted, nor is the same resume again while its PDF is kept: the answer is that print.",

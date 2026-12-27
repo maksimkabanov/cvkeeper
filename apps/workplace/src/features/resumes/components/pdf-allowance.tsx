@@ -1,7 +1,7 @@
-import { Badge, Text } from "@mantine/core";
+import { Badge, Text, Tooltip } from "@mantine/core";
 import { useProfileT } from "../../profile-data/i18n";
 import type { PrintAllowance } from "../api";
-import { allowanceLevel, needsPreviewHint } from "../model/allowance";
+import { allowanceLevel, allowanceText, needsPreviewHint } from "../model/allowance";
 
 /**
  * How many PDFs are left, next to the button that downloads one, once there
@@ -10,17 +10,11 @@ import { allowanceLevel, needsPreviewHint } from "../model/allowance";
 export function PdfAllowance({ allowance }: { allowance: PrintAllowance | undefined }) {
   const { tr, locale } = useProfileT();
   const level = allowance && allowanceLevel(allowance);
-  if (!level) return null;
+  const told = allowance && allowanceText(allowance, locale);
+  if (!level || !told) return null;
 
-  const { limit, remaining, renewsAt, availableAt } = allowance;
-  const dateText = (date: string) =>
-    new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(new Date(date));
-  const text =
-    level === "none" && availableAt
-      ? tr("resumeEditor.pdfNoneLeft", { date: dateText(availableAt) })
-      : level === "last" && renewsAt
-        ? tr("resumeEditor.pdfLastLeft", { remaining, limit, date: dateText(renewsAt) })
-        : tr("resumeEditor.pdfLeft", { remaining, limit });
+  const { limit, remaining } = allowance;
+  const text = tr(told.key, told.values);
   const look = {
     color: level === "low" ? "gray" : "orange",
     variant: "light",
@@ -31,12 +25,16 @@ export function PdfAllowance({ allowance }: { allowance: PrintAllowance | undefi
 
   return (
     <>
-      <Badge {...look} visibleFrom="md">
-        {text}
-      </Badge>
-      <Badge {...look} hiddenFrom="md" role="img" aria-label={text}>
-        {remaining}/{limit}
-      </Badge>
+      <Tooltip label={tr("resumeEditor.pdfAgainFree")} events={{ hover: true, focus: false, touch: true }}>
+        <Badge {...look} visibleFrom="md">
+          {text}
+        </Badge>
+      </Tooltip>
+      <Tooltip label={tr("resumeEditor.pdfAgainFree")} events={{ hover: true, focus: false, touch: true }}>
+        <Badge {...look} hiddenFrom="md" role="img" aria-label={text}>
+          {remaining}/{limit}
+        </Badge>
+      </Tooltip>
     </>
   );
 }

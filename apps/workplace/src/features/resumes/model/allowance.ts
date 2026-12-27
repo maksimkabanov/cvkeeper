@@ -18,6 +18,24 @@ export function allowanceLevel({
   return remaining <= LOW ? "low" : undefined;
 }
 
+/** What is left in words, once there is little: a key and its placeholders. */
+export function allowanceText(
+  allowance: PrintAllowance,
+  locale: string,
+): { key: string; values: Record<string, string | number> } | undefined {
+  const { limit, remaining, renewsAt, availableAt } = allowance;
+  const level = allowanceLevel(allowance);
+  if (!level) return undefined;
+  const dateText = (date: string) =>
+    new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(new Date(date));
+  if (level === "none" && availableAt) {
+    return { key: "resumeEditor.pdfNoneLeft", values: { date: dateText(availableAt) } };
+  }
+  return level === "last" && renewsAt
+    ? { key: "resumeEditor.pdfLastLeft", values: { remaining, limit, date: dateText(renewsAt) } }
+    : { key: "resumeEditor.pdfLeft", values: { remaining, limit } };
+}
+
 /** Whether to say that the preview shows the PDF, so none is spent on checking the layout. */
 export const needsPreviewHint = ({ limit, remaining }: PrintAllowance) =>
   limit - remaining < HINTS;

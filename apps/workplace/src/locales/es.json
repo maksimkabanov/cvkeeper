@@ -689,7 +689,11 @@
   },
   "resumeEditor": {
     "downloadPdf": "Descargar PDF",
-    "pdfsTooFew": "Has elegido {count} perfiles, pero solo quedan {remaining} PDF. Elige menos.",
+    "pdfsTooFew": "No quedan suficientes PDF: {remaining}. Elige menos perfiles. Los que has descargado hace poco y no has cambiado no cuentan.",
+    "pdfAgainFree": "Volver a descargar un currículum sin cambios en 7 días es gratis.",
+    "spendTitle": "¿Gastar uno de los últimos PDF?",
+    "spendText": "Revisa las páginas del currículum antes de descargarlo: si lo cambias, la próxima descarga volverá a contar.",
+    "spendCancel": "Ahora no",
     "pdfsMaking": "Creando el PDF {number} de {count}",
     "pdfsStay": "Se descargarán en un solo archivo. No cierres esta pestaña.",
     "pdfsPartly": "El archivo contiene solo {ready} de {count} PDF.",
