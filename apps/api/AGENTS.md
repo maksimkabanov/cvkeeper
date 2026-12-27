@@ -18,7 +18,10 @@ Follow `src/profile-data`.
 - Lists are paged with `src/pagination/pagination.ts` and return summaries: select only the fields a list shows.
 - `PrismaService` comes from the global `PrismaModule`: do not list it in `providers`.
 
-Routes under `/internal` are for `auth` only: outside `/api`, so the gateway never reaches them, closed to access tokens
+Accounts, sign-in and plans are in `src/auth`, with an `AGENTS.md` of their own; it was a service until December 2026. The table of
+accounts is `Account`; `User` is what the rest of `api` keeps of the same person, under the same id.
+
+Routes under `/internal` are for `src/auth` only, until transactions replace them; add none. They are outside `/api`, so the gateway never reaches them, closed to access tokens
 and left out of Swagger.
 
 ## Texts of clients
@@ -31,7 +34,7 @@ of emoji. A text that comes another way (a model, the name of a file) goes throu
 - What a user may do is asked of `Entitlements` (`src/entitlements`) only, never of a plan or a constant. A refusal is a
   `LimitReachedException`.
 - What each plan allows is in `plans.ts`. A later plan of `INDIVIDUAL_PLANS` must allow nothing less than the one before:
-  of several plans an account has the last one counts. `auth` decides who has which plan and tells it here
+  of several plans an account has the last one counts. `src/auth` decides who has which plan and tells it here
   (`AccountPlans`, kept by `limitsId`); no job ends a plan, `heldPlans` looks at the clock. At the end nothing is deleted.
 - `COMPANY_PLANS` are the same for companies, all whose people have the plan of the company. Its owner has the same `limitsId`, so a
   row of `AccountPlans` may hold plans of both kinds: `heldPlans` reads one kind and leaves the other out.
@@ -92,9 +95,9 @@ of emoji. A text that comes another way (a model, the name of a file) goes throu
 - An employee sees a shared profile whole, with its title, but never its `project`, a note of the company that may name a client,
   nor its `isMain` (`hidesNotes`): an answer with a profile must empty both for them.
 - Inside a transaction pass it to `membershipOf` and `ProfileAccess`: a second connection for each request would use up the pool.
-- An `Employee` is a person the company keeps profiles of. `Employee.userId` is their account, which `auth` makes and tells of here
+- An `Employee` is a person the company keeps profiles of. `Employee.userId` is their account, which `src/auth` makes and tells of here
   (`CompanyAccountsService`): `open` connects it, `stop` ends what its access token still allows and takes the permission to
-  manage away. An employee with an account is deleted only with it, by an order of `auth`.
+  manage away. An employee with an account is deleted only with it, by an order of `src/auth`.
 - `ProfileData.employeeId` is empty while nobody is
   chosen, and deleting an employee deletes their profiles with the links to these. Before writing an `employeeId` check, in the
   same transaction, that the employee is of the company of the user (`assertEmployee`).
@@ -236,7 +239,7 @@ of emoji. A text that comes another way (a model, the name of a file) goes throu
   lists of `site-events.ts`, which also bound the rows of a day, and into the policy when it tells something new.
 - The browser decides what a visit is and names its source (`@repo/api-client/site-counts`), so that no address of
   a page or of a referrer is sent. Pages are kept by caches: a count on the server would miss them.
-- `src/product-steps` answers `auth`, which asks for the admin, with totals only: how many of the given accounts took a step.
+- `src/product-steps` answers `src/auth`, which asks for the admin, with totals only: how many of the given accounts took a step.
 - Visits are not people: nothing recognizes who comes again. Say so wherever the numbers are shown.
 
 ## Printing

@@ -56,22 +56,18 @@ flowchart LR
     browser([Browser]) --> gateway[gateway: Nginx]
     gateway --> web[web: Next.js, public site]
     gateway --> workplace[workplace: Vite + React, signed-in app]
-    gateway -->|/api/auth| auth[auth: NestJS]
-    gateway -->|/api| api[api: NestJS]
+    gateway -->|/api| api[api: NestJS, accounts included]
     gateway -->|/api/render| renderer[renderer: NestJS + Chromium]
-    auth --> authdb[(Postgres cvkeeper_auth)]
     api --> apidb[(Postgres cvkeeper_api, with the job queue)]
     api -->|resume PDF from the queue| claude[Claude API]
     api -->|PDFs and shared pages| renderer
-    auth -.->|delete user data, retried until confirmed| api
 ```
 
 | App | What it does |
 | --- | --- |
 | [`web`](apps/web/README.md) | Public site in three languages, the page for companies, the pages of shared resumes and offers |
 | [`workplace`](apps/workplace/README.md) | The app behind sign-in: editor, templates, printing, sharing |
-| [`api`](apps/api/README.md) | Profiles, companies, links to resumes, offers, PDF import and the job queue |
-| [`auth`](apps/auth/README.md) | Accounts, email codes, tokens, plans and requests for them |
+| [`api`](apps/api/README.md) | Accounts and sign-in, profiles, companies, links to resumes, offers, PDF import and the job queue |
 | [`renderer`](apps/renderer/README.md) | Resume data in, HTML pages or a PDF out |
 | [`gateway`](apps/gateway/README.md) | The only entry point, routes by path |
 
@@ -88,7 +84,7 @@ flowchart LR
 
 | Decision | Why | Price |
 | --- | --- | --- |
-| Three backend services | Signing keys and Chromium are kept apart from the rest | No shared transaction between `auth` and `api` |
+| Two backend services | Chromium, which opens what users wrote, is kept apart from the data and the keys | A hole in `api` reaches accounts and signing keys too |
 | Queue in PostgreSQL, no broker | One server, little traffic, one thing less to run | Workers poll the table |
 | Resume as one JSONB document | Always read and saved whole, in the JSON Resume standard | Search across resumes needs its own indexes |
 | Version check on every save | Two tabs never overwrite each other silently | The user settles a conflict |

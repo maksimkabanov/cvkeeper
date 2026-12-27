@@ -4,7 +4,6 @@ The only entry point of cvkeeper. Nginx sends each request to its service by pat
 
 | Path | Goes to |
 | --- | --- |
-| `/api/auth/*` | [`auth`](../auth/README.md) |
 | `/api/render/*` | [`renderer`](../renderer/README.md), except the PDF route, which only `api` may call |
 | `/api/*` | [`api`](../api/README.md) |
 | `/workplace/*`, `/<locale>/workplace/*` | [`workplace`](../workplace/README.md) |

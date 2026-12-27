@@ -373,17 +373,10 @@ const tokenFor = (userId: string) =>
 describe('profile-data HTTP API', () => {
   let app: INestApplication<App>;
   const prisma = createInMemoryPrisma();
-  const previousSecrets = {
-    JWT_PUBLIC_KEY: process.env.JWT_PUBLIC_KEY,
-    JWT_PRIVATE_KEY: process.env.JWT_PRIVATE_KEY,
-    JWT_REFRESH_SECRET: process.env.JWT_REFRESH_SECRET,
-  };
+  const previousSecrets = { JWT_PUBLIC_KEY: process.env.JWT_PUBLIC_KEY };
 
   beforeAll(async () => {
-    // api verifies tokens and must start with the public key alone.
     process.env.JWT_PUBLIC_KEY = keys.publicKey;
-    delete process.env.JWT_PRIVATE_KEY;
-    delete process.env.JWT_REFRESH_SECRET;
 
     const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
       .overrideProvider(PrismaService)

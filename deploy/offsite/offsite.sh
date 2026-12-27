@@ -13,7 +13,7 @@
 # the calls stop, whatever the reason: no dump, no upload, or the whole server down.
 set -eu
 
-databases=${OFFSITE_DATABASES:-cvkeeper_api cvkeeper_auth}
+databases=${OFFSITE_DATABASES:-cvkeeper_api}
 dumps=${OFFSITE_DUMPS:-/backups/daily}
 # Dumps are made once a day; an older one means that the backup service failed
 max_age_minutes=${OFFSITE_MAX_AGE_MINUTES:-1560}

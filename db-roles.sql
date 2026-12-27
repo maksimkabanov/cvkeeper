@@ -1,23 +1,18 @@
--- Gives api and auth a role of their own in Postgres, which owns its database and cannot connect to the other one: a
--- hole in api must not open the accounts and the roles that auth keeps. Only dumps and people use the superuser.
+-- Gives api a role of its own in Postgres, which owns its database and no other: only dumps and people use the superuser.
 --
 -- Runs after init-dbs.sql on the first start of the stacks in the root, and by deploy/db-roles.sh on a server. Repeating
--- it is safe: it also sets the passwords anew and takes over what the superuser made or a dump brought back.
+-- it is safe: it also sets the password anew and takes over what the superuser made or a dump brought back.
 \set ON_ERROR_STOP on
 \getenv api_password API_DB_PASSWORD
-\getenv auth_password AUTH_DB_PASSWORD
 
-SELECT format('CREATE ROLE %I', name) FROM unnest(ARRAY['cvkeeper_api', 'cvkeeper_auth']) AS name
-WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = name) \gexec
+SELECT 'CREATE ROLE cvkeeper_api' WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'cvkeeper_api') \gexec
 ALTER ROLE cvkeeper_api LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE PASSWORD :'api_password';
-ALTER ROLE cvkeeper_auth LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE PASSWORD :'auth_password';
 
 ALTER DATABASE cvkeeper_api OWNER TO cvkeeper_api;
-ALTER DATABASE cvkeeper_auth OWNER TO cvkeeper_auth;
-REVOKE ALL ON DATABASE cvkeeper_api, cvkeeper_auth FROM PUBLIC;
+REVOKE ALL ON DATABASE cvkeeper_api FROM PUBLIC;
 
 -- What migrations made before the roles. A sequence of a column and the type of a table follow their table. Each statement
--- is on its own and gives up after 5 seconds, so a running service never waits for long. Each database has the name of its role.
+-- is on its own and gives up after 5 seconds, so a running service never waits for long. The database has the name of its role.
 SELECT $sql$
   SELECT format('ALTER %s OWNER TO %I', object, current_database())
   FROM (
@@ -39,9 +34,5 @@ SELECT $sql$
 $sql$ AS take_over \gset
 
 \connect cvkeeper_api
-SET lock_timeout = '5s';
-:take_over \gexec
-
-\connect cvkeeper_auth
 SET lock_timeout = '5s';
 :take_over \gexec

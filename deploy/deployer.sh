@@ -23,7 +23,7 @@ set -u
 log() { echo "$(date -u '+%Y-%m-%dT%H:%M:%SZ') deployer: $*"; }
 
 interval=${DEPLOY_INTERVAL:-60}
-# How long a new container may take to become healthy (auth and api migrate first)
+# How long a new container may take to become healthy (api migrates first)
 health_timeout=${DEPLOY_HEALTH_TIMEOUT:-180}
 # Wait before the old container stops: longer than the gateway caches a name (resolver valid=5s)
 drain=${DEPLOY_DRAIN_SECONDS:-10}

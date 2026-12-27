@@ -4,7 +4,7 @@
 for its employees, whose names lead in the lists of profiles; accounts of a company, which its owner makes by an invitation, stops
 and deletes; managers; profiles shown to their employee, who reads, prints and downloads them, and changes to them proposed by the
 employee and decided on by a manager; new profiles employees offer the company; notifications in the app of these and of a profile the company shows its employee or changes. The rules are in the `AGENTS.md` of
-`api`, `auth` and `workplace`. A company has a plan of its own, which an admin gives by hand or by a link; its people see it and its
+`api` and `workplace`. A company has a plan of its own, which an admin gives by hand or by a link; its people see it and its
 end, and are led to the larger ones at a limit. Employees come
 from a CSV file too, and are invited together: while they are added or later from their list, which shows who is invited. **Next:** clearer suggestions for uploaded resumes, then notifications by email.
 
@@ -60,7 +60,7 @@ becomes a company account only when its user creates a company.
   the employee cannot change it (decided on 2026-12-26); the review shows what is different beside the whole resume. Without the permission above they see nothing else of the company.
 - **One access policy** (`canSee` / `canEdit` for a profile and a user) used by profiles, links to resumes, printing,
   find and replace, tasks and files, instead of checks in each controller. It lands before company batch uploads.
-- **Notifications by email** come later: mail is in `auth` today and would move to a shared module. The bell in the app is done.
+- **Notifications by email** come later: mail is in `src/auth` today and would move to a module of its own. The bell in the app is done.
 - **Clearer suggestions for uploaded resumes** (decided on 2026-12-25), one small PR in the workplace:
   - a row says why its employee is suggested: the same email, which is exact, or only the same name, which the manager
     is asked to check, as two people may share it;

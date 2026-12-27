@@ -4,7 +4,7 @@ Open (international) market through a payment aggregator; the provider is not ch
 (which also handles sales tax/VAT) fits a small team best.
 
 Plans work without payments: Free, Plus and Plus with AI with their limits (`apps/api/src/entitlements/plans.ts`), given by
-an admin or by an invitation link (`apps/auth/src/plans`). Paying becomes a third way to get one:
+an admin or by an invitation link (`apps/api/src/auth/plans`). Paying becomes a third way to get one:
 
 - The provider's webhooks only change the plans of an account, through `AccountPlansService`, so nothing else depends on the
   provider.

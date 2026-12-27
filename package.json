@@ -5,6 +5,7 @@
     "dev": "pnpm env:check && turbo dev",
     "env:check": "node scripts/env.mjs check",
     "env:sync": "node scripts/env.mjs sync",
+    "env:tidy": "node scripts/env.mjs tidy",
     "build": "turbo build",
     "api:generate": "pnpm --filter @repo/api-client generate",
     "lint": "turbo run lint",

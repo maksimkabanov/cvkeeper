@@ -7,14 +7,14 @@ Nothing on the server listens to the internet: a Cloudflare Tunnel connects out 
 ## How a change reaches production
 
 1. A PR is merged into `main`.
-2. CI (`.github/workflows/ci.yml`) builds and tests it, then the `images` job builds amd64 images of `auth`, `api`,
+2. CI (`.github/workflows/ci.yml`) builds and tests it, then the `images` job builds amd64 images of `api`,
    `renderer`, `web`, `workplace`, `gateway` and `offsite` and pushes them to GHCR as
    `ghcr.io/maksimkabanov/cvkeeper-<app>:main` and `:sha-<commit>`.
 3. [Staging](#staging) follows `main` by itself: a merge is there within some minutes after CI turns green.
 4. A [release](#releases), started by hand, moves the branch `production` to a commit of `main` that was looked at on staging.
 5. The `deployer` container on the server checks every minute: once GHCR has the `sha-<commit>` images of the
    latest commit of the branch its stack follows, it resets its checkout to that commit, pulls those images and updates every service whose
-   image or configuration changed, one at a time, without downtime (below). `auth` and `api` apply their Prisma
+   image or configuration changed, one at a time, without downtime (below). `api` applies its Prisma
    migrations on start.
 
 So people get a change only with a release, and production runs the very images that ran on staging. `docker compose logs -f deployer` shows each
@@ -46,7 +46,7 @@ gateway does the same with every other error, such as the 404 of an icon asked f
 
 Two rules follow from it:
 
-- **Migrations must be backward compatible.** For a few seconds the old and the new `api` (or `auth`) run against the
+- **Migrations must be backward compatible.** For a few seconds the old and the new `api` run against the
   migrated database together. Add first (a nullable column, a new table), remove once the code that does not use it
   **runs in production**: a merge is not enough, as one release may bring many merges at once.
 - **`cloudflared` is pinned** to a version: a new image restarts the connector, so update its tag on purpose.
@@ -60,10 +60,10 @@ refused connections).
 | Service       | What it is                                                                     |
 | ------------- | ------------------------------------------------------------------------------ |
 | `postgres`    | The production database (volume `cvkeeper-prod_postgres_data`), not published   |
-| `backup`      | Daily dumps of `cvkeeper_api` and `cvkeeper_auth` into `deploy/backups/`       |
+| `backup`      | Daily dumps of `cvkeeper_api` into `deploy/backups/`                           |
 | `offsite`     | Encrypted copies of the dumps in S3 storage, see [Off-site backups](#off-site-backups) |
 | `mail`        | Our own outgoing mail server (Postfix), see [Mail](#mail)                      |
-| `auth`, `api`, `renderer`, `web`, `workplace`, `docs`, `gateway` | The app, as in `docker-compose.prod.yml` |
+| `api`, `renderer`, `web`, `workplace`, `docs`, `gateway` | The app, as in `docker-compose.prod.yml` |
 | `cloudflared` | The tunnel; sends all its traffic to `http://gateway:80`                       |
 | `deployer`    | Keeps everything above at the latest commit of the branch the stack follows    |
 
@@ -140,17 +140,17 @@ server (a kernel update of `unattended-upgrades` does not reboot by itself).
 
 ## Mail
 
-`auth` sends mail through two servers:
+`api` sends mail through two servers:
 
 - **[Resend](https://resend.com)**, over SMTP: verification codes of sign-up only, while its quota lasts. Inboxes trust
-  it, but the free plan sends at most 100 emails a day (3,000 a month); `auth` sends at most 90 codes a day through it
+  it, but the free plan sends at most 100 emails a day (3,000 a month); `api` sends at most 90 codes a day through it
   (`RESEND_CODES_A_DAY`).
 - **The stack's own Postfix** (service `mail`): everything else (password reset and email change codes, the notice
   of a changed email), sign-up codes over the Resend quota, and every code Resend refuses or fails to take. After a
-  failure `auth` leaves Resend alone for 10 minutes and reports it to Sentry (`send-mail-resend`).
+  failure `api` leaves Resend alone for 10 minutes and reports it to Sentry (`send-mail-resend`).
 
 Mail of our own server lands in spam more often, so the answer of a route that sends a code says `checkSpam`, and the
-sign-in card and the Account page then ask the user to look in the spam folder. `auth` stops at 2000 codes a day over
+sign-in card and the Account page then ask the user to look in the spam folder. `api` stops at 2000 codes a day over
 both servers (`EMAIL_CODES_A_DAY`), as a new address that suddenly sends a lot loses trust; it reports that to Sentry
 too.
 
@@ -224,9 +224,9 @@ both keys are set it is off and anyone can sign up.
 
 1. In the Cloudflare dashboard open Turnstile > **Add widget**: hostname `cvkeeper.maxkab.com`, mode **Managed**.
 2. In `deploy/.env` set `TURNSTILE_SITE_KEY=` and `TURNSTILE_SECRET_KEY=` to the keys it shows. With only one of them
-   `auth` does not start, so save them together. The deployer applies them within a minute.
+   `api` does not start, so save them together. The deployer applies them within a minute.
 
-The form asks `auth` for the site key, so no image has to be rebuilt. If `auth` cannot reach Cloudflare or the secret
+The form asks `api` for the site key, so no image has to be rebuilt. If `api` cannot reach Cloudflare or the secret
 key is wrong, it lets sign-ups through and logs `Captcha not checked`.
 
 ## Reading resume files
@@ -250,7 +250,7 @@ otherwise. To hear of it before users do, set up the email alerts for spending i
 
 ## Error reports
 
-`api`, `auth` and `renderer` report unexpected errors to [Sentry](https://sentry.io), which sends an email about a new
+`api` and `renderer` report unexpected errors to [Sentry](https://sentry.io), which sends an email about a new
 one. `api` also passes on the errors of the workplace in the browser, tagged `service: workplace`, to a project of
 their own. Without `SENTRY_DSN` nothing is sent. The reports hold no user data (`packages/error-reporting/AGENTS.md`): when a
 message is hidden, find it by its time in `docker compose logs <service>`.
@@ -394,7 +394,7 @@ answers of `/api/` or HTML pages, so a monitor never gets a stored 200 of a serv
 | `/en` | the gateway and `web` answer |
 | `/workplace/` | `workplace` answers |
 | `/api/health` | `api` answers and its database too (503 when the database does not) |
-| `/api/auth/health` | `auth` answers |
+| `/api/auth/health` | the part of `api` for accounts answers |
 | `/api/render/health` | `renderer` answers |
 
 A 503 of `/api/health` is not sent to Sentry: the monitor reports it. Should a Cloudflare cache rule for HTML ever be
@@ -487,20 +487,33 @@ IMAGE_TAG=main docker compose run --rm --no-deps -T -v "$PWD:/work:ro" offsite a
 
 ## Roles of the database
 
-`api` and `auth` sign in to Postgres with roles of their own, `cvkeeper_api` and `cvkeeper_auth`. Each owns its database and
-cannot connect to the other one, so a hole in `api` does not open the accounts. The superuser (`POSTGRES_USER`) is for
-the dumps and for the commands below. `setup.sh` makes the roles of a new stack.
+`api` signs in to Postgres with a role of its own, `cvkeeper_api`, which owns its database and nothing else. The superuser
+(`POSTGRES_USER`) is for the dumps and for the commands below. `setup.sh` makes the role of a new stack.
 
-**A stack from before the roles** stays on its old version, as its `.env` lacks `API_DB_PASSWORD` and `AUTH_DB_PASSWORD`. Run
-this once in its `deploy` folder, with `origin/main` for staging and `origin/production` for production:
+**A stack from before the role** stays on its old version, as its `.env` lacks `API_DB_PASSWORD`. Run this once in its `deploy`
+folder, with `origin/main` for staging and `origin/production` for production:
 
 ```bash
 git checkout origin/production -- db-roles.sh ../db-roles.sql && ./db-roles.sh
 ```
 
-It makes the roles, hands them what is in the databases and writes the passwords into `.env`; the deployer goes on within a
-minute. The running services are not stopped: they still sign in as the superuser. If it says `lock timeout`, run it again.
-Afterwards keep a new copy of `.env` somewhere safe.
+It makes the role, hands it what is in the database and writes the password into `.env`; the deployer goes on within a
+minute. If it says `lock timeout`, run it again. Afterwards keep a new copy of `.env` somewhere safe.
+
+## Moving the accounts of the former service auth
+
+Once per stack that had it. Until the second step nobody can sign in, so pick a quiet hour and make a dump first
+(`docker compose exec backup /backup.sh`).
+
+1. Release the commit that has `move-accounts.sh` and wait until the deployer has removed the container of `auth`.
+2. `./move-accounts.sh` copies everything in one transaction, sessions too, compares both databases and changes nothing in the
+   old one. It refuses when somebody has already signed up in the new one: look at that account first.
+3. `node ../scripts/env.mjs tidy .` takes out of `.env` what nothing reads any more and keeps the file as it was in the home
+   folder. It prints names only. Without Node on the server run it in a container that has this folder and that home.
+
+To go back, the branch of the stack has to return to a commit whose compose file still has `auth`: `IMAGE_TAG` alone does not
+bring the service back. That file also needs `AUTH_DB_PASSWORD`, which is in the copy kept by the third step. What
+people changed since is only in the new database. `cvkeeper_auth` stays until it is dropped by hand.
 
 ## Day to day
 
@@ -526,16 +539,16 @@ Run these in `~/cvkeeper-deploy/deploy`:
 - After a change to the `deployer` service itself: `docker compose up -d --no-deps deployer` (it never recreates itself).
   A change to `deployer.sh` needs nothing: the deployer restarts the script once its checkout has the new version.
 - Restore a dump, e.g. of the api database. It goes into an empty database, so the current one is dropped: make sure
-  the dump is good first (`deploy/restore-check.sh` does that for an off-site copy). `db-roles.sh` closes the new database to
-  the other service again, which a dump does not.
+  the dump is good first (`deploy/restore-check.sh` does that for an off-site copy). `db-roles.sh` gives the new database to
+  the role of `api` again, which a dump does not.
 
   ```bash
-  docker compose stop deployer auth api backup
+  docker compose stop deployer api backup
   docker compose exec -T postgres dropdb -U cvkeeper --force cvkeeper_api
   docker compose exec -T postgres createdb -U cvkeeper cvkeeper_api
   gunzip -c backups/last/cvkeeper_api-latest.sql.gz | docker compose exec -T postgres psql -U cvkeeper -d cvkeeper_api -v ON_ERROR_STOP=1
   ./db-roles.sh
-  docker compose start backup auth api deployer
+  docker compose start backup api deployer
   ```
 
   A dump also brings back the accounts deleted after it was made. Save their ids from the api database **before**
@@ -545,8 +558,8 @@ Run these in `~/cvkeeper-deploy/deploy`:
   docker compose exec -T postgres psql -U cvkeeper -d cvkeeper_api -Atc 'SELECT id FROM "User" WHERE "deletedAt" IS NOT NULL' > deleted-users.txt
   ```
 
-  After restoring both databases, delete them again (the email hash that would carry their limits over to a new
-  account cannot be made in SQL, so they lose it); `auth` then has the api delete their data within a minute of its
+  After restoring, delete them again (the email hash that would carry their limits over to a new
+  account cannot be made in SQL, so they lose it); `api` then deletes their data within a minute of its
   start:
 
   ```bash
@@ -556,23 +569,17 @@ Run these in `~/cvkeeper-deploy/deploy`:
   DELETE FROM "EmailCode" WHERE "userId" IN (SELECT id FROM gone);
   DELETE FROM "PlanRequest" WHERE "userId" IN (SELECT id FROM gone);
   DELETE FROM "Feedback" WHERE "userId" IN (SELECT id FROM gone);
-  UPDATE "User" SET "deletedAt" = now(), "name" = '', "email" = NULL, "passwordHash" = NULL,
+  UPDATE "Account" SET "deletedAt" = now(), "name" = '', "email" = NULL, "passwordHash" = NULL,
     "limitsId" = COALESCE("limitsId", "id")
     WHERE id IN (SELECT id FROM gone) AND "deletedAt" IS NULL;
   SQL
-  } | docker compose exec -T postgres psql -U cvkeeper -d cvkeeper_auth -1 -v ON_ERROR_STOP=1
+  } | docker compose exec -T postgres psql -U cvkeeper -d cvkeeper_api -1 -v ON_ERROR_STOP=1
   ```
 
-  After restoring either database, have `auth` tell the api the plans of all accounts anew, or the two may disagree about
-  who has which. Within a minute they agree:
-
-  ```bash
-  docker compose exec -T postgres psql -U cvkeeper -d cvkeeper_auth -c 'UPDATE "AccountPlansOrder" SET version = version + 100000, confirmed = false'
-  ```
 - Make an account an admin, who can open the list of accounts at `/workplace/admin/users`, the links that invite
   to a plan at `/workplace/admin/plan-invitations`, the requests for paid plans at `/workplace/admin/plan-requests` and
   what users wrote with the feedback button at `/workplace/admin/feedback` (all in the menu, which only an admin gets). The role is read on every request, so `'USER'` takes it away at once.
 
   ```bash
-  docker compose exec -T postgres psql -U cvkeeper -d cvkeeper_auth -c "UPDATE \"User\" SET role = 'ADMIN' WHERE email = 'you@example.com'"
+  docker compose exec -T postgres psql -U cvkeeper -d cvkeeper_api -c "UPDATE \"Account\" SET role = 'ADMIN' WHERE email = 'you@example.com'"
   ```

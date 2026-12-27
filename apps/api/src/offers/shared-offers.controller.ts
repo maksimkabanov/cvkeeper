@@ -21,6 +21,7 @@ import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
 import { CurrentUserId } from '@repo/common-auth';
 import type { Response } from 'express';
 import { CompaniesGuard } from '../companies/companies.guard';
+import { PagesRateLimit } from '../resume-links/pages-per-minute';
 import {
   SharedPdfDto,
   SharedPdfLimitDto,
@@ -49,6 +50,7 @@ const TOO_MANY = { status: 429, description: 'Too many requests from this IP' };
  * closed offer is gone at once.
  */
 @ApiTags('shared-offers')
+@PagesRateLimit()
 @UseGuards(ThrottlerGuard, CompaniesGuard, OptionalJwtGuard)
 @Controller('api/shared-offers')
 export class SharedOffersController {

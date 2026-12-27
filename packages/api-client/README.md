@@ -1,6 +1,6 @@
 # @repo/api-client
 
-Typed client for the backend, used by the frontends. It is generated from the OpenAPI documents of `api`, `auth` and
+Typed client for the backend, used by the frontends. It is generated from the OpenAPI documents of `api` and
 `renderer`, so a changed endpoint shows up as a type error.
 
 Written by hand are `shared-resume` and `wait-notice` (waiting for a turn when the service is busy) and

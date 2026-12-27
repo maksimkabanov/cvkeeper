@@ -2,12 +2,12 @@
 
 Repository-wide rules are in the root `AGENTS.md`.
 
-- `main.ts` of `api`, `auth` and `renderer` calls `startErrorReports('<service>')`; without `SENTRY_DSN` it does nothing.
+- `main.ts` of `api` and `renderer` calls `startErrorReports('<service>')`; without `SENTRY_DSN` it does nothing.
   `configureApp` calls `useErrorReports(app)`, which reports every answer of 500 and above except 503.
 - An error that is caught and only logged (mail, background jobs) is not seen there: add
   `reportError(error, { operation: '<what-failed>' })` next to the log line. `operation` is a fixed text of ours, never
   built from data.
-- On a deploy the process ends right after the shutdown hooks of Nest, so `api` and `auth` wait for their reports
+- On a deploy the process ends right after the shutdown hooks of Nest, so `api` waits for its reports
   in `onApplicationShutdown` (`flushErrorReports`): the hooks before it run while requests are still open.
 - Every failed print is reported once, by the one who knows the cause: `renderer` its 5xx (a full queue and a timeout
   too), `api` a `renderer` that refuses or does not answer, the workplace a lost connection or an answer of the gateway.
