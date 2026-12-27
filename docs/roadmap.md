@@ -20,7 +20,6 @@ the steps of new users on the admin pages. Then, in this order:
 
 | Item | Why here |
 | ---- | -------- |
-| [30. Trying it without an account](roadmap/30-trying-it-without-an-account.md) | If many visit and few sign up |
 | [15. Monitoring](roadmap/15-monitoring.md) | Readable errors of the workplace, errors of `web` |
 | [27. Tailoring to a vacancy](roadmap/27-tailoring-to-a-vacancy.md) | The next large feature, and what the paid plan promises |
 
@@ -28,7 +27,7 @@ The steps of new users (admin pages) may change the order:
 
 | What we see | What comes first |
 | ----------- | ---------------- |
-| Many visitors, few accounts | Item 30 |
+| Many visitors, few accounts | The sign-up form: what stops people there |
 | Accounts without a profile | The first minutes in the app: the empty list, the PDF import |
 | Profiles without a PDF | Templates (item 3) |
 | Requests for a paid plan | Items 27 and 12 |
@@ -121,7 +120,7 @@ Not planned yet; each needs its own decision before it gets a number.
 
 - **Individuals:** many resume files at once, as companies have it; translating a profile
   between the languages of the app, tracking which resume went to which company,
-  export to DOCX, sign-in with Google.
+  export to DOCX.
 - **Links to resumes**, when people ask: an expiry date, a count of views without IP addresses, a note on whom a link is
   for, a password, letting search engines in, an address of one's own.
 - **Companies:** reminders to update an old profile, one template with its settings for all resumes of a company.
@@ -146,5 +145,4 @@ Not planned yet; each needs its own decision before it gets a number.
 - Prices and limits of the plans (item 12): the first ones are in use, to be tuned by what people do.
 - Tailorings per plan (item 27): 3 in 30 days on Free is a guess until the cost is measured.
 - How to read DOCX files (item 10): convert them to PDF, extract the text, or refuse them.
-- Whether people may try the editor without an account (item 30).
 - How overrides of a variant behave when the profile entry they refer to changes or is deleted (item 19).
