@@ -532,7 +532,8 @@ people changed since is only in the new database. `cvkeeper_auth` stays until it
 Run these in `~/cvkeeper-deploy/deploy`:
 
 - Status: `docker compose ps`; logs: `docker compose logs -f <service>`.
-- Roll back: set `IMAGE_TAG=sha-<commit>` in `.env`; the deployer applies it within a minute. While it is set the
+- Roll back: set `IMAGE_TAG=sha-<commit>` in `.env`; the deployer applies it within a minute. A stack set up after
+  2026-12-27 cannot go back to a commit before the squash of the migrations (03ae1682 and older). While it is set the
   checkout follows its branch without waiting for images. Remove it to follow the branch again. After each deploy the deployer
   removes our images that no container uses and that are older than 7 days, or than one day once 75% of the disk is used; a rollback to an older commit pulls its
   images from GHCR again.
@@ -562,6 +563,18 @@ Run these in `~/cvkeeper-deploy/deploy`:
   ./db-roles.sh
   docker compose start backup api deployer
   ```
+
+  A dump from before the squash of the migrations on 2026-12-27 does not know `0_baseline`, so `api` would stop at a
+  collation that already exists. Before the last line above, finish the old migrations with the last image that has them,
+  then mark the baseline as applied ([details](../docs/development.md#before-the-baseline)):
+
+  ```bash
+  IMAGE_TAG=sha-03ae1682a435a3bafe57b6f5d4bb48b3db70d723 docker compose run --rm --no-deps -T api node_modules/.bin/prisma migrate deploy
+  IMAGE_TAG=main docker compose run --rm --no-deps -T api node_modules/.bin/prisma migrate resolve --applied 0_baseline
+  ```
+
+  The old migrations drop what later versions no longer keep. A dump from before `20261227200000_accounts` holds no accounts:
+  they are in the dump of `cvkeeper_auth` of the same day.
 
   A dump also brings back the accounts deleted after it was made. Save their ids from the api database **before**
   restoring (if that database is lost, so are the ids):

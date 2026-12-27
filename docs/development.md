@@ -53,6 +53,17 @@ The commands used every day are in [`AGENTS.md`](../AGENTS.md).
   at `http://localhost:8000` (macOS lets only root bind ports below 1024). It proxies to the apps on `127.0.0.1`.
 - Local mail catcher for verification and reset codes: `docker compose -f docker-compose.dev.yml up -d mailpit` (inbox at `http://localhost:8025`)
 - Local databases: `docker compose -f docker-compose.dev.yml up -d postgres` (creates `cvkeeper_api`), then `pnpm db:migrate`
+- <a id="before-the-baseline"></a>A database from before 2026-12-27 has the 43 migrations that `0_baseline` replaced, so `api`
+  and `pnpm db:migrate` stop at a collation that already exists. To keep its data, in `apps/api`:
+  1. If that has already happened, clear the failed attempt: `npx prisma migrate resolve --rolled-back 0_baseline`.
+  2. If it may lack some of the 43, apply them from commit 03ae1682: `npx prisma migrate deploy` there. Do not skip this in
+     doubt: the next step believes you, and missing tables show only as errors later.
+  3. `npx prisma migrate resolve --applied 0_baseline`. For the Docker stacks of the root:
+     `docker compose -f <file> run --rm --no-deps api node_modules/.bin/prisma migrate resolve --applied 0_baseline`.
+
+  `prisma migrate dev` offers to reset such a database until the old names are gone:
+  `DELETE FROM _prisma_migrations WHERE migration_name < '20261228' AND migration_name <> '0_baseline'`. After that, and in a
+  database made from the baseline, code from before the squash cannot run its migrations any more.
 
 ## Tests of single packages
 
