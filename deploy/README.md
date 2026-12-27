@@ -507,12 +507,18 @@ if nobody had one. Sign-in is away for some minutes, so pick a quiet hour and ma
 (`docker compose exec backup /backup.sh`). In the `deploy` folder:
 
 1. `docker compose stop deployer`, then merge (staging) or release (production) the commit and wait for its images.
-2. `git fetch && git show <commit>:deploy/move-accounts.sh > move-accounts.sh && sh move-accounts.sh <commit>` stops `auth`,
-   adds the tables, copies everything in one transaction, sessions too, compares both databases and starts the deployer, which
-   rolls out the new version. If anything fails it empties the new tables and starts `auth` again.
-3. Once the new version runs, `node ../scripts/env.mjs tidy .` takes out of `.env` what nothing reads any more and keeps the file
-   as it was in the home folder. It prints names only. Without Node on the server run it in a container that has this folder
-   and that home.
+2. Put `deploy/move-accounts.sh` of that commit into the folder from your own machine (the checkout belongs to the deployer, so
+   `git fetch` is refused on the server) and run `sh move-accounts.sh <commit>` with the full hash. It stops `auth`, adds the
+   tables, copies everything in one transaction, sessions too, compares both databases and starts the deployer, which rolls out
+   the new version. If anything fails it empties the new tables and starts `auth` again.
+3. Once the new version runs, take out of `.env` what nothing reads any more. The server has no Node, so it runs in the image of
+   `api`; it prints names only and keeps the file as it was in `~/env-backups`:
+
+   ```bash
+   mkdir -p -m 700 ~/env-backups
+   docker run --rm --network none --user "$(id -u):$(id -g)" -v "$PWD/../scripts:/scripts:ro" -v "$PWD:/deploy" -v ~/env-backups:/backup -e ENV_BACKUP=/backup --entrypoint node "$(docker compose ps --format '{{.Image}}' api)" /scripts/env.mjs tidy /deploy
+   ```
+
 4. The dumps of `cvkeeper_auth` are no longer rotated, and hold emails and password hashes. Within a month, once nobody needs to go
    back, drop the database and delete `backups/*/cvkeeper_auth-*`: the privacy policy promises that deleted data leaves the
    backups within 6 months.
