@@ -160,7 +160,8 @@
           "Split releases so that four teams ship on their own"
         ]
       },
-      "list": "What you can do here"
+      "list": "What you can do here",
+      "business": "For companies: resumes without names, in one style"
     },
     "functions": {
       "tailor": {
@@ -359,10 +360,55 @@
   "business": {
     "title": "Resumes without names,",
     "titleAccent": "all in one style.",
-    "intro": "For companies that offer their people to clients. Upload the resumes as they are: cvkeeper lays them all out the same way, with your logo, and puts a code where the name was.",
+    "intro": "For companies that offer their people to clients. Upload the resumes as they are and send them without names, with your logo.",
     "more": "See all features",
     "cta": "Request a plan",
     "status": "Companies join by request for now. We answer by email.",
+    "list": "What your company can do",
+    "functions": {
+      "company-anonymous": {
+        "note": "A code in place of the name",
+        "text": "Yes. One switch hides the name, photo and contacts, and past clients become descriptions. Look through the pages before you send them."
+      },
+      "company-style": {
+        "note": "Your template, colour and logo",
+        "text": "No. Choose the look once, and every resume takes it."
+      },
+      "company-upload": {
+        "note": "AI reads a whole folder of PDFs",
+        "text": "Drop all the PDFs together. AI makes a profile of each, and you confirm whose it is."
+      },
+      "company-tailor": {
+        "note": "AI edits for up to 10 at a time",
+        "text": "Paste the request. AI suggests edits, you accept or reject each one, and the originals stay as they were."
+      },
+      "company-offers": {
+        "note": "People, dates and resumes on one page",
+        "text": "Find who fits by technology and years of experience, and send them all by one link."
+      },
+      "company-approvals": {
+        "note": "Nothing changes without a manager",
+        "text": "A manager. An employee proposes changes, and the resume stays as it was until they are accepted."
+      }
+    },
+    "upload": {
+      "title": "Uploaded: 3 files",
+      "files": [
+        {
+          "file": "cv_morgan_final.pdf",
+          "who": "Alex Morgan"
+        },
+        {
+          "file": "Resume (4).pdf",
+          "who": "Dana Reyes"
+        },
+        {
+          "file": "sam_2024_new.pdf",
+          "who": "New employee: Sam Lee"
+        }
+      ],
+      "button": "Confirm"
+    },
     "style": {
       "before": "As your people wrote them",
       "after": "As your client gets them",
@@ -382,32 +428,7 @@
         }
       ]
     },
-    "flow": {
-      "title": "From a folder of PDFs to pages you can send",
-      "text": "No copying into a template by hand, and no black bars over names.",
-      "steps": [
-        {
-          "title": "Upload what you have",
-          "text": "Many PDFs at once. AI reads them into profiles, and you confirm whose each one is."
-        },
-        {
-          "title": "Choose one look",
-          "text": "A template, a colour and your logo. The text of a resume is kept apart from its look, so nothing has to be laid out again."
-        },
-        {
-          "title": "Hide the names",
-          "text": "One switch. You look through the pages and send a PDF, or one link with several people."
-        }
-      ]
-    },
     "names": {
-      "title": "The client sees the skills, not the name",
-      "text": "One switch takes out the name, photo, contacts, links and references. A code and your logo stand there instead.",
-      "points": [
-        "The names of past clients become descriptions, such as “a large retail bank”. Write one once, and it works in all resumes",
-        "The original profile does not change"
-      ],
-      "check": "Names inside free text are found only as they are spelled in their own fields, so look through the pages before you send them.",
       "inside": "In your company",
       "outside": "For the client",
       "person": "Alex Morgan",
@@ -416,19 +437,13 @@
       "clientHidden": "A large retail bank"
     },
     "versions": {
-      "title": "Then fit them to the request",
-      "text": "Each request gets copies of its own. Change them as you like: the originals stay as they were.",
       "copies": {
-        "title": "A copy for each request",
-        "text": "Copy a resume, or save the edits of AI as a copy. Copies can be grouped by project, so you see what was made for whom.",
         "project": "Payment service",
         "original": "Originals",
         "items": ["Alex Morgan, Go developer", "Dana Reyes, backend"],
         "mark": "copy"
       },
       "ai": {
-        "title": "AI suggests edits",
-        "text": "Paste the request and choose up to 10 resumes. AI brings out what fits, and you accept or reject each edit.",
         "mock": {
           "asksFor": "The request asks for: payments",
           "before": "Worked on the billing module",
@@ -440,8 +455,6 @@
         }
       },
       "replace": {
-        "title": "Find and replace in many resumes",
-        "text": "The client writes Kubernetes, and your people wrote K8s? Change it everywhere at once, or only in the copies you tick.",
         "find": "Find",
         "replacement": "Replace with",
         "rows": [
@@ -463,25 +476,6 @@
         ],
         "button": "Replace: 2"
       }
-    },
-    "rest": {
-      "title": "And the rest of the work around it",
-      "text": "When the resumes are in one place, the next request takes less searching and fewer messages.",
-      "items": [
-        {
-          "title": "Find who fits",
-          "text": "Search by technology with years of experience, by job title, language or any word."
-        },
-        {
-          "title": "Send one link",
-          "text": "The client sees the people, when they are free and, if you like, the rates. All resumes download as one file."
-        },
-        {
-          "title": "Let people update their own resumes",
-          "text": "An employee proposes changes, and a manager sees what is different and decides."
-        }
-      ],
-      "more": "All features for companies"
     },
     "offer": {
       "label": "What your client opens",

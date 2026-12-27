@@ -1,5 +1,6 @@
 import { defaultLocale } from "@repo/i18n";
 import { allFeatures } from "../../content/features";
+import { businessFunctions } from "../../lib/functions";
 import { resources } from "../../lib/i18n";
 import { CONTACT_EMAIL, SITE_OWNER } from "../../lib/legal";
 import { SITE_NAME, SITE_URL } from "../../lib/site";
@@ -53,8 +54,8 @@ export function GET() {
       .join("\n"),
     `## ${meta.business.title}`,
     business.intro,
-    business.flow.steps
-      .map(({ title, text }, index) => `${index + 1}. ${title}. ${text}`)
+    businessFunctions(defaultLocale)
+      .map(({ title, note }) => `- ${title}: ${note}`)
       .join("\n"),
     ...business.features.sections.flatMap(({ title, text, points }) => [
       `### ${title}`,

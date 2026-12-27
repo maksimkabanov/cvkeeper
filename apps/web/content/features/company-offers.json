@@ -3,19 +3,19 @@
   "en": {
     "title": "Send a client one link",
     "question": "How does a company answer a request?",
-    "answer": "Find people by technology and years of experience, tailor copies of up to 10 resumes at a time with AI, and send the client one link with everyone chosen.",
+    "answer": "Find people by technology and years of experience and send the client one link with everyone chosen. The client opens each resume or downloads all of them in one file.",
     "search": "company offer proposal customer search skills find people candidates request project tender rfp"
   },
   "es": {
     "title": "Enviar al cliente un solo enlace",
     "question": "¿Cómo responde una empresa a una petición?",
-    "answer": "Encuentra personas por tecnología y años de experiencia, adapta con IA copias de hasta 10 currículums a la vez y envía al cliente un enlace con todos los elegidos.",
+    "answer": "Encuentra personas por tecnología y años de experiencia y envía al cliente un enlace con todos los elegidos. El cliente abre cada currículum o los descarga todos en un archivo.",
     "search": "empresa oferta propuesta búsqueda habilidades buscar personas candidatos solicitud proyecto licitación"
   },
   "ru": {
     "title": "Отправить клиенту одну ссылку",
     "question": "Как компании ответить на запрос?",
-    "answer": "Найдите людей по технологиям и годам опыта, подгоните с ИИ копии до 10 резюме за раз и отправьте клиенту одну ссылку на всех выбранных.",
+    "answer": "Найдите людей по технологиям и годам опыта и отправьте клиенту одну ссылку на всех выбранных. Клиент откроет каждое резюме или скачает все одним файлом.",
     "search": "компания предложение заказчик поиск навыки найти людей кандидаты проект тендер запрос"
   }
 }

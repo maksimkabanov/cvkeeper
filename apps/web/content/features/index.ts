@@ -5,6 +5,8 @@ import companyAnonymous from "./company-anonymous.json";
 import companyApprovals from "./company-approvals.json";
 import companyOffers from "./company-offers.json";
 import companyStart from "./company-start.json";
+import companyStyle from "./company-style.json";
+import companyTailor from "./company-tailor.json";
 import companyUpload from "./company-upload.json";
 import editOnPage from "./edit-on-page.json";
 import findAndReplace from "./find-and-replace.json";
@@ -92,7 +94,9 @@ const GROUPS: FeatureGroup[] = [
     features: {
       "company-start": companyStart,
       "company-anonymous": companyAnonymous,
+      "company-style": companyStyle,
       "company-upload": companyUpload,
+      "company-tailor": companyTailor,
       "company-offers": companyOffers,
       "company-approvals": companyApprovals,
     },
