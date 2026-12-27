@@ -106,6 +106,7 @@
     "faq": "Funciones",
     "signIn": "Entrar",
     "create": "Crear currículum",
+    "account": "Mi cuenta",
     "language": "Idioma",
     "menu": "Menú",
     "skip": "Ir al contenido",
@@ -116,7 +117,6 @@
       "title": "Un currículum.",
       "titleAccent": "Una versión para cada oferta.",
       "subtitle": "Un creador de currículums gratuito. Toda tu experiencia en un solo lugar y una copia para cada oferta.",
-      "account": "¿Ya tienes cuenta?",
       "imageAlt": "El mismo currículum en la plantilla {template}",
       "example": {
         "label": "¿Para qué oferta es esta versión?",
@@ -584,9 +584,6 @@
       "title": "Todo lo que cvkeeper hace por una empresa",
       "intro": "De un montón de currículums distintos a páginas con un mismo estilo y sin nombres, y lo que ayuda a tenerlos al día y a responder a los clientes.",
       "contents": "En esta página",
-      "cta": "Solicitar un plan",
-      "ctaTitle": "¿Lo probamos con tus currículums?",
-      "ctaText": "Cuéntanos sobre tu equipo. Las primeras empresas tienen un mes gratis.",
       "sections": [
         {
           "id": "upload",

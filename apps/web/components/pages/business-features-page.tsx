@@ -9,7 +9,6 @@ import { NamesMock } from "../business/names-mock";
 import { OfferMock } from "../business/offer-mock";
 import { ReplaceMock } from "../business/replace-mock";
 import { ReviewMock } from "../business/review-mock";
-import { buttonClass } from "../button-link";
 import { JsonLd } from "../json-ld";
 import { PageIntro } from "../page-intro";
 import { SuggestedEdit } from "../suggested-edit";
@@ -80,25 +79,15 @@ export function BusinessFeaturesPage({ locale }: { locale: Locale }) {
       />
       <PageIntro title={features.title}>{features.intro}</PageIntro>
       <Article contents={features.contents} sections={sections} />
-      <section className="bg-pine text-white">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-12 gap-y-6 px-4 py-12 sm:px-6 sm:py-16">
-          <div>
-            <h2 className="text-3xl font-semibold tracking-[-0.03em]">
-              {features.ctaTitle}
-            </h2>
-            <p className="mt-3 text-lg text-white/80">{features.ctaText}</p>
-          </div>
-          <Link
-            href={`${getLocalizedHref("business", locale)}#request`}
-            className={buttonClass(
-              "primary",
-              "bg-marker text-pine hover:bg-white focus-visible:ring-white/60",
-            )}
-          >
-            {features.cta}
-          </Link>
-        </div>
-      </section>
+      <p className="mx-auto max-w-6xl px-4 pb-12 text-muted-foreground sm:px-6 sm:pb-16">
+        {business.status}{" "}
+        <Link
+          href={`${getLocalizedHref("business", locale)}#request`}
+          className="font-medium text-primary underline underline-offset-4"
+        >
+          {business.cta}
+        </Link>
+      </p>
     </>
   );
 }

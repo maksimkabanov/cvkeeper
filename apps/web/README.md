@@ -19,7 +19,7 @@ Russian. Next.js.
   link preview, where messengers show who the resume is about.
 - **Offers.** `/o/<code>` is the page a company sends to a client: several resumes, opened one by one or downloaded in one
   file.
-- **No accounts here.** "Create a resume" leads to the sign-up form of [`workplace`](../workplace/README.md).
+- **No accounts here.** "My account" leads to the sign-in form of [`workplace`](../workplace/README.md).
 
 ## Run
 

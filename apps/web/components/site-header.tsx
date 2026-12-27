@@ -2,7 +2,7 @@ import Link from "next/link";
 import { type Locale } from "@repo/i18n";
 import { getLocalizedHref } from "@repo/ui/lib/utils";
 import { getTranslations } from "../lib/i18n";
-import { SITE_NAME, signInPath, signUpPath } from "../lib/site";
+import { SITE_NAME, signInPath } from "../lib/site";
 import { buttonClass } from "./button-link";
 import { Logo } from "./logo";
 import { MobileMenu } from "./mobile-menu";
@@ -15,7 +15,6 @@ export function SiteHeader({ locale }: { locale: Locale }) {
     href: getLocalizedHref(page, locale),
     label: t(page),
   }));
-  const signIn = { href: signInPath(locale), label: t("signIn") };
 
   return (
     <header className="sticky top-0 z-50 border-b border-border/70 bg-background/85 backdrop-blur-md">
@@ -41,18 +40,12 @@ export function SiteHeader({ locale }: { locale: Locale }) {
         </nav>
 
         <a
-          href={signIn.href}
-          className="hidden px-2 text-sm font-medium transition-colors hover:text-primary lg:block"
+          href={signInPath(locale)}
+          className={buttonClass("outline", "h-9 rounded-lg px-3.5 text-sm")}
         >
-          {signIn.label}
+          {t("account")}
         </a>
-        <a
-          href={signUpPath(locale)}
-          className={buttonClass("primary", "h-9 rounded-lg px-3.5 text-sm")}
-        >
-          {t("create")}
-        </a>
-        <MobileMenu label={t("menu")} links={links} signIn={signIn} />
+        <MobileMenu label={t("menu")} links={links} />
       </div>
     </header>
   );

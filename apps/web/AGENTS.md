@@ -34,8 +34,9 @@ This version has breaking changes — APIs, conventions, and file structure may 
 - The home page shows a few templates as small pictures in its last function, never on the first screen: pictures of templates
   there made the product look like a gallery. All of them, and their colours, are on `/templates`.
 - For companies the home page has one line on the first screen and one short block near the end; both lead to `/business`.
-- One way in: "Sign in" and "Create a resume" in the header of every page, and one large "Create a resume" in the hero.
-  Do not add more buttons to the sign-up, under this or another name.
+- One way in: "My account" in the header of every page. No page of the site pushes the reader: no large button to the
+  sign-up or to the request for a plan, no dark strip with an appeal at the end. The page shows what the product does, and
+  the next step is an ordinary link. Do not bring such buttons back, under this or another name.
 - Changing the language keeps the page and the place on it (`LanguageLinks`: the line at the very top and the footer).
 - The site remembers no language: the one a visitor chose is in the address, so every link of a page must keep it, also
   those to the workplace (`getLocalizedHref`, `signUpPath`). Do not bring back a cookie for it: links are loaded ahead,
@@ -69,8 +70,8 @@ This version has breaking changes — APIs, conventions, and file structure may 
   `assets/templates/index.ts` is generated. The sharing pictures (`assets/social/`) are drawn from `home.hero` by
   `pnpm --filter web draw:social`: run it when the title or the example changes.
 - Import pictures from `assets/`: there is no `public/` folder, and the Docker image would not copy one.
-- "Create a resume" links to `/workplace/register` (`signUpPath`) and "Sign in" to `/workplace/login` (`signInPath`): both
-  send a signed-in user on to the profiles.
+- "My account" leads to `/workplace/login` (`signInPath`), where a new visitor finds the way to the sign-up. Only a shared
+  resume has a small "Create a resume" (`signUpPath`, `/workplace/register`). Both send a signed-in user on to the profiles.
 - A new language also needs a sample resume, `LOCALES` of `scripts/capture-templates.mjs` (then draw the pictures), the
   sharing picture and `OG_LOCALES` in `lib/site.ts`, the pattern in `next.config.mjs`, and the texts that list the
   languages (`templates`, `about`, `content/features`).

@@ -13,8 +13,6 @@ import { type Locale } from "@repo/i18n";
 import { cn, getLocalizedHref } from "@repo/ui/lib/utils";
 import { resources } from "../../lib/i18n";
 import { homeFunctions, type HomeFunctionId } from "../../lib/functions";
-import { signInPath, signUpPath } from "../../lib/site";
-import { buttonClass } from "../button-link";
 import { FunctionList } from "../function-list";
 
 const ICONS: Record<HomeFunctionId, LucideIcon> = {
@@ -54,7 +52,6 @@ function BusinessLink({
  */
 export function Hero({ locale }: { locale: Locale }) {
   const { hero } = resources[locale].home;
-  const { nav } = resources[locale];
 
   return (
     <section className="bg-pine text-white">
@@ -66,26 +63,6 @@ export function Hero({ locale }: { locale: Locale }) {
           </h1>
           <p className="mt-4 max-w-lg text-lg leading-snug text-white/80 sm:mt-5 sm:text-xl sm:leading-relaxed">
             {hero.subtitle}
-          </p>
-          <a
-            href={signUpPath(locale)}
-            className={buttonClass(
-              "primary",
-              "mt-6 w-full bg-marker text-pine hover:bg-white focus-visible:ring-white/60 sm:mt-8 sm:w-auto",
-            )}
-          >
-            {nav.create}
-            <ArrowRight className="size-4" aria-hidden />
-          </a>
-          {/* On a wide screen, "Sign in" is in the header; on a phone it hides in the menu. */}
-          <p className="mt-4 text-white/75 lg:hidden">
-            {hero.account}{" "}
-            <a
-              href={signInPath(locale)}
-              className="font-medium text-white underline underline-offset-4"
-            >
-              {nav.signIn}
-            </a>
           </p>
           <BusinessLink locale={locale} className="mt-7 max-lg:hidden" />
         </div>
