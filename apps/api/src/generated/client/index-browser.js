@@ -565,7 +565,8 @@ exports.JobType = exports.$Enums.JobType = {
   PRINT: 'PRINT',
   SHARED_PRINT: 'SHARED_PRINT',
   TAILOR: 'TAILOR',
-  WORD_ANSWERS: 'WORD_ANSWERS'
+  WORD_ANSWERS: 'WORD_ANSWERS',
+  LETTER: 'LETTER'
 };
 
 exports.JobStatus = exports.$Enums.JobStatus = {

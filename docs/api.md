@@ -51,6 +51,10 @@ The rules behind [`apps/api`](../apps/api/README.md), one by one.
   failed one is given back. Once for each vacancy the model also words what the user says about requirements the profile
   lacks, without counting it. A manager of a company may send one vacancy for up to 10 profiles at once: each counts as one
   request, all are taken or none, and users take turns in the queue. It is off without `ANTHROPIC_API_KEY`.
+- **Cover letters.** The same model writes a letter from a profile and a vacancy, as one request of the same limit. Every
+  sentence comes with the places of the profile it is based on, and `api` leaves out one that states a number or a
+  technology these places lack. The user edits the letter, and it is kept for 30 days. The vacancy sent last is offered again, so
+  nobody pastes it twice for the edits and the letter.
 - **Lists.** Paged by a cursor on `(updatedAt, id)` with a matching index. Summary fields are read out of the JSONB
   document in SQL; the document and the photo stay in the database.
 - **Preferences.** How the user arranges the list of profiles, the look they chose last (a new profile starts with it), the language and whether to ask before

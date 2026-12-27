@@ -4465,6 +4465,253 @@
         ]
       }
     },
+    "/api/letters": {
+      "get": {
+        "operationId": "LettersController_of",
+        "parameters": [
+          {
+            "name": "profileId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LettersDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The cover letters for a profile, and whether another is possible",
+        "tags": [
+          "Letters"
+        ]
+      },
+      "post": {
+        "operationId": "LettersController_add",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateLetterDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted: ask for the letters until the first one is over",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LettersDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "A limit of the account is reached",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LimitReachedDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No profile with this id"
+          },
+          "409": {
+            "description": "Another letter of the user is being written",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TailoringConflictDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Switched off, or the requests of the day are used up (`SERVICE_LIMIT_REACHED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceLimitReachedDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Ask for a cover letter for a vacancy, as one AI action",
+        "tags": [
+          "Letters"
+        ]
+      }
+    },
+    "/api/letters/last-vacancy": {
+      "get": {
+        "operationId": "LettersController_lastVacancy",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LastVacancyDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The vacancy the user sent last, for edits or for a letter",
+        "tags": [
+          "Letters"
+        ]
+      }
+    },
+    "/api/letters/{id}": {
+      "get": {
+        "operationId": "LettersController_letter",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LetterDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No letter with this id"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "A letter that is written",
+        "tags": [
+          "Letters"
+        ]
+      },
+      "patch": {
+        "operationId": "LettersController_change",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LetterTextDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LetterDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No letter with this id"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Keep what the user made of a letter",
+        "tags": [
+          "Letters"
+        ]
+      },
+      "delete": {
+        "operationId": "LettersController_dismiss",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "404": {
+            "description": "No finished letter with this id"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete a letter, or a request that failed",
+        "tags": [
+          "Letters"
+        ]
+      }
+    },
     "/api/waiting-results": {
       "get": {
         "operationId": "WaitingResultsController_find",
@@ -4494,7 +4741,7 @@
     },
     "/api/waiting-results/seen": {
       "post": {
-        "description": "The edits stay with their profiles. Unknown ids are ignored",
+        "description": "The results stay with their profiles. Unknown ids are ignored",
         "operationId": "WaitingResultsController_see",
         "parameters": [],
         "requestBody": {
@@ -4517,7 +4764,7 @@
             "bearer": []
           }
         ],
-        "summary": "Tell no more about requests for edits that are over",
+        "summary": "Tell no more about requests for edits or letters that are over",
         "tags": [
           "Waiting results"
         ]
@@ -9690,6 +9937,188 @@
           "profileIds"
         ]
       },
+      "LetterSummaryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "QUEUED",
+              "RUNNING",
+              "DONE",
+              "FAILED"
+            ]
+          },
+          "secondsLeft": {
+            "type": "number",
+            "description": "About how long until the edits are there, until they are"
+          },
+          "problem": {
+            "type": "string",
+            "enum": [
+              "NOT_A_VACANCY",
+              "TOO_LONG",
+              "REFUSED",
+              "FAILED"
+            ],
+            "description": "Why there are no edits; FAILED when the text is not to blame"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "title": {
+            "type": "string",
+            "description": "The title of the vacancy, once it is read; may be empty"
+          },
+          "company": {
+            "type": "string",
+            "description": "The company of the vacancy, once it is read; may be empty"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "createdAt"
+        ]
+      },
+      "LettersDto": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "description": "False when tailoring is switched off, or the company of an employee does not offer it"
+          },
+          "limit": {
+            "type": "number",
+            "description": "Uses the user has in a period"
+          },
+          "days": {
+            "type": "number",
+            "description": "Length of the period in days"
+          },
+          "remaining": {
+            "type": "number",
+            "description": "Uses the user still has now"
+          },
+          "renewsAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the whole limit is available again, if any of it is used"
+          },
+          "availableAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the next use is possible, if none is now"
+          },
+          "refusal": {
+            "description": "The limit that would refuse a vacancy now, if one would",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LimitReachedDto"
+              }
+            ]
+          },
+          "items": {
+            "description": "The letters of the profile that are kept, newest first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LetterSummaryDto"
+            }
+          }
+        },
+        "required": [
+          "enabled",
+          "limit",
+          "days",
+          "remaining",
+          "items"
+        ]
+      },
+      "CreateLetterDto": {
+        "type": "object",
+        "properties": {
+          "vacancy": {
+            "type": "string",
+            "maxLength": 20000,
+            "description": "The whole text of the vacancy"
+          },
+          "wishes": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "What to stress, the tone, the length; may be empty"
+          },
+          "profileId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "vacancy",
+          "wishes",
+          "profileId"
+        ]
+      },
+      "LastVacancyDto": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "The vacancy the user asked about last, while it is kept; else empty"
+          }
+        },
+        "required": [
+          "text"
+        ]
+      },
+      "LetterDto": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 6000
+          },
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string",
+            "description": "The title of the vacancy; may be empty"
+          },
+          "company": {
+            "type": "string",
+            "description": "The company of the vacancy; may be empty"
+          },
+          "toCheck": {
+            "description": "Technologies the letter named when it was written, and the profile does not",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "text",
+          "id",
+          "title",
+          "company",
+          "toCheck"
+        ]
+      },
+      "LetterTextDto": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "maxLength": 6000
+          }
+        },
+        "required": [
+          "text"
+        ]
+      },
       "WaitingJobDto": {
         "type": "object",
         "properties": {
@@ -9792,6 +10221,13 @@
           },
           "tailorings": {
             "description": "Requests for edits that go on, or whose end the user has not seen yet, newest first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WaitingTailoringDto"
+            }
+          },
+          "letters": {
+            "description": "The same for cover letters; left out when there are none",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/WaitingTailoringDto"

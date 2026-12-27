@@ -318,7 +318,7 @@ The rules and their reasons are in `docs/roadmap/requests-to-a-language-model.md
   there. An edit reaches the user only through `checkAnswer`: a new kind of edit needs its checks there first.
   After changing the prompt, the schema or the model run `pnpm --filter api compare:tailoring` (the real, paid API) and read
   the edits it writes to a file: no test shows a worse answer.
-- A vacancy goes through the queue: `TailorQueue` holds the state, `TailorWorker` asks the model (see Queues). The texts
+- A vacancy goes through the queue: `TailorQueue` holds the state, `TailorWorker` asks the model (see Queues). The profile and the wishes
   (`Job.input`) are deleted when the job ends, the edits after `RESULT_KEPT_MS`, with their profile, or when the next ones
   for it are asked for. `src/tailoring` logs nothing of a vacancy, a profile or an edit.
 - A manager of a company asks for up to `TAILORINGS_MAX` profiles at once (`/api/company/tailorings`): one job and one AI action for
@@ -332,6 +332,12 @@ The rules and their reasons are in `docs/roadmap/requests-to-a-language-model.md
 - `WordingQueue` words what a person says about requirements their profile lacks: one job for each tailoring (`Job.tailoringId`),
   paid by it, so it spends only the cap of the service, and `aiAttempts` when asked for again after a failure. A text reaches
   the user only through `checkWording`.
+- `LetterQueue` writes cover letters, each one AI action, for who may edit the profile (no employees). `checkLetter` drops a sentence
+  about the person with a number or a name of the vacancy that its evidence lacks. Here the notes (`wishes`) are a source of facts
+  too, for the sentences the model marks with `fromNotes`. The name is added by `api` and never sent. Several letters stay
+  with a profile for `LETTER_KEPT_MS`, which the privacy policy names.
+- The text of a vacancy is kept in the result (`vacancyText`) of edits and letters, as long as these, only for
+  `LetterQueue.lastVacancy`, which the next form starts with. Dismissed edits leave it behind in a job without a profile.
 - Every other paid use of a model spends `aiActions`, `aiAttempts` and a cap of the whole service (`SERVICE_TAILORINGS`), in the
   transaction that adds the job. `TAILOR_TIMEOUT_MS` must stay below `LEASE_SECONDS` of `TailorQueue` and
   `stop_grace_period` of `deploy/docker-compose.yml`.

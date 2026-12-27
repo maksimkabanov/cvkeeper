@@ -2,6 +2,15 @@ import Anthropic from '@anthropic-ai/sdk';
 import { Logger } from '@nestjs/common';
 import { tellingUnpaid } from '../language-model/unpaid';
 import {
+  checkLetter,
+  type Letter,
+  LETTER_PROMPT,
+  LETTER_SCHEMA,
+  type LetterAnswer,
+  type LetterInput,
+  letterText,
+} from './letter';
+import {
   ResumeTailor,
   type Tailoring,
   TailoringError,
@@ -69,6 +78,21 @@ export class ClaudeResumeTailor extends ResumeTailor {
       const texts = checkWording(answer, input);
       this.logger.log(`Worded ${texts.length} of ${input.answers.length}`);
       return texts;
+    });
+  }
+
+  write(input: LetterInput): Promise<Letter> {
+    return tellingUnpaid(async () => {
+      const answer = await this.answerTo<LetterAnswer>({
+        system: LETTER_PROMPT,
+        content: letterText(input),
+        schema: LETTER_SCHEMA,
+        effort: 'medium',
+      });
+      if (!answer.isVacancy) throw new TailoringError('NOT_A_VACANCY');
+      const { letter, dropped } = checkLetter(answer, input);
+      this.logger.log(`Wrote a letter, dropped: ${dropped.length} sentences`);
+      return letter;
     });
   }
 

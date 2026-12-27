@@ -13,7 +13,12 @@ describe('WordingWorker', () => {
     failUnpaid: jest.fn(),
     retry: jest.fn(),
   };
-  const tailor = { enabled: true, tailor: jest.fn(), word: jest.fn() };
+  const tailor = {
+    enabled: true,
+    tailor: jest.fn(),
+    word: jest.fn(),
+    write: jest.fn(),
+  };
   const worker = new WordingWorker(queue as unknown as WordingQueue, tailor);
 
   beforeEach(() => {

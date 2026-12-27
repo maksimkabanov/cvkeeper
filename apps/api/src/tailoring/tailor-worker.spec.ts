@@ -28,7 +28,12 @@ describe('TailorWorker', () => {
     cleanUp: jest.fn(),
     tookMs: jest.fn(),
   };
-  const tailor = { enabled: true, tailor: jest.fn(), word: jest.fn() };
+  const tailor = {
+    enabled: true,
+    tailor: jest.fn(),
+    word: jest.fn(),
+    write: jest.fn(),
+  };
   const worker = new TailorWorker(queue as unknown as TailorQueue, tailor);
   let log: jest.SpyInstance;
 

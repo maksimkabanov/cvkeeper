@@ -35,8 +35,9 @@ export class WaitingResultsController {
   @Post('seen')
   @HttpCode(204)
   @ApiOperation({
-    summary: 'Tell no more about requests for edits that are over',
-    description: 'The edits stay with their profiles. Unknown ids are ignored',
+    summary: 'Tell no more about requests for edits or letters that are over',
+    description:
+      'The results stay with their profiles. Unknown ids are ignored',
   })
   @ApiResponse({ status: 204 })
   see(

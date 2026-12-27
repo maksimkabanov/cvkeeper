@@ -537,6 +537,8 @@ enum JobType {
   TAILOR
   /// Words what a person says about requirements their profile lacks.
   WORD_ANSWERS
+  /// Writes a cover letter for a vacancy from a profile.
+  LETTER
 }
 
 enum JobStatus {
@@ -561,7 +563,7 @@ model Job {
   input          Json?     @db.JsonB
   /// What was read, kept until the user saves it or it expires. Of a PRINT:
   /// `{ disposition }`, the `Content-Disposition` of its PDF. Of a TAILOR: the
-  /// suggested edits, see `StoredTailoring`.
+  /// suggested edits, see `StoredTailoring`. Of a LETTER: `StoredLetter`.
   result         Json?     @db.JsonB
   /// The printed PDF, kept for 7 days; less when there is no room, see
   /// src/jobs/job-files.ts.
@@ -594,7 +596,7 @@ model Job {
   /// Of a PRINT: what its PDF is made of (`contentHashOf`), so that the same one
   /// is not printed and counted again. Empty in those of the previous release.
   contentHash    String?
-  /// Of a TAILOR: its profile, whose texts go with it when it is deleted.
+  /// Of a TAILOR or a LETTER: its profile, whose texts go with it when it is deleted.
   profileDataId  String?
   /// Of a WORD_ANSWERS: its TAILOR, which has one at most and takes it along.
   tailoringId    String?   @unique
@@ -609,7 +611,7 @@ model Job {
   /// Of a PRINT or a SHARED_PRINT: about when its PDF was last asked for;
   /// empty until a while after it was made. See src/jobs/job-files.ts.
   usedAt         DateTime?
-  /// Of a TAILOR: when the user first saw how it ended. Until then the app
+  /// Of a TAILOR or a LETTER: when the user first saw how it ended. Until then the app
   /// tells about it on every page.
   seenAt         DateTime?
 

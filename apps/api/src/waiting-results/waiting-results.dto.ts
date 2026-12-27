@@ -60,6 +60,12 @@ export class WaitingResultsDto {
   tailorings: WaitingTailoringDto[];
 
   @ApiPropertyOptional({
+    type: () => [WaitingTailoringDto],
+    description: 'The same for cover letters; left out when there are none',
+  })
+  letters?: WaitingTailoringDto[];
+
+  @ApiPropertyOptional({
     type: () => WaitingUploadsDto,
     description: 'The uploaded resume files of the company of a manager',
   })
