@@ -25,6 +25,7 @@ holds only what is easy to break without noticing; how a feature works is in the
 - What is done with several profiles never starts with all of them: the action opens the choice in the list itself
   (`useProfileChoice`, `?choose=`), with a box for each profile, each group and all, and then its own page with their ids in
   the state of the address. A new action goes into `CHOICES` with the most it takes; its page opened without ids leads back to the choice.
+  Which profiles it is not for is asked of `fits`, for each box, a group and all.
 - A plain list section of the profile editor is an entry of `LIST_SECTIONS` (`sections/definitions.ts`), not a new file.
   Their order there is the way through the editor: what every resume needs comes first. The page orders them by its template.
 - A new blank profile opens with the guide (`features/profile-guide`, `?guide=<step>`): the sections every resume needs, one
@@ -117,6 +118,8 @@ holds only what is easy to break without noticing; how a feature works is in the
 - An employee is made of a profile that has none in `features/company/from-profiles`. There the email of the resume is put into the
   field, as the manager sees it before anything is saved. Who is alike is offered first, and the link is saved at once: the
   editor goes on with the new version only when the api says that it has missed no other (`before`).
+  For many profiles (`/employees/from-profiles`) every person is a row (`rowsOf`): with several employees who are alike none is suggested and the
+  row is not ticked, and an email somebody has already is refused in the row, as the api would link the profiles to them.
 - The import of employees (`features/company/import`) reads the CSV file in the browser and sends only the people the manager
   ticked, all in one request. The api leaves out known emails alone, so what is only alike (`similar`) must be shown and is
   never ticked for the manager.
