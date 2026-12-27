@@ -34,7 +34,7 @@ export async function clearMail(): Promise<void> {
 }
 
 export function newAccount(): Account {
-  return { email: `e2e-${randomUUID()}@example.com`, password: randomUUID() };
+  return { email: `e2e-${randomUUID()}@example.com`, password: `Pass-4-${randomUUID().replace(/\d/g, "x")}` };
 }
 
 /** Signs up on the page and confirms the email; ends in the empty list of profiles. */

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useHref } from "react-router-dom";
 import {
   Alert,
@@ -16,7 +16,8 @@ import {
 } from "@mantine/core";
 import { AuthService } from "@repo/api-client";
 import { LegalNotice } from "@repo/ui/components/auth-card";
-import { isPasswordTooLong } from "@repo/ui/lib/password";
+import { PasswordHint } from "@repo/ui/components/password-hint";
+import { isPasswordTooLong, meetsPasswordRequirements } from "@repo/ui/lib/password";
 import { AccountEmailField } from "../features/account/account-email-field";
 import { AUTH_PATHS } from "../features/account/auth-pages";
 import { joinProblemOf, type JoinProblem } from "../features/company/join-problem";
@@ -25,9 +26,6 @@ import { flushPreferences, forgetPreferences, loadPreferences, setPreference } f
 import { useProfileT } from "../features/profile-data/i18n";
 
 type Invitation = Awaited<ReturnType<typeof AuthService.companyInvitationsControllerFind>>;
-
-/** As `auth` requires. */
-const PASSWORD_MIN_LENGTH = 6;
 
 /** The whole app starts anew: another account may have been open. */
 function useOpen(path: string): () => void {
@@ -124,13 +122,20 @@ function JoinForm({
   const [firstLocale] = useState(locale);
   const [accepted, setAccepted] = useState(false);
   const [password, setPassword] = useState("");
+  const [attempted, setAttempted] = useState(false);
+  const passwordInput = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState<string>();
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     if (busy) return;
-    if (password.length < PASSWORD_MIN_LENGTH) return setFailed("account.password.tooShort");
+    setAttempted(true);
+    if (!meetsPasswordRequirements(password)) {
+      setFailed(undefined);
+      passwordInput.current?.focus();
+      return;
+    }
     if (isPasswordTooLong(password)) return setFailed("authCard.errorPasswordTooLong");
     setBusy(true);
     setFailed(undefined);
@@ -170,7 +175,10 @@ function JoinForm({
           <AccountEmailField email={email} />
           <PasswordInput
             label={tr(returning ? "account.password.new" : "authCard.passwordLabel")}
-            description={tr("authCard.passwordHint")}
+            ref={passwordInput}
+            description={<PasswordHint password={password} attempted={attempted} />}
+            inputWrapperOrder={["label", "input", "description", "error"]}
+            error={attempted && !meetsPasswordRequirements(password)}
             name="new-password"
             autoComplete="new-password"
             value={password}
@@ -184,7 +192,7 @@ function JoinForm({
           />
           {failed && (
             <Alert color="red" role="alert">
-              {tr(failed, { min: PASSWORD_MIN_LENGTH })}
+              {tr(failed)}
             </Alert>
           )}
           <Button type="submit" loading={busy} disabled={!accepted || !password}>

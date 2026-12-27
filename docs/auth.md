@@ -7,6 +7,8 @@ The rules behind [`src/auth`](../apps/api/src/auth) of `api`, one by one.
 - **Refresh.** The old token is revoked with a conditional update. Of two parallel requests with one token, only one gets a
   new pair. Whatever starts a session, sends a code or changes the email or password locks the account's row and
   checks it again, so nothing begun with an old password or in an old mailbox outlives the change.
+- **New passwords.** At least 8 characters with an uppercase letter, a lowercase letter and a digit, and no three digits in
+  order (123, 987). A special character is not required: length does more. Passwords from before these rules still work.
 - **Codes.** Six digits, stored as a hash, valid for 15 minutes and 5 attempts. An account gets at most one a minute and 10 a day
   of each kind, so a reset code cannot be guessed over weeks. The price: someone who knows an email can use up its codes
   for the day. All accounts together get 2000 a day, so our own mail server does not suddenly send so much that inboxes

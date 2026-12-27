@@ -37,6 +37,8 @@ per concern, in a folder of its own. Limits and lifetimes are constants next to 
 - Emails are stored trimmed and lower-cased: put `@NormalizeEmail()` on every email in a DTO and look users up with
   `findUserByEmail`. A write that sets `Account.email` needs `.catch(rethrowTakenEmail)`: a check before it misses a
   parallel request.
+- The rules of a new password stand in `new-password.ts` and, for the forms, in `packages/ui/src/lib/password.ts`: change
+  both together. They never apply to signing in, as older accounts may have a password that breaks them.
 - Put `@NewPassword()` on a password that is being set, never on one that is checked, and `@CleanText()` on every other text a
   person types and the database keeps.
 - To add a row only when there is none, use `createMany` with `skipDuplicates`: of two `upsert` at once Prisma fails one.

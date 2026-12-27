@@ -50,9 +50,17 @@ describe('Sign-up and sign-in', () => {
 
     // bcrypt leaves out what comes after 72 bytes
     it.each([
-      ['a password shorter than 6 characters', { password: '12345' }],
-      ['a password over 72 bytes', { password: 'x'.repeat(73) }],
-      ['a password over 72 bytes in 37 letters', { password: 'п'.repeat(37) }],
+      ['a password of 7 characters', { password: 'Passw48' }],
+      ['a password without an uppercase letter', { password: 'password482' }],
+      ['a password without a lowercase letter', { password: 'PASSWORD482' }],
+      ['a password without a digit', { password: 'Password' }],
+      ['a password with digits going up', { password: 'Password123' }],
+      ['a password with digits going down', { password: 'Password987' }],
+      ['a password over 72 bytes', { password: `Aa1${'x'.repeat(70)}` }],
+      [
+        'a password over 72 bytes in 37 characters',
+        { password: `Пп1${'п'.repeat(34)}` },
+      ],
       ['a name over 200 characters', { name: 'x'.repeat(201) }],
       ['a name of spaces', { name: '   ' }],
     ])('refuses %s', async (_case, change) => {
@@ -66,7 +74,7 @@ describe('Sign-up and sign-in', () => {
       await post('register', {
         name: 'Test User',
         email: 'longest@example.com',
-        password: 'п'.repeat(36),
+        password: `Пп48${'п'.repeat(33)}`,
       }).expect(201);
     });
 

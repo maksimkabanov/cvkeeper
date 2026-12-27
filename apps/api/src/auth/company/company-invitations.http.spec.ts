@@ -104,7 +104,7 @@ describe('invitations to a company', () => {
   };
   const find = (code: string) =>
     auth.post('company-invitations/find', { code });
-  const accept = (code: string, password = 'password456') =>
+  const accept = (code: string, password = 'Password715') =>
     auth.post('company-invitations/accept', { code, password });
   const accountOf = (email: string) =>
     fake.account.rows.find((row) => row.email === email);
@@ -156,7 +156,7 @@ describe('invitations to a company', () => {
         employeeId: owner.employeeId,
       }),
     });
-    await auth.login(owner.guest, 'password456').expect(200);
+    await auth.login(owner.guest, 'Password715').expect(200);
     expect(await owner.list()).toEqual({
       accounts: [
         { employeeId: owner.employeeId, email: owner.guest, active: true },
@@ -231,10 +231,10 @@ describe('invitations to a company', () => {
     expect(other.body).toMatchObject({ code: 'OTHER_EMAIL' });
     const code = await invite(owner);
     expect((await find(code)).body).toMatchObject({ returning: true });
-    await accept(code, 'password789').expect(200);
+    await accept(code, 'Password936').expect(200);
 
     expect(accountOf(owner.guest)).toMatchObject({ id, deactivatedAt: null });
-    await auth.login(owner.guest, 'password789').expect(200);
+    await auth.login(owner.guest, 'Password936').expect(200);
   });
 
   it.each([
@@ -255,7 +255,7 @@ describe('invitations to a company', () => {
       answers.clear();
       expect((await find(code)).body).toMatchObject({ returning: false });
       await accept(code).expect(200);
-      await auth.login(owner.guest, 'password456').expect(200);
+      await auth.login(owner.guest, 'Password715').expect(200);
     },
   );
 

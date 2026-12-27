@@ -1,6 +1,6 @@
 import { PASSWORD, useAuthApp, wrong } from '../../../test/auth/auth-app';
 
-const NEW_PASSWORD = 'new-password-456';
+const NEW_PASSWORD = 'New-password-715';
 
 describe('Password reset', () => {
   const { post, login, device, addUser, mailTo, codeFor } = useAuthApp();

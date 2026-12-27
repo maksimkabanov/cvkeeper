@@ -5,7 +5,7 @@ import {
 } from '../../../test/auth/auth-app';
 import { CREDENTIAL_ATTEMPTS_PER_WINDOW } from '../rate-limits';
 
-const NEW = 'new-password-456';
+const NEW = 'New-password-715';
 
 describe('POST /api/auth/change-password', () => {
   const { post, login, device, addUser } = useAuthApp();
@@ -46,7 +46,7 @@ describe('POST /api/auth/change-password', () => {
     const here = await device('too-long@example.com');
     await here('change-password', {
       ...change,
-      newPassword: 'x'.repeat(73),
+      newPassword: `Aa1${'x'.repeat(70)}`,
     }).expect(400);
     await login('too-long@example.com', OLD).expect(200);
   });
@@ -63,13 +63,14 @@ describe('POST /api/auth/change-password', () => {
     await login('wrong@example.com', OLD).expect(200);
   });
 
-  it('needs a session and a new password long enough', async () => {
+  it('needs a session and a new password that keeps the rules', async () => {
     await post('change-password', change).expect(401);
     await addUser('short@example.com');
     const here = await device('short@example.com');
-    await here('change-password', { ...change, newPassword: '12345' }).expect(
-      400,
-    );
+    await here('change-password', {
+      ...change,
+      newPassword: 'password',
+    }).expect(400);
   });
 
   it('limits password guessing', async () => {
