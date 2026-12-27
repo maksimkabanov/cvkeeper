@@ -759,6 +759,7 @@
     "retry": "Try again",
     "select": "Select several",
     "selectAll": "Select all: {count}",
+    "selectSome": "Select the first {count}",
     "selected": "Selected: {count}",
     "hidden": "{count} not shown",
     "clear": "Clear",
@@ -1357,8 +1358,6 @@
       "notCounted": "no start date, not counted",
       "now": "now",
       "choose": "Choose for an offer: {name}",
-      "chosen": "Chosen: {count}",
-      "clear": "Clear",
       "toOffer": "Add to an offer",
       "whichOffer": "Which offer?",
       "offerEmpty": "There are no offers yet. Make the first one."
