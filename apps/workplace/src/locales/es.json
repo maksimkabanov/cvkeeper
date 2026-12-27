@@ -1079,6 +1079,17 @@
         "stopped": "Cuenta desactivada"
       }
     },
+    "fromProfile": {
+      "title": "Crear un empleado a partir del perfil",
+      "open": "Crear empleado…",
+      "similar": "Tu empresa ya tiene a alguien parecido. ¿De quién es el perfil?",
+      "new": "Un empleado nuevo",
+      "emailHint": "Tomado del currículum: comprueba que sea el correo de trabajo. El empleado entrará con él si lo invitas.",
+      "create": "Crear",
+      "link": "Vincular el perfil",
+      "done": "El perfil está vinculado: {name}. El empleado no lo verá hasta que lo compartas.",
+      "taken": "Este perfil ya tiene un empleado o se ha eliminado."
+    },
     "import": {
       "open": "Importar de CSV",
       "title": "Importar empleados de un CSV",

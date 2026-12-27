@@ -1,4 +1,6 @@
+import { randomUUID } from 'node:crypto';
 import {
+  BadRequestException,
   ConflictException,
   ForbiddenException,
   HttpStatus,
@@ -13,14 +15,18 @@ import {
 } from '../access/membership';
 import { Entitlements } from '../entitlements/entitlements.service';
 import { ManagerRole, type Prisma } from '../generated/client';
+import { lockProfiles } from '../profile-data/lock-profiles';
 import { PrismaService } from '../prisma.service';
 import { lockUser, UsersService } from '../users/users.service';
 import {
   AddedEmployeesDto,
+  AssignedProfilesDto,
   CreateEmployeeDto,
   EmployeeDto,
   EmployeeListDto,
   EmployeeTailoringDto,
+  PersonOfProfilesDto,
+  ProfileWithoutEmployeeDto,
   SetEmployeeTailoringDto,
   UpdateEmployeeDto,
 } from './employees.dto';
@@ -42,6 +48,9 @@ const toDto = ({ _count, user, ...employee }: ShownEmployee): EmployeeDto => ({
   hasAccount: user !== null,
   manages: Boolean(user?.manager),
 });
+
+/** The profiles may be held by a longer change, such as a find and replace. */
+const SAVE_WAIT = { maxWait: 15_000, timeout: 25_000 };
 
 const notFound = (id: string) =>
   new NotFoundException(`Employee with ID ${id} not found`);
@@ -133,6 +142,106 @@ export class EmployeesService {
       const { count } = await tx.employee.createMany({ data });
       return { added: count };
     });
+  }
+
+  /** The profiles of the company that nobody is chosen for, newest first. */
+  async profilesWithout(userId: string): Promise<ProfileWithoutEmployeeDto[]> {
+    const organizationId = await managedBy(this.prisma, userId);
+    return this.prisma.$queryRaw<ProfileWithoutEmployeeDto[]>`
+      SELECT id, title, content #>> '{basics,name}' AS name,
+        content #>> '{basics,email}' AS email
+      FROM "ProfileData"
+      WHERE "organizationId" = ${organizationId} AND "employeeId" IS NULL
+      ORDER BY "updatedAt" DESC, id DESC`;
+  }
+
+  /**
+   * Gives profiles without an employee to those named, all or none of them, and
+   * adds the new ones. Who has an employee by now keeps them: another manager has
+   * chosen. So does the employee with the email of a new one: they get the
+   * profiles. The employees do not see the profiles yet.
+   */
+  assignProfiles(
+    userId: string,
+    people: PersonOfProfilesDto[],
+  ): Promise<AssignedProfilesDto> {
+    const asked = people.flatMap(({ profileIds }) => profileIds);
+    if (new Set(asked).size < asked.length) {
+      throw new BadRequestException('A profile is of one person');
+    }
+    if (people.some((one) => !one.employeeId === !one.newEmployee)) {
+      throw new BadRequestException(
+        'Exactly one of employeeId and newEmployee is needed',
+      );
+    }
+    return this.prisma.$transaction(async (tx) => {
+      await this.users.lockActive(tx, userId);
+      const organizationId = await lockManaged(tx, userId);
+      const free = new Map(
+        (await lockProfiles(tx, { organizationId }, asked))
+          .filter(({ employeeId }) => employeeId === null)
+          .map(({ id, updatedAt }) => [id, updatedAt]),
+      );
+      const employees = await tx.employee.findMany({
+        where: { organizationId },
+        select: { id: true, email: true },
+      });
+      const ids = new Set(employees.map(({ id }) => id));
+      const byEmail = new Map(
+        employees.flatMap(({ id, email }) =>
+          email ? [[email.toLowerCase(), id] as const] : [],
+        ),
+      );
+      const added: Prisma.EmployeeCreateManyInput[] = [];
+      const profiles = people.flatMap(
+        ({ profileIds, employeeId, newEmployee }) => {
+          if (employeeId && !ids.has(employeeId)) {
+            throw new BadRequestException(
+              `employeeId ${employeeId} is not an employee of the company`,
+            );
+          }
+          const left = profileIds.flatMap((id) => {
+            const before = free.get(id);
+            return before ? [{ id, before }] : [];
+          });
+          if (left.length === 0) return [];
+          const email = newEmployee?.email?.toLowerCase();
+          let owner = employeeId ?? (email && byEmail.get(email));
+          if (!owner) {
+            owner = randomUUID();
+            const { fullName } = newEmployee!;
+            added.push({
+              id: owner,
+              fullName,
+              email: newEmployee!.email,
+              organizationId,
+            });
+            if (email) byEmail.set(email, owner);
+          }
+          const given = owner;
+          return left.map((profile) => ({ ...profile, employeeId: given }));
+        },
+      );
+      if (profiles.length === 0) {
+        throw new NotFoundException('No profile without an employee');
+      }
+      if (added.length > 0) {
+        await this.entitlements.assertEmployeeRoom(
+          tx,
+          organizationId,
+          added.length,
+        );
+        await tx.employee.createMany({ data: added });
+      }
+      const updatedAt = new Date();
+      await tx.$executeRaw`
+        UPDATE "ProfileData" p SET "employeeId" = given."employeeId",
+          visibility = 'INTERNAL', "employeeAccess" = 'READ', "updatedAt" = ${updatedAt}
+        FROM unnest(${profiles.map(({ id }) => id)}::text[],
+          ${profiles.map(({ employeeId }) => employeeId)}::text[]) AS given (id, "employeeId")
+        WHERE p.id = given.id`;
+      return { added: added.length, updatedAt, profiles };
+    }, SAVE_WAIT);
   }
 
   async update(

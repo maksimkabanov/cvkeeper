@@ -32,6 +32,7 @@ import {
   RotateCcw,
   Save,
   Sparkles,
+  UserPlus,
 } from "lucide-react";
 import { ProfileDataService, ProfileDraftsService } from "@repo/api-client";
 import { PickFile } from "../components/pick-file";
@@ -40,6 +41,7 @@ import { SectionErrorBoundary } from "../features/error-reports/section-error-bo
 import { PageEditor, type PageEditorHandle } from "../features/page-editor/components/page-editor";
 import { TOOLBAR_ID } from "../features/page-editor/toolbar-height";
 import { EmployeeSelect } from "../features/company/employee-select";
+import { EmployeeFromProfile, type Assigned } from "../features/company/from-profiles/employee-from-profile";
 import { RevisionNotice } from "../features/company/revision-notice";
 import { OfferedNotice } from "../features/company/offered-notice";
 import { type OfferedProfile, recordOf, saveOffered } from "../features/company/offered-profiles";
@@ -208,6 +210,8 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
   const [saving, setSaving] = useState(false);
   /** The dialog of "save as new" is open: the shortcut must not save over this profile. */
   const [savingAsNew, setSavingAsNew] = useState(false);
+  /** The window that makes an employee of whom the resume names is open: a save meanwhile would meet the link it makes. */
+  const [makingEmployee, setMakingEmployee] = useState(false);
   /** The stored version to save over, while the user decides about the readers of a shared profile. */
   const [shared, setShared] = useState<ProfileData>();
   /** The stored record a refused save did not know about, while the user decides. */
@@ -344,7 +348,7 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
   const jsonDirty = jsonDrafts > 0;
   const changed = profile !== undefined && snapshot(title, project, employeeId, content, ownLook) !== saved;
   const dirty = changed || (profile !== undefined && jsonDirty);
-  const canStore = !underReview && !jsonDirty && issues.length === 0 && !saving && !savingAsNew && !conflict;
+  const canStore = !underReview && !jsonDirty && issues.length === 0 && !saving && !savingAsNew && !makingEmployee && !conflict;
   const canSave = dirty && canStore && !titleMissing && !titleTooLong;
 
   useUnsavedChanges(dirty);
@@ -463,6 +467,30 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
     } finally {
       setSaving(false);
     }
+  };
+
+  const latestDirty = useRef(dirty);
+  useEffect(() => {
+    latestDirty.current = dirty;
+  });
+  /** Shows what others have saved. With unsaved changes the next save asks what to do with the other version. */
+  const showStored = async () => {
+    const record = await loadRecord().catch(() => undefined);
+    if (!record || latestDirty.current) return;
+    accept(record);
+    restartForm();
+  };
+  /**
+   * The profile has an employee now, which was saved at once. The form goes on with the new version, unless somebody has
+   * changed more than that: then the next save tells of the conflict, as always.
+   */
+  const onAssigned = ({ employee, before, updatedAt }: Assigned) => {
+    setEmployeeId(employee.id);
+    if (before !== profile?.updatedAt) return;
+    setProfile({ ...profile, employeeId: employee.id, updatedAt });
+    // Changes brought back that were made to an older version stay so
+    setDraftOf((current) => (current === before ? updatedAt : current));
+    setSaved((current) => JSON.stringify({ ...(JSON.parse(current) as object), employeeId: employee.id }));
   };
 
   /** What became of what the user sent; the text on the screen stays while it is not saved. */
@@ -787,6 +815,15 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
         anonymousFirst
       />
       {nameDialog}
+      {makingEmployee && (
+        <EmployeeFromProfile
+          profileId={profile.id}
+          resume={{ name: content.basics?.name, email: content.basics?.email }}
+          onClose={() => setMakingEmployee(false)}
+          onDone={onAssigned}
+          onTaken={() => void showStored()}
+        />
+      )}
       <SaveConflictDialog
         storedAt={conflict?.updatedAt}
         onLoad={loadStored}
@@ -871,6 +908,19 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
                       input: { height: 26, minHeight: 26, paddingRight: 20, color: "var(--mantine-color-dimmed)" },
                     }}
                   />
+                )}
+                {manages && owns && employees && employeeId === null && !profile.employeeId && (
+                  <ActionIcon
+                    variant="subtle"
+                    color="gray"
+                    onClick={() => setMakingEmployee(true)}
+                    disabled={saving}
+                    aria-label={tr("company.fromProfile.title")}
+                    title={tr("company.fromProfile.title")}
+                    className="shrink-0 self-center pointer-coarse:size-10"
+                  >
+                    <UserPlus size={16} />
+                  </ActionIcon>
                 )}
               </div>
             </div>

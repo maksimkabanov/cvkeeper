@@ -22,11 +22,14 @@ import { LimitReachedDto } from '../entitlements/limit-reached';
 import { CompaniesGuard } from './companies.guard';
 import {
   AddedEmployeesDto,
+  AssignedProfilesDto,
   CreateEmployeeDto,
   CreateEmployeesDto,
   EmployeeDto,
   EmployeeListDto,
   EmployeeTailoringDto,
+  PeopleOfProfilesDto,
+  ProfileWithoutEmployeeDto,
   SetEmployeeTailoringDto,
   UpdateEmployeeDto,
 } from './employees.dto';
@@ -105,6 +108,47 @@ export class EmployeesController {
     @Body() { employees }: CreateEmployeesDto,
   ): Promise<AddedEmployeesDto> {
     return this.employees.addMany(userId, employees);
+  }
+
+  @Get('missing')
+  @ApiOperation({
+    summary: 'The profiles of the company that have no employee, newest first',
+  })
+  @ApiResponse({ status: 200, type: [ProfileWithoutEmployeeDto] })
+  @ApiResponse({ status: 403, description: 'The user manages no company' })
+  profilesWithout(
+    @CurrentUserId() userId: string,
+  ): Promise<ProfileWithoutEmployeeDto[]> {
+    return this.employees.profilesWithout(userId);
+  }
+
+  @Post('from-profiles')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Give profiles without an employee to new or known employees',
+    description:
+      'All or none. A new one with the email of an employee is that employee. The employees do not see the profiles, and nobody is invited.',
+  })
+  @ApiResponse({ status: 200, type: AssignedProfilesDto })
+  @ApiResponse({
+    status: 400,
+    description: 'A profile is named twice, or an employee is not there',
+  })
+  @ApiResponse({
+    status: 403,
+    description:
+      'The user manages no company, or the new ones are more than it may have',
+    type: LimitReachedDto,
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'All of the profiles are gone or have an employee by now',
+  })
+  assignProfiles(
+    @CurrentUserId() userId: string,
+    @Body() { people }: PeopleOfProfilesDto,
+  ): Promise<AssignedProfilesDto> {
+    return this.employees.assignProfiles(userId, people);
   }
 
   @Patch(':id')

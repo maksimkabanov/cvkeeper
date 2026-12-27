@@ -1374,6 +1374,93 @@
         ]
       }
     },
+    "/api/company/employees/missing": {
+      "get": {
+        "operationId": "EmployeesController_profilesWithout",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ProfileWithoutEmployeeDto"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The user manages no company"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The profiles of the company that have no employee, newest first",
+        "tags": [
+          "employees"
+        ]
+      }
+    },
+    "/api/company/employees/from-profiles": {
+      "post": {
+        "description": "All or none. A new one with the email of an employee is that employee. The employees do not see the profiles, and nobody is invited.",
+        "operationId": "EmployeesController_assignProfiles",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PeopleOfProfilesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssignedProfilesDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A profile is named twice, or an employee is not there"
+          },
+          "403": {
+            "description": "The user manages no company, or the new ones are more than it may have",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LimitReachedDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "All of the profiles are gone or have an employee by now"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Give profiles without an employee to new or known employees",
+        "tags": [
+          "employees"
+        ]
+      }
+    },
     "/api/company/employees/{id}": {
       "patch": {
         "operationId": "EmployeesController_update",
@@ -6681,6 +6768,121 @@
         },
         "required": [
           "added"
+        ]
+      },
+      "ProfileWithoutEmployeeDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true,
+            "description": "Whom the resume names"
+          },
+          "email": {
+            "type": "string",
+            "nullable": true,
+            "description": "As the resume has it: it may be no address at all"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "name",
+          "email"
+        ]
+      },
+      "PersonOfProfilesDto": {
+        "type": "object",
+        "properties": {
+          "profileIds": {
+            "minItems": 1,
+            "maxItems": 2000,
+            "description": "Those that are gone, or have an employee by now, are left out",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "employeeId": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "An employee of the company; else `newEmployee` is needed"
+          },
+          "newEmployee": {
+            "$ref": "#/components/schemas/CreateEmployeeDto"
+          }
+        },
+        "required": [
+          "profileIds"
+        ]
+      },
+      "PeopleOfProfilesDto": {
+        "type": "object",
+        "properties": {
+          "people": {
+            "minItems": 1,
+            "maxItems": 2000,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PersonOfProfilesDto"
+            }
+          }
+        },
+        "required": [
+          "people"
+        ]
+      },
+      "AssignedProfileDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "employeeId": {
+            "type": "string",
+            "description": "Whose resume it is now"
+          },
+          "before": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Its version until now: who has this one open has missed nothing else"
+          }
+        },
+        "required": [
+          "id",
+          "employeeId",
+          "before"
+        ]
+      },
+      "AssignedProfilesDto": {
+        "type": "object",
+        "properties": {
+          "added": {
+            "type": "number",
+            "description": "How many employees were added"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The version of these profiles now"
+          },
+          "profiles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AssignedProfileDto"
+            }
+          }
+        },
+        "required": [
+          "added",
+          "updatedAt",
+          "profiles"
         ]
       },
       "UpdateEmployeeDto": {

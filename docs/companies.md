@@ -67,7 +67,7 @@ A company without a plan has up to 5 employees and small limits. The source of t
 
 ## What is not there yet
 
-- a connection to an HR system: employees come from a CSV file, by hand or with their resumes;
+- a connection to an HR system: employees come from a CSV file, by hand, with their resumes or from profiles that are there;
 - Word files, both ways;
 - templates of a company's own;
 - stages of hiring and notes on candidates.
