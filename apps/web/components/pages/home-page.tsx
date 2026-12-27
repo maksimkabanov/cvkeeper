@@ -9,6 +9,7 @@ import { JsonLd } from "../json-ld";
 import { Business } from "../home/business";
 import { Functions } from "../home/functions";
 import { Hero } from "../home/hero";
+import { StartHint } from "../start-hint";
 
 /** Features without a section of their own that people ask about before they start. */
 const ASKED_FIRST = ["free", "ai-honesty", "ats"];
@@ -71,6 +72,7 @@ export function HomePage({ locale }: { locale: Locale }) {
             ))}
         </div>
       </section>
+      <StartHint locale={locale} />
     </>
   );
 }

@@ -7,6 +7,7 @@ import { breadcrumbJsonLd } from "../../lib/structured-data";
 import { JsonLd } from "../json-ld";
 import { PageIntro } from "../page-intro";
 import { SuggestedEdit } from "../suggested-edit";
+import { StartHint } from "../start-hint";
 
 const STATUS_ICONS = { SHOWN: CircleCheck, HIDDEN: Eye, MISSING: CircleHelp };
 
@@ -113,6 +114,7 @@ export function TailoringPage({ locale }: { locale: Locale }) {
           </p>
         </section>
       </div>
+      <StartHint locale={locale} />
     </>
   );
 }

@@ -8,6 +8,7 @@ import { Comparison } from "../comparison";
 import { ContactText } from "../contact-text";
 import { JsonLd } from "../json-ld";
 import { PageIntro } from "../page-intro";
+import { StartHint } from "../start-hint";
 
 function Paragraphs({ items }: { items: string[] }) {
   return items.map((text) => (
@@ -111,6 +112,7 @@ export function AboutPage({ locale }: { locale: Locale }) {
       <JsonLd data={breadcrumbJsonLd(locale, "about")} />
       <PageIntro title={about.title}>{about.intro}</PageIntro>
       <Article contents={about.contents} sections={sections} />
+      <StartHint locale={locale} />
     </>
   );
 }
