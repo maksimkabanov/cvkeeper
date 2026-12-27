@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { cn } from "@repo/ui/lib/utils";
-import type { homeFunctions } from "../../lib/home-functions";
+import type { ShownFunction } from "../lib/functions";
 
 /**
  * One function: what it does in large letters, then a short question with its answer, and a picture beside them. The title
@@ -12,7 +12,7 @@ export function FunctionSection({
   pictureFirst,
   children,
 }: {
-  texts: ReturnType<typeof homeFunctions>[number];
+  texts: ShownFunction;
   moreLabel: string;
   /** On a wide screen the picture is on the left. */
   pictureFirst: boolean;

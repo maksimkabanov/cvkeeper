@@ -1,5 +1,4 @@
 import {
-  ArrowDown,
   ArrowRight,
   Copy,
   FileUp,
@@ -9,11 +8,14 @@ import {
   Replace,
   Sparkles,
 } from "lucide-react";
+import Link from "next/link";
 import { type Locale } from "@repo/i18n";
+import { cn, getLocalizedHref } from "@repo/ui/lib/utils";
 import { resources } from "../../lib/i18n";
-import { homeFunctions, type HomeFunctionId } from "../../lib/home-functions";
+import { homeFunctions, type HomeFunctionId } from "../../lib/functions";
 import { signInPath, signUpPath } from "../../lib/site";
 import { buttonClass } from "../button-link";
+import { FunctionList } from "../function-list";
 
 const ICONS: Record<HomeFunctionId, LucideIcon> = {
   tailor: Sparkles,
@@ -24,41 +26,25 @@ const ICONS: Record<HomeFunctionId, LucideIcon> = {
   templates: Palette,
 };
 
-/** What the product does, line by line. Each leads down to its section, and the arrows say that there is more below. */
-function FunctionList({ locale }: { locale: Locale }) {
-  const { list } = resources[locale].home.hero;
-
+/** The way to `/business`: beside the list on a wide screen, under it on a phone, where the list must begin high. */
+function BusinessLink({
+  locale,
+  className,
+}: {
+  locale: Locale;
+  className: string;
+}) {
   return (
-    <nav aria-label={list}>
-      <p aria-hidden className="text-sm font-medium text-white/75">
-        {list}
-      </p>
-      <ul className="mt-2 divide-y divide-white/15 border-y border-white/15">
-        {homeFunctions(locale).map(({ id, title, note }) => {
-          const Icon = ICONS[id];
-          return (
-            <li key={id}>
-              <a
-                href={`#${id}`}
-                className="group flex items-center gap-4 rounded-md py-2.5 outline-none focus-visible:ring-3 focus-visible:ring-marker"
-              >
-                <Icon className="size-6 shrink-0 text-marker" aria-hidden />
-                <span className="min-w-0 flex-1 leading-snug">
-                  <span className="block font-semibold group-hover:text-marker sm:text-lg sm:leading-snug">
-                    {title}
-                  </span>
-                  <span className="block text-sm text-white/75">{note}</span>
-                </span>
-                <ArrowDown
-                  className="size-5 shrink-0 text-white/60 transition-transform group-hover:translate-y-0.5 group-hover:text-marker"
-                  aria-hidden
-                />
-              </a>
-            </li>
-          );
-        })}
-      </ul>
-    </nav>
+    <Link
+      href={getLocalizedHref("business", locale)}
+      className={cn(
+        "inline-flex items-center gap-2 text-white/75 underline decoration-white/40 underline-offset-4 hover:text-white",
+        className,
+      )}
+    >
+      {resources[locale].home.hero.business}
+      <ArrowRight className="size-4 shrink-0" aria-hidden />
+    </Link>
   );
 }
 
@@ -101,8 +87,16 @@ export function Hero({ locale }: { locale: Locale }) {
               {nav.signIn}
             </a>
           </p>
+          <BusinessLink locale={locale} className="mt-7 max-lg:hidden" />
         </div>
-        <FunctionList locale={locale} />
+        <div>
+          <FunctionList
+            label={hero.list}
+            functions={homeFunctions(locale)}
+            icons={ICONS}
+          />
+          <BusinessLink locale={locale} className="mt-5 lg:hidden" />
+        </div>
       </div>
     </section>
   );
