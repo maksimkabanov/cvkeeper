@@ -4,16 +4,13 @@ import { getLocalizedHref } from "@repo/ui/lib/utils";
 import { allFeatures } from "../../content/features";
 import { resources } from "../../lib/i18n";
 import { productJsonLd } from "../../lib/structured-data";
-import { FaqList } from "../faq-list";
+import { Disclosure } from "../disclosure";
 import { JsonLd } from "../json-ld";
 import { Business } from "../home/business";
+import { Functions } from "../home/functions";
 import { Hero } from "../home/hero";
-import { PdfImport } from "../home/pdf-import";
-import { Tailoring } from "../home/tailoring";
-import { TemplateExamples } from "../home/template-examples";
-import { Versions } from "../home/versions";
 
-/** The features whose questions the home page answers. */
+/** Features without a section of their own that people ask about before they start. */
 const ASKED_FIRST = ["free", "ai-honesty", "ats"];
 
 export function HomePage({ locale }: { locale: Locale }) {
@@ -23,10 +20,7 @@ export function HomePage({ locale }: { locale: Locale }) {
     <>
       <JsonLd data={productJsonLd(locale)} />
       <Hero locale={locale} />
-      <Versions locale={locale} />
-      <Tailoring locale={locale} />
-      <PdfImport locale={locale} />
-      <TemplateExamples locale={locale} />
+      <Functions locale={locale} />
       <Business locale={locale} />
 
       <section className="bg-pine text-white">
@@ -67,11 +61,15 @@ export function HomePage({ locale }: { locale: Locale }) {
             {home.faq.more}
           </Link>
         </div>
-        <FaqList
-          items={allFeatures(locale).filter(({ id }) =>
-            ASKED_FIRST.includes(id),
-          )}
-        />
+        <div className="divide-y divide-border border-y border-border">
+          {allFeatures(locale)
+            .filter(({ id }) => ASKED_FIRST.includes(id))
+            .map(({ id, title, question, answer }) => (
+              <Disclosure key={id} title={title} note={question}>
+                {answer}
+              </Disclosure>
+            ))}
+        </div>
       </section>
     </>
   );
