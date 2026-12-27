@@ -1,0 +1,20 @@
+{
+  "en": {
+    "title": "A resume in another language",
+    "question": "Will you translate it for me?",
+    "answer": "Headings and dates switch between English, Spanish and Russian with one click. Your own text is not translated: write it in any language, for example in a copy of the profile.",
+    "search": "translate translation english spanish russian german french multilingual foreign abroad"
+  },
+  "es": {
+    "title": "Un currículum en otro idioma",
+    "question": "¿Se traduce también mi texto?",
+    "answer": "Los títulos y las fechas cambian entre español, inglés y ruso con un clic. Tu propio texto no se traduce: escríbelo en cualquier idioma, por ejemplo en una copia del perfil.",
+    "search": "traducir traducción inglés español ruso alemán francés lengua extranjero"
+  },
+  "ru": {
+    "title": "Резюме на другом языке",
+    "question": "Вы его переведёте?",
+    "answer": "Заголовки и даты переключаются между русским, английским и испанским одним нажатием. Сам текст не переводится: пишите его на любом языке, например в копии профиля.",
+    "search": "перевод перевести английский испанский русский немецкий французский иностранный за границу"
+  }
+}

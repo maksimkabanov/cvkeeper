@@ -1,0 +1,21 @@
+{
+  "more": "business",
+  "en": {
+    "title": "Keep the resumes of a team",
+    "question": "Is it for companies too?",
+    "answer": "Yes, by request for now. Planned prices are €29 a month for up to 25 employees, €89 for up to 100 and €219 for up to 300, without VAT.",
+    "search": "company business team agency outsourcing outstaffing staff employees price request demo organization enterprise"
+  },
+  "es": {
+    "title": "Guardar los currículums de un equipo",
+    "question": "¿Sirve también para empresas?",
+    "answer": "Sí, por ahora con solicitud. Los precios previstos son 29 € al mes hasta 25 empleados, 89 € hasta 100 y 219 € hasta 300, sin IVA.",
+    "search": "empresa negocio equipo agencia consultora outsourcing externalización personal empleados precio solicitud organización"
+  },
+  "ru": {
+    "title": "Хранить резюме всей команды",
+    "question": "А для компаний есть?",
+    "answer": "Да, пока по заявке. Планируемые цены: 29 € в месяц до 25 сотрудников, 89 € до 100 и 219 € до 300, без НДС.",
+    "search": "компания бизнес команда агентство аутсорс аутстафф персонал сотрудники цена заявка организация фирма"
+  }
+}

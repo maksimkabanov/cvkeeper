@@ -1,0 +1,20 @@
+{
+  "en": {
+    "title": "Send a link instead of a file",
+    "question": "What if I find a mistake after sending?",
+    "answer": "Fix it and save: the link shows the last saved version. Readers can download a PDF, and it does not use up yours. You can have 5 links at once and delete any of them at any time.",
+    "search": "share url online web page website update publish qr telegram whatsapp email send recruiter"
+  },
+  "es": {
+    "title": "Enviar un enlace en lugar de un archivo",
+    "question": "¿Y si encuentro un error después de enviarlo?",
+    "answer": "Corrígelo y guarda: el enlace muestra la última versión guardada. Quien lo abra puede descargar un PDF y eso no gasta los tuyos. Puedes tener 5 enlaces a la vez y eliminar cualquiera cuando quieras.",
+    "search": "compartir url link en línea página web actualizar publicar telegram whatsapp correo mandar reclutador"
+  },
+  "ru": {
+    "title": "Отправить ссылку вместо файла",
+    "question": "А если ошибка нашлась после отправки?",
+    "answer": "Исправьте и сохраните: ссылка показывает последнюю сохранённую версию. Читатели могут скачать PDF, ваши PDF на это не тратятся. Одновременно может быть 5 ссылок, любую можно удалить когда угодно.",
+    "search": "поделиться url онлайн веб страница сайт обновить опубликовать телеграм telegram whatsapp ватсап почта послать рекрутер hr"
+  }
+}

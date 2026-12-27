@@ -1,4 +1,5 @@
 import { locales, type Locale } from "@repo/i18n";
+import { allFeatures } from "../content/features";
 import { resources } from "./i18n";
 import { SITE_NAME, SITE_URL } from "./site";
 
@@ -53,7 +54,7 @@ export const faqJsonLd = (locale: Locale) => ({
   "@context": "https://schema.org",
   "@type": "FAQPage",
   inLanguage: locale,
-  mainEntity: resources[locale].faq.items.map(({ question, answer }) => ({
+  mainEntity: allFeatures(locale).map(({ question, answer }) => ({
     "@type": "Question",
     name: question,
     acceptedAnswer: { "@type": "Answer", text: answer },

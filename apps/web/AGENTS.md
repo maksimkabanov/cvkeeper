@@ -8,8 +8,8 @@ This version has breaking changes — APIs, conventions, and file structure may 
 
 ## Promo pages
 
-- The site promises only what the product does today. When a feature ships, add it to the texts (`home`, `templates`, `faq`
-  in `locales/*.json`, every language) in the same PR; when a limit or a paid plan appears, change "free" there too.
+- The site promises only what the product does today. When a feature ships, add it to `content/features` and
+  to the texts (`home`, `templates` in `locales/*.json`), every language, in the same PR; when a limit or a paid plan appears, change "free" there too.
 - Pages get their language from the address (`app/[locale]`), and all of them are built ahead. Read texts as
   `resources[locale].home...` (typed); a client component gets only the texts it shows, as props, so the dictionaries stay
   out of the browser bundle.
@@ -39,6 +39,11 @@ This version has breaking changes — APIs, conventions, and file structure may 
 - The site remembers no language: the one a visitor chose is in the address, so every link of a page must keep it, also
   those to the workplace (`getLocalizedHref`, `signUpPath`). Do not bring back a cookie for it: links are loaded ahead,
   and a shared link would change the reader's language.
+- `/faq` ("Features") lists everything the product can do, with a search. One feature is one file of `content/features`, in every
+  language: to change it, read only that file; a new one also gets a line in `index.ts`. `title` is what it does, `question` and
+  `answer` are short, `search` holds other words people may type (synonyms, brands, slang, what we lack, as "Word"). No page
+  shows `search`: hidden text in a page is punished by search engines. The name of the file is the address (`/faq#tailor`)
+  and must not change. What companies can do is told there briefly, with a link to `/business/features`.
 - `/about` is the page that explains the approach, for people, search engines and AI assistants: whole sentences that make
   sense on their own, a comparison, who the product does not suit, and the facts with the limits. Do not shorten it to
   slogans; the home page has the short version. Its sections have addresses (`/about#ats`): the ids are the same in every
@@ -47,7 +52,7 @@ This version has breaking changes — APIs, conventions, and file structure may 
 - `/business` is for a company that offers its people to clients. Its first promise is resumes without names in one style; then come
   copies for a request (AI edits, find and replace), and only then search, offers and the changes of employees. Companies join by request, so its one action is the form
   (`components/business/request-form.tsx`, `POST /api/auth/business-requests`), and the page says what is missing too. Prices
-  and limits are in `lib/company-plans.ts` and, in words, in `faq` and `about`: they must match `apps/api/src/entitlements/plans.ts` and
+  and limits are in `lib/company-plans.ts` and, in words, in `content/features` (`company-start`, `free`) and `about`: they must match `apps/api/src/entitlements/plans.ts` and
   `COMPANY_PLANS` of `src/auth` of `api`. When companies can sign up by themselves, all these texts change.
 - `/business/features` lists everything a company can do, a section for each feature with an address of its own (`#approvals`), the
   same in every language. A new feature for companies goes there, and out of `business.notYet` when it was named as missing.
@@ -66,7 +71,7 @@ This version has breaking changes — APIs, conventions, and file structure may 
   send a signed-in user on to the profiles.
 - A new language also needs a sample resume, `LOCALES` of `scripts/capture-templates.mjs` (then draw the pictures), the
   sharing picture and `OG_LOCALES` in `lib/site.ts`, the pattern in `next.config.mjs`, and the texts that list the
-  languages (`templates`, `about`, `faq`).
+  languages (`templates`, `about`, `content/features`).
 
 ## Pages behind a link
 

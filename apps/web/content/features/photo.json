@@ -1,0 +1,20 @@
+{
+  "en": {
+    "title": "Add a photo or leave it out",
+    "question": "Which photo can I use?",
+    "answer": "Any, even HEIC from an iPhone: it is cropped to a square for you. One switch hides the photo in a resume and leaves it in the profile.",
+    "search": "picture image avatar portrait crop iphone heic jpg png hide without"
+  },
+  "es": {
+    "title": "Poner una foto o quitarla",
+    "question": "¿Qué foto puedo usar?",
+    "answer": "Cualquiera, incluso HEIC de un iPhone: la recortamos en un cuadrado. Un interruptor oculta la foto en el currículum y la deja en el perfil.",
+    "search": "imagen fotografía retrato recortar iphone heic jpg png ocultar sin"
+  },
+  "ru": {
+    "title": "Добавить фото или убрать его",
+    "question": "Какое фото подойдёт?",
+    "answer": "Любое, даже HEIC с iPhone: мы сами обрежем его до квадрата. Один переключатель скрывает фото в резюме и оставляет его в профиле.",
+    "search": "фотография картинка изображение аватар портрет обрезать айфон iphone heic jpg png скрыть без"
+  }
+}

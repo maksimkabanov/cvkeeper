@@ -1,0 +1,20 @@
+{
+  "en": {
+    "title": "Fix a word in every version at once",
+    "question": "Do I have to open each copy?",
+    "answer": "No. Find and replace changes a word or a phrase in all chosen profiles, and you see every change before it is saved.",
+    "search": "replace search bulk mass edit typo rename correct all resumes"
+  },
+  "es": {
+    "title": "Corregir una palabra en todas las versiones",
+    "question": "¿Tengo que abrir cada copia?",
+    "answer": "No. Buscar y reemplazar cambia una palabra o una frase en todos los perfiles elegidos, y ves cada cambio antes de guardarlo.",
+    "search": "sustituir reemplazar buscar masivo editar errata error corregir todos los currículums"
+  },
+  "ru": {
+    "title": "Исправить слово сразу во всех версиях",
+    "question": "Нужно открывать каждую копию?",
+    "answer": "Нет. «Найти и заменить» меняет слово или фразу во всех выбранных профилях, и каждое изменение видно до сохранения.",
+    "search": "замена заменить поиск массово опечатка ошибка переименовать исправление все резюме"
+  }
+}

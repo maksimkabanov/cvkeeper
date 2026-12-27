@@ -1,0 +1,20 @@
+{
+  "en": {
+    "title": "One profile, any look",
+    "question": "How is a profile different from a resume?",
+    "answer": "A profile is your experience as data: jobs, projects, skills. A resume is the same profile shown with a template, a colour and a language. In the app every version is a profile.",
+    "search": "what is meaning difference term data"
+  },
+  "es": {
+    "title": "Un perfil, cualquier aspecto",
+    "question": "¿En qué se diferencia un perfil de un currículum?",
+    "answer": "Un perfil es tu experiencia en forma de datos: trabajos, proyectos, habilidades. Un currículum es ese perfil visto con una plantilla, un color y un idioma. En la aplicación, cada versión es un perfil.",
+    "search": "qué es significa diferencia término datos"
+  },
+  "ru": {
+    "title": "Один профиль, любой вид",
+    "question": "Чем профиль отличается от резюме?",
+    "answer": "Профиль — это ваш опыт в виде данных: работа, проекты, навыки. Резюме — тот же профиль с выбранным шаблоном, цветом и языком. В приложении каждая версия — это профиль.",
+    "search": "что такое значит разница отличие термин данные"
+  }
+}

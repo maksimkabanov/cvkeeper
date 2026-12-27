@@ -1,0 +1,21 @@
+{
+  "more": "templates",
+  "en": {
+    "title": "Change the template, keep the text",
+    "question": "Do I have to lay it out again?",
+    "answer": "No. Choose another of the five templates, and the text stays as you wrote it. You can also change the accent colour, the style of skills and the font: Arial, Times New Roman, Roboto or Inter.",
+    "search": "design style theme layout color colour font size beautiful modern classic simple timeline banner highlight"
+  },
+  "es": {
+    "title": "Cambiar la plantilla sin tocar el texto",
+    "question": "¿Tengo que maquetarlo otra vez?",
+    "answer": "No. Elige otra de las cinco plantillas y el texto se queda como lo escribiste. También puedes cambiar el color de acento, el estilo de las habilidades y la fuente: Arial, Times New Roman, Roboto o Inter.",
+    "search": "diseño estilo tema formato letra tipografía bonito moderno clásica sencilla cronológica cabecera destacada"
+  },
+  "ru": {
+    "title": "Сменить шаблон, не трогая текст",
+    "question": "Нужно верстать заново?",
+    "answer": "Нет. Выберите другой из пяти шаблонов, и текст останется как есть. Ещё можно менять акцентный цвет, вид навыков и шрифт: Arial, Times New Roman, Roboto или Inter.",
+    "search": "дизайн стиль тема оформление внешний вид верстка цвет шрифт красивое современный классический простой хронология шапка акцент"
+  }
+}

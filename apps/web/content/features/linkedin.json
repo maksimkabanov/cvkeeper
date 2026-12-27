@@ -1,0 +1,20 @@
+{
+  "en": {
+    "title": "Make a resume from LinkedIn",
+    "question": "I have a LinkedIn profile but no resume. What now?",
+    "answer": "On a computer, open your LinkedIn profile, save it as a PDF from its menu and upload that file. LinkedIn puts only a few of your skills in it, so add the rest.",
+    "search": "linked in import export profile social network"
+  },
+  "es": {
+    "title": "Hacer un currículum a partir de LinkedIn",
+    "question": "Tengo perfil de LinkedIn, pero no currículum. ¿Qué hago?",
+    "answer": "En un ordenador, abre tu perfil de LinkedIn, guárdalo como PDF desde su menú y sube ese archivo. LinkedIn solo incluye algunas de tus habilidades: añade las demás.",
+    "search": "linked in importar exportar perfil red social"
+  },
+  "ru": {
+    "title": "Сделать резюме из LinkedIn",
+    "question": "Есть профиль в LinkedIn, а резюме нет. Что делать?",
+    "answer": "Откройте профиль LinkedIn на компьютере, сохраните его в PDF через меню профиля и загрузите этот файл. LinkedIn кладёт туда лишь несколько навыков, остальные добавьте сами.",
+    "search": "линкедин линкедын линкдин linked in импорт экспорт профиль соцсеть"
+  }
+}

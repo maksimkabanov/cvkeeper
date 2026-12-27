@@ -1,31 +1,25 @@
 import { type Locale } from "@repo/i18n";
+import { featureGroups } from "../../content/features";
 import { resources } from "../../lib/i18n";
-import { CONTACT_EMAIL } from "../../lib/legal";
 import { breadcrumbJsonLd, faqJsonLd } from "../../lib/structured-data";
-import { FaqList } from "../faq-list";
+import { ContactText } from "../contact-text";
+import { FeatureSearch } from "../feature-search";
 import { JsonLd } from "../json-ld";
 import { PageIntro } from "../page-intro";
 
+/** Everything the product can do, with a search (`content/features`). */
 export function FaqPage({ locale }: { locale: Locale }) {
-  const { faq } = resources[locale];
-  const [before, after] = faq.subtitle.split("{email}");
+  const { title, subtitle, ...texts } = resources[locale].faq;
 
   return (
     <>
       <JsonLd data={faqJsonLd(locale)} />
       <JsonLd data={breadcrumbJsonLd(locale, "faq")} />
-      <PageIntro title={faq.title}>
-        {before}
-        <a
-          href={`mailto:${CONTACT_EMAIL}`}
-          className="text-foreground underline underline-offset-4"
-        >
-          {CONTACT_EMAIL}
-        </a>
-        {after}
+      <PageIntro title={title}>
+        <ContactText text={subtitle} />
       </PageIntro>
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
-        <FaqList items={faq.items} />
+        <FeatureSearch groups={featureGroups(locale)} texts={texts} />
       </div>
     </>
   );
