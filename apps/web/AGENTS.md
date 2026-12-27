@@ -34,8 +34,8 @@ This version has breaking changes — APIs, conventions, and file structure may 
 - The home page shows a few templates as small pictures in its last function, never on the first screen: pictures of templates
   there made the product look like a gallery. All of them, and their colours, are on `/templates`.
 - For companies the home page has one line on the first screen and one short block near the end; both lead to `/business`.
-- The way in is quiet but always clear: "My account" in the header of every page, a small outlined "Create an account" for
-  who is new on the first screen of the home page, and `StartHint` (what to do next, in a sentence) at the end of the home
+- The way in is quiet but always clear: "My account" in the header of every page, a small outlined "Sign up" with
+  "Already have an account? Sign in" after it on the first screen of the home page, and `StartHint` (what to do next, in a sentence) at the end of the home
   page, `/tailoring`, `/templates`, `/about` and `/faq`. The pages for companies lead to their form instead.
   No large or bright button to the sign-up or to the request, no dark strip with an appeal. But when an appeal goes, a
   visitor who knows nothing must still see what to do next.
@@ -72,7 +72,7 @@ This version has breaking changes — APIs, conventions, and file structure may 
   `assets/templates/index.ts` is generated. The sharing pictures (`assets/social/`) are drawn from `home.hero` by
   `pnpm --filter web draw:social`: run it when the title or the example changes.
 - Import pictures from `assets/`: there is no `public/` folder, and the Docker image would not copy one.
-- "My account" leads to `/workplace/login` (`signInPath`), "Create an account" and the small "Create a resume" of a shared
+- "My account" leads to `/workplace/login` (`signInPath`), "Sign up" and the small "Create a resume" of a shared
   resume to `/workplace/register` (`signUpPath`). Both send a signed-in user on to the profiles.
 - A new language also needs a sample resume, `LOCALES` of `scripts/capture-templates.mjs` (then draw the pictures), the
   sharing picture and `OG_LOCALES` in `lib/site.ts`, the pattern in `next.config.mjs`, and the texts that list the

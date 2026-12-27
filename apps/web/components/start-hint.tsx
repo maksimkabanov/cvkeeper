@@ -1,10 +1,10 @@
 import { type Locale } from "@repo/i18n";
 import { resources } from "../lib/i18n";
-import { signUpPath } from "../lib/site";
+import { signInPath, signUpPath } from "../lib/site";
 
 /** The end of a page: what someone without an account does next. A line of text, not an appeal. */
 export function StartHint({ locale }: { locale: Locale }) {
-  const { start } = resources[locale];
+  const { nav, start } = resources[locale];
 
   return (
     <section className="border-t border-border">
@@ -18,6 +18,15 @@ export function StartHint({ locale }: { locale: Locale }) {
             {start.link}
           </a>
           {start.text}
+        </p>
+        <p className="mt-2 text-muted-foreground">
+          {start.account}{" "}
+          <a
+            href={signInPath(locale)}
+            className="font-medium text-primary underline underline-offset-4"
+          >
+            {nav.signIn}
+          </a>
         </p>
       </div>
     </section>

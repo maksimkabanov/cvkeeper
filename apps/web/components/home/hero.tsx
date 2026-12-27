@@ -13,7 +13,7 @@ import { type Locale } from "@repo/i18n";
 import { cn, getLocalizedHref } from "@repo/ui/lib/utils";
 import { resources } from "../../lib/i18n";
 import { homeFunctions, type HomeFunctionId } from "../../lib/functions";
-import { signUpPath } from "../../lib/site";
+import { signInPath, signUpPath } from "../../lib/site";
 import { FunctionList } from "../function-list";
 
 const ICONS: Record<HomeFunctionId, LucideIcon> = {
@@ -52,7 +52,7 @@ function BusinessLink({
  * without scrolling, on a phone the top of the list is: otherwise visitors take it for the whole page.
  */
 export function Hero({ locale }: { locale: Locale }) {
-  const { home, start } = resources[locale];
+  const { home, nav, start } = resources[locale];
   const { hero } = home;
 
   return (
@@ -67,13 +67,21 @@ export function Hero({ locale }: { locale: Locale }) {
             {hero.subtitle}
           </p>
           <p className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-white/75 sm:mt-7">
-            {start.new}
             <a
               href={signUpPath(locale)}
               className="rounded-lg border border-white/40 px-3.5 py-1.5 font-medium text-white transition-colors outline-none hover:border-white hover:bg-white/10 focus-visible:ring-3 focus-visible:ring-white/60"
             >
               {start.link}
             </a>
+            <span>
+              {start.account}{" "}
+              <a
+                href={signInPath(locale)}
+                className="font-medium text-white underline underline-offset-4"
+              >
+                {nav.signIn}
+              </a>
+            </span>
           </p>
           <BusinessLink locale={locale} className="mt-6 max-lg:hidden" />
         </div>

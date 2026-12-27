@@ -113,8 +113,8 @@
     "home": "Inicio"
   },
   "start": {
-    "new": "¿Primera vez aquí?",
-    "link": "Crea una cuenta",
+    "link": "Regístrate",
+    "account": "¿Ya tienes cuenta?",
     "title": "Por dónde empezar",
     "text": " y sube tu currículum antiguo en PDF o rellénalo a mano. Después, tus currículums estarán siempre en «Mi cuenta», arriba en la página."
   },
