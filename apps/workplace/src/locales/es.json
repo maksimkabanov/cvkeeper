@@ -755,7 +755,15 @@
   "lists": {
     "loadMore": "Mostrar más",
     "loadMoreFailed": "No se pudo cargar más",
-    "retry": "Reintentar"
+    "retry": "Reintentar",
+    "select": "Seleccionar varios",
+    "selectAll": "Seleccionar todo: {count}",
+    "selected": "Seleccionados: {count}",
+    "hidden": "{count} no se muestran",
+    "clear": "Quitar selección",
+    "fits": "{fits} de {count}",
+    "max": "máximo {max}",
+    "more": "Más"
   },
   "account": {
     "title": "Cuenta",
@@ -982,14 +990,25 @@
       "open": "Invitar a todos los que no tienen cuenta ({count})",
       "title": "Invitar a empleados",
       "text": "Cada persona recibirá por correo un enlace para crear una cuenta de tu empresa. Allí verá los perfiles que decidas mostrarle. Inicia sesión con este correo y no se puede cambiar después.",
-      "all": "Elegir a todos",
-      "noEmail": "Sin correo: añádelo para invitar a esta persona",
       "send": "Invitar: {count}",
       "progress": "Enviando invitaciones: {done} de {total}",
       "sent": "Invitaciones enviadas: {count}. Si alguna no llega, pide que miren en la carpeta de spam.",
       "failed": "Sin invitar: {count}",
       "left": "Pendientes para más tarde: {count}",
-      "close": "Cerrar"
+      "close": "Cerrar",
+      "withoutEmail": "Sin correo, no se les invitará: {count}"
+    },
+    "selected": {
+      "invite": "Invitar",
+      "cancel": "Cancelar invitaciones",
+      "cancelTitle": "¿Cancelar invitaciones: {count}?",
+      "cancelText": "Los enlaces de esos correos dejarán de funcionar. Podrás volver a invitar a estas personas más adelante.",
+      "cancelDone": "Invitaciones canceladas: {count}",
+      "stop": "Desactivar cuentas",
+      "stopTitle": "¿Desactivar cuentas: {count}?",
+      "stopText": "Se cerrará la sesión de estas personas y no podrán entrar hasta que vuelvas a invitarlas. Sus perfiles se conservan y pierden el rol de gestor.",
+      "stopDone": "Cuentas desactivadas: {count}",
+      "failed": "No ha funcionado con: {names}. Inténtalo de nuevo."
     },
     "join": {
       "title": "{company} te invita",

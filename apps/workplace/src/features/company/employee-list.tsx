@@ -6,6 +6,7 @@ import {
   Button,
   Card,
   Center,
+  Checkbox,
   Group,
   Loader,
   Menu,
@@ -33,6 +34,9 @@ import {
   UserX, UserSearch } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { AuthService, EmployeesService, ProfileDataService } from "@repo/api-client";
+import { SelectButton } from "../lists/select-button";
+import { boxOver, hiddenOf, NONE_SELECTED, withItems, type Selected } from "../lists/selection";
+import { SelectionBar } from "../lists/selection-bar";
 import { usePageTitle } from "../page-title/use-page-title";
 import { usePlanOffer } from "../plans/offer-context";
 import { limitReachedOf, profileLimitOf, statusOf } from "../profile-data/api";
@@ -48,6 +52,7 @@ import { IMPORT_ROUTE } from "./import/route";
 import { statusOfEmployee, type EmployeeStatus } from "./invitations";
 import { InviteForm } from "./invite-form";
 import { InviteMany } from "./invite-many";
+import { doWithEach, sortSelected } from "./selected-employees";
 import { UploadsLink } from "./uploads/uploads-link";
 import { useCompany, type Employee } from "./use-company";
 import { profilesOf } from "./use-employee-filter";
@@ -77,6 +82,10 @@ export function EmployeeList() {
   const [inviting, setInviting] = useState(false);
   const [invitingMany, setInvitingMany] = useState(false);
   const [status, setStatus] = useState<EmployeeStatus | null>(null);
+  /** Undefined while nobody is being selected. A search or the status only hides those selected before it. */
+  const [selected, setSelected] = useState<Selected>();
+  /** Something is being done with the selected ones. */
+  const [working, setWorking] = useState(false);
 
   // The provider asks for them once; the numbers of profiles may have changed since
   const known = useRef(list !== undefined);
@@ -165,6 +174,36 @@ export function EmployeeList() {
     setVisit((count) => count + 1);
     setInvitingMany(true);
   };
+
+  /** Does what concerns the accounts of several employees. Those it failed for stay selected. */
+  const actOnMany = async (people: Employee[], action: (employee: Employee) => Promise<unknown>, done: string) => {
+    setWorking(true);
+    const failed = await doWithEach(people, action);
+    if (people.length > failed.length) {
+      notifications.show({ color: "green", message: tr(done, { count: people.length - failed.length }) });
+    }
+    if (failed.length > 0) {
+      const names = failed.map(({ fullName }) => fullName).join(", ");
+      notifications.show({ color: "red", message: tr("company.selected.failed", { names }) });
+    }
+    // Somebody else may have changed them, also when it failed
+    await Promise.all([accounts.reload(), loadEmployees()]);
+    setSelected(failed.length > 0 ? new Set(failed.map(({ id }) => id)) : undefined);
+    setWorking(false);
+  };
+
+  const askForMany = (
+    texts: "stop" | "cancel",
+    people: Employee[],
+    action: (employee: Employee) => Promise<unknown>,
+  ) =>
+    modals.openConfirmModal({
+      title: tr(`company.selected.${texts}Title`, { count: people.length }),
+      children: <Text size="sm">{tr(`company.selected.${texts}Text`)}</Text>,
+      labels: { confirm: tr(`company.selected.${texts}`), cancel: tr("company.cancel") },
+      confirmProps: { color: "red" },
+      onConfirm: () => void actOnMany(people, action, `company.selected.${texts}Done`),
+    });
 
   /** Does what concerns the account of an employee, and shows how things are after it. */
   const act = async (action: () => Promise<unknown>, done: string, { fullName }: Employee) => {
@@ -297,6 +336,13 @@ export function EmployeeList() {
   const shownStatus = statuses.some(({ value }) => value === status) ? status : null;
   const found =
     items && findEmployees(items, search).filter((employee) => !shownStatus || statusIn(employee) === shownStatus);
+  const selecting = selected !== undefined;
+  const ticked = items?.filter(({ id }) => selected?.has(id)) ?? [];
+  const foundIds = found?.map(({ id }) => id) ?? [];
+  const { invitees, withoutEmail, invited: withInvitation, active } = sortSelected(
+    ticked.map((employee) => ({ employee, account: accounts.of(employee) })),
+  );
+  const tick = (ids: string[], on: boolean) => setSelected((current) => withItems(current ?? NONE_SELECTED, ids, on));
   const addButton = (
     <Button leftSection={<Plus size={16} />} onClick={() => openForm(null)} className="max-md:w-full">
       {tr("company.employees.add")}
@@ -358,11 +404,15 @@ export function EmployeeList() {
       >
         <InviteMany
           key={visit}
-          employees={uninvited}
+          people={invitees}
+          withoutEmail={withoutEmail}
           busy={busy}
           onBusy={setBusy}
           onClose={() => setInvitingMany(false)}
-          onDone={() => void accounts.reload()}
+          onDone={() => {
+            void accounts.reload();
+            setSelected(undefined);
+          }}
         />
       </Modal>
       <Group justify="space-between" align="flex-end" gap="md">
@@ -422,15 +472,25 @@ export function EmployeeList() {
       ) : (
         <>
           {tailoring && <EmployeeTailoringCard tailoring={tailoring} onChanged={setTailoring} />}
-          <TextInput
-            type="search"
-            leftSection={<Search size={16} />}
-            placeholder={tr("company.employees.search")}
-            aria-label={tr("company.employees.search")}
-            value={search}
-            onChange={(event) => setSearch(event.currentTarget.value)}
-          />
-          {(statuses.length > 1 || uninvited.length > 0) && (
+          <Group gap="xs" wrap="nowrap">
+            <TextInput
+              type="search"
+              leftSection={<Search size={16} />}
+              placeholder={tr("company.employees.search")}
+              aria-label={tr("company.employees.search")}
+              value={search}
+              onChange={(event) => setSearch(event.currentTarget.value)}
+              className="flex-1"
+            />
+            {/* All that can be done with several of them concerns their accounts, which only the owner has */}
+            {accounts.owns && (
+              <SelectButton
+                selecting={selecting}
+                onClick={() => !working && setSelected(selecting ? undefined : NONE_SELECTED)}
+              />
+            )}
+          </Group>
+          {(statuses.length > 1 || (uninvited.length > 0 && !selecting)) && (
             <Group justify="space-between" gap="xs">
               {statuses.length > 1 && (
                 <Select
@@ -446,11 +506,15 @@ export function EmployeeList() {
                   className="max-md:w-full"
                 />
               )}
-              {uninvited.length > 0 && (
+              {uninvited.length > 0 && !selecting && (
                 <Button
                   variant="default"
                   leftSection={<Mails size={16} />}
-                  onClick={openInviteMany}
+                  onClick={() => {
+                    setSearch("");
+                    setStatus("none");
+                    setSelected(new Set(uninvited.map(({ id }) => id)));
+                  }}
                   className="max-md:w-full"
                 >
                   {tr("company.inviteMany.open", { count: uninvited.length })}
@@ -471,9 +535,26 @@ export function EmployeeList() {
             </Text>
           ) : (
             <Card withBorder radius="lg" padding={0} component="ul" className="divide-y divide-border">
+              {selecting && (
+                <li className="px-4 py-3">
+                  <Checkbox
+                    label={tr("lists.selectAll", { count: foundIds.length })}
+                    {...boxOver(selected, foundIds)}
+                    disabled={working}
+                    onChange={(event) => tick(foundIds, event.currentTarget.checked)}
+                  />
+                </li>
+              )}
               {found?.map((employee) => (
                 <EmployeeRow
                   key={employee.id}
+                  selection={
+                    selected && {
+                      checked: selected.has(employee.id),
+                      disabled: working,
+                      onChange: (on) => tick([employee.id], on),
+                    }
+                  }
                   employee={employee}
                   account={accounts.of(employee)}
                   status={statusIn(employee)}
@@ -485,6 +566,41 @@ export function EmployeeList() {
                 />
               ))}
             </Card>
+          )}
+          {selecting && (
+            <SelectionBar
+              count={ticked.length}
+              hidden={hiddenOf(new Set(ticked.map(({ id }) => id)), foundIds)}
+              busy={working}
+              onClear={() => setSelected(NONE_SELECTED)}
+              onCancel={() => setSelected(undefined)}
+              actions={[
+                {
+                  key: "invite",
+                  label: tr("company.selected.invite"),
+                  icon: <Mails size={16} />,
+                  fits: invitees.length,
+                  onStart: openInviteMany,
+                },
+                {
+                  key: "cancel",
+                  label: tr("company.selected.cancel"),
+                  icon: <MailX size={16} />,
+                  fits: withInvitation.length,
+                  onStart: () =>
+                    askForMany("cancel", withInvitation, ({ id }) => AuthService.companyInvitationsControllerCancel(id)),
+                },
+                {
+                  key: "stop",
+                  label: tr("company.selected.stop"),
+                  icon: <UserX size={16} />,
+                  fits: active.length,
+                  danger: true,
+                  onStart: () =>
+                    askForMany("stop", active, ({ id }) => AuthService.companyAccountsControllerDeactivate(id)),
+                },
+              ]}
+            />
           )}
         </>
       )}
@@ -511,6 +627,7 @@ const STATUS_LOOKS: Record<EmployeeStatus, { variant: string; color: string }> =
 
 function EmployeeRow({
   employee,
+  selection,
   account,
   status,
   tailored,
@@ -520,6 +637,8 @@ function EmployeeRow({
   onDelete,
 }: {
   employee: Employee;
+  /** While employees are being selected: all of the row is the box then. */
+  selection?: { checked: boolean; disabled: boolean; onChange: (checked: boolean) => void };
   /** Only the owner sees it. */
   account: EmployeeAccount | undefined;
   /** Undefined until it is known. */
@@ -537,35 +656,58 @@ function EmployeeRow({
   const until =
     account?.invitedUntil &&
     new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(new Date(account.invitedUntil));
+  const person = (
+    <>
+      <Text component="span" display="block" fw={600} className="wrap-anywhere">
+        {fullName}
+      </Text>
+      <Text component="span" display="block" size="sm" c="dimmed" className="wrap-anywhere">
+        {[
+          tr("company.employees.profiles", { count: profiles }),
+          tailored && tr("company.employeeTailoring.count", { count: tailored }),
+          email,
+        ]
+          .filter(Boolean)
+          .join(" · ")}
+      </Text>
+      {(manages || status) && (
+        <Group component="span" gap={6} mt={6}>
+          {manages && (
+            <Badge component="span" variant="light" tt="none">
+              {tr("company.accounts.manager")}
+            </Badge>
+          )}
+          {status && (
+            <Badge component="span" {...STATUS_LOOKS[status]} tt="none" className="text-foreground">
+              {tr(`company.accounts.state.${status}`, { date: until ?? "" })}
+            </Badge>
+          )}
+        </Group>
+      )}
+    </>
+  );
+
+  if (selection) {
+    return (
+      <li className="transition-colors hover:bg-muted has-[:checked]:bg-primary/5">
+        <Checkbox
+          checked={selection.checked}
+          disabled={selection.disabled}
+          onChange={(event) => selection.onChange(event.currentTarget.checked)}
+          label={person}
+          styles={{
+            labelWrapper: { minWidth: 0, flex: 1 },
+            inner: { margin: "14px 0 0 16px" },
+            label: { padding: "12px 16px 12px 12px", cursor: "pointer" },
+          }}
+        />
+      </li>
+    );
+  }
   return (
     <li className="flex items-center gap-3 pr-4 transition-colors hover:bg-muted">
       <Link to={profilesOf(employee.id)} className="min-w-0 flex-1 rounded-md py-3 pl-4">
-        <Text fw={600} className="wrap-anywhere">
-          {fullName}
-        </Text>
-        <Text size="sm" c="dimmed" className="wrap-anywhere">
-          {[
-            tr("company.employees.profiles", { count: profiles }),
-            tailored && tr("company.employeeTailoring.count", { count: tailored }),
-            email,
-          ]
-            .filter(Boolean)
-            .join(" · ")}
-        </Text>
-        {(manages || status) && (
-          <Group gap={6} mt={6}>
-            {manages && (
-              <Badge variant="light" tt="none">
-                {tr("company.accounts.manager")}
-              </Badge>
-            )}
-            {status && (
-              <Badge {...STATUS_LOOKS[status]} tt="none" className="text-foreground">
-                {tr(`company.accounts.state.${status}`, { date: until ?? "" })}
-              </Badge>
-            )}
-          </Group>
-        )}
+        {person}
       </Link>
       <Menu position="bottom-end" withinPortal shadow="md">
         <Menu.Target>
