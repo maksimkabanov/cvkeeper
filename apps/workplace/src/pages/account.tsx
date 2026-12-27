@@ -13,6 +13,7 @@ import {
 import { notifications } from "@mantine/notifications";
 import { LogOut } from "lucide-react";
 import { AuthService } from "@repo/api-client";
+import { isPasswordTooLong } from "@repo/ui/lib/password";
 import { useAuth } from "../components/auth-guard";
 import { LanguagePicker } from "../components/language-picker";
 import { Modal } from "../features/windows/windows";
@@ -212,6 +213,9 @@ function ChangePasswordForm({ email }: { email?: string }) {
     event.preventDefault();
     if (next.length < PASSWORD_MIN_LENGTH) {
       return setProblem({ field: "next", message: "account.password.tooShort" });
+    }
+    if (isPasswordTooLong(next)) {
+      return setProblem({ field: "next", message: "authCard.errorPasswordTooLong" });
     }
     if (next !== repeat) {
       return setProblem({ field: "repeat", message: "account.password.differ" });

@@ -20,7 +20,7 @@ describe('Password reset', () => {
     await login(email, NEW_PASSWORD).expect(200);
   });
 
-  it('refuses a wrong code and a short password', async () => {
+  it('refuses a wrong code, a short and a too long password', async () => {
     const email = 'refused@example.com';
     await addUser(email);
     await post('forgot-password', { email });
@@ -28,6 +28,7 @@ describe('Password reset', () => {
 
     await reset(email, wrong(code)).expect(400);
     await reset(email, code, '12345').expect(400);
+    await reset(email, code, 'x'.repeat(73)).expect(400);
     await login(email, PASSWORD).expect(200);
   });
 

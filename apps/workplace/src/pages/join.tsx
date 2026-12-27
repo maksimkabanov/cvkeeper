@@ -16,6 +16,7 @@ import {
 } from "@mantine/core";
 import { AuthService } from "@repo/api-client";
 import { LegalNotice } from "@repo/ui/components/auth-card";
+import { isPasswordTooLong } from "@repo/ui/lib/password";
 import { AccountEmailField } from "../features/account/account-email-field";
 import { AUTH_PATHS } from "../features/account/auth-pages";
 import { joinProblemOf, type JoinProblem } from "../features/company/join-problem";
@@ -130,6 +131,7 @@ function JoinForm({
     event.preventDefault();
     if (busy) return;
     if (password.length < PASSWORD_MIN_LENGTH) return setFailed("account.password.tooShort");
+    if (isPasswordTooLong(password)) return setFailed("authCard.errorPasswordTooLong");
     setBusy(true);
     setFailed(undefined);
     try {

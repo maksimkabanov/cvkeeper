@@ -5,10 +5,10 @@ import {
   IsOptional,
   IsString,
   MaxLength,
-  MinLength,
 } from 'class-validator';
 
 import { NormalizeEmail } from '../email';
+import { NewPassword } from '../new-password';
 
 export class SendCompanyInvitationDto {
   @ApiProperty({ description: 'Whom it is for, as in `api`', maxLength: 100 })
@@ -74,9 +74,7 @@ export class CompanyInvitationCodeDto {
 }
 
 export class AcceptCompanyInvitationDto extends CompanyInvitationCodeDto {
-  @ApiProperty({ minLength: 6, description: 'Of the account from now on' })
-  @IsString()
-  @MinLength(6)
+  @NewPassword()
   password!: string;
 
   @ApiPropertyOptional()

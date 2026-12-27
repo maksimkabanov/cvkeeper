@@ -37,6 +37,8 @@ per concern, in a folder of its own. Limits and lifetimes are constants next to 
 - Emails are stored trimmed and lower-cased: put `@NormalizeEmail()` on every email in a DTO and look users up with
   `findUserByEmail`. A write that sets `User.email` needs `.catch(rethrowTakenEmail)`: a check before it misses a
   parallel request.
+- Put `@NewPassword()` on a password that is being set, never on one that is checked, and `@CleanText()` on every other text a
+  person types and the database keeps.
 - To add a row only when there is none, use `createMany` with `skipDuplicates`: of two `upsert` at once Prisma fails one.
 - No session before the email is confirmed. So an account not confirmed in 7 days is deleted here alone, without
   telling `api`.

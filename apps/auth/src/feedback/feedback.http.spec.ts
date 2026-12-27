@@ -60,6 +60,14 @@ describe('Feedback', () => {
       data: { ...message, language: 'en', browser: 'Test Browser', ...data },
     });
 
+  it('leaves out of a message what the database refuses', async () => {
+    const user = await signedIn('nul@example.com');
+    await user.write({ ...message, text: ' The dates\0 overlap ' }).expect(204);
+    expect(fake.feedback.rows).toEqual([
+      expect.objectContaining({ text: message.text }),
+    ]);
+  });
+
   it('keeps the message with the page, the browser and the language', async () => {
     const user = await signedIn('writes@example.com');
     await user.write().expect(204);

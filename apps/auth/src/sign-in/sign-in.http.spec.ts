@@ -1,3 +1,5 @@
+import * as bcrypt from 'bcrypt';
+
 import { cookiesOf, PASSWORD, useAuthApp, wrong } from '../../test/auth-app';
 import { ANSWER_TIME_FLOOR_MS } from '../answer-time-floor';
 import { CREDENTIAL_ATTEMPTS_PER_WINDOW } from '../rate-limits';
@@ -41,12 +43,36 @@ describe('Sign-up and sign-in', () => {
       expect(answers.map(({ status }) => status).sort()).toEqual([201, 409]);
     });
 
-    it('refuses a password shorter than 6 characters', async () => {
+    // bcrypt leaves out what comes after 72 bytes
+    it.each([
+      ['a password shorter than 6 characters', { password: '12345' }],
+      ['a password over 72 bytes', { password: 'x'.repeat(73) }],
+      ['a password over 72 bytes in 37 letters', { password: 'п'.repeat(37) }],
+      ['a name over 200 characters', { name: 'x'.repeat(201) }],
+      ['a name of spaces', { name: '   ' }],
+    ])('refuses %s', async (_case, change) => {
+      const email = 'refused@example.com';
+      const valid = { name: 'Test User', email, password: PASSWORD };
+      await post('register', { ...valid, ...change }).expect(400);
+      expect(userOf(email)).toBeUndefined();
+    });
+
+    it('takes a password of 72 bytes', async () => {
       await post('register', {
         name: 'Test User',
-        email: 'short@example.com',
-        password: '12345',
-      }).expect(400);
+        email: 'longest@example.com',
+        password: 'п'.repeat(36),
+      }).expect(201);
+    });
+
+    it('leaves out of a name what the database refuses', async () => {
+      const email = 'nul@example.com';
+      await post('register', {
+        name: ' Test\0 User ',
+        email,
+        password: PASSWORD,
+      }).expect(201);
+      expect(userOf(email)?.name).toBe('Test User');
     });
   });
 
@@ -83,6 +109,14 @@ describe('Sign-up and sign-in', () => {
   });
 
   describe('login', () => {
+    it('takes a password from before the limit of 72 bytes', async () => {
+      const { id } = await addUser('long@example.com');
+      const password = 'x'.repeat(80);
+      fake.user.rows.find((row) => row.id === id)!.passwordHash =
+        await bcrypt.hash(password, 4);
+      await login('long@example.com', password).expect(200);
+    });
+
     it('keeps the tokens in httpOnly cookies, out of the body', async () => {
       await addUser('login@example.com');
       const answer = await login(' Login@Example.com ').expect(200);
