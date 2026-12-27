@@ -193,7 +193,7 @@ function createInMemoryPrisma() {
     job: { deleteMany: () => Promise.resolve({ count: 0 }) },
     resumeLink: { deleteMany: () => Promise.resolve({ count: 0 }) },
     userPreferences: { deleteMany: () => Promise.resolve({ count: 0 }) },
-    accountPlans: { findUnique: () => Promise.resolve(null) },
+    accountPlan: { findMany: () => Promise.resolve([]) },
     organizationManager: { deleteMany: () => Promise.resolve({ count: 0 }) },
     employee: { deleteMany: () => Promise.resolve({ count: 0 }) },
     profileRevision: { deleteMany: () => Promise.resolve({ count: 0 }) },

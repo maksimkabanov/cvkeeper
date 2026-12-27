@@ -6,10 +6,8 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { Test, type TestingModule } from '@nestjs/testing';
-import type { AccountPlansOrder } from '@repo/common-auth';
 import { AccessModule } from '../src/access/access.module';
 import { EntitlementsModule } from '../src/entitlements/entitlements.module';
-import { Entitlements } from '../src/entitlements/entitlements.service';
 import { FREE_PLAN } from '../src/entitlements/plans';
 import { PrismaModule } from '../src/prisma.module';
 import { PrismaService } from '../src/prisma.service';
@@ -24,6 +22,7 @@ import { SharedResumesService } from '../src/resume-links/shared-resumes.service
 import { UsersModule } from '../src/users/users.module';
 import { UsersService } from '../src/users/users.service';
 import { deleteUserData } from './delete-user-data';
+import { setPlans } from './set-plans';
 
 /** What the records of a user rely on Postgres for: locks, keys, order. */
 /** An account whose limits are its own. */
@@ -37,7 +36,6 @@ describe('records of a user (e2e)', () => {
   let users: UsersService;
   let prisma: PrismaService;
   let profiles: ProfileDataService;
-  let entitlements: Entitlements;
   let links: ResumeLinksService;
   let shared: SharedResumesService;
   let openLinks: OpenLinks;
@@ -76,7 +74,6 @@ describe('records of a user (e2e)', () => {
     prisma = app.get(PrismaService);
     profiles = app.get(ProfileDataService);
     openLinks = app.get(OpenLinks);
-    entitlements = app.get(Entitlements);
     links = app.get(ResumeLinksService);
     shared = app.get(SharedResumesService);
   });
@@ -94,7 +91,7 @@ describe('records of a user (e2e)', () => {
     await prisma.job.deleteMany({ where: { createdById } });
     await prisma.userPreferences.deleteMany({ where: { userId: createdById } });
     await prisma.usageCounter.deleteMany({ where: { userId: createdById } });
-    await prisma.accountPlans.deleteMany({ where: { limitsId: createdById } });
+    await prisma.accountPlan.deleteMany({ where: { limitsId: createdById } });
     await prisma.user.deleteMany({ where: { id: createdById } });
     await app.close();
   });
@@ -521,19 +518,12 @@ describe('records of a user (e2e)', () => {
 
   describe('plans', () => {
     it('allow more until their end, and delete nothing then', async () => {
-      const plans = [{ plan: 'PLUS', endsAt: null }];
-      const ended = [{ plan: 'PLUS', endsAt: new Date().toISOString() }];
-      const tell = (order: Pick<AccountPlansOrder, 'plans' | 'version'>) =>
-        entitlements.setPlans({ limitsId: userId, ...order });
-
       for (let i = 0; i < FREE_PLAN.profiles; i++) await addProfile();
       await expect(addProfile()).rejects.toThrow('profiles');
-      // The order of auth, sent by two containers at once
-      await Promise.all([1, 2].map(() => tell({ plans, version: 2 })));
-      await tell({ plans: [], version: 1 });
+      await setPlans(prisma, userId, [{ plan: 'PLUS', endsAt: null }]);
       await addProfile();
 
-      await tell({ plans: ended, version: 3 });
+      await setPlans(prisma, userId, [{ plan: 'PLUS', endsAt: new Date() }]);
       await expect(addProfile()).rejects.toThrow('profiles');
       const where = { createdById: userId };
       await expect(prisma.profileData.count({ where })).resolves.toBe(

@@ -27,7 +27,9 @@ import {
   TailorQueue,
 } from '../src/tailoring/tailor-queue';
 import { TailorWorker } from '../src/tailoring/tailor-worker';
+import type { PlanCode } from '../src/generated/client';
 import { deleteUserData } from './delete-user-data';
+import { setPlans } from './set-plans';
 
 const URL = '/api/tailorings';
 const COMPANY_URL = '/api/company/tailorings';
@@ -307,7 +309,7 @@ describe('the queue of vacancies (e2e)', () => {
     const PER_EMPLOYEE = 2;
     const SETTING = '/api/company/employees/tailoring';
 
-    const newTeam = async (plan?: string, perEmployee = PER_EMPLOYEE) => {
+    const newTeam = async (plan?: PlanCode, perEmployee = PER_EMPLOYEE) => {
       const owner = await newPerson();
       const { userId } = owner;
       const as =
@@ -331,13 +333,13 @@ describe('the queue of vacancies (e2e)', () => {
         where: { id: owner.profile.id },
         data: { organizationId },
       });
-      const setPlan = (version: number, ...plans: string[]) =>
-        app.get(Entitlements).setPlans({
-          limitsId: userId,
-          plans: plans.map((plan) => ({ plan, endsAt: null })),
-          version,
-        });
-      if (plan) await setPlan(1, plan);
+      const setPlan = (...plans: PlanCode[]) =>
+        setPlans(
+          prisma,
+          userId,
+          plans.map((plan) => ({ plan, endsAt: null })),
+        );
+      if (plan) await setPlan(plan);
       const set = (perEmployee: number) =>
         as(owner)('put', SETTING, { perEmployee });
       if (perEmployee) await set(perEmployee).expect(200);
@@ -513,7 +515,7 @@ describe('the queue of vacancies (e2e)', () => {
       expect((await ada.status()).enabled).toBe(false);
       await ada.ask().expect(403);
 
-      await setPlan(1, 'COMPANY_25');
+      await setPlan('COMPANY_25');
 
       expect((await ada.status()).enabled).toBe(true);
       await ada.ask().expect(202);

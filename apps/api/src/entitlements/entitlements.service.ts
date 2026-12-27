@@ -1,5 +1,5 @@
 import { ForbiddenException, Injectable } from '@nestjs/common';
-import type { Account, AccountPlansOrder } from '@repo/common-auth';
+import type { Account } from '@repo/common-auth';
 import { lockCompany, membershipOf } from '../access/membership';
 import { companiesOpenTo } from '../companies/companies-enabled';
 import type { Prisma } from '../generated/client';
@@ -73,15 +73,25 @@ type Allowance = FlowLimit & {
 };
 
 /** What tells the plan of an account. */
-type PlanTables = Pick<Prisma.TransactionClient, 'accountPlans' | 'user'>;
+type PlanTables = Pick<Prisma.TransactionClient, 'accountPlan' | 'user'>;
 
 /** The same with what a company lets its employees use. */
 type ShareTables = PlanTables & Pick<Prisma.TransactionClient, 'employee'>;
 
 type CompanyTables = Pick<
   Prisma.TransactionClient,
-  'organization' | 'accountPlans' | 'employee'
+  'organization' | 'accountPlan' | 'employee'
 >;
+
+/** Given and taken away by `AccountPlansService` of `src/auth`. */
+const plansUnder = (
+  limitsId: string,
+  db: Pick<Prisma.TransactionClient, 'accountPlan'>,
+) =>
+  db.accountPlan.findMany({
+    where: { limitsId },
+    select: { plan: true, endsAt: true },
+  });
 
 /**
  * The one place that knows what a user may do. Features ask it instead of
@@ -240,10 +250,9 @@ export class Entitlements {
 
   private async individualPlans(
     { limitsId }: Pick<Account, 'limitsId'>,
-    db: Pick<Prisma.TransactionClient, 'accountPlans'> = this.prisma,
+    db: Pick<Prisma.TransactionClient, 'accountPlan'> = this.prisma,
   ) {
-    const row = await db.accountPlans.findUnique({ where: { limitsId } });
-    return heldPlans(row?.plans, INDIVIDUAL_PLANS);
+    return heldPlans(await plansUnder(limitsId, db), INDIVIDUAL_PLANS);
   }
 
   /** Whether the account has a plan of a company now, with a company or not. */
@@ -255,7 +264,7 @@ export class Entitlements {
 
   private async hasCompanyPlan(
     limitsId: string,
-    db: Pick<Prisma.TransactionClient, 'accountPlans'>,
+    db: Pick<Prisma.TransactionClient, 'accountPlan'>,
   ): Promise<boolean> {
     return (await this.companyPlans(limitsId, db)).plan !== 'FREE';
   }
@@ -263,37 +272,16 @@ export class Entitlements {
   /** By `Organization.limitsId`. */
   private async companyPlans(
     limitsId: string,
-    db: Pick<Prisma.TransactionClient, 'accountPlans'> = this.prisma,
+    db: Pick<Prisma.TransactionClient, 'accountPlan'> = this.prisma,
   ) {
-    const row = await db.accountPlans.findUnique({ where: { limitsId } });
-    return heldPlans(row?.plans, COMPANY_PLANS);
+    return heldPlans(await plansUnder(limitsId, db), COMPANY_PLANS);
   }
 
   private async companyLimits(
     limitsId: string,
-    db: Pick<Prisma.TransactionClient, 'accountPlans'>,
+    db: Pick<Prisma.TransactionClient, 'accountPlan'>,
   ): Promise<CompanyLimits> {
     return COMPANY_PLANS[(await this.companyPlans(limitsId, db)).plan];
-  }
-
-  /**
-   * Remembers what `auth` says of the plans of an account. Safe to repeat; an
-   * order older than the one known changes nothing.
-   */
-  async setPlans({
-    limitsId,
-    plans,
-    version,
-  }: AccountPlansOrder): Promise<void> {
-    const { count } = await this.prisma.accountPlans.createMany({
-      data: [{ limitsId, plans, version }],
-      skipDuplicates: true,
-    });
-    if (count) return;
-    await this.prisma.accountPlans.updateMany({
-      where: { limitsId, version: { lt: version } },
-      data: { plans, version },
-    });
   }
 
   /** How many of these the account has now. */
@@ -408,7 +396,7 @@ export class Entitlements {
   }
 
   private async nameLimit(
-    db: Pick<Prisma.TransactionClient, 'accountPlans'>,
+    db: Pick<Prisma.TransactionClient, 'accountPlan'>,
     account: Account,
   ): Promise<number> {
     return INDIVIDUAL_PLANS[(await this.individualPlans(account, db)).plan]
@@ -440,7 +428,7 @@ export class Entitlements {
 
   private async limitsOfCompany(
     id: string,
-    db: Pick<CompanyTables, 'organization' | 'accountPlans'>,
+    db: Pick<CompanyTables, 'organization' | 'accountPlan'>,
   ): Promise<CompanyLimits> {
     const { limitsId } = await db.organization.findUniqueOrThrow({
       where: { id },

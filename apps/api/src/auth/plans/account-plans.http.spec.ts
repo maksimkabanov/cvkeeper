@@ -1,20 +1,13 @@
-import { JwtService } from '@nestjs/jwt';
-import type { AccountPlansClaims, CompanyMembership } from '@repo/common-auth';
+import type { CompanyMembership } from '@repo/common-auth';
 import request from 'supertest';
 
 import { cookiesOf, PASSWORD, useAuthApp } from '../../../test/auth/auth-app';
-import { PlansDeliveryService } from './plans-delivery.service';
-
-type Order = AccountPlansClaims & { sub: string };
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 describe('/api/auth/admin/users/:id/plan', () => {
   const auth = useAuthApp();
   const { fake } = auth;
-  let apiAnswer: number;
-  /** What the api was told, by tokens it would accept. */
-  let orders: Order[];
   let cookies: string[];
   /** The accounts with a company, as the api knows them; undefined when it is away. */
   let companies: CompanyMembership[] | undefined;
@@ -31,35 +24,21 @@ describe('/api/auth/admin/users/:id/plan', () => {
   });
 
   beforeEach(() => {
-    apiAnswer = 204;
-    orders = [];
     companies = [];
     jest.spyOn(globalThis, 'fetch').mockImplementation((url, init) => {
-      if ((url as string).endsWith('/internal/company-memberships')) {
-        const { userIds } = JSON.parse(init!.body as string) as {
-          userIds: string[];
-        };
-        return Promise.resolve(
-          companies
-            ? Response.json(
-                companies.filter(({ userId }) => userIds.includes(userId)),
-              )
-            : new Response(null, { status: 503 }),
-        );
-      }
-      expect(new URL(url as string).pathname).toBe('/internal/account-plans');
-      expect(init?.method).toBe('PUT');
-      const token = new Headers(init?.headers)
-        .get('Authorization')!
-        .replace('Bearer ', '');
-      orders.push(
-        new JwtService({}).verify<Order>(token, {
-          publicKey: process.env.JWT_PUBLIC_KEY,
-          algorithms: ['RS256'],
-          audience: 'account-plans',
-        }),
+      expect(new URL(url as string).pathname).toBe(
+        '/internal/company-memberships',
       );
-      return Promise.resolve(new Response(null, { status: apiAnswer }));
+      const { userIds } = JSON.parse(init!.body as string) as {
+        userIds: string[];
+      };
+      return Promise.resolve(
+        companies
+          ? Response.json(
+              companies.filter(({ userId }) => userIds.includes(userId)),
+            )
+          : new Response(null, { status: 503 }),
+      );
     });
   });
 
@@ -73,6 +52,12 @@ describe('/api/auth/admin/users/:id/plan', () => {
     send('put', `${id}/plan`, as).send(body);
   const take = (id: string, plan = 'PLUS', as = cookies) =>
     send('delete', `${id}/plan?plan=${plan}`, as);
+
+  /** What the limits are read from, of all kinds. */
+  const stored = (limitsId: string) =>
+    fake.accountPlan.rows
+      .filter((row) => row.limitsId === limitsId)
+      .map(({ plan, endsAt }) => ({ plan, endsAt }));
 
   /** The plans of the account in the list of the admin. */
   const listed = async (email: string) => (await account(email)).plans;
@@ -108,19 +93,6 @@ describe('/api/auth/admin/users/:id/plan', () => {
 
     await take(id).expect(204);
     expect(await listed('anna@example.com')).toEqual([]);
-
-    expect(orders).toEqual([
-      expect.objectContaining({
-        sub: id,
-        version: 1,
-        plans: [{ plan: 'AI', endsAt }],
-      }),
-      expect.objectContaining({
-        version: 2,
-        plans: [{ plan: 'PLUS', endsAt: null }],
-      }),
-      expect.objectContaining({ version: 3, plans: [] }),
-    ]);
   });
 
   it('shows an ended plan no more', async () => {
@@ -138,24 +110,8 @@ describe('/api/auth/admin/users/:id/plan', () => {
     const { id } = await auth.addUser('again@example.com');
     fake.account.rows.find((row) => row.id === id)!.limitsId = 'first-id';
     await give(id, { plan: 'PLUS' }).expect(200);
-    expect(orders).toEqual([expect.objectContaining({ sub: 'first-id' })]);
+    expect(stored('first-id')).toHaveLength(1);
     expect(await listed('again@example.com')).toHaveLength(1);
-  });
-
-  it('tells the api later when it does not answer', async () => {
-    const { id } = await auth.addUser('later@example.com');
-    apiAnswer = 503;
-    await give(id, { plan: 'PLUS' }).expect(200);
-
-    apiAnswer = 204;
-    const delivery = auth.app().get(PlansDeliveryService);
-    await delivery.deliverPending();
-    await delivery.deliverPending();
-    // Refused, then confirmed, then nothing left to tell
-    expect(orders.map(({ sub, version }) => [sub, version])).toEqual([
-      [id, 1],
-      [id, 1],
-    ]);
   });
 
   it.each([
@@ -166,7 +122,7 @@ describe('/api/auth/admin/users/:id/plan', () => {
   ])('refuses %s', async (_, body) => {
     const { id } = fake.account.rows[0];
     await give(id, body).expect(400);
-    expect(orders).toEqual([]);
+    expect(stored(id)).toEqual([]);
   });
 
   it('gives the owner a plan for the company, apart from an own one', async () => {
@@ -182,18 +138,16 @@ describe('/api/auth/admin/users/:id/plan', () => {
     await give(id, { plan: 'COMPANY_100' }).expect(200);
     const company = { plan: 'COMPANY_100', endsAt: null };
     expect(await listed('owner@example.com')).toEqual([company]);
-    // The api is told both and reads the kind the account has
+    // Both stay, and the limits read the kind the account has
     const alone = { plan: 'AI', endsAt: null };
-    expect(orders.at(-1)!.plans).toHaveLength(2);
-    expect(orders.at(-1)!.plans).toEqual(
-      expect.arrayContaining([alone, company]),
-    );
+    expect(stored(id)).toHaveLength(2);
+    expect(stored(id)).toEqual(expect.arrayContaining([alone, company]));
 
     // As a page would that was loaded before there was a company
     await take(id, 'AI').expect(409);
     await take(id, 'COMPANY_100').expect(204);
     expect(await listed('owner@example.com')).toEqual([]);
-    expect(orders.at(-1)!.plans).toEqual([alone]);
+    expect(stored(id)).toEqual([alone]);
   });
 
   it('shows a plan that waits for a company, and takes only it away', async () => {
@@ -209,7 +163,7 @@ describe('/api/auth/admin/users/:id/plan', () => {
     await take(id, 'COMPANY_25').expect(204);
 
     expect(await listed('waiting@example.com')).toEqual([alone]);
-    expect(orders.at(-1)!.plans).toEqual([alone]);
+    expect(stored(id)).toEqual([alone]);
   });
 
   it.each([
@@ -236,7 +190,7 @@ describe('/api/auth/admin/users/:id/plan', () => {
     }
     const { body } = await give(id, { plan }).expect(409);
     expect(body).toMatchObject({ code });
-    expect(orders).toEqual([]);
+    expect(stored(id)).toEqual([]);
   });
 
   it('gives nothing while it cannot ask whose the account is', async () => {
@@ -244,7 +198,7 @@ describe('/api/auth/admin/users/:id/plan', () => {
     companies = undefined;
     await give(id, { plan: 'PLUS' }).expect(503);
     await take(id).expect(503);
-    expect(orders).toEqual([]);
+    expect(stored(id)).toEqual([]);
     // The list stays of use, and tells that it does not know
     const { body } = await request(auth.server())
       .get('/api/auth/admin/users')
@@ -262,6 +216,6 @@ describe('/api/auth/admin/users/:id/plan', () => {
     await take(id, 'PLUS', user).expect(403);
     await give('nobody', { plan: 'AI' }).expect(404);
     await take('nobody').expect(404);
-    expect(orders).toEqual([]);
+    expect(stored(id)).toEqual([]);
   });
 });

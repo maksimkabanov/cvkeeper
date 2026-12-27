@@ -1,7 +1,6 @@
 import { generateKeyPairSync } from 'node:crypto';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
-import type { HeldPlan } from '@repo/common-auth';
 import { sign } from 'jsonwebtoken';
 import request from 'supertest';
 import { lockCompany } from '../src/access/membership';
@@ -15,12 +14,13 @@ import { configureApp } from '../src/configure-app';
 import { Entitlements } from '../src/entitlements/entitlements.service';
 import { COMPANY_PLANS } from '../src/entitlements/plans';
 import type { PlanDto } from '../src/entitlements/plan.dto';
-import type { Prisma } from '../src/generated/client';
+import type { PlanCode, Prisma } from '../src/generated/client';
 import { PrismaService } from '../src/prisma.service';
 import { RendererClient } from '../src/prints/renderer-client';
 import { LINKS_LIMIT_MAX } from '../src/resume-links/dto/resume-link.dto';
 import { UsersService } from '../src/users/users.service';
 import { deleteUserData } from './delete-user-data';
+import { setPlans } from './set-plans';
 
 const COMPANY = '/api/company';
 const EMPLOYEES = '/api/company/employees';
@@ -70,14 +70,10 @@ describe('companies (e2e)', () => {
     };
   };
 
-  /** What `auth` says of the plans; by the `limitsId` of the owner. */
-  const setPlans = (limitsId: string, plans: HeldPlan[], version = 1) =>
-    app.get(Entitlements).setPlans({ limitsId, plans, version });
-
   /** With a plan, as the limits without one are too low for most tests. */
-  const newOwner = async (plan = 'COMPANY_25') => {
+  const newOwner = async (plan: PlanCode = 'COMPANY_25') => {
     const owner = await newPerson();
-    await setPlans(owner.userId, [{ plan, endsAt: null }]);
+    await setPlans(prisma, owner.userId, [{ plan, endsAt: null }]);
     const { body } = await owner.send('post', COMPANY, NEW_COMPANY).expect(201);
     return { ...owner, organizationId: (body as { id: string }).id };
   };
@@ -122,7 +118,7 @@ describe('companies (e2e)', () => {
     await prisma.resumeLink.deleteMany({
       where: { createdById: { startsWith } },
     });
-    await prisma.accountPlans.deleteMany({
+    await prisma.accountPlan.deleteMany({
       where: { limitsId: { startsWith } },
     });
     await prisma.usageCounter.deleteMany({
@@ -164,7 +160,7 @@ describe('companies (e2e)', () => {
     it('holds for profiles added and renamed at the same moment', async () => {
       const person = await newPerson();
       // Room for all these profiles: the limit of names is the same in every plan
-      await setPlans(person.userId, [{ plan: 'PLUS', endsAt: null }]);
+      await setPlans(prisma, person.userId, [{ plan: 'PLUS', endsAt: null }]);
       const ids: string[] = [];
       for (let i = 0; i < 9; i += 1) {
         const { body } = await add(person, ' Ann  Lee').expect(201);
@@ -217,22 +213,25 @@ describe('companies (e2e)', () => {
     expect(await stranger.company()).toEqual({ enabled: false });
     await stranger.send('post', COMPANY, NEW_COMPANY).expect(404);
 
-    const past = '2026-01-01T00:00:00.000Z';
+    const past = new Date('2026-01-01T00:00:00.000Z');
     const late = await newPerson();
-    await setPlans(late.userId, [{ plan: 'COMPANY_25', endsAt: past }]);
-    await setPlans(stranger.userId, [{ plan: 'AI', endsAt: null }]);
+    await setPlans(prisma, late.userId, [{ plan: 'COMPANY_25', endsAt: past }]);
+    await setPlans(prisma, stranger.userId, [{ plan: 'AI', endsAt: null }]);
     for (const person of [late, stranger]) {
       expect(await person.company()).toEqual({ enabled: false });
       await person.send('post', COMPANY, NEW_COMPANY).expect(404);
     }
 
     const invited = await newPerson();
-    await setPlans(invited.userId, [{ plan: 'COMPANY_25', endsAt: null }]);
+    await setPlans(prisma, invited.userId, [
+      { plan: 'COMPANY_25', endsAt: null },
+    ]);
     expect(await invited.company()).toEqual({ enabled: true });
     await invited.send('post', COMPANY, NEW_COMPANY).expect(201);
     // The company outlives its plan
-    const ended = [{ plan: 'COMPANY_25', endsAt: past }];
-    await setPlans(invited.userId, ended, 2);
+    await setPlans(prisma, invited.userId, [
+      { plan: 'COMPANY_25', endsAt: past },
+    ]);
     expect(await invited.company()).toMatchObject({
       enabled: true,
       company: { name: 'Acme' },
@@ -479,15 +478,15 @@ describe('companies (e2e)', () => {
   it('has the plan of the company, not the one its owner had alone', async () => {
     const owner = await newPerson();
     const { userId } = owner;
-    const ai = { plan: 'AI', endsAt: null };
-    await setPlans(userId, [ai]);
+    const ai = { plan: 'AI' as const, endsAt: null };
+    await setPlans(prisma, userId, [ai]);
     await owner.send('post', COMPANY, NEW_COMPANY).expect(201);
     const { organizationId } = await prisma.user.findUniqueOrThrow({
       where: { id: userId },
     });
     const manager = await newColleague(organizationId!, true);
     // An employee may have had a plan too, under an id of their own
-    await setPlans(manager.userId, [ai]);
+    await setPlans(prisma, manager.userId, [ai]);
     const shown = async () => {
       const { body } = await manager.send('get', '/api/plan').expect(200);
       return body as PlanDto;
@@ -503,11 +502,11 @@ describe('companies (e2e)', () => {
       },
     });
 
-    const endsAt = new Date(Date.now() + 60_000).toISOString();
-    await setPlans(userId, [ai, { plan: 'COMPANY_100', endsAt }], 2);
+    const endsAt = new Date(Date.now() + 60_000);
+    await setPlans(prisma, userId, [ai, { plan: 'COMPANY_100', endsAt }]);
     expect(await shown()).toMatchObject({
       plan: 'COMPANY_100',
-      endsAt,
+      endsAt: endsAt.toISOString(),
       limits: {
         employees: { limit: COMPANY_100.employees },
         aiActions: COMPANY_100.aiActions,
@@ -525,8 +524,8 @@ describe('companies (e2e)', () => {
         fullName: `Person ${index}`,
       })),
     });
-    const endsAt = new Date(Date.now() - 1).toISOString();
-    await setPlans(userId, [{ plan: 'COMPANY_100', endsAt }], 2);
+    const endsAt = new Date(Date.now() - 1);
+    await setPlans(prisma, userId, [{ plan: 'COMPANY_100', endsAt }]);
 
     const { body } = await owner.send('get', EMPLOYEES).expect(200);
     const { items, limit } = body as EmployeeListDto;
@@ -1232,7 +1231,7 @@ describe('companies (e2e)', () => {
       expect(await prisma.user.count({ where: { id: userId } })).toBe(0);
     });
 
-    it.each([undefined, 'account-plans'])(
+    it.each([undefined, 'sharing-block'])(
       'are not opened with a token for %p',
       async (audience) => {
         const { claims } = await newTeam();

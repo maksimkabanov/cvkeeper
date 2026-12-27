@@ -34,10 +34,10 @@ of emoji, but for fields named `...password`, which are only hashed. A text that
 - What a user may do is asked of `Entitlements` (`src/entitlements`) only, never of a plan or a constant. A refusal is a
   `LimitReachedException`.
 - What each plan allows is in `plans.ts`. A later plan of `INDIVIDUAL_PLANS` must allow nothing less than the one before:
-  of several plans an account has the last one counts. `src/auth` decides who has which plan and tells it here
-  (`AccountPlans`, kept by `limitsId`); no job ends a plan, `heldPlans` looks at the clock. At the end nothing is deleted.
-- `COMPANY_PLANS` are the same for companies, all whose people have the plan of the company. Its owner has the same `limitsId`, so a
-  row of `AccountPlans` may hold plans of both kinds: `heldPlans` reads one kind and leaves the other out.
+  of several plans an account has the last one counts. `AccountPlansService` of `src/auth` alone decides who has
+  which plan (`AccountPlan`, kept by `limitsId`), and `Entitlements` alone reads it for the limits; no job ends a plan, `heldPlans` looks at the clock. At the end nothing is deleted.
+- `COMPANY_PLANS` are the same for companies, all whose people have the plan of the company. Its owner has the same `limitsId`, so
+  plans of both kinds may stand under it: `heldPlans` reads one kind and leaves the other out.
 - `COMPANY_PLANS.FREE` is what a company has without a plan or after its end. Its paid calls are one for each of its 5 employees,
   little more than a person has on Free: with more, anyone could make a company to get them.
 - The names of people in the profiles of an individual have a limit too (`names`), once everybody may make a company

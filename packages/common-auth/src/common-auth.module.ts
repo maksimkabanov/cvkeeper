@@ -3,10 +3,6 @@ import { PassportModule } from "@nestjs/passport";
 import { CommonJwtStrategy } from "./jwt.strategy";
 import { CommonJwtAuthGuard } from "./guards";
 import {
-  AccountPlansGuard,
-  AccountPlansStrategy,
-} from "./account-plans.strategy";
-import {
   CompanyAccountGuard,
   CompanyAccountStrategy,
 } from "./company-account.strategy";
@@ -43,8 +39,6 @@ import {
     ProductStepsGuard,
     SharingBlockStrategy,
     SharingBlockGuard,
-    AccountPlansStrategy,
-    AccountPlansGuard,
     CompanyAccountStrategy,
     CompanyAccountGuard,
     CompanyInvitationStrategy,
@@ -58,7 +52,6 @@ import {
     LimitsResetGuard,
     ProductStepsGuard,
     SharingBlockGuard,
-    AccountPlansGuard,
     CompanyAccountGuard,
     CompanyInvitationGuard,
     CompanyMembershipsGuard,

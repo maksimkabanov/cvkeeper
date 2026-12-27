@@ -114,11 +114,10 @@ After a dump is restored, `src/delete-accounts-again.ts` deletes again the accou
 
 ## Plans
 
-- `AccountPlansService` is the only place that changes who has which plan, always after `startChange`: it writes the order
-  for the api in the same transaction, and `PlansDeliveryService` repeats it until the api confirms. The api enforces the
-  limits.
+- `AccountPlansService` is the only place that changes who has which plan, always after `lockPlans`, so that the changes
+  of one account wait for each other. `Entitlements` reads the same table and enforces the limits: a change holds at once.
 - A company has the `limitsId` of its owner, so its plans (`COMPANY_PLANS` of `plans.ts`) and those the owner had alone stand side by
-  side there. A change touches one kind only (`planCodes`), and the api reads the kind that fits. `assertPlanFits` refuses
+  side there. A change touches one kind only (`planCodes`), and `heldPlans` reads the kind that fits. `assertPlanFits` refuses
   (409) a plan of the other kind; only the owner gets one for the company. An invitation is the exception: a person without a
   company accepts a plan of one too, unless companies are off in the api (`areOpen`), as the plan lets them make it. The admin
   sees such a plan and can take it away; no link for a company is made while companies are off.

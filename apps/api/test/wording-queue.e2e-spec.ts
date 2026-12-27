@@ -19,6 +19,7 @@ import { ResumeTailor, TailoringError } from '../src/tailoring/resume-tailor';
 import { TailorQueue } from '../src/tailoring/tailor-queue';
 import type { WordingInput } from '../src/tailoring/wording';
 import { WordingWorker } from '../src/tailoring/wording-worker';
+import { setPlans } from './set-plans';
 
 const requirement = (id: string, status: string) => ({
   id,
@@ -218,11 +219,7 @@ describe('wording what a profile lacks (e2e)', () => {
     const { id: organizationId } = await prisma.organization.create({
       data: { name: 'Acme', limitsId, employeeTailorings: 2 },
     });
-    await app.get(Entitlements).setPlans({
-      limitsId,
-      plans: [{ plan: 'COMPANY_25', endsAt: null }],
-      version: 1,
-    });
+    await setPlans(prisma, limitsId, [{ plan: 'COMPANY_25', endsAt: null }]);
     await prisma.user.update({
       where: { id: userId },
       data: { organizationId },
