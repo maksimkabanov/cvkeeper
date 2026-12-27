@@ -232,16 +232,15 @@ key is wrong, it lets sign-ups through and logs `Captcha not checked`.
 ## Reading resume files
 
 `api` sends an uploaded resume to the Claude API of Anthropic, which turns it into a profile. Without `ANTHROPIC_API_KEY`
-the feature is off. Tailoring to a vacancy uses the same key and is on only with `TAILORING_ENABLED=true` besides it.
+the feature is off, and so is tailoring to a vacancy, which uses the same key.
 
-The privacy policy names both uses of Anthropic: the version that does must be published before either is turned on. Set
+The privacy policy names both uses of Anthropic: the version that does must be published before the key is set. Set
 up once:
 
 1. In the [Claude Console](https://platform.claude.com/) create the workspace `cvkeeper` and set its monthly spend limit.
    This is the cap on the whole cost; the limits per user are in `api`.
 2. Create an API key in that workspace.
-3. In `deploy/.env` set `ANTHROPIC_API_KEY=<the key>`, and `TAILORING_ENABLED=true` for tailoring. The deployer applies it
-   within a minute.
+3. In `deploy/.env` set `ANTHROPIC_API_KEY=<the key>`. The deployer applies it within a minute.
 
 When the credit or a spend limit runs out, users are told to try later, their use and attempt are given back, and Sentry
 gets the error `AiBillingProblem` with the operation `read-resume-file` or `tailor-resume`. Pay or raise the limit in the
@@ -326,8 +325,8 @@ and shares nothing with production: its own checkout, database, keys and tunnel.
 - Mail stays in Mailpit: `ssh -L 8026:127.0.0.1:8026 deploy@<IP>`, then `http://localhost:8026`.
 - The data is made up, never a copy of production, so there are no backups.
 - Every service has limits of CPU and memory, so staging cannot take the server from production.
-- Tailoring to a vacancy is on (`TAILORING_ENABLED`), but works only once `ANTHROPIC_API_KEY` is in `.env`: a key of
-  a workspace of its own with a small spend limit, never the key of production, whose limit staging would use up.
+- Reading files and tailoring to a vacancy work once `ANTHROPIC_API_KEY` is in `.env`: a key of a
+  workspace of its own with a small spend limit, never the key of production, whose limit staging would use up.
 - Companies are on (`COMPANIES_ENABLED`). Production leaves it unset, or sets `invited` to open them only to
   those who accept an invitation to a plan of a company (item 6 of `docs/roadmap.md`).
 - Links in emails and the addresses the site gives to search engines name production: they are written in the code.
@@ -500,33 +499,6 @@ git checkout origin/production -- db-roles.sh ../db-roles.sql && ./db-roles.sh
 It makes the role, hands it what is in the database and writes the password into `.env`; the deployer goes on within a
 minute. If it says `lock timeout`, run it again. Afterwards keep a new copy of `.env` somewhere safe.
 
-## Moving the accounts of the former service auth
-
-Once per stack that had it, **before** its deployer takes the first commit in which `api` has the accounts, or `api` answers as
-if nobody had one. Sign-in is away for some minutes, so pick a quiet hour and make a dump first
-(`docker compose exec backup /backup.sh`). In the `deploy` folder:
-
-1. `docker compose stop deployer`, then merge (staging) or release (production) the commit and wait for its images.
-2. Put `deploy/move-accounts.sh` of that commit into the folder from your own machine (the checkout belongs to the deployer, so
-   `git fetch` is refused on the server) and run `sh move-accounts.sh <commit>` with the full hash. It stops `auth`, adds the
-   tables, copies everything in one transaction, sessions too, compares both databases and starts the deployer, which rolls out
-   the new version. If anything fails it empties the new tables and starts `auth` again.
-3. Once the new version runs, take out of `.env` what nothing reads any more. The server has no Node, so it runs in the image of
-   `api`; it prints names only and keeps the file as it was in `~/env-backups`:
-
-   ```bash
-   mkdir -p -m 700 ~/env-backups
-   docker run --rm --network none --user "$(id -u):$(id -g)" -v "$PWD/../scripts:/scripts:ro" -v "$PWD:/deploy" -v ~/env-backups:/backup -e ENV_BACKUP=/backup --entrypoint node "$(docker compose ps --format '{{.Image}}' api)" /scripts/env.mjs tidy /deploy
-   ```
-
-4. The dumps of `cvkeeper_auth` are no longer rotated, and hold emails and password hashes. Within a month, once nobody needs to go
-   back, drop the database and delete `backups/*/cvkeeper_auth-*`: the privacy policy promises that deleted data leaves the
-   backups within 6 months.
-
-To go back, the branch of the stack has to return to a commit whose compose file still has `auth`: `IMAGE_TAG` alone does not
-bring the service back. That file also needs `AUTH_DB_PASSWORD`, which is in the copy kept by the third step. What
-people changed since is only in the new database. `cvkeeper_auth` stays until it is dropped by hand.
-
 ## Day to day
 
 Run these in `~/cvkeeper-deploy/deploy`:
@@ -573,8 +545,8 @@ Run these in `~/cvkeeper-deploy/deploy`:
   IMAGE_TAG=main docker compose run --rm --no-deps -T api node_modules/.bin/prisma migrate resolve --applied 0_baseline
   ```
 
-  The old migrations drop what later versions no longer keep. A dump from before `20261227200000_accounts` holds no accounts:
-  they are in the dump of `cvkeeper_auth` of the same day.
+  The old migrations drop what later versions no longer keep. A dump from before `20261227200000_accounts` holds no accounts,
+  and the dumps of `cvkeeper_auth` that did are deleted.
 
   A dump also brings back the accounts deleted after it was made. Save their ids from the api database **before**
   restoring (if that database is lost, so are the ids):
