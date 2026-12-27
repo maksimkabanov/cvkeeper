@@ -128,9 +128,19 @@ describe('prints HTTP API', () => {
 
   const print = () =>
     request(app.getHttpServer())
-      .post(URL)
+      .post(`${URL}/jobs`)
       .set('Cookie', `access_token=${token}`)
       .send(BODY);
+  const ask = (path: string) =>
+    request(app.getHttpServer())
+      .get(`${URL}/jobs/${path}`)
+      .set('Cookie', `access_token=${token}`);
+  /** Asks for a print and waits for its end. */
+  const printed = async () => {
+    const { body } = await print().expect(202);
+    const { id } = body as { id: string };
+    return (await ask(id).expect(200)).body as { id: string };
+  };
   const allowance = async () => {
     const { body } = await request(app.getHttpServer())
       .get(URL)
@@ -186,14 +196,18 @@ describe('prints HTTP API', () => {
 
   it('needs a signed-in user', async () => {
     await request(app.getHttpServer()).get(URL).expect(401);
-    await request(app.getHttpServer()).post(URL).send(BODY).expect(401);
+    await request(app.getHttpServer())
+      .post(`${URL}/jobs`)
+      .send(BODY)
+      .expect(401);
     expect(renderer).not.toHaveBeenCalled();
   });
 
   it("gives the renderer's PDF and counts it", async () => {
     expect(await allowance()).toEqual({ limit, days, remaining: limit });
 
-    const response = await print()
+    const { id } = await printed();
+    const response = await ask(`${id}/pdf`)
       .expect(200)
       .expect('Content-Type', 'application/pdf')
       .expect('Content-Disposition', DISPOSITION);
@@ -241,86 +255,73 @@ describe('prints HTTP API', () => {
       delete process.env.COMPANIES_ENABLED;
     });
 
-    const printAs = (path: string, name: unknown) =>
+    const printAs = (name: unknown) =>
       request(app.getHttpServer())
-        .post(`${URL}${path}`)
+        .post(`${URL}/jobs`)
         .set('Authorization', `Bearer ${token}`)
         .send({ ...BODY, data: { basics: { name } } });
 
-    it.each(['', '/jobs'])(
-      'refuses one more at %p and does not count it',
-      async (path) => {
-        const { body } = await printAs(path, 'Bob').expect(403);
+    it('refuses one more and does not count it', async () => {
+      const { body } = await printAs('Bob').expect(403);
 
-        expect(body).toMatchObject({
-          code: 'LIMIT_REACHED',
-          metric: 'names',
-          limit: 3,
-        });
-        expect(jobs).toEqual([]);
-        expect(await allowance()).toMatchObject({ remaining: limit });
-      },
-    );
+      expect(body).toMatchObject({
+        code: 'LIMIT_REACHED',
+        metric: 'names',
+        limit: 3,
+      });
+      expect(jobs).toEqual([]);
+      expect(await allowance()).toMatchObject({ remaining: limit });
+    });
 
     it.each([' ANN ', '', undefined])('prints the name %p', async (name) => {
-      await printAs('', name).expect(200);
+      await printAs(name).expect(202);
     });
 
     it('prints a name that is not saved while there is room for it', async () => {
       savedNames = ['Ann', 'ann', 'Anna'];
-      await printAs('', 'Bob').expect(200);
+      await printAs('Bob').expect(202);
     });
 
     it('prints any name while there are no company accounts', async () => {
       delete process.env.COMPANIES_ENABLED;
-      await printAs('', 'Bob').expect(200);
+      await printAs('Bob').expect(202);
     });
   });
 
-  it('prints through the queue', async () => {
-    const as = (user: string) => {
-      const other = sign({ sub: user }, keys.privateKey, {
-        algorithm: 'RS256',
-      });
-      return (path: string) =>
-        request(app.getHttpServer())
-          .get(`${URL}/jobs/${path}`)
-          .set('Authorization', `Bearer ${other}`);
-    };
-    const { body } = await request(app.getHttpServer())
-      .post(`${URL}/jobs`)
-      .set('Authorization', `Bearer ${token}`)
-      .send(BODY)
-      .expect(202);
-    const { id } = body as { id: string };
-
-    const mine = as('user-a');
-    const { body: job } = await mine(id).expect(200);
-    expect(job).toEqual({ id, status: 'DONE' });
-    const response = await mine(`${id}/pdf`)
-      .expect(200)
-      .expect('Content-Disposition', DISPOSITION);
-    expect((response.body as Buffer).toString()).toBe(PDF);
-
-    await as('user-b')(id).expect(404);
-    await as('user-b')(`${id}/pdf`).expect(404);
+  it('shows a print to its user only', async () => {
+    const { id } = await printed();
+    const other = sign({ sub: 'user-b' }, keys.privateKey, {
+      algorithm: 'RS256',
+    });
+    for (const path of [id, `${id}/pdf`]) {
+      await request(app.getHttpServer())
+        .get(`${URL}/jobs/${path}`)
+        .set('Authorization', `Bearer ${other}`)
+        .expect(404);
+    }
   });
 
   it('tells a refusal of the renderer and does not count it', async () => {
     used(3);
     renderer.mockResolvedValue(Response.json({}, { status: 400 }));
 
-    await print().expect(422);
+    expect(await printed()).toMatchObject({
+      status: 'FAILED',
+      problem: 'REFUSED',
+    });
 
     expect(renderer).toHaveBeenCalledTimes(1);
     expect(counter?.value).toBe(3);
   });
 
-  it('answers 503 and does not count when the renderer is away', async () => {
+  it('fails and does not count when the renderer is away', async () => {
     used(3);
     renderer.mockRejectedValue(new TypeError('fetch failed'));
 
-    await print().expect(503);
+    expect(await printed()).toMatchObject({
+      status: 'FAILED',
+      problem: 'FAILED',
+    });
 
     expect(renderer).toHaveBeenCalledTimes(2);
     expect(counter?.value).toBe(3);

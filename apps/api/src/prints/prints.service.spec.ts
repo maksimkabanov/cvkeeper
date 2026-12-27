@@ -1,15 +1,8 @@
-import {
-  NotFoundException,
-  ServiceUnavailableException,
-  UnprocessableEntityException,
-} from '@nestjs/common';
-import { reportError } from '@repo/error-reporting';
+import { NotFoundException } from '@nestjs/common';
 import type { Entitlements } from '../entitlements/entitlements.service';
 import { AWAY_MS, type PrintQueue } from './print-queue';
 import type { PrintWorker } from './print-worker';
 import { PrintsService } from './prints.service';
-
-jest.mock('@repo/error-reporting', () => ({ reportError: jest.fn() }));
 
 const ACCOUNT = { userId: 'user-a', limitsId: 'user-a' };
 const PRINTED = { pdf: Buffer.from('%PDF-'), disposition: 'attachment' };
@@ -99,31 +92,5 @@ describe('PrintsService', () => {
     await expect(service.pdf('user-b', 'job-1')).rejects.toThrow(
       NotFoundException,
     );
-  });
-
-  describe('within one request', () => {
-    it('gives the PDF', async () => {
-      queue.find.mockResolvedValue(state('DONE'));
-      await expect(service.print(ACCOUNT, {})).resolves.toBe(PRINTED);
-    });
-
-    it('stops waiting for a print that takes too long and reports it', async () => {
-      queue.find.mockResolvedValue(state('RUNNING'));
-      await expect(service.print(ACCOUNT, {}, 0)).rejects.toThrow(
-        ServiceUnavailableException,
-      );
-      expect(reportError).toHaveBeenCalledTimes(1);
-    });
-
-    it('tells a wrong request from a failure', async () => {
-      queue.find.mockResolvedValue(state('FAILED', 'REFUSED'));
-      await expect(service.print(ACCOUNT, {})).rejects.toThrow(
-        UnprocessableEntityException,
-      );
-      queue.find.mockResolvedValue(state('FAILED', 'FAILED'));
-      await expect(service.print(ACCOUNT, {})).rejects.toThrow(
-        ServiceUnavailableException,
-      );
-    });
   });
 });

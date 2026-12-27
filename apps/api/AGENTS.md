@@ -245,8 +245,6 @@ of emoji, but for fields named `...password`, which are only hashed. A text that
 - Every print goes through the queue: `PrintQueue` counts it (`prints`) and holds it in the table `Job`, `PrintWorker` asks
   the renderer with `RENDERER_KEY`, never with the token of the user, which may run out first. A print that gives no PDF
   is given back. The renderer validates the request: do not repeat its DTO here.
-- The workplace uses `POST /api/prints/jobs` and its long poll. `POST /api/prints` waits for the same queue within one
-  request, for tabs opened before that; remove it in a later release.
 - A waiting print belongs to an open page: `PrintsService.wait` keeps it (`Job.keptUntil`), and after `AWAY_MS` without a
   request it is given up and given back. A new way to wait must call `PrintQueue.keep` too. A running print always ends.
   `secondsLeft` counts the queue: ask it once for an answer, not in a loop.
@@ -255,7 +253,7 @@ of emoji, but for fields named `...password`, which are only hashed. A text that
   to depend on goes into the hash; raise `PRINT_VERSION` when a template or the renderer changes how the same request looks.
 - The request is deleted when the print ends and the PDF after `PDF_KEPT_MS`: the privacy policy promises both.
 - `PRINT_TIMEOUT_MS` must stay below `LEASE_SECONDS` of `PrintQueue` and `stop_grace_period` of
-  `deploy/docker-compose.yml`, `PDF_WAIT_MS` below the 60 s the gateway waits for the api.
+  `deploy/docker-compose.yml`, `JOB_WAIT_MS` below the 60 s the gateway waits for the api.
 - A failed print must reach Sentry (`packages/error-reporting/AGENTS.md`): report where the cause is known, once.
 
 ## Queues

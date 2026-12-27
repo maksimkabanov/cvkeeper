@@ -849,63 +849,6 @@
         "tags": [
           "Prints"
         ]
-      },
-      "post": {
-        "description": "The same queue as `POST /api/prints/jobs`, but the answer is the PDF. After 50 seconds it answers 503.",
-        "operationId": "PrintsController_print",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "additionalProperties": true
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "The PDF, as an attachment named after the person",
-            "content": {
-              "application/pdf": {
-                "schema": {
-                  "type": "string",
-                  "format": "binary"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "The limit of the account is reached: of prints, or of different names when no saved resume has this one",
-            "content": {
-              "application/pdf": {
-                "schema": {
-                  "$ref": "#/components/schemas/LimitReachedDto"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Refused by the renderer"
-          },
-          "429": {
-            "description": "Too many prints of the user wait or run"
-          },
-          "503": {
-            "description": "The print failed or took too long"
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Print a resume to an A4 PDF within one request",
-        "tags": [
-          "Prints"
-        ]
       }
     },
     "/api/prints/ready": {

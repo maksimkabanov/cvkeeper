@@ -39,29 +39,6 @@ export class PrintsService {
         });
     }
     /**
-     * Print a resume to an A4 PDF within one request
-     * The same queue as `POST /api/prints/jobs`, but the answer is the PDF. After 50 seconds it answers 503.
-     * @param requestBody
-     * @returns binary The PDF, as an attachment named after the person
-     * @throws ApiError
-     */
-    public static printsControllerPrint(
-        requestBody: Record<string, any>,
-    ): CancelablePromise<Blob> {
-        return __request(OpenAPI, {
-            method: 'POST',
-            url: '/api/prints',
-            body: requestBody,
-            mediaType: 'application/json',
-            errors: {
-                403: `The limit of the account is reached: of prints, or of different names when no saved resume has this one`,
-                422: `Refused by the renderer`,
-                429: `Too many prints of the user wait or run`,
-                503: `The print failed or took too long`,
-            },
-        });
-    }
-    /**
      * Whether the PDF of a resume is kept, so that it is free
      * Takes the body of `POST /api/prints/jobs`; counts nothing.
      * @param requestBody
