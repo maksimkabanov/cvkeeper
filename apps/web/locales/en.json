@@ -112,6 +112,12 @@
     "skip": "Skip to content",
     "home": "Home"
   },
+  "start": {
+    "link": "Sign up",
+    "account": "Already have an account?",
+    "title": "Where to start",
+    "text": ", then upload your old resume as a PDF or fill it in by hand. After that your resumes are always in “My account”, at the top of the page."
+  },
   "home": {
     "hero": {
       "title": "One resume.",
