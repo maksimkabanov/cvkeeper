@@ -886,7 +886,7 @@
       "choose": "Elegir el aspecto",
       "change": "Cambiar",
       "apply": "Aplicar a todos los perfiles",
-      "applyText": "Todos los perfiles de la empresa tendrán este aspecto, cada uno en su idioma; los que aún no tienen idioma toman el de este aspecto. Quienes abran sus enlaces lo verán al instante. Los enlaces y las ofertas con un aspecto propio no cambian.",
+      "applyText": "Todos los perfiles de la empresa tendrán este aspecto, cada uno en su idioma. Quienes abran sus enlaces lo verán al instante. Los enlaces y las ofertas con un aspecto propio no cambian.",
       "remove": "Dejar de usarlo",
       "failed": "No se pudo guardar. Inténtalo de nuevo.",
       "loadFailed": "No se pudo cargar el aspecto de la empresa"

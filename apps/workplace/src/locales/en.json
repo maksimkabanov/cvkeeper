@@ -886,7 +886,7 @@
       "choose": "Choose the look",
       "change": "Change",
       "apply": "Give it to all profiles",
-      "applyText": "All profiles of the company get this look, each in its own language; those that have none yet get the language of this look. Everyone who opens links to them will see it at once. Links and offers with a look of their own stay as they are.",
+      "applyText": "All profiles of the company get this look, each in its own language. Everyone who opens links to them will see it at once. Links and offers with a look of their own stay as they are.",
       "remove": "Stop using it",
       "failed": "Could not save. Please try again.",
       "loadFailed": "Could not load the look of the company"
