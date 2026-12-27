@@ -838,6 +838,17 @@
     "close": "Close"
   },
   "company": {
+    "main": {
+      "mark": "Main profile",
+      "add": "Mark as main",
+      "remove": "No longer main",
+      "group": "Main"
+    },
+    "client": {
+      "label": "Client or project (optional)",
+      "group": "Client or project",
+      "none": "No client or project"
+    },
     "title": "Company",
     "offer": "Does your team keep resumes of its employees or candidates? Turn this account into one of your company.",
     "open": "Create a company…",

@@ -838,6 +838,17 @@
     "close": "Cerrar"
   },
   "company": {
+    "main": {
+      "mark": "Perfil principal",
+      "add": "Marcar como principal",
+      "remove": "Quitar de principales",
+      "group": "Principales"
+    },
+    "client": {
+      "label": "Cliente o proyecto (opcional)",
+      "group": "Cliente o proyecto",
+      "none": "Sin cliente ni proyecto"
+    },
     "title": "Empresa",
     "offer": "¿Tu equipo gestiona los currículums de empleados o candidatos? Convierte esta cuenta en la de tu empresa.",
     "open": "Crear una empresa…",
