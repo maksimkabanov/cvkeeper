@@ -179,9 +179,7 @@ export type RefreshToken = $Result.DefaultSelection<Prisma.$RefreshTokenPayload>
 export type EmailCode = $Result.DefaultSelection<Prisma.$EmailCodePayload>
 /**
  * Model AccountDeletion
- * A deleted account whose data in the other services is still to be deleted.
- * Written in the transaction that deletes the user, removed once the api has
- * confirmed (see src/account).
+ * Not used any more: dropped once the previous release does not run anywhere.
  */
 export type AccountDeletion = $Result.DefaultSelection<Prisma.$AccountDeletionPayload>
 /**
