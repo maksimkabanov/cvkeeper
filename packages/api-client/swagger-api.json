@@ -531,6 +531,57 @@
         ]
       }
     },
+    "/api/profile-data/duplicate": {
+      "post": {
+        "description": "Makes all copies or none. They keep the title, the look and the employee, who does not see them",
+        "operationId": "ProfileDataController_duplicateMany",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DuplicateProfilesDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DuplicatedProfilesDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The user manages no company, or it has no room for all",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LimitReachedDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "None of them is there"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Copy the chosen profile data of a company for a client",
+        "tags": [
+          "profile-data"
+        ]
+      }
+    },
     "/api/profile-data/{id}/main": {
       "put": {
         "description": "Does not change `updatedAt`",
@@ -6053,6 +6104,41 @@
           "profiles",
           "visibility",
           "employeeAccess"
+        ]
+      },
+      "DuplicateProfilesDto": {
+        "type": "object",
+        "properties": {
+          "profileIds": {
+            "minItems": 1,
+            "maxItems": 200,
+            "description": "Those that are gone are left out",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "project": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "The client or project the copies are for"
+          }
+        },
+        "required": [
+          "profileIds",
+          "project"
+        ]
+      },
+      "DuplicatedProfilesDto": {
+        "type": "object",
+        "properties": {
+          "profiles": {
+            "type": "number",
+            "description": "How many copies were made"
+          }
+        },
+        "required": [
+          "profiles"
         ]
       },
       "MarkMainDto": {

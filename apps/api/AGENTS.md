@@ -55,7 +55,8 @@ of emoji. A text that comes another way (a model, the name of a file) goes throu
 - Whose profiles a user may read and change is asked of `ProfileAccess` (`src/access`) only: every query of `ProfileData` for a
   user takes its filter from there, in Prisma or in SQL. A new way to a profile gets a line in
   `test/profile-access.e2e-spec.ts`, which tries each as its owner and as a stranger.
-- Every way to add a profile goes through `insert` of `ProfileDataService`, which checks the limits. Every other way to change
+- Every way to add a profile goes through `insert` of `ProfileDataService`, which checks the limits; only the copies for a client
+  (`ChosenProfilesService.duplicate`) are made in SQL: a new column of a profile that a copy keeps goes into both. Every other way to change
   the `content` of an individual goes through `Entitlements.withinNames`, after `UsersService.lockActive`.
 - `PATCH` checks `updatedAt`, writes and returns in one statement: never read the record back separately. Keep the column
   at `TIMESTAMP(3)`, as it is compared exactly. A client that sends `content` must send `updatedAt`.

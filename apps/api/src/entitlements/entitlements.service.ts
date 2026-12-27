@@ -316,7 +316,7 @@ export class Entitlements {
   }
 
   /**
-   * Refuses (403) one more profile, and any profile of an account that may not
+   * Refuses (403) `count` more profiles, all of them, and any profile of an account that may not
    * manage its company. Call under `UsersService.lockActive`, or parallel
    * requests pass the limit together; people of one company wait for each other
    * here.
@@ -324,12 +324,13 @@ export class Entitlements {
   async assertProfileRoom(
     tx: Prisma.TransactionClient,
     account: Account,
+    count = 1,
   ): Promise<void> {
     await this.lockCompanyOf(tx, account);
     if (!(await this.mayAddProfiles(account, tx))) {
       throw new ForbiddenException('Only managers add profiles of a company');
     }
-    const refusal = await this.stockRefusal(tx, account, 'profiles');
+    const refusal = await this.stockRefusal(tx, account, 'profiles', count);
     if (refusal) throw refusal;
   }
 
@@ -505,10 +506,11 @@ export class Entitlements {
     db: StockTables & PlanTables,
     account: Account,
     metric: StockMetric,
+    count = 1,
   ): Promise<LimitReachedException | undefined> {
     const limit = (await this.limitsOf(account, db))[metric];
     // At a limit that has gone down, as at the end of a plan, one has more
-    return (await this.stockOf(account, metric, db)) >= limit
+    return (await this.stockOf(account, metric, db)) + count > limit
       ? new LimitReachedException(metric, limit)
       : undefined;
   }

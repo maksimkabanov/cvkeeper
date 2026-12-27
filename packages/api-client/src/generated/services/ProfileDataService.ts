@@ -1159,6 +1159,41 @@ export class ProfileDataService {
         });
     }
     /**
+     * Copy the chosen profile data of a company for a client
+     * Makes all copies or none. They keep the title, the look and the employee, who does not see them
+     * @param requestBody
+     * @returns any
+     * @throws ApiError
+     */
+    public static profileDataControllerDuplicateMany(
+        requestBody: {
+            /**
+             * Those that are gone are left out
+             */
+            profileIds: Array<string>;
+            /**
+             * The client or project the copies are for
+             */
+            project: string;
+        },
+    ): CancelablePromise<{
+        /**
+         * How many copies were made
+         */
+        profiles: number;
+    }> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/profile-data/duplicate',
+            body: requestBody,
+            mediaType: 'application/json',
+            errors: {
+                403: `The user manages no company, or it has no room for all`,
+                404: `None of them is there`,
+            },
+        });
+    }
+    /**
      * Mark a profile data record of a company as main, or take it back
      * Does not change `updatedAt`
      * @param id

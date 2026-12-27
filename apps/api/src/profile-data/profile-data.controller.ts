@@ -35,6 +35,8 @@ import { ChosenProfilesService } from './chosen-profiles.service';
 import {
   ChangedProfilesDto,
   ChangeLooksDto,
+  DuplicatedProfilesDto,
+  DuplicateProfilesDto,
   MarkMainDto,
   ShareProfilesDto,
 } from './dto/chosen-profiles.dto';
@@ -261,6 +263,26 @@ export class ProfileDataController {
     @Body() dto: ShareProfilesDto,
   ): Promise<ChangedProfilesDto> {
     return this.chosenProfilesService.share(userId, dto);
+  }
+
+  @Post('duplicate')
+  @ApiOperation({
+    summary: 'Copy the chosen profile data of a company for a client',
+    description:
+      'Makes all copies or none. They keep the title, the look and the employee, who does not see them',
+  })
+  @ApiResponse({ status: 201, type: DuplicatedProfilesDto })
+  @ApiResponse({
+    status: 403,
+    description: 'The user manages no company, or it has no room for all',
+    type: LimitReachedDto,
+  })
+  @ApiResponse({ status: 404, description: 'None of them is there' })
+  duplicateMany(
+    @CurrentAccount() account: Account,
+    @Body() dto: DuplicateProfilesDto,
+  ): Promise<DuplicatedProfilesDto> {
+    return this.chosenProfilesService.duplicate(account, dto);
   }
 
   @Put(':id/main')

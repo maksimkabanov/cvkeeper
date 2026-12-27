@@ -3158,6 +3158,138 @@
         ]
       }
     },
+    "/api/profile-data/duplicate": {
+      "post": {
+        "description": "Makes all copies or none. They keep the title, the look and the employee, who does not see them",
+        "operationId": "ProfileDataController_duplicateMany",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "profileIds": {
+                    "minItems": 1,
+                    "maxItems": 200,
+                    "description": "Those that are gone are left out",
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "project": {
+                    "type": "string",
+                    "maxLength": 200,
+                    "description": "The client or project the copies are for"
+                  }
+                },
+                "required": [
+                  "profileIds",
+                  "project"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "profiles": {
+                      "type": "number",
+                      "description": "How many copies were made"
+                    }
+                  },
+                  "required": [
+                    "profiles"
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The user manages no company, or it has no room for all",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "number",
+                      "example": 403
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "LIMIT_REACHED"
+                      ]
+                    },
+                    "metric": {
+                      "type": "string",
+                      "enum": [
+                        "profiles",
+                        "links",
+                        "parses",
+                        "parseAttempts",
+                        "aiActions",
+                        "aiAttempts",
+                        "prints",
+                        "sharedPrints",
+                        "employees",
+                        "managers",
+                        "offers",
+                        "names"
+                      ]
+                    },
+                    "limit": {
+                      "type": "number",
+                      "example": 10
+                    },
+                    "availableAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "When a limit over time allows the next use"
+                    },
+                    "ofCompany": {
+                      "type": "boolean",
+                      "description": "To an employee: what is used up is of the company, not their own share"
+                    }
+                  },
+                  "required": [
+                    "statusCode",
+                    "message",
+                    "code",
+                    "metric",
+                    "limit"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "None of them is there"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Copy the chosen profile data of a company for a client",
+        "tags": [
+          "profile-data"
+        ]
+      }
+    },
     "/api/profile-data/{id}/main": {
       "put": {
         "description": "Does not change `updatedAt`",

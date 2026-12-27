@@ -393,7 +393,7 @@ export function ProfilesPage() {
     // One profile gets its look in the editor
     ...(mayEdit && !single ? (["look"] as const) : []),
     ...(manages && tailoring ? (["tailor"] as const) : []),
-    ...(manages ? (["sharing", "offer"] as const) : []),
+    ...(manages ? (["copies", "sharing", "offer"] as const) : []),
   ];
   /** From the choice on, for the actions without a page. */
   const goOnHere = () => {
@@ -494,6 +494,22 @@ export function ProfilesPage() {
     if (names) showReport(imported);
   };
 
+  /**
+   * Shows a changed or a new profile. One that goes to another group may belong
+   * to a page that is not loaded, and the last group here would look whole: the
+   * list is loaded anew then.
+   */
+  const updateList = (
+    before: ProfileDataSummary | undefined,
+    after: ProfileDataSummary,
+    change: (items: ProfileDataSummary[]) => ProfileDataSummary[],
+  ) => {
+    const { group } = arrangement;
+    const moves = group && (!before || groupKeyOf(before, group) !== groupKeyOf(after, group));
+    if (moves && list.hasMore) list.reload();
+    else list.update(change);
+  };
+
   const onRename = async (profile: ProfileDataSummary) => {
     const names = await askNames({
       heading: tr("profiles.renameTitle"),
@@ -513,7 +529,7 @@ export function ProfilesPage() {
     try {
       const updated = await ProfileDataService.profileDataControllerUpdate(profile.id, names);
       const renamed = summaryOf(updated, employees?.items);
-      list.update((items) =>
+      updateList(profile, renamed, (items) =>
         items
           .map((item) =>
             item.id === updated.id
@@ -540,7 +556,8 @@ export function ProfilesPage() {
     if (!names) return;
     try {
       const copy = await ProfileDataService.profileDataControllerDuplicate(profile.id, names);
-      list.update((items) => [summaryOf(copy, employees?.items), ...items]);
+      const added = summaryOf(copy, employees?.items);
+      updateList(undefined, added, (items) => [added, ...items]);
       notifications.show({ color: "green", message: tr("profiles.duplicated", { title: copy.title }) });
     } catch (error) {
       failToAdd(error);
@@ -570,12 +587,12 @@ export function ProfilesPage() {
     }
   };
 
-  const onMain = async ({ id, isMain }: ProfileDataSummary) => {
+  const onMain = async (profile: ProfileDataSummary) => {
+    const { id, isMain } = profile;
     try {
       await ProfileDataService.profileDataControllerMarkMain(id, { isMain: !isMain });
-      // It may go to a group of a page that is not loaded, and the last one here would look whole
-      if (list.hasMore && arrangement.group === "project") return list.reload();
-      list.update((items) => items.map((item) => (item.id === id ? { ...item, isMain: !isMain } : item)));
+      const marked = { ...profile, isMain: !isMain };
+      updateList(profile, marked, (items) => items.map((item) => (item.id === id ? { ...item, isMain: !isMain } : item)));
     } catch {
       fail();
     }

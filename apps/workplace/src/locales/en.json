@@ -838,6 +838,14 @@
     "close": "Close"
   },
   "company": {
+    "copies": {
+      "title": "Duplicate for a client",
+      "text": "Copies to make: {count}. Each keeps its employee, title, text and look. Employees do not see the copies until you share them.",
+      "client": "Client or project",
+      "done": "Copies for “{client}”: {count}",
+      "limit": "There is no room for more profiles: {count}. The company can have up to {limit}. Nothing was duplicated.",
+      "gone": "The chosen profiles are no longer there. Choose them again."
+    },
     "main": {
       "mark": "Main profile",
       "add": "Mark as main",

@@ -1,9 +1,12 @@
+import { randomUUID } from 'node:crypto';
 import { Injectable, NotFoundException } from '@nestjs/common';
+import type { Account } from '@repo/common-auth';
 import { lockManaged, managedBy } from '../access/membership';
 import { ProfileAccess, scopeSql } from '../access/profile-access';
+import { Entitlements } from '../entitlements/entitlements.service';
 import {
   NotificationType,
-  type Prisma,
+  Prisma,
   ProfileVisibility,
 } from '../generated/client';
 import { tellEmployees } from '../notifications/notify';
@@ -13,9 +16,12 @@ import type {
   ResumeLanguage,
   ResumeLookDto,
 } from '../resume-settings/resume-settings.dto';
+import { UsersService } from '../users/users.service';
 import type {
   ChangedProfilesDto,
   ChangeLooksDto,
+  DuplicatedProfilesDto,
+  DuplicateProfilesDto,
   ShareProfilesDto,
 } from './dto/chosen-profiles.dto';
 import { lockProfiles } from './lock-profiles';
@@ -28,6 +34,8 @@ export class ChosenProfilesService {
     private readonly prisma: PrismaService,
     private readonly access: ProfileAccess,
     private readonly profiles: ProfileDataService,
+    private readonly users: UsersService,
+    private readonly entitlements: Entitlements,
   ) {}
 
   /** Gives all of them one look, see `giveLook`. */
@@ -59,6 +67,55 @@ export class ChosenProfilesService {
     if (marked === 0) {
       throw new NotFoundException(`ProfileData with ID ${id} not found`);
     }
+  }
+
+  /**
+   * Copies profiles of a company for a client, all or none: 403 when there is no
+   * room for all of them. A copy is as one of `ProfileDataService.duplicate`,
+   * with the title of its source. The documents stay in the database, as many
+   * of them would not fit into the memory.
+   */
+  async duplicate(
+    account: Account,
+    { profileIds, project }: DuplicateProfilesDto,
+  ): Promise<DuplicatedProfilesDto> {
+    const { userId } = account;
+    return this.prisma.$transaction(async (tx) => {
+      await this.users.lockActive(tx, userId);
+      const organizationId = await lockManaged(tx, userId);
+      const sources = (
+        await lockProfiles(tx, { organizationId }, profileIds)
+      ).map(({ id }) => id);
+      if (sources.length === 0) {
+        throw new NotFoundException('No profile to copy');
+      }
+      await this.entitlements.assertProfileRoom(tx, account, sources.length);
+      const copies = sources.map(() => randomUUID());
+      const now = new Date();
+      await tx.$executeRaw`
+        INSERT INTO "ProfileData" (id, title, project, content, look,
+          "employeeId", "organizationId", "createdById", "createdAt", "updatedAt")
+        SELECT copy.id, title, ${project}, content, look,
+          "employeeId", "organizationId", ${userId}, ${now}, ${now}
+        FROM unnest(${sources}::text[], ${copies}::text[]) AS copy (id_of_source, id)
+        JOIN "ProfileData" source ON source.id = copy.id_of_source`;
+      const { look } = await tx.organization.findUniqueOrThrow({
+        where: { id: organizationId },
+        select: { look: true },
+      });
+      if (look) {
+        const plain = await tx.profileData.findMany({
+          where: { id: { in: copies }, look: { equals: Prisma.DbNull } },
+          select: { id: true },
+        });
+        await giveLook(
+          tx,
+          plain.map(({ id }) => id),
+          look as unknown as ResumeLookDto,
+        );
+      }
+      return { profiles: copies.length };
+    }, SAVE_WAIT);
   }
 
   /** Says what employees may do with their profiles. */

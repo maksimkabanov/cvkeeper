@@ -14,10 +14,19 @@ import {
 } from 'class-validator';
 import { EmployeeAccess, ProfileVisibility } from '../../generated/client';
 import { ResumeLookDto } from '../../resume-settings/resume-settings.dto';
-import { ID_MAX_LENGTH } from './profile-data.dto';
+import {
+  ID_MAX_LENGTH,
+  PROFILE_DATA_PROJECT_MAX_LENGTH,
+} from './profile-data.dto';
 
 /** More than any plan allows to have. */
 export const CHOSEN_PROFILES_MAX = 2000;
+
+/**
+ * Copies are made in one transaction that holds back the other changes of the
+ * company: 900 with the largest photos took 14 seconds on a fast machine.
+ */
+export const COPIES_MAX = 200;
 
 export class ChangeLooksDto {
   @ApiProperty({
@@ -92,6 +101,35 @@ export class ShareProfilesDto {
   })
   @IsEnum(EmployeeAccess)
   employeeAccess: EmployeeAccess;
+}
+
+export class DuplicateProfilesDto {
+  @ApiProperty({
+    type: [String],
+    minItems: 1,
+    maxItems: COPIES_MAX,
+    description: 'Those that are gone are left out',
+  })
+  @IsArray()
+  @ArrayMinSize(1)
+  @ArrayMaxSize(COPIES_MAX)
+  @IsString({ each: true })
+  @MaxLength(ID_MAX_LENGTH, { each: true })
+  profileIds: string[];
+
+  @ApiProperty({
+    maxLength: PROFILE_DATA_PROJECT_MAX_LENGTH,
+    description: 'The client or project the copies are for',
+  })
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(PROFILE_DATA_PROJECT_MAX_LENGTH)
+  project: string;
+}
+
+export class DuplicatedProfilesDto {
+  @ApiProperty({ description: 'How many copies were made' })
+  profiles: number;
 }
 
 export class MarkMainDto {
