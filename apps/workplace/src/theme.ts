@@ -34,6 +34,7 @@ export const readableColors: CSSVariablesResolver = () => ({
   light: {
     // Also on the light grey of what is selected
     "--mantine-color-dimmed": "#6b6b74",
+    "--mantine-color-gray-outline": "var(--mantine-color-dimmed)",
     "--mantine-color-error": "var(--mantine-color-red-9)",
     "--mantine-color-red-text": "var(--mantine-color-red-9)",
     "--mantine-color-orange-text": "#b83a0a",
