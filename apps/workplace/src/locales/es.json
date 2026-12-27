@@ -61,6 +61,14 @@
     "resetTitle": "Nueva contraseña",
     "newPasswordLabel": "Nueva contraseña",
     "passwordHint": "Te recomendamos una contraseña segura que no uses en ningún otro sitio.",
+    "passwordNeeds": {
+      "length": "Al menos {min} caracteres",
+      "uppercase": "Una letra mayúscula",
+      "lowercase": "Una letra minúscula",
+      "digit": "Un número, pero no tres cifras en orden como 123",
+      "met": "cumplido",
+      "notMet": "falta"
+    },
     "repeatPasswordLabel": "Repite la nueva contraseña",
     "resetButton": "Guardar contraseña",
     "backToSignIn": "Volver a iniciar sesión",
@@ -815,7 +823,6 @@
       "new": "Nueva contraseña",
       "repeat": "Repite la nueva contraseña",
       "submit": "Cambiar la contraseña",
-      "tooShort": "Al menos {min} caracteres",
       "differ": "Las contraseñas no coinciden",
       "failed": "No se pudo cambiar la contraseña. Inténtalo de nuevo.",
       "done": "Contraseña cambiada."
