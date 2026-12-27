@@ -1,5 +1,6 @@
 import request, { type Response } from 'supertest';
 
+import { lockCompany } from '../../src/access/membership';
 import { AccountPlansService } from '../../src/auth/plans/account-plans.service';
 import { PlanInvitationsService } from '../../src/auth/plans/plan-invitations.service';
 import { PrismaService } from '../../src/prisma.service';
@@ -13,26 +14,8 @@ const RUN = `e2e-${process.pid}-${Date.now()}`;
  * transactions that fail. The rest is tested in `src` with a database in memory.
  */
 describe('auth at the same moment (e2e)', () => {
-  let fetchMock: jest.SpiedFunction<typeof fetch>;
   const prisma = new PrismaService();
 
-  // The rest of the api, which is asked about companies
-  beforeAll(() => {
-    fetchMock = jest.spyOn(globalThis, 'fetch').mockImplementation((url) =>
-      Promise.resolve(
-        (url as string).endsWith('/internal/company-invitation')
-          ? Response.json({
-              organizationId: `${RUN}-company-${count}`,
-              companyName: 'Acme',
-              fullName: RUN,
-              connected: true,
-            })
-          : (url as string).endsWith('/internal/company-memberships')
-            ? Response.json([])
-            : new Response(null, { status: 204 }),
-      ),
-    );
-  });
   // Before `useAuthApp`, whose hook closes the connection
   afterAll(async () => {
     const users = await prisma.account.findMany({
@@ -48,17 +31,28 @@ describe('auth at the same moment (e2e)', () => {
     await prisma.accountPlansOrder.deleteMany({ where: { limitsId } });
     await prisma.planInvitationUse.deleteMany({ where: { limitsId } });
     await prisma.planInvitation.deleteMany({ where: { id: { in: invited } } });
-    await prisma.user.deleteMany({ where: { id: userId } });
     const startsWith = RUN;
+    await prisma.employee.deleteMany({
+      where: { organizationId: { startsWith } },
+    });
+    await prisma.organizationManager.deleteMany({
+      where: { organizationId: { startsWith } },
+    });
+    await prisma.user.deleteMany({
+      where: {
+        OR: [{ id: userId }, { organizationId: { startsWith } }],
+      },
+    });
+    await prisma.organization.deleteMany({ where: { id: { startsWith } } });
     await prisma.company.deleteMany({ where: { id: { startsWith } } });
     await prisma.companyInvitation.deleteMany({
       where: { companyId: { startsWith } },
     });
     await prisma.account.deleteMany({ where: { id: userId } });
-    fetchMock.mockRestore();
   });
 
   const { app, post, codeFor, mailTo } = useAuthApp({
+    env: { COMPANIES_ENABLED: 'true' },
     override: (builder) =>
       builder.overrideProvider(PrismaService).useValue(prisma),
   });
@@ -245,12 +239,30 @@ describe('auth at the same moment (e2e)', () => {
   describe('an invitation to a company', () => {
     const newGuest = async () => {
       const owner = newEmail();
-      return {
-        owner,
-        cookies: await signUp(owner),
-        email: newEmail(),
-        employeeId: `${RUN}-employee-${count}`,
-      };
+      const cookies = await signUp(owner);
+      const { id: userId } = await prisma.account.findUniqueOrThrow({
+        where: { email: owner },
+      });
+      const email = newEmail();
+      const organizationId = `${RUN}-company-${count}`;
+      const employeeId = `${RUN}-employee-${count}`;
+      await prisma.organization.create({
+        data: {
+          id: organizationId,
+          name: 'Acme',
+          limitsId: userId,
+          employees: { create: { id: employeeId, fullName: RUN } },
+        },
+      });
+      await prisma.user.upsert({
+        where: { id: userId },
+        create: { id: userId, organizationId },
+        update: { organizationId },
+      });
+      await prisma.organizationManager.create({
+        data: { userId, organizationId, role: 'OWNER' },
+      });
+      return { owner, cookies, email, employeeId };
     };
     const invite = async (
       guest?: Omit<Awaited<ReturnType<typeof newGuest>>, 'owner'>,
@@ -266,6 +278,18 @@ describe('auth at the same moment (e2e)', () => {
         post('company-invitations/accept', { code, password: PASSWORD });
       return { cookies, email, employeeId, accept };
     };
+    /** The account, the user and the employee, which change together. */
+    const stateOf = async (employeeId: string) => {
+      const [account, user, employee] = await Promise.all([
+        prisma.account.count({ where: { employeeId, deletedAt: null } }),
+        prisma.user.count({ where: { id: employeeId, deletedAt: null } }),
+        prisma.employee.findUnique({ where: { id: employeeId } }),
+      ]);
+      return { account, user, employee: employee && employee.userId !== null };
+    };
+    const GONE = { account: 0, user: 0, employee: null };
+    const LET_IN = { account: 1, user: 1, employee: true };
+    const NEVER_IN = { account: 0, user: 0, employee: false };
     const remove = (employeeId: string, cookies: string[]) =>
       request(app().getHttpServer())
         .delete(`/api/auth/company/accounts/${employeeId}`)
@@ -288,7 +312,7 @@ describe('auth at the same moment (e2e)', () => {
       ]);
     });
 
-    it('leaves no account of an employee deleted at the same moment', async () => {
+    it('deletes all of an account opened at the same moment, or nothing', async () => {
       for (let round = 0; round < AT_ONCE; round++) {
         const { cookies, employeeId, accept } = await invite();
 
@@ -297,9 +321,12 @@ describe('auth at the same moment (e2e)', () => {
           remove(employeeId, cookies),
         ]);
 
-        expect(gone.status).toBe(204);
-        expect([200, 401, 410]).toContain(accepted.status);
-        expect(await prisma.account.count({ where: { employeeId } })).toBe(0);
+        // The deletion comes first and finds no account, or takes it along
+        expect([204, 404]).toContain(gone.status);
+        expect([200, 401]).toContain(accepted.status);
+        expect(await stateOf(employeeId)).toEqual(
+          gone.status === 204 ? GONE : LET_IN,
+        );
         deleted.push(employeeId);
       }
     });
@@ -327,28 +354,80 @@ describe('auth at the same moment (e2e)', () => {
       }
     });
 
-    it('is refused for now while another change of the company hangs', async () => {
-      const { cookies, employeeId, accept } = await invite();
-      let release = () => {};
-      const released = new Promise<void>((resolve) => (release = resolve));
-      let holding: Promise<void> | undefined;
-      await new Promise<void>((locked) => {
-        holding = prisma.$transaction(
-          async (tx) => {
-            await tx.$queryRaw`SELECT "id" FROM "Company" WHERE "id" LIKE ${`${RUN}%`} FOR UPDATE`;
-            locked();
-            await released;
-          },
-          { timeout: 20_000 },
-        );
+    it('leaves nothing of an account the api cannot connect', async () => {
+      const { employeeId, email, accept } = await invite();
+      await prisma.employee.delete({ where: { id: employeeId } });
+
+      await accept().expect(410);
+
+      expect(await prisma.account.count({ where: { email } })).toBe(0);
+      expect(await prisma.user.count({ where: { id: employeeId } })).toBe(0);
+      await expect(
+        prisma.companyInvitation.findFirst({ where: { email } }),
+      ).resolves.toMatchObject({ acceptedAt: null });
+    });
+
+    it('goes on when the email was taken only for a while', async () => {
+      const { employeeId, email, accept } = await invite();
+      await register(email).expect(201);
+
+      const { body } = await accept().expect(409);
+
+      expect(body).toMatchObject({ code: 'EMAIL_TAKEN' });
+      expect(await stateOf(employeeId)).toEqual(NEVER_IN);
+      const { id: userId } = await prisma.account.findUniqueOrThrow({
+        where: { email },
       });
-
-      await accept().expect(503);
-
-      release();
-      await holding;
+      await prisma.emailCode.deleteMany({ where: { userId } });
+      await prisma.account.delete({ where: { id: userId } });
       await accept().expect(200);
-      await remove(employeeId, cookies).expect(204);
+      expect(await stateOf(employeeId)).toEqual(LET_IN);
+      deleted.push(employeeId);
+    });
+
+    it('waits for a longer change of the company', async () => {
+      const { cookies, employeeId, accept } = await invite();
+      const { companyId } = await prisma.companyInvitation.findFirstOrThrow({
+        where: { employeeId },
+      });
+      /** Runs `work` while another request holds the company longer than a transaction lasts by default. */
+      const whileHeld = async (work: () => PromiseLike<Response>) => {
+        let locked = () => {};
+        const holds = new Promise<void>((resolve) => (locked = resolve));
+        const holding = prisma.$transaction(
+          async (tx) => {
+            await lockCompany(tx, companyId);
+            locked();
+            await new Promise((resolve) => setTimeout(resolve, 5_500));
+          },
+          { timeout: 10_000 },
+        );
+        await holds;
+        const [answer] = await Promise.all([work(), holding]);
+        return answer.status;
+      };
+
+      expect(await whileHeld(accept)).toBe(200);
+      const path = `company/accounts/${employeeId}/deactivate`;
+      expect(await whileHeld(() => post(path, {}, { cookies }))).toBe(204);
+      deleted.push(employeeId);
+    }, 20_000);
+
+    it('stops an account in both places or in none', async () => {
+      const { cookies, employeeId, accept } = await invite();
+      await accept().expect(200);
+      const path = `company/accounts/${employeeId}/deactivate`;
+
+      const answers = await atOnce(() => post(path, {}, { cookies }));
+
+      expect(statuses(answers)).toEqual(Array(AT_ONCE).fill(204));
+      const where = { id: employeeId };
+      const [account, user] = await Promise.all([
+        prisma.account.findUniqueOrThrow({ where }),
+        prisma.user.findUniqueOrThrow({ where }),
+      ]);
+      expect(account.deactivatedAt).not.toBeNull();
+      expect(user.deactivatedAt).not.toBeNull();
       deleted.push(employeeId);
     });
 
@@ -367,7 +446,7 @@ describe('auth at the same moment (e2e)', () => {
 
         expect(gone.status).toBe(200);
         expect([200, 401, 410]).toContain(accepted.status);
-        expect(await prisma.account.count({ where: { employeeId } })).toBe(0);
+        expect(await stateOf(employeeId)).toEqual(GONE);
         deleted.push(ownerId, employeeId);
       }
     });

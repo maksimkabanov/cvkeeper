@@ -33,6 +33,12 @@ export function assertNotDeactivated({
   }
 }
 
+/**
+ * Of a transaction that changes accounts of a company: a longer change of its
+ * profiles, or the deletion of another account, may hold the company.
+ */
+export const COMPANY_WAIT = { maxWait: 15_000, timeout: 30_000 };
+
 /** Which invitations can still be accepted, for the `where` of a query. */
 export const openInvitation = () => ({
   acceptedAt: null,

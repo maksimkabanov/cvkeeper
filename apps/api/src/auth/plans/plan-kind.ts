@@ -1,7 +1,7 @@
 import { ConflictException } from '@nestjs/common';
 import { ApiProperty } from '@nestjs/swagger';
-import type { CompanyMembership } from '@repo/common-auth';
 
+import type { CompanyMembership } from '../../companies/company-accounts';
 import type { PlanCode } from '../../generated/client';
 import { isCompanyPlan } from './plans';
 

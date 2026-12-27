@@ -50,8 +50,8 @@ per concern, in a folder of its own. Limits and lifetimes are constants next to 
   mailbox.
 - Deleting an account is one transaction, `AccountErasure.erase`: every way to delete one goes through it. A new table of
   this module with user data must be added there, one of the rest of `api` to `UsersService.deleteUserData`, which it calls.
-- A transaction that locks both rows of accounts (`lockActiveUser`, `lockCompanyOf`) and what the rest of `api` locks
-  (`lockUser`, `lockCompany`) takes those of accounts first.
+- A transaction that locks both rows of accounts (`lockActiveUser`) and what the rest of `api` locks (`lockUser`, `lockCompany`)
+  takes those of accounts first.
 - A deleted account keeps its `Account` row with `deletedAt`, without name, email and password: look users up only with
   `findUserByEmail` and `findActiveUser` (`users.ts`), which never return it. What counts toward a limit (email
   codes, counters in `api`) is kept, not deleted, so deleting an account does not start the limits anew.
@@ -61,22 +61,21 @@ per concern, in a folder of its own. Limits and lifetimes are constants next to 
 ## Accounts of companies
 
 - `company`: an account a company made for an employee has `Account.companyId` and `employeeId`. The owner of a company has
-  neither: `Company.ownerId` names them. What else a company is, and who manages it, only `api` knows.
+  neither: ask `companyOwnedBy`. All else about companies is in `src/companies`, whose `company-accounts.ts` holds what this
+  module needs of them.
 - The company chose the email and alone deletes the account: a new way to change an email or to delete an account calls
   `assertOwnAccount` (403 `COMPANY_ACCOUNT`).
 - A deactivated account keeps everything but its sessions. `login` tells it after the password (403 `ACCOUNT_DEACTIVATED`), and
-  a new way to start or renew a session calls `assertNotDeactivated`. `api` is told first, as it stops the access tokens too.
-- An account of a company is made only by accepting an invitation (`company/company-invitations.service.ts`): `api`
-  connects it with the employee first, then it is made here, under the id of the employee, so a failure leaves nothing that holds
-  the email and the same link goes on. Whatever tells `api` of an account does it in a turn of the company
-  (`CompanyTurnsService`), or two orders for one account may arrive in the wrong order. After a failure it asks again in a new
-  turn how things are before it undoes anything. The link proves the email, so the owner never sees it.
+  a new way to start or renew a session calls `assertNotDeactivated`. `stopEmployeeAccount` stops the access tokens too.
+- An account of a company is made only by accepting an invitation (`company/company-invitations.service.ts`), in one transaction
+  with its employee, so a failure leaves nothing that holds the email and the same link goes on. The link proves the email, so
+  the owner never sees it.
 - The 409 for an email that is in use never says whose account it is, and counts as an invitation, or a company could find out of
   any number of emails whether they have an account.
 - What an invitation stores, and for how long, is in the privacy policy. Rows stay until a day after the link ends, as the limits
   count them; `erase` empties those of a deleted account or company.
-- The account of an owner takes the other accounts of the company along, in one transaction. Whoever adds
-  an account to a company locks the owner and then the company first (`lockCompanyOf`), or it may be left behind.
+- The account of an owner takes the other accounts of the company along, in one transaction. Whoever changes the accounts of a
+  company or its invitations locks the row of the owner first (`lockActiveUser`), or an account may be left behind.
 
 ## Deleting an account
 
@@ -119,11 +118,10 @@ After a dump is restored, `src/delete-accounts-again.ts` deletes again the accou
 - A company has the `limitsId` of its owner, so its plans (`COMPANY_PLANS` of `plans.ts`) and those the owner had alone stand side by
   side there. A change touches one kind only (`planCodes`), and `heldPlans` reads the kind that fits. `assertPlanFits` refuses
   (409) a plan of the other kind; only the owner gets one for the company. An invitation is the exception: a person without a
-  company accepts a plan of one too, unless companies are off in the api (`areOpen`), as the plan lets them make it. The admin
+  company accepts a plan of one too, unless companies are off (`companiesEnabled`), as the plan lets them make it. The admin
   sees such a plan and can take it away; no link for a company is made while companies are off.
 - Anyone of a company may ask for a plan of it (`PlanRequest`), at the price without VAT; only its owner gets one.
-- Who has a company only the api knows: ask `CompanyMembershipsService`, before a transaction. Without an answer nothing is
-  given (503), and the list of the admin says that it does not know.
+- Who has a company says `companyMembershipsOf`: ask it in the transaction that gives the plan.
 - An account has at most one row of each plan, by `limitsId`. The best one that has not ended counts, and the next takes
   over at its end, so ending a plan needs no job. What the admin sets replaces all of them.
 - An invitation (`PlanInvitationsService`) only adds: `extend` starts its time after this plan and every better one, and

@@ -2,18 +2,6 @@ import { Module } from "@nestjs/common";
 import { PassportModule } from "@nestjs/passport";
 import { CommonJwtStrategy } from "./jwt.strategy";
 import { CommonJwtAuthGuard } from "./guards";
-import {
-  CompanyAccountGuard,
-  CompanyAccountStrategy,
-} from "./company-account.strategy";
-import {
-  CompanyInvitationGuard,
-  CompanyInvitationStrategy,
-} from "./company-invitation.strategy";
-import {
-  CompanyMembershipsGuard,
-  CompanyMembershipsStrategy,
-} from "./company-memberships.strategy";
 import { LimitsResetGuard, LimitsResetStrategy } from "./limits-reset.strategy";
 import {
   ProductStepsGuard,
@@ -39,12 +27,6 @@ import {
     ProductStepsGuard,
     SharingBlockStrategy,
     SharingBlockGuard,
-    CompanyAccountStrategy,
-    CompanyAccountGuard,
-    CompanyInvitationStrategy,
-    CompanyInvitationGuard,
-    CompanyMembershipsStrategy,
-    CompanyMembershipsGuard,
   ],
   exports: [
     PassportModule,
@@ -52,9 +34,6 @@ import {
     LimitsResetGuard,
     ProductStepsGuard,
     SharingBlockGuard,
-    CompanyAccountGuard,
-    CompanyInvitationGuard,
-    CompanyMembershipsGuard,
   ],
 })
 export class CommonAuthModule {}

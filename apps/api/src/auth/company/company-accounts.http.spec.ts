@@ -2,35 +2,8 @@ import { PASSWORD, useAuthApp } from '../../../test/auth/auth-app';
 import request from 'supertest';
 
 describe('accounts of a company', () => {
-  const calls: { method: string; path: string; claims: object }[] = [];
-  let apiStatus = 204;
-  let fetchMock: jest.SpiedFunction<typeof fetch>;
-
-  beforeAll(() => {
-    fetchMock = jest
-      .spyOn(globalThis, 'fetch')
-      .mockImplementation((url, init) => {
-        const token = new Headers(init?.headers).get('Authorization')!;
-        const [, claims] = token.split('.');
-        calls.push({
-          method: init!.method!,
-          path: new URL(url as string).pathname,
-          claims: JSON.parse(
-            Buffer.from(claims, 'base64url').toString(),
-          ) as object,
-        });
-        return Promise.resolve(new Response(null, { status: apiStatus }));
-      });
-  });
-  afterAll(() => fetchMock.mockRestore());
-
   const auth = useAuthApp();
   const { fake } = auth;
-
-  beforeEach(() => {
-    calls.length = 0;
-    apiStatus = 204;
-  });
 
   let companies = 0;
   const newCompany = async () => {
@@ -38,12 +11,13 @@ describe('accounts of a company', () => {
     const ownerEmail = `owner-${n}@example.com`;
     const owner = await auth.addUser(ownerEmail);
     const id = `company-${n}`;
-    await fake.company.create({ data: { id, ownerId: owner.id } });
+    await auth.addCompany(id, owner.id);
     const addEmployee = async (name: string) => {
       const email = `${name}-${n}@example.com`;
       const user = await auth.addUser(email);
       const employeeId = `${name}-of-${n}`;
       Object.assign(rowOf(user.id), { companyId: id, employeeId });
+      await fake.user.create({ data: { id: user.id, organizationId: id } });
       return { id: user.id, email, employeeId };
     };
     return { id, owner, ownerEmail, addEmployee };
@@ -133,20 +107,12 @@ describe('accounts of a company', () => {
 
     await owner(`company/accounts/${ada.employeeId}/deactivate`).expect(204);
 
-    expect(calls).toEqual([
-      {
-        method: 'DELETE',
-        path: '/internal/company-account',
-        claims: expect.objectContaining({
-          sub: ada.id,
-          aud: 'company-account',
-          organizationId: company.id,
-          employeeId: ada.employeeId,
-        }),
-      },
-    ]);
+    // The rest of the api refuses the access token by this
+    expect(fake.user.rows.find(({ id }) => id === ada.id)).toMatchObject({
+      deactivatedAt: expect.any(Date),
+    });
     await device('refresh').expect(401);
-    // The access token is still valid
+    // Here the same token is refused by the account
     const change = { currentPassword: PASSWORD, newPassword: 'Password715' };
     await device('change-password', change).expect(401);
     const { body } = await auth.login(ada.email).expect(403);
@@ -159,17 +125,6 @@ describe('accounts of a company', () => {
       ],
       invitations: [],
     });
-  });
-
-  it('are not stopped when the api does not answer', async () => {
-    const company = await newCompany();
-    const ada = await company.addEmployee('ada');
-    const owner = await auth.device(company.ownerEmail);
-    apiStatus = 500;
-
-    await owner(`company/accounts/${ada.employeeId}/deactivate`).expect(503);
-
-    expect(rowOf(ada.id).deactivatedAt).toBeNull();
   });
 
   it('are deleted by the owner, and the email is free again', async () => {
@@ -237,7 +192,6 @@ describe('accounts of a company', () => {
       });
     }
     expect(rowOf(stays.id).deletedAt).toBeNull();
-    expect(fake.company.rows.map(({ id }) => id)).not.toContain(company.id);
     await auth.login(ada.email).expect(401);
   });
 });

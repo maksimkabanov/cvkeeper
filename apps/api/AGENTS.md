@@ -95,9 +95,9 @@ of emoji, but for fields named `...password`, which are only hashed. A text that
 - An employee sees a shared profile whole, with its title, but never its `project`, a note of the company that may name a client,
   nor its `isMain` (`hidesNotes`): an answer with a profile must empty both for them.
 - Inside a transaction pass it to `membershipOf` and `ProfileAccess`: a second connection for each request would use up the pool.
-- An `Employee` is a person the company keeps profiles of. `Employee.userId` is their account, which `src/auth` makes and tells of here
-  (`CompanyAccountsService`): `open` connects it, `stop` ends what its access token still allows and takes the permission to
-  manage away. An employee with an account is deleted only with it, by `src/auth`.
+- An `Employee` is a person the company keeps profiles of. `Employee.userId` is their account, which `src/auth` makes and
+  stops. In the same transaction it calls `company-accounts.ts`: `openEmployeeAccount` connects it, `stopEmployeeAccount` ends what
+  its access token still allows and takes the permission to manage away. An employee with an account is deleted only with it, by `src/auth`.
 - `ProfileData.employeeId` is empty while nobody is
   chosen, and deleting an employee deletes their profiles with the links to these. Before writing an `employeeId` check, in the
   same transaction, that the employee is of the company of the user (`assertEmployee`).

@@ -1,43 +1,33 @@
-import {
-  Injectable,
-  NotFoundException,
-  ServiceUnavailableException,
-} from '@nestjs/common';
-import type { CompanyAccountClaims } from '@repo/common-auth';
-import { reportError } from '@repo/error-reporting';
+import { Injectable, NotFoundException } from '@nestjs/common';
 
-import { AccountErasure } from '../account/account-erasure.service';
-import { InternalApiService } from '../internal-api.service';
+import {
+  companyOwnedBy,
+  stopEmployeeAccount,
+} from '../../companies/company-accounts';
+import type { Prisma } from '../../generated/client';
 import { PrismaService } from '../../prisma.service';
-import { UsersService } from '../../users/users.service';
-import { activeOrNull, type ActiveUser, lockActiveUser } from '../users';
-import { forgottenInvitation, openInvitation } from './company-account';
-import { askInvited, stopInApi } from './company-api';
+import { AccountErasure } from '../account/account-erasure.service';
+import { type ActiveUser, lockActiveUser } from '../users';
+import { COMPANY_WAIT, openInvitation } from './company-account';
 import { CompanyAccountsDto } from './company-accounts.dto';
-import { CompanyTurnsService } from './company-turns.service';
 
 /** What the owner of a company does with the accounts of its employees. */
 @Injectable()
 export class CompanyAccountsService {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly api: InternalApiService,
     private readonly erasure: AccountErasure,
-    private readonly users: UsersService,
-    private readonly turns: CompanyTurnsService,
   ) {}
 
-  /** Empty for anybody who owns no company with accounts. */
+  /** Empty for anybody who owns no company. */
   async list(ownerId: string): Promise<CompanyAccountsDto> {
-    const company = await this.prisma.company.findUnique({
-      where: { ownerId },
-    });
-    if (!company) return { accounts: [], invitations: [] };
+    const companyId = await companyOwnedBy(this.prisma, ownerId);
+    if (!companyId) return { accounts: [], invitations: [] };
     const users = await this.prisma.account.findMany({
-      where: { companyId: company.id, deletedAt: null },
+      where: { companyId, deletedAt: null },
     });
     const invitations = await this.prisma.companyInvitation.findMany({
-      where: { companyId: company.id, ...openInvitation() },
+      where: { companyId, ...openInvitation() },
       select: { employeeId: true, email: true, expiresAt: true },
     });
     return {
@@ -51,22 +41,13 @@ export class CompanyAccountsService {
   }
 
   /**
-   * Ends every session of the account and lets nobody sign in to it. The api is
-   * told first, as it stops the access tokens too: when it does not answer,
-   * nothing has changed for the owner, who tries again. An invitation that would
-   * let the person in again is cancelled.
+   * Ends every session of the account, stops its access tokens and lets nobody
+   * sign in to it. An invitation that would let the person in again is cancelled.
    */
   async deactivate(ownerId: string, employeeId: string): Promise<void> {
-    const { id, claims } = await this.accountOf(ownerId, employeeId);
-    await this.turns.take(ownerId, async ({ tx }) => {
-      const user = await lockActiveUser(tx, id);
-      if (!user) throw notFound();
-      try {
-        await stopInApi(this.api, id, claims);
-      } catch (error) {
-        reportError(error, { operation: 'stop-company-account' });
-        throw new ServiceUnavailableException('Try again later');
-      }
+    await this.prisma.$transaction(async (tx) => {
+      const user = await this.lockAccountOf(tx, ownerId, employeeId);
+      const { id, companyId } = user;
       const now = new Date();
       if (!user.deactivatedAt) {
         await tx.account.update({
@@ -82,65 +63,45 @@ export class CompanyAccountsService {
         where: { employeeId, ...openInvitation() },
         data: { revokedAt: now },
       });
-    });
+      await stopEmployeeAccount(tx, { userId: id, organizationId: companyId });
+    }, COMPANY_WAIT);
   }
 
   /** Deletes the account with the employee and their profiles. */
   async delete(ownerId: string, employeeId: string): Promise<void> {
-    const account = await this.prisma.account.count({ where: { employeeId } });
-    if (!account && (await this.deleteUnfinished(ownerId, employeeId))) return;
-    const { id } = await this.accountOf(ownerId, employeeId);
-    await this.turns.take(ownerId, async ({ tx }) => {
-      const account = await lockActiveUser(tx, id);
-      // Else a parallel request has deleted it
-      if (account) await this.erasure.erase(tx, account);
-    });
+    await this.prisma.$transaction(
+      async (tx) =>
+        this.erasure.erase(
+          tx,
+          await this.lockAccountOf(tx, ownerId, employeeId),
+        ),
+      COMPANY_WAIT,
+    );
   }
 
   /**
-   * An invitation that failed at the last step has left an account in `api`
-   * alone, under the id of the employee: `api` would not delete the employee
-   * without it. False when the invitation has been accepted meanwhile.
+   * The account of an employee of the company the user owns, locked after that
+   * of the owner; else 404.
    */
-  private deleteUnfinished(
+  private async lockAccountOf(
+    tx: Prisma.TransactionClient,
     ownerId: string,
     employeeId: string,
-  ): Promise<boolean> {
-    return this.turns.take(ownerId, async ({ tx, owner }) => {
-      if (!owner) throw notFound();
-      if (await tx.account.count({ where: { employeeId } })) return false;
-      const { connected } = await askInvited(this.api, ownerId, employeeId);
-      if (!connected) throw notFound();
-      await this.users.deleteUserData(tx, employeeId);
-      await tx.companyInvitation.updateMany({
-        where: { employeeId },
-        data: forgottenInvitation(),
-      });
-      return true;
-    });
-  }
-
-  /** The account of an employee of the company the user owns; else 404. */
-  private async accountOf(
-    ownerId: string,
-    employeeId: string,
-  ): Promise<{ id: string; claims: CompanyAccountClaims }> {
-    const company = await this.prisma.company.findUnique({
-      where: { ownerId },
-    });
-    if (!company) throw notFound();
-    const user: ActiveUser | null = activeOrNull(
-      await this.prisma.account.findFirst({
-        where: { companyId: company.id, employeeId },
-      }),
-    );
-    if (!user) throw notFound();
-    return {
-      id: user.id,
-      claims: { organizationId: company.id, employeeId },
-    };
+  ): Promise<ActiveUser & { companyId: string }> {
+    const owner = await lockActiveUser(tx, ownerId);
+    const companyId = owner && (await companyOwnedBy(tx, ownerId));
+    const found =
+      companyId &&
+      (await tx.account.findFirst({
+        where: { companyId, employeeId, deletedAt: null },
+        select: { id: true },
+      }));
+    const user = found && (await lockActiveUser(tx, found.id));
+    if (!user) {
+      throw new NotFoundException(
+        'The employee has no account in a company of yours',
+      );
+    }
+    return { ...user, companyId };
   }
 }
-
-const notFound = () =>
-  new NotFoundException('The employee has no account in a company of yours');

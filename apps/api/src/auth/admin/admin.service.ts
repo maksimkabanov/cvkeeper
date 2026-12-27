@@ -4,9 +4,9 @@ import {
   SHARING_BLOCK_AUDIENCE,
 } from '@repo/common-auth';
 
+import { companyMembershipsOf } from '../../companies/company-accounts';
 import { Feature } from '../../generated/client';
 import { InternalApiService } from '../internal-api.service';
-import { CompanyMembershipsService } from '../company/company-memberships.service';
 import { AccountPlansService } from '../plans/account-plans.service';
 import { isCompanyPlan } from '../plans/plans';
 import { PrismaService } from '../../prisma.service';
@@ -21,7 +21,6 @@ export class AdminService {
     private readonly prisma: PrismaService,
     private readonly api: InternalApiService,
     private readonly plans: AccountPlansService,
-    private readonly memberships: CompanyMembershipsService,
   ) {}
 
   /**
@@ -63,18 +62,20 @@ export class AdminService {
     const { items, nextCursor } = toPage(rows, limit);
     const [plans, companies] = await Promise.all([
       this.plans.plansOf(items.map(limitsIdOf)),
-      this.memberships.ofMany(items.map(({ id }) => id)),
+      companyMembershipsOf(
+        this.prisma,
+        items.map(({ id }) => id),
+      ),
     ]);
     return {
       items: items.map(({ limitsId, ...user }) => {
         const held = plans.get(limitsIdOf({ id: user.id, limitsId })) ?? [];
-        const found = companies?.get(user.id);
+        const found = companies.get(user.id);
         return {
           ...user,
           // In a company those of a person count for nothing now; without one
           // a plan of a company waits for it
           plans: found ? held.filter(({ plan }) => isCompanyPlan(plan)) : held,
-          ...(!companies && { company: null }),
           ...(found && {
             company: { name: found.company, owner: found.owner },
           }),

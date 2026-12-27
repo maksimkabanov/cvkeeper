@@ -133,6 +133,17 @@ export function useAuthApp({ env = {}, override = (b) => b }: Options = {}) {
         },
       }),
 
+    /** A company with its owner and other people of it, as the rest of the api keeps them. */
+    addCompany: async (id: string, ownerId: string, others: string[] = []) => {
+      await fake.organization.create({ data: { id, name: 'Acme' } });
+      await fake.organizationManager.create({
+        data: { userId: ownerId, organizationId: id, role: 'OWNER' },
+      });
+      for (const userId of [ownerId, ...others]) {
+        await fake.user.create({ data: { id: userId, organizationId: id } });
+      }
+    },
+
     login: (email: string, password = PASSWORD, rememberMe = false) =>
       post('login', { email, password, rememberMe }),
 

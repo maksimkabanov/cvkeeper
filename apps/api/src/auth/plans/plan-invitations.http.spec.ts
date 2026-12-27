@@ -1,4 +1,3 @@
-import type { CompanyMembership } from '@repo/common-auth';
 import request from 'supertest';
 
 import { cookiesOf, PASSWORD, useAuthApp } from '../../../test/auth/auth-app';
@@ -24,10 +23,6 @@ describe('/api/auth/plan-invitations', () => {
   const auth = useAuthApp();
   const { fake, post } = auth;
   let boss: string[];
-  let away: boolean;
-  /** What the api says of whoever is asked about. */
-  let company: Omit<CompanyMembership, 'userId'> | undefined;
-  let companiesOpen: boolean;
 
   beforeAll(async () => {
     const { id } = await auth.addUser('boss@example.com');
@@ -37,27 +32,7 @@ describe('/api/auth/plan-invitations', () => {
 
   beforeEach(() => {
     jest.useFakeTimers({ doNotFake: ['nextTick', 'setImmediate'], now: NOW });
-    company = undefined;
-    companiesOpen = true;
-    away = false;
-    // The api, which knows the companies
-    jest.spyOn(globalThis, 'fetch').mockImplementation((url, init) => {
-      if ((url as string).endsWith('/internal/company-memberships/open')) {
-        return Promise.resolve(Response.json({ open: companiesOpen }));
-      }
-      if (!(url as string).endsWith('/internal/company-memberships')) {
-        return Promise.resolve(new Response(null, { status: 204 }));
-      }
-      if (away) return Promise.resolve(new Response(null, { status: 503 }));
-      const { userIds } = JSON.parse(init!.body as string) as {
-        userIds: string[];
-      };
-      return Promise.resolve(
-        Response.json(
-          company ? userIds.map((userId) => ({ userId, ...company })) : [],
-        ),
-      );
-    });
+    process.env.COMPANIES_ENABLED = 'true';
   });
 
   afterEach(() => {
@@ -206,7 +181,7 @@ describe('/api/auth/plan-invitations', () => {
     for (const row of rows) {
       await fake.accountPlan.create({ data: { limitsId: id, ...row } });
     }
-    company = { company: 'Acme', owner: true };
+    await auth.addCompany(`of-${id}`, id);
     expect((await accept(code).expect(200)).body).toEqual([
       { plan: 'COMPANY_25', endsAt: '2027-04-01T00:00:00.000Z' },
     ]);
@@ -227,21 +202,24 @@ describe('/api/auth/plan-invitations', () => {
   });
 
   it.each([
-    ['COMPANY_25', undefined, 'COMPANIES_ONLY'],
-    ['COMPANY_25', { company: 'Acme', owner: false }, 'OWNER_ONLY'],
-    ['PLUS', { company: 'Acme', owner: true }, 'INDIVIDUALS_ONLY'],
-  ])('spends no use of %s on %j', async (plan, whose, code) => {
+    ['COMPANY_25', 'an individual', 'COMPANIES_ONLY'],
+    ['COMPANY_25', 'an employee', 'OWNER_ONLY'],
+    ['PLUS', 'an owner', 'INDIVIDUALS_ONLY'],
+  ])('spends no use of %s on %s', async (plan, whose, code) => {
     const invitation = await invite({ plan });
-    const { accept } = await person();
-    company = whose;
-    companiesOpen = false;
+    const { id, accept } = await person();
+    if (whose === 'an owner') await auth.addCompany(`of-${id}`, id);
+    if (whose === 'an employee') {
+      await auth.addCompany(`of-${id}`, `boss-of-${id}`, [id]);
+    }
+    process.env.COMPANIES_ENABLED = 'false';
     const { body } = await accept(invitation.code).expect(409);
     expect(body).toMatchObject({ code });
     expect(await listed(invitation.id)).toMatchObject({ uses: 0 });
   });
 
   it('makes no link for companies while they are off', async () => {
-    companiesOpen = false;
+    process.env.COMPANIES_ENABLED = 'false';
     const offer = { ...OFFER, plan: 'COMPANY_25' };
     const { body } = await admin('post').send(offer).expect(409);
     expect(body).toMatchObject({ code: 'COMPANIES_ONLY' });
@@ -284,18 +262,14 @@ describe('/api/auth/plan-invitations', () => {
     );
   });
 
-  it('tells why a link is of no use also while the api is away', async () => {
-    const { id, code } = await invite();
+  it('tells who has used it that, also when it is full or stopped', async () => {
+    const { id, code } = await invite({ maxUses: 1 });
     const { accept } = await person();
     await accept(code).expect(200);
-    const late = await person();
-    away = true;
-    await late.accept(code).expect(503);
-    expect(await listed(id)).toMatchObject({ uses: 1 });
     await accept(code).expect(409);
     await admin('delete', `/${id}`).expect(204);
-    await late.accept(code).expect(410);
-    await late.accept('unknown').expect(404);
+    await accept(code).expect(409);
+    await (await person()).accept(code).expect(410);
   });
 
   it('knows no other code, and lets no address flood it', async () => {

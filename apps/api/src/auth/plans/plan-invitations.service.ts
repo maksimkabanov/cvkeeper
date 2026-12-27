@@ -9,10 +9,11 @@ import {
 
 import { AdminPageQueryDto } from '../admin/admin.dto';
 import { pageArgs, toPage } from '../admin/paging';
+import { companiesEnabled } from '../../companies/companies-enabled';
+import { companyMembershipsOf } from '../../companies/company-accounts';
 import { PlanInvitation, Prisma } from '../../generated/client';
-import { CompanyMembershipsService } from '../company/company-memberships.service';
 import { PrismaService } from '../../prisma.service';
-import { findActiveUser, limitsIdOf, lockActiveUser } from '../users';
+import { limitsIdOf, lockActiveUser } from '../users';
 import { AccountPlanDto } from './account-plans.dto';
 import { AccountPlansService } from './account-plans.service';
 import { addDuration } from './duration';
@@ -32,13 +33,12 @@ export class PlanInvitationsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly plans: AccountPlansService,
-    private readonly memberships: CompanyMembershipsService,
   ) {}
 
   async add(dto: AddPlanInvitationDto): Promise<AdminPlanInvitationDto> {
     const { plan, duration, maxUses, openFor } = dto;
     // Nobody could accept it
-    if (isCompanyPlan(plan) && !(await this.memberships.areOpen())) {
+    if (isCompanyPlan(plan) && !companiesEnabled()) {
       throw wrongPlanKind('COMPANIES_ONLY', 'Companies are off');
     }
     return forAdmin(
@@ -100,22 +100,6 @@ export class PlanInvitationsService {
    * this kind they have now.
    */
   async accept(userId: string, code: string): Promise<AccountPlanDto[]> {
-    const person = await findActiveUser(this.prisma, userId);
-    if (!person) throw new UnauthorizedException('User not found');
-    // Also before asking the api, so that its silence hides no better reason
-    const offered = await this.acceptable(
-      this.prisma,
-      code,
-      limitsIdOf(person),
-    );
-    // Before the transaction, as it asks another service. Who makes a company
-    // meanwhile gets a plan of a person, which does it no harm
-    const membership = await this.memberships.of(userId);
-    // An individual may make the company afterwards: the plan waits for it
-    const beforeCompany =
-      !membership &&
-      isCompanyPlan(offered.plan) &&
-      (await this.memberships.areOpen());
     const { limitsId, ofCompany } = await this.prisma.$transaction(
       async (tx) => {
         // The access token may outlive an account deleted on another device
@@ -126,6 +110,12 @@ export class PlanInvitationsService {
         const invitation = await this.acceptable(tx, code, limitsId);
         const { id, plan, maxUses } = invitation;
         const use = { invitationId: id, limitsId };
+        const membership = (await companyMembershipsOf(tx, [userId])).get(
+          userId,
+        );
+        // An individual may make the company afterwards: the plan waits for it
+        const beforeCompany =
+          !membership && isCompanyPlan(plan) && companiesEnabled();
         if (!beforeCompany) assertPlanFits(plan, membership);
         // Whatever is thrown from here on takes the plan back
         if (
