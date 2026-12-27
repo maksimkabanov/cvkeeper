@@ -41,11 +41,20 @@ import {
   loadPreferences,
   LOAD_TIMEOUT_MS,
   preferenceOf,
+  setPreference,
   within,
 } from "../features/preferences/preferences";
 import { loadPage } from "../features/lazy-pages/load-page";
 import { joinCodeOf } from "../features/company/join-problem";
 import { invitationCodeOf } from "../features/plans/model/invitation";
+import {
+  forgetPlace,
+  type FormState,
+  googleAddress,
+  googleReturnOf,
+  keepPlace,
+  offersGoogle,
+} from "../features/account/google-sign-in";
 import { loadAccount, type Account } from "../features/account/load-account";
 import { hasUnsaved } from "../features/unsaved/ask-to-leave";
 import { usePageTitle } from "../features/page-title/use-page-title";
@@ -60,6 +69,8 @@ const InvitationWelcome = lazy(() =>
 
 const JoinPage = lazy(() => loadPage(() => import("../pages/join").then((page) => ({ default: page.JoinPage }))));
 
+type SignInWays = Pick<Account, "google" | "noPassword">;
+
 export type AuthContextValue = {
   accountId: string;
   /** As given at the sign-up: what the first resume of the person starts with. */
@@ -70,6 +81,12 @@ export type AuthContextValue = {
   features: NonNullable<Account["features"]>;
   /** A company made the account for its employee, and only it changes the email or deletes the account. */
   ofCompany: boolean;
+  /** Whether the owner can sign in with Google. */
+  google: boolean;
+  /** The account was made by a sign-in with Google and has no password yet. */
+  noPassword: boolean;
+  /** Tells the app how the owner can sign in now. */
+  setSignIn: (now: SignInWays) => void;
   /** Plans given to the account that the person was not told about when the app opened. */
   newPlans?: Account["newPlans"];
   /** Ends the session on the server and returns to the sign-in card. */
@@ -98,6 +115,9 @@ type Session = "checking" | "signedOut" | "signedIn" | "lost";
 
 /** After a sign-in an outage is waited out only so long, or the form would hang without a word. */
 const ACCOUNT_TIMEOUT_MS = 10_000;
+
+/** The form waits so long for the button of Google, or it would jump under the finger. */
+const GOOGLE_TIMEOUT_MS = 1_500;
 
 const loadSiteKey = async () => (await AuthService.authControllerCaptchaConfig()).siteKey;
 
@@ -163,6 +183,12 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
   const navigate = useNavigate();
   const captcha = useRef<CaptchaHandle>(null);
   const { t, locale, setLocale } = useTranslation();
+  const [google, setGoogle] = useState(false);
+  const back = authPageOf(location.pathname) && googleReturnOf(location.search);
+  /** Of the form left for Google: a new account keeps it, as after any other sign-in. */
+  const [languageBeforeGoogle] = useState(() => (back?.signedIn ? locale : undefined));
+  /** Picked on that form, which is a choice for the account. */
+  const [pickedBeforeGoogle] = useState(() => back?.language);
 
   /** Loads the preferences and goes on in the language of the account, if it has one; if not, it keeps `formLanguage`. */
   const applyPreferences = useCallback(async (formLanguage?: Locale) => {
@@ -177,7 +203,15 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
   // time, so the pages have them from the start and ask for a list only once.
   useEffect(() => {
     const page = new AbortController();
-    let preferences = applyPreferences();
+    const pickAgain = () => {
+      forgetPreferences();
+      if (pickedBeforeGoogle) setPreference("language", pickedBeforeGoogle);
+    };
+    const load = () => {
+      pickAgain();
+      return applyPreferences(languageBeforeGoogle);
+    };
+    let preferences = load();
     let lost = false;
     const check = async () => {
       const found = await loadAccount(page.signal, (times) => {
@@ -188,12 +222,15 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
       if (page.signal.aborted) return;
       if (!found) {
         // They may have come although `/me` failed; the form is for anyone
-        forgetPreferences();
+        pickAgain();
+        const offered = await within(offersGoogle(), GOOGLE_TIMEOUT_MS);
+        if (page.signal.aborted) return;
+        setGoogle(offered === true);
         setSession("signedOut");
         return;
       }
       // Asked for while the service was away
-      if (lost) preferences = applyPreferences();
+      if (lost) preferences = load();
       await preferences;
       if (page.signal.aborted) return;
       setAccount(found);
@@ -202,7 +239,17 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
     // Rejects only when the page is gone
     check().catch(() => undefined);
     return () => page.abort();
-  }, [applyPreferences]);
+  }, [applyPreferences, languageBeforeGoogle, pickedBeforeGoogle]);
+
+  useEffect(() => {
+    if (session === "signedIn") forgetPlace();
+    if (session === "signedOut" || session === "lost") void offersGoogle().then(setGoogle);
+  }, [session]);
+
+  const setSignIn = useCallback(
+    ({ google, noPassword }: SignInWays) => setAccount((known) => known && { ...known, google, noPassword }),
+    [],
+  );
 
   // Any request may be the one that finds the session gone
   useEffect(
@@ -417,6 +464,7 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
     onResendCode: handleResendCode,
     onForgotPassword: handleForgotPassword,
     onResetPassword: handleResetPassword,
+    googleAddress: google ? googleAddress : undefined,
   };
 
   const authPage = authPageOf(location.pathname);
@@ -432,6 +480,9 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (showsSignUp) countSignUpForm();
   }, [showsSignUp]);
+
+  // Before anything reads the address: the form goes on as if it had not been left
+  if (back) return <Navigate to={AUTH_PATHS.login} state={back.state} replace />;
 
   // Spinner while the session is being checked, or the resume opens
   if (session === "checking" || toResume) {
@@ -462,6 +513,7 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
       );
     }
     const page = authPage ?? "login";
+    const { googleProblem } = (location.state ?? {}) as FormState;
     const invitation = invitationCodeOf(location.pathname);
     // What it offers comes before the forms, which lead back here
     if (invitation) {
@@ -481,6 +533,15 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
           <AuthCard
             {...handlers}
             homeUrl={homeAddress(locale)}
+            onGoogle={() =>
+              keepPlace({
+                from: destinationOf(location),
+                resume: sharedResume,
+                // Before a sign-in there is only one that was picked
+                language: preferenceOf("language"),
+              })
+            }
+            initialError={googleProblem && t(googleProblem)}
             page={page}
             onPageChange={(next) =>
               navigate(AUTH_PATHS[next], {
@@ -506,6 +567,9 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
         isAdmin: account.admin === true,
         features: account.features ?? [],
         ofCompany: account.ofCompany === true,
+        google: account.google === true,
+        noPassword: account.noPassword === true,
+        setSignIn,
         newPlans: account.newPlans,
         logout,
         deleteAccount,

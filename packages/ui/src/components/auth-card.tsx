@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { useTranslation } from "@repo/i18n";
 import { isPasswordTooLong, meetsPasswordRequirements } from "../lib/password";
 import { getLocalizedHref } from "../lib/utils";
+import { GoogleButton } from "./google-button";
 import { PasswordHint } from "./password-hint";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
@@ -65,6 +66,12 @@ export interface AuthCardProps {
   initialEmail?: string;
   /** Someone with an account signs in again over their page: no sign-up and no way home. */
   signInOnly?: boolean;
+  /** The address that leads to Google; without it there is no button. */
+  googleAddress?: (rememberMe: boolean) => string;
+  /** Before the browser leaves for Google. */
+  onGoogle?: () => void;
+  /** Shown at the start: why the last attempt, made on another page, failed. */
+  initialError?: string;
   /** Bot check of the sign-up form; mounted only while that form is shown. */
   captcha?: React.ReactNode;
 }
@@ -140,6 +147,9 @@ export function AuthCard({
   onPageChange,
   initialEmail = "",
   signInOnly = false,
+  googleAddress,
+  onGoogle,
+  initialError,
   captcha,
 }: AuthCardProps) {
   const { t } = useTranslation();
@@ -156,7 +166,7 @@ export function AuthCard({
   const passwordInput = useRef<HTMLInputElement>(null);
   const [code, setCode] = useState("");
   const [rememberMe, setRememberMe] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(initialError ?? null);
   const [notice, setNotice] = useState<string | null>(null);
   const [checkSpam, setCheckSpam] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -302,6 +312,19 @@ export function AuthCard({
         <CardDescription className="text-center">{subtitle}</CardDescription>
       </CardHeader>
       <CardContent>
+        {googleAddress && (mode === "login" || mode === "register") && (
+          <div className="mb-4 space-y-4">
+            {/* A new tab keeps the page under the form, which has unsaved changes */}
+            <GoogleButton href={googleAddress(rememberMe)} newTab={signInOnly} onLeave={onGoogle} />
+            {/* The button makes an account for who has none; the sign-up form says it at its end */}
+            {mode === "login" && !signInOnly && <LegalNotice />}
+            <div className="flex items-center gap-3 text-xs text-muted-foreground">
+              <span className="h-px flex-1 bg-border" />
+              {t("authCard.google.or")}
+              <span className="h-px flex-1 bg-border" />
+            </div>
+          </div>
+        )}
         {/* The key gives every mode its own fields: password managers remember
             what a field was for, so one reused for another purpose confuses them */}
         <form key={mode} onSubmit={handleSubmit} className="space-y-4">

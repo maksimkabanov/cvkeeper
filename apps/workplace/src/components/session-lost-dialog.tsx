@@ -19,6 +19,7 @@ export type AuthHandlers = Pick<
   | "onResendCode"
   | "onForgotPassword"
   | "onResetPassword"
+  | "googleAddress"
 >;
 
 /**

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Alert, Button, Center, Group, Loader, PasswordInput, Stack } from "@mantine/core";
+import { Alert, Button, Center, Group, Loader, PasswordInput, Stack, Text } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { useAuth } from "../../components/auth-guard";
 import { useProfileT } from "../profile-data/i18n";
@@ -9,6 +9,8 @@ import { passwordProblemOf } from "./password-problem";
 type Props = {
   email?: string;
   ownsCompany: boolean;
+  /** Nothing to confirm the deletion with yet. */
+  noPassword?: boolean;
   onCancel: () => void;
 };
 
@@ -19,6 +21,16 @@ export function DeleteAccountForm({
   ...props
 }: Props & { checking: "loading" | "failed" | "done"; onRetry: () => void }) {
   const { tr } = useProfileT();
+  if (checking === "done" && props.noPassword) {
+    return (
+      <Stack gap="md">
+        <Text size="sm">{tr("account.setPassword.beforeDelete")}</Text>
+        <Group justify="flex-end">
+          <Button onClick={props.onCancel}>{tr("account.setPassword.understood")}</Button>
+        </Group>
+      </Stack>
+    );
+  }
   if (checking === "done") return <ConfirmForm {...props} />;
   return checking === "failed" ? (
     <Alert color="red" title={tr("account.delete.checkFailed")}>
