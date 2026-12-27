@@ -755,7 +755,15 @@
   "lists": {
     "loadMore": "Show more",
     "loadMoreFailed": "Could not load more",
-    "retry": "Try again"
+    "retry": "Try again",
+    "select": "Select several",
+    "selectAll": "Select all: {count}",
+    "selected": "Selected: {count}",
+    "hidden": "{count} not shown",
+    "clear": "Clear",
+    "fits": "{fits} of {count}",
+    "max": "at most {max}",
+    "more": "More"
   },
   "account": {
     "title": "Account",
@@ -982,14 +990,25 @@
       "open": "Invite all without an account ({count})",
       "title": "Invite employees",
       "text": "Each gets a link by email to make an account of your company. There they see the profiles you choose to show them. They sign in with this email, and it cannot be changed later.",
-      "all": "Choose all",
-      "noEmail": "No email: add it to invite this person",
       "send": "Invite: {count}",
       "progress": "Sending invitations: {done} of {total}",
       "sent": "Invitations sent: {count}. If one does not arrive, ask the person to check the spam folder.",
       "failed": "Not invited: {count}",
       "left": "Left for later: {count}",
-      "close": "Close"
+      "close": "Close",
+      "withoutEmail": "Without an email, so not invited: {count}"
+    },
+    "selected": {
+      "invite": "Invite",
+      "cancel": "Cancel invitations",
+      "cancelTitle": "Cancel invitations: {count}?",
+      "cancelText": "The links in these emails will stop working. You can invite these people again later.",
+      "cancelDone": "Invitations cancelled: {count}",
+      "stop": "Stop accounts",
+      "stopTitle": "Stop accounts: {count}?",
+      "stopText": "These people will be signed out and cannot sign in until you invite them again. Their profiles stay, and the manager role is taken away.",
+      "stopDone": "Accounts stopped: {count}",
+      "failed": "It did not work for: {names}. Please try again."
     },
     "join": {
       "title": "{company} invites you",
