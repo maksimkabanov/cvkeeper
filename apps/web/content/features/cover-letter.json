@@ -1,0 +1,20 @@
+{
+  "en": {
+    "title": "Write a cover letter",
+    "question": "What do I write to this employer?",
+    "answer": "Choose “Cover letter” in the menu of a profile and paste the text of the vacancy. AI writes a short letter from what your profile says, in the language of the vacancy. Read it, change what is not true, copy it and send it yourself. It counts as one of the 3 free tailored resumes or letters in 30 days and is kept for 30 days.",
+    "search": "cover letter motivation motivational application email recruiter employer write ai chatgpt accompanying"
+  },
+  "es": {
+    "title": "Escribir una carta de presentación",
+    "question": "¿Qué le escribo a esta empresa?",
+    "answer": "Elige «Carta de presentación» en el menú de un perfil y pega el texto de la oferta. La IA escribe una carta breve a partir de lo que dice tu perfil, en el idioma de la oferta. Léela, cambia lo que no sea cierto, cópiala y envíala tú. Cuenta como uno de los 3 currículums adaptados o cartas gratuitos cada 30 días y se guarda 30 días.",
+    "search": "carta de presentación motivación candidatura correo reclutador empresa redactar ia chatgpt"
+  },
+  "ru": {
+    "title": "Написать сопроводительное письмо",
+    "question": "Что написать этому работодателю?",
+    "answer": "Выберите «Сопроводительное письмо» в меню профиля и вставьте текст вакансии. ИИ напишет короткое письмо по тому, что сказано в профиле, на языке вакансии. Прочитайте его, исправьте то, что не соответствует правде, скопируйте и отправьте сами. Письмо входит в 3 бесплатные адаптации или письма за 30 дней и хранится 30 дней.",
+    "search": "сопроводительное письмо сопроводиловка мотивационное отклик рекрутер работодатель hh ии нейросеть чатгпт chatgpt"
+  }
+}

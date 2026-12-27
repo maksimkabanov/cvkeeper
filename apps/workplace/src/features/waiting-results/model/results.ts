@@ -8,9 +8,9 @@ export type LineState = "active" | "ready" | "failed";
 export type Line = {
   /** The same while it goes on and when it is over. */
   key: string;
-  kind: "import" | "tailoring" | "tailorings" | "uploads";
+  kind: "import" | "tailoring" | "letter" | "tailorings" | "uploads";
   state: LineState;
-  /** Whose edits they are. */
+  /** Whose edits, or whose letter. */
   name?: string;
   count?: number;
   to: string;
@@ -43,7 +43,7 @@ const stateOfAll = (jobs: Job[]): LineState => {
  * and see them together there.
  */
 export function linesOf(results: Results, routes: { uploads: string; tailorMany?: string }): Line[] {
-  const { import: file, tailorings, uploads } = results;
+  const { import: file, tailorings, letters, uploads } = results;
   const lines: Line[] = [];
   if (file) lines.push({ key: "import", kind: "import", state: stateOf(file), to: "/profiles", opens: askForImport() });
   if (tailorings.length > 1 && routes.tailorMany) {
@@ -59,6 +59,11 @@ export function linesOf(results: Results, routes: { uploads: string; tailorMany?
         to: `/profiles/${encodeURIComponent(id)}/tailor`,
       });
     }
+  }
+  for (const job of (letters ?? []).slice(0, NAMED_MAX)) {
+    const { id, title, employee } = job.profile;
+    const to = `/profiles/${encodeURIComponent(id)}/letter`;
+    lines.push({ key: job.id, kind: "letter", state: stateOf(job), name: employee ?? title, to });
   }
   if (uploads && uploads.reading + uploads.ready + uploads.failed > 0) {
     const { reading, ready, failed } = uploads;

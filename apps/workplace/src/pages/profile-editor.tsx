@@ -28,6 +28,7 @@ import {
   CopyPlus,
   EyeOff,
   FileDown,
+  Mail,
   MoreHorizontal,
   RotateCcw,
   Save,
@@ -971,6 +972,11 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
                         onClick={() => navigate(`/profiles/${profile.id}/tailor`)}
                       >
                         {tr("tailor.title")}
+                      </Menu.Item>
+                    )}
+                    {tailoring && mayEdit && (
+                      <Menu.Item leftSection={<Mail size={14} />} onClick={() => navigate(`/profiles/${profile.id}/letter`)}>
+                        {tr("letter.title")}
                       </Menu.Item>
                     )}
                     {owns && manages && (

@@ -28,6 +28,12 @@ describe("results that wait", () => {
       MANAGER,
       ["tailorings active /many"],
     ],
+    [
+      "letters beside edits",
+      { tailorings: [job("a", "DONE")], letters: [job("b", "RUNNING")] },
+      PERSON,
+      ["a ready /profiles/p-a/tailor", "b active /profiles/p-b/letter"],
+    ],
     ["files being read", { uploads: { reading: 1, ready: 2, failed: 1 } }, MANAGER, ["uploads active /up"]],
     ["files to decide on", { uploads: { reading: 0, ready: 2, failed: 1 } }, MANAGER, ["uploads ready /up"]],
     ["files that were not read", { uploads: { reading: 0, ready: 0, failed: 2 } }, MANAGER, ["uploads failed /up"]],

@@ -308,6 +308,43 @@
       "companyLimit": "A tu empresa no le quedan usos por ahora. La próxima oferta se podrá leer a partir del {date}."
     }
   },
+  "letter": {
+    "title": "Carta de presentación",
+    "write": "Escribir una carta de presentación",
+    "description": "La IA escribe una carta para una vacante a partir de lo que dice tu perfil. Tú la lees, la cambias y la envías.",
+    "lastVacancy": "Es la última vacante que enviaste.",
+    "clearVacancy": "Usar otra",
+    "wishes": "Qué mencionar (opcional)",
+    "wishesHint": "Por qué esta empresa, cuándo puedes empezar, el tono o la extensión. Lo que digas aquí entra en la carta como un hecho, así que escribe solo lo que sea cierto.",
+    "wishesExample": "Puedo empezar en marzo; uso vuestra aplicación desde hace años",
+    "privacy": "La vacante, lo que quieres mencionar y el perfil se envían a Anthropic, cuya IA escribe la carta. No se envían los campos con tu nombre, contactos, foto y enlaces ni las referencias, pero sí lo que hayas escrito en otros textos. Tu nombre lo ponemos nosotros al final, y guardamos la carta y el texto de la vacante hasta 30 días.",
+    "start": "Escribir la carta",
+    "back": "Volver a la carta",
+    "writing": "Escribiendo la carta. Suele tardar entre 10 y 20 segundos.",
+    "waiting": "Ahora mismo estamos muy ocupados. Espera, por favor: la carta se escribirá sola.",
+    "canLeave": "Puedes salir de esta página. El menú avisará cuando la carta esté lista, y te esperará 30 días en «Carta de presentación» de este perfil.",
+    "text": "Texto de la carta",
+    "check": "Lee la carta antes de enviarla: la IA puede decir más de lo que hiciste. Cambia todo lo que no sea cierto.",
+    "notInProfile": "La carta nombra algo que tu perfil no muestra: {names}. Comprueba que no diga que lo tienes.",
+    "copy": "Copiar",
+    "copied": "Copiado",
+    "copyFailed": "Aquí no se ha podido copiar. Selecciona el texto y cópialo a mano.",
+    "save": "Guardar cambios",
+    "saved": "La carta está guardada",
+    "saveFailed": "No se ha podido guardar la carta. Inténtalo de nuevo.",
+    "another": "Otra carta",
+    "delete": "Eliminar",
+    "deleteTitle": "¿Eliminar esta carta?",
+    "deleteText": "No se podrá recuperar.",
+    "deleteFailed": "No se ha podido eliminar la carta. Inténtalo de nuevo.",
+    "others": "Cartas de este perfil",
+    "othersHint": "Cada una se guarda 30 días.",
+    "untitled": "Vacante sin título",
+    "problems": {
+      "running": "Se está escribiendo otra carta, quizá para otro perfil. Espera a que termine.",
+      "failed": "Ahora no se ha podido escribir la carta. Inténtalo más tarde."
+    }
+  },
   "errorPage": {
     "title": "Esta página ha dejado de funcionar",
     "text": "Vuelve a cargarla para continuar. Los cambios sin guardar se han perdido.",
@@ -340,6 +377,11 @@
       "active": "Preparando cambios para varios perfiles",
       "ready": "Cambios listos para varios perfiles",
       "failed": "No se pudieron preparar los cambios para varios perfiles"
+    },
+    "letter": {
+      "active": "Escribiendo una carta: {name}",
+      "ready": "La carta está lista: {name}",
+      "failed": "La carta ha fallado: {name}"
     },
     "uploads": {
       "active": "Leyendo los currículums subidos…",
