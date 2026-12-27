@@ -3,19 +3,19 @@
   "en": {
     "title": "Hide names and clients",
     "question": "Can a company send resumes without names?",
-    "answer": "Yes. One switch puts a code in place of the name, hides the photo and contacts and replaces former clients with descriptions. All resumes take one style with your logo.",
+    "answer": "Yes. One switch puts a code in place of the name, hides the photo and contacts and replaces former clients with descriptions.",
     "search": "company anonymous blind anonymize depersonalized nda logo brand style"
   },
   "es": {
     "title": "Ocultar nombres y clientes",
     "question": "¿Puede una empresa enviar currículums sin nombres?",
-    "answer": "Sí. Un interruptor pone un código en lugar del nombre, oculta la foto y los contactos y sustituye a los clientes anteriores por descripciones. Todos los currículums comparten un estilo con tu logotipo.",
+    "answer": "Sí. Un interruptor pone un código en lugar del nombre, oculta la foto y los contactos y sustituye a los clientes anteriores por descripciones.",
     "search": "empresa anónimo ciego anonimizar nda confidencial logo marca estilo"
   },
   "ru": {
     "title": "Скрыть имена и заказчиков",
     "question": "Может ли компания отправлять резюме без имён?",
-    "answer": "Да. Один переключатель ставит код вместо имени, скрывает фото и контакты и заменяет прошлых заказчиков описаниями. Все резюме получают один стиль с вашим логотипом.",
+    "answer": "Да. Один переключатель ставит код вместо имени, скрывает фото и контакты и заменяет прошлых заказчиков описаниями.",
     "search": "компания обезличить обезличенное анонимное анонимно слепое nda логотип бренд фирменный стиль"
   }
 }

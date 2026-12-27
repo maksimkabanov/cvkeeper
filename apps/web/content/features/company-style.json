@@ -1,0 +1,21 @@
+{
+  "more": "business/features#one-style",
+  "en": {
+    "title": "Give all resumes one style",
+    "question": "Do we have to lay out each one again?",
+    "answer": "No. Choose a template, a colour and your logo once, and every resume of the company takes them. The text is kept apart from the look.",
+    "search": "company brand logo corporate design template uniform consistent format layout"
+  },
+  "es": {
+    "title": "Dar a todos un mismo estilo",
+    "question": "¿Hay que maquetar cada uno otra vez?",
+    "answer": "No. Elige una vez la plantilla, el color y tu logotipo, y todos los currículums de la empresa los usan. El texto se guarda aparte del diseño.",
+    "search": "empresa marca logo logotipo corporativo diseño plantilla uniforme formato maquetar"
+  },
+  "ru": {
+    "title": "Оформить все резюме в одном стиле",
+    "question": "Каждое придётся верстать заново?",
+    "answer": "Нет. Один раз выберите шаблон, цвет и ваш логотип, и их получат все резюме компании. Текст хранится отдельно от оформления.",
+    "search": "компания бренд лого логотип корпоративный фирменный дизайн шаблон единый одинаковый формат верстка"
+  }
+}
