@@ -110,17 +110,18 @@
     "actions": "Actions",
     "choice": {
       "pdfs": "Download PDFs",
-      "menu": "For several profiles",
       "look": "Give one look",
       "lookNote": "All chosen profiles ({count}) get this template and its settings. The first of them is shown here. Each keeps its own language.",
       "lookReaders": "Some of the chosen profiles are shared by a link. Everyone who opens these links will see the new look at once.",
       "done": "Done. Profiles: {count}",
-      "description": "Choose the profiles for “{action}”.",
       "all": "Select all",
       "chosen": "Chosen: {count}",
-      "max": "At most {max} at once: leave some out",
-      "next": "Continue",
       "change": "Change"
+    },
+    "search": {
+      "label": "Search by title or project",
+      "company": "Search by title, client or employee",
+      "nothing": "No profile matches the search."
     },
     "arrange": {
       "sortLabel": "Sort by",
@@ -762,7 +763,7 @@
     "hidden": "{count} not shown",
     "clear": "Clear",
     "fits": "{fits} of {count}",
-    "max": "at most {max}",
+    "max": "max {max}",
     "more": "More"
   },
   "account": {
@@ -1111,7 +1112,6 @@
     },
     "fromProfiles": {
       "title": "Create employees",
-      "choose": "Only profiles without an employee can be chosen.",
       "back": "Change the choice",
       "description": "One employee for each person, with all their profiles. Check everyone before saving: nobody is invited, and employees do not see the profiles until you share them.",
       "profiles": "Profiles: {titles}",

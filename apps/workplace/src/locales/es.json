@@ -110,17 +110,18 @@
     "actions": "Acciones",
     "choice": {
       "pdfs": "Descargar los PDF",
-      "menu": "Para varios perfiles",
       "look": "Dar el mismo aspecto",
       "lookNote": "Todos los perfiles elegidos ({count}) reciben esta plantilla y sus ajustes. Aquí se muestra el primero. Cada uno conserva su idioma.",
       "lookReaders": "Algunos de los perfiles elegidos están compartidos por enlace. Quien abra esos enlaces verá el nuevo aspecto enseguida.",
       "done": "Listo. Perfiles: {count}",
-      "description": "Elige los perfiles para «{action}».",
       "all": "Seleccionar todo",
       "chosen": "Elegidos: {count}",
-      "max": "Como máximo {max} a la vez: quita algunos",
-      "next": "Continuar",
       "change": "Cambiar"
+    },
+    "search": {
+      "label": "Buscar por título o proyecto",
+      "company": "Buscar por título, cliente o empleado",
+      "nothing": "Ningún perfil coincide con la búsqueda."
     },
     "arrange": {
       "sortLabel": "Ordenar por",
@@ -762,7 +763,7 @@
     "hidden": "{count} no se muestran",
     "clear": "Quitar selección",
     "fits": "{fits} de {count}",
-    "max": "máximo {max}",
+    "max": "máx. {max}",
     "more": "Más"
   },
   "account": {
@@ -1111,7 +1112,6 @@
     },
     "fromProfiles": {
       "title": "Crear empleados",
-      "choose": "Solo se pueden elegir perfiles sin empleado.",
       "back": "Cambiar la selección",
       "description": "Un empleado por persona, con todos sus perfiles. Revisa la lista antes de guardar: no se envían invitaciones y los empleados no ven los perfiles hasta que los compartas.",
       "profiles": "Perfiles: {titles}",
