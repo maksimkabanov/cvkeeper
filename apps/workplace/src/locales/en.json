@@ -1079,6 +1079,17 @@
         "stopped": "Account is stopped"
       }
     },
+    "fromProfile": {
+      "title": "Create an employee from the profile",
+      "open": "Create employee…",
+      "similar": "Your company already has someone like this. Whose profile is it?",
+      "new": "A new employee",
+      "emailHint": "Taken from the resume: check that it is a work email. The employee signs in with it if you invite them.",
+      "create": "Create",
+      "link": "Link the profile",
+      "done": "The profile is linked: {name}. The employee does not see it until you share it.",
+      "taken": "This profile already has an employee, or it was deleted."
+    },
     "import": {
       "open": "Import from CSV",
       "title": "Import employees from CSV",
