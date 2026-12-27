@@ -186,12 +186,6 @@ exports.Prisma.UsageCounterScalarFieldEnum = {
   value: 'value'
 };
 
-exports.Prisma.AccountPlansScalarFieldEnum = {
-  limitsId: 'limitsId',
-  plans: 'plans',
-  version: 'version'
-};
-
 exports.Prisma.SiteCountScalarFieldEnum = {
   day: 'day',
   event: 'event',
@@ -378,11 +372,6 @@ exports.Prisma.AccountScalarFieldEnum = {
   updatedAt: 'updatedAt'
 };
 
-exports.Prisma.CompanyScalarFieldEnum = {
-  id: 'id',
-  ownerId: 'ownerId'
-};
-
 exports.Prisma.CompanyInvitationScalarFieldEnum = {
   id: 'id',
   codeHash: 'codeHash',
@@ -427,22 +416,11 @@ exports.Prisma.EmailCodeScalarFieldEnum = {
   createdAt: 'createdAt'
 };
 
-exports.Prisma.AccountDeletionScalarFieldEnum = {
-  userId: 'userId',
-  requestedAt: 'requestedAt'
-};
-
 exports.Prisma.AccountPlanScalarFieldEnum = {
   limitsId: 'limitsId',
   plan: 'plan',
   endsAt: 'endsAt',
   seenAt: 'seenAt'
-};
-
-exports.Prisma.AccountPlansOrderScalarFieldEnum = {
-  limitsId: 'limitsId',
-  version: 'version',
-  confirmed: 'confirmed'
 };
 
 exports.Prisma.PlanInvitationScalarFieldEnum = {
@@ -651,7 +629,6 @@ exports.Prisma.ModelName = {
   OrganizationManager: 'OrganizationManager',
   UserPreferences: 'UserPreferences',
   UsageCounter: 'UsageCounter',
-  AccountPlans: 'AccountPlans',
   SiteCount: 'SiteCount',
   ProfileData: 'ProfileData',
   SearchedProfile: 'SearchedProfile',
@@ -664,14 +641,11 @@ exports.Prisma.ModelName = {
   PageTicket: 'PageTicket',
   Job: 'Job',
   Account: 'Account',
-  Company: 'Company',
   CompanyInvitation: 'CompanyInvitation',
   UnconfirmedAccounts: 'UnconfirmedAccounts',
   RefreshToken: 'RefreshToken',
   EmailCode: 'EmailCode',
-  AccountDeletion: 'AccountDeletion',
   AccountPlan: 'AccountPlan',
-  AccountPlansOrder: 'AccountPlansOrder',
   PlanInvitation: 'PlanInvitation',
   PlanInvitationUse: 'PlanInvitationUse',
   PlanRequest: 'PlanRequest',

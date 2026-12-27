@@ -6,7 +6,6 @@ import { EmployeeRelations as _EmployeeRelations } from './employee_relations';
 import { OrganizationManagerRelations as _OrganizationManagerRelations } from './organization_manager_relations';
 import { UserPreferencesRelations as _UserPreferencesRelations } from './user_preferences_relations';
 import { UsageCounterRelations as _UsageCounterRelations } from './usage_counter_relations';
-import { AccountPlansRelations as _AccountPlansRelations } from './account_plans_relations';
 import { SiteCountRelations as _SiteCountRelations } from './site_count_relations';
 import { ProfileDataRelations as _ProfileDataRelations } from './profile_data_relations';
 import { SearchedProfileRelations as _SearchedProfileRelations } from './searched_profile_relations';
@@ -19,14 +18,11 @@ import { OfferPersonRelations as _OfferPersonRelations } from './offer_person_re
 import { PageTicketRelations as _PageTicketRelations } from './page_ticket_relations';
 import { JobRelations as _JobRelations } from './job_relations';
 import { AccountRelations as _AccountRelations } from './account_relations';
-import { CompanyRelations as _CompanyRelations } from './company_relations';
 import { CompanyInvitationRelations as _CompanyInvitationRelations } from './company_invitation_relations';
 import { UnconfirmedAccountsRelations as _UnconfirmedAccountsRelations } from './unconfirmed_accounts_relations';
 import { RefreshTokenRelations as _RefreshTokenRelations } from './refresh_token_relations';
 import { EmailCodeRelations as _EmailCodeRelations } from './email_code_relations';
-import { AccountDeletionRelations as _AccountDeletionRelations } from './account_deletion_relations';
 import { AccountPlanRelations as _AccountPlanRelations } from './account_plan_relations';
-import { AccountPlansOrderRelations as _AccountPlansOrderRelations } from './account_plans_order_relations';
 import { PlanInvitationRelations as _PlanInvitationRelations } from './plan_invitation_relations';
 import { PlanInvitationUseRelations as _PlanInvitationUseRelations } from './plan_invitation_use_relations';
 import { PlanRequestRelations as _PlanRequestRelations } from './plan_request_relations';
@@ -40,7 +36,6 @@ import { Employee as _Employee } from './employee';
 import { OrganizationManager as _OrganizationManager } from './organization_manager';
 import { UserPreferences as _UserPreferences } from './user_preferences';
 import { UsageCounter as _UsageCounter } from './usage_counter';
-import { AccountPlans as _AccountPlans } from './account_plans';
 import { SiteCount as _SiteCount } from './site_count';
 import { ProfileData as _ProfileData } from './profile_data';
 import { SearchedProfile as _SearchedProfile } from './searched_profile';
@@ -53,14 +48,11 @@ import { OfferPerson as _OfferPerson } from './offer_person';
 import { PageTicket as _PageTicket } from './page_ticket';
 import { Job as _Job } from './job';
 import { Account as _Account } from './account';
-import { Company as _Company } from './company';
 import { CompanyInvitation as _CompanyInvitation } from './company_invitation';
 import { UnconfirmedAccounts as _UnconfirmedAccounts } from './unconfirmed_accounts';
 import { RefreshToken as _RefreshToken } from './refresh_token';
 import { EmailCode as _EmailCode } from './email_code';
-import { AccountDeletion as _AccountDeletion } from './account_deletion';
 import { AccountPlan as _AccountPlan } from './account_plan';
-import { AccountPlansOrder as _AccountPlansOrder } from './account_plans_order';
 import { PlanInvitation as _PlanInvitation } from './plan_invitation';
 import { PlanInvitationUse as _PlanInvitationUse } from './plan_invitation_use';
 import { PlanRequest as _PlanRequest } from './plan_request';
@@ -76,7 +68,6 @@ export namespace PrismaModel {
   export class OrganizationManagerRelations extends _OrganizationManagerRelations {}
   export class UserPreferencesRelations extends _UserPreferencesRelations {}
   export class UsageCounterRelations extends _UsageCounterRelations {}
-  export class AccountPlansRelations extends _AccountPlansRelations {}
   export class SiteCountRelations extends _SiteCountRelations {}
   export class ProfileDataRelations extends _ProfileDataRelations {}
   export class SearchedProfileRelations extends _SearchedProfileRelations {}
@@ -89,14 +80,11 @@ export namespace PrismaModel {
   export class PageTicketRelations extends _PageTicketRelations {}
   export class JobRelations extends _JobRelations {}
   export class AccountRelations extends _AccountRelations {}
-  export class CompanyRelations extends _CompanyRelations {}
   export class CompanyInvitationRelations extends _CompanyInvitationRelations {}
   export class UnconfirmedAccountsRelations extends _UnconfirmedAccountsRelations {}
   export class RefreshTokenRelations extends _RefreshTokenRelations {}
   export class EmailCodeRelations extends _EmailCodeRelations {}
-  export class AccountDeletionRelations extends _AccountDeletionRelations {}
   export class AccountPlanRelations extends _AccountPlanRelations {}
-  export class AccountPlansOrderRelations extends _AccountPlansOrderRelations {}
   export class PlanInvitationRelations extends _PlanInvitationRelations {}
   export class PlanInvitationUseRelations extends _PlanInvitationUseRelations {}
   export class PlanRequestRelations extends _PlanRequestRelations {}
@@ -110,7 +98,6 @@ export namespace PrismaModel {
   export class OrganizationManager extends _OrganizationManager {}
   export class UserPreferences extends _UserPreferences {}
   export class UsageCounter extends _UsageCounter {}
-  export class AccountPlans extends _AccountPlans {}
   export class SiteCount extends _SiteCount {}
   export class ProfileData extends _ProfileData {}
   export class SearchedProfile extends _SearchedProfile {}
@@ -123,14 +110,11 @@ export namespace PrismaModel {
   export class PageTicket extends _PageTicket {}
   export class Job extends _Job {}
   export class Account extends _Account {}
-  export class Company extends _Company {}
   export class CompanyInvitation extends _CompanyInvitation {}
   export class UnconfirmedAccounts extends _UnconfirmedAccounts {}
   export class RefreshToken extends _RefreshToken {}
   export class EmailCode extends _EmailCode {}
-  export class AccountDeletion extends _AccountDeletion {}
   export class AccountPlan extends _AccountPlan {}
-  export class AccountPlansOrder extends _AccountPlansOrder {}
   export class PlanInvitation extends _PlanInvitation {}
   export class PlanInvitationUse extends _PlanInvitationUse {}
   export class PlanRequest extends _PlanRequest {}
@@ -146,7 +130,6 @@ export namespace PrismaModel {
     OrganizationManagerRelations,
     UserPreferencesRelations,
     UsageCounterRelations,
-    AccountPlansRelations,
     SiteCountRelations,
     ProfileDataRelations,
     SearchedProfileRelations,
@@ -159,14 +142,11 @@ export namespace PrismaModel {
     PageTicketRelations,
     JobRelations,
     AccountRelations,
-    CompanyRelations,
     CompanyInvitationRelations,
     UnconfirmedAccountsRelations,
     RefreshTokenRelations,
     EmailCodeRelations,
-    AccountDeletionRelations,
     AccountPlanRelations,
-    AccountPlansOrderRelations,
     PlanInvitationRelations,
     PlanInvitationUseRelations,
     PlanRequestRelations,
@@ -180,7 +160,6 @@ export namespace PrismaModel {
     OrganizationManager,
     UserPreferences,
     UsageCounter,
-    AccountPlans,
     SiteCount,
     ProfileData,
     SearchedProfile,
@@ -193,14 +172,11 @@ export namespace PrismaModel {
     PageTicket,
     Job,
     Account,
-    Company,
     CompanyInvitation,
     UnconfirmedAccounts,
     RefreshToken,
     EmailCode,
-    AccountDeletion,
     AccountPlan,
-    AccountPlansOrder,
     PlanInvitation,
     PlanInvitationUse,
     PlanRequest,
