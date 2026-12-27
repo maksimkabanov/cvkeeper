@@ -12,8 +12,6 @@ import { CompanyAccountsController } from './company/company-accounts.controller
 import { CompanyAccountsService } from './company/company-accounts.service';
 import { CompanyInvitationsController } from './company/company-invitations.controller';
 import { CompanyInvitationsService } from './company/company-invitations.service';
-import { CompanyTurnsService } from './company/company-turns.service';
-import { CompanyMembershipsService } from './company/company-memberships.service';
 import { BusinessRequestsController } from './business-requests/business-requests.controller';
 import { BusinessRequestsService } from './business-requests/business-requests.service';
 import { CaptchaService } from './captcha/captcha.service';
@@ -51,8 +49,6 @@ import { TokenService } from './tokens/token.service';
     AccountErasure,
     CompanyAccountsService,
     CompanyInvitationsService,
-    CompanyTurnsService,
-    CompanyMembershipsService,
     BusinessRequestsService,
     AdminGuard,
     AdminService,

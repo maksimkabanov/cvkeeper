@@ -1,4 +1,3 @@
-import type { CompanyMembership } from '@repo/common-auth';
 import request from 'supertest';
 
 import { cookiesOf, PASSWORD, useAuthApp } from '../../../test/auth/auth-app';
@@ -9,8 +8,6 @@ describe('/api/auth/admin/users/:id/plan', () => {
   const auth = useAuthApp();
   const { fake } = auth;
   let cookies: string[];
-  /** The accounts with a company, as the api knows them; undefined when it is away. */
-  let companies: CompanyMembership[] | undefined;
 
   const cookiesFor = async (email: string) =>
     cookiesOf(await auth.login(email, PASSWORD).expect(200)).map(
@@ -22,27 +19,6 @@ describe('/api/auth/admin/users/:id/plan', () => {
     fake.account.rows.find(({ id }) => id === boss.id)!.role = 'ADMIN';
     cookies = await cookiesFor('boss@example.com');
   });
-
-  beforeEach(() => {
-    companies = [];
-    jest.spyOn(globalThis, 'fetch').mockImplementation((url, init) => {
-      expect(new URL(url as string).pathname).toBe(
-        '/internal/company-memberships',
-      );
-      const { userIds } = JSON.parse(init!.body as string) as {
-        userIds: string[];
-      };
-      return Promise.resolve(
-        companies
-          ? Response.json(
-              companies.filter(({ userId }) => userIds.includes(userId)),
-            )
-          : new Response(null, { status: 503 }),
-      );
-    });
-  });
-
-  afterEach(() => jest.restoreAllMocks());
 
   const send = (method: 'put' | 'delete', path: string, as: string[]) =>
     request(auth.server())
@@ -128,7 +104,7 @@ describe('/api/auth/admin/users/:id/plan', () => {
   it('gives the owner a plan for the company, apart from an own one', async () => {
     const { id } = await auth.addUser('owner@example.com');
     await give(id, { plan: 'AI' }).expect(200);
-    companies = [{ userId: id, company: 'Acme', owner: true }];
+    await auth.addCompany(`company-of-${id}`, id);
     expect(await account('owner@example.com')).toMatchObject({
       plans: [],
       company: { name: 'Acme', owner: true },
@@ -186,27 +162,12 @@ describe('/api/auth/admin/users/:id/plan', () => {
       `${name.replaceAll(' ', '-')}@example.com`,
     );
     if (owner !== undefined) {
-      companies = [{ userId: id, company: 'Acme', owner }];
+      const others = owner ? [] : [id];
+      await auth.addCompany(`of-${id}`, owner ? id : `boss-of-${id}`, others);
     }
     const { body } = await give(id, { plan }).expect(409);
     expect(body).toMatchObject({ code });
     expect(stored(id)).toEqual([]);
-  });
-
-  it('gives nothing while it cannot ask whose the account is', async () => {
-    const { id } = await auth.addUser('unknown-kind@example.com');
-    companies = undefined;
-    await give(id, { plan: 'PLUS' }).expect(503);
-    await take(id).expect(503);
-    expect(stored(id)).toEqual([]);
-    // The list stays of use, and tells that it does not know
-    const { body } = await request(auth.server())
-      .get('/api/auth/admin/users')
-      .set('Cookie', cookies)
-      .expect(200);
-    expect((body as { items: object[] }).items[0]).toMatchObject({
-      company: null,
-    });
   });
 
   it('refuses everyone but an admin, and an unknown account', async () => {

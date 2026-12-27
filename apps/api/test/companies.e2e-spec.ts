@@ -6,6 +6,13 @@ import request from 'supertest';
 import { lockCompany } from '../src/access/membership';
 import { AppModule } from '../src/app.module';
 import type { CompanyStatusDto } from '../src/companies/companies.dto';
+import {
+  companyMembershipsOf,
+  type EmployeeAccount,
+  invitedEmployee,
+  openEmployeeAccount,
+  stopEmployeeAccount,
+} from '../src/companies/company-accounts';
 import type {
   EmployeeDto,
   EmployeeListDto,
@@ -536,36 +543,23 @@ describe('companies (e2e)', () => {
       .expect(200);
   });
 
-  it('tells auth who belongs to a company, and nobody else', async () => {
+  it('knows who belongs to a company, and whose it is', async () => {
     const owner = await newOwner();
     const colleague = await newColleague(owner.organizationId, true);
-    const userIds = [owner, colleague, await newPerson()].map(
-      ({ userId }) => userId,
-    );
-    const ask = (audience?: string) =>
-      request(app.getHttpServer())
-        .post('/internal/company-memberships')
-        .set(
-          'Authorization',
-          `Bearer ${sign({}, keys.privateKey, {
-            algorithm: 'RS256',
-            expiresIn: '1m',
-            subject: 'admin',
-            ...(audience && { audience }),
-          })}`,
-        )
-        .send({ userIds });
+    const other = await newOwner();
+    const person = await newPerson();
 
-    const { body } = await ask('company-memberships').expect(200);
-    expect(body).toHaveLength(2);
-    expect(body).toEqual(
-      expect.arrayContaining([
-        { userId: owner.userId, company: 'Acme', owner: true },
-        { userId: colleague.userId, company: 'Acme', owner: false },
-      ]),
+    const found = await companyMembershipsOf(
+      prisma,
+      [owner, colleague, other, person].map(({ userId }) => userId),
     );
-    await ask().expect(401);
-    await ask('company-account').expect(401);
+
+    const ownerId = owner.userId;
+    expect(Object.fromEntries(found)).toEqual({
+      [ownerId]: { company: 'Acme', owner: true, ownerId },
+      [colleague.userId]: { company: 'Acme', owner: false, ownerId },
+      [other.userId]: { company: 'Acme', owner: true, ownerId: other.userId },
+    });
   });
 
   it('answers more requests at once than it has connections', async () => {
@@ -1160,29 +1154,11 @@ describe('companies (e2e)', () => {
   });
 
   describe('accounts of employees', () => {
-    const ACCOUNT = '/internal/company-account';
-    type Order = {
-      userId: string;
-      organizationId: string;
-      employeeId: string;
-    };
-    /** What `auth` sends; `audience` of its own unless a test says otherwise. */
-    const order = (
-      method: 'put' | 'delete',
-      { userId, ...claims }: Order,
-      audience: string | undefined = 'company-account',
-    ) =>
-      request(app.getHttpServer())
-        [method](ACCOUNT)
-        .set(
-          'Authorization',
-          `Bearer ${sign(claims, keys.privateKey, {
-            algorithm: 'RS256',
-            subject: userId,
-            expiresIn: '1m',
-            ...(audience && { audience }),
-          })}`,
-        );
+    /** What `src/auth` does in a transaction with the account itself. */
+    const open = (account: EmployeeAccount) =>
+      prisma.$transaction((tx) => openEmployeeAccount(tx, account));
+    const stop = (account: EmployeeAccount) =>
+      prisma.$transaction((tx) => stopEmployeeAccount(tx, account));
     /** A person with a token, whom the api has not heard of yet. */
     const newAccount = async () => {
       const person = await newPerson();
@@ -1201,13 +1177,13 @@ describe('companies (e2e)', () => {
       const employeeId = await newEmployee(organizationId);
       const ada = await newAccount();
       const claims = { userId: ada.userId, organizationId, employeeId };
-      await order('put', claims).expect(204);
+      expect(await open(claims)).toBe(true);
       return { owner, organizationId, employeeId, ada, claims };
     };
 
     it('belong to the company from the start', async () => {
       const { ada, organizationId, claims } = await newTeam();
-      await order('put', claims).expect(204);
+      expect(await open(claims)).toBe(true);
 
       expect((await ada.company()).company).toEqual({
         id: organizationId,
@@ -1222,30 +1198,11 @@ describe('companies (e2e)', () => {
       const { userId } = await newAccount();
       const mine = { userId, organizationId, employeeId };
 
-      await order('put', mine).expect(404);
+      expect(await open(mine)).toBe(false);
       const elsewhere = await newEmployee((await newOwner()).organizationId);
-      await order('put', { ...mine, employeeId: elsewhere }).expect(404);
-      process.env.COMPANIES_ENABLED = 'false';
-      const free = await newEmployee(organizationId);
-      await order('put', { ...mine, employeeId: free }).expect(404);
+      expect(await open({ ...mine, employeeId: elsewhere })).toBe(false);
       expect(await prisma.user.count({ where: { id: userId } })).toBe(0);
     });
-
-    it.each([undefined, 'sharing-block'])(
-      'are not opened with a token for %p',
-      async (audience) => {
-        const { claims } = await newTeam();
-        const path = request(app.getHttpServer()).put(ACCOUNT);
-        const { userId, ...rest } = claims;
-        const token = sign(rest, keys.privateKey, {
-          algorithm: 'RS256',
-          subject: userId,
-          expiresIn: '1m',
-          ...(audience && { audience }),
-        });
-        await path.set('Authorization', `Bearer ${token}`).expect(401);
-      },
-    );
 
     it('see and change nothing once stopped, until opened again', async () => {
       const { ada, organizationId, claims } = await newTeam();
@@ -1255,46 +1212,30 @@ describe('companies (e2e)', () => {
       });
       await ada.addProfile('Kept').expect(201);
 
-      await order('delete', claims).expect(204);
-      await order('delete', claims).expect(204);
+      await stop(claims);
+      await stop(claims);
       expect(await ada.titles()).toEqual([]);
       await ada.addProfile().expect(401);
 
-      await order('put', claims).expect(204);
+      expect(await open(claims)).toBe(true);
       // The permission does not come back by itself
       expect(await ada.titles()).toEqual([]);
       await ada.addProfile().expect(403);
     });
 
-    it('are named to auth only for the owner who invites', async () => {
+    it('are named only to the owner who invites', async () => {
       const { owner, ada, employeeId } = await newTeam();
-      const ask = (userId: string, audience = 'company-invitation') =>
-        request(app.getHttpServer())
-          .post('/internal/company-invitation')
-          .set(
-            'Authorization',
-            `Bearer ${sign({}, keys.privateKey, {
-              algorithm: 'RS256',
-              subject: userId,
-              expiresIn: '1m',
-              audience,
-            })}`,
-          )
-          .send({ employeeId });
+      const ask = (userId: string) =>
+        invitedEmployee(prisma, userId, employeeId);
 
-      const { body } = await ask(owner.userId).expect(200);
-      expect(body).toEqual({
+      expect(await ask(owner.userId)).toEqual({
         organizationId: owner.organizationId,
         companyName: 'Acme',
         fullName: 'A',
-        connected: true,
       });
       await owner.send('put', `${EMPLOYEES}/${employeeId}/manager`).expect(204);
-      await ask(ada.userId).expect(404);
-      await ask((await newOwner()).userId).expect(404);
-      await ask(owner.userId, 'company-account').expect(401);
-      process.env.COMPANIES_ENABLED = 'false';
-      await ask(owner.userId).expect(404);
+      expect(await ask(ada.userId)).toBeUndefined();
+      expect(await ask((await newOwner()).userId)).toBeUndefined();
     });
 
     it('read only what is shared with them', async () => {
@@ -1337,7 +1278,7 @@ describe('companies (e2e)', () => {
         })
         .expect(400);
 
-      await order('delete', claims).expect(204);
+      await stop(claims);
       expect(await ada.titles()).toEqual([]);
       await ada.send('get', path).expect(404);
     });
@@ -1505,7 +1446,7 @@ describe('companies (e2e)', () => {
       await ada.send('get', tailoring).expect(404);
       expect(await importing()).toMatchObject({ enabled: false });
 
-      await order('delete', claims).expect(204);
+      await stop(claims);
       const { body } = await owner.send('put', path).expect(409);
       expect(body).toMatchObject({ code: 'NO_ACCOUNT' });
     });

@@ -6,23 +6,23 @@ import {
   HttpStatus,
   Injectable,
   NotFoundException,
-  ServiceUnavailableException,
   UnauthorizedException,
 } from '@nestjs/common';
-import {
-  COMPANY_ACCOUNT_AUDIENCE,
-  type CompanyAccountClaims,
-} from '@repo/common-auth';
-import { reportError } from '@repo/error-reporting';
 import * as bcrypt from 'bcrypt';
 
+import { companiesEnabled } from '../../companies/companies-enabled';
+import {
+  companyOwnedBy,
+  invitedEmployee,
+  openEmployeeAccount,
+  ownerOfCompany,
+} from '../../companies/company-accounts';
 import { hashEmail } from '../email-hash';
 import {
   CompanyInvitation,
   Prisma,
   type Account,
 } from '../../generated/client';
-import { ApiAnswerError, InternalApiService } from '../internal-api.service';
 import {
   LimitReachedException,
   ServiceLimitReachedException,
@@ -39,15 +39,17 @@ import {
   limitsIdOf,
   lockActiveUser,
 } from '../users';
-import { forgottenInvitation, openInvitation } from './company-account';
-import { askInvited, stopInApi } from './company-api';
+import {
+  COMPANY_WAIT,
+  forgottenInvitation,
+  openInvitation,
+} from './company-account';
 import {
   AcceptCompanyInvitationDto,
   CompanyInvitationDto,
   CompanyInvitationRefusedDto,
   SendCompanyInvitationDto,
 } from './company-invitations.dto';
-import { type CompanyTurn, CompanyTurnsService } from './company-turns.service';
 
 const MINUTE_MS = 60 * 1000;
 const DAY_MS = 24 * 60 * MINUTE_MS;
@@ -58,24 +60,17 @@ export const INVITATIONS_A_DAY = 50;
 export const INVITATIONS_TO_EMAIL_A_DAY = 3;
 export const INVITATIONS_OF_ALL_A_DAY = 500;
 
-const UNDO_TRIES = 10;
-const UNDO_PAUSE_MS = 30 * 1000;
-
 /**
- * Invitations to an account that belongs to a company. An account exists here
- * and in `api`, which share no transaction: `api` connects it with the employee
- * first, and only then is it made here, so a failure never leaves an account
- * that holds the email. Its id is that of the employee, for the next try to go
- * on with the same one. All of it goes through `CompanyTurnsService`.
+ * Invitations to an account that belongs to a company. Every change locks the
+ * row of the owner's account first, so the changes of one company wait for each
+ * other, and for the deletion of the owner.
  */
 @Injectable()
 export class CompanyInvitationsService {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly api: InternalApiService,
     private readonly mail: CodeMailService,
     private readonly tokens: TokenService,
-    private readonly turns: CompanyTurnsService,
   ) {}
 
   /** Sends a new link; the last one of the employee stops working. */
@@ -84,82 +79,86 @@ export class CompanyInvitationsService {
     { employeeId, email }: SendCompanyInvitationDto,
     language: MailLanguage,
   ): Promise<void> {
-    const { organizationId, companyName, fullName } = await askInvited(
-      this.api,
-      ownerId,
-      employeeId,
-    );
     const code = randomBytes(24).toString('base64url');
-    const taken = await this.turns.take(
-      ownerId,
-      async ({ tx, owner, company }) => {
-        // The access token may outlive an account deleted on another device
-        if (!owner) throw new UnauthorizedException('User not found');
-        if (!company) {
-          await tx.company.create({ data: { id: organizationId, ownerId } });
-        }
-        const now = new Date();
-        const limits = {
-          limitsId: limitsIdOf(owner),
-          emailHash: hashEmail(email),
-        };
-        await assertWithinLimits(tx, limits);
-        const last = await tx.companyInvitation.count({
-          where: {
-            employeeId,
-            // Not those refused below: the owner corrects the email at once
-            email: { not: '' },
-            createdAt: { gt: new Date(now.getTime() - MINUTE_MS) },
-          },
-        });
-        if (last) {
-          throw new HttpException(
-            'Invited less than a minute ago',
-            HttpStatus.TOO_MANY_REQUESTS,
-          );
-        }
-        const row = {
-          ...limits,
-          codeHash: hashOf(code),
-          companyId: organizationId,
+    const taken = await this.prisma.$transaction(async (tx) => {
+      const owner = await lockActiveUser(tx, ownerId);
+      // The access token may outlive an account deleted on another device
+      if (!owner) throw new UnauthorizedException('User not found');
+      const invited = companiesEnabled()
+        ? await invitedEmployee(tx, ownerId, employeeId)
+        : undefined;
+      if (!invited) {
+        throw new NotFoundException('No such employee in a company of yours');
+      }
+      const { organizationId, companyName, fullName } = invited;
+      // Nothing reads it any more but the previous release, which deletes the
+      // accounts of a company by it. Goes with the table
+      await tx.company.createMany({
+        data: [{ id: organizationId, ownerId }],
+        skipDuplicates: true,
+      });
+      const now = new Date();
+      const limits = {
+        limitsId: limitsIdOf(owner),
+        emailHash: hashEmail(email),
+      };
+      await assertWithinLimits(tx, limits);
+      const last = await tx.companyInvitation.count({
+        where: {
           employeeId,
-          expiresAt: new Date(now.getTime() + INVITATION_TTL_MS),
-        };
-        try {
-          await assertCanJoin(tx, { employeeId, email });
-        } catch (error) {
-          if (!(error instanceof EmailTakenException)) throw error;
-          // Counted too, or a company could ask of any number of emails whether they have an account
-          await tx.companyInvitation.create({
-            data: { ...row, ...forgottenInvitation() },
-          });
-          return error;
-        }
-        await tx.companyInvitation.updateMany({
-          where: { employeeId, ...openInvitation() },
-          data: { revokedAt: now },
-        });
+          // Not those refused below: the owner corrects the email at once
+          email: { not: '' },
+          createdAt: { gt: new Date(now.getTime() - MINUTE_MS) },
+        },
+      });
+      if (last) {
+        throw new HttpException(
+          'Invited less than a minute ago',
+          HttpStatus.TOO_MANY_REQUESTS,
+        );
+      }
+      const row = {
+        ...limits,
+        codeHash: hashOf(code),
+        companyId: organizationId,
+        employeeId,
+        expiresAt: new Date(now.getTime() + INVITATION_TTL_MS),
+      };
+      try {
+        await assertCanJoin(tx, { employeeId, email });
+      } catch (error) {
+        if (!(error instanceof EmailTakenException)) throw error;
+        // Counted too, or a company could ask of any number of emails whether they have an account
         await tx.companyInvitation.create({
-          data: { ...row, companyName, name: fullName, email },
+          data: { ...row, ...forgottenInvitation() },
         });
-        return undefined;
-      },
-    );
+        return error;
+      }
+      await tx.companyInvitation.updateMany({
+        where: { employeeId, ...openInvitation() },
+        data: { revokedAt: now },
+      });
+      await tx.companyInvitation.create({
+        data: { ...row, companyName, name: fullName, email },
+      });
+      return undefined;
+    }, COMPANY_WAIT);
     if (taken) throw taken;
     this.mail.sendCompanyInvitation(email, code, language);
   }
 
   /** The link of the employee stops working. Safe to repeat. */
   async cancel(ownerId: string, employeeId: string): Promise<void> {
-    if (!(await this.prisma.company.count({ where: { ownerId } }))) return;
-    // Whoever is accepting it now is let in first, and then seen in the list
-    await this.turns.take(ownerId, async ({ tx, company }) => {
-      if (!company) return;
+    const companyId = await companyOwnedBy(this.prisma, ownerId);
+    if (!companyId) return;
+    await this.prisma.$transaction(async (tx) => {
+      // Whoever is accepting it now is let in first, and then seen in the list
+      await lockActiveUser(tx, ownerId);
       await tx.companyInvitation.updateMany({
-        where: { companyId: company.id, employeeId, ...openInvitation() },
+        where: { companyId, employeeId, ...openInvitation() },
         data: { revokedAt: new Date() },
       });
-    });
+    }, COMPANY_WAIT);
   }
 
   /** What the link offers, to anyone who has it. */
@@ -178,71 +177,42 @@ export class CompanyInvitationsService {
     password,
     rememberMe = false,
   }: AcceptCompanyInvitationDto): Promise<AuthSession> {
-    const { companyId, employeeId } = await this.open(this.prisma, code);
-    const company = await this.prisma.company.findUnique({
-      where: { id: companyId },
-    });
-    if (!company) throw closed();
-    const { ownerId } = company;
+    const { companyId } = await this.open(this.prisma, code);
+    const ownerId = await ownerOfCompany(this.prisma, companyId);
+    if (!ownerId || !companiesEnabled()) throw closed();
     const passwordHash = await bcrypt.hash(password, 10);
-    /** The account `api` was asked to connect. */
-    let userId: string | undefined;
-    try {
-      const user = await this.turns.take(ownerId, (turn) =>
-        this.join(turn, code, passwordHash, (id) => (userId = id)),
-      );
-      return await this.tokens.createSession(user, rememberMe);
-    } catch (error) {
-      if (userId) {
-        await this.undo(ownerId, userId, {
-          organizationId: companyId,
-          employeeId,
-        });
-      }
-      // Somebody signed up with the email at the same moment
-      throw isDuplicate(error) ? new EmailTakenException() : error;
-    }
+    const user = await this.prisma
+      .$transaction(
+        (tx) => this.join(tx, ownerId, code, passwordHash),
+        COMPANY_WAIT,
+      )
+      .catch((error: unknown) => {
+        // Somebody signed up with the email at the same moment
+        throw isDuplicate(error) ? new EmailTakenException() : error;
+      });
+    return this.tokens.createSession(user, rememberMe);
   }
 
-  /** `onConnect` gets the id of the account before `api` hears of it. */
   private async join(
-    { tx, owner, company }: CompanyTurn,
+    tx: Prisma.TransactionClient,
+    ownerId: string,
     code: string,
     passwordHash: string,
-    onConnect: (userId: string) => void,
   ): Promise<ActiveUser> {
-    if (!owner || !company) throw closed();
+    if (!(await lockActiveUser(tx, ownerId))) throw closed();
     const invitation = await this.open(tx, code);
     const { id, companyId, employeeId, email, name } = invitation;
     const stopped = await assertCanJoin(tx, { employeeId, email });
     // Its row before those of the invitations, as the deletion takes them
     if (stopped && !(await lockActiveUser(tx, stopped.id))) throw closed();
-    const userId = stopped?.id ?? employeeId;
-    onConnect(userId);
-    await this.connect(userId, { organizationId: companyId, employeeId });
-
     const now = new Date();
-    await tx.companyInvitation.update({
-      where: { id },
-      data: { acceptedAt: now },
-    });
-    if (stopped) {
-      return asActive(
-        await tx.account.update({
-          where: { id: userId },
+    const user = stopped
+      ? await tx.account.update({
+          where: { id: stopped.id },
           data: { passwordHash, deactivatedAt: null },
-        }),
-      );
-    }
-    // As in `SignInService.register`
-    const deleted = await tx.account.findFirst({
-      where: { emailHash: hashEmail(email), deletedAt: { not: null } },
-      orderBy: { deletedAt: 'desc' },
-    });
-    return asActive(
-      await tx.account.create({
-        data: {
-          id: userId,
+        })
+      : await this.create(tx, {
+          id: employeeId,
           email,
           name,
           passwordHash,
@@ -250,66 +220,37 @@ export class CompanyInvitationsService {
           emailVerified: now,
           companyId,
           employeeId,
-          limitsId: deleted && limitsIdOf(deleted),
-          sharingBlockedAt: deleted?.sharingBlockedAt,
-        },
-      }),
-    );
+        });
+    await tx.companyInvitation.update({
+      where: { id },
+      data: { acceptedAt: now },
+    });
+    const opened = await openEmployeeAccount(tx, {
+      userId: user.id,
+      organizationId: companyId,
+      employeeId,
+    });
+    // The company has deleted the employee
+    if (!opened) throw closed();
+    return asActive(user);
   }
 
-  /**
-   * Stops the account in `api` after a failure here, or one of `api` itself,
-   * which may have connected it all the same. In a turn of its own, as the next
-   * try may have let the person in by now. When it does not work out, it is
-   * repeated after the answer.
-   */
-  private async undo(
-    ownerId: string,
-    userId: string,
-    claims: CompanyAccountClaims,
-    triesLeft = UNDO_TRIES,
-  ): Promise<void> {
-    try {
-      await this.turns.take(ownerId, async ({ tx, company }) => {
-        // Deleting the owner has left orders that delete all of it
-        if (!company) return;
-        const user = await tx.account.findUnique({ where: { id: userId } });
-        if (user && !user.deactivatedAt) return;
-        await stopInApi(this.api, userId, claims);
-      });
-    } catch (error) {
-      // The employee is gone, and the account with them
-      if (error instanceof ApiAnswerError && error.status === 404) return;
-      if (triesLeft <= 1) {
-        reportError(error, { operation: 'stop-company-account' });
-        return;
-      }
-      setTimeout(
-        () => void this.undo(ownerId, userId, claims, triesLeft - 1),
-        UNDO_PAUSE_MS,
-      ).unref();
-    }
-  }
-
-  /** `api` gives the account to the employee. */
-  private async connect(
-    userId: string,
-    claims: CompanyAccountClaims,
-  ): Promise<void> {
-    try {
-      await this.api.put(
-        '/internal/company-account',
-        { subject: userId, audience: COMPANY_ACCOUNT_AUDIENCE },
-        claims,
-      );
-    } catch (error) {
-      // The company has deleted the employee
-      if (error instanceof ApiAnswerError && error.status === 404) {
-        throw closed();
-      }
-      reportError(error, { operation: 'open-company-account' });
-      throw new ServiceUnavailableException('Try again later');
-    }
+  /** The account goes on with the limits of a deleted one, as in `SignInService.register`. */
+  private async create(
+    tx: Prisma.TransactionClient,
+    data: Prisma.AccountUncheckedCreateInput & { email: string },
+  ): Promise<Account> {
+    const deleted = await tx.account.findFirst({
+      where: { emailHash: hashEmail(data.email), deletedAt: { not: null } },
+      orderBy: { deletedAt: 'desc' },
+    });
+    return tx.account.create({
+      data: {
+        ...data,
+        limitsId: deleted && limitsIdOf(deleted),
+        sharingBlockedAt: deleted?.sharingBlockedAt,
+      },
+    });
   }
 
   private async open(

@@ -1,10 +1,11 @@
 import { Injectable } from '@nestjs/common';
 
+import { companyOwnedBy } from '../../companies/company-accounts';
 import type { Prisma } from '../../generated/client';
 import { UsersService } from '../../users/users.service';
 import { forgottenInvitation } from '../company/company-account';
 import { hashEmail } from '../email-hash';
-import { type ActiveUser, asActive, limitsIdOf, lockCompanyOf } from '../users';
+import { type ActiveUser, asActive, limitsIdOf } from '../users';
 
 /** Of the transaction, as the owner of a company takes all its accounts along. */
 export const ERASURE_TIMEOUT_MS = 30 * 1000;
@@ -29,17 +30,19 @@ export class AccountErasure {
     account: ActiveUser,
     { keepHash = true } = {},
   ): Promise<void> {
-    // Whoever adds an account to the company locks this row too
-    const company = await lockCompanyOf(tx, account.id);
-    const others = company ? await this.lockAccountsOf(tx, company.id) : [];
+    // Whoever adds an account to the company locks the row of its owner too, so
+    // none is left behind
+    const companyId = await companyOwnedBy(tx, account.id);
+    const others = companyId ? await this.lockAccountsOf(tx, companyId) : [];
     await this.eraseAccounts(tx, [...others, account], keepHash);
-    if (company) {
+    if (companyId) {
       await tx.companyInvitation.updateMany({
-        where: { companyId: company.id },
+        where: { companyId },
         data: forgottenInvitation(),
       });
-      await tx.company.deleteMany({ where: { id: company.id } });
     }
+    // Written for the previous release only (`CompanyInvitationsService.send`)
+    await tx.company.deleteMany({ where: { ownerId: account.id } });
     // Last: its locks come after those of the accounts everywhere
     await this.users.deleteUserData(tx, account.id);
   }

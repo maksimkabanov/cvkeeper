@@ -270,10 +270,3 @@ export class EmployeeTailoringDto {
   })
   employees: EmployeeUseDto[];
 }
-
-/** What `auth` asks before it invites somebody. */
-export class InvitedEmployeeQueryDto {
-  @IsString()
-  @MaxLength(100)
-  employeeId: string;
-}

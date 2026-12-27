@@ -1,4 +1,3 @@
-import type { CompanyMembership } from '@repo/common-auth';
 import request from 'supertest';
 
 import { cookiesOf, useAuthApp } from '../../../test/auth/auth-app';
@@ -127,24 +126,12 @@ describe('Requests for paid plans', () => {
 
   it('keeps a request for a plan of a company only from its people', async () => {
     const user = await signedIn('manager@example.com');
-    let companies: object | undefined;
-    const api = jest
-      .spyOn(globalThis, 'fetch')
-      .mockImplementation(() =>
-        Promise.resolve(
-          companies
-            ? Response.json(companies)
-            : new Response(null, { status: 503 }),
-        ),
-      );
     const ask = () => user.ask({ plan: 'COMPANY_100', source: 'EMPLOYEES' });
 
-    await ask().expect(503);
-    companies = [];
     expect((await ask().expect(409)).body.code).toBe('COMPANIES_ONLY');
     expect(fake.planRequest.rows).toEqual([]);
 
-    companies = [{ userId: user.id, company: 'Acme', owner: false }];
+    await auth.addCompany('of-manager', 'boss-of-manager', [user.id]);
     const { body } = await ask().expect(200);
     expect(body.companyPlans).toContainEqual({
       plan: 'COMPANY_100',
@@ -152,7 +139,6 @@ describe('Requests for paid plans', () => {
       requested: true,
       requestedAt: expect.any(String),
     });
-    api.mockRestore();
   });
 
   it('refuses unknown plans and sources, and a price of the client', async () => {
@@ -187,29 +173,6 @@ describe('Requests for paid plans', () => {
   });
 
   describe('list of the admin', () => {
-    /** The accounts with a company, as the api knows them; undefined when it is away. */
-    let companies: CompanyMembership[] | undefined;
-
-    beforeEach(() => {
-      companies = [];
-      jest.spyOn(globalThis, 'fetch').mockImplementation((url, init) => {
-        if (!(url as string).endsWith('/internal/company-memberships')) {
-          return Promise.resolve(new Response(null, { status: 204 }));
-        }
-        const { userIds } = JSON.parse(init!.body as string) as {
-          userIds: string[];
-        };
-        return Promise.resolve(
-          companies
-            ? Response.json(
-                companies.filter(({ userId }) => userIds.includes(userId)),
-              )
-            : new Response(null, { status: 503 }),
-        );
-      });
-    });
-    afterEach(() => jest.restoreAllMocks());
-
     const boss = async (name: string) => {
       const admin = await signedIn(`boss-${name}@example.com`);
       makeAdmin(admin.id);
@@ -287,13 +250,7 @@ describe('Requests for paid plans', () => {
       const admin = await boss('company');
       const owner = await signedIn('owner@example.com');
       const employee = await signedIn('employee@example.com');
-      await fake.company.create({ data: { id: 'acme', ownerId: owner.id } });
-      fake.account.rows.find(({ id }) => id === employee.id)!.companyId =
-        'acme';
-      companies = [
-        { userId: owner.id, company: 'Acme', owner: true },
-        { userId: employee.id, company: 'Acme', owner: false },
-      ];
+      await auth.addCompany('acme', owner.id, [employee.id]);
       const request = { plan: 'COMPANY_100', source: 'EMPLOYEES' };
       await owner.ask(request).expect(200);
       await employee.ask(request).expect(200);
@@ -322,16 +279,6 @@ describe('Requests for paid plans', () => {
       await admin.give(owner.id, { plan: 'COMPANY_100' }).expect(200);
       await employee.ask(request).expect(200);
       expect((await admin.open()).items).toEqual([]);
-    });
-
-    it('names nobody to give a plan while the api is away', async () => {
-      const admin = await boss('away');
-      const user = await signedIn('unsure@example.com');
-      await user.ask({ plan: 'PLUS', source: 'ACCOUNT' }).expect(200);
-      companies = undefined;
-      expect((await admin.open()).items).toEqual([
-        expect.objectContaining({ email: 'unsure@example.com', holder: null }),
-      ]);
     });
 
     it('shows who asked, newest first, page by page, with totals', async () => {

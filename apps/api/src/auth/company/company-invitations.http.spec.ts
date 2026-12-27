@@ -8,60 +8,28 @@ import {
   INVITATIONS_TO_EMAIL_A_DAY,
 } from './company-invitations.service';
 
-const ACCOUNT = '/internal/company-account';
-const INVITATION = '/internal/company-invitation';
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 describe('invitations to a company', () => {
-  const calls: { method: string; path: string; claims: object }[] = [];
-  /** What the api answers, by "METHOD path", when not what it should. */
-  const answers = new Map<string, () => number | Promise<number>>();
-  let fetchMock: jest.SpiedFunction<typeof fetch>;
-
-  beforeAll(() => {
-    fetchMock = jest
-      .spyOn(globalThis, 'fetch')
-      .mockImplementation(async (url, init) => {
-        const token = new Headers(init?.headers).get('Authorization')!;
-        const claims = JSON.parse(
-          Buffer.from(token.split('.')[1], 'base64url').toString(),
-        ) as { sub: string };
-        const method = init!.method!;
-        const path = new URL(url as string).pathname;
-        calls.push({ method, path, claims });
-        const status = await answers.get(`${method} ${path}`)?.();
-        if (status) return new Response(null, { status });
-        if (path !== INVITATION) return new Response(null, { status: 204 });
-        const organizationId = organizations.get(claims.sub);
-        if (!organizationId) return new Response(null, { status: 404 });
-        return Response.json({
-          organizationId,
-          companyName: 'Acme',
-          fullName: 'Ada',
-          connected: connected.has(claims.sub),
-        });
-      });
+  const auth = useAuthApp({
+    env: { SITE_URL: 'http://localhost:8000/', COMPANIES_ENABLED: 'true' },
   });
-  afterAll(() => fetchMock.mockRestore());
-
-  const auth = useAuthApp({ env: { SITE_URL: 'http://localhost:8000/' } });
   const { fake } = auth;
-  /** The companies of `api`, by their owner. */
-  const organizations = new Map<string, string>();
-  /** Owners whose employee has an account in `api`. */
-  const connected = new Set<string>();
-
   beforeEach(() => {
-    calls.length = 0;
-    answers.clear();
+    process.env.COMPANIES_ENABLED = 'true';
   });
 
+  const addEmployee = (id: string, organizationId: string) =>
+    fake.employee.create({ data: { id, organizationId, fullName: 'Ada' } });
   let count = 0;
   const newOwner = async () => {
     const n = ++count;
     const email = `boss-${n}@example.com`;
     const { id } = await auth.addUser(email);
-    organizations.set(id, `org-${n}`);
+    await auth.addCompany(`org-${n}`, id);
+    const employees = [`employee-${n}`, `a-${n}`, `b-${n}`];
+    for (const employeeId of employees)
+      await addEmployee(employeeId, `org-${n}`);
     const post = await auth.device(email);
     const cookies = cookiesOf(await auth.login(email));
     const call = (method: 'get' | 'delete', path: string) =>
@@ -76,6 +44,7 @@ describe('invitations to a company', () => {
       post,
       organizationId: `org-${n}`,
       employeeId: `employee-${n}`,
+      others: [`a-${n}`, `b-${n}`],
       guest: `ada-${n}@example.com`,
       cancel: (employeeId: string) =>
         call('delete', `invitations/${employeeId}`),
@@ -108,6 +77,8 @@ describe('invitations to a company', () => {
     auth.post('company-invitations/accept', { code, password });
   const accountOf = (email: string) =>
     fake.account.rows.find((row) => row.email === email);
+  const employeeOf = ({ employeeId }: Owner) =>
+    fake.employee.rows.find(({ id }) => id === employeeId);
   /** Makes everything sent so far older. */
   const pass = (ms: number) => {
     for (const row of fake.companyInvitation.rows) {
@@ -147,15 +118,13 @@ describe('invitations to a company', () => {
     });
     expect(cookiesOf(answer)).toHaveLength(2);
     const account = accountOf(owner.guest)!;
-    expect(calls.at(-1)).toEqual({
-      method: 'PUT',
-      path: ACCOUNT,
-      claims: expect.objectContaining({
-        sub: account.id,
+    expect(fake.user.rows).toContainEqual(
+      expect.objectContaining({
+        id: account.id,
         organizationId: owner.organizationId,
-        employeeId: owner.employeeId,
       }),
-    });
+    );
+    expect(employeeOf(owner)).toMatchObject({ userId: account.id });
     await auth.login(owner.guest, 'Password715').expect(200);
     expect(await owner.list()).toEqual({
       accounts: [
@@ -179,8 +148,16 @@ describe('invitations to a company', () => {
     await auth
       .post('company/invitations', { employeeId: 'e', email: owner.guest })
       .expect(401);
-    answers.set(`POST ${INVITATION}`, () => 500);
-    await send(owner).expect(503);
+    await (
+      await newOwner()
+    )
+      .post('company/invitations', {
+        employeeId: owner.employeeId,
+        email: owner.guest,
+      })
+      .expect(404);
+    process.env.COMPANIES_ENABLED = 'false';
+    await send(owner).expect(404);
     expect(auth.mailTo(owner.guest)).toHaveLength(0);
   });
 
@@ -205,7 +182,7 @@ describe('invitations to a company', () => {
     await auth.addUser(owner.guest);
     const { body } = await accept(code).expect(409);
     expect(body).toMatchObject({ code: 'EMAIL_TAKEN' });
-    expect(calls.some(({ path }) => path === ACCOUNT)).toBe(false);
+    expect(employeeOf(owner)).toMatchObject({ userId: null });
   });
 
   it('refuse a password over 72 bytes, and the link goes on', async () => {
@@ -237,64 +214,20 @@ describe('invitations to a company', () => {
     await auth.login(owner.guest, 'Password936').expect(200);
   });
 
-  it.each([
-    [500, 503],
-    [404, 410],
-  ])(
-    'leave no account when the api answers %i, and go on after it',
-    async (status, answer) => {
-      const owner = await newOwner();
-      const code = await invite(owner);
-      answers.set(`PUT ${ACCOUNT}`, () => status);
-
-      await accept(code).expect(answer);
-
-      expect(accountOf(owner.guest)).toBeUndefined();
-      // It may have done it before it failed
-      expect(calls.at(-1)).toMatchObject({ method: 'DELETE', path: ACCOUNT });
-      answers.clear();
-      expect((await find(code)).body).toMatchObject({ returning: false });
-      await accept(code).expect(200);
-      await auth.login(owner.guest, 'Password715').expect(200);
-    },
-  );
-
-  it('stop the account in the api when the email is taken meanwhile', async () => {
+  it('are closed while companies are off, and once the owner is gone', async () => {
     const owner = await newOwner();
     const code = await invite(owner);
-    answers.set(`PUT ${ACCOUNT}`, async () => {
-      await auth.addUser(owner.guest);
-      return 0;
-    });
-
-    const { body } = await accept(code).expect(409);
-
-    expect(body).toMatchObject({ code: 'EMAIL_TAKEN' });
-    expect(calls.at(-1)).toMatchObject({
-      method: 'DELETE',
-      path: ACCOUNT,
-      claims: { sub: owner.employeeId },
-    });
-  });
-
-  it('let the owner delete an employee whose account was not finished', async () => {
-    const owner = await newOwner();
-    await owner.remove(owner.employeeId).expect(404);
-    connected.add(owner.id);
-
-    const code = await invite(owner);
-
-    await owner.remove(owner.employeeId).expect(204);
-
+    process.env.COMPANIES_ENABLED = 'false';
     await accept(code).expect(410);
-    expect((await owner.list()).invitations).toEqual([]);
-    expect(fake.user.rows).toContainEqual(
-      expect.objectContaining({
-        id: owner.employeeId,
-        deletedAt: expect.any(Date),
-      }),
+    process.env.COMPANIES_ENABLED = 'true';
+    fake.organizationManager.rows.splice(
+      fake.organizationManager.rows.findIndex(
+        ({ userId }) => userId === owner.id,
+      ),
+      1,
     );
-    await (await newOwner()).remove(owner.employeeId).expect(404);
+    await accept(code).expect(410);
+    expect(accountOf(owner.guest)).toBeUndefined();
   });
 
   it('stop working once cancelled, replaced or a week old', async () => {
@@ -340,16 +273,17 @@ describe('invitations to a company', () => {
     });
 
     await add(INVITATIONS_A_DAY - 1, { limitsId: owner.id });
-    await send(owner, `a-${owner.guest}`, 'a').expect(204);
-    await send(owner, `b-${owner.guest}`, 'b').expect(429);
+    const [a, b] = owner.others;
+    await send(owner, `a-${owner.guest}`, a).expect(204);
+    await send(owner, `b-${owner.guest}`, b).expect(429);
     pass(DAY_MS);
-    await send(owner, `b-${owner.guest}`, 'b').expect(204);
+    await send(owner, `b-${owner.guest}`, b).expect(204);
   });
 
   it('forget the person with the account and with the company', async () => {
     const owner = await newOwner();
     await accept(await invite(owner)).expect(200);
-    await send(owner, `zoe-${owner.guest}`, 'zoe').expect(204);
+    await send(owner, `zoe-${owner.guest}`, owner.others[0]).expect(204);
     const open = codeFor(`zoe-${owner.guest}`);
     const kept = () => JSON.stringify(fake.companyInvitation.rows);
 

@@ -259,7 +259,7 @@ export function createFakePrisma() {
       (data) => ({ id: id('day'), count: 0, ...data }),
       ['day'],
     ),
-    /** What the rest of the api keeps of the same person: only the mark of a deletion is looked at. */
+    /** What the rest of the api keeps of the same person. */
     user: {
       ...users,
       upsert: async ({ where, create, update }: Record<string, object>) =>
@@ -270,12 +270,19 @@ export function createFakePrisma() {
             })
           : users.create({ data: { ...create } }),
     },
+    organization: table((data) => ({ id: id('organization'), ...data })),
+    organizationManager: table(
+      (data) => ({ id: id('manager'), ...data }),
+      ['userId'],
+    ),
+    employee: table(
+      (data) => ({ id: id('employee'), userId: null, ...data }),
+      ['userId'],
+    ),
     // Never filled: deleting the data of a user looks into each
     ...Object.fromEntries(
       [
         'resumeLink',
-        'organizationManager',
-        'employee',
         'profileData',
         'job',
         'userPreferences',

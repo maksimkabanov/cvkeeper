@@ -68,7 +68,6 @@ describe('GET /api/auth/admin/users', () => {
     ]);
     // Nothing but what the list shows
     expect(Object.keys(body.items[0]).sort()).toEqual([
-      'company',
       'createdAt',
       'email',
       'emailVerified',

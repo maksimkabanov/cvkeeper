@@ -7,20 +7,6 @@ describe('Plans the person was not told about yet', () => {
   const auth = useAuthApp();
   const { fake } = auth;
 
-  beforeEach(() => {
-    // The api, which knows no company
-    jest
-      .spyOn(globalThis, 'fetch')
-      .mockImplementation((url) =>
-        Promise.resolve(
-          (url as string).endsWith('/internal/company-memberships')
-            ? Response.json([])
-            : new Response(null, { status: 204 }),
-        ),
-      );
-  });
-  afterEach(() => jest.restoreAllMocks());
-
   const signedIn = async (email: string) => {
     const { id } = await auth.addUser(email);
     const cookies = cookiesOf(await auth.login(email).expect(200)).map(

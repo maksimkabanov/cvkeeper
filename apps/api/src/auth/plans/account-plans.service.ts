@@ -1,7 +1,10 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 
-import { PlanCode, Prisma } from '../../generated/client';
-import { CompanyMembershipsService } from '../company/company-memberships.service';
+import {
+  type CompanyMembership,
+  companyMembershipsOf,
+} from '../../companies/company-accounts';
+import { ManagerRole, PlanCode, Prisma } from '../../generated/client';
 import { PrismaService } from '../../prisma.service';
 import { findActiveUser, limitsIdOf } from '../users';
 import { AccountPlanDto, GivePlanDto, SeenPlanDto } from './account-plans.dto';
@@ -18,10 +21,7 @@ import { isCompanyPlan, planCodes, rankOf } from './plans';
  */
 @Injectable()
 export class AccountPlansService {
-  constructor(
-    private readonly prisma: PrismaService,
-    private readonly memberships: CompanyMembershipsService,
-  ) {}
+  constructor(private readonly prisma: PrismaService) {}
 
   /**
    * The plans of now by `limitsId`, the best of an account first; of an account
@@ -77,9 +77,9 @@ export class AccountPlansService {
     { plan, duration }: GivePlanDto,
   ): Promise<AccountPlanDto[]> {
     const id = await this.limitsIdOfUser(userId);
-    assertPlanFits(plan, await this.memberships.of(userId));
     const endsAt = duration ? addDuration(new Date(), duration) : null;
-    await this.change(id, async (tx, limitsId) => {
+    await this.change(userId, id, async (tx, limitsId, membership) => {
+      assertPlanFits(plan, membership);
       await tx.accountPlan.deleteMany({
         where: { limitsId, plan: { in: planCodes(isCompanyPlan(plan)) } },
       });
@@ -96,9 +96,8 @@ export class AccountPlansService {
    */
   async takeAway(userId: string, plan: PlanCode): Promise<void> {
     const id = await this.limitsIdOfUser(userId);
-    const membership = await this.memberships.of(userId);
-    if (membership || !isCompanyPlan(plan)) assertPlanFits(plan, membership);
-    await this.change(id, async (tx, limitsId) => {
+    await this.change(userId, id, async (tx, limitsId, membership) => {
+      if (membership || !isCompanyPlan(plan)) assertPlanFits(plan, membership);
       await tx.accountPlan.deleteMany({
         where: { limitsId, plan: { in: planCodes(isCompanyPlan(plan)) } },
       });
@@ -150,12 +149,18 @@ export class AccountPlansService {
   }
 
   private async change(
+    userId: string,
     limitsId: string,
-    work: (tx: Prisma.TransactionClient, limitsId: string) => Promise<void>,
+    work: (
+      tx: Prisma.TransactionClient,
+      limitsId: string,
+      membership: CompanyMembership | undefined,
+    ) => Promise<void>,
   ): Promise<void> {
     await this.prisma.$transaction(async (tx) => {
       await lockPlans(tx, limitsId);
-      await work(tx, limitsId);
+      const memberships = await companyMembershipsOf(tx, [userId]);
+      await work(tx, limitsId, memberships.get(userId));
     });
   }
 }
@@ -175,12 +180,15 @@ async function closeRequests(
   });
   const userIds = holders.map(({ id }) => id);
   if (isCompanyPlan(plan)) {
-    const companies = await tx.company.findMany({
-      where: { ownerId: { in: userIds } },
-      select: { id: true },
+    const companies = await tx.organizationManager.findMany({
+      where: { userId: { in: userIds }, role: ManagerRole.OWNER },
+      select: { organizationId: true },
     });
-    const people = await tx.account.findMany({
-      where: { companyId: { in: companies.map(({ id }) => id) } },
+    const organizationId = {
+      in: companies.map(({ organizationId }) => organizationId),
+    };
+    const people = await tx.user.findMany({
+      where: { organizationId },
       select: { id: true },
     });
     userIds.push(...people.map(({ id }) => id));
