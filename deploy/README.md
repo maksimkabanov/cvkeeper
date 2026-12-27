@@ -499,33 +499,6 @@ git checkout origin/production -- db-roles.sh ../db-roles.sql && ./db-roles.sh
 It makes the role, hands it what is in the database and writes the password into `.env`; the deployer goes on within a
 minute. If it says `lock timeout`, run it again. Afterwards keep a new copy of `.env` somewhere safe.
 
-## Moving the accounts of the former service auth
-
-Once per stack that had it, **before** its deployer takes the first commit in which `api` has the accounts, or `api` answers as
-if nobody had one. Sign-in is away for some minutes, so pick a quiet hour and make a dump first
-(`docker compose exec backup /backup.sh`). In the `deploy` folder:
-
-1. `docker compose stop deployer`, then merge (staging) or release (production) the commit and wait for its images.
-2. Put `deploy/move-accounts.sh` of that commit into the folder from your own machine (the checkout belongs to the deployer, so
-   `git fetch` is refused on the server) and run `sh move-accounts.sh <commit>` with the full hash. It stops `auth`, adds the
-   tables, copies everything in one transaction, sessions too, compares both databases and starts the deployer, which rolls out
-   the new version. If anything fails it empties the new tables and starts `auth` again.
-3. Once the new version runs, take out of `.env` what nothing reads any more. The server has no Node, so it runs in the image of
-   `api`; it prints names only and keeps the file as it was in `~/env-backups`:
-
-   ```bash
-   mkdir -p -m 700 ~/env-backups
-   docker run --rm --network none --user "$(id -u):$(id -g)" -v "$PWD/../scripts:/scripts:ro" -v "$PWD:/deploy" -v ~/env-backups:/backup -e ENV_BACKUP=/backup --entrypoint node "$(docker compose ps --format '{{.Image}}' api)" /scripts/env.mjs tidy /deploy
-   ```
-
-4. The dumps of `cvkeeper_auth` are no longer rotated, and hold emails and password hashes. Within a month, once nobody needs to go
-   back, drop the database and delete `backups/*/cvkeeper_auth-*`: the privacy policy promises that deleted data leaves the
-   backups within 6 months.
-
-To go back, the branch of the stack has to return to a commit whose compose file still has `auth`: `IMAGE_TAG` alone does not
-bring the service back. That file also needs `AUTH_DB_PASSWORD`, which is in the copy kept by the third step. What
-people changed since is only in the new database. `cvkeeper_auth` stays until it is dropped by hand.
-
 ## Day to day
 
 Run these in `~/cvkeeper-deploy/deploy`:
@@ -572,8 +545,8 @@ Run these in `~/cvkeeper-deploy/deploy`:
   IMAGE_TAG=main docker compose run --rm --no-deps -T api node_modules/.bin/prisma migrate resolve --applied 0_baseline
   ```
 
-  The old migrations drop what later versions no longer keep. A dump from before `20261227200000_accounts` holds no accounts:
-  they are in the dump of `cvkeeper_auth` of the same day.
+  The old migrations drop what later versions no longer keep. A dump from before `20261227200000_accounts` holds no accounts,
+  and the dumps of `cvkeeper_auth` that did are deleted.
 
   A dump also brings back the accounts deleted after it was made. Save their ids from the api database **before**
   restoring (if that database is lost, so are the ids):
