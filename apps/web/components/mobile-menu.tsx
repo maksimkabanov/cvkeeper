@@ -9,10 +9,9 @@ type NavLink = { href: string; label: string };
 type MobileMenuProps = {
   label: string;
   links: NavLink[];
-  signIn: NavLink;
 };
 
-export function MobileMenu({ label, links, signIn }: MobileMenuProps) {
+export function MobileMenu({ label, links }: MobileMenuProps) {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
   const itemClass = "block py-3 text-lg font-medium";
@@ -45,9 +44,6 @@ export function MobileMenu({ label, links, signIn }: MobileMenuProps) {
               {text}
             </Link>
           ))}
-          <a href={signIn.href} className={itemClass}>
-            {signIn.label}
-          </a>
         </nav>
       </div>
     </div>

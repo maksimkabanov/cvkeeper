@@ -23,7 +23,6 @@ import { RequestForm } from "../business/request-form";
 import { ReviewMock } from "../business/review-mock";
 import { StyleMock } from "../business/style-mock";
 import { UploadMock } from "../business/upload-mock";
-import { buttonClass } from "../button-link";
 import { FaqList } from "../faq-list";
 import { FunctionList } from "../function-list";
 import { Drawing, FunctionSections } from "../function-sections";
@@ -78,16 +77,13 @@ export function BusinessPage({ locale }: { locale: Locale }) {
             <div className="mt-6 flex flex-wrap items-center gap-x-7 gap-y-4 sm:mt-8">
               <a
                 href="#request"
-                className={buttonClass(
-                  "primary",
-                  "bg-marker text-pine hover:bg-white focus-visible:ring-white/60",
-                )}
+                className="font-medium underline underline-offset-4"
               >
                 {business.cta}
               </a>
               <Link
                 href={featuresHref}
-                className="font-medium underline underline-offset-4 max-sm:hidden"
+                className="font-medium underline underline-offset-4"
               >
                 {business.more}
               </Link>
@@ -146,11 +142,7 @@ export function BusinessPage({ locale }: { locale: Locale }) {
           <div>
             <Heading>{form.title}</Heading>
             <Text>{form.text}</Text>
-            <p className="mt-5 font-semibold">
-              <mark className="rounded-sm bg-marker box-decoration-clone px-1.5 py-0.5 text-pine">
-                {form.trial}
-              </mark>
-            </p>
+            <Text>{form.trial}</Text>
             <h3 className="mt-10 text-lg font-semibold">{notYet.title}</h3>
             <p className="mt-1.5 text-muted-foreground">{notYet.text}</p>
             <ul className="mt-3 space-y-2.5 text-muted-foreground">
