@@ -18,14 +18,14 @@ holds only what is easy to break without noticing; how a feature works is in the
   readers are in English only and name items by their ids.
 - Take `Modal` and `Drawer` from `features/windows`, not from Mantine: Escape closes only the last opened window. ESLint checks it.
 - Every page names its browser tab with `usePageTitle`.
-- The list of profiles has two controls beside its title, and no more: `NewProfileMenu` for every way to add a profile
-  and `ListMenu` for what concerns the whole list. A new action goes into one of them. The only extra button is the
-  reading of a PDF while it goes on or waits to be saved. A company also has a field below that shows the profiles of one
-  employee.
-- What is done with several profiles never starts with all of them: the action opens the choice in the list itself
-  (`useProfileChoice`, `?choose=`), with a box for each profile, each group and all, and then its own page with their ids in
-  the state of the address. A new action goes into `CHOICES` with the most it takes; its page opened without ids leads back to the choice.
-  Which profiles it is not for is asked of `fits`, for each box, a group and all.
+- The list of profiles has three controls beside its title, and no more: `NewProfileMenu` for every way to add a profile,
+  the button that starts a choice and `ListMenu` for the order. The only extra button is the reading of a PDF while it goes
+  on or waits to be saved. Below are a search, once there are more than a few profiles, and in a company the employee whose
+  profiles are shown.
+- What is done with several profiles never starts with all of them: they are chosen in the list (`useProfileChoice`,
+  `?choose=any`), and the bar offers the actions. A new action goes into `CHOICES` with the most it takes and whom it fits. It
+  goes on in a window or on its own page with their ids in the state of the address; that page opened without ids leads back
+  to the choice (`choicePath`), where its action comes first.
 - Where an action makes sense for several items of a list, selection comes first (`features/lists`): `SelectButton` beside the
   search shows the boxes, a search or a filter keeps what is selected, and `SelectionBar` has the actions with how many of
   the selected each fits. The box over the list takes all that was found. Nothing is deleted for several items at once.

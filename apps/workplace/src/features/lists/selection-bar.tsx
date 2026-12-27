@@ -51,8 +51,8 @@ export function SelectionBar({
   const isOff = ({ fits, max = Infinity }: SelectionAction) => busy || fits === 0 || fits > max;
 
   return (
-    // The feedback button has the corner
-    <div className="sticky bottom-0 z-10 border-t border-border/60 bg-background py-3 pr-14">
+    // The feedback button has the corner, beside the lowest line
+    <div className="sticky bottom-0 z-10 border-t border-border/60 bg-background py-3 lg:pr-14">
       <Group justify="space-between" gap="xs">
         <Group gap="xs">
           <Text size="sm" fw={500} role="status">
@@ -71,7 +71,7 @@ export function SelectionBar({
             </Button>
           )}
         </Group>
-        <Group gap="xs">
+        <Group gap="xs" className="max-lg:pr-14">
           {wide && (
             <Button variant="default" onClick={onCancel} disabled={busy}>
               {tr("profiles.cancel")}

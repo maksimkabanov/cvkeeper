@@ -15,9 +15,11 @@ import {
   SimpleGrid,
   Stack,
   Text,
+  TextInput,
   Title,
   UnstyledButton,
 } from "@mantine/core";
+import { useDebouncedValue } from "@mantine/hooks";
 import { modals } from "@mantine/modals";
 import { notifications } from "@mantine/notifications";
 import {
@@ -29,6 +31,7 @@ import {
   Pencil,
   Plus,
   Printer,
+  Search,
   Share2,
   Sparkles,
   Star,
@@ -47,6 +50,9 @@ import { TAILOR_MANY_ROUTE } from "../features/company/tailoring/route";
 import { UPLOADS_ROUTE } from "../features/company/uploads/route";
 import { useCompany } from "../features/company/use-company";
 import { useEmployeeFilter } from "../features/company/use-employee-filter";
+import { SelectButton } from "../features/lists/select-button";
+import { boxOver, hiddenOf } from "../features/lists/selection";
+import { SelectionBar } from "../features/lists/selection-bar";
 import { usePageTitle } from "../features/page-title/use-page-title";
 import { useSaveFile } from "../features/downloads/save-file-context";
 import { useNameLimit } from "../features/name-limit/name-limit-context";
@@ -58,15 +64,16 @@ import { usePlanOffer } from "../features/plans/offer-context";
 import { useImportReport } from "../features/profile-data/components/resume-import";
 import { LoadMore } from "../features/lists/load-more";
 import { ListMenu } from "../features/profile-data/components/list-menu";
+import { CHOICE_ICONS } from "../features/profile-data/components/choice-icons";
 import { ChoiceWindow } from "../features/profile-data/components/choice-window";
-import { ChoiceBar, ChoiceCard, GroupBox } from "../features/profile-data/components/profile-choice";
+import { ChoiceCard, GroupBox } from "../features/profile-data/components/profile-choice";
 import { useProfileChoice } from "../features/profile-data/components/use-profile-choice";
 import { NewProfileMenu } from "../features/profile-data/components/new-profile-menu";
 import { useArrangedProfiles } from "../features/profile-data/components/use-arranged-profiles";
 import { useProfileT } from "../features/profile-data/i18n";
 import { OfferedSection } from "../features/company/offered-section";
 import { groupKeyOf, groupsOf, MAIN_KEY } from "../features/profile-data/model/arrange";
-import { boxOf, choiceOf, fits, hasWholeGroup, type ChoiceAction } from "../features/profile-data/model/choice";
+import { choiceOf, fitting, hasWholeGroup, type ChoiceAction, type Employees } from "../features/profile-data/model/choice";
 import { freeTitle, profileHeading } from "../features/profile-data/model/names";
 import { asksForPdfImport, withoutPdfImport } from "../features/profile-data/model/pdf-request";
 import { profileTeaser, summaryOf } from "../features/profile-data/model/summary";
@@ -305,6 +312,11 @@ function StartOption({
   );
 }
 
+/** So few profiles are seen at a glance, without a search. */
+const SEARCH_FROM = 5;
+/** As the api allows. */
+const SEARCH_MAX_LENGTH = 200;
+
 export function ProfilesPage() {
   const { tr, locale } = useProfileT();
   const { saveFile } = useSaveFile();
@@ -319,7 +331,9 @@ export function ProfilesPage() {
   const { tellNameLimit } = useNameLimit();
   const { manages, mayEdit, onlyReads, employees } = useCompany();
   const filter = useEmployeeFilter();
-  const { list, arrangement, arrange, rearranged } = useArrangedProfiles(filter);
+  const [typed, setTyped] = useState("");
+  const [query] = useDebouncedValue(typed.trim(), 300);
+  const { list, arrangement, arrange, rearranged } = useArrangedProfiles({ ...filter, search: query });
   const print = useProfilePrint();
   const savedPdf = useSavedPdf();
   const { share, latestLinks, reload: reloadLinks } = useResumeLinks();
@@ -328,6 +342,9 @@ export function ProfilesPage() {
     // An employee only where they may propose changes
     profiles?.find(({ employeeAccess }) => mayEdit || employeeAccess === "EDIT")?.id,
   );
+  /** The search field stays once it is there: what it finds may be few, and it must keep the focus. */
+  const [searchable, setSearchable] = useState(false);
+  if (!searchable && profiles && (list.hasMore || profiles.length > SEARCH_FROM)) setSearchable(true);
   // Only a failed first page replaces the list; a later one fails at its end.
   const failed = list.failed && profiles === undefined;
 
@@ -387,40 +404,53 @@ export function ProfilesPage() {
     loadUntil: list.loadUntil,
     onFail: fail,
   });
-  const [goingOn, setGoingOn] = useState(false);
+  /** The action that goes on in a window over the list, and the profiles it is done with. */
+  const [goingOn, setGoingOn] = useState<{ action: ChoiceAction; profileIds: string[] }>();
   const [sending, setSending] = useState(false);
   /** Whose resumes the list has shown, also those that another filter hides now. */
-  const employeeOf = useRef(new Map<string, string | undefined>());
+  const [employeeOf, setEmployeeOf] = useState<Employees>(new Map());
   useEffect(() => {
-    for (const { id, employee } of profiles ?? []) employeeOf.current.set(id, employee?.id);
+    if (!profiles) return;
+    setEmployeeOf((known) => new Map([...known, ...profiles.map(({ id, employee }) => [id, employee?.id] as const)]));
   }, [profiles]);
-  const single = profiles?.length === 1 && !list.hasMore && !filter.employeeId;
+  const single = profiles?.length === 1 && !list.hasMore && !filter.employeeId && !query;
+  /** The most used first: only some have a button of their own in the bar. */
   const actions: ChoiceAction[] = [
-    ...(mayEdit ? (["replace"] as const) : []),
     // The browser of an app could not save the file
     ...(!single && !isInAppBrowser(navigator.userAgent) ? (["pdfs"] as const) : []),
     // One profile gets its look in the editor
     ...(mayEdit && !single ? (["look"] as const) : []),
     ...(manages && tailoring ? (["tailor"] as const) : []),
-    ...(manages ? (["copies", "sharing"] as const) : []),
-    // Until the list is whole there may be one without an employee further on
-    ...(manages && (list.hasMore || profiles?.some(({ employee }) => !employee)) ? (["employees"] as const) : []),
-    ...(manages ? (["offer"] as const) : []),
+    ...(manages ? (["offer", "copies", "sharing", "employees"] as const) : []),
+    ...(mayEdit ? (["replace"] as const) : []),
   ];
-  /** From the choice on, for the actions without a page. */
-  const goOnHere = () => {
-    if (choice.action === "pdfs") void savedPdf.downloadAll([...choice.chosen], choice.cancel);
-    else setGoingOn(true);
+  const goOn = (action: ChoiceAction) => {
+    const profileIds = fitting(action, choice.chosen, employeeOf);
+    if (choiceOf(action).page) choice.goOn(action, profileIds);
+    else if (action === "pdfs") void savedPdf.downloadAll(profileIds, choice.cancel);
+    else setGoingOn({ action, profileIds });
   };
-  /** Nothing to choose from one profile. */
-  const startChoice = (action: ChoiceAction) => {
-    const only = single ? profiles[0] : undefined;
-    if (only && choiceOf(action).page) choice.goOn(action, new Set([only.id]));
-    else {
-      // It is still open after "back" of the browser
-      setGoingOn(false);
-      choice.start(action);
-    }
+  const { asked } = choice;
+  const barActions = (asked && actions.includes(asked) ? [asked, ...actions.filter((one) => one !== asked)] : actions).map(
+    (action) => {
+      const { title, max } = choiceOf(action);
+      const Icon = CHOICE_ICONS[action];
+      return {
+        key: action,
+        label: tr(title),
+        icon: <Icon size={16} />,
+        fits: fitting(action, choice.chosen, employeeOf).length,
+        max,
+        onStart: () => goOn(action),
+      };
+    },
+  );
+  const toggleChoice = () => {
+    if (choice.choosing) return choice.cancel();
+    // It is still open after "back" of the browser
+    setGoingOn(undefined);
+    // Nothing to choose from one profile
+    choice.start(single ? profiles.map(({ id }) => id) : []);
   };
 
   /** Whose resume the PDF is; undefined until it is chosen. */
@@ -704,21 +734,18 @@ export function ProfilesPage() {
     />
   );
   const { group } = arrangement;
-  const choosing = choice.action !== undefined;
-  const { title: choiceTitle, page: choicePage, max: choiceMax } = choice.action ? choiceOf(choice.action) : {};
-  const choosable = (items: ProfileDataSummary[]) => items.filter((profile) => fits(choice.action, profile));
-  /** Not where it would only choose too many. */
-  const allFit = choiceMax === undefined || (!list.hasMore && choosable(profiles ?? []).length <= choiceMax);
+  const { choosing } = choice;
+  const idsOf = (items: ProfileDataSummary[]) => items.map(({ id }) => id);
+  const choiceBusy = choice.filling || sending || savedPdf.busy;
 
   return (
     <Stack gap="lg" maw={1100}>
       {nameDialog}
-      {goingOn && choice.action && (
+      {goingOn && choosing && (
         <ChoiceWindow
-          action={choice.action}
-          profileIds={[...choice.chosen]}
-          onClose={() => setGoingOn(false)}
-          employeeOf={(id) => employeeOf.current.get(id)}
+          {...goingOn}
+          onClose={() => setGoingOn(undefined)}
+          employeeOf={(id) => employeeOf.get(id)}
           onSend={() => {
             const goesOn = choice.watch();
             setSending(true);
@@ -758,24 +785,17 @@ export function ProfilesPage() {
         <div>
           <Title order={1} size="h2">{tr("workplace.profiles.title")}</Title>
           {/* On phones it gives way to the profiles once there are some */}
-          <Text c="dimmed" mt={4} className={choosing || onlyReads || profiles?.length === 0 ? undefined : "max-md:hidden"}>
-            {choiceTitle
-              ? tr("profiles.choice.description", { action: tr(choiceTitle) })
-              : tr(onlyReads ? "company.reader.description" : "workplace.profiles.description")}
+          <Text c="dimmed" mt={4} className={onlyReads || profiles?.length === 0 ? undefined : "max-md:hidden"}>
+            {tr(onlyReads ? "company.reader.description" : "workplace.profiles.description")}
           </Text>
-          {choice.action === "employees" && (
-            <Text size="sm" mt={4}>
-              {tr("company.fromProfiles.choose")}
-            </Text>
-          )}
-          {choice.action === "tailor" && (
+          {choosing && actions.includes("tailor") && (
             <Anchor component={Link} to={TAILOR_MANY_ROUTE} size="sm" underline="always">
               {tr("company.tailoring.recent")}
             </Anchor>
           )}
         </div>
         {/* An empty list offers the same ways to start in its panel */}
-        {profiles?.length !== 0 && (
+        {(profiles?.length !== 0 || query) && (
           <Group gap="xs" className="max-md:w-full">
             {pdfAction?.pending && !choosing && (
               <Button
@@ -797,31 +817,45 @@ export function ProfilesPage() {
                 onMany={manages ? () => navigate(UPLOADS_ROUTE) : undefined}
               />
             )}
+            {(choosing || (profiles && profiles.length > 0 && actions.length > 0)) && (
+              <SelectButton size={36} selecting={choosing} onClick={() => !choiceBusy && toggleChoice()} />
+            )}
             {/* Stays while the server arranges the list anew */}
-            {((mayEdit && !choosing) || (profiles && profiles.length > 1)) && (profiles || rearranged || filter.employeeId) && (
-              <ListMenu
-                arrangement={profiles?.length === 1 ? undefined : arrangement}
-                onArrange={arrange}
-                actions={choosing ? [] : actions}
-                onChoose={startChoice}
-              />
+            {(profiles ? profiles.length > 1 : rearranged || filter.employeeId || query) && (
+              <ListMenu arrangement={arrangement} onArrange={arrange} />
             )}
           </Group>
         )}
       </Group>
 
-      {employees && employees.items.length > 0 && (
-        <EmployeeSelect
-          value={chosen}
-          onChange={filter.choose}
-          placeholder={tr("company.employees.all")}
-          aria-label={tr("company.employees.filter")}
-          className="w-full md:w-80"
-        />
+      {(searchable || (employees && employees.items.length > 0)) && (
+        <Group gap="xs">
+          {searchable && (
+            <TextInput
+              type="search"
+              leftSection={<Search size={16} />}
+              placeholder={tr(manages ? "profiles.search.company" : "profiles.search.label")}
+              aria-label={tr(manages ? "profiles.search.company" : "profiles.search.label")}
+              maxLength={SEARCH_MAX_LENGTH}
+              value={typed}
+              onChange={(event) => setTyped(event.currentTarget.value)}
+              className="w-full md:w-80"
+            />
+          )}
+          {employees && employees.items.length > 0 && (
+            <EmployeeSelect
+              value={chosen}
+              onChange={filter.choose}
+              placeholder={tr("company.employees.all")}
+              aria-label={tr("company.employees.filter")}
+              className="w-full md:w-80"
+            />
+          )}
+        </Group>
       )}
 
       {/* What waits for a decision comes first; what an employee offers, after what they have */}
-      {!onlyReads && !choosing && !filter.employeeId && <OfferedSection profiles={[]} />}
+      {!onlyReads && !choosing && !filter.employeeId && !query && <OfferedSection profiles={[]} />}
 
       {failed ? (
         <Alert color="red" title={tr("profiles.loadFailed")}>
@@ -833,6 +867,10 @@ export function ProfilesPage() {
         <Center py="xl">
           <Loader />
         </Center>
+      ) : profiles.length === 0 && query ? (
+        <Text c="dimmed" role="status">
+          {tr("profiles.search.nothing")}
+        </Text>
       ) : profiles.length === 0 && !mayEdit ? (
         <Card withBorder radius="lg" padding="xl">
           <Text ta="center">{tr("company.reader.empty")}</Text>
@@ -880,15 +918,15 @@ export function ProfilesPage() {
         </Card>
       ) : (
         <Stack gap="xl">
-          {choosing && allFit && (
+          {choosing && (
             <Checkbox
-              label={tr("profiles.choice.all")}
-              {...boxOf(choice.chosen, choosable(profiles), !list.hasMore)}
+              label={list.hasMore ? tr("profiles.choice.all") : tr("lists.selectAll", { count: profiles.length })}
+              {...boxOver(choice.chosen, idsOf(profiles), !list.hasMore)}
               disabled={choice.filling}
               onChange={({ currentTarget: { checked } }) =>
                 checked
-                  ? void choice.fill((profile) => fits(choice.action, profile), () => false)
-                  : choice.choose(profiles.map(({ id }) => id), false)
+                  ? void choice.fill(() => true, () => false)
+                  : choice.choose(idsOf(profiles), false)
               }
             />
           )}
@@ -904,15 +942,15 @@ export function ProfilesPage() {
                     {choosing ? (
                       <GroupBox
                         title={heading}
-                        box={boxOf(choice.chosen, choosable(items), whole)}
-                        disabled={choice.filling || (whole && choosable(items).length === 0)}
+                        box={boxOver(choice.chosen, idsOf(items), whole)}
+                        disabled={choice.filling}
                         onChange={(checked) =>
                           checked
                             ? void choice.fill(
-                                (profile) => groupKeyOf(profile, group) === key && fits(choice.action, profile),
+                                (profile) => groupKeyOf(profile, group) === key,
                                 (loaded) => whole || hasWholeGroup(loaded, group, key),
                               )
-                            : choice.choose(items.map(({ id }) => id), false)
+                            : choice.choose(idsOf(items), false)
                         }
                       />
                     ) : (
@@ -930,7 +968,6 @@ export function ProfilesPage() {
                         key={profile.id}
                         profile={profile}
                         checked={choice.chosen.has(profile.id)}
-                        disabled={!fits(choice.action, profile)}
                         onChange={(checked) => choice.choose([profile.id], checked)}
                       />
                     ) : (
@@ -951,16 +988,15 @@ export function ProfilesPage() {
           onLoadMore={list.loadMore}
         />
       )}
-      {onlyReads && profiles && <OfferedSection profiles={profiles} />}
-      {choice.action && (
-        <ChoiceBar
+      {onlyReads && profiles && !query && <OfferedSection profiles={profiles} />}
+      {choosing && (
+        <SelectionBar
           count={choice.chosen.size}
-          max={choiceMax}
-          busy={choice.filling || sending || (choice.action === "pdfs" && savedPdf.busy)}
+          hidden={profiles ? hiddenOf(choice.chosen, idsOf(profiles)) : 0}
+          actions={barActions}
+          busy={choiceBusy}
+          onClear={choice.clear}
           onCancel={choice.cancel}
-          onNext={() =>
-            choicePage ? choice.action && choice.goOn(choice.action, choice.chosen) : goOnHere()
-          }
         />
       )}
     </Stack>
