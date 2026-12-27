@@ -217,6 +217,11 @@ holds only what is easy to break without noticing; how a feature works is in the
   afterwards; a move to another form carries that address in `state.from`. Only a shared resume or an offer (`/r/<code>`, `/o/<code>`, pages of the
   site) comes to a form after `#` and goes on in `state.resume`: `sharedResumeOf` takes no other address, and nothing else
   may lead out of the app.
+- "Continue with Google" (`features/account/google-sign-in.ts`) leaves the app for a page of `api`, which brings the person back to
+  `/login?google=<outcome>`; `AuthGuard` then goes on with the place kept in the tab. The button shows only when `api` has a key, and
+  never inside other apps, where Google refuses to sign in. Over a lost session it opens a new tab, as the page under it has
+  unsaved changes.
+- An account may have no password (`useAuth().noPassword`): a form that asks for the current one must first lead to `SetPasswordForm`.
 - Only an answer means that nobody is signed in (`loadAccount`, `isSessionUnknown`): any other failure is an outage, and a
   sign-in form would tell a signed-in user that their session is gone.
 - A session that ends over an open page is the business of `AuthGuard` alone (`onSessionLost`): it asks to sign in over the

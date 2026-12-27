@@ -77,7 +77,15 @@
     "errorPasswordTooLong": "Esta contraseña es demasiado larga. Elige una más corta.",
     "legal": "Al registrarte confirmas que tienes al menos 16 años y aceptas las {terms}. Cómo tratamos tus datos: {privacy}.",
     "termsLink": "condiciones de uso",
-    "privacyLink": "política de privacidad"
+    "privacyLink": "política de privacidad",
+    "google": {
+      "button": "Continuar con Google",
+      "or": "o con tu email",
+      "errorEmail": "Google no puede confirmar que esta dirección siga siendo tuya, porque el buzón es de otro servicio. Inicia sesión o regístrate con el email y una contraseña.",
+      "errorCompany": "Esta cuenta pertenece a tu empresa. Inicia sesión con el email y la contraseña.",
+      "errorOther": "La cuenta con este email está conectada a otra cuenta de Google. Inicia sesión con el email y la contraseña.",
+      "errorFailed": "No se pudo iniciar sesión con Google. Inténtalo de nuevo o usa tu email."
+    }
   },
   "workplace": {
     "title": "Espacio de trabajo",
@@ -887,6 +895,24 @@
       "checkFailed": "No se pudo comprobar qué se eliminará",
       "failed": "No se pudo eliminar la cuenta. Inténtalo de nuevo.",
       "done": "Tu cuenta ha sido eliminada."
+    },
+    "setPassword": {
+      "title": "Crear una contraseña",
+      "description": "Inicias sesión con Google y no tienes contraseña. Para crearla, enviaremos un código a tu email. En tus otros dispositivos la sesión se cerrará en un plazo de 15 minutos.",
+      "submit": "Crear la contraseña",
+      "done": "Contraseña creada.",
+      "beforeEmail": "Para cambiar el email, crea antes una contraseña en la sección de abajo.",
+      "beforeDelete": "Para eliminar la cuenta, crea antes una contraseña en la sección «Crear una contraseña» de esta página. La pedimos para que nadie más pueda eliminar tu cuenta desde tu ordenador.",
+      "understood": "Entendido"
+    },
+    "google": {
+      "title": "Inicio de sesión con Google",
+      "description": "Puedes iniciar sesión con tu cuenta de Google. Seguirá siendo así aunque cambies el email o la contraseña.",
+      "only": "Inicias sesión con tu cuenta de Google. Para desconectarla, crea antes una contraseña.",
+      "warning": "Tu cuenta de Google dejará de abrir esta. Si el email de tu cuenta es la dirección de esa cuenta de Google, cámbialo antes: si no, el próximo inicio de sesión con Google las conectará de nuevo.",
+      "disconnect": "Desconectar Google",
+      "failed": "No se pudo desconectar Google. Inténtalo de nuevo.",
+      "done": "Google está desconectado."
     }
   },
   "nameLimit": {

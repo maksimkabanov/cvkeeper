@@ -1,7 +1,7 @@
 import { statusOf } from "../profile-data/api";
 
 /** Message key for a change or a deletion that failed. */
-export function passwordProblemOf(error: unknown, action: "password" | "delete"): string {
+export function passwordProblemOf(error: unknown, action: "password" | "delete" | "google"): string {
   switch (statusOf(error)) {
     case 403:
       return "account.wrongPassword";

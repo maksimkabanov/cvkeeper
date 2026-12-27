@@ -23,6 +23,8 @@ import { AccountEmailField } from "../features/account/account-email-field";
 import { ChangeEmailForm } from "../features/account/change-email-form";
 import { DownloadMyData } from "../features/account/download-my-data";
 import { DeleteAccountForm } from "../features/account/delete-account-form";
+import { GoogleConnection } from "../features/account/google-connection";
+import { SetPasswordForm } from "../features/account/set-password-form";
 import { passwordProblemOf } from "../features/account/password-problem";
 import { CompanySection } from "../features/company/company-section";
 import { asksForCompany } from "../features/company/create-company";
@@ -44,7 +46,7 @@ export function AccountPage() {
   const { tr } = useProfileT();
   usePageTitle(tr("account.title"));
   const signOut = useSignOut();
-  const { ofCompany } = useAuth();
+  const { ofCompany, person, google, noPassword, setSignIn } = useAuth();
   const [me, setMe] = useState<Me>();
   const [confirming, setConfirming] = useState(false);
   const { status, checking, setCompany, reload, onlyReads } = useCompany();
@@ -69,9 +71,13 @@ export function AccountPage() {
   useEffect(() => {
     // Without it the page still works; it only does not name the account
     AuthService.authControllerMe()
-      .then((user: Me) => setMe(user))
+      .then((user) => {
+        setMe(user);
+        // Another tab or device may have changed it since the app opened
+        setSignIn(user);
+      })
       .catch(() => undefined);
-  }, []);
+  }, [setSignIn]);
 
   return (
     <Stack gap="lg" maw={640}>
@@ -143,16 +149,42 @@ export function AccountPage() {
         </Paper>
       ) : (
         <Paper withBorder radius="lg" p="md">
-          <ChangeEmailForm
-            email={me?.email}
-            onChanged={(email) => setMe((known) => known && { ...known, email })}
-          />
+          {noPassword ? (
+            <Stack gap="sm">
+              <Title order={2} size="h4">{tr("account.email.title")}</Title>
+              <Text size="sm">{tr("account.setPassword.beforeEmail")}</Text>
+            </Stack>
+          ) : (
+            <ChangeEmailForm
+              email={me?.email}
+              onChanged={(email) => setMe((known) => known && { ...known, email })}
+            />
+          )}
         </Paper>
       )}
 
       <Paper withBorder radius="lg" p="md">
-        <ChangePasswordForm email={me?.email} />
+        {noPassword ? (
+          <SetPasswordForm
+            email={me?.email ?? person.email}
+            onSet={() => setSignIn({ google, noPassword: false })}
+          />
+        ) : (
+          <ChangePasswordForm email={me?.email} />
+        )}
       </Paper>
+
+      {google && (
+        <Paper withBorder radius="lg" p="md">
+          <GoogleConnection
+            // Closes the question for the password after a change
+            key={String(noPassword)}
+            email={me?.email ?? person.email}
+            noPassword={noPassword}
+            onDisconnected={() => setSignIn({ google: false, noPassword })}
+          />
+        </Paper>
+      )}
 
       <Paper withBorder radius="lg" p="md">
         <DownloadMyData />
@@ -187,6 +219,7 @@ export function AccountPage() {
         <DeleteAccountForm
           email={me?.email}
           ownsCompany={ownsCompany}
+          noPassword={noPassword}
           checking={checking}
           onRetry={reload}
           onCancel={() => setConfirming(false)}

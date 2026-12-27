@@ -1069,7 +1069,7 @@
         "title": "Qué guardamos",
         "paragraphs": [],
         "items": [
-          "Cuenta: tu nombre, tu correo electrónico, si está confirmado, el idioma de la aplicación y si le hemos impedido compartir currículums. De tu contraseña, solo un hash.",
+          "Cuenta: tu nombre, tu correo electrónico, si está confirmado, el idioma de la aplicación y si le hemos impedido compartir currículums. De tu contraseña, si la tienes, solo un hash. Si inicias sesión con Google, también el identificador de tu cuenta de Google.",
           "Perfiles y currículums: todo lo que introduces o importas, como contactos, foto, experiencia laboral y formación, los ajustes de tus currículums, y cómo ordenaste la lista de perfiles e imprimiste por última vez. Un archivo que importes se guarda solo hasta que se lee, y su nombre y el texto leído, hasta que los guardes como perfil o los elimines. Cuando pides adaptar un perfil a una vacante, tus preferencias y una copia del perfil sin tu nombre, contactos, foto, enlaces ni referencias se guardan solo hasta que la IA responde; el texto de la vacante, para que no tengas que pegarlo otra vez, los cambios propuestos, lo que pide la vacante y las notas de la IA sobre las preferencias que no pudo seguir, hasta 7 días. Cuando pides una carta de presentación, lo que quieres mencionar y la misma copia del perfil con tu nombre se guardan solo hasta que la IA responde; la carta, con tus cambios, y el texto de su vacante, hasta 30 días. Lo mismo vale para tus respuestas sobre requisitos que faltan en tu perfil, si pides a la IA que las redacte, y para los textos que ella propone. Cuando imprimes un currículum, se guarda una copia hasta que se imprime, y el PDF terminado, hasta 7 días, para que puedas volver a descargarlo.",
           "Sesiones y códigos de un solo uso enviados por correo, en forma de hash y con sus fechas. Mientras cambias tu email, la nueva dirección se guarda junto a su código.",
           "Solicitudes de un plan de pago, si dejas alguna: el plan, el precio mostrado, la fecha y si llegaste por un límite o desde la página Cuenta, y cuándo respondimos con un plan.",
@@ -1079,6 +1079,14 @@
           "Registros técnicos: la hora, la dirección solicitada, el resultado y el tipo de navegador de las peticiones, y los errores. Las direcciones IP sirven para limitar los intentos de acceso, la frecuencia con la que se abren los currículums compartidos y cuántas visitas puede sumar una misma dirección IP a los recuentos de abajo; nuestros servicios las mantienen en memoria alrededor de un minuto.",
           "Recuentos de visitas: para cada día, cuántas veces se visitó el sitio, desde qué tipo de fuente (por ejemplo, Google, LinkedIn u «otra») y cuántas veces se abrió el formulario de registro. Son solo totales. Con ellos no guardamos nada sobre el visitante: ni identificador, ni dirección IP, ni tipo de navegador. Las aperturas de un currículum compartido no se cuentan."
         ]
+      },
+      {
+        "title": "Inicio de sesión con Google",
+        "paragraphs": [
+          "Donde lo ofrecemos, puedes iniciar sesión con tu cuenta de Google en lugar de una contraseña. Google nos comunica entonces tu nombre, tu correo electrónico y el identificador de tu cuenta de Google. Guardamos estos tres datos y nada más, y no tenemos acceso a tu correo, tus contactos ni tus archivos. Google sabe que inicias sesión en CVKeeper y trata ese dato según su propia política de privacidad. No cargamos nada de Google: solo sabe de ti cuando pulsas el botón.",
+          "Puedes desconectar Google en la página Cuenta cuando tengas una contraseña. El identificador se elimina entonces, o junto con tu cuenta."
+        ],
+        "items": []
       },
       {
         "title": "Qué es mejor no incluir",
@@ -1146,10 +1154,11 @@
         "title": "Cookies",
         "paragraphs": [
           "Solo usamos las cookies que el sitio necesita, por eso no hay aviso de consentimiento. No te rastreamos: para contar las visitas, tu navegador nos envía una sola palabra sobre la fuente y nada que te identifique, y no participa ninguna otra empresa de analítica. Para ello no usamos cookies ni guardamos nada en tu navegador.",
-          "La aplicación también recuerda su idioma en la pestaña del navegador, no en una cookie, hasta que cierras la pestaña. Cuando abres un currículum compartido, la pestaña también guarda un número aleatorio que conserva tu turno; se borra al abrirse el currículum. Mientras se crea un PDF, guarda el número y el nombre de archivo de esa impresión. Mientras editas un perfil, la pestaña guarda tus cambios sin guardar para que no se pierdan al recargar. Se borran cuando los guardas, los descartas o cierras sesión, y desaparecen al cerrar la pestaña."
+          "La aplicación también recuerda su idioma en la pestaña del navegador, no en una cookie, hasta que cierras la pestaña. Cuando abres un currículum compartido, la pestaña también guarda un número aleatorio que conserva tu turno; se borra al abrirse el currículum. Mientras se crea un PDF, guarda el número y el nombre de archivo de esa impresión. Mientras editas un perfil, la pestaña guarda tus cambios sin guardar para que no se pierdan al recargar. Se borran cuando los guardas, los descartas o cierras sesión, y desaparecen al cerrar la pestaña. Cuando vas a Google para iniciar sesión, la pestaña guarda la dirección de la página a la que volver hasta que hayas iniciado sesión."
         ],
         "items": [
           "access_token y refresh_token mantienen tu sesión: hasta que cierras el navegador o, con «Recordarme», hasta 400 días.",
+          "google_sign_in se crea solo mientras inicias sesión con Google, durante un máximo de 10 minutos: garantiza que la respuesta de Google corresponde a tu navegador.",
           "Cloudflare puede instalar sus propias cookies estrictamente necesarias para la seguridad."
         ]
       },
