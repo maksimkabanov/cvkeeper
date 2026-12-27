@@ -1,37 +1,48 @@
 import { useCallback, useState } from "react";
-import { Alert, Button, Group, Stack, Text } from "@mantine/core";
+import { Alert, Button, Stack, Text } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
-import { Plus } from "lucide-react";
+import { Handshake, Plus } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { OffersService } from "@repo/api-client";
 import { useInfiniteList } from "../../lists/infinite-list";
 import { LoadMore } from "../../lists/load-more";
+import { SelectionBar } from "../../lists/selection-bar";
 import { useProfileT } from "../../profile-data/i18n";
 import { Modal } from "../../windows/windows";
 import { NewOffer, StateBadge } from "../offers/offer-list";
 import { offerProblemOf } from "../offers/offers";
 
 /** The bar with those chosen and the way to put them into an offer, always in sight. */
-export function ChosenPeople({ profileDataIds, onClear }: { profileDataIds: string[]; onClear: () => void }) {
+export function ChosenPeople({
+  profileDataIds,
+  hidden,
+  onClear,
+}: {
+  profileDataIds: string[];
+  /** How many of them the last search did not find. */
+  hidden: number;
+  onClear: () => void;
+}) {
   const { tr } = useProfileT();
   const [opened, setOpened] = useState(false);
+  const count = profileDataIds.length;
   return (
     <>
       <ToOffer opened={opened} onClose={() => setOpened(false)} profileDataIds={profileDataIds} />
-      {/* The feedback button has the corner */}
-      <div className="sticky bottom-0 z-10 border-t border-border/60 bg-background py-3 pr-14">
-        <Group justify="space-between" gap="xs">
-          <Text size="sm" fw={500} role="status">
-            {tr("company.search.chosen", { count: profileDataIds.length })}
-          </Text>
-          <Group gap="xs">
-            <Button variant="subtle" color="gray" onClick={onClear}>
-              {tr("company.search.clear")}
-            </Button>
-            <Button onClick={() => setOpened(true)}>{tr("company.search.toOffer")}</Button>
-          </Group>
-        </Group>
-      </div>
+      <SelectionBar
+        count={count}
+        hidden={hidden}
+        onClear={onClear}
+        actions={[
+          {
+            key: "offer",
+            label: tr("company.search.toOffer"),
+            icon: <Handshake size={16} />,
+            fits: count,
+            onStart: () => setOpened(true),
+          },
+        ]}
+      />
     </>
   );
 }

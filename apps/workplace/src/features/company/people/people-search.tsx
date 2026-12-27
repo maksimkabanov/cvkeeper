@@ -3,6 +3,7 @@ import { Alert, Button, Stack, Text, Title } from "@mantine/core";
 import { ArrowLeft } from "lucide-react";
 import { Link, useSearchParams } from "react-router-dom";
 import { PeopleService } from "@repo/api-client";
+import { SelectFound } from "../../lists/select-found";
 import { usePageTitle } from "../../page-title/use-page-title";
 import { useProfileT } from "../../profile-data/i18n";
 import { PEOPLE_MAX } from "../offers/offers";
@@ -20,6 +21,9 @@ export function PeopleSearch() {
   const asked = useMemo(() => readSearch(new URLSearchParams(address)), [address]);
   const [attempt, setAttempt] = useState(0);
   const { found, failed, busy } = usePeople(asked, attempt);
+  /** The profiles of those chosen for an offer. Another search adds to them. */
+  const [chosen, setChosen] = useState<string[]>([]);
+  const shown = found?.items.filter((person) => isChosen(person, chosen)).length ?? 0;
   const again = () => setAttempt((count) => count + 1);
 
   return (
@@ -63,36 +67,63 @@ export function PeopleSearch() {
               ? tr("company.search.foundMany", { count: found.total, shown: found.items.length })
               : tr("company.search.found", { count: found.total }))}
       </Text>
-      {/* Another search starts with nobody chosen. The form has the address for a key already */}
-      {found && found.items.length > 0 && <FoundPeople key={`people ${address}`} people={found.items} />}
+      {found && found.items.length > 0 && <FoundPeople people={found.items} chosen={chosen} onChange={setChosen} />}
+      {chosen.length > 0 && (
+        <ChosenPeople
+          profileDataIds={chosen}
+          hidden={found ? chosen.length - shown : 0}
+          onClear={() => setChosen([])}
+        />
+      )}
     </Stack>
   );
 }
 
+/** Another search may find another profile of the same person: they are chosen all the same. */
+const isChosen = ({ profiles }: FoundPerson, chosen: string[]) => profiles.some(({ id }) => chosen.includes(id));
+
 /** Those who were found, to choose for an offer. */
-function FoundPeople({ people }: { people: FoundPerson[] }) {
-  const [chosen, setChosen] = useState<string[]>([]);
+function FoundPeople({
+  people,
+  chosen,
+  onChange,
+}: {
+  people: FoundPerson[];
+  chosen: string[];
+  onChange: (chosen: string[]) => void;
+}) {
+  const others = people.filter((person) => !isChosen(person, chosen)).map(({ profiles }) => profiles[0].id);
   return (
     <>
+      <SelectFound
+        selected={new Set(chosen)}
+        found={others}
+        max={PEOPLE_MAX}
+        onAdd={(ids) => onChange([...chosen, ...ids])}
+      />
       <Stack component="ul" gap="sm">
         {people.map((person) => {
           const { id } = person.profiles[0];
-          const isChosen = chosen.includes(id);
+          const ticked = isChosen(person, chosen);
           return (
             <PersonCard
               key={id}
               person={person}
-              chosen={isChosen}
+              chosen={ticked}
               onChoose={
-                isChosen || chosen.length < PEOPLE_MAX
-                  ? (add) => setChosen((ids) => (add ? [...ids, id] : ids.filter((other) => other !== id)))
+                ticked || chosen.length < PEOPLE_MAX
+                  ? (add) =>
+                      onChange(
+                        add
+                          ? [...chosen, id]
+                          : chosen.filter((other) => !person.profiles.some((profile) => profile.id === other)),
+                      )
                   : undefined
               }
             />
           );
         })}
       </Stack>
-      {chosen.length > 0 && <ChosenPeople profileDataIds={chosen} onClear={() => setChosen([])} />}
     </>
   );
 }

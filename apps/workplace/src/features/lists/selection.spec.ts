@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { boxOver, hiddenOf, withItems } from "./selection";
+import { addable, boxOver, hiddenOf, withItems } from "./selection";
 
 const of = (...ids: string[]) => new Set(ids);
 
@@ -25,5 +25,14 @@ describe("selection of a list", () => {
 
   it("counts the selected ones that are not shown", () => {
     expect(hiddenOf(of("a", "b", "z"), ["a", "b", "c"])).toBe(1);
+  });
+
+  it.each([
+    ["all of them", of("a"), ["a", "b", "c"], 5, true, { ids: ["b", "c"], all: true }],
+    ["only as many as there is room for", of("z"), ["a", "b", "c"], 3, true, { ids: ["a", "b"], all: false }],
+    ["those loaded of a longer list", of(), ["a", "b"], 5, false, { ids: ["a", "b"], all: false }],
+    ["nobody over the limit", of("x", "y"), ["a"], 1, true, { ids: [], all: false }],
+  ])("adds %s where only so many may be selected", (_, selected, found, max, complete, expected) => {
+    expect(addable(selected, found, max, complete)).toEqual(expected);
   });
 });

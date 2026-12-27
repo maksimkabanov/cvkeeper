@@ -23,3 +23,10 @@ export function boxOver(selected: Selected, ids: string[], complete = true) {
 export function hiddenOf(selected: Selected, shown: string[]): number {
   return selected.size - shown.filter((id) => selected.has(id)).length;
 }
+
+/** What "select all" adds where only so many may be selected, and whether that is all of the found ones. */
+export function addable(selected: Selected, found: string[], max: number, complete = true) {
+  const others = found.filter((id) => !selected.has(id));
+  const ids = others.slice(0, Math.max(0, max - selected.size));
+  return { ids, all: complete && ids.length === others.length };
+}
