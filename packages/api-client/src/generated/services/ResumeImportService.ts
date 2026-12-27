@@ -75,7 +75,7 @@ export class ResumeImportService {
             /**
              * Why the reading failed; FAILED when the file is not to blame
              */
-            problem?: 'NOT_A_PDF' | 'UNREADABLE' | 'TOO_LONG' | 'NOT_A_RESUME' | 'FAILED';
+            problem?: 'WRONG_FORMAT' | 'OLD_WORD' | 'UNREADABLE' | 'TOO_LONG' | 'NOT_A_RESUME' | 'FAILED';
         };
     }> {
         return __request(OpenAPI, {
@@ -84,7 +84,7 @@ export class ResumeImportService {
         });
     }
     /**
-     * Put a PDF into the queue of files to read
+     * Put a PDF or DOCX file into the queue of files to read
      * @param formData
      * @returns any Accepted: ask for the status until `job` is over
      * @throws ApiError
@@ -92,7 +92,7 @@ export class ResumeImportService {
     public static resumeImportControllerAdd(
         formData: {
             /**
-             * One PDF
+             * One PDF or Word file (DOCX)
              */
             file: Blob;
         },
@@ -160,7 +160,7 @@ export class ResumeImportService {
             /**
              * Why the reading failed; FAILED when the file is not to blame
              */
-            problem?: 'NOT_A_PDF' | 'UNREADABLE' | 'TOO_LONG' | 'NOT_A_RESUME' | 'FAILED';
+            problem?: 'WRONG_FORMAT' | 'OLD_WORD' | 'UNREADABLE' | 'TOO_LONG' | 'NOT_A_RESUME' | 'FAILED';
         };
     }> {
         return __request(OpenAPI, {
@@ -173,7 +173,7 @@ export class ResumeImportService {
                 403: `A limit of the account is reached`,
                 409: `Another file of the user is being read, or its draft waits`,
                 413: `The file is too large`,
-                422: `The file is not a PDF`,
+                422: `The file is neither a PDF nor a DOCX document`,
                 503: `Switched off, or the files of the day are read (\`SERVICE_LIMIT_REACHED\`)`,
             },
         });
