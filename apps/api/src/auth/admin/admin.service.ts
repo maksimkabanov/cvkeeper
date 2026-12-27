@@ -1,16 +1,13 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import {
-  LIMITS_RESET_AUDIENCE,
-  SHARING_BLOCK_AUDIENCE,
-} from '@repo/common-auth';
 
 import { companyMembershipsOf } from '../../companies/company-accounts';
+import { Entitlements } from '../../entitlements/entitlements.service';
 import { Feature } from '../../generated/client';
-import { InternalApiService } from '../internal-api.service';
 import { AccountPlansService } from '../plans/account-plans.service';
 import { isCompanyPlan } from '../plans/plans';
 import { PrismaService } from '../../prisma.service';
-import { findActiveUser, limitsIdOf } from '../users';
+import { UsersService } from '../../users/users.service';
+import { findActiveUser, limitsIdOf, lockActiveUser } from '../users';
 import { AdminUserDto, UsersPageDto, UsersQueryDto } from './admin.dto';
 import { pageArgs, toPage } from './paging';
 
@@ -19,7 +16,8 @@ import { pageArgs, toPage } from './paging';
 export class AdminService {
   constructor(
     private readonly prisma: PrismaService,
-    private readonly api: InternalApiService,
+    private readonly entitlements: Entitlements,
+    private readonly users: UsersService,
     private readonly plans: AccountPlansService,
   ) {}
 
@@ -86,37 +84,29 @@ export class AdminService {
     };
   }
 
-  /**
-   * Has the api forget what the account used of its limits over time. Unlike
-   * a deletion it is not repeated: when the api does not confirm, the request
-   * fails and the admin tries again.
-   */
+  /** Forgets what the account used of its limits over time. */
   async resetLimits(id: string): Promise<void> {
     const user = await findActiveUser(this.prisma, id);
     if (!user) throw new NotFoundException();
-    await this.api.delete('/internal/usage', {
-      subject: limitsIdOf(user),
-      audience: LIMITS_RESET_AUDIENCE,
-    });
+    await this.entitlements.reset(limitsIdOf(user));
   }
 
   /**
-   * Stops an account from sharing resumes, or allows it again. Told to the api
-   * for the `limitsId` too, so deleting the account and signing up again does
-   * not lift a block. When the api does not confirm, the request fails and the
-   * admin tries again: repeating it is safe.
+   * Stops an account from sharing resumes, or allows it again. Kept for the
+   * `limitsId` too, so deleting the account and signing up again does not lift a
+   * block. Safe to repeat.
    */
   async setSharingBlocked(id: string, blocked: boolean): Promise<void> {
-    const user = await findActiveUser(this.prisma, id);
-    if (!user) throw new NotFoundException();
-    for (const subject of new Set([limitsIdOf(user), id])) {
-      const about = { subject, audience: SHARING_BLOCK_AUDIENCE };
-      if (blocked) await this.api.put('/internal/sharing-block', about);
-      else await this.api.delete('/internal/sharing-block', about);
-    }
-    await this.prisma.account.update({
-      where: { id },
-      data: { sharingBlockedAt: blocked ? new Date() : null },
+    await this.prisma.$transaction(async (tx) => {
+      const user = await lockActiveUser(tx, id);
+      if (!user) throw new NotFoundException();
+      await tx.account.update({
+        where: { id },
+        data: { sharingBlockedAt: blocked ? new Date() : null },
+      });
+      for (const userId of new Set([limitsIdOf(user), id])) {
+        await this.users.setSharingBlocked(userId, blocked, tx);
+      }
     });
   }
 

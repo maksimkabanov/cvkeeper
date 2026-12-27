@@ -1,4 +1,3 @@
-import { JwtService } from '@nestjs/jwt';
 import request from 'supertest';
 
 import { cookiesOf, PASSWORD, useAuthApp } from '../../../test/auth/auth-app';
@@ -131,7 +130,6 @@ describe('GET /api/auth/admin/users', () => {
 describe('POST /api/auth/admin/users/:id/reset-limits', () => {
   const auth = useAuthApp();
   const { fake } = auth;
-  let fetchMock: jest.SpiedFunction<typeof fetch>;
   let userId: string;
 
   beforeAll(async () => {
@@ -141,78 +139,55 @@ describe('POST /api/auth/admin/users/:id/reset-limits', () => {
     userId = (await auth.addUser('anna@example.com')).id;
   });
 
-  beforeEach(() => {
-    fetchMock = jest
-      .spyOn(globalThis, 'fetch')
-      .mockImplementation(() =>
-        Promise.resolve(new Response(null, { status: 204 })),
-      );
-  });
-
-  afterEach(() => jest.restoreAllMocks());
+  /** One print counted for each of these, and whose are left. */
+  const use = async (...ids: string[]) => {
+    fake.usageCounter.rows.splice(0);
+    for (const userId of ids) {
+      await fake.usageCounter.create({ data: { userId, metric: 'prints' } });
+    }
+  };
+  const used = () => fake.usageCounter.rows.map((row) => row.userId);
 
   const resetAs = async (email: string, id: string) =>
     (await auth.device(email))(`admin/users/${id}/reset-limits`);
 
-  /** Whose limits the api was told to reset, by a token it would accept. */
-  const orderedFor = () => {
-    const [url, init] = fetchMock.mock.calls[0];
-    expect(new URL(url as string).pathname).toBe('/internal/usage');
-    expect(init?.method).toBe('DELETE');
-    const token = new Headers(init?.headers)
-      .get('Authorization')!
-      .replace('Bearer ', '');
-    return new JwtService({}).verify<{ sub: string }>(token, {
-      publicKey: process.env.JWT_PUBLIC_KEY,
-      algorithms: ['RS256'],
-      audience: 'limits-reset',
-    }).sub;
-  };
-
-  it('has the api reset the limits of the account', async () => {
+  it('resets the limits of the account alone', async () => {
+    await use(userId, 'somebody');
     expect((await resetAs('boss@example.com', userId)).status).toBe(204);
-    expect(orderedFor()).toBe(userId);
+    expect(used()).toEqual(['somebody']);
   });
 
   it('resets the counters shared with a deleted account of the email', async () => {
-    const again = await auth.addUser('again@example.com');
-    fake.account.rows.find((row) => row.id === again.id)!.limitsId = 'first-id';
+    const { id } = await auth.addUser('again@example.com');
+    fake.account.rows.find((row) => row.id === id)!.limitsId = 'first-id';
+    await use('first-id');
 
-    const id = again.id;
     expect((await resetAs('boss@example.com', id)).status).toBe(204);
-    expect(orderedFor()).toBe('first-id');
-  });
-
-  it('fails when the api does not confirm', async () => {
-    fetchMock.mockImplementation(() =>
-      Promise.resolve(new Response(null, { status: 503 })),
-    );
-    expect((await resetAs('boss@example.com', userId)).status).toBe(500);
+    expect(used()).toEqual([]);
   });
 
   it('knows neither a missing nor a deleted account', async () => {
     const deleted = await fake.account.create({
       data: { name: '', email: null, deletedAt: new Date() },
     });
+    await use('nobody', deleted.id);
     for (const id of ['nobody', deleted.id]) {
       expect((await resetAs('boss@example.com', id)).status).toBe(404);
     }
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(used()).toHaveLength(2);
   });
 
   it('refuses everyone but an admin', async () => {
+    await use(userId);
     expect((await resetAs('anna@example.com', userId)).status).toBe(403);
     await auth.post(`admin/users/${userId}/reset-limits`).expect(401);
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(used()).toEqual([userId]);
   });
 });
 
 describe('/api/auth/admin/users/:id/sharing-block', () => {
   const auth = useAuthApp();
   let userId: string;
-  let apiAnswer: number;
-  /** Orders the api got: the method, the path and whom the token names. */
-  let orders: string[];
 
   beforeAll(async () => {
     await auth.addUser('boss@example.com');
@@ -222,24 +197,11 @@ describe('/api/auth/admin/users/:id/sharing-block', () => {
     userId = (await auth.addUser('anna@example.com')).id;
   });
 
-  beforeEach(() => {
-    apiAnswer = 204;
-    orders = [];
-    jest.spyOn(globalThis, 'fetch').mockImplementation((url, init) => {
-      const token = new Headers(init?.headers)
-        .get('Authorization')!
-        .replace('Bearer ', '');
-      const { sub } = new JwtService({}).verify<{ sub: string }>(token, {
-        publicKey: process.env.JWT_PUBLIC_KEY,
-        algorithms: ['RS256'],
-        audience: 'sharing-block',
-      });
-      orders.push(`${init?.method} ${new URL(url as string).pathname} ${sub}`);
-      return Promise.resolve(new Response(null, { status: apiAnswer }));
-    });
-  });
-
-  afterEach(() => jest.restoreAllMocks());
+  /** Whom the rest of the api refuses links. */
+  const blocked = () =>
+    auth.fake.user.rows
+      .filter((row) => row.sharingBlockedAt)
+      .map(({ id }) => id);
 
   const as = async (email: string) => {
     const answer = await auth.login(email, PASSWORD).expect(200);
@@ -258,38 +220,25 @@ describe('/api/auth/admin/users/:id/sharing-block', () => {
     return { block, shownAsBlocked };
   };
 
-  it('has the api block the account and allow it again', async () => {
+  it('blocks the account and allows it again', async () => {
     const { block, shownAsBlocked } = await as('boss@example.com');
 
     await block('put').expect(204);
     expect(await shownAsBlocked()).toBe(true);
+    expect(blocked()).toEqual([userId]);
     await block('delete').expect(204);
     expect(await shownAsBlocked()).toBe(false);
-
-    expect(orders).toEqual([
-      `PUT /internal/sharing-block ${userId}`,
-      `DELETE /internal/sharing-block ${userId}`,
-    ]);
+    expect(blocked()).toEqual([]);
   });
 
-  it('names the deleted account of the same email too', async () => {
+  it('blocks the deleted account of the same email too', async () => {
     const { block } = await as('boss@example.com');
-    const again = await auth.addUser('again@example.com');
-    auth.fake.account.rows.find((row) => row.id === again.id)!.limitsId =
-      'first-id';
+    const { id } = await auth.addUser('again@example.com');
+    auth.fake.account.rows.find((row) => row.id === id)!.limitsId = 'first-id';
 
-    await block('put', again.id).expect(204);
-    expect(orders).toEqual([
-      'PUT /internal/sharing-block first-id',
-      `PUT /internal/sharing-block ${again.id}`,
-    ]);
-  });
-
-  it('shows no block the api did not confirm', async () => {
-    const { block, shownAsBlocked } = await as('boss@example.com');
-    apiAnswer = 503;
-    await block('put').expect(500);
-    expect(await shownAsBlocked()).toBe(false);
+    await block('put', id).expect(204);
+    expect(blocked()).toEqual(['first-id', id]);
+    await block('delete', id).expect(204);
   });
 
   it('refuses everyone but an admin, and an unknown account', async () => {
@@ -298,7 +247,7 @@ describe('/api/auth/admin/users/:id/sharing-block', () => {
     await user.block('delete').expect(403);
     const admin = await as('boss@example.com');
     await admin.block('put', 'nobody').expect(404);
-    expect(orders).toEqual([]);
+    expect(blocked()).toEqual([]);
   });
 });
 

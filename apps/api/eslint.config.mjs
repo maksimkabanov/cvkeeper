@@ -38,6 +38,25 @@ export default tseslint.config(
     },
   },
   {
+    // Accounts are closed to the rest, but for what they export in one place
+    files: ['src/**/*.ts'],
+    ignores: ['src/auth/**'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              regex: '(^|/)auth/(?!index$)',
+              message:
+                'Import what src/auth/index.ts exports, or call a service of your own from src/auth.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     // Bodies of supertest responses and calls of Jest mocks are `any` by design
     files: ['**/*.spec.ts', '**/*.e2e-spec.ts', 'test/**/*.ts'],
     rules: {

@@ -24,9 +24,9 @@ and checks a token in memory, so it can verify one but never issue one, and asks
 user's limit and waits in a queue in the database of `api`, as `renderer` has none. A worker of `api` sends the print to `renderer` with a secret only the two know,
 as the user's own access token may run out while the print waits.
 
-**Accounts are a module of `api`, `src/auth`.** It was a service of its own until December 2026 (see the decision below) and
-still does what an admin orders as it did then: over HTTP, on routes the gateway does not expose, with a token for one
-purpose. Everything else that concerns both, such as deleting an account or letting an employee in, is one transaction.
+**Accounts are a module of `api`, `src/auth`.** It was a service of its own until December 2026 (see the decision below). What
+concerns both parts, such as deleting an account or letting an employee in, is one transaction. The rest of `api` imports only
+what the module exports for it, so that the password hashes and the keys stay in one place.
 
 **An access token cannot be taken back** and stays valid for up to 15 minutes after its account is deleted, in another
 browser too. It cannot store anything: `api` checks the mark of the deletion in the same transaction that would write, and

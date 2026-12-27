@@ -1,5 +1,7 @@
 import { Module } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
+import { EntitlementsModule } from '../entitlements/entitlements.module';
+import { ProductStepsModule } from '../product-steps/product-steps.module';
 import { UsersModule } from '../users/users.module';
 import { AccountErasure } from './account/account-erasure.service';
 import { AccountService } from './account/account.service';
@@ -18,7 +20,6 @@ import { CaptchaService } from './captcha/captcha.service';
 import { CleanupService } from './cleanup/cleanup.service';
 import { FeedbackService } from './feedback/feedback.service';
 import { HealthController } from './health.controller';
-import { InternalApiService, InternalListener } from './internal-api.service';
 import { CommonAuthModule } from '@repo/common-auth';
 import { JwtRefreshGuard, JwtRefreshStrategy } from './jwt-refresh.strategy';
 import { EmailChangeService } from './email-change/email-change.service';
@@ -34,7 +35,13 @@ import { SignInService } from './sign-in/sign-in.service';
 import { TokenService } from './tokens/token.service';
 
 @Module({
-  imports: [JwtModule.register({}), CommonAuthModule, UsersModule],
+  imports: [
+    JwtModule.register({}),
+    CommonAuthModule,
+    UsersModule,
+    EntitlementsModule,
+    ProductStepsModule,
+  ],
   controllers: [
     AuthController,
     AdminController,
@@ -53,8 +60,6 @@ import { TokenService } from './tokens/token.service';
     AdminGuard,
     AdminService,
     StepsService,
-    InternalApiService,
-    InternalListener,
     AccountPlansService,
     PlanInvitationsService,
     PlanRequestsService,

@@ -97,17 +97,19 @@ function table(
       return Promise.resolve(row ? { ...row } : null);
     },
     findFirst: ({
-      where,
+      where = {},
       orderBy,
     }: {
-      where: Record<string, unknown>;
-      orderBy?: { createdAt: 'desc' } | { deletedAt: 'desc' };
+      where?: Record<string, unknown>;
+      orderBy?: Record<string, 'asc' | 'desc'>;
     }) => {
       const found = rows.filter((row) => matches(row, where));
       if (orderBy) {
-        const [key] = Object.keys(orderBy);
+        const [[key, direction]] = Object.entries(orderBy);
+        const sign = direction === 'desc' ? -1 : 1;
         found.sort(
-          (a, b) => (b[key] as Date).getTime() - (a[key] as Date).getTime(),
+          (a, b) =>
+            sign * ((a[key] as Date).getTime() - (b[key] as Date).getTime()),
         );
       }
       return Promise.resolve(found[0] ?? null);
@@ -208,6 +210,9 @@ export function createFakePrisma() {
     ['id'],
   );
 
+  /** At most one for a person: `groupBy` adds nothing up. */
+  const profiles = table((data) => ({ id: id('profile'), ...data }));
+
   const fake = {
     account: table(
       (data) => ({
@@ -279,11 +284,22 @@ export function createFakePrisma() {
       (data) => ({ id: id('employee'), userId: null, ...data }),
       ['userId'],
     ),
+    profileData: {
+      ...profiles,
+      groupBy: async ({ where }: { where: Record<string, unknown> }) =>
+        (await profiles.findMany({ where })).map(
+          ({ createdById, updatedAt }) => ({
+            createdById,
+            _max: { updatedAt },
+          }),
+        ),
+    },
+    siteCount: table((data) => ({ id: id('site-count'), ...data })),
+    usageCounter: table((data) => ({ id: id('usage'), ...data })),
     // Never filled: deleting the data of a user looks into each
     ...Object.fromEntries(
       [
         'resumeLink',
-        'profileData',
         'job',
         'userPreferences',
         'profileRevision',

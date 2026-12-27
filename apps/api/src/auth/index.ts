@@ -1,0 +1,9 @@
+/** All that the rest of the api may import of accounts: ESLint refuses the files behind it. */
+export {
+  AccountErasure,
+  ERASURE_TIMEOUT_MS,
+} from './account/account-erasure.service';
+export { fullApiDocument, publicApiDocument } from './api-document';
+export { AuthModule } from './auth.module';
+export { RateLimitModule } from './rate-limits';
+export { lockActiveUser } from './users';

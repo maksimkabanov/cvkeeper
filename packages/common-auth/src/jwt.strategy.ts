@@ -4,7 +4,7 @@ import { ExtractJwt, Strategy } from "passport-jwt";
 import { Request } from "express";
 import { getJwtPublicKey, JWT_ALGORITHM } from "./keys";
 
-/** Claims of a verified token; `aud` is set only on tokens for one purpose. */
+/** Claims of a verified token; `aud` is never set on an access token. */
 type AccessTokenPayload = {
   sub: string;
   email?: string;
@@ -39,8 +39,8 @@ export class CommonJwtStrategy extends PassportStrategy(Strategy, "jwt") {
   }
 
   validate(payload: AccessTokenPayload): AuthenticatedUser {
-    // A token with an audience was issued for one purpose only (see
-    // ACCOUNT_DELETION_AUDIENCE) and is not an access token.
+    // A token with an audience was issued for one purpose only and is not an
+    // access token.
     if (payload.aud !== undefined) throw new UnauthorizedException();
     return {
       userId: payload.sub,

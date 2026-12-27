@@ -3,7 +3,7 @@ import { generateKeyPairSync } from 'crypto';
 import * as fs from 'fs/promises';
 import * as path from 'path';
 import { AppModule } from './app.module';
-import { fullApiDocument } from './auth/api-document';
+import { fullApiDocument } from './auth';
 import { coreApiDocument } from './core-document';
 
 // Swagger generation builds the module graph but never signs or verifies

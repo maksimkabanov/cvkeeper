@@ -3,7 +3,4 @@ export * from "./jwt.strategy";
 export * from "./guards";
 export * from "./decorators";
 export * from "./keys";
-export * from "./limits-reset.strategy";
-export * from "./product-steps.strategy";
-export * from "./sharing-block.strategy";
 export * from "./user-rate-limit";

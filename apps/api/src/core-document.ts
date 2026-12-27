@@ -7,7 +7,7 @@ import {
 } from '@nestjs/swagger';
 
 import { AppModule } from './app.module';
-import { AuthModule } from './auth/auth.module';
+import { AuthModule } from './auth';
 
 /** The module with all it imports, but those of accounts. */
 function modulesOf(module: Type, found = new Set<Type>()): Set<Type> {
