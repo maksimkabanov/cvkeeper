@@ -125,43 +125,6 @@ export class PrintsController {
   ): Promise<StreamableFile> {
     return fileOf(await this.prints.pdf(userId, id));
   }
-
-  @Post()
-  @HttpCode(HttpStatus.OK)
-  @ApiOperation({
-    summary: 'Print a resume to an A4 PDF within one request',
-    description:
-      'The same queue as `POST /api/prints/jobs`, but the answer is the PDF. ' +
-      'After 50 seconds it answers 503.',
-  })
-  @ApiBody({ schema: { type: 'object', additionalProperties: true } })
-  @ApiProduces('application/pdf')
-  @ApiResponse({
-    status: 200,
-    description: 'The PDF, as an attachment named after the person',
-    schema: { type: 'string', format: 'binary' },
-  })
-  @ApiResponse({
-    status: 403,
-    description:
-      'The limit of the account is reached: of prints, or of different names when no saved resume has this one',
-    type: LimitReachedDto,
-  })
-  @ApiResponse({ status: 422, description: 'Refused by the renderer' })
-  @ApiResponse({
-    status: 429,
-    description: 'Too many prints of the user wait or run',
-  })
-  @ApiResponse({
-    status: 503,
-    description: 'The print failed or took too long',
-  })
-  async print(
-    @CurrentAccount() account: Account,
-    @Body() body: Record<string, unknown>,
-  ): Promise<StreamableFile> {
-    return fileOf(await this.prints.print(account, body));
-  }
 }
 
 const fileOf = ({ pdf, disposition }: PrintedPdf) =>
