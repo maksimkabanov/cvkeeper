@@ -18,6 +18,20 @@ import { OfferRelations as _OfferRelations } from './offer_relations';
 import { OfferPersonRelations as _OfferPersonRelations } from './offer_person_relations';
 import { PageTicketRelations as _PageTicketRelations } from './page_ticket_relations';
 import { JobRelations as _JobRelations } from './job_relations';
+import { AccountRelations as _AccountRelations } from './account_relations';
+import { CompanyRelations as _CompanyRelations } from './company_relations';
+import { CompanyInvitationRelations as _CompanyInvitationRelations } from './company_invitation_relations';
+import { UnconfirmedAccountsRelations as _UnconfirmedAccountsRelations } from './unconfirmed_accounts_relations';
+import { RefreshTokenRelations as _RefreshTokenRelations } from './refresh_token_relations';
+import { EmailCodeRelations as _EmailCodeRelations } from './email_code_relations';
+import { AccountDeletionRelations as _AccountDeletionRelations } from './account_deletion_relations';
+import { AccountPlanRelations as _AccountPlanRelations } from './account_plan_relations';
+import { AccountPlansOrderRelations as _AccountPlansOrderRelations } from './account_plans_order_relations';
+import { PlanInvitationRelations as _PlanInvitationRelations } from './plan_invitation_relations';
+import { PlanInvitationUseRelations as _PlanInvitationUseRelations } from './plan_invitation_use_relations';
+import { PlanRequestRelations as _PlanRequestRelations } from './plan_request_relations';
+import { BusinessRequestRelations as _BusinessRequestRelations } from './business_request_relations';
+import { FeedbackRelations as _FeedbackRelations } from './feedback_relations';
 import { User as _User } from './user';
 import { Organization as _Organization } from './organization';
 import { OrganizationBrand as _OrganizationBrand } from './organization_brand';
@@ -38,6 +52,20 @@ import { Offer as _Offer } from './offer';
 import { OfferPerson as _OfferPerson } from './offer_person';
 import { PageTicket as _PageTicket } from './page_ticket';
 import { Job as _Job } from './job';
+import { Account as _Account } from './account';
+import { Company as _Company } from './company';
+import { CompanyInvitation as _CompanyInvitation } from './company_invitation';
+import { UnconfirmedAccounts as _UnconfirmedAccounts } from './unconfirmed_accounts';
+import { RefreshToken as _RefreshToken } from './refresh_token';
+import { EmailCode as _EmailCode } from './email_code';
+import { AccountDeletion as _AccountDeletion } from './account_deletion';
+import { AccountPlan as _AccountPlan } from './account_plan';
+import { AccountPlansOrder as _AccountPlansOrder } from './account_plans_order';
+import { PlanInvitation as _PlanInvitation } from './plan_invitation';
+import { PlanInvitationUse as _PlanInvitationUse } from './plan_invitation_use';
+import { PlanRequest as _PlanRequest } from './plan_request';
+import { BusinessRequest as _BusinessRequest } from './business_request';
+import { Feedback as _Feedback } from './feedback';
 
 export namespace PrismaModel {
   export class UserRelations extends _UserRelations {}
@@ -60,6 +88,20 @@ export namespace PrismaModel {
   export class OfferPersonRelations extends _OfferPersonRelations {}
   export class PageTicketRelations extends _PageTicketRelations {}
   export class JobRelations extends _JobRelations {}
+  export class AccountRelations extends _AccountRelations {}
+  export class CompanyRelations extends _CompanyRelations {}
+  export class CompanyInvitationRelations extends _CompanyInvitationRelations {}
+  export class UnconfirmedAccountsRelations extends _UnconfirmedAccountsRelations {}
+  export class RefreshTokenRelations extends _RefreshTokenRelations {}
+  export class EmailCodeRelations extends _EmailCodeRelations {}
+  export class AccountDeletionRelations extends _AccountDeletionRelations {}
+  export class AccountPlanRelations extends _AccountPlanRelations {}
+  export class AccountPlansOrderRelations extends _AccountPlansOrderRelations {}
+  export class PlanInvitationRelations extends _PlanInvitationRelations {}
+  export class PlanInvitationUseRelations extends _PlanInvitationUseRelations {}
+  export class PlanRequestRelations extends _PlanRequestRelations {}
+  export class BusinessRequestRelations extends _BusinessRequestRelations {}
+  export class FeedbackRelations extends _FeedbackRelations {}
   export class User extends _User {}
   export class Organization extends _Organization {}
   export class OrganizationBrand extends _OrganizationBrand {}
@@ -80,6 +122,20 @@ export namespace PrismaModel {
   export class OfferPerson extends _OfferPerson {}
   export class PageTicket extends _PageTicket {}
   export class Job extends _Job {}
+  export class Account extends _Account {}
+  export class Company extends _Company {}
+  export class CompanyInvitation extends _CompanyInvitation {}
+  export class UnconfirmedAccounts extends _UnconfirmedAccounts {}
+  export class RefreshToken extends _RefreshToken {}
+  export class EmailCode extends _EmailCode {}
+  export class AccountDeletion extends _AccountDeletion {}
+  export class AccountPlan extends _AccountPlan {}
+  export class AccountPlansOrder extends _AccountPlansOrder {}
+  export class PlanInvitation extends _PlanInvitation {}
+  export class PlanInvitationUse extends _PlanInvitationUse {}
+  export class PlanRequest extends _PlanRequest {}
+  export class BusinessRequest extends _BusinessRequest {}
+  export class Feedback extends _Feedback {}
 
   export const extraModels = [
     UserRelations,
@@ -102,6 +158,20 @@ export namespace PrismaModel {
     OfferPersonRelations,
     PageTicketRelations,
     JobRelations,
+    AccountRelations,
+    CompanyRelations,
+    CompanyInvitationRelations,
+    UnconfirmedAccountsRelations,
+    RefreshTokenRelations,
+    EmailCodeRelations,
+    AccountDeletionRelations,
+    AccountPlanRelations,
+    AccountPlansOrderRelations,
+    PlanInvitationRelations,
+    PlanInvitationUseRelations,
+    PlanRequestRelations,
+    BusinessRequestRelations,
+    FeedbackRelations,
     User,
     Organization,
     OrganizationBrand,
@@ -122,5 +192,19 @@ export namespace PrismaModel {
     OfferPerson,
     PageTicket,
     Job,
+    Account,
+    Company,
+    CompanyInvitation,
+    UnconfirmedAccounts,
+    RefreshToken,
+    EmailCode,
+    AccountDeletion,
+    AccountPlan,
+    AccountPlansOrder,
+    PlanInvitation,
+    PlanInvitationUse,
+    PlanRequest,
+    BusinessRequest,
+    Feedback,
   ];
 }

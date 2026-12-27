@@ -1,7 +1,7 @@
 import { Role, Feature } from '../client';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
-export class User {
+export class Account {
   @ApiProperty({ type: String })
   id: string;
 
