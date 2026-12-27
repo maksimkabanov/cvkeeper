@@ -1,4 +1,3 @@
-import { LanguageBar } from "../../../components/language-bar";
 import { SiteFooter } from "../../../components/site-footer";
 import { SiteHeader } from "../../../components/site-header";
 import { VisitCount } from "../../../components/visit-count";
@@ -22,7 +21,6 @@ export default async function SiteLayout({ children, params }: Props) {
       >
         {t("skip")}
       </a>
-      <LanguageBar locale={locale} />
       <SiteHeader locale={locale} />
       <main id="content" className="flex-1">
         {children}

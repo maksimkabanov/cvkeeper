@@ -4,6 +4,7 @@ import { getLocalizedHref } from "@repo/ui/lib/utils";
 import { getTranslations } from "../lib/i18n";
 import { SITE_NAME, signInPath } from "../lib/site";
 import { buttonClass } from "./button-link";
+import { LanguageMenu } from "./language-menu";
 import { Logo } from "./logo";
 import { MobileMenu } from "./mobile-menu";
 
@@ -39,13 +40,19 @@ export function SiteHeader({ locale }: { locale: Locale }) {
           ))}
         </nav>
 
+        <LanguageMenu current={locale} label={t("language")} />
         <a
           href={signInPath(locale)}
           className={buttonClass("outline", "h-9 rounded-lg px-3.5 text-sm")}
         >
           {t("account")}
         </a>
-        <MobileMenu label={t("menu")} links={links} />
+        <MobileMenu
+          label={t("menu")}
+          links={links}
+          locale={locale}
+          languageLabel={t("language")}
+        />
       </div>
     </header>
   );

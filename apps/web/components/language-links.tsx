@@ -14,10 +14,16 @@ type Props = {
   current: Locale;
   className?: string;
   linkClassName?: string;
+  onChoose?: () => void;
 };
 
 /** Links to the shown page in every language. The address keeps the choice: every link of a page leads on in its language. */
-export function LanguageLinks({ current, className, linkClassName }: Props) {
+export function LanguageLinks({
+  current,
+  className,
+  linkClassName,
+  onChoose,
+}: Props) {
   const pathname = usePathname();
 
   return (
@@ -33,6 +39,7 @@ export function LanguageLinks({ current, className, linkClassName }: Props) {
             lang={locale}
             aria-current={locale === current ? "true" : undefined}
             className={linkClassName}
+            onClick={onChoose}
           >
             {LANGUAGE_NAMES[locale]}
           </Link>

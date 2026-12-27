@@ -3,15 +3,24 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Menu, X } from "lucide-react";
+import { type Locale } from "@repo/i18n";
+import { LanguageLinks } from "./language-links";
 
 type NavLink = { href: string; label: string };
 
 type MobileMenuProps = {
   label: string;
   links: NavLink[];
+  locale: Locale;
+  languageLabel: string;
 };
 
-export function MobileMenu({ label, links }: MobileMenuProps) {
+export function MobileMenu({
+  label,
+  links,
+  locale,
+  languageLabel,
+}: MobileMenuProps) {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
   const itemClass = "block py-3 text-lg font-medium";
@@ -44,6 +53,14 @@ export function MobileMenu({ label, links }: MobileMenuProps) {
               {text}
             </Link>
           ))}
+        </nav>
+        <nav aria-label={languageLabel} className="border-t border-border pt-3">
+          <LanguageLinks
+            current={locale}
+            onChoose={close}
+            className="-mx-2 flex flex-wrap gap-2"
+            linkClassName="block rounded-lg px-2 py-2 text-muted-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50 aria-[current=true]:font-medium aria-[current=true]:text-primary"
+          />
         </nav>
       </div>
     </div>
