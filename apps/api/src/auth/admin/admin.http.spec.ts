@@ -158,7 +158,7 @@ describe('POST /api/auth/admin/users/:id/reset-limits', () => {
   /** Whose limits the api was told to reset, by a token it would accept. */
   const orderedFor = () => {
     const [url, init] = fetchMock.mock.calls[0];
-    expect(url).toBe('http://127.0.0.1:3002/internal/usage');
+    expect(new URL(url as string).pathname).toBe('/internal/usage');
     expect(init?.method).toBe('DELETE');
     const token = new Headers(init?.headers)
       .get('Authorization')!

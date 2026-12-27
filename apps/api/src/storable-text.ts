@@ -19,6 +19,23 @@ export function storable(value: unknown): unknown {
   return value;
 }
 
+const PASSWORD_FIELD = /password$/i;
+
+/**
+ * A body without what cannot be stored, but for its passwords: these are only
+ * hashed, and one that changed without a word would no longer fit its hash.
+ */
+function storableBody(body: unknown): unknown {
+  const cleaned = storable(body);
+  if (typeof body !== 'object' || body === null || Array.isArray(body)) {
+    return cleaned;
+  }
+  const passwords = Object.entries(body).filter(([key]) =>
+    PASSWORD_FIELD.test(key),
+  );
+  return { ...(cleaned as object), ...Object.fromEntries(passwords) };
+}
+
 /**
  * Leaves the characters the database refuses out of what a client sends.
  * They come with files made by other programs and show nothing, so a user
@@ -27,6 +44,6 @@ export function storable(value: unknown): unknown {
 export class StorableTextPipe implements PipeTransform {
   transform(value: unknown, { type }: ArgumentMetadata): unknown {
     // `custom` is what our own decorators give, and uploaded files
-    return type === 'custom' ? value : storable(value);
+    return type === 'custom' ? value : storableBody(value);
   }
 }

@@ -4,7 +4,10 @@ import { JwtService } from '@nestjs/jwt';
 import { reportError } from '@repo/error-reporting';
 
 import { createFakePrisma } from '../../../test/auth/fake-prisma';
-import { InternalApiService } from '../internal-api.service';
+import {
+  InternalApiService,
+  type InternalListener,
+} from '../internal-api.service';
 import { AccountDeliveryService } from './account-delivery.service';
 
 jest.mock('@repo/error-reporting', () => ({ reportError: jest.fn() }));
@@ -30,7 +33,9 @@ describe('AccountDeliveryService', () => {
     fake = created.fake;
     service = new AccountDeliveryService(
       created.prisma,
-      new InternalApiService(jwt),
+      new InternalApiService(jwt, {
+        url: () => Promise.resolve('http://127.0.0.1:3002'),
+      } as InternalListener),
     );
     await fake.accountDeletion.create({ data: { userId: 'user-1' } });
     await fake.accountDeletion.create({ data: { userId: 'user-2' } });

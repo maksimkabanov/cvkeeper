@@ -56,7 +56,7 @@ services:
     networks:
       - app-network
 
-  # Daily dumps of both databases into deploy/backups/ (kept 7 days, 4 weeks, 6 months)
+  # Daily dumps of the database into deploy/backups/ (kept 7 days, 4 weeks, 6 months)
   backup:
     image: prodrigestivill/postgres-backup-local:16@sha256:3bf33549cd42c2556b6d3024e52ec2f97ab7e2be4d6f9a656baed100336daea3
     restart: unless-stopped
@@ -138,9 +138,9 @@ services:
     logging: *logging
     # Reaps what the migrations leave behind, and lets Nest end the process: a signal to itself does nothing as PID 1.
     init: true
-    # Lets the old container finish reading a resume file or a print (READ_TIMEOUT_MS, PRINT_TIMEOUT_MS), and send the mail
-    # it has begun, through the second server too (SMTP_TIMEOUTS)
-    stop_grace_period: 90s
+    # Lets the old container finish reading a resume file or a print (READ_TIMEOUT_MS, PRINT_TIMEOUT_MS: a minute), and
+    # after that send the mail it has begun, through the second server too (SMTP_TIMEOUTS: 80 s)
+    stop_grace_period: 150s
     environment:
       - DATABASE_URL=postgresql://cvkeeper_api:${API_DB_PASSWORD:?API_DB_PASSWORD is required}@postgres:5432/cvkeeper_api
       - JWT_PUBLIC_KEY=${JWT_PUBLIC_KEY:?JWT_PUBLIC_KEY is required}

@@ -502,14 +502,20 @@ minute. If it says `lock timeout`, run it again. Afterwards keep a new copy of `
 
 ## Moving the accounts of the former service auth
 
-Once per stack that had it. Until the second step nobody can sign in, so pick a quiet hour and make a dump first
-(`docker compose exec backup /backup.sh`).
+Once per stack that had it, **before** its deployer takes the first commit in which `api` has the accounts, or `api` answers as
+if nobody had one. Sign-in is away for some minutes, so pick a quiet hour and make a dump first
+(`docker compose exec backup /backup.sh`). In the `deploy` folder:
 
-1. Release the commit that has `move-accounts.sh` and wait until the deployer has removed the container of `auth`.
-2. `./move-accounts.sh` copies everything in one transaction, sessions too, compares both databases and changes nothing in the
-   old one. It refuses when somebody has already signed up in the new one: look at that account first.
-3. `node ../scripts/env.mjs tidy .` takes out of `.env` what nothing reads any more and keeps the file as it was in the home
-   folder. It prints names only. Without Node on the server run it in a container that has this folder and that home.
+1. `docker compose stop deployer`, then merge (staging) or release (production) the commit and wait for its images.
+2. `git fetch && git show <commit>:deploy/move-accounts.sh > move-accounts.sh && sh move-accounts.sh <commit>` stops `auth`,
+   adds the tables, copies everything in one transaction, sessions too, compares both databases and starts the deployer, which
+   rolls out the new version. If anything fails it empties the new tables and starts `auth` again.
+3. Once the new version runs, `node ../scripts/env.mjs tidy .` takes out of `.env` what nothing reads any more and keeps the file
+   as it was in the home folder. It prints names only. Without Node on the server run it in a container that has this folder
+   and that home.
+4. The dumps of `cvkeeper_auth` are no longer rotated, and hold emails and password hashes. Within a month, once nobody needs to go
+   back, drop the database and delete `backups/*/cvkeeper_auth-*`: the privacy policy promises that deleted data leaves the
+   backups within 6 months.
 
 To go back, the branch of the stack has to return to a commit whose compose file still has `auth`: `IMAGE_TAG` alone does not
 bring the service back. That file also needs `AUTH_DB_PASSWORD`, which is in the copy kept by the third step. What

@@ -19,7 +19,7 @@ import { CaptchaService } from './captcha/captcha.service';
 import { CleanupService } from './cleanup/cleanup.service';
 import { FeedbackService } from './feedback/feedback.service';
 import { HealthController } from './health.controller';
-import { InternalApiService } from './internal-api.service';
+import { InternalApiService, InternalListener } from './internal-api.service';
 import { CommonAuthModule } from '@repo/common-auth';
 import { JwtRefreshGuard, JwtRefreshStrategy } from './jwt-refresh.strategy';
 import { EmailChangeService } from './email-change/email-change.service';
@@ -58,6 +58,7 @@ import { TokenService } from './tokens/token.service';
     AdminService,
     StepsService,
     InternalApiService,
+    InternalListener,
     AccountPlansService,
     PlansDeliveryService,
     PlanInvitationsService,

@@ -1,6 +1,6 @@
 # Laid over the root docker-compose.yml by run.mjs: ports of its own, so the tests run next to a development stack.
 services:
-  auth:
+  api:
     environment:
       SITE_URL: http://localhost:18080
   gateway:
