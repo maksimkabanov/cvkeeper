@@ -4,7 +4,7 @@ This file holds what applies to the whole repository. Rules of one app or packag
 (with a `CLAUDE.md` that imports it), loaded only when work touches that folder:
 
 - `apps/api/AGENTS.md`: ownership of data, JSON Resume validation, DTO and Swagger rules, HTTP tests.
-- `apps/api/src/auth/AGENTS.md`: tokens and cookies, email codes, SMTP, rate limits.
+- `apps/api/src/auth/AGENTS.md`: tokens and cookies, sign-in with Google, email codes, SMTP, rate limits, plans, admin pages.
 - `apps/renderer/AGENTS.md`: resume templates, the preview document, page-break attributes.
 - `apps/workplace/AGENTS.md`: the profile editor and its validation.
 - `apps/web/AGENTS.md`: the Next.js version notice, promo pages, legal pages.

@@ -1,7 +1,7 @@
 # web
 
-The public site: home, templates, about, FAQ, legal pages and the page of a shared resume in English, Spanish and
-Russian. Next.js.
+The public site in English, Spanish and Russian: what the product does for people and for companies, legal pages, and the
+pages of shared resumes and offers. Next.js.
 
 ## Highlights
 
@@ -9,7 +9,9 @@ Russian. Next.js.
   address. Texts are read on the server, so the dictionaries stay out of the browser bundle.
 - **Found by search engines.** `sitemap.xml`, `robots.txt`, `hreflang` links and sharing pictures come from one list of
   pages.
-- **The product shown, not told.** The first screen has one resume that changes with the job the visitor picks.
+- **Functions first.** The first screen lists what the product does, and each line leads to a section with a picture. One of
+  them is a resume that changes with the job the visitor picks.
+- **Features with a search.** `/faq` lists everything the product can do, and finds a feature by the words people use for it.
 - **For companies.** `/business` tells what a company gets and takes requests for a plan
   ([cvkeeper for companies](../../docs/companies.md)).
 - **Real pictures.** The resumes on the site are printed by the product's own templates, not drawn by a designer.

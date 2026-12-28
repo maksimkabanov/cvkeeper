@@ -21,7 +21,7 @@ the steps of new users on the admin pages. Then, in this order:
 | Item | Why here |
 | ---- | -------- |
 | [15. Monitoring](roadmap/15-monitoring.md) | Readable errors of the workplace, errors of `web` |
-| [27. Tailoring to a vacancy](roadmap/27-tailoring-to-a-vacancy.md) | The next large feature, and what the paid plan promises |
+| [27. Tailoring to a vacancy](roadmap/27-tailoring-to-a-vacancy.md) | Built, cover letters included. Left: reaching its limit opens the plans |
 
 The steps of new users (admin pages) may change the order:
 
@@ -30,7 +30,7 @@ The steps of new users (admin pages) may change the order:
 | Many visitors, few accounts | The sign-up form: what stops people there |
 | Accounts without a profile | The first minutes in the app: the empty list, the import of a file |
 | Profiles without a PDF | Templates (item 3) |
-| Requests for a paid plan | Items 27 and 12 |
+| Requests for a paid plan | Item 12 |
 | Nobody comes back in two weeks | Talk to those who tried, before building anything |
 
 ### Later: when people ask for it
@@ -73,10 +73,10 @@ Ideas without a number are under [Later ideas](#later-ideas).
 ## Constraints that shape the plan
 
 - **Production is a Contabo Cloud VPS** (Ubuntu 24.04, x86: 4 vCPU, 8 GB of RAM, 2 GB of swap, 100 GB of disk), no
-  GPU. The stack already holds Postgres, Chromium and five Node services, so there is no room for a local language
+  GPU. The stack already holds Postgres, Chromium and three Node services (`api`, `renderer`, `web`), and staging runs beside it, so there is no room for a local language
   model, and printing stays at 2 concurrent Chromium pages.
-- **Postgres is the only stateful service.** No Redis or message broker: queues, counters and rate limits live in
-  tables.
+- **Postgres is the only stateful service.** No Redis or message broker: queues and the counters of the plans live in
+  tables. Rate limits against floods are in the memory of a process.
 - **Deploys are rolling** (`deploy/deployer.sh`): for a few seconds two `api` containers run side by side. Background
   workers must be safe to run twice, and migrations must stay backward compatible.
 - **`renderer` stays stateless and offline when printing.** It gets everything it needs from the request (or from
@@ -105,8 +105,7 @@ services. The frontend is ready for it (`apps/workplace/AGENTS.md`, Audiences).
 No long-lived branch and no stand of their own. Companies change what individuals use too (who owns a profile, access,
 limits, printing), so a second `main` would mean constant conflicts, two histories of migrations and one huge release.
 
-- **One environment variable of `api`**, `COMPANIES_ENABLED`, is on in staging and off in
-  production, and off when it is not set. `invited` opens companies only to those with a plan for one. While it is off, no account gets the capabilities of companies, `api` refuses
+- **One environment variable of `api`**, `COMPANIES_ENABLED`, is on in staging and off when it is not set. `invited` opens companies only to those with a plan for one. While it is off, no account gets the capabilities of companies, `api` refuses
   their routes, and the workplace shows nothing of them.
 - **Migrations reach production before the feature does,** so they only add tables and columns.
 - **A flag does not hide a change of shared code,** such as who owns a profile. It goes in a PR of its own, with tests that
@@ -122,7 +121,7 @@ Not planned yet; each needs its own decision before it gets a number.
   export to DOCX.
 - **Links to resumes**, when people ask: an expiry date, a count of views without IP addresses, a note on whom a link is
   for, a password, letting search engines in, an address of one's own.
-- **Companies:** reminders to update an old profile, one template with its settings for all resumes of a company.
+- **Companies:** reminders to update an old profile.
 - **Synchronization with an HR service** (BambooHR, Personio, HiBob or another), when a company asks for it: ask the first
   companies where they keep their list of employees, and start with one service. The import from CSV (item 6) serves the
   rest. To decide: how the keys to the service are kept, and what happens to the profiles and the account of somebody who

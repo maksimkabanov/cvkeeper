@@ -4,7 +4,7 @@ A company that offers its people to clients gets their resumes in different styl
 them in one style and often without names. cvkeeper does that first. Then it helps with the rest: copies for each request,
 finding who fits, one link for the client and resumes that employees keep up to date.
 
-![The page for companies: the title and an example of the page a client opens](images/companies.jpg)
+![The page for companies: resumes without names in one style, and a list of what a company can do](images/companies.jpg)
 
 Companies join by request: the [page for companies](https://cvkeeper.maxkab.com/business) has a form, and access is given by
 hand. Everything a company can do is on the [page of features](https://cvkeeper.maxkab.com/business/features).
@@ -17,7 +17,7 @@ An individual never needs any of this and sees nothing of it.
 2. **Upload.** Many PDF, Word (DOCX) and JSON Resume files at once. A Claude model reads each PDF and Word file into a draft, and a manager decides whose it is:
    of an employee, of a new one, or of nobody. Nothing becomes a profile before that.
 3. **Search.** By technology with years of experience, by job title, language or any word.
-4. **Tailor.** One vacancy or request against up to 10 profiles at once. The model suggests edits with evidence from the
+4. **Tailor.** One vacancy or request against up to 10 profiles at once, and a cover letter for one of them if needed. The model suggests edits with evidence from the
    resume, and a manager accepts or rejects each. The result is saved as a copy, and find and replace changes a word in
    many copies at once.
 5. **Offer.** One link with the chosen people, when they are free and, if wanted, their rates. The client opens each resume or

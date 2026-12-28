@@ -1,14 +1,17 @@
 # workplace
 
-The app behind sign-in: profiles, the editor, templates, printing, sharing and the account. React and Vite, served under
-`/workplace`.
+The app behind sign-in: profiles, the editor, templates, tailoring, letters, sharing, the workspace of a company and the
+account. React and Vite, served under `/workplace`.
 
 ## Highlights
 
 - **Two ways to edit.** A form, or a click on the page of the resume itself. Both change the same document.
+- **A guide for a new resume.** It leads through the sections every resume needs, one at a time, to the finished page.
 - **Live preview.** It shows the pages of the PDF and runs in an iframe without access to the app.
 - **Forgiving import.** Dates, links and field names from other tools are repaired where possible, and every change is listed.
-- **PDF import.** A file waits for its turn and the page shows about how long. The result is kept if the tab is closed.
+- **Import of a PDF or Word file.** The result is kept if the tab is closed, and the menu tells on every page when it is ready.
+- **Tailoring and cover letters.** Edits for a vacancy are accepted or rejected one by one beside their evidence, and saved as a
+  copy. A letter for the same vacancy needs no second paste.
 - **Sharing.** A link shows the profile as last saved; the owner chooses who may open it and what it hides, and is asked
   before a save that readers will see.
 - **Companies.** People, uploads of many resumes, search, tailoring for several people at once, offers to clients and the review of
@@ -30,8 +33,8 @@ disagree.
 
 ## Known limits
 
-- The dictionaries of all three languages are loaded at the start ([roadmap](../../docs/roadmap.md), item 18).
 - `profile-editor.tsx` holds loading, saving and layout together and is due to be split.
+- Two component libraries, Mantine and shadcn, cost bundle size ([why](../../docs/architecture.md#known-limits)).
 
 ## Run and test
 
@@ -40,5 +43,5 @@ pnpm --filter workplace dev
 pnpm --filter workplace test
 ```
 
-It needs the gateway and the services, so `pnpm dev` from the root is usually easier. Conventions are in
+It needs the gateway, `api` and `renderer`, so `pnpm dev` from the root is usually easier. Conventions are in
 [`AGENTS.md`](AGENTS.md).
