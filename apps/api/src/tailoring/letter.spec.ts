@@ -11,6 +11,7 @@ const INPUT: LetterInput = {
     work: [
       {
         name: 'Globex',
+        keywords: ['gRPC'],
         startDate: '2021-03',
         highlights: ['Cut response time from 320 ms to 90 ms with Redis'],
       },
@@ -18,7 +19,7 @@ const INPUT: LetterInput = {
     skills: [{ name: 'Tools', keywords: ['Go'] }],
   },
   vacancy:
-    'Acme is looking for a backend developer with Kafka and Go. 12 teams.',
+    'Acme is looking for a backend developer with Kafka, gRPC and Go. 12 teams.',
   wishes: 'I can start in 3 weeks',
 };
 const AT = '/work/0/highlights/0';
@@ -29,12 +30,14 @@ const say = (text: string, ...evidence: string[]): Sentence => ({
   text,
   aboutPerson: true,
   fromNotes: false,
+  followsOn: false,
   evidence,
 });
 const other = (text: string): Sentence => ({
   text,
   aboutPerson: false,
   fromNotes: false,
+  followsOn: false,
   evidence: [],
 });
 const noted = (text: string): Sentence => ({ ...say(text), fromNotes: true });
@@ -69,6 +72,7 @@ describe('checkLetter', () => {
   it.each<[string, Sentence]>([
     ['a fact of its evidence', say('It took 90 ms after my change.', AT)],
     ['a fact of the notes', noted('I can start in 3 weeks.')],
+    ['a technology of the same job', say('I did it over gRPC.', AT)],
     ['the company it is for', say('I would do the same at Acme.', AT)],
     ['a number of the vacancy', other('You have 12 teams.')],
   ])('keeps %s', (_name, sentence) => {
@@ -85,6 +89,20 @@ describe('checkLetter', () => {
     const { letter, dropped } = written([sentence]);
     expect(letter.text).not.toContain(sentence.text);
     expect(dropped).toEqual([sentence.text]);
+  });
+
+  it('leaves out what is not clear without a sentence that was left out', () => {
+    const next = (text: string) => ({ ...say(text, AT), followsOn: true });
+    const { letter } = written([
+      say('I did it with Kafka.', AT),
+      next('It took 90 ms then.'),
+      next('Redis kept it so.'),
+      say('I like Redis.', AT),
+      next('I know it from Globex.'),
+    ]);
+    expect(letter.text).toContain(
+      'Your teams wait for answers. I like Redis. I know it from Globex.\n',
+    );
   });
 
   it.each([
