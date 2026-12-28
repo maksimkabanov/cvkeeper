@@ -4,8 +4,16 @@ A resume builder where the pages you see are the pages you print. Live at **[cvk
 
 [![CI](https://github.com/maksimkabanov/cvkeeper/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/maksimkabanov/cvkeeper/actions/workflows/ci.yml)
 
-Write about your experience once, pick a template and download a PDF, or send a link that always shows the last saved
-version. For every job, make a copy that shows what this company is looking for. An existing resume can be imported from a PDF or Word file. The interface and the resumes come in three languages.
+Write about your experience once and send each employer a version that shows what they are looking for:
+
+- **Start from what you have.** A PDF or a Word file is read into a profile, or a guide leads through a new one.
+- **Edit on the page itself** or in a form, then pick a template and download a PDF.
+- **Tailor it to a vacancy.** AI suggests edits, each with its evidence in your resume, and you accept or reject them one by
+  one. What the resume lacks becomes a question to you, not an edit.
+- **Get a cover letter** for the same vacancy, checked against your resume in the same way.
+- **Share a link** that always shows the last saved version, without your phone number unless you show it.
+
+The interface and the resumes come in English, Spanish and Russian.
 
 | Profile editor | Template, settings and live preview |
 | --- | --- |
@@ -17,7 +25,7 @@ A company that offers its people to clients keeps their resumes together, finds 
 resumes to a request at once and sends the client one link, without names if needed. Employees propose changes to their
 resumes, managers accept them.
 
-![The page for companies with an example of what a client opens](docs/images/companies.jpg)
+![The page for companies: resumes without names in one style, and a list of what a company can do](docs/images/companies.jpg)
 
 Companies join [by request](https://cvkeeper.maxkab.com/business). What they get, who may do what and the planned prices:
 [cvkeeper for companies](docs/companies.md).
@@ -29,13 +37,14 @@ Companies join [by request](https://cvkeeper.maxkab.com/business). What they get
 
   ![The same resume twice: a heading left alone at the end of a page, and moved to the next page with its text](docs/images/page-breaks.jpg)
 
-- **[PDF import with the Claude API](apps/api/README.md).** The model answers in a fixed JSON format, and the user checks
-  the result.
+- **[AI that has to show its evidence](docs/api.md#language-model).** Claude reads resume files, suggests edits and writes letters,
+  always in a fixed JSON format. Code drops an edit or a sentence with a number or a technology the resume lacks, and the
+  person decides on the rest.
 - **[Isolated PDF rendering](apps/renderer/README.md).** Chromium runs in a service of its own, without a database and
   without network access while it prints.
 - **[Job queue in PostgreSQL](docs/architecture.md#decisions-and-their-price).** Workers take jobs with `SKIP LOCKED` and a
   lease, so the job of a crashed worker is done again. A failed one is tried once more, then given back with a reason.
-- **[Backups](deploy/README.md#off-site-backups).** The databases are dumped daily. An optional service sends encrypted copies
+- **[Backups](deploy/README.md#off-site-backups).** The database is dumped daily. An optional service sends encrypted copies
   to S3 storage, and a script checks that they can be restored.
 - **[Deploys without downtime](deploy/README.md#how-a-change-reaches-production).** A green `main` goes to staging by itself and
   to people by a command, one container at a time.
@@ -59,22 +68,22 @@ flowchart LR
     gateway -->|/api| api[api: NestJS, accounts included]
     gateway -->|/api/render| renderer[renderer: NestJS + Chromium]
     api --> apidb[(Postgres cvkeeper_api, with the job queue)]
-    api -->|resume PDF from the queue| claude[Claude API]
+    api -->|resume files, vacancies and letters from the queue| claude[Claude API]
     api -->|PDFs and shared pages| renderer
 ```
 
 | App | What it does |
 | --- | --- |
-| [`web`](apps/web/README.md) | Public site in three languages, the page for companies, the pages of shared resumes and offers |
-| [`workplace`](apps/workplace/README.md) | The app behind sign-in: editor, templates, printing, sharing |
-| [`api`](apps/api/README.md) | Accounts and sign-in, profiles, companies, links to resumes, offers, PDF import and the job queue |
+| [`web`](apps/web/README.md) | Public site in three languages, the pages for companies, the pages of shared resumes and offers |
+| [`workplace`](apps/workplace/README.md) | The app behind sign-in: editor, templates, tailoring, letters, sharing, the workspace of a company |
+| [`api`](apps/api/README.md) | Accounts and sign-in, profiles, companies, links to resumes, offers, everything that asks the model, and the job queue |
 | [`renderer`](apps/renderer/README.md) | Resume data in, HTML pages or a PDF out |
 | [`gateway`](apps/gateway/README.md) | The only entry point, routes by path |
 
 | Package | What it does |
 | --- | --- |
 | [`resume-paginator`](packages/resume-paginator/README.md) | Splits a resume into A4 pages |
-| [`common-auth`](packages/common-auth/README.md) | Token verification and rate limits for the services |
+| [`common-auth`](packages/common-auth/README.md) | Token verification and rate limits of the two services |
 | [`error-reporting`](packages/error-reporting/README.md) | Error reports without personal data |
 | [`api-client`](packages/api-client/README.md) | Typed client generated from OpenAPI |
 | [`ui`](packages/ui/README.md) | Shared React components |
@@ -84,9 +93,9 @@ flowchart LR
 
 | Decision | Why | Price |
 | --- | --- | --- |
-| Two backend services | Chromium, which opens what users wrote, is kept apart from the data and the keys | A hole in `api` reaches accounts and signing keys too |
+| Two backend services, after [three](docs/architecture.md#decisions-and-their-price) | Chromium, which opens what users wrote, is kept apart from the data and the keys; accounts share transactions with the rest | A hole in `api` reaches accounts and signing keys too |
 | Queue in PostgreSQL, no broker | One server, little traffic, one thing less to run | Workers poll the table |
-| Resume as one JSONB document | Always read and saved whole, in the JSON Resume standard | Search across resumes needs its own indexes |
+| Resume as one JSONB document | Always read and saved whole, in the JSON Resume standard | The search of people reads a copy of its own |
 | Version check on every save | Two tabs never overwrite each other silently | The user settles a conflict |
 | Next.js for the site, Vite for the app | Public pages need static HTML, the editor behind a login does not | Two frontends to build |
 

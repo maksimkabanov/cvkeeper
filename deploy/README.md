@@ -51,7 +51,7 @@ Two rules follow from it:
   **runs in production**: a merge is not enough, as one release may bring many merges at once.
 - **`cloudflared` is pinned** to a version: a new image restarts the connector, so update its tag on purpose.
 
-Measured on a copy of the stack under constant load through the gateway: the rolling update of all seven app services
+Measured on a copy of the stack under constant load through the gateway: the rolling update of all app services (seven then)
 dropped none of 44,713 requests; recreating `web`, `gateway` and `api` the old way failed 109 requests (502, 504,
 refused connections).
 
@@ -256,9 +256,9 @@ To try it on your own machine, make a client with `http://localhost:8000/api/aut
 ## Reading resume files
 
 `api` sends an uploaded resume to the Claude API of Anthropic, which turns it into a profile. Without `ANTHROPIC_API_KEY`
-the feature is off, and so is tailoring to a vacancy, which uses the same key.
+the feature is off, and so are tailoring to a vacancy and cover letters, which use the same key.
 
-The privacy policy names both uses of Anthropic: the version that does must be published before the key is set. Set
+The privacy policy names these uses of Anthropic: the version that does must be published before the key is set. Set
 up once:
 
 1. In the [Claude Console](https://platform.claude.com/) create the workspace `cvkeeper` and set its monthly spend limit.
@@ -267,7 +267,7 @@ up once:
 3. In `deploy/.env` set `ANTHROPIC_API_KEY=<the key>`. The deployer applies it within a minute.
 
 When the credit or a spend limit runs out, users are told to try later, their use and attempt are given back, and Sentry
-gets the error `AiBillingProblem` with the operation `read-resume-file` or `tailor-resume`. Pay or raise the limit in the
+gets the error `AiBillingProblem` with the operation, such as `read-resume-file`, `tailor-resume` or `write-letter`. Pay or raise the limit in the
 Console, then **mark the issue as resolved**: Sentry writes about a new issue only, so the next time brings no email
 otherwise. To hear of it before users do, set up the email alerts for spending in the Console too.
 

@@ -153,10 +153,9 @@ Decided on 2026-12-26. The company pays, so it decides:
 
 ## Steps
 
-`api` (`apps/api/src/tailoring`), the page (`apps/workplace/src/features/tailoring`) and the privacy policy are done. The
-feature is off unless `api` has a key of the model: the page asks `api`. It is on in staging
-and, since 2026-12-25, in production; the texts of the site (`home`, `tailoring`, `faq`, `about`) name it as something one
-can use.
+`api` (`apps/api/src/tailoring`), the pages of the edits and of the letter (`apps/workplace/src/features/tailoring`) and the
+privacy policy are done. Both are off unless `api` has a key of the model: the page asks `api`. The texts of
+the site (`home`, `tailoring`, `about` and the features) name them as something one can use.
 
-1. The limit of AI actions opens the plans, as the limit of files does: `auth` needs a source of its own for it.
+1. The limit of AI actions opens the plans, as the limit of files does: `PlanRequestSource` needs a value of its own for it.
 2. Later, by what people do: reordering bullets and sections, a vacancy kept as a record.

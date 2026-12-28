@@ -47,9 +47,8 @@ becomes a company account only when its user creates a company.
     from the company brings the account back;
   - **deletes** it: the account and the employee's profiles are removed for good and the email is free again. The
     employee was warned of this when they joined.
-- **The employee sees the email of the company account but cannot change it:** the company chose it. `auth` refuses
-  `change-email` and `confirm-email-change` for such an account, and the Account page shows no form for it. `auth` does
-  not know of companies today, so this item must also tell it which accounts belong to one.
+- **The employee sees the email of the company account but cannot change it:** the company chose it. `src/auth` refuses
+  `change-email` and `confirm-email-change` for such an account, and the Account page shows no form for it.
 - **Only the company deletes a company account:** "Delete account" is not offered to the employee, who is told
   to ask the company. Deleting the company deletes its company accounts. The privacy policy and terms describe these
   accounts before the first invitation is sent.
@@ -60,14 +59,14 @@ becomes a company account only when its user creates a company.
   the employee cannot change it (decided on 2026-12-26); the review shows what is different beside the whole resume. Without the permission above they see nothing else of the company.
 - **One access policy** (`canSee` / `canEdit` for a profile and a user) used by profiles, links to resumes, printing,
   find and replace, tasks and files, instead of checks in each controller. It lands before company batch uploads.
-- **Notifications by email** come later: mail is in `src/auth` today and would move to a module of its own. The bell in the app is done.
+- **Notifications by email** come later: mail is in `src/auth` of `api` today and would move to a module of its own. The bell in the app is done.
 - **Clearer suggestions for uploaded resumes** (decided on 2026-12-25), one small PR in the workplace:
   - a row says why its employee is suggested: the same email, which is exact, or only the same name, which the manager
     is asked to check, as two people may share it;
   - when the employee already has profiles, the row asks visibly whether to add a profile or to replace one. Adding
     stays the default: replacing overwrites a document, so it is never chosen for the manager.
-- **Plans of companies** are sized by the number of employees and written down already, limits in `COMPANY_PLANS` of `api`,
-  prices in `COMPANY_PLANS` of `auth`: up to 25 employees €29 a month, up to 100 €89, up to 300 €219, without VAT. Limits
+- **Plans of companies** are sized by the number of employees and written down already, limits in `src/entitlements/plans.ts` of `api`,
+  prices in `src/auth/plans/plans.ts`: up to 25 employees €29 a month, up to 100 €89, up to 300 €219, without VAT. Limits
   are of the whole company, about six profiles for an employee. They are estimates: check them with the first companies.
   Until they are sold, the people of a company leave requests for them, and a company that is not here yet asks on the site
   (`BusinessRequest`).

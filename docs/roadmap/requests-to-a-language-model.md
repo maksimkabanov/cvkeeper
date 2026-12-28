@@ -1,6 +1,6 @@
 # Requests to a language model
 
-Rules for every feature that asks a model: reading a file (item 10), tailoring (item 27) and later ones.
+Rules for every feature that asks a model: reading a file, tailoring and cover letters (item 27) and later ones.
 
 - **The answer is always JSON in a format of ours**, enforced by the API with a JSON schema (structured outputs), never
   only asked for in the prompt. Saying "answer in JSON Resume" guarantees nothing, and the model does not know our

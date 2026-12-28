@@ -5,10 +5,10 @@ profile with one vacancy, and both fit whole; finding similar pieces first would
 
 | Where | Needed? |
 | ----- | ------- |
-| Tailoring (item 27), reading a file (item 10), translation | No: everything is in the request |
+| Tailoring (item 27), reading a file, translation | No: everything is in the request |
 | "Kubernetes" and "k8s" as one skill | No: a short list of synonyms, and the model knows them |
 | Search in one's own profiles | No: 10–30 profiles, plain text search |
-| Company: people by skills and years (later idea) | Not at first: filters on JSON Resume and the full-text search of Postgres, which also explain why a person was found |
+| Company: people by skills and years | No, it is built without: filters on JSON Resume and a search of the text in Postgres, which also explain why a person was found |
 | Company or recruiter: people for a vacancy described in free text, among hundreds of profiles | **Yes, the first real case**: embeddings pick about 20 candidates after the filters and the access check, then the model compares them |
 
 When that case comes:

@@ -1,6 +1,6 @@
 # apps/api
 
-NestJS core API with Prisma (port 3002). Repository-wide rules are in the root `AGENTS.md`. This file holds only what is
+NestJS core API with Prisma (port 3002), accounts and sign-in included. Repository-wide rules are in the root `AGENTS.md`. This file holds only what is
 easy to break without noticing; how a feature works is in `docs/api.md` and the comments of the code.
 
 ## Adding an entity
@@ -75,7 +75,7 @@ of emoji, but for fields named `...password`, which are only hashed. A text that
 
 ## Companies
 
-- `src/companies`, off unless `COMPANIES_ENABLED` is `true` or `invited`: on in staging, off in production. `invited` lets only
+- `src/companies`, off unless `COMPANIES_ENABLED` is `true` (staging) or `invited`. `invited` lets only
   an account with a plan of a company make one (`CompaniesService.mayCreate`); companies that exist work as ever. While it is
   off, `CompaniesGuard` answers 404: put it on every route for companies but `GET /api/company`, which tells the workplace
   whether the account has or may make one. The flag guards only the routes and the limit of names: who sees a profile depends on
