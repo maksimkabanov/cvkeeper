@@ -333,7 +333,8 @@ The rules and their reasons are in `docs/roadmap/requests-to-a-language-model.md
   paid by it, so it spends only the cap of the service, and `aiAttempts` when asked for again after a failure. A text reaches
   the user only through `checkWording`.
 - `LetterQueue` writes cover letters, each one AI action, for who may edit the profile (no employees). `checkLetter` drops a sentence
-  about the person with a number or a name of the vacancy that its evidence lacks. Here the notes (`wishes`) are a source of facts
+  about the person with a number or a name of the vacancy that its evidence lacks (a name may be anywhere in
+  the entry of the evidence), and those after it that `followsOn` marks as unclear without it. Here the notes (`wishes`) are a source of facts
   too, for the sentences the model marks with `fromNotes`. The name is added by `api` and never sent. Several letters stay
   with a profile for `LETTER_KEPT_MS`, which the privacy policy names.
 - The text of a vacancy is kept in the result (`vacancyText`) of edits and letters, as long as these, only for
