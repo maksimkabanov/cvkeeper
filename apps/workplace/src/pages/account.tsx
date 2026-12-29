@@ -23,8 +23,9 @@ import { AccountEmailField } from "../features/account/account-email-field";
 import { ChangeEmailForm } from "../features/account/change-email-form";
 import { DownloadMyData } from "../features/account/download-my-data";
 import { DeleteAccountForm } from "../features/account/delete-account-form";
-import { GoogleConnection } from "../features/account/google-connection";
+import { DisconnectGoogleForm } from "../features/account/disconnect-google-form";
 import { SetPasswordForm } from "../features/account/set-password-form";
+import { SettingRow, SignInRow } from "../features/account/setting-row";
 import { passwordProblemOf } from "../features/account/password-problem";
 import { CompanySection } from "../features/company/company-section";
 import { asksForCompany } from "../features/company/create-company";
@@ -41,7 +42,7 @@ type Me = { name: string; email: string };
 const PLAN_ASK_MS = 5_000;
 const PLAN_ASKS_MAX = 60;
 
-/** Who is signed in, the interface language, the plan, the company, the email, the password, a copy of the data and deleting the account. */
+/** Who is signed in, the plan, the interface language, sharing, the company, the ways to sign in, a copy of the data and deleting the account. */
 export function AccountPage() {
   const { tr } = useProfileT();
   usePageTitle(tr("account.title"));
@@ -102,11 +103,14 @@ export function AccountPage() {
       </div>
 
       <Paper withBorder radius="lg" p="md">
-        <Stack gap="sm" align="flex-start">
-          <Title order={2} size="h4">{tr("account.language.title")}</Title>
-          <Text size="sm">{tr("account.language.description")}</Text>
-          <LanguagePicker />
-        </Stack>
+        {/* Another company, other limits: they load again */}
+        <AccountPlan key={status?.company?.id} onlyReads={onlyReads} />
+      </Paper>
+
+      <Paper withBorder radius="lg" p="md">
+        <SettingRow title={tr("account.language.title")} action={<LanguagePicker />}>
+          {tr("account.language.description")}
+        </SettingRow>
       </Paper>
 
       <Paper withBorder radius="lg" p="md">
@@ -124,11 +128,6 @@ export function AccountPage() {
         </Stack>
       </Paper>
 
-      <Paper withBorder radius="lg" p="md">
-        {/* Another company, other limits: they load again */}
-        <AccountPlan key={status?.company?.id} onlyReads={onlyReads} />
-      </Paper>
-
       <CompanySection
         status={status}
         onChanged={(company) => {
@@ -140,51 +139,65 @@ export function AccountPage() {
         startsCreating={startsCreating}
       />
 
-      {ofCompany ? (
-        <Paper withBorder radius="lg" p="md">
-          <Stack gap="sm">
-            <Title order={2} size="h4">{tr("account.ofCompany.title")}</Title>
-            <Text size="sm">{tr("account.ofCompany.text")}</Text>
-          </Stack>
-        </Paper>
-      ) : (
-        <Paper withBorder radius="lg" p="md">
-          {noPassword ? (
-            <Stack gap="sm">
-              <Title order={2} size="h4">{tr("account.email.title")}</Title>
-              <Text size="sm">{tr("account.setPassword.beforeEmail")}</Text>
-            </Stack>
-          ) : (
-            <ChangeEmailForm
-              email={me?.email}
-              onChanged={(email) => setMe((known) => known && { ...known, email })}
+      <Paper withBorder radius="lg" p="md">
+        <Stack gap="lg">
+          <Title order={2} size="h4">{tr("account.signIn")}</Title>
+          <SignInRow
+            title={tr("account.email.title")}
+            value={
+              <>
+                {/* A space until it loads keeps the page from jumping */}
+                <div>{me?.email ?? "\u00a0"}</div>
+                {(ofCompany || noPassword) && (
+                  <Text size="sm" c="dimmed">
+                    {tr(ofCompany ? "account.ofCompany" : "account.setPassword.beforeEmail")}
+                  </Text>
+                )}
+              </>
+            }
+            open={ofCompany || noPassword ? undefined : tr("account.email.confirm")}
+            form={(close) => (
+              <ChangeEmailForm
+                email={me?.email}
+                onChanged={(email) => setMe((known) => ({ name: known?.name ?? person.name, email }))}
+                onClose={close}
+              />
+            )}
+          />
+          <SignInRow
+            title={tr("account.password.title")}
+            value={tr(noPassword ? "account.setPassword.none" : "account.password.isSet")}
+            open={tr(noPassword ? "account.setPassword.title" : "account.password.submit")}
+            form={(close) =>
+              noPassword ? (
+                <SetPasswordForm
+                  email={me?.email ?? person.email}
+                  onSet={() => setSignIn({ google, noPassword: false })}
+                  onClose={close}
+                />
+              ) : (
+                <ChangePasswordForm email={me?.email} onClose={close} />
+              )
+            }
+          />
+          {google && (
+            <SignInRow
+              // Closes the question for the password after a change
+              key={String(noPassword)}
+              title={tr("account.google.title")}
+              value={tr(noPassword ? "account.google.only" : "account.google.description")}
+              open={noPassword ? undefined : tr("account.google.disconnect")}
+              form={(close) => (
+                <DisconnectGoogleForm
+                  email={me?.email ?? person.email}
+                  onDisconnected={() => setSignIn({ google: false, noPassword })}
+                  onClose={close}
+                />
+              )}
             />
           )}
-        </Paper>
-      )}
-
-      <Paper withBorder radius="lg" p="md">
-        {noPassword ? (
-          <SetPasswordForm
-            email={me?.email ?? person.email}
-            onSet={() => setSignIn({ google, noPassword: false })}
-          />
-        ) : (
-          <ChangePasswordForm email={me?.email} />
-        )}
+        </Stack>
       </Paper>
-
-      {google && (
-        <Paper withBorder radius="lg" p="md">
-          <GoogleConnection
-            // Closes the question for the password after a change
-            key={String(noPassword)}
-            email={me?.email ?? person.email}
-            noPassword={noPassword}
-            onDisconnected={() => setSignIn({ google: false, noPassword })}
-          />
-        </Paper>
-      )}
 
       <Paper withBorder radius="lg" p="md">
         <DownloadMyData />
@@ -192,21 +205,24 @@ export function AccountPage() {
 
       {!ofCompany && (
         <Paper withBorder radius="lg" p="md">
-          <Stack gap="sm" align="flex-start">
-            <Title order={2} size="h4">{tr("account.delete.title")}</Title>
-            <Text size="sm">{tr(ownsCompany ? "company.deleteDescription" : "account.delete.description")}</Text>
-            <Button
-              color="red"
-              variant="light"
-              onClick={() => {
-                // Another tab may have made a company, which goes with the account
-                reload();
-                setConfirming(true);
-              }}
-            >
-              {tr("account.delete.open")}
-            </Button>
-          </Stack>
+          <SettingRow
+            title={tr("account.delete.title")}
+            action={
+              <Button
+                color="red"
+                variant="light"
+                onClick={() => {
+                  // Another tab may have made a company, which goes with the account
+                  reload();
+                  setConfirming(true);
+                }}
+              >
+                {tr("account.delete.open")}
+              </Button>
+            }
+          >
+            {tr(ownsCompany ? "company.deleteDescription" : "account.delete.description")}
+          </SettingRow>
         </Paper>
       )}
 
@@ -229,7 +245,7 @@ export function AccountPage() {
   );
 }
 
-function ChangePasswordForm({ email }: { email?: string }) {
+function ChangePasswordForm({ email, onClose }: { email?: string; onClose: () => void }) {
   const { tr } = useProfileT();
   const [current, setCurrent] = useState("");
   const [next, setNext] = useState("");
@@ -263,10 +279,7 @@ function ChangePasswordForm({ email }: { email?: string }) {
         currentPassword: current,
         newPassword: next,
       });
-      setCurrent("");
-      setNext("");
-      setRepeat("");
-      setAttempted(false);
+      onClose();
       notifications.show({ color: "green", message: tr("account.password.done") });
     } catch (error) {
       setProblem({ field: "current", message: passwordProblemOf(error, "password") });
@@ -280,13 +293,13 @@ function ChangePasswordForm({ email }: { email?: string }) {
   return (
     <form onSubmit={(event) => void submit(event)}>
       <Stack gap="sm">
-        <Title order={2} size="h4">{tr("account.password.title")}</Title>
         <Text size="sm">{tr("account.password.description")}</Text>
         <AccountEmailField email={email} />
         <PasswordInput
           label={tr("account.password.current")}
           name="current-password"
           autoComplete="current-password"
+          autoFocus
           value={current}
           onChange={(event) => setCurrent(event.currentTarget.value)}
           error={errorOf("current")}
@@ -313,6 +326,9 @@ function ChangePasswordForm({ email }: { email?: string }) {
         <Group>
           <Button type="submit" loading={saving} disabled={!current || !next || !repeat}>
             {tr("account.password.submit")}
+          </Button>
+          <Button variant="subtle" disabled={saving} onClick={onClose}>
+            {tr("account.email.cancel")}
           </Button>
         </Group>
       </Stack>

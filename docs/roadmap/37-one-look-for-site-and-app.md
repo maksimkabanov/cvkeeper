@@ -17,6 +17,6 @@ One PR for each:
 2. Profiles and the editor. "Tailor to a vacancy" is a button on a card and in the toolbar of the editor, not only a line
    of "..."; it stays hidden where it is switched off or not offered. In the editor the tabs, "Template and settings" and the
    hint share one row. On a phone the resume begins in the upper half of the screen.
-3. Account. The plan and the language come first; changing the email and the password opens with a button.
+3. Account. The plan and the language come first; changing the email and the password opens with a button. Done.
 4. Company. The list of employees begins at the top: adding stays a button, the rarer ways to add go into a menu, and the
    limit of tailoring for employees leaves the space above the list.

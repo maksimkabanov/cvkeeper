@@ -7,7 +7,6 @@ import {
   Stack,
   Text,
   TextInput,
-  Title,
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { AuthService } from "@repo/api-client";
@@ -32,13 +31,16 @@ const CODE_LENGTH = 6;
 export function ChangeEmailForm({
   email,
   onChanged,
+  onClose,
 }: {
   email?: string;
   onChanged: (email: string) => void;
+  /** Drops what was typed, and a code that was sent. */
+  onClose: () => void;
 }) {
   const { tr, locale } = useProfileT();
   const [newEmail, setNewEmail] = useState("");
-  // Kept until the change is done or cancelled: a new code needs it again
+  // Kept until the form is closed: a new code needs it again
   const [password, setPassword] = useState("");
   const [code, setCode] = useState("");
   const [codeSent, setCodeSent] = useState(false);
@@ -53,15 +55,6 @@ export function ChangeEmailForm({
     const timer = setTimeout(() => setCooldown(cooldown - 1), 1000);
     return () => clearTimeout(timer);
   }, [cooldown]);
-
-  const reset = () => {
-    setNewEmail("");
-    setPassword("");
-    setCode("");
-    setCodeSent(false);
-    setCheckSpam(false);
-    setProblem(undefined);
-  };
 
   const sendCode = async () => {
     setBusy(true);
@@ -92,9 +85,8 @@ export function ChangeEmailForm({
       const { user } = await AuthService.authControllerConfirmEmailChange({
         code,
       });
-      reset();
-      setCooldown(0);
       onChanged(user.email ?? newEmail.trim());
+      onClose();
       notifications.show({ color: "green", message: tr("account.email.done") });
     } catch (error) {
       const failed = confirmProblem(statusOf(error), limitRefusalOf(error));
@@ -119,13 +111,17 @@ export function ChangeEmailForm({
     });
   const errorOf = (field: EmailChangeProblem["field"]) =>
     problem?.field === field && problemText(problem);
+  const cancel = (
+    <Button variant="subtle" disabled={busy} onClick={onClose}>
+      {tr("account.email.cancel")}
+    </Button>
+  );
 
   return (
     // The key gives each step its own fields: a reused one would skip autoFocus
     // and confuse password managers
     <form key={codeSent ? "code" : "email"} onSubmit={submit}>
       <Stack gap="sm">
-        <Title order={2} size="h4">{tr("account.email.title")}</Title>
         {codeSent ? (
           <>
             <Text size="sm" className="break-words">
@@ -159,6 +155,7 @@ export function ChangeEmailForm({
               name="new-email"
               label={tr("account.email.new")}
               autoComplete="email"
+              autoFocus
               required
               withAsterisk={false}
               value={newEmail}
@@ -198,9 +195,7 @@ export function ChangeEmailForm({
                 ? tr("account.email.resendIn", { seconds: cooldown })
                 : tr("account.email.resend")}
             </Button>
-            <Button variant="subtle" disabled={busy} onClick={reset}>
-              {tr("account.email.cancel")}
-            </Button>
+            {cancel}
           </Group>
         ) : (
           <Group>
@@ -211,6 +206,7 @@ export function ChangeEmailForm({
             >
               {tr("account.email.submit")}
             </Button>
+            {cancel}
           </Group>
         )}
       </Stack>
