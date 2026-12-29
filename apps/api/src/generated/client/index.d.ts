@@ -26039,7 +26039,7 @@ export namespace Prisma {
       lockedUntil: Date | null
       /**
        * A waiting PRINT is given up after this time: nobody has asked for it
-       * lately. Empty in other jobs and those of the previous release.
+       * lately. Empty in other jobs.
        */
       keptUntil: Date | null
       /**
@@ -26056,7 +26056,7 @@ export namespace Prisma {
       page: string | null
       /**
        * Of a PRINT: what its PDF is made of (`contentHashOf`), so that the same one
-       * is not printed and counted again. Empty in those of the previous release.
+       * is not printed and counted again.
        */
       contentHash: string | null
       /**
