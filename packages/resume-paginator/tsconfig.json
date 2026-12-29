@@ -2,6 +2,8 @@
   "compilerOptions": {
     "outDir": "./dist",
     "rootDir": "./src",
+    // tsup sets "baseUrl" for the declarations by itself
+    "ignoreDeprecations": "6.0",
     "declaration": true,
     "esModuleInterop": true,
     "isolatedModules": true,
