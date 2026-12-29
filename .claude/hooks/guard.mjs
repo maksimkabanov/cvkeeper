@@ -41,8 +41,7 @@ export function isGeneratedFile(file) {
   const normalized = file.split(path.sep).join('/');
   return (
     /(^|\/)src\/generated\//.test(normalized) ||
-    // swagger-config.json is written by hand: it configures the generator.
-    /(^|\/)packages\/api-client\/swagger(?!-config\.json$)[^/]*\.json$/.test(normalized)
+    /(^|\/)packages\/api-client\/swagger[^/]*\.json$/.test(normalized)
   );
 }
 

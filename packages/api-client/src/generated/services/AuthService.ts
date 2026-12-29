@@ -1,10 +1,8 @@
-/* generated using openapi-typescript-codegen -- do not edit */
-/* istanbul ignore file */
-/* tslint:disable */
+/* Written by generate-client.mjs: do not edit */
 /* eslint-disable */
-import type { CancelablePromise } from '../core/CancelablePromise';
-import { OpenAPI } from '../core/OpenAPI';
-import { request as __request } from '../core/request';
+import type { CancelablePromise } from '../../core/CancelablePromise';
+import { OpenAPI } from '../../core/OpenAPI';
+import { request as __request } from '../../core/request';
 export class AuthService {
     /**
      * User authentication
@@ -380,6 +378,7 @@ export class AuthService {
                 403: `Wrong current password, or a company chose the email (\`COMPANY_ACCOUNT\`)`,
                 409: `Email already registered`,
                 429: `Within a minute of the last code (no body code), or over a limit of the account (\`LIMIT_REACHED\`: \`emailCodes\` a day, \`emailChanges\` in 30 days)
+
                 Too many requests from this IP; try again in a minute`,
                 503: `All email codes of the day are sent (\`SERVICE_LIMIT_REACHED\`)`,
             },
@@ -420,6 +419,7 @@ export class AuthService {
                 403: `A company chose the email (\`COMPANY_ACCOUNT\`)`,
                 409: `Email already registered`,
                 429: `The email changed less than 30 days ago (\`LIMIT_REACHED\`)
+
                 Too many requests from this IP; try again in a minute`,
             },
         });
