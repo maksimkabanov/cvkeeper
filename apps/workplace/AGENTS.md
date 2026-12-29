@@ -6,6 +6,8 @@ holds only what is easy to break without noticing; how a feature works is in the
 ## UI
 
 - Profiles and resumes use Mantine and `@dnd-kit`; other pages use shadcn components from `@repo/ui`.
+  Menus and other floating parts are always Mantine's: those of `@base-ui/react` bring a second library of the same kind
+  into the main bundle.
 - Every page must work on a 375 px phone. Mantine's breakpoints differ from Tailwind's: when one layout switches at a
   breakpoint, show and hide all its parts with the same system's classes.
 - The upper part of a phone's screen is for the content: the menu row is hidden in the profile editor, and signing out is on
