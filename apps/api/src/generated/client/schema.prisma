@@ -45,6 +45,8 @@ model User {
   offers        Offer[]
   revisions     ProfileRevision[]
   notifications Notification[]
+  skills        PersonSkill[]
+  skillGroups   SkillGroup[]
 }
 
 /// A company. An individual has none.
@@ -155,6 +157,58 @@ model UserPreferences {
   updatedAt        DateTime @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+}
+
+/// What a person knows, once for all their profiles. A profile only names it: the
+/// level is found by `key` when a resume is shown, never stored in the document.
+model PersonSkill {
+  id        String    @id @default(cuid())
+  userId    String
+  /// One for all spellings of a technology, see `skillKey` of src/people/patterns.ts.
+  key       String
+  name      String
+  /// From 1 to 5 (SKILL_LEVEL_MAX); empty while the person has not set it.
+  level     Int?
+  /// When the person took it off the list. The row stays while a profile names the
+  /// skill, or it would come back from there.
+  removedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  user   User           @relation(fields: [userId], references: [id], onDelete: Restrict)
+  groups SkillInGroup[]
+
+  @@unique([userId, key])
+}
+
+/// A group of the list of skills. Those of a resume are its own.
+model SkillGroup {
+  id          String    @id @default(cuid())
+  userId      String
+  name        String
+  /// What the group was called before: resumes may still name it so.
+  formerNames String[]  @default([])
+  /// When the person deleted it. The row stays while a profile names the group, or
+  /// the next new skill in it would bring it back.
+  removedAt   DateTime?
+  createdAt   DateTime  @default(now())
+
+  user   User           @relation(fields: [userId], references: [id], onDelete: Restrict)
+  skills SkillInGroup[]
+
+  @@unique([userId, name])
+}
+
+/// A skill may be in several groups.
+model SkillInGroup {
+  groupId  String
+  skillId  String
+  position Int
+
+  group SkillGroup  @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  skill PersonSkill @relation(fields: [skillId], references: [id], onDelete: Cascade)
+
+  @@id([groupId, skillId])
+  @@index([skillId])
 }
 
 /// How much of a limit over time a user has used in the current period. One

@@ -8,6 +8,8 @@ import { ResumeLink } from './resume_link';
 import { Offer } from './offer';
 import { ProfileRevision } from './profile_revision';
 import { Notification } from './notification';
+import { PersonSkill } from './person_skill';
+import { SkillGroup } from './skill_group';
 import { ApiPropertyOptional, ApiProperty } from '@nestjs/swagger';
 
 export class UserRelations {
@@ -40,4 +42,10 @@ export class UserRelations {
 
   @ApiProperty({ isArray: true, type: () => Notification })
   notifications: Notification[];
+
+  @ApiProperty({ isArray: true, type: () => PersonSkill })
+  skills: PersonSkill[];
+
+  @ApiProperty({ isArray: true, type: () => SkillGroup })
+  skillGroups: SkillGroup[];
 }
