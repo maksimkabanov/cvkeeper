@@ -6,6 +6,17 @@ const nextConfig = {
   async headers() {
     return [
       {
+        // Scripts are not limited: Next.js puts inline ones into pages that are built ahead, where a nonce cannot go.
+        // The gateway adds `frame-ancestors`.
+        source: "/:path*",
+        headers: [
+          {
+            key: "Content-Security-Policy",
+            value: "base-uri 'none'; object-src 'none'; form-action 'self'",
+          },
+        ],
+      },
+      {
         // Cloudflare's Email Address Obfuscation would replace the contact address with "[email protected]" until
         // its script runs; it leaves a page marked no-transform as it is.
         source: "/:locale(en|es|ru)?/:page(privacy|terms|faq|about|business)",

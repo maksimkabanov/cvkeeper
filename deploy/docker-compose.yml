@@ -141,6 +141,8 @@ services:
     # Lets the old container finish reading a resume file or a print (READ_TIMEOUT_MS, PRINT_TIMEOUT_MS: a minute), and
     # after that send the mail it has begun, through the second server too (SMTP_TIMEOUTS: 80 s)
     stop_grace_period: 150s
+    # Several times what it uses, so that a leak ends this container and not Postgres
+    mem_limit: 1536m
     environment:
       - DATABASE_URL=postgresql://cvkeeper_api:${API_DB_PASSWORD:?API_DB_PASSWORD is required}@postgres:5432/cvkeeper_api
       - JWT_PUBLIC_KEY=${JWT_PUBLIC_KEY:?JWT_PUBLIC_KEY is required}
@@ -222,6 +224,8 @@ services:
     image: ghcr.io/maksimkabanov/cvkeeper-web:${IMAGE_TAG:-only-the-deployer-starts-this}
     restart: unless-stopped
     logging: *logging
+    # As for api
+    mem_limit: 512m
     environment:
       # Tells the previews of shared links who a resume is about
       - API_INTERNAL_URL=http://api:3002

@@ -1,4 +1,5 @@
 import { reportError } from '@repo/error-reporting';
+import { createHash } from 'crypto';
 
 import { createFakePrisma } from '../../../test/auth/fake-prisma';
 import { ActiveUser } from '../users';
@@ -49,6 +50,25 @@ describe('EmailCodeService', () => {
     expect(fake.emailCode.rows).toHaveLength(1);
     expect(fake.emailCode.rows[0].codeHash).not.toContain(code);
     expect(fake.emailCode.rows[0].codeHash).toMatch(/^[0-9a-f]{64}$/);
+  });
+
+  it('stores a hash that a copy of the database is not enough to guess', async () => {
+    const { fake, codes, issue } = setup();
+    const code = (await issue(USER, VERIFY_EMAIL)) as string;
+    const plain = createHash('sha256')
+      .update(`${USER}:${VERIFY_EMAIL}:${code}`)
+      .digest('hex');
+    expect(fake.emailCode.rows[0].codeHash).not.toBe(plain);
+
+    // It depends on the secret, which is not in the database
+    const secret = process.env.JWT_REFRESH_SECRET;
+    process.env.JWT_REFRESH_SECRET = 'another-secret-of-the-same-service';
+    try {
+      expect(await codes.consume(USER, VERIFY_EMAIL, code)).toBe(false);
+    } finally {
+      process.env.JWT_REFRESH_SECRET = secret;
+    }
+    expect(await codes.consume(USER, VERIFY_EMAIL, code)).toBe(true);
   });
 
   it('accepts the right code once', async () => {

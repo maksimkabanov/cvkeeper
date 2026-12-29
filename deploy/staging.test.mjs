@@ -32,6 +32,10 @@ test("staging limits every service of production that it runs, and has no others
   }
 });
 
+test("a leak in an app of production cannot take the memory of the whole server", () => {
+  for (const name of ["api", "renderer", "web"]) assert.match(services(production)[name], /^ {4}mem_limit: /m, name);
+});
+
 test("staging publishes ports to the server itself only, and pins its images", () => {
   for (const [port] of staging.matchAll(/^ {6}- "[\d.:]+"$/gm)) assert.match(port, /"127\.0\.0\.1:/);
   for (const [, image] of staging.matchAll(/^ {4}image: (\S+)$/gm)) assert.match(image, /@sha256:[0-9a-f]{64}$/);

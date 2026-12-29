@@ -23,7 +23,7 @@ export function reportError(error: unknown, operation: ErrorOperation): void {
   send(describeError(error, window.location.origin), operation);
 }
 
-/** Sends what the Content-Security-Policy blocked, or would block, in the same way. */
+/** Sends what the Content-Security-Policy blocked, in the same way. */
 export function reportViolation(event: SecurityPolicyViolationEvent): void {
   send(describeViolation(event, window.location.origin), "csp");
 }

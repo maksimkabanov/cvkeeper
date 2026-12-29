@@ -287,9 +287,11 @@ holds only what is easy to break without noticing; how a feature works is in the
   sight at the bottom, and open in `LookDrawer` over the lower half: put nothing more above the pages. The page editor
   uses the same drawer.
 - The preview iframe loads `public/preview-frame.html` and is sent the document once: with `srcDoc` it would inherit the
-  Content-Security-Policy of the app, and a second time might give the resume to a site whose link was followed.
-- The preview iframe has `sandbox="allow-scripts"` only, and a new `key` for every document, or "back" breaks. The next
-  document is laid out behind the shown one, transparent but as tall: browsers put off the work of a frame out of view.
+  Content-Security-Policy of the app, and a second time might give the resume to another site. Links of the resume open in
+  a new tab: the policy of the app lets no other site into a frame.
+- The preview iframe has `allow-scripts` and what links in new tabs need, never `allow-same-origin`, and a new `key` for
+  every document, or "back" breaks. The next document is laid out behind the shown one, transparent but as tall: browsers
+  put off the work of a frame out of view.
 
 - The look (template, settings, language) belongs to the profile and is saved with it by "Save" (`useProfileLook`). The
   preference `print` is only the last choice, which a profile without a look starts with. An employee who proposes changes sees the

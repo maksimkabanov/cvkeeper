@@ -1,6 +1,6 @@
 import { expect, test as base } from "@playwright/test";
 
-/** Every test also fails when a page does what its Content-Security-Policy forbids, or would forbid once enforced. */
+/** Every test also fails when a page does what its Content-Security-Policy forbids. */
 export const test = base.extend<{ policy: void }>({
   policy: [
     async ({ context }, use) => {

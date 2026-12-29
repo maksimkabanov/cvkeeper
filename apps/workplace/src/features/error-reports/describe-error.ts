@@ -72,9 +72,9 @@ function messageOf(message: string): string {
 const BLOCKED_KINDS = ["inline", "eval", "wasm-eval", "data", "blob"];
 
 /**
- * Describes what the Content-Security-Policy of the app blocked, or would
- * block, or says `undefined` for the work of a browser extension. The site is
- * named for scripts only: that of a picture or a link may come from a resume.
+ * Describes what the Content-Security-Policy of the app blocked, or says
+ * `undefined` for the work of a browser extension. The site is named for
+ * scripts only: that of a picture or a link may come from a resume.
  */
 export function describeViolation(
   violation: Pick<
