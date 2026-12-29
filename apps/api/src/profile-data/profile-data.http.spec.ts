@@ -1300,7 +1300,7 @@ describe('profile-data HTTP API', () => {
         ),
         projects: Array.from({ length: sectionItems }, () => entry(['Done'])),
       });
-      const started = Date.now();
+      const before = process.cpuUsage();
       const { profiles } = await preview('user-a', {
         find: 'Go',
         replacement: 'y'.repeat(200),
@@ -1308,8 +1308,9 @@ describe('profile-data HTTP API', () => {
       const { changes } = profiles[0];
       expect(changes).toHaveLength(sectionItems * 10);
       expect(changes.every(({ invalid }) => invalid)).toBe(true);
-      // About 0.1 s; checking the whole document for each value takes many
-      expect(Date.now() - started).toBeLessThan(2_000);
+      // About 0.1 s; checking the whole document for each value takes many. Of the processor, not of the clock: other
+      // work of the machine does not count
+      expect(process.cpuUsage(before).user / 1000).toBeLessThan(2_000);
     });
 
     it('rejects a blank text and paths without a match', async () => {

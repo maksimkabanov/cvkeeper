@@ -2,7 +2,7 @@ import { defineConfig, devices } from "@playwright/test";
 
 export default defineConfig({
   testDir: "./tests",
-  // The sign-up and sign-in limits count by client address, which all tests share
+  // They share the inbox, which one of them empties
   workers: 1,
   timeout: 90_000,
   expect: { timeout: 15_000 },

@@ -234,8 +234,9 @@ describe('anonymize', () => {
   it('stays fast on long texts', () => {
     const summary =
       'a'.repeat(100_000) + ' +1 '.repeat(50_000) + ' Jane'.repeat(20_000);
-    const started = Date.now();
+    // Of the processor, not of the clock: other work of the machine does not count
+    const before = process.cpuUsage();
     summaryOf('Jane Doe', summary);
-    expect(Date.now() - started).toBeLessThan(2_000);
+    expect(process.cpuUsage(before).user / 1000).toBeLessThan(2_000);
   });
 });

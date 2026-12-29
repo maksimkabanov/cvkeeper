@@ -23,6 +23,7 @@ import { UsersModule } from '../src/users/users.module';
 import { UsersService } from '../src/users/users.service';
 import { deleteUserData } from './delete-user-data';
 import { setPlans } from './set-plans';
+import { untilWaiting } from './waiting-for-locks';
 
 /** What the records of a user rely on Postgres for: locks, keys, order. */
 /** An account whose limits are its own. */
@@ -174,7 +175,7 @@ describe('records of a user (e2e)', () => {
         refused = expect(profiles.remove(id, userId)).rejects.toThrow(
           NotFoundException,
         );
-        await new Promise((resolve) => setTimeout(resolve, 300));
+        await untilWaiting(prisma);
       });
       await refused;
     });
@@ -423,7 +424,7 @@ describe('records of a user (e2e)', () => {
             templateId: 'classic',
           }),
         ).rejects.toThrow(BadRequestException);
-        await new Promise((resolve) => setTimeout(resolve, 300));
+        await untilWaiting(prisma);
       });
       await refused;
     });
@@ -598,8 +599,7 @@ describe('records of a user (e2e)', () => {
       await prisma.$transaction(async (tx) => {
         await users.lockActive(tx, userId);
         deletion = deleteUserData(app, userId);
-        // Long enough for a deletion that does not wait to be over
-        await new Promise((resolve) => setTimeout(resolve, 300));
+        await untilWaiting(prisma);
         await tx.profileData.create({
           data: { title: 'CV', content: {}, createdById: userId },
         });

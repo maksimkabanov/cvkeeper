@@ -197,7 +197,9 @@ describe('PrintService', () => {
     }
     // The end of the old one must not take the new one away
     const current = await browser.get();
-    await new Promise((resolve) => setTimeout(resolve, 200));
+    while (hung.isConnected()) {
+      await new Promise((resolve) => setTimeout(resolve, 1));
+    }
     expect(await browser.get()).toBe(current);
   });
 });

@@ -28,6 +28,7 @@ import { LINKS_LIMIT_MAX } from '../src/resume-links/dto/resume-link.dto';
 import { UsersService } from '../src/users/users.service';
 import { deleteUserData } from './delete-user-data';
 import { setPlans } from './set-plans';
+import { untilWaiting } from './waiting-for-locks';
 
 const COMPANY = '/api/company';
 const EMPLOYEES = '/api/company/employees';
@@ -960,18 +961,6 @@ describe('companies (e2e)', () => {
     });
 
     describe('while the owner deletes the account', () => {
-      /** Until so many transactions of the database wait for a lock. */
-      const waiting = async (count: number) => {
-        for (let attempt = 0; attempt < 200; attempt++) {
-          const [{ locks }] = await prisma.$queryRaw<{ locks: number }[]>`
-            SELECT count(*)::int AS locks FROM pg_stat_activity
-            WHERE datname = current_database() AND wait_event_type = 'Lock'`;
-          if (locks >= count) return;
-          await new Promise((resolve) => setTimeout(resolve, 20));
-        }
-        throw new Error(`Never saw ${count} waiting transactions`);
-      };
-
       /**
        * Starts the requests one after another behind a lock, each once the one
        * before it waits, then lets them all go on.
@@ -986,7 +975,7 @@ describe('companies (e2e)', () => {
             await lock(tx);
             for (const start of starts) {
               started.push(Promise.resolve(start()));
-              await waiting(started.length);
+              await untilWaiting(prisma, started.length);
             }
           },
           { timeout: 10_000 },

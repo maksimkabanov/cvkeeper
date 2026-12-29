@@ -5,6 +5,12 @@ import { createProfile, newAccount, signUp } from "./account";
 
 /** What keeps people from using the page, by the rules of WCAG 2.2 A and AA. */
 async function barriersOf(page: Page): Promise<string[]> {
+  // What fades in or out has pale texts meanwhile. A loader turns for ever and is not waited for
+  await page.waitForFunction(() =>
+    document
+      .getAnimations()
+      .every(({ playState, effect }) => playState !== "running" || effect?.getComputedTiming().endTime === Infinity),
+  );
   const { violations } = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
     // The resume itself: its look is up to the template
@@ -31,6 +37,7 @@ for (const { name, address, ready } of [
 
 test("the workplace has no barriers and is used from the keyboard", async ({ page }) => {
   await signUp(page, newAccount());
+  await expect(page.getByRole("button", { name: "Start from scratch" })).toBeVisible();
   expect.soft(await barriersOf(page), "the list of profiles").toEqual([]);
 
   await page.reload();

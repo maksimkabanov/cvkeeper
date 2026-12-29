@@ -1,8 +1,7 @@
 import { randomUUID } from "node:crypto";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 
 const MAILPIT = "http://localhost:18025";
-const SIGN_UP_WINDOW_MS = 61_000;
 
 export type Account = { email: string; password: string };
 
@@ -43,18 +42,8 @@ export async function signUp(page: Page, account: Account): Promise<void> {
   await page.getByLabel("Full name").fill("Ada Lovelace");
   await page.getByLabel("Email address").fill(account.email);
   await page.getByLabel("Password", { exact: true }).fill(account.password);
-  const submit = page.getByRole("button", { name: "Create Account" });
-  const code = page.getByLabel("Code from the email");
-  const refused = page.getByText("Too many attempts");
-  await submit.click();
-  await expect(code.or(refused)).toBeVisible();
-  if (await refused.isVisible()) {
-    // auth takes 5 sign-ups a minute from one address
-    test.setTimeout(test.info().timeout + SIGN_UP_WINDOW_MS);
-    await page.waitForTimeout(SIGN_UP_WINDOW_MS);
-    await submit.click();
-  }
-  await code.fill(await codeFor(account.email));
+  await page.getByRole("button", { name: "Create Account" }).click();
+  await page.getByLabel("Code from the email").fill(await codeFor(account.email));
   await page.getByRole("button", { name: "Confirm" }).click();
   await expect(page.getByRole("heading", { name: "CV Profiles" })).toBeVisible();
 }

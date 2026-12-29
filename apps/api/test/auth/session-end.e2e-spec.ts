@@ -3,6 +3,7 @@ import * as bcrypt from 'bcrypt';
 import type { Response } from 'supertest';
 
 import { PrismaService } from '../../src/prisma.service';
+import { untilWaiting } from '../waiting-for-locks';
 import { cookiesOf, PASSWORD, useAuthApp } from './auth-app';
 
 const RUN = `e2e-end-${process.pid}-${Date.now()}`;
@@ -52,14 +53,7 @@ describe('ending every session (e2e)', () => {
     let answered = false;
     const done = () => (answered = true);
     void request.then(done, done);
-    for (let i = 0; i < 400 && !answered; i++) {
-      const [{ waiting }] = await prisma.$queryRaw<{ waiting: number }[]>`
-        SELECT count(*)::int AS waiting FROM pg_stat_activity
-        WHERE datname = current_database() AND wait_event_type = 'Lock'`;
-      if (waiting > 0) return;
-      await new Promise((resolve) => setTimeout(resolve, 10));
-    }
-    if (!answered) throw new Error('The request neither ended nor waited');
+    await untilWaiting(prisma, 1, () => answered);
   };
 
   /** Stops the next session just before its tokens are made. */
