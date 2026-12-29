@@ -308,7 +308,7 @@ holds only what is easy to break without noticing; how a feature works is in the
   look of the company and cannot change it; an offered profile has none to save.
 - "Download PDF" prints what is on the screen, saved or not, without a dialog. `PrintDialog` in the editor is only for managers
   of a company, for resumes without names; elsewhere for employees who only read. The list downloads a saved profile with its own
-  look (`useSavedPdf`), and the page of templates opens a profile with `?template=`, which the editor shows as an unsaved choice.
+  look (`useSavedPdf`). Templates have no page of their own: `CompareTemplates` shows the user's resume in all of them where one is chosen.
 
 ## Links to resumes
 

@@ -69,8 +69,8 @@ export function ResumeLinksProvider({ children }: { children: ReactNode }) {
     return (await Promise.race([load(), late])) ?? loaded ?? { items: [], blocked: false };
   }, [load, loaded]);
   const context = useMemo(
-    () => ({ linksOf, latestLinks, reload, share, sharing: opened }),
-    [linksOf, latestLinks, reload, share, opened],
+    () => ({ links: loaded, failed, update, linksOf, latestLinks, reload, share, sharing: opened }),
+    [loaded, failed, update, linksOf, latestLinks, reload, share, opened],
   );
 
   return (

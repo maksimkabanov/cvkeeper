@@ -251,27 +251,6 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
     await saveOver({ ...profile, updatedAt: version }, quiet);
   };
 
-  // The page of templates leads here with one: it is shown as any other choice, to be saved
-  const template = searchParams.get("template");
-  const loaded = profile !== undefined;
-  const { chooseTemplate } = look;
-  const latestChoose = useRef(chooseTemplate);
-  useLayoutEffect(() => {
-    latestChoose.current = chooseTemplate;
-  });
-  useEffect(() => {
-    if (!template || !loaded) return;
-    if (owns) latestChoose.current(template);
-    setSearchParams(
-      (current) => {
-        const next = new URLSearchParams(current);
-        next.delete("template");
-        return next;
-      },
-      { replace: true },
-    );
-  }, [template, loaded, owns, setSearchParams]);
-
   const latestSave = useRef(save);
   useLayoutEffect(() => {
     latestSave.current = save;

@@ -30,8 +30,8 @@ const OfferedReviewPage = lazy(() =>
 const ProfileReviewPage = lazy(() =>
   loadPage(() => import("./pages/profile-review").then((page) => ({ default: page.ProfileReviewPage }))),
 );
-const TemplatesPage = lazy(() =>
-  loadPage(() => import("./pages/templates").then((page) => ({ default: page.TemplatesPage }))),
+const LinksPage = lazy(() =>
+  loadPage(() => import("./pages/links").then((page) => ({ default: page.LinksPage }))),
 );
 const EmployeesPage = lazy(() =>
   loadPage(() => import("./pages/employees").then((page) => ({ default: page.EmployeesPage }))),
@@ -113,8 +113,8 @@ export function WorkplaceRoutes({ isAdmin, shell }: { isAdmin: boolean; shell: R
             <Route path="profiles/tailor" element={<TailorManyPage />} />
             <Route path="profiles/:id/letter" element={<ProfileLetterPage />} />
             <Route path="profiles/:id/review" element={<ProfileReviewPage />} />
+            <Route path="links" element={<LinksPage />} />
           </Route>
-          <Route path="templates" element={<TemplatesPage />} />
           <Route path="employees" element={<EmployeesPage />} />
           <Route path="employees/search" element={<PeopleSearchPage />} />
           <Route path="employees/upload" element={<ResumeUploadsPage />} />

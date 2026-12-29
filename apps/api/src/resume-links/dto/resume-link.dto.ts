@@ -256,6 +256,13 @@ export class ResumeLinkDto {
   @ApiProperty({ description: 'Title the profile has now' })
   profileDataTitle: string;
 
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description: 'Whose resume it is, in a company; null when nobody is chosen',
+  })
+  employeeName: string | null;
+
   @ApiProperty({ type: 'string', format: 'date-time' })
   createdAt: Date;
 

@@ -11,7 +11,7 @@ describe("ErrorPage", () => {
     const html = renderToString(
       <MantineProvider>
         <I18nProvider initialDictionary={en} loadDictionary={async () => en} initialLocale="en">
-          <MemoryRouter basename="/workplace" initialEntries={["/workplace/templates"]}>
+          <MemoryRouter basename="/workplace" initialEntries={["/workplace/links"]}>
             <ErrorPage />
           </MemoryRouter>
         </I18nProvider>

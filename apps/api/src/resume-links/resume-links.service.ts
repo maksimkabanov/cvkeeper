@@ -46,7 +46,13 @@ const SHOWN = {
   updatedAt: true,
   createdById: true,
   createdBy: { select: { sharingBlockedAt: true } },
-  profileData: { select: { title: true, look: true } },
+  profileData: {
+    select: {
+      title: true,
+      look: true,
+      employee: { select: { fullName: true } },
+    },
+  },
 } satisfies Prisma.ResumeLinkSelect;
 
 type ShownLink = Prisma.ResumeLinkGetPayload<{ select: typeof SHOWN }>;
@@ -228,5 +234,6 @@ function toDto(
     opens: createdBy.sharingBlockedAt === null,
     hidden: hidden as HideablePart[],
     profileDataTitle: profileData.title,
+    employeeName: profileData.employee?.fullName ?? null,
   };
 }
