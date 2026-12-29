@@ -1097,6 +1097,33 @@ describe('companies (e2e)', () => {
       expect(await linksOf(manager)).toEqual([]);
     });
 
+    it('name the employee whose resume they show', async () => {
+      const { owner, id } = await newLink();
+      expect(await linksOf(owner)).toMatchObject([{ id, employeeName: null }]);
+      const employee = await owner
+        .send('post', EMPLOYEES, { fullName: 'Ada Lovelace' })
+        .expect(201);
+      const profile = await owner
+        .send('post', PROFILES, {
+          title: 'Hers',
+          content: {},
+          employeeId: (employee.body as { id: string }).id,
+        })
+        .expect(201);
+
+      const { body } = await owner
+        .send('post', LINKS, {
+          profileDataId: (profile.body as { id: string }).id,
+          templateId: 'classic',
+        })
+        .expect(201);
+
+      expect(body).toMatchObject({
+        profileDataTitle: 'Hers',
+        employeeName: 'Ada Lovelace',
+      });
+    });
+
     it('hide what each of two managers hides at once', async () => {
       const { owner, manager, id } = await newLink();
       const path = `${LINKS}/${id}`;

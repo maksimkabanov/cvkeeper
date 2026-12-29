@@ -50,10 +50,10 @@ describe("results that wait", () => {
   it("tells once about what has ended, and not on its own page", () => {
     const before = linesOf({ tailorings: [job("a", "RUNNING"), job("b", "DONE")] }, PERSON);
     const now = linesOf({ tailorings: [job("a", "DONE"), job("b", "DONE")] }, PERSON);
-    expect(endedOf(before, now, "/templates").map(({ key }) => key)).toEqual(["a"]);
+    expect(endedOf(before, now, "/links").map(({ key }) => key)).toEqual(["a"]);
     expect(endedOf(before, now, "/profiles/p-a/tailor")).toEqual([]);
-    expect(endedOf(now, now, "/templates")).toEqual([]);
-    expect(endedOf([], now, "/templates")).toEqual([]);
+    expect(endedOf(now, now, "/links")).toEqual([]);
+    expect(endedOf([], now, "/links")).toEqual([]);
   });
 
   it("opens the reading only when the menu has led to it", () => {

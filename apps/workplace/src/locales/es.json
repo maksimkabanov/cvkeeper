@@ -91,7 +91,7 @@
     "title": "Espacio de trabajo",
     "nav": {
       "profiles": "Perfiles",
-      "templates": "Plantillas",
+      "links": "Enlaces",
       "account": "Cuenta"
     },
     "profiles": {
@@ -813,14 +813,8 @@
     "compare": "Comparar plantillas",
     "chosen": "Elegida",
     "choose": "Elegir",
-    "title": "Plantillas",
-    "description": "Cómo cada plantilla presenta un currículum completo. El ejemplo es inventado y rellena todos los campos.",
-    "previewTitle": "Ejemplo de plantilla",
-    "previewFailed": "No se pudo generar el ejemplo.",
     "loadFailed": "No se pudieron cargar las plantillas",
-    "retry": "Reintentar",
-    "use": "Usar esta plantilla",
-    "openProfile": "Abrir el perfil"
+    "retry": "Reintentar"
   },
   "lists": {
     "loadMore": "Mostrar más",
@@ -1595,6 +1589,21 @@
     "title": "Imprimir",
     "titleOf": "Imprimir: {title}",
     "close": "Cerrar"
+  },
+  "links": {
+    "title": "Enlaces",
+    "description": "Todos los enlaces a tus currículums: quién puede abrirlos y cuáles cerrar.",
+    "company": "Todos los enlaces a los currículums de la empresa: quién puede abrirlos y cuáles cerrar.",
+    "empty": "Nadie puede abrir todavía tus currículums por un enlace. Pulsa «Compartir» en un perfil para crear uno.",
+    "change": "Cambiar",
+    "search": "Buscar por título",
+    "searchCompany": "Buscar por título o empleado",
+    "nothing": "Ningún enlace coincide con la búsqueda.",
+    "changed": "Modificado: {date}",
+    "initials": "Sin el nombre",
+    "alias": "Se muestra como {alias}",
+    "closed": "No se abre para nadie",
+    "created": "Enlace de un colega"
   },
   "share": {
     "action": "Compartir",

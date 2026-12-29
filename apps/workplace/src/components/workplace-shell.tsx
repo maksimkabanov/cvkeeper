@@ -4,7 +4,7 @@ import {
   Handshake,
   User,
   Users,
-  LayoutTemplate,
+  Link2,
   LogOut,
   Settings,
 } from "lucide-react";
@@ -32,7 +32,7 @@ const AdminSwitch = lazy<ComponentType<{ iconOnly?: boolean }>>(() =>
 
 const navIcons = {
   profiles: User,
-  templates: LayoutTemplate,
+  links: Link2,
   employees: Users,
   offers: Handshake,
 } as const;
@@ -74,7 +74,7 @@ function AccountLink({ className, iconOnly }: { className?: string; iconOnly?: b
 export function WorkplaceShell() {
   const { t } = useTranslation();
   const { isAdmin } = useAuth();
-  const { manages } = useCompany();
+  const { manages, mayEdit } = useCompany();
   // A profile has a way back of its own, and on a phone its fields need the room
   const profile = useMatch("/profiles/:id");
   const offered = useMatch("/profiles/offered/:id");
@@ -86,11 +86,8 @@ export function WorkplaceShell() {
       label: t("workplace.nav.profiles"),
       icon: navIcons.profiles,
     },
-    {
-      route: "/templates",
-      label: t("workplace.nav.templates"),
-      icon: navIcons.templates,
-    },
+    // Who only reads profiles shares none
+    ...(mayEdit ? [{ route: "/links", label: t("workplace.nav.links"), icon: navIcons.links }] : []),
     // Last, so nothing moves when it appears
     ...(manages
       ? [
@@ -123,7 +120,7 @@ export function WorkplaceShell() {
         menu={
           <>
             {/* Phones: the sections side by side; wider screens: a column */}
-            <nav className={cn("grid gap-1 p-2 md:flex md:flex-col", manages ? "grid-cols-4" : "grid-cols-2", inEditor && "max-md:hidden")}>
+            <nav className={cn("grid gap-1 p-2 md:flex md:flex-col", manages ? "grid-cols-4" : mayEdit ? "grid-cols-2" : "grid-cols-1", inEditor && "max-md:hidden")}>
               {navItems.map((item) => (
                 <NavLink key={item.route} to={item.route} label={item.label} icon={item.icon} narrow={manages} />
               ))}

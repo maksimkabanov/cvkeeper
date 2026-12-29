@@ -139,6 +139,10 @@ export class ResumeLinksService {
          * Title the profile has now
          */
         profileDataTitle: string;
+        /**
+         * Whose resume it is, in a company; null when nobody is chosen
+         */
+        employeeName: string | null;
         createdAt: string;
         updatedAt: string;
     }> {
@@ -232,6 +236,10 @@ export class ResumeLinksService {
              * Title the profile has now
              */
             profileDataTitle: string;
+            /**
+             * Whose resume it is, in a company; null when nobody is chosen
+             */
+            employeeName: string | null;
             createdAt: string;
             updatedAt: string;
         }>;
@@ -396,6 +404,10 @@ export class ResumeLinksService {
          * Title the profile has now
          */
         profileDataTitle: string;
+        /**
+         * Whose resume it is, in a company; null when nobody is chosen
+         */
+        employeeName: string | null;
         createdAt: string;
         updatedAt: string;
     }> {

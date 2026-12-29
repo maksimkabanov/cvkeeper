@@ -91,7 +91,7 @@
     "title": "Workplace",
     "nav": {
       "profiles": "Profiles",
-      "templates": "Templates",
+      "links": "Links",
       "account": "Account"
     },
     "profiles": {
@@ -813,14 +813,8 @@
     "compare": "Compare templates",
     "chosen": "Chosen",
     "choose": "Choose",
-    "title": "Templates",
-    "description": "How each template lays out a full resume. The example is made up and fills every field.",
-    "previewTitle": "Template example",
-    "previewFailed": "Could not render the example.",
     "loadFailed": "Could not load the templates",
-    "retry": "Try again",
-    "use": "Use this template",
-    "openProfile": "Open the profile"
+    "retry": "Try again"
   },
   "lists": {
     "loadMore": "Show more",
@@ -1595,6 +1589,21 @@
     "title": "Print",
     "titleOf": "Print: {title}",
     "close": "Close"
+  },
+  "links": {
+    "title": "Links",
+    "description": "Every link to your resumes: who can open it, and what to close.",
+    "company": "Every link to the resumes of the company: who can open it, and what to close.",
+    "empty": "Nobody can open your resumes by a link yet. Press \"Share\" in a profile to make one.",
+    "change": "Change",
+    "search": "Search by title",
+    "searchCompany": "Search by title or employee",
+    "nothing": "No link matches the search.",
+    "changed": "Changed {date}",
+    "initials": "Without the name",
+    "alias": "Shown as {alias}",
+    "closed": "Opens for nobody",
+    "created": "Colleague's link"
   },
   "share": {
     "action": "Share",

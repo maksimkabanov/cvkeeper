@@ -7560,6 +7560,11 @@
             "type": "string",
             "description": "Title the profile has now"
           },
+          "employeeName": {
+            "type": "string",
+            "nullable": true,
+            "description": "Whose resume it is, in a company; null when nobody is chosen"
+          },
           "createdAt": {
             "type": "string",
             "format": "date-time"
@@ -7583,6 +7588,7 @@
           "settings",
           "profileDataId",
           "profileDataTitle",
+          "employeeName",
           "createdAt",
           "updatedAt"
         ]
