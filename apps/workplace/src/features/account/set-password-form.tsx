@@ -1,5 +1,5 @@
 import { useRef, useState, type FormEvent } from "react";
-import { Alert, Button, Checkbox, Group, PasswordInput, Stack, Text, TextInput, Title } from "@mantine/core";
+import { Alert, Button, Checkbox, Group, PasswordInput, Stack, Text, TextInput } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { AuthService } from "@repo/api-client";
 import { PasswordHint } from "@repo/ui/components/password-hint";
@@ -15,7 +15,15 @@ const CODE_LENGTH = 6;
  * The first password of an account made with Google. It is set as a forgotten one is, with a code from an email: an open
  * session alone must not be enough. That ends every session, so this device signs in anew.
  */
-export function SetPasswordForm({ email, onSet }: { email: string; onSet: () => void }) {
+export function SetPasswordForm({
+  email,
+  onSet,
+  onClose,
+}: {
+  email: string;
+  onSet: () => void;
+  onClose: () => void;
+}) {
   const { tr, locale } = useProfileT();
   const [codeSent, setCodeSent] = useState(false);
   const [code, setCode] = useState("");
@@ -60,6 +68,7 @@ export function SetPasswordForm({ email, onSet }: { email: string; onSet: () => 
       await AuthService.authControllerLogin({ email, password, rememberMe: remember }).catch(() => undefined);
       notifications.show({ color: "green", message: tr("account.setPassword.done") });
       onSet();
+      onClose();
     });
 
   const submit = (event: FormEvent) => {
@@ -74,7 +83,6 @@ export function SetPasswordForm({ email, onSet }: { email: string; onSet: () => 
   return (
     <form key={codeSent ? "code" : "start"} onSubmit={submit}>
       <Stack gap="sm">
-        <Title order={2} size="h4">{tr("account.setPassword.title")}</Title>
         {codeSent ? (
           <>
             <Text size="sm" className="break-words">{tr("account.email.codeSent", { email })}</Text>
@@ -112,24 +120,12 @@ export function SetPasswordForm({ email, onSet }: { email: string; onSet: () => 
         )}
         {problem && <Text size="sm" c="red" role="alert">{problem}</Text>}
         <Group>
-          <Button type="submit" loading={busy} disabled={codeSent && (code.length !== CODE_LENGTH || !password)}>
+          <Button type="submit" autoFocus={!codeSent} loading={busy} disabled={codeSent && (code.length !== CODE_LENGTH || !password)}>
             {tr(codeSent ? "account.setPassword.submit" : "account.email.submit")}
           </Button>
-          {codeSent && (
-            <Button
-              variant="subtle"
-              disabled={busy}
-              onClick={() => {
-                setCodeSent(false);
-                setCode("");
-                setPassword("");
-                setAttempted(false);
-                setProblem(undefined);
-              }}
-            >
-              {tr("account.email.cancel")}
-            </Button>
-          )}
+          <Button variant="subtle" disabled={busy} onClick={onClose}>
+            {tr("account.email.cancel")}
+          </Button>
         </Group>
       </Stack>
     </form>

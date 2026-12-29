@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { Button, Stack, Text, Title } from "@mantine/core";
+import { Button } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { Download } from "lucide-react";
 import { AuthService } from "@repo/api-client";
 import { useSaveFile } from "../downloads/save-file-context";
 import { useProfileT } from "../profile-data/i18n";
 import { collectMyData } from "./my-data";
+import { SettingRow } from "./setting-row";
 
 /** Gives the user a file with all their profiles, as the privacy policy promises. */
 export function DownloadMyData() {
@@ -27,12 +28,15 @@ export function DownloadMyData() {
   };
 
   return (
-    <Stack gap="sm" align="flex-start">
-      <Title order={2} size="h4">{tr("account.data.title")}</Title>
-      <Text size="sm">{tr("account.data.description")}</Text>
-      <Button variant="default" leftSection={<Download size={16} />} loading={loading} onClick={() => void download()}>
-        {tr("account.data.download")}
-      </Button>
-    </Stack>
+    <SettingRow
+      title={tr("account.data.title")}
+      action={
+        <Button variant="default" leftSection={<Download size={16} />} loading={loading} onClick={() => void download()}>
+          {tr("account.data.download")}
+        </Button>
+      }
+    >
+      {tr("account.data.description")}
+    </SettingRow>
   );
 }
