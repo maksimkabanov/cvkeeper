@@ -12,7 +12,7 @@ import {
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { FileCheck, FileText, FileX } from "lucide-react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router";
 import { ResumeImportService } from "@repo/api-client";
 import { useAsking } from "../../waiting/use-asking";
 import { asksForImport } from "../../waiting-results/model/results";

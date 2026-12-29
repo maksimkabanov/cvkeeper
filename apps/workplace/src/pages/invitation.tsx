@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router";
 import { notifications } from "@mantine/notifications";
 import { Alert, Button, Center, Group, List, Loader, Paper, Stack, Text, Title } from "@mantine/core";
 import { Check } from "lucide-react";

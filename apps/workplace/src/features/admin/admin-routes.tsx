@@ -1,4 +1,4 @@
-import { Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { Navigate, Route, Routes, useLocation } from "react-router";
 import { ADMIN_SECTIONS } from "./admin-sections";
 import { AdminShell } from "./admin-shell";
 

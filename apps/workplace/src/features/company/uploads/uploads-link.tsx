@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Badge, Button } from "@mantine/core";
 import { Files } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { ResumeUploadsService } from "@repo/api-client";
 import { useProfileT } from "../../profile-data/i18n";
 import { UPLOADS_ROUTE } from "./route";

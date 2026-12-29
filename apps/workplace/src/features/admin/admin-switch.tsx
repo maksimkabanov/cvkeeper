@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router";
 import { Switch } from "@mantine/core";
 import { ShieldCheck } from "lucide-react";
 import { useAuth } from "../../components/auth-guard";

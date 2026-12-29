@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { Link, Outlet, useLocation } from "react-router-dom";
+import { Link, Outlet, useLocation } from "react-router";
 import { Badge, Button, Menu } from "@mantine/core";
 import { ChevronDown } from "lucide-react";
 import { NavLink } from "../../components/nav-link";

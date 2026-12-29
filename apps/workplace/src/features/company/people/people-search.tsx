@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Alert, Button, Stack, Text, Title } from "@mantine/core";
 import { ArrowLeft } from "lucide-react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router";
 import { PeopleService } from "@repo/api-client";
 import { SelectFound } from "../../lists/select-found";
 import { usePageTitle } from "../../page-title/use-page-title";

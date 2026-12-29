@@ -2,7 +2,7 @@ import { memo, useCallback, useMemo, useState, type DragEvent } from "react";
 import { Alert, Anchor, Badge, Button, Card, Center, Checkbox, Group, Loader, MultiSelect, Select, Stack, Text, Title } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { ArrowLeft, Upload } from "lucide-react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router";
 import { EmployeesService } from "@repo/api-client";
 import { PickFile } from "../../../components/pick-file";
 import { usePageTitle } from "../../page-title/use-page-title";

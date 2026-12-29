@@ -1,5 +1,5 @@
 import { lazy, type ReactElement, Suspense } from "react";
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes } from "react-router";
 import { PageLoader } from "./components/page-loader";
 import { EditorRoutes, KnownRole } from "./features/company/company-gate";
 import { INVITATION_ROUTE } from "./features/plans/model/invitation";

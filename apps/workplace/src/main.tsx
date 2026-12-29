@@ -1,6 +1,7 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
-import { createBrowserRouter, RouterProvider } from "react-router-dom";
+import { createBrowserRouter } from "react-router";
+import { RouterProvider } from "react-router/dom";
 import { ModalsProvider } from "@mantine/modals";
 import { Notifications } from "@mantine/notifications";
 import { I18nProvider, type Dictionary } from "@repo/i18n";
@@ -32,7 +33,6 @@ applyLanguage(locale);
 // A data router: only this kind can hold back a navigation (`useUnsavedChanges`).
 const router = createBrowserRouter([{ path: "*", element: <App />, errorElement: <ErrorPage /> }], {
   basename: "/workplace",
-  future: { v7_relativeSplatPath: true },
 });
 
 const app = (dictionary: Dictionary) => (
@@ -47,7 +47,7 @@ const app = (dictionary: Dictionary) => (
         <ModalsProvider modalProps={QUESTIONS}>
           {/* Above the feedback button, which is in the same corner */}
           <Notifications position="bottom-right" styles={{ root: { marginBottom: 56 } }} />
-          <RouterProvider router={router} future={{ v7_startTransition: true }} />
+          <RouterProvider router={router} />
         </ModalsProvider>
       </ThemedApp>
     </I18nProvider>

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { Button, Group, Text } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { CircleAlert, CircleCheck, LoaderCircle } from "lucide-react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router";
 import { cn } from "@repo/ui/lib/utils";
 import { TAILOR_MANY_ROUTE } from "../company/tailoring/route";
 import { UPLOADS_ROUTE } from "../company/uploads/route";

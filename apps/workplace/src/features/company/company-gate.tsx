@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Navigate, Outlet, useParams } from "react-router-dom";
+import { Navigate, Outlet, useParams } from "react-router";
 import { Alert, Button, Center, Loader } from "@mantine/core";
 import { useProfileT } from "../profile-data/i18n";
 import { useCompany } from "./use-company";

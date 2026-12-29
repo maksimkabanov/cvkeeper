@@ -14,7 +14,7 @@ import { PageLoader } from "./page-loader";
 import { ShellFrame } from "./shell-frame";
 import { SideLink } from "./side-link";
 import { useSignOut } from "./use-sign-out";
-import { Outlet, useMatch } from "react-router-dom";
+import { Outlet, useMatch } from "react-router";
 import { useTranslation } from "@repo/i18n";
 import { NotificationBell } from "../features/company/notification-bell";
 import { useCompany } from "../features/company/use-company";

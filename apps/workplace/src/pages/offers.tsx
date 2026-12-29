@@ -1,4 +1,4 @@
-import { useParams } from "react-router-dom";
+import { useParams } from "react-router";
 import { CompanyGate } from "../features/company/company-gate";
 import { OfferList } from "../features/company/offers/offer-list";
 import { OfferEditor } from "../features/company/offers/offer-page";

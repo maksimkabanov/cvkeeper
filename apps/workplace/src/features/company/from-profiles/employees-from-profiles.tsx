@@ -3,7 +3,7 @@ import { flushSync } from "react-dom";
 import { Alert, Anchor, Button, Card, Center, Checkbox, Group, Loader, Stack, Text, TextInput, Title } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { ArrowLeft } from "lucide-react";
-import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate } from "react-router";
 import { EmployeesService } from "@repo/api-client";
 import { usePageTitle } from "../../page-title/use-page-title";
 import { usePlanOffer } from "../../plans/offer-context";

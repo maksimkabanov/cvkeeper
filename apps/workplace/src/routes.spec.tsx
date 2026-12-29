@@ -3,7 +3,7 @@ import { I18nProvider } from "@repo/i18n";
 import { type ReactElement, Suspense } from "react";
 import { Writable } from "node:stream";
 import { renderToPipeableStream, renderToString } from "react-dom/server";
-import { MemoryRouter, Outlet, Route, Routes } from "react-router-dom";
+import { MemoryRouter, Outlet, Route, Routes } from "react-router";
 import { describe, expect, it } from "vitest";
 import { AuthContext, type AuthContextValue } from "./components/auth-guard";
 import AdminRoutes from "./features/admin/admin-routes";

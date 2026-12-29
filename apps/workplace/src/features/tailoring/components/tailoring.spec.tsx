@@ -2,7 +2,7 @@ import { MantineProvider } from "@mantine/core";
 import { I18nProvider } from "@repo/i18n";
 import type { ReactElement } from "react";
 import { renderToString } from "react-dom/server";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter } from "react-router";
 import { describe, expect, it } from "vitest";
 import en from "../../../locales/en.json";
 import type { Tailoring } from "../model/edits";

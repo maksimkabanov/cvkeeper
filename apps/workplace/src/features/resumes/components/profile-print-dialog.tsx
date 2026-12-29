@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router";
 import { Alert, Button, Paper, Text } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { ProfileDataService } from "@repo/api-client";

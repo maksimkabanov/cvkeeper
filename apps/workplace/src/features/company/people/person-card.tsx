@@ -1,5 +1,5 @@
 import { Card, Checkbox, Group, Stack, Text } from "@mantine/core";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { useProfileT } from "../../profile-data/i18n";
 import { profileHeading } from "../../profile-data/model/names";
 import { dateOf, lengthOf, type FoundPerson, type FoundProfile, type FoundSkill } from "./search";

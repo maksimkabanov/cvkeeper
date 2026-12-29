@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Navigate } from "react-router-dom";
+import { Navigate } from "react-router";
 import { Alert, Button, Center, Loader, SegmentedControl, Stack, Table, Text, Title } from "@mantine/core";
 import { AdminService } from "@repo/api-client";
 import { useAdminT } from "../features/admin/i18n";

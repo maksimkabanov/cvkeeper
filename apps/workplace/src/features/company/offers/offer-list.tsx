@@ -1,7 +1,7 @@
 import { useCallback, useState, type FormEvent } from "react";
 import { Alert, Badge, Button, Card, Center, Group, Loader, Stack, Text, TextInput, Title } from "@mantine/core";
 import { Plus } from "lucide-react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router";
 import { CompanyLookService, OffersService } from "@repo/api-client";
 import { useInfiniteList } from "../../lists/infinite-list";
 import { LoadMore } from "../../lists/load-more";

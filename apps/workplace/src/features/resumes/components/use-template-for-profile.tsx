@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 import { Alert, Button, Center, Loader, Stack, Text } from "@mantine/core";
 import { ProfileDataService } from "@repo/api-client";
 import type { NamedProfile } from "../../profile-data/components/profile-heading";
