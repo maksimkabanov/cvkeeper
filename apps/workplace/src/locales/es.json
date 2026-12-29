@@ -241,6 +241,7 @@
   },
   "tailor": {
     "title": "Adaptar a una vacante",
+    "short": "Adaptar",
     "description": "La IA compara el perfil con una vacante y propone cambios. Nada cambia hasta que los aceptes y los guardes.",
     "vacancy": "Texto de la vacante",
     "vacancyHint": "Copia la página entera de la vacante: lo importante se encuentra solo.",
@@ -735,7 +736,7 @@
     },
     "page": {
       "photoLink": "La foto es un enlace a otro sitio, así que no aparece en el PDF ni la ven los lectores de un enlace. Sube la foto para que también salga ahí.",
-      "hint": "Haz clic en un texto, una fecha o una etiqueta para cambiarlo. El PDF se verá igual. Los botones junto a una entrada añaden, mueven y quitan.",
+      "hint": "Haz clic en lo que quieras cambiar.",
       "template": "Plantilla y ajustes",
       "edit": "Editar: {name}",
       "back": "Volver a {name}",
