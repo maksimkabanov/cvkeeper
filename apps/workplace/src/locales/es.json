@@ -92,7 +92,8 @@
     "nav": {
       "profiles": "Perfiles",
       "links": "Enlaces",
-      "account": "Cuenta"
+      "account": "Cuenta",
+      "skills": "Habilidades"
     },
     "profiles": {
       "title": "Perfiles de CV",
@@ -1604,6 +1605,41 @@
     "alias": "Se muestra como {alias}",
     "closed": "No se abre para nadie",
     "created": "Enlace de un colega"
+  },
+  "skills": {
+    "title": "Mis habilidades",
+    "description": "Todo lo que sabes, una sola vez para todos tus currículums. Las habilidades de tus perfiles aparecen aquí solas; pulsa una para indicar su nivel.",
+    "add": "Añadir habilidades",
+    "addTo": "Añadir a «{group}»",
+    "addGroup": "Nuevo grupo",
+    "all": "Habilidades",
+    "ungrouped": "Sin grupo",
+    "empty": "Aquí todavía no hay nada. Añade tus habilidades o escríbelas en un perfil: aparecerán aquí.",
+    "emptyGroup": "Este grupo todavía está vacío.",
+    "level": "Nivel",
+    "levels": {
+      "1": "Nociones",
+      "2": "Básico",
+      "3": "Intermedio",
+      "4": "Avanzado",
+      "5": "Experto"
+    },
+    "noLevel": "Sin nivel",
+    "groups": "Grupos",
+    "groupMenu": "Acciones con el grupo «{group}»",
+    "name": "Nombre",
+    "names": "Habilidades",
+    "namesHint": "Pulsa Intro o una coma después de cada una.",
+    "rename": "Cambiar el nombre",
+    "remove": "Quitar de mis habilidades",
+    "removeGroup": "Eliminar el grupo",
+    "removeGroupText": "Se eliminará el grupo «{group}». Sus habilidades siguen en la lista y tus currículums no cambian.",
+    "taken": "Este nombre ya está en la lista.",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "close": "Cerrar",
+    "failed": "No se pudo guardar el cambio. Inténtalo de nuevo.",
+    "loadFailed": "No se pudieron cargar tus habilidades"
   },
   "share": {
     "action": "Compartir",

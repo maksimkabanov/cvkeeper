@@ -92,7 +92,8 @@
     "nav": {
       "profiles": "Profiles",
       "links": "Links",
-      "account": "Account"
+      "account": "Account",
+      "skills": "Skills"
     },
     "profiles": {
       "title": "CV Profiles",
@@ -1604,6 +1605,41 @@
     "alias": "Shown as {alias}",
     "closed": "Opens for nobody",
     "created": "Colleague's link"
+  },
+  "skills": {
+    "title": "My skills",
+    "description": "Everything you know, once for all your resumes. Skills from your profiles come here by themselves; press one to set its level.",
+    "add": "Add skills",
+    "addTo": "Add to “{group}”",
+    "addGroup": "New group",
+    "all": "Skills",
+    "ungrouped": "Without a group",
+    "empty": "Nothing here yet. Add your skills, or name them in a profile: they will appear here.",
+    "emptyGroup": "Nothing in this group yet.",
+    "level": "Level",
+    "levels": {
+      "1": "Basics",
+      "2": "Elementary",
+      "3": "Confident",
+      "4": "Advanced",
+      "5": "Expert"
+    },
+    "noLevel": "No level",
+    "groups": "Groups",
+    "groupMenu": "Actions with the group “{group}”",
+    "name": "Name",
+    "names": "Skills",
+    "namesHint": "Press Enter or a comma after each.",
+    "rename": "Rename",
+    "remove": "Remove from my skills",
+    "removeGroup": "Delete the group",
+    "removeGroupText": "The group “{group}” will be deleted. Its skills stay in the list, and your resumes do not change.",
+    "taken": "This name is in the list already.",
+    "save": "Save",
+    "cancel": "Cancel",
+    "close": "Close",
+    "failed": "Could not save the change. Please try again.",
+    "loadFailed": "Could not load your skills"
   },
   "share": {
     "action": "Share",
