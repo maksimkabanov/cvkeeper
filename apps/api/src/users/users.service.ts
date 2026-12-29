@@ -151,6 +151,8 @@ export class UsersService {
     await tx.job.deleteMany({
       where: { createdById: gone, organizationId: null },
     });
+    // After the jobs, the order in which a job that ends locks both
+    await tx.vacancy.deleteMany({ where: { userId: gone } });
     await tx.userPreferences.deleteMany({ where: { userId: gone } });
     // With what is in the groups
     await tx.skillGroup.deleteMany({ where: { userId: gone } });

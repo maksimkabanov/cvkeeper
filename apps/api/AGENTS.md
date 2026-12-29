@@ -346,8 +346,9 @@ The rules and their reasons are in `docs/roadmap/requests-to-a-language-model.md
   the entry of the evidence), and those after it that `followsOn` marks as unclear without it. Here the notes (`wishes`) are a source of facts
   too, for the sentences the model marks with `fromNotes`. The name is added by `api` and never sent. Several letters stay
   with a profile for `LETTER_KEPT_MS`, which the privacy policy names.
-- The text of a vacancy is kept in the result (`vacancyText`) of edits and letters, as long as these, only for
-  `LetterQueue.lastVacancy`, which the next form starts with. Dismissed edits leave it behind in a job without a profile.
+- `src/vacancies`: `keepVacancy` stores a vacancy in the transaction that ends its job as done, once for each user and text, until
+  the user deletes it; the privacy policy says so. Only its user reads it: never show one to a manager or to another employee.
+  Take the jobs before the vacancies, as the end of a job locks both in this order.
 - Every other paid use of a model spends `aiActions`, `aiAttempts` and a cap of the whole service (`SERVICE_TAILORINGS`), in the
   transaction that adds the job. `TAILOR_TIMEOUT_MS` must stay below `LEASE_SECONDS` of `TailorQueue` and
   `stop_grace_period` of `deploy/docker-compose.yml`.

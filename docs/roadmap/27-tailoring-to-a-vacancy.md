@@ -111,7 +111,9 @@ claims ("led", "designed") cannot be found by code: the card shows the evidence 
   7 days, or until the next ones for the same profile. One running request per user, as for parsing.
 - The edits are applied in the workplace to the version they were made for (`updatedAt`). If the profile changed
   meanwhile, edits whose old text is still there remain and the others are marked as outdated.
-- The text of the vacancy is kept with the edits, so that a letter needs no second paste. It is no record of its own; that comes with tracking which resume went where (later ideas).
+- The vacancy is a record of its own (`/api/vacancies`), made when its edits or a letter are ready and kept until the user deletes it,
+  so that a letter or edits of another profile need no second paste. It names the profiles the edits were saved into. Decided on
+  2026-12-29: no statuses of an application and no reminders until people ask, as there are whole services for that.
 - **Limits:** a metric of its own, AI actions, 3 in 30 days on Free as a first draft, plus a daily cap on attempts.
 - **Model:** Claude Sonnet 5.6. On 20 made-up pairs of profile and vacancy (`pnpm --filter api compare:tailoring`) neither it nor
   Claude Haiku 5.5 claimed a fact the profile lacks. Sonnet brought out 20 of 21 facts that were easy to miss, Haiku 16, and
@@ -158,4 +160,5 @@ privacy policy are done. Both are off unless `api` has a key of the model: the p
 the site (`home`, `tailoring`, `about` and the features) name them as something one can use.
 
 1. The limit of AI actions opens the plans, as the limit of files does: `PlanRequestSource` needs a value of its own for it.
-2. Later, by what people do: reordering bullets and sections, a vacancy kept as a record.
+2. The page "Vacancies" of the workplace: the list, and edits or a letter from a kept vacancy.
+3. Later, by what people do: reordering bullets and sections.

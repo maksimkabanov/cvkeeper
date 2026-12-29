@@ -31,6 +31,7 @@ import type {
   TailoringConflictDto,
   TailoringJobDto,
 } from './dto/tailoring.dto';
+import { keepVacancy } from '../vacancies/keep-vacancy';
 import { profileForModel } from './profile-for-model';
 import type {
   Tailoring,
@@ -77,8 +78,10 @@ type ForVersion = { profileUpdatedAt: string };
 
 export type ClaimedTailoring = Run & { input: TailoringInput & ForVersion };
 
-/** `vacancyText`: for the next request about the same vacancy, see `LetterQueue.lastVacancy`. */
-export type StoredTailoring = Tailoring & ForVersion & { vacancyText?: string };
+export type StoredTailoring = Tailoring & ForVersion;
+
+/** The edits, with the vacancy they are for while the user keeps it. */
+type TailoringOf = StoredTailoring & { vacancyId?: string };
 
 export const conflict = (
   code: TailoringConflictDto['code'],
@@ -381,10 +384,7 @@ export class TailorQueue extends JobQueue {
     return Math.ceil((turns * this.usualMs) / 1000);
   }
 
-  async result(
-    userId: string,
-    id: string,
-  ): Promise<(Tailoring & ForVersion) | undefined> {
+  async result(userId: string, id: string): Promise<TailoringOf | undefined> {
     const job = await this.prisma.job.findFirst({
       where: {
         id,
@@ -394,11 +394,14 @@ export class TailorQueue extends JobQueue {
         // A manager may be none any more
         profile: await this.access.tailorable(userId),
       },
-      select: { result: true },
+      select: { result: true, vacancyId: true },
     });
     if (!job) return undefined;
-    const { vacancyText: _text, ...edits } = job.result as StoredTailoring;
-    return edits;
+    const { result, vacancyId } = job;
+    return {
+      ...(result as StoredTailoring),
+      ...(vacancyId && { vacancyId }),
+    };
   }
 
   claim(): Promise<ClaimedTailoring | undefined> {
@@ -413,45 +416,14 @@ export class TailorQueue extends JobQueue {
     { input, ...run }: ClaimedTailoring,
     tailoring: Tailoring,
   ): Promise<boolean> {
-    const { profileUpdatedAt, vacancy: vacancyText } = input;
-    const result: StoredTailoring = {
-      ...tailoring,
-      profileUpdatedAt,
-      vacancyText,
-    };
+    const { profileUpdatedAt, vacancy } = input;
+    const result: StoredTailoring = { ...tailoring, profileUpdatedAt };
     // A model may write what the database refuses, after it has been paid
-    return this.finishDone(run, {
-      result: storable(result) as Prisma.InputJsonObject,
-    });
-  }
-
-  /**
-   * Forgets the edits, but not the vacancy: who has saved them may want a letter
-   * next. Without its profile no other query finds the job, and it expires.
-   */
-  override async dismiss(userId: string, id: string): Promise<boolean> {
-    const edited = {
-      id,
-      createdById: userId,
-      type: TYPE,
-      status: JobStatus.DONE,
-      profileDataId: { not: null },
-    };
-    const job = await this.prisma.job.findFirst({
-      where: edited,
-      select: { result: true },
-    });
-    const vacancyText = (job?.result as StoredTailoring | undefined)
-      ?.vacancyText;
-    if (vacancyText === undefined) return super.dismiss(userId, id);
-    const [{ count }] = await this.prisma.$transaction([
-      this.prisma.job.updateMany({
-        where: edited,
-        data: { result: { vacancyText }, profileDataId: null },
-      }),
-      this.prisma.job.deleteMany({ where: { tailoringId: id } }),
-    ]);
-    return count > 0;
+    return this.finishDone(
+      run,
+      { result: storable(result) as Prisma.InputJsonObject },
+      (tx) => keepVacancy(tx, run.id, { ...tailoring.vacancy, text: vacancy }),
+    );
   }
 
   /** Ends the job without edits and gives the use back to the user. */

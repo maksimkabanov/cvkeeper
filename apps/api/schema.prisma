@@ -47,6 +47,7 @@ model User {
   notifications Notification[]
   skills        PersonSkill[]
   skillGroups   SkillGroup[]
+  vacancies     Vacancy[]
 }
 
 /// A company. An individual has none.
@@ -291,6 +292,7 @@ model ProfileData {
   notifications Notification[]
   searched      SearchedProfile?
   basedDrafts   ProfileDraft[]
+  vacancies     VacancyProfile[]
 
   /// Lists are paged newest first: `updatedAt desc, id desc` of one user.
   @@index([createdById, updatedAt(sort: Desc), id(sort: Desc)])
@@ -654,6 +656,8 @@ model Job {
   profileDataId  String?
   /// Of a WORD_ANSWERS: its TAILOR, which has one at most and takes it along.
   tailoringId    String?   @unique
+  /// Of a TAILOR or a LETTER that is done: what it was made for.
+  vacancyId      String?
   createdById    String
   /// Of a PARSE from an upload of many files: the company, whose managers
   /// decide together what becomes of it. Empty in every other job.
@@ -676,6 +680,7 @@ model Job {
   profile      ProfileData?  @relation(fields: [profileDataId], references: [id], onDelete: Cascade)
   tailoring    Job?          @relation("Wording", fields: [tailoringId], references: [id], onDelete: Cascade)
   wording      Job?          @relation("Wording")
+  vacancy      Vacancy?      @relation(fields: [vacancyId], references: [id], onDelete: SetNull)
 
   /// The queue is served oldest first.
   @@index([status, createdAt, id])
@@ -684,6 +689,43 @@ model Job {
   @@index([organizationId])
   @@index([linkId])
   @@index([offerPersonId])
+  @@index([profileDataId])
+  @@index([vacancyId])
+}
+
+/// A vacancy somebody has tailored a profile to or asked a letter for, kept until
+/// they delete it. Only they see it, also in a company.
+model Vacancy {
+  id        String   @id @default(cuid())
+  userId    String
+  /// Of `text`, so that the same vacancy is there once, see `vacancyHash`.
+  hash      String
+  text      String
+  /// As the model read them; may be empty.
+  title     String
+  company   String
+  createdAt DateTime @default(now())
+  /// When edits or a letter were last made for it: the order of the list.
+  usedAt    DateTime
+
+  user     User             @relation(fields: [userId], references: [id], onDelete: Restrict)
+  jobs     Job[]
+  profiles VacancyProfile[]
+
+  @@unique([userId, hash])
+  @@index([userId, usedAt(sort: Desc), id(sort: Desc)])
+}
+
+/// A profile into which the edits for a vacancy were saved: a copy or the same one.
+model VacancyProfile {
+  vacancyId     String
+  profileDataId String
+  savedAt       DateTime @default(now())
+
+  vacancy Vacancy     @relation(fields: [vacancyId], references: [id], onDelete: Cascade)
+  profile ProfileData @relation(fields: [profileDataId], references: [id], onDelete: Cascade)
+
+  @@id([vacancyId, profileDataId])
   @@index([profileDataId])
 }
 
