@@ -840,12 +840,10 @@
       "warn": "Preguntar antes de cambiar un perfil compartido",
       "description": "Los lectores de un enlace ven al instante cada cambio guardado."
     },
-    "ofCompany": {
-      "title": "Cuenta de empresa",
-      "text": "Esta cuenta pertenece a tu empresa. Para cambiar el correo o eliminar la cuenta, habla con ella."
-    },
+    "ofCompany": "Esta cuenta pertenece a tu empresa. Para cambiar el correo o eliminar la cuenta, habla con ella.",
+    "signIn": "Inicio de sesión",
     "email": {
-      "title": "Cambiar el email",
+      "title": "Email",
       "description": "Enviaremos un código a la nueva dirección. El email solo cambia cuando lo introduces. Seguirás con la sesión abierta aquí; en tus otros dispositivos se cerrará en un plazo de 15 minutos. Puedes cambiar tu email una vez cada 30 días.",
       "current": "Email de la cuenta",
       "new": "Nuevo email",
@@ -868,7 +866,8 @@
       "done": "Email cambiado."
     },
     "password": {
-      "title": "Cambiar la contraseña",
+      "title": "Contraseña",
+      "isSet": "Hay una contraseña creada.",
       "description": "Seguirás con la sesión abierta aquí; en tus otros dispositivos se cerrará en un plazo de 15 minutos.",
       "current": "Contraseña actual",
       "new": "Nueva contraseña",
@@ -898,11 +897,12 @@
     },
     "setPassword": {
       "title": "Crear una contraseña",
+      "none": "Inicias sesión con Google y no tienes contraseña.",
       "description": "Inicias sesión con Google y no tienes contraseña. Para crearla, enviaremos un código a tu email. En tus otros dispositivos la sesión se cerrará en un plazo de 15 minutos.",
       "submit": "Crear la contraseña",
       "done": "Contraseña creada.",
-      "beforeEmail": "Para cambiar el email, crea antes una contraseña en la sección de abajo.",
-      "beforeDelete": "Para eliminar la cuenta, crea antes una contraseña en la sección «Crear una contraseña» de esta página. La pedimos para que nadie más pueda eliminar tu cuenta desde tu ordenador.",
+      "beforeEmail": "Para cambiar el email, crea antes una contraseña más abajo.",
+      "beforeDelete": "Para eliminar la cuenta, crea antes una contraseña con el botón «Crear una contraseña» de esta página. La pedimos para que nadie más pueda eliminar tu cuenta desde tu ordenador.",
       "understood": "Entendido"
     },
     "google": {

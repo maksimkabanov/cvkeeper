@@ -840,12 +840,10 @@
       "warn": "Ask before changing a shared profile",
       "description": "Readers of a link see every saved change at once."
     },
-    "ofCompany": {
-      "title": "Company account",
-      "text": "This account belongs to your company. To change its email or delete the account, ask the company."
-    },
+    "ofCompany": "This account belongs to your company. To change its email or delete the account, ask the company.",
+    "signIn": "Sign-in",
     "email": {
-      "title": "Change email",
+      "title": "Email",
       "description": "We will send a code to the new address. Your email changes only after you enter it. You stay signed in here and are signed out on your other devices within 15 minutes. You can change your email once every 30 days.",
       "current": "Account email",
       "new": "New email",
@@ -868,7 +866,8 @@
       "done": "Email changed."
     },
     "password": {
-      "title": "Change password",
+      "title": "Password",
+      "isSet": "A password is set.",
       "description": "You stay signed in here and are signed out on your other devices within 15 minutes.",
       "current": "Current password",
       "new": "New password",
@@ -898,11 +897,12 @@
     },
     "setPassword": {
       "title": "Set a password",
+      "none": "You sign in with Google and have no password.",
       "description": "You sign in with Google and have no password. To set one, we will send a code to your email. You will be signed out on your other devices within 15 minutes.",
       "submit": "Set password",
       "done": "Password set.",
-      "beforeEmail": "To change your email, set a password first, in the section below.",
-      "beforeDelete": "To delete the account, set a password first, in the section “Set a password” of this page. We ask for it so that nobody else at your computer can delete your account.",
+      "beforeEmail": "To change your email, first set a password below.",
+      "beforeDelete": "To delete the account, set a password first, with the button “Set a password” on this page. We ask for it so that nobody else at your computer can delete your account.",
       "understood": "OK"
     },
     "google": {
