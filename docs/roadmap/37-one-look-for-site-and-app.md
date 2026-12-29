@@ -19,4 +19,4 @@ One PR for each:
    hint share one row. On a phone the resume begins in the upper half of the screen.
 3. Account. The plan and the language come first; changing the email and the password opens with a button.
 4. Company. The list of employees begins at the top: adding stays a button, the rarer ways to add go into a menu, and the
-   limit of tailoring for employees leaves the space above the list.
+   limit of tailoring for employees leaves the space above the list. Done.

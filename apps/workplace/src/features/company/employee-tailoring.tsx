@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
-import { Button, Card, Group, NumberInput, Text, Title } from "@mantine/core";
+import { Button, Group, NumberInput, Stack, Text } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { EmployeesService } from "@repo/api-client";
 import { useProfileT } from "../profile-data/i18n";
-import { useCompany } from "./use-company";
+import { Modal } from "../windows/windows";
 
 type EmployeeTailoring = Awaited<ReturnType<typeof EmployeesService.employeesControllerTailoring>>;
 
@@ -25,80 +25,107 @@ export function useEmployeeTailoring() {
   return { tailoring, setTailoring };
 }
 
-/** Lets the owner offer tailoring to employees at the cost of the company; other managers see how it is set. */
-export function EmployeeTailoringCard({
-  tailoring,
-  onChanged,
-}: {
+/** Says how much each employee may tailor at the cost of the company, and opens the setting. Only for the owner. */
+export function EmployeeTailoringSetting(props: {
   tailoring: EmployeeTailoring;
   onChanged: (tailoring: EmployeeTailoring) => void;
 }) {
   const { tr } = useProfileT();
-  const { status } = useCompany();
-  const owns = status?.company?.role === "OWNER";
-  const { available, perEmployee, together } = tailoring;
-  const [value, setValue] = useState<number | string>(perEmployee);
+  const [opened, setOpened] = useState(false);
   const [busy, setBusy] = useState(false);
+  const { available, perEmployee, together } = props.tailoring;
+  const summary = perEmployee === 0 ? "off" : available ? "on" : "sleeps";
+  return (
+    <>
+      <Modal
+        opened={opened}
+        onClose={() => !busy && setOpened(false)}
+        withCloseButton={!busy}
+        title={tr("company.employeeTailoring.title")}
+      >
+        <TailoringForm {...props} busy={busy} onBusy={setBusy} onClose={() => setOpened(false)} />
+      </Modal>
+      <button
+        type="button"
+        aria-haspopup="dialog"
+        onClick={() => setOpened(true)}
+        className="cursor-pointer rounded-sm text-left underline decoration-border underline-offset-4 hover:text-foreground hover:decoration-current pointer-coarse:py-2"
+      >
+        {tr(`company.employeeTailoring.summary.${summary}`, { count: perEmployee, days: together.days })}
+      </button>
+    </>
+  );
+}
 
-  // Nothing to tell a manager who cannot switch it on
-  if (!owns && perEmployee === 0) return null;
+/** It starts anew with every opening of the window, which takes it away when it closes. */
+function TailoringForm({
+  tailoring: { available, perEmployee, together },
+  onChanged,
+  busy,
+  onBusy,
+  onClose,
+}: {
+  tailoring: EmployeeTailoring;
+  onChanged: (tailoring: EmployeeTailoring) => void;
+  busy: boolean;
+  onBusy: (busy: boolean) => void;
+  onClose: () => void;
+}) {
+  const { tr } = useProfileT();
+  const [value, setValue] = useState<number | string>(perEmployee);
 
   const save = async () => {
-    setBusy(true);
+    onBusy(true);
     try {
       onChanged(await EmployeesService.employeesControllerSetTailoring({ perEmployee: Number(value) }));
       notifications.show({ color: "green", message: tr("company.employeeTailoring.settingSaved") });
+      onClose();
     } catch {
       notifications.show({ color: "red", message: tr("profiles.errorGeneric") });
     }
-    setBusy(false);
+    onBusy(false);
   };
 
   return (
-    <Card withBorder radius="lg" padding="md">
-      <Title order={2} size="h5">
-        {tr("company.employeeTailoring.title")}
-      </Title>
-      <Text size="sm" c="dimmed" mt={4}>
-        {tr("company.employeeTailoring.description", { limit: together.limit, days: together.days })}
-      </Text>
-      {owns ? (
-        <form
-          onSubmit={(event) => {
-            event.preventDefault();
-            if (value !== "" && !busy) void save();
-          }}
-        >
-          <Group align="flex-end" gap="xs" mt="sm">
-            <NumberInput
-              label={tr("company.employeeTailoring.perEmployee", { days: together.days })}
-              description={tr("company.employeeTailoring.off")}
-              value={value}
-              onChange={setValue}
-              min={0}
-              max={PER_EMPLOYEE_MAX}
-              clampBehavior="strict"
-              allowDecimal={false}
-              allowNegative={false}
-              className="min-w-0 max-w-xs flex-1"
-            />
-            <Button type="submit" variant="default" loading={busy} disabled={value === "" || value === perEmployee}>
-              {tr("profiles.save")}
-            </Button>
-          </Group>
-        </form>
-      ) : (
-        <Text size="sm" mt="sm">
-          {tr("company.employeeTailoring.each", { count: perEmployee, days: together.days })}
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (value !== "" && !busy) void save();
+      }}
+    >
+      <Stack gap="md">
+        <Text size="sm" c="dimmed">
+          {tr("company.employeeTailoring.description", { limit: together.limit, days: together.days })}
         </Text>
-      )}
-      {perEmployee > 0 && (
-        <Text size="sm" mt="sm">
-          {available
-            ? tr("company.employeeTailoring.used", { used: together.used, limit: together.limit })
-            : tr("company.employeeTailoring.sleeps")}
-        </Text>
-      )}
-    </Card>
+        <NumberInput
+          data-autofocus
+          label={tr("company.employeeTailoring.perEmployee", { days: together.days })}
+          description={tr("company.employeeTailoring.off")}
+          value={value}
+          onChange={setValue}
+          min={0}
+          max={PER_EMPLOYEE_MAX}
+          clampBehavior="strict"
+          allowDecimal={false}
+          allowNegative={false}
+          readOnly={busy}
+        />
+        {perEmployee > 0 && (
+          <Text size="sm">
+            {available
+              ? tr("company.employeeTailoring.used", { used: together.used, limit: together.limit })
+              : tr("company.employeeTailoring.sleeps")}
+          </Text>
+        )}
+      </Stack>
+      <Group justify="flex-end" mt="md" gap="xs">
+        <Button variant="default" onClick={onClose} disabled={busy}>
+          {tr("company.cancel")}
+        </Button>
+        <Button type="submit" loading={busy} disabled={value === "" || value === perEmployee}>
+          {tr("profiles.save")}
+        </Button>
+      </Group>
+    </form>
   );
 }
