@@ -105,6 +105,8 @@ holds only what is easy to break without noticing; how a feature works is in the
   changes marked on it (`revision-marks.ts`), are in `ReviewPanes`: compare and render the same `comparedResume`, as the marks count its entries.
 - The bell (`notification-bell.tsx`) is only for accounts of a company. A new kind of notification needs a text in
   `company.bell.types` and an address in `targetOf`.
+- Over the list of employees stand only "Find by skills", "Add employee" and `OtherWaysMenu`, where a new way to add goes, and one
+  row with the search. A setting for all employees is a line beside their number that opens a window.
 - `/api/auth` has the accounts of employees and shows them only to the owner (`useEmployeeAccounts`); the employees and who manages come
   from `api`. After an action on an account load both again. An employee with an account is deleted through `/api/auth`.
 - Several employees are invited one request after another (`inviteAll`), which stops at a limit of the day; those left stay

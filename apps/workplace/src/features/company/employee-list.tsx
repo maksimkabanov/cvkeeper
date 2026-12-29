@@ -17,7 +17,6 @@ import { modals } from "@mantine/modals";
 import { notifications } from "@mantine/notifications";
 import {
   FilePlus,
-  FileSpreadsheet,
   MailPlus,
   MailX,
   Mails,
@@ -45,14 +44,13 @@ import { useResumeLinks } from "../resume-links/links-context";
 import { Modal } from "../windows/windows";
 import { inviteProblemOf, useEmployeeAccounts, type EmployeeAccount, type InviteProblem } from "./employee-accounts";
 import { EmployeeForm } from "./employee-form";
-import { EmployeeTailoringCard, useEmployeeTailoring } from "./employee-tailoring";
+import { EmployeeTailoringSetting, useEmployeeTailoring } from "./employee-tailoring";
 import { findEmployees } from "./employees";
-import { IMPORT_ROUTE } from "./import/route";
 import { statusOfEmployee, type EmployeeStatus } from "./invitations";
 import { InviteForm } from "./invite-form";
 import { InviteMany } from "./invite-many";
+import { OtherWaysButtons, OtherWaysMenu } from "./other-ways-to-add";
 import { doWithEach, sortSelected } from "./selected-employees";
-import { UploadsLink } from "./uploads/uploads-link";
 import { useCompany, type Employee } from "./use-company";
 import { profilesOf } from "./use-employee-filter";
 
@@ -62,7 +60,7 @@ const STATUSES: EmployeeStatus[] = ["none", "noAccount", "invited", "active", "s
 export function EmployeeList() {
   const { tr } = useProfileT();
   usePageTitle(tr("company.employees.title"));
-  const { employees: list, employeesFailed, loadEmployees, changeEmployees } = useCompany();
+  const { employees: list, employeesFailed, loadEmployees, changeEmployees, status: company } = useCompany();
   const { reload: reloadLinks } = useResumeLinks();
   const { offerPlans } = usePlanOffer();
   const navigate = useNavigate();
@@ -343,20 +341,8 @@ export function EmployeeList() {
   );
   const tick = (ids: string[], on: boolean) => setSelected((current) => withItems(current ?? NONE_SELECTED, ids, on));
   const addButton = (
-    <Button leftSection={<Plus size={16} />} onClick={() => openForm(null)} className="max-md:w-full">
+    <Button leftSection={<Plus size={16} />} onClick={() => openForm(null)} className="max-md:grow">
       {tr("company.employees.add")}
-    </Button>
-  );
-
-  const importButton = (
-    <Button
-      component={Link}
-      to={IMPORT_ROUTE}
-      variant="default"
-      leftSection={<FileSpreadsheet size={16} />}
-      className="max-md:w-full"
-    >
-      {tr("company.import.open")}
     </Button>
   );
 
@@ -414,34 +400,38 @@ export function EmployeeList() {
           }}
         />
       </Modal>
-      <Group justify="space-between" align="flex-end" gap="md">
-        <div>
+      <div className="flex justify-between gap-4 max-md:flex-col md:items-end">
+        <div className="min-w-0">
           <Title order={1} size="h2">
             {tr("company.employees.title")}
           </Title>
           {list && (
-            <Text c="dimmed" mt={4}>
-              {tr("company.employees.used", { count: list.items.length, limit: list.limit })}
-            </Text>
+            <Group gap={0} mt={4} className="gap-x-4 text-muted-foreground">
+              <span>{tr("company.employees.used", { count: list.items.length, limit: list.limit })}</span>
+              {tailoring && list.items.length > 0 && company?.company?.role === "OWNER" && (
+                <EmployeeTailoringSetting tailoring={tailoring} onChanged={setTailoring} />
+              )}
+            </Group>
           )}
         </div>
         {items && items.length > 0 && (
-          <Group gap="xs" className="max-md:w-full">
+          <Group gap="xs" className="shrink-0">
             <Button
               component={Link}
               to="/employees/search"
               variant="default"
               leftSection={<UserSearch size={16} />}
-              className="max-md:w-full"
+              classNames={{ root: "max-md:grow", section: "max-md:hidden" }}
             >
               {tr("company.search.open")}
             </Button>
-            <UploadsLink />
-            {importButton}
-            {addButton}
+            <Group gap="xs" wrap="nowrap" className="max-md:grow">
+              {addButton}
+              <OtherWaysMenu />
+            </Group>
           </Group>
         )}
-      </Group>
+      </div>
 
       {!items ? (
         employeesFailed ? (
@@ -457,15 +447,13 @@ export function EmployeeList() {
             </Text>
             <Group justify="center" gap="xs" className="max-md:w-full">
               {addButton}
-              {importButton}
-              <UploadsLink />
+              <OtherWaysButtons />
             </Group>
           </Stack>
         </Card>
       ) : (
         <>
-          {tailoring && <EmployeeTailoringCard tailoring={tailoring} onChanged={setTailoring} />}
-          <Group gap="xs" wrap="nowrap">
+          <Group gap="xs">
             <TextInput
               type="search"
               leftSection={<Search size={16} />}
@@ -473,7 +461,7 @@ export function EmployeeList() {
               aria-label={tr("company.employees.search")}
               value={search}
               onChange={(event) => setSearch(event.currentTarget.value)}
-              className="flex-1"
+              className="min-w-52 flex-1"
             />
             {/* All that can be done with several of them concerns their accounts, which only the owner has */}
             {accounts.owns && (
@@ -482,39 +470,35 @@ export function EmployeeList() {
                 onClick={() => !working && setSelected(selecting ? undefined : NONE_SELECTED)}
               />
             )}
+            {statuses.length > 1 && (
+              <Select
+                aria-label={tr("company.employees.status")}
+                placeholder={tr("company.employees.anyStatus")}
+                data={statuses.map(({ value, count }) => ({
+                  value,
+                  label: `${tr(`company.employees.statuses.${value}`)} (${count})`,
+                }))}
+                clearable
+                value={shownStatus}
+                onChange={(value) => setStatus(value as EmployeeStatus | null)}
+                className="max-md:min-w-36 max-md:flex-1 md:w-48"
+              />
+            )}
+            {uninvited.length > 0 && !selecting && (
+              <Button
+                variant="default"
+                leftSection={<Mails size={16} />}
+                onClick={() => {
+                  setSearch("");
+                  setStatus("none");
+                  setSelected(new Set(uninvited.map(({ id }) => id)));
+                }}
+                className="h-10.5 max-md:grow"
+              >
+                {tr("company.inviteMany.open", { count: uninvited.length })}
+              </Button>
+            )}
           </Group>
-          {(statuses.length > 1 || (uninvited.length > 0 && !selecting)) && (
-            <Group justify="space-between" gap="xs">
-              {statuses.length > 1 && (
-                <Select
-                  aria-label={tr("company.employees.status")}
-                  placeholder={tr("company.employees.anyStatus")}
-                  data={statuses.map(({ value, count }) => ({
-                    value,
-                    label: `${tr(`company.employees.statuses.${value}`)} (${count})`,
-                  }))}
-                  clearable
-                  value={shownStatus}
-                  onChange={(value) => setStatus(value as EmployeeStatus | null)}
-                  className="max-md:w-full"
-                />
-              )}
-              {uninvited.length > 0 && !selecting && (
-                <Button
-                  variant="default"
-                  leftSection={<Mails size={16} />}
-                  onClick={() => {
-                    setSearch("");
-                    setStatus("none");
-                    setSelected(new Set(uninvited.map(({ id }) => id)));
-                  }}
-                  className="max-md:w-full"
-                >
-                  {tr("company.inviteMany.open", { count: uninvited.length })}
-                </Button>
-              )}
-            </Group>
-          )}
           {accounts.failed && (
             <LoadFailed title={tr("company.accounts.loadFailed")} onRetry={() => void accounts.reload()} />
           )}
@@ -645,22 +629,14 @@ function EmployeeRow({
   const until =
     account?.invitedUntil &&
     new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(new Date(account.invitedUntil));
+  // On wide screens the status stands beside the name, on phones below everything
   const person = (
-    <>
+    <span className="flex flex-wrap items-center gap-x-2.5">
       <Text component="span" display="block" fw={600} className="wrap-anywhere">
         {fullName}
       </Text>
-      <Text component="span" display="block" size="sm" c="dimmed" className="wrap-anywhere">
-        {[
-          tr("company.employees.profiles", { count: profiles }),
-          tailored && tr("company.employeeTailoring.count", { count: tailored }),
-          email,
-        ]
-          .filter(Boolean)
-          .join(" · ")}
-      </Text>
       {(manages || status) && (
-        <Group component="span" gap={6} mt={6}>
+        <Group component="span" gap={6} className="max-md:order-last max-md:mt-1.5 max-md:w-full">
           {manages && (
             <Badge component="span" variant="light" tt="none">
               {tr("company.accounts.manager")}
@@ -673,7 +649,16 @@ function EmployeeRow({
           )}
         </Group>
       )}
-    </>
+      <Text component="span" display="block" size="sm" c="dimmed" className="w-full wrap-anywhere">
+        {[
+          tr("company.employees.profiles", { count: profiles }),
+          tailored && tr("company.employeeTailoring.count", { count: tailored }),
+          email,
+        ]
+          .filter(Boolean)
+          .join(" · ")}
+      </Text>
+    </span>
   );
 
   if (selection) {
