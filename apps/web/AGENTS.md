@@ -118,7 +118,7 @@ This version has breaking changes — APIs, conventions, and file structure may 
 
 ## Icon and link previews
 
-- The project has one icon, `app/icon.svg` (the same sign as `components/logo.tsx`). `pnpm --filter web draw:icons` draws
+- The project has one icon, `app/icon.svg` (the same sign as `logo.tsx` of `@repo/ui`). `pnpm --filter web draw:icons` draws
   every other size from it: `favicon.ico`, `apple-icon.png` and the pictures of `app/manifest.ts` (`assets/icons/`). The
   workplace and Swagger UI (through the gateway) show these files: do not add an icon to another app.
 - Emails show `/apple-icon.png`, and mail programs may show `/bimi.svg` (`app/bimi.svg/route.ts`, the sign redrawn by hand in

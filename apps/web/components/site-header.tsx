@@ -5,7 +5,7 @@ import { getTranslations } from "../lib/i18n";
 import { SITE_NAME, signInPath } from "../lib/site";
 import { buttonClass } from "./button-link";
 import { LanguageMenu } from "./language-menu";
-import { Logo } from "./logo";
+import { Logo } from "@repo/ui/components/logo";
 import { MobileMenu } from "./mobile-menu";
 
 export function SiteHeader({ locale }: { locale: Locale }) {

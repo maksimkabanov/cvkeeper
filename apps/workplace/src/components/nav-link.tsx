@@ -25,8 +25,8 @@ export function NavLink({ to, label, icon: Icon, narrow = false, badge }: NavLin
         "flex min-w-0 items-center gap-2 rounded-lg px-3 py-2 text-sm transition-colors max-md:justify-center",
         narrow && "max-md:px-1 max-md:text-xs",
         isActive
-          ? "bg-primary text-primary-foreground"
-          : "text-muted-foreground hover:bg-muted hover:text-foreground",
+          ? "bg-background font-medium text-primary shadow-xs ring-1 ring-border"
+          : "text-muted-foreground hover:bg-primary/10 hover:text-foreground",
       )}
     >
       <Icon className={cn("size-4 shrink-0", narrow && "max-md:hidden")} />

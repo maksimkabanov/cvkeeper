@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ContactText } from "../../../components/contact-text";
-import { Logo } from "../../../components/logo";
+import { Logo } from "@repo/ui/components/logo";
 import { SharedOffer } from "../../../components/shared-offer";
 import { resources } from "../../../lib/i18n";
 import {

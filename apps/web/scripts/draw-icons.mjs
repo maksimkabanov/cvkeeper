@@ -1,5 +1,5 @@
 // Draws `app/favicon.ico`, `app/apple-icon.png` and the pictures of `app/manifest.ts` (`assets/icons/`) from
-// `app/icon.svg`, the sign of the site (`components/logo.tsx`).
+// `app/icon.svg`, the sign of the site (`logo.tsx` of `@repo/ui`).
 //
 // Run it after the sign changes: `pnpm --filter web draw:icons`. It needs the renderer's Chromium (see the root
 // AGENTS.md).
