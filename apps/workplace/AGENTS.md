@@ -277,6 +277,9 @@ holds only what is easy to break without noticing; how a feature works is in the
 - Cover letters (`pages/profile-letter.tsx`) use the same form. What the page shows of the form, the wait and the letters is decided by
   `shownOf`. Copying saves the text too, so what was sent is what is found later. For who may edit (`mayEdit`) only.
 - Both forms start with the vacancy sent last (`useLastVacancy`), never over a text that is typed or edits that are there.
+- The page of vacancies (`pages/vacancies.tsx`, `features/vacancies`) fills itself: the api keeps what was sent. It opens both forms
+  with the id of a vacancy in the state of the address (`forVacancy`), whose text goes before the one sent last. Whatever saves edits
+  into a profile tells the api so (`rememberSaved`), or the page does not name that profile.
 - The form says what is sent to the model: change that text with `profileForModel` of `api` and the privacy policy.
 
 ## Templates, resumes and printing

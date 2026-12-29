@@ -93,7 +93,8 @@
       "profiles": "Profiles",
       "links": "Links",
       "account": "Account",
-      "skills": "Skills"
+      "skills": "Skills",
+      "vacancies": "Vacancies"
     },
     "profiles": {
       "title": "CV Profiles",
@@ -1598,6 +1599,26 @@
     "title": "Print",
     "titleOf": "Print: {title}",
     "close": "Close"
+  },
+  "vacancies": {
+    "title": "Vacancies",
+    "description": "Every vacancy you tailored a resume to or asked a letter for, with what was made for it. Only you see them.",
+    "empty": "Nothing here yet. Press \"Tailor\" in a profile and paste a vacancy: it will stay here.",
+    "loadFailed": "The vacancies could not be loaded",
+    "resumes": "Resumes:",
+    "edits": "Edits to look at:",
+    "letters": "Letters:",
+    "tailor": "Tailor a resume",
+    "letter": "Write a letter",
+    "text": "Text",
+    "textFailed": "The text could not be loaded. Close it and try again.",
+    "chooseToTailor": "Which profile to tailor?",
+    "chooseForLetter": "Which profile is the letter from?",
+    "searchProfiles": "Search profiles",
+    "delete": "Delete",
+    "deleteTitle": "Delete the vacancy?",
+    "deleteText": "Its text will be deleted. The resumes and letters made for it stay.",
+    "deleteFailed": "The vacancy could not be deleted. Please try again."
   },
   "links": {
     "title": "Links",

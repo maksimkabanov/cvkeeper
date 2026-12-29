@@ -1,20 +1,26 @@
 import { useEffect, useState } from "react";
-import { LettersService } from "@repo/api-client";
+import { LettersService, VacanciesService } from "@repo/api-client";
 
-/** The vacancy the user sent last, for edits or a letter, so that nobody pastes it twice. Asked for once `wanted`. */
-export function useLastVacancy(wanted: boolean): string | undefined {
+/**
+ * The vacancy a form starts with, so that nobody pastes it twice: `vacancyId` of the list of vacancies, else the one sent
+ * last for edits or a letter. Asked for once `wanted`.
+ */
+export function useLastVacancy(wanted: boolean, vacancyId?: string): string | undefined {
   const [vacancy, setVacancy] = useState<string>();
   useEffect(() => {
     if (!wanted) return;
     let cancelled = false;
     // Without an answer it is pasted
-    void LettersService.lettersControllerLastVacancy().then(
+    const asked = vacancyId
+      ? VacanciesService.vacanciesControllerOne(vacancyId)
+      : LettersService.lettersControllerLastVacancy();
+    void asked.then(
       ({ text }) => !cancelled && setVacancy(text || undefined),
       () => {},
     );
     return () => {
       cancelled = true;
     };
-  }, [wanted]);
+  }, [wanted, vacancyId]);
   return vacancy;
 }

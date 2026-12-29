@@ -112,7 +112,8 @@ claims ("led", "designed") cannot be found by code: the card shows the evidence 
 - The edits are applied in the workplace to the version they were made for (`updatedAt`). If the profile changed
   meanwhile, edits whose old text is still there remain and the others are marked as outdated.
 - The vacancy is a record of its own (`/api/vacancies`), made when its edits or a letter are ready and kept until the user deletes it,
-  so that a letter or edits of another profile need no second paste. It names the profiles the edits were saved into. Decided on
+  so that a letter or edits of another profile need no second paste. It names the profiles the edits were saved into. The page
+  "Vacancies" (`/vacancies`) lists them and starts edits or a letter from one. Decided on
   2026-12-29: no statuses of an application and no reminders until people ask, as there are whole services for that.
 - **Limits:** a metric of its own, AI actions, 3 in 30 days on Free as a first draft, plus a daily cap on attempts.
 - **Model:** Claude Sonnet 5.6. On 20 made-up pairs of profile and vacancy (`pnpm --filter api compare:tailoring`) neither it nor
@@ -160,5 +161,4 @@ privacy policy are done. Both are off unless `api` has a key of the model: the p
 the site (`home`, `tailoring`, `about` and the features) name them as something one can use.
 
 1. The limit of AI actions opens the plans, as the limit of files does: `PlanRequestSource` needs a value of its own for it.
-2. The page "Vacancies" of the workplace: the list, and edits or a letter from a kept vacancy.
-3. Later, by what people do: reordering bullets and sections.
+2. Later, by what people do: reordering bullets and sections.

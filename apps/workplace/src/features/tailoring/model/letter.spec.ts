@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { shownOf, type LetterSummary, type Opened } from "./letter";
+import { forVacancy } from "../../vacancies/model";
+import { ASKS_FOR_LETTER, openedBy, opensLetter, shownOf, type LetterSummary, type Opened } from "./letter";
 
 const item = (id: string, status: LetterSummary["status"]): LetterSummary => ({ id, status, createdAt: "2026-12-27T10:00:00.000Z" });
 const [done, older, failed, running] = [item("a", "DONE"), item("b", "DONE"), item("f", "FAILED"), item("r", "RUNNING")];
@@ -16,5 +17,17 @@ describe("what the page of letters shows", () => {
     ["an earlier letter after a failure", [failed, done], { id: "a" }, { step: "letter", id: "a" }],
   ])("%s", (_name, items, opened, shown) => {
     expect(shownOf(items, opened)).toEqual(shown);
+  });
+});
+
+describe("what the page of letters opens with", () => {
+  it.each<[string, unknown, Opened]>([
+    ["nothing by its address alone", null, undefined],
+    ["the form when a letter is asked for", ASKS_FOR_LETTER, "form"],
+    ["the form for a kept vacancy", forVacancy("v1"), "form"],
+    ["the letter chosen in the list of vacancies", opensLetter("b"), { id: "b" }],
+    ["nothing by a state of another page", { letterId: 1, vacancyId: null }, undefined],
+  ])("%s", (_name, state, opened) => {
+    expect(openedBy(state)).toEqual(opened);
   });
 });
