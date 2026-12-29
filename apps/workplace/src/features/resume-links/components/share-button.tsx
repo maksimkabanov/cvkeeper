@@ -17,7 +17,7 @@ export function ShareButton({ disabled, ...request }: ShareRequest & { disabled?
         aria-label={label}
         disabled={disabled}
         onClick={() => share(request)}
-        className="shrink-0"
+        className="shrink-0 pointer-coarse:size-10"
       >
         {shared ? <Link2 size={16} /> : <Share2 size={16} />}
       </ActionIcon>

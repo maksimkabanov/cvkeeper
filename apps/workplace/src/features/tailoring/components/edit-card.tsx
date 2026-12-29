@@ -7,9 +7,10 @@ import type { JsonResume } from "../../profile-data/model/types";
 import { entryNameOf, evidenceOf, pathOf, type Decision, type Edit } from "../model/edits";
 import { diffWords, type DiffPart } from "../model/word-diff";
 
+/** As in the examples of the site: struck out, and under the highlighter. */
 const LOOK = {
-  del: "rounded-sm bg-red-100 text-red-800",
-  ins: "rounded-sm bg-green-100 text-green-800 no-underline",
+  del: "text-muted-foreground line-through",
+  ins: "rounded-sm bg-marker box-decoration-clone px-0.5 text-foreground no-underline",
 };
 
 /** Tapped many times in a row on a phone. */
@@ -122,6 +123,7 @@ export function EditCard(props: Props) {
                 <Button
                   size="sm"
                   className={TOUCH}
+                  variant="light"
                   disabled={disabled || !typed.trim()}
                   onClick={() => {
                     onDecide({ accepted: true, text: typed });
@@ -139,7 +141,7 @@ export function EditCard(props: Props) {
                 <Button
                   size="sm"
                   className={TOUCH}
-                  variant={decision?.accepted ? "filled" : "default"}
+                  variant={decision?.accepted ? "light" : "default"}
                   leftSection={<Check size={15} />}
                   aria-pressed={decision?.accepted === true}
                   disabled={disabled}
@@ -161,7 +163,6 @@ export function EditCard(props: Props) {
                   size="sm"
                   className={TOUCH}
                   variant={decision?.accepted === false ? "light" : "default"}
-                  color="gray"
                   leftSection={<X size={15} />}
                   aria-pressed={decision?.accepted === false}
                   disabled={disabled}

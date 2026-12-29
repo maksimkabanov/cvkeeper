@@ -84,7 +84,7 @@ function Worded({ answer, place, disabled, onTake }: WordedProps) {
         </Text>
       </div>
       <div>
-        <Button size="sm" className={TOUCH} disabled={disabled} onClick={onTake}>
+        <Button size="sm" className={TOUCH} variant="light" disabled={disabled} onClick={onTake}>
           {tr("tailor.useWorded")}
         </Button>
       </div>
@@ -190,6 +190,7 @@ function MissingRequirement({ text, places, answer, onAnswer, disabled }: RowPro
         <Button
           size="sm"
           className={TOUCH}
+          variant="light"
           disabled={disabled || !isComplete(places, answer)}
           onClick={() => onAnswer({ ...answer, text: answer.text.trim(), added: true })}
         >

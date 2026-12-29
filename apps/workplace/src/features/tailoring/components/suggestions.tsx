@@ -63,7 +63,7 @@ export function Suggestions(props: Props) {
         </Text>
         <div className="mt-2">{action}</div>
       </div>
-      {changed && <Alert color="yellow">{tr("tailor.changed")}</Alert>}
+      {changed && <Alert color="orange">{tr("tailor.changed")}</Alert>}
       {notes.length > 0 && (
         <Alert color="gray" title={tr("tailor.notes")}>
           <List size="sm" listStyleType="disc">

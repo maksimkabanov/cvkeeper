@@ -30,7 +30,7 @@ export function LetterEditor({ letter, text, onText, saving, onSave, onAnother, 
       <Title order={2} size="h3" className="[overflow-wrap:anywhere]">
         {projectOf(letter) || tr("letter.untitled")}
       </Title>
-      <Alert color="yellow">
+      <Alert color="orange">
         {tr("letter.check")}
         {letter.toCheck.length > 0 && ` ${tr("letter.notInProfile", { names: letter.toCheck.join(", ") })}`}
       </Alert>
@@ -42,7 +42,7 @@ export function LetterEditor({ letter, text, onText, saving, onSave, onAnother, 
         value={text}
         onChange={(event) => onText(event.currentTarget.value)}
       />
-      {clipboard.error && <Alert color="yellow">{tr("letter.copyFailed")}</Alert>}
+      {clipboard.error && <Alert color="orange">{tr("letter.copyFailed")}</Alert>}
       <Group gap="sm">
         <Button
           leftSection={clipboard.copied ? <Check size={16} /> : <Copy size={16} />}

@@ -4,14 +4,14 @@ import { ActionIcon, Alert, Button, Group, List, Paper, SegmentedControl, Stack,
 import { useHotkeys } from "@mantine/hooks";
 import { modals } from "@mantine/modals";
 import { notifications } from "@mantine/notifications";
-import { ArrowLeft, ArrowRight, FileDown } from "lucide-react";
+import { ArrowLeft, ArrowRight, FileDown, LayoutTemplate } from "lucide-react";
 import { ProfileDraftsService } from "@repo/api-client";
 import { PageLoader } from "../components/page-loader";
 import { useSaveFile } from "../features/downloads/save-file-context";
 import { SectionErrorBoundary } from "../features/error-reports/section-error-boundary";
 import { PageEditor, type PageEditorHandle } from "../features/page-editor/components/page-editor";
 import { TOOLBAR_ID } from "../features/page-editor/toolbar-height";
-import { EditorActions, EditorNames } from "../features/profile-editor/editor-toolbar";
+import { DOWNLOAD_FROM, EditorActions, EditorNames } from "../features/profile-editor/editor-toolbar";
 import { toStore } from "../features/profile-editor/snapshot";
 import { useProfileForm } from "../features/profile-editor/use-profile-form";
 import { useProfileSaving } from "../features/profile-editor/use-profile-saving";
@@ -519,7 +519,8 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
                   disabled={jsonDirty || !look.chosen}
                   loading={printing}
                   aria-label={tr("resumeEditor.downloadPdf")}
-                  hiddenFrom="sm"
+                  hiddenFrom={DOWNLOAD_FROM}
+                  className="shrink-0 pointer-coarse:size-10"
                 >
                   <FileDown size={16} />
                 </ActionIcon>
@@ -623,8 +624,9 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
           />
         ) : (
           <>
-            <Group justify="space-between" gap="xs">
+            <Group gap="xs">
               <SegmentedControl
+                className="pointer-coarse:[&_label]:py-2"
                 value={onPage ? "page" : "form"}
                 onChange={(view) => leaveJson(() => show(view === "page" ? "page" : "form", section))}
                 data={[
@@ -633,7 +635,28 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
                 ]}
                 aria-label={tr("profileEditor.view.label")}
               />
-              {owns && <PdfAllowance allowance={allowance} />}
+              {onPage && (
+                // A line of its own under the buttons until there is room beside them
+                <Text size="sm" c="dimmed" className="order-last w-full lg:order-none lg:w-auto lg:px-2">
+                  {tr("profileEditor.page.hint")}
+                </Text>
+              )}
+              <Group gap="xs" ml="auto">
+                {owns && <PdfAllowance allowance={allowance} />}
+                {/* The look is of the company: who proposes changes of the text does not choose it */}
+                {onPage && !proposes && look.chosen && (
+                  <Button
+                    variant="default"
+                    size="xs"
+                    leftSection={<LayoutTemplate size={14} />}
+                    onClick={() => pageEditor.current?.openLook()}
+                    disabled={underReview}
+                    className="max-md:px-2.5 pointer-coarse:h-10"
+                  >
+                    {tr("profileEditor.page.template")}
+                  </Button>
+                )}
+              </Group>
             </Group>
 
             <div className="flex flex-col gap-4 lg:flex-row lg:items-start">
@@ -650,7 +673,7 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
               {onPage ? (
                 <div className={`min-w-0 flex-1 ${underReview ? "opacity-60" : ""}`} inert={underReview}>
                   <SectionErrorBoundary>
-                    <PageEditor key={formVersion} ref={pageEditor} look={look} fixedLook={proposes} startAt={section} onAddSection={addTo} />
+                    <PageEditor key={formVersion} ref={pageEditor} look={look} startAt={section} onAddSection={addTo} />
                   </SectionErrorBoundary>
                 </div>
               ) : (
