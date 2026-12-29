@@ -45,7 +45,7 @@ This repository (`cvkeeper`) is a Turborepo monorepo managed with `pnpm`.
     own against floods. Counters are in memory, keyed by `userId`.
   - `@repo/error-reporting`: Reports unexpected errors of the NestJS services to Sentry without personal data, bundled
     via `tsup` into `dist/` (see [Error reports](#error-reports)).
-  - `@repo/api-client`: Auto-generated API client (`src/generated/**`), plus hand-written `src/refresh-on-unauthorized.ts`
+  - `@repo/api-client`: API client written by its `generate-client.mjs` (`src/generated/**`; the script stops at a form of schema it does not know: teach it that one), plus hand-written `src/core/**`, which sends the requests, and `src/refresh-on-unauthorized.ts`
     (exported as `@repo/api-client/refresh-on-unauthorized`): an axios interceptor that, on a 401, calls `/api/auth/refresh`
     once and retries the request. Tabs take turns through a Web Lock, as a refresh token works once. Frontends install it
     at startup. Also by hand: `src/wait-notice.ts`, what a person who waits for a turn is told, `src/shared-resume.ts` and `src/shared-resume-ahead.ts`, and

@@ -19,7 +19,7 @@
         "@repo/resume-paginator#build"
       ],
       "inputs": [
-        "swagger-config.json",
+        "generate-client.mjs",
         "$TURBO_ROOT$/apps/api/src/**",
         "$TURBO_ROOT$/apps/renderer/src/**",
         "$TURBO_ROOT$/apps/*/tsconfig.json",
@@ -27,7 +27,6 @@
       ],
       "outputs": [
         "src/generated/**",
-        "swagger.json",
         "swagger-api.json",
         "swagger-auth.json",
         "swagger-renderer.json"

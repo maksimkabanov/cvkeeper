@@ -11,19 +11,15 @@
     "./shared-resume-ahead": "./src/shared-resume-ahead.ts",
     "./site-counts": "./src/site-counts.ts",
     "./wait-notice": "./src/wait-notice.ts",
-    "./openapi-schema.json": "./swagger-api.json",
-    "./*": "./src/generated/*"
+    "./openapi-schema.json": "./swagger-api.json"
   },
   "scripts": {
     "build:schemas": "pnpm --filter api generate-swagger && pnpm --filter renderer generate-swagger",
-    "combine": "pnpm exec swagger-combine ./swagger-config.json -o ./swagger.json",
-    "codegen": "openapi --input ./swagger.json --output ./src/generated --client axios",
-    "generate": "pnpm build:schemas && pnpm combine && pnpm codegen",
+    "codegen": "node generate-client.mjs",
+    "generate": "pnpm build:schemas && pnpm codegen",
     "test": "vitest run"
   },
   "devDependencies": {
-    "openapi-typescript-codegen": "^0.31.0",
-    "swagger-combine": "^1.4.0",
     "vitest": "^5.1.2"
   },
   "dependencies": {

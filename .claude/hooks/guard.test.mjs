@@ -109,8 +109,8 @@ test('checks the file tools', () => {
   assert.match(tool('Grep', { pattern: 'x', path: '.env' }), /\.env files/);
   assert.equal(tool('Read', { file_path: '/repo/.env.example' }), null);
   assert.match(tool('Edit', { file_path: '/repo/apps/api/src/generated/dto/a.ts' }), /generated code/);
-  assert.match(tool('Write', { file_path: '/repo/packages/api-client/swagger.json' }), /generated code/);
-  assert.equal(tool('Edit', { file_path: '/repo/packages/api-client/swagger-config.json' }), null);
+  assert.match(tool('Write', { file_path: '/repo/packages/api-client/swagger-auth.json' }), /generated code/);
+  assert.equal(tool('Edit', { file_path: '/repo/packages/api-client/generate-client.mjs' }), null);
   assert.equal(tool('Read', { file_path: '/repo/apps/api/src/generated/dto/a.ts' }), null);
   assert.equal(tool('Edit', { file_path: '/repo/apps/api/src/main.ts' }), null);
 });
