@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { UnstyledButton } from "@mantine/core";
+import { ModalCloseButton, ModalContent, ModalHeader, ModalTitle, UnstyledButton } from "@mantine/core";
 import { cn } from "@repo/ui/lib/utils";
 import { PageLoader } from "../../../components/page-loader";
+import { useProfileT } from "../../profile-data/i18n";
+import { ModalRoot } from "../../windows/windows";
 
 type StripItem = {
   id: string;
@@ -15,6 +17,36 @@ type StripItem = {
 
 /** How much of a column is seen when its name is marked. */
 const IN_SIGHT = 0.6;
+
+/** A window over the whole screen, of the height a `ResumeStrip` needs. */
+export function StripWindow({
+  opened,
+  title,
+  onClose,
+  children,
+}: {
+  opened: boolean;
+  title: string;
+  onClose: () => void;
+  children: ReactNode;
+}) {
+  const { tr } = useProfileT();
+  return (
+    <ModalRoot opened={opened} onClose={onClose} fullScreen>
+      <ModalContent>
+        <div className="flex h-dvh flex-col">
+          <ModalHeader className="shrink-0 border-b border-border/60">
+            <ModalTitle className="min-w-0 flex-1 truncate" fw={600}>
+              {title}
+            </ModalTitle>
+            <ModalCloseButton aria-label={tr("print.close")} />
+          </ModalHeader>
+          {children}
+        </div>
+      </ModalContent>
+    </ModalRoot>
+  );
+}
 
 /**
  * Resumes in a row that scrolls sideways, each scrolling on its own: as many as fit on a wide screen, one on a phone.

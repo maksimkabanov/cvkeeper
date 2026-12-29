@@ -51,6 +51,8 @@ export function useLook(choice: PrintChoice, choose: (next: PrintChoice) => void
     retry: load,
     /** Undefined until the catalog is loaded. */
     chosen: templates && resolveChoice(templates, choice, locale),
+    /** What the renderer takes for the same look with another template. */
+    requestWith: (templateId: string) => templates && resolveChoice(templates, { ...choice, templateId }, locale)?.request,
     chooseTemplate: (templateId: string) => choose({ ...choice, templateId }),
     chooseSetting: <K extends keyof ResumeSettings>(key: K, value: ResumeSettings[K]) =>
       choose({ ...choice, settings: { ...choice.settings, [key]: value } }),
