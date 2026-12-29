@@ -53,7 +53,7 @@ export function WordAnswers({ wording, count, typing, notice, problem, sending, 
             {tr("profiles.pdf.privacyLink")}
           </Anchor>
         </Text>
-        {failure && <Alert color="yellow">{failure}</Alert>}
+        {failure && <Alert color="orange">{failure}</Alert>}
         <Group gap="sm">
           <Button
             size="sm"

@@ -63,9 +63,10 @@ export function EditorNames({
         error={titleMissing ? tr("profileEditor.titleRequired") : undefined}
         aria-label={tr("profiles.titleLabel")}
         readOnly={fixed}
-        className="lg:min-w-0 lg:flex-1"
+        // Wider than the others: it is what tells the profile
+        className="lg:min-w-0 lg:flex-[2]"
         // The toolbar stays on the screen: no more of it than the text needs
-        styles={{ input: { height: 32, minHeight: 32 } }}
+        styles={{ input: { height: 32, minHeight: 32, textOverflow: "ellipsis" } }}
       />
       <div className={ofCompany ? "flex gap-2 lg:contents" : "contents"}>
         <TextInput
@@ -79,7 +80,9 @@ export function EditorNames({
           placeholder={tr(ofCompany ? "company.client.label" : "profiles.projectLabel")}
           aria-label={tr(ofCompany ? "company.client.label" : "profiles.projectLabel")}
           className={ofCompany ? "min-w-0 flex-1" : "lg:min-w-0 lg:flex-1"}
-          styles={{ input: { height: 26, minHeight: 26, color: "var(--mantine-color-dimmed)" } }}
+          styles={{
+            input: { height: 26, minHeight: 26, textOverflow: "ellipsis", color: "var(--mantine-color-dimmed)" },
+          }}
         />
         {Boolean(employees?.items.length) && (
           <EmployeeSelect
@@ -113,6 +116,15 @@ export function EditorNames({
     </div>
   );
 }
+
+/** From here on (Mantine's breakpoint) the toolbar has room for "Download PDF" in words; below it is an icon by the title. */
+export const DOWNLOAD_FROM = "lg";
+
+/** Tapped often on a phone. */
+const TOUCH = "pointer-coarse:h-10";
+const TOUCH_ICON = "pointer-coarse:size-10";
+/** On phones the row has to fit in the toolbar (Mantine's `sm` is Tailwind's `md`). */
+const NO_ICON = "max-md:[&_[data-position=left]]:hidden";
 
 const STATES = {
   unsaved: "profileEditor.unsaved",
@@ -167,7 +179,13 @@ export function EditorActions({
   return (
     <Group gap={6} wrap="nowrap" ml="auto" className="min-w-0 max-w-full">
       {state && (
-        <Badge color={state === "unsaved" ? "orange" : "green"} variant="light" className="min-w-0 shrink">
+        <Badge
+          color={state === "unsaved" ? "orange" : "green"}
+          variant="light"
+          // On phones "Save" says it too, by being there to press or not, and the row has no room for both
+          visibleFrom={state === "sent" ? undefined : "xs"}
+          className="min-w-0 shrink"
+        >
           {tr(STATES[state])}
         </Badge>
       )}
@@ -176,19 +194,11 @@ export function EditorActions({
         {({ onClick: pickJson }) => (
           <Menu position="bottom-end" shadow="md">
             <Menu.Target>
-              <ActionIcon variant="default" size="lg" aria-label={tr("profiles.actions")}>
+              <ActionIcon variant="default" size="lg" aria-label={tr("profiles.actions")} className={TOUCH_ICON}>
                 <MoreHorizontal size={16} />
               </ActionIcon>
             </Menu.Target>
             <Menu.Dropdown>
-              {onTailor && (
-                <Menu.Item
-                  leftSection={<Sparkles size={14} />}
-                  onClick={onTailor}
-                >
-                  {tr("tailor.title")}
-                </Menu.Item>
-              )}
               {onWriteLetter && (
                 <Menu.Item leftSection={<Mail size={14} />} onClick={onWriteLetter}>
                   {tr("letter.title")}
@@ -212,6 +222,18 @@ export function EditorActions({
           </Menu>
         )}
       </PickFile>
+      {onTailor && (
+        <Button
+          variant="light"
+          size="sm"
+          leftSection={<Sparkles size={15} />}
+          onClick={onTailor}
+          aria-label={tr("tailor.title")}
+          className={`min-w-0 ${TOUCH} ${NO_ICON}`}
+        >
+          {tr("tailor.short")}
+        </Button>
+      )}
       {onDownload && (
         <Tooltip label={jsonText?.("editor.finishFirst")} disabled={!jsonDirty}>
           <Button
@@ -221,7 +243,7 @@ export function EditorActions({
             onClick={onDownload}
             disabled={!canDownload}
             loading={downloading}
-            visibleFrom="sm"
+            visibleFrom={DOWNLOAD_FROM}
           >
             {tr("resumeEditor.downloadPdf")}
           </Button>
@@ -243,8 +265,7 @@ export function EditorActions({
             onClick={onSave}
             disabled={!onSave}
             loading={saving}
-            // No icon on phones: the row has to fit in the toolbar (Mantine's `sm` is Tailwind's `md`)
-            className={`${onSaveAsNew ? "rounded-r-none" : ""} max-md:[&_[data-position=left]]:hidden`}
+            className={`${onSaveAsNew ? "rounded-r-none" : ""} ${TOUCH} ${NO_ICON}`}
           >
             {tr(proposes ? "company.propose.send" : "profiles.save")}
           </Button>
@@ -252,13 +273,14 @@ export function EditorActions({
         {onSaveAsNew && <Menu position="bottom-end" shadow="md">
           <Menu.Target>
             <ActionIcon
-              variant="filled"
+              // The main button only together with "Save"
+              variant={onSave ? "filled" : "default"}
               h={36}
               w={28}
               miw={28}
               disabled={!canStore}
               aria-label={tr("profileEditor.saveOptions")}
-              className="rounded-l-none"
+              className="rounded-l-none pointer-coarse:h-10!"
             >
               <ChevronDown size={16} />
             </ActionIcon>

@@ -1,6 +1,5 @@
 import { useImperativeHandle, useRef, useState, type Ref } from "react";
-import { Alert, Button, Group, Stack, Text } from "@mantine/core";
-import { LayoutTemplate } from "lucide-react";
+import { Alert, Button, Stack } from "@mantine/core";
 import { PageLoader } from "../../../components/page-loader";
 import { useResumeDocument } from "../../profile-data/components/resume-form";
 import type { SectionId } from "../../profile-data/components/sections";
@@ -22,6 +21,8 @@ export type PageEditorHandle = {
   showSection: (id: SectionId) => boolean;
   /** Adds an entry to the end of a section; `false` before the page is laid out. */
   addTo: (id: SectionId) => boolean;
+  /** Opens the template and its settings beside the page. */
+  openLook: () => void;
 };
 
 /**
@@ -30,14 +31,11 @@ export type PageEditorHandle = {
  */
 export function PageEditor({
   look: { failed, retry, chosen, chooseTemplate, chooseSetting },
-  fixedLook,
   startAt,
   onAddSection,
   ref,
 }: {
   look: ReturnType<typeof useLook>;
-  /** It is of the company: who proposes changes of the text does not choose it. */
-  fixedLook: boolean;
   /** The section to scroll to once the page is laid out. */
   startAt: SectionId;
   /** Adds the first entry of a section, as the menu of sections does. */
@@ -81,6 +79,12 @@ export function PageEditor({
       }
       return true;
     },
+    openLook: () => {
+      // On phones the page starts so low that the settings would cover all of it
+      const below = (box.current?.getBoundingClientRect().top ?? 0) - toolbarHeight() - 8;
+      if (below > window.innerHeight * 0.3) window.scrollBy({ top: below });
+      setChoosing(true);
+    },
   }));
 
   /** Edits a part of the basics the page does not show yet, under the header until it does. */
@@ -112,30 +116,8 @@ export function PageEditor({
     );
   }
 
-  const openLook = () => {
-    // On phones the page starts so low that the settings would cover all of it
-    const below = (box.current?.getBoundingClientRect().top ?? 0) - toolbarHeight() - 8;
-    if (below > window.innerHeight * 0.3) window.scrollBy({ top: below });
-    setChoosing(true);
-  };
-
   return (
     <Stack gap="sm">
-      <Group justify="space-between" gap="xs">
-        <Text size="sm" c="dimmed">
-          {tr("profileEditor.page.hint")}
-        </Text>
-        {!fixedLook && (
-          <Button
-            variant="default"
-            size="xs"
-            leftSection={<LayoutTemplate size={14} />}
-            onClick={openLook}
-          >
-            {tr("profileEditor.page.template")}
-          </Button>
-        )}
-      </Group>
       {chosen.shown.showPhoto && /^https?:/i.test(content.basics?.image ?? "") && (
         <Alert color="yellow">{tr("profileEditor.page.photoLink")}</Alert>
       )}

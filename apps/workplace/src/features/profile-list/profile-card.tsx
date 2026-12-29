@@ -24,6 +24,9 @@ import type { ProfileDataSummary } from "../profile-data/model/types";
 import { SharedMark } from "../resume-links/components/shared-mark";
 import { useWaitingResults } from "../waiting-results/waiting-results-context";
 
+/** Tapped often on a phone. */
+const TOUCH = "pointer-coarse:h-10";
+
 /** A profile in the list, with what can be done with it. */
 export function ProfileCard({
   profile,
@@ -149,11 +152,6 @@ export function ProfileCard({
                 )}
               </>
             )}
-            {onTailor && (
-              <Menu.Item leftSection={<Sparkles size={14} />} onClick={onTailor}>
-                {tr("tailor.title")}
-              </Menu.Item>
-            )}
             {onTailor && edit && (
               <Menu.Item leftSection={<Mail size={14} />} component={Link} to={`/profiles/${profile.id}/letter`}>
                 {tr("letter.title")}
@@ -197,23 +195,37 @@ export function ProfileCard({
             {tr("profiles.updated", { date: updated })}
           </Text>
         </div>
-        {pdf ? (
-          <Button
-            size="xs"
-            variant="default"
-            leftSection={<FileDown size={14} />}
-            onClick={pdf.onDownload}
-            loading={pdf.loading}
-            disabled={pdf.disabled}
-            className="shrink-0"
-          >
-            {tr("resumeEditor.downloadPdf")}
-          </Button>
-        ) : (
-          <Button size="xs" variant="default" leftSection={<Printer size={14} />} onClick={onPrint}>
-            {tr("print.open")}
-          </Button>
-        )}
+        <Group gap="xs" wrap="nowrap" className="shrink-0">
+          {onTailor && (
+            <Button
+              size="xs"
+              variant="light"
+              leftSection={<Sparkles size={14} />}
+              onClick={onTailor}
+              aria-label={tr("tailor.title")}
+              className={TOUCH}
+            >
+              {tr("tailor.short")}
+            </Button>
+          )}
+          {pdf ? (
+            <Button
+              size="xs"
+              variant="default"
+              leftSection={<FileDown size={14} />}
+              onClick={pdf.onDownload}
+              loading={pdf.loading}
+              disabled={pdf.disabled}
+              className={TOUCH}
+            >
+              {tr("resumeEditor.downloadPdf")}
+            </Button>
+          ) : (
+            <Button size="xs" variant="default" leftSection={<Printer size={14} />} onClick={onPrint} className={TOUCH}>
+              {tr("print.open")}
+            </Button>
+          )}
+        </Group>
       </Group>
     </Card>
   );

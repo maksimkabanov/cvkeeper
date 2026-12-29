@@ -241,6 +241,7 @@
   },
   "tailor": {
     "title": "Tailor to a vacancy",
+    "short": "Tailor",
     "description": "AI compares the profile with a vacancy and suggests edits. Nothing changes until you accept and save them.",
     "vacancy": "Vacancy text",
     "vacancyHint": "Copy the whole page of the vacancy: the important parts are found by themselves.",
@@ -735,7 +736,7 @@
     },
     "page": {
       "photoLink": "The photo is a link to another site, so the PDF and the readers of a link do not get it. Upload the photo itself to have it there too.",
-      "hint": "Click a text, a date or a tag to change it. The PDF will look the same. Buttons beside an entry add, move and remove.",
+      "hint": "Click any text, date or tag to change it.",
       "template": "Template and settings",
       "edit": "Edit: {name}",
       "back": "Back to {name}",

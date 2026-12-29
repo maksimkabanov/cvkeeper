@@ -56,7 +56,7 @@ export function VacancyForm(props: Props) {
     >
       <Stack gap="md">
         {/* The page is at its top after the wait, and the button is below the screen of a phone */}
-        {failure && <Alert color="yellow">{failure}</Alert>}
+        {failure && <Alert color="orange">{failure}</Alert>}
         {many?.field}
         <Textarea
           label={tr("tailor.vacancy")}
@@ -96,10 +96,10 @@ export function VacancyForm(props: Props) {
             {tr("profiles.pdf.privacyLink")}
           </Anchor>
         </Text>
-        {problem && <Alert color="yellow">{problem}</Alert>}
-        {refusal && refusal !== problem && <Alert color="yellow">{refusal}</Alert>}
+        {problem && <Alert color="orange">{problem}</Alert>}
+        {refusal && refusal !== problem && <Alert color="orange">{refusal}</Alert>}
         {tooMany && (
-          <Alert color="yellow" role="status">
+          <Alert color="orange" role="status">
             {tr(room < status.remaining ? "company.tailoring.tooManyToday" : "company.tailoring.tooMany", {
               count: uses,
               remaining: room,

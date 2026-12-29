@@ -10,6 +10,7 @@ holds only what is easy to break without noticing; how a feature works is in the
   into the main bundle.
 - The colours, the font and the sign are those of the site: `@repo/ui` (`styles.css`, `logo.tsx`), and `theme.ts` gives them to
   Mantine. Change them there, in both, and use no colour of your own.
+- The yellow of the highlighter (`bg-marker`) means "changed for you", as on the site: warnings beside such texts are orange.
 - Every page must work on a 375 px phone. Mantine's breakpoints differ from Tailwind's: when one layout switches at a
   breakpoint, show and hide all its parts with the same system's classes.
 - The upper part of a phone's screen is for the content: the menu row is hidden in the profile editor, and signing out is on
