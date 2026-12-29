@@ -121,8 +121,8 @@ describe('the queue of letters (e2e)', () => {
 
     const { items } = await person.letters();
     expect(items).toHaveLength(2);
-    const [{ id, title }] = items;
-    expect(title).toBe('Engineer');
+    const [{ id }] = items;
+    expect(items[0]).toMatchObject({ title: 'Engineer', company: 'Acme' });
     const letter = await person.send('get', `letters/${id}`).expect(200);
     expect(letter.body).toEqual({ id, ...LETTER });
     const text = 'Dear Acme';

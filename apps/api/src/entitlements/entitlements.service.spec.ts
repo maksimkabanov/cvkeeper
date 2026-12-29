@@ -2,7 +2,7 @@ import { Test } from '@nestjs/testing';
 import type { Prisma } from '../generated/client';
 import { PrismaService } from '../prisma.service';
 import { Entitlements, SERVICE_LIMITS_ID } from './entitlements.service';
-import type { PlanLimits } from './plans';
+import { INDIVIDUAL_PLANS, type PlanLimits } from './plans';
 
 /** A user whose earlier account of the same email was deleted. */
 const ACCOUNT = { userId: 'user-2', limitsId: 'user-1' };
@@ -64,6 +64,7 @@ describe('Entitlements', () => {
   const prisma = {
     profileData,
     usageCounter,
+    accountPlan: { findMany: () => Promise.resolve([]) },
     user: { findUnique: () => Promise.resolve(null) },
     employee: { findMany: () => Promise.resolve([]) },
     $executeRaw,
@@ -81,6 +82,13 @@ describe('Entitlements', () => {
     sharedPrints: { limit: 2, days: 1 },
   };
 
+  /** The limits of the free plan, which the user has. */
+  const havePlan = (plan: PlanLimits) =>
+    jest.replaceProperty(INDIVIDUAL_PLANS as Record<string, unknown>, 'FREE', {
+      ...plan,
+      names: 3,
+    });
+
   const spend = () => service.spend(tx, ACCOUNT, 'parses');
 
   beforeEach(async () => {
@@ -90,10 +98,13 @@ describe('Entitlements', () => {
       providers: [Entitlements, { provide: PrismaService, useValue: prisma }],
     }).compile();
     service = moduleRef.get(Entitlements);
-    jest.spyOn(service, 'limitsOf').mockResolvedValue(limits);
+    havePlan(limits);
   });
 
-  afterEach(() => jest.useRealTimers());
+  afterEach(() => {
+    jest.useRealTimers();
+    jest.restoreAllMocks();
+  });
 
   it('allows profiles up to the limit of the plan', async () => {
     profileData.count.mockResolvedValue(1);
@@ -140,12 +151,12 @@ describe('Entitlements', () => {
 
   it('does not count the uses of a day for a month when the plan changes', async () => {
     const daily = { ...limits, parses: { limit: 2, days: 1 } };
-    jest.spyOn(service, 'limitsOf').mockResolvedValue(daily);
+    havePlan(daily);
     await spend();
     await spend();
     await expect(spend()).rejects.toThrow();
 
-    jest.spyOn(service, 'limitsOf').mockResolvedValue(limits);
+    havePlan(limits);
     await expect(service.allowance(ACCOUNT, 'parses')).resolves.toMatchObject({
       remaining: 2,
     });

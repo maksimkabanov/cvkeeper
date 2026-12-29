@@ -165,18 +165,25 @@ export class LetterQueue extends JobQueue {
         id: true,
         status: true,
         problem: true,
-        result: true,
         createdAt: true,
       },
     });
+    // In SQL: the app asks every two seconds, and a letter keeps its vacancy
+    const rows = await this.prisma.$queryRaw<
+      { id: string; title: string; company: string }[]
+    >`
+      SELECT "id", "result" ->> 'title' AS "title",
+        "result" ->> 'company' AS "company"
+      FROM "Job"
+      WHERE "id" = ANY(${jobs.map(({ id }) => id)}) AND "status" = 'DONE'`;
+    const letters = new Map(rows.map(({ id, ...letter }) => [id, letter]));
     return Promise.all(
-      jobs.map(async ({ id, status, problem, result, createdAt }) => {
-        const letter = result as StoredLetter | null;
+      jobs.map(async ({ id, status, problem, createdAt }) => {
         return {
           id,
           status,
           createdAt,
-          ...(letter && { title: letter.title, company: letter.company }),
+          ...letters.get(id),
           ...(problem !== null && {
             problem: problem as TailoringProblem | 'FAILED',
           }),
