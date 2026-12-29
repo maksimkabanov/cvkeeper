@@ -27,6 +27,7 @@ import {
 import type { ResumeSettingsDto } from '../resume-settings/resume-settings.dto';
 import { storableText } from '../storable-text';
 import { UsersService } from '../users/users.service';
+import { DAY_MS } from '../durations';
 import {
   AddOfferPeopleDto,
   CreateOfferDto,
@@ -40,7 +41,6 @@ import {
 } from './offers.dto';
 import { WHO_ANSWERS, whoAnswers } from './who-answers';
 
-const DAY_MS = 24 * 60 * 60 * 1000;
 const DAYS_BY_DEFAULT = 30;
 
 /**

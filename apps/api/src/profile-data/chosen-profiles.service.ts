@@ -24,8 +24,8 @@ import type {
   DuplicateProfilesDto,
   ShareProfilesDto,
 } from './dto/chosen-profiles.dto';
-import { lockProfiles } from './lock-profiles';
-import { ProfileDataService, SAVE_WAIT } from './profile-data.service';
+import { lockProfiles, SAVE_WAIT } from './lock-profiles';
+import { ProfileDataService } from './profile-data.service';
 
 /** Changes many records at once. Those that are as asked already stay untouched. */
 @Injectable()

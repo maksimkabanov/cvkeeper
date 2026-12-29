@@ -1,6 +1,7 @@
 import { ConflictException, UnauthorizedException } from '@nestjs/common';
 
 import { Prisma, Account } from '../generated/client';
+import { isDuplicate } from '../prisma-errors';
 import { normalizeEmail } from './email';
 import { hashEmail } from './email-hash';
 import { PrismaService } from '../prisma.service';
@@ -113,11 +114,6 @@ export async function idsWithLimitsOf(
   });
   return [...new Set([user.id, ...accounts.map(({ id }) => id)])];
 }
-
-/** Whether the database refused a second row with a value that must be unique. */
-export const isDuplicate = (error: unknown): boolean =>
-  error instanceof Prisma.PrismaClientKnownRequestError &&
-  error.code === 'P2002';
 
 /**
  * Turns a violation of the unique `User.email` into a 409. A check before the

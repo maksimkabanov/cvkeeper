@@ -16,6 +16,7 @@ import {
 import { RendererClient } from '../prints/renderer-client';
 import { PrismaService } from '../prisma.service';
 import { UsersService } from '../users/users.service';
+import { isReferenceGone } from '../prisma-errors';
 import {
   CreateResumeLinkDto,
   ResumeLinkDto,
@@ -104,10 +105,7 @@ export class ResumeLinksService {
       return toDto(await making, userId);
     } catch (error) {
       // The profile was deleted between the check and the insert
-      if (
-        error instanceof Prisma.PrismaClientKnownRequestError &&
-        error.code === 'P2003'
-      ) {
+      if (isReferenceGone(error)) {
         throw noProfile();
       }
       throw error;

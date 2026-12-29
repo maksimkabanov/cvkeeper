@@ -7,13 +7,13 @@ import { CodeMailService } from '../mail/code-mail.service';
 import type { MailLanguage } from '../mail/mail-language';
 import { priceOf } from '../plans/plans';
 import { PrismaService } from '../../prisma.service';
+import { DAY_MS } from '../../durations';
 import {
   AddBusinessRequestDto,
   BusinessRequestsPageDto,
   BusinessRequestsQueryDto,
 } from './business-requests.dto';
 
-const DAY_MS = 24 * 60 * 60 * 1000;
 /** Of everyone together in 24 hours: each sends us an email, and a flood of them must end somewhere. */
 export const BUSINESS_REQUESTS_A_DAY = 100;
 

@@ -12,11 +12,11 @@ import {
   MinLength,
 } from 'class-validator';
 
-import { AdminPageQueryDto } from '../admin/admin.dto';
 import { CleanText } from '../clean-text';
 import { NormalizeEmail } from '../email';
 import { BusinessTask, PlanCode } from '../../generated/client';
 import { COMPANY_PLANS } from '../plans/plans';
+import { PageQueryDto } from '../../pagination/pagination';
 
 const LINE_MAX = 200;
 const COMMENT_MAX = 2000;
@@ -101,7 +101,7 @@ export class AddBusinessRequestDto {
 export const BUSINESS_REQUEST_STATES = ['waiting', 'answered'] as const;
 
 /** `?state=&limit=&cursor=` of the list for the admin. */
-export class BusinessRequestsQueryDto extends AdminPageQueryDto {
+export class BusinessRequestsQueryDto extends PageQueryDto {
   @ApiPropertyOptional({
     enum: BUSINESS_REQUEST_STATES,
     description: 'Omit for all of them',

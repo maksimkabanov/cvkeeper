@@ -49,14 +49,21 @@ export class PageQueryDto {
  */
 type Cursor = { updatedAt: Date; id: string };
 
-export function encodeCursor({ updatedAt, id }: Cursor): string {
-  return Buffer.from(JSON.stringify([updatedAt.toISOString(), id])).toString(
-    'base64url',
-  );
-}
+export const encodeCursor = ({ updatedAt, id }: Cursor): string =>
+  encodePosition(updatedAt, id);
 
 /** Reads a cursor from the client; a malformed one gets 400. */
 export function decodeCursor(cursor: string): Cursor {
+  const { time, id } = decodePosition(cursor);
+  return { updatedAt: time, id };
+}
+
+/** The cursor of a list in the order of a time and an id. */
+export const encodePosition = (time: Date, id: string): string =>
+  Buffer.from(JSON.stringify([time.toISOString(), id])).toString('base64url');
+
+/** What `encodePosition` wrote; anything else gets 400. */
+export function decodePosition(cursor: string): { time: Date; id: string } {
   const invalid = () => new BadRequestException('cursor is not valid');
   let parsed: unknown;
   try {
@@ -75,9 +82,9 @@ export function decodeCursor(cursor: string): Cursor {
   ) {
     throw invalid();
   }
-  const updatedAt = new Date(parsed[0]);
-  if (Number.isNaN(updatedAt.getTime())) throw invalid();
-  return { updatedAt, id: parsed[1] };
+  const time = new Date(parsed[0]);
+  if (Number.isNaN(time.getTime())) throw invalid();
+  return { time, id: parsed[1] };
 }
 
 /** What a list query needs: rows to take (one extra) and where to start. */

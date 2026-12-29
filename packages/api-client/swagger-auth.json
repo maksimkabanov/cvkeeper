@@ -838,7 +838,7 @@
             "in": "query",
             "description": "`nextCursor` of the previous page; omit for the first page",
             "schema": {
-              "maxLength": 200,
+              "maxLength": 4000,
               "type": "string"
             }
           },
@@ -1143,7 +1143,7 @@
             "in": "query",
             "description": "`nextCursor` of the previous page; omit for the first page",
             "schema": {
-              "maxLength": 200,
+              "maxLength": 4000,
               "type": "string"
             }
           }
@@ -1191,7 +1191,7 @@
             "in": "query",
             "description": "`nextCursor` of the previous page; omit for the first page",
             "schema": {
-              "maxLength": 200,
+              "maxLength": 4000,
               "type": "string"
             }
           },
@@ -1360,7 +1360,7 @@
             "in": "query",
             "description": "`nextCursor` of the previous page; omit for the first page",
             "schema": {
-              "maxLength": 200,
+              "maxLength": 4000,
               "type": "string"
             }
           }
@@ -1439,7 +1439,7 @@
             "in": "query",
             "description": "`nextCursor` of the previous page; omit for the first page",
             "schema": {
-              "maxLength": 200,
+              "maxLength": 4000,
               "type": "string"
             }
           },

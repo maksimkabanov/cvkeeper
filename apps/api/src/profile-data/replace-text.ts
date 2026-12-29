@@ -1,3 +1,5 @@
+import { isJsonObject } from '../json-object';
+
 /**
  * Find and replace in the text of a JSON Resume document. Pure functions: the
  * service reads the documents, validates the results and stores them.
@@ -78,9 +80,6 @@ const NAME_FIELDS = [
   'language',
   'network',
 ];
-
-const isObject = (value: unknown): value is Json =>
-  typeof value === 'object' && value !== null && !Array.isArray(value);
 
 const WORD_CHAR = /[\p{L}\p{N}\p{M}_]/u;
 
@@ -199,14 +198,14 @@ export function replaceText(
       const at = path ? `${path}.${key}` : key;
       if (SKIPPED.has(at)) {
         result[key] = value;
-      } else if (isObject(value)) {
+      } else if (isJsonObject(value)) {
         result[key] = visitObject(value, at, entry);
       } else if (Array.isArray(value)) {
         if (LINE_LISTS.has(key) || TAG_LISTS.has(key)) {
           result[key] = visitList(value, at, entry, TAG_LISTS.has(key));
         } else {
           result[key] = value.map((item: unknown, index) =>
-            isObject(item)
+            isJsonObject(item)
               ? visitObject(item, `${at}.${index}`, nameOf(item))
               : item,
           );
@@ -228,7 +227,7 @@ export function replaceText(
     return result;
   };
 
-  if (!isObject(content)) return { content, changes };
+  if (!isJsonObject(content)) return { content, changes };
   const result = visitObject(content, '', null);
   mirrorCompanyNames(result, changes);
   return { content: result, changes };
@@ -252,7 +251,7 @@ function mirrorCompanyNames(content: Json, changes: TextChange[]): void {
     const company = (work as Json[])[Number(index)];
     if (typeof company.id !== 'string') continue;
     for (const project of projects as unknown[]) {
-      if (!isObject(project) || project.workId !== company.id) continue;
+      if (!isJsonObject(project) || project.workId !== company.id) continue;
       if (company.name === undefined) delete project.entity;
       else project.entity = company.name;
     }

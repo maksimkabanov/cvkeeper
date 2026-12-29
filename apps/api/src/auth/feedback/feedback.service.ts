@@ -9,13 +9,13 @@ import { FeedbackType } from '../../generated/client';
 import { LimitReachedException } from '../limit-reached';
 import { PrismaService } from '../../prisma.service';
 import { findActiveUser, idsWithLimitsOf } from '../users';
+import { DAY_MS } from '../../durations';
 import {
   AddFeedbackDto,
   FeedbackPageDto,
   FeedbackQueryDto,
 } from './feedback.dto';
 
-const DAY_MS = 24 * 60 * 60 * 1000;
 /** Messages of one user in 24 hours: more than a person writes, too few to flood us. */
 export const FEEDBACK_A_DAY = 10;
 const BROWSER_MAX_LENGTH = 300;

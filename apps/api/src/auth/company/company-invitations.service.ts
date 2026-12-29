@@ -29,17 +29,18 @@ import {
 } from '../limit-reached';
 import { CodeMailService } from '../mail/code-mail.service';
 import type { MailLanguage } from '../mail/mail-language';
+import { isDuplicate } from '../../prisma-errors';
 import { PrismaService } from '../../prisma.service';
 import { TokenService } from '../tokens/token.service';
 import type { AuthSession } from '../types';
 import {
   type ActiveUser,
   asActive,
-  isDuplicate,
   inheritedByEmail,
   limitsIdOf,
   lockActiveUser,
 } from '../users';
+import { DAY_MS, MINUTE_MS } from '../../durations';
 import {
   COMPANY_WAIT,
   forgottenInvitation,
@@ -52,8 +53,6 @@ import {
   SendCompanyInvitationDto,
 } from './company-invitations.dto';
 
-const MINUTE_MS = 60 * 1000;
-const DAY_MS = 24 * 60 * MINUTE_MS;
 /** The email and the privacy policy name it. */
 const INVITATION_TTL_MS = 7 * DAY_MS;
 /** Anyone can make a company, so these keep it from sending mail to the world. */

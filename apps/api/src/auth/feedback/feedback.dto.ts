@@ -10,9 +10,9 @@ import {
   MinLength,
 } from 'class-validator';
 
-import { AdminPageQueryDto } from '../admin/admin.dto';
 import { CleanText } from '../clean-text';
 import { FeedbackType } from '../../generated/client';
+import { PageQueryDto } from '../../pagination/pagination';
 
 export const FEEDBACK_TEXT_MAX_LENGTH = 2000;
 
@@ -59,7 +59,7 @@ export const FEEDBACK_STATES = ['open', 'fixed'] as const;
 export type FeedbackState = (typeof FEEDBACK_STATES)[number];
 
 /** `?state=&limit=&cursor=` of the list for the admin. */
-export class FeedbackQueryDto extends AdminPageQueryDto {
+export class FeedbackQueryDto extends PageQueryDto {
   @ApiPropertyOptional({
     enum: FEEDBACK_STATES,
     description: 'Omit for all of it',

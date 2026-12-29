@@ -42,12 +42,8 @@ import {
   MarkBusinessRequestDto,
 } from '../business-requests/business-requests.dto';
 import { BusinessRequestsService } from '../business-requests/business-requests.service';
-import {
-  AdminPageQueryDto,
-  SetFeaturesDto,
-  UsersPageDto,
-  UsersQueryDto,
-} from './admin.dto';
+import { PageQueryDto } from '../../pagination/pagination';
+import { SetFeaturesDto, UsersPageDto, UsersQueryDto } from './admin.dto';
 import { AdminGuard } from './admin.guard';
 import { AdminService } from './admin.service';
 import { StepsDto, StepsQueryDto } from './steps/steps.dto';
@@ -192,9 +188,7 @@ export class AdminController {
   @ApiOperation({ summary: 'Open requests for paid plans, newest first' })
   @ApiResponse({ status: 200, type: PlanRequestsPageDto })
   @ApiResponse({ status: 403, description: 'The account is not an admin' })
-  planRequestsPage(
-    @Query() query: AdminPageQueryDto,
-  ): Promise<PlanRequestsPageDto> {
+  planRequestsPage(@Query() query: PageQueryDto): Promise<PlanRequestsPageDto> {
     return this.planRequests.page(query);
   }
 
@@ -254,7 +248,7 @@ export class AdminController {
   @ApiResponse({ status: 200, type: PlanInvitationsPageDto })
   @ApiResponse({ status: 403, description: 'The account is not an admin' })
   planInvitationsPage(
-    @Query() query: AdminPageQueryDto,
+    @Query() query: PageQueryDto,
   ): Promise<PlanInvitationsPageDto> {
     return this.invitations.page(query);
   }

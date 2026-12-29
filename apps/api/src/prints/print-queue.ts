@@ -2,9 +2,10 @@ import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import type { Account } from '@repo/common-auth';
 import { Entitlements } from '../entitlements/entitlements.service';
 import { JobStatus, JobType, type Prisma } from '../generated/client';
-import { ACTIVE, JobQueue, type Run } from '../jobs/job-queue';
+import { ACTIVE, JOB_TRANSACTION, JobQueue, type Run } from '../jobs/job-queue';
 import { PrismaService } from '../prisma.service';
 import { UsersService } from '../users/users.service';
+import { DAY_MS } from '../durations';
 import { contentHashOf } from './content-hash';
 import type { PrintJobDto, PrintProblem } from './dto/print-job.dto';
 import type { PrintedPdf } from './renderer-client';
@@ -37,7 +38,7 @@ const RETRY_DELAY_MS = 5_000;
 const WAIT_MAX_MS = 15 * 60 * 1000;
 
 /** The privacy policy promises it. */
-export const PDF_KEPT_MS = 7 * 24 * 60 * 60 * 1000;
+export const PDF_KEPT_MS = 7 * DAY_MS;
 
 /**
  * What a PDF given out again has left at least: a browser inside an app fetches
@@ -127,7 +128,7 @@ export class PrintQueue extends JobQueue {
         return id;
       },
       // Many prints at once wait for a connection instead of failing
-      { maxWait: 15_000, timeout: 15_000 },
+      JOB_TRANSACTION,
     );
   }
 

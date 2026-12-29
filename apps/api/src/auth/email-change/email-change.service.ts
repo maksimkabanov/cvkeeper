@@ -29,9 +29,10 @@ import {
   lockUnchangedUser,
   rethrowTakenEmail,
 } from '../users';
+import { DAY_MS } from '../../durations';
 
 /** How often the email of an account can change: once in this time. */
-const EMAIL_CHANGE_INTERVAL_MS = 30 * 24 * 60 * 60 * 1000;
+const EMAIL_CHANGE_INTERVAL_MS = 30 * DAY_MS;
 
 /** Moves an account to another email, confirmed with a code sent there. */
 @Injectable()

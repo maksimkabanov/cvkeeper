@@ -1,15 +1,16 @@
 import { Injectable } from '@nestjs/common';
 import { Entitlements } from '../entitlements/entitlements.service';
 import { JobStatus, JobType } from '../generated/client';
-import { ACTIVE, JobQueue, type Run } from '../jobs/job-queue';
+import { ACTIVE, JOB_TRANSACTION, JobQueue, type Run } from '../jobs/job-queue';
 import type { ClaimedPrint } from '../prints/print-queue';
 import type { PrintedPdf } from '../prints/renderer-client';
 import { PrismaService } from '../prisma.service';
 import { UsersService } from '../users/users.service';
+import { DAY_MS } from '../durations';
 import type { OpenResume } from './open-resume';
 
 /** The privacy policy promises it. */
-export const SHARED_PDF_KEPT_MS = 7 * 24 * 60 * 60 * 1000;
+export const SHARED_PDF_KEPT_MS = 7 * DAY_MS;
 
 /**
  * A print that failed is not tried again for every reader who asks: long enough
@@ -76,41 +77,38 @@ export class SharedPrintQueue extends JobQueue {
    */
   async add(resume: OpenResume, request: unknown): Promise<void> {
     const { of, ownerId, page } = resume;
-    await this.prisma.$transaction(
-      async (tx) => {
-        // Also makes readers who come together wait for each other
-        await this.users.lockActive(tx, ownerId, { evenStopped: true });
-        // Before its jobs, as closing the link locks them in this order too
-        await resume.lock(tx);
-        const job = await tx.job.findUnique({
-          where: { page },
-          select: { status: true, finishedAt: true },
-        });
-        if (job && !isOldFailure(job)) return;
-        // Earlier versions, which no reader gets any more, and the old failure
-        await tx.job.deleteMany({ where: { ...of, type: TYPE } });
-        const use = await this.entitlements.spend(
-          tx,
-          // The `limitsId` of an individual is not known here, so not their
-          // plan: all of these have the same limit. Of a company it is looked up
-          { userId: ownerId, limitsId: ownerId },
-          'sharedPrints',
-        );
-        await tx.job.create({
-          data: {
-            createdById: ownerId,
-            ...of,
-            page,
-            type: TYPE,
-            fileName: '',
-            file: new Uint8Array(Buffer.from(JSON.stringify(request))),
-            usePeriodStart: use.periodStart,
-            limitsId: use.limitsId,
-          },
-        });
-      },
-      { maxWait: 15_000, timeout: 15_000 },
-    );
+    await this.prisma.$transaction(async (tx) => {
+      // Also makes readers who come together wait for each other
+      await this.users.lockActive(tx, ownerId, { evenStopped: true });
+      // Before its jobs, as closing the link locks them in this order too
+      await resume.lock(tx);
+      const job = await tx.job.findUnique({
+        where: { page },
+        select: { status: true, finishedAt: true },
+      });
+      if (job && !isOldFailure(job)) return;
+      // Earlier versions, which no reader gets any more, and the old failure
+      await tx.job.deleteMany({ where: { ...of, type: TYPE } });
+      const use = await this.entitlements.spend(
+        tx,
+        // The `limitsId` of an individual is not known here, so not their
+        // plan: all of these have the same limit. Of a company it is looked up
+        { userId: ownerId, limitsId: ownerId },
+        'sharedPrints',
+      );
+      await tx.job.create({
+        data: {
+          createdById: ownerId,
+          ...of,
+          page,
+          type: TYPE,
+          fileName: '',
+          file: new Uint8Array(Buffer.from(JSON.stringify(request))),
+          usePeriodStart: use.periodStart,
+          limitsId: use.limitsId,
+        },
+      });
+    }, JOB_TRANSACTION);
   }
 
   async pdf(page: string): Promise<PrintedPdf | undefined> {

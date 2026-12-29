@@ -7,13 +7,13 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 
-import { AdminPageQueryDto } from '../admin/admin.dto';
 import { pageArgs, toPage } from '../admin/paging';
 import { companiesEnabled } from '../../companies/companies-enabled';
 import { companyMembershipsOf } from '../../companies/company-accounts';
 import { PlanInvitation, Prisma } from '../../generated/client';
 import { PrismaService } from '../../prisma.service';
 import { limitsIdOf, lockActiveUser } from '../users';
+import { PageQueryDto } from '../../pagination/pagination';
 import { AccountPlanDto } from './account-plans.dto';
 import { AccountPlansService } from './account-plans.service';
 import { addDuration } from './duration';
@@ -56,7 +56,7 @@ export class PlanInvitationsService {
   }
 
   /** A page of all invitations, newest first. */
-  async page(query: AdminPageQueryDto): Promise<PlanInvitationsPageDto> {
+  async page(query: PageQueryDto): Promise<PlanInvitationsPageDto> {
     const { limit, take, after, orderBy } = pageArgs(query);
     const { items, nextCursor } = toPage(
       await this.prisma.planInvitation.findMany({

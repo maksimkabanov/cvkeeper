@@ -23,6 +23,7 @@ import {
 } from '../generated/client';
 import { tellEmployees } from '../notifications/notify';
 import { Page, PAGE_LIMIT_DEFAULT } from '../pagination/pagination';
+import { SAVE_WAIT } from './lock-profiles';
 import { PrismaService } from '../prisma.service';
 import { storableText } from '../storable-text';
 import { RendererClient } from '../prints/renderer-client';
@@ -58,12 +59,6 @@ import {
 
 const notFound = (id: string) =>
   new NotFoundException(`ProfileData with ID ${id} not found`);
-
-/**
- * A save may wait for the other changes of the user, up to a find and replace
- * (`ReplaceTextService`), instead of failing.
- */
-export const SAVE_WAIT = { maxWait: 15_000, timeout: 25_000 };
 
 const COPY_SUFFIX = ' (copy)';
 
