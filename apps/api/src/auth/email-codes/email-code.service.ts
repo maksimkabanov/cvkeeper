@@ -3,6 +3,7 @@ import { reportError } from '@repo/error-reporting';
 import * as crypto from 'crypto';
 
 import { EmailCode } from '../../generated/client';
+import { keyedHash } from '../keyed-hash';
 import { MailVia } from '../mail/mail.service';
 import { PrismaService } from '../../prisma.service';
 import { ActiveUser, idsWithLimitsOf, lockUnchangedUser } from '../users';
@@ -46,7 +47,7 @@ export const EMAIL_CODE_PATTERN = /^\d{6}$/;
 /**
  * One-time 6-digit codes sent by email (email verification, password reset,
  * email change).
- * Only a SHA-256 hash is stored; a new code replaces the previous one.
+ * Only a keyed hash is stored; a new code replaces the previous one.
  */
 @Injectable()
 export class EmailCodeService {
@@ -252,9 +253,6 @@ export class EmailCodeService {
   }
 
   private hash(userId: string, purpose: EmailCodePurpose, code: string) {
-    return crypto
-      .createHash('sha256')
-      .update(`${userId}:${purpose}:${code}`)
-      .digest('hex');
+    return keyedHash('cvkeeper email code', `${userId}:${purpose}:${code}`);
   }
 }

@@ -34,7 +34,7 @@ export type LaidOutPage = Document & {
 
 /**
  * The resume as the renderer lays it out on A4 pages, in a sandboxed iframe
- * (scripts only, opaque origin). The page fits itself to the frame width and
+ * (scripts and links in new tabs only, opaque origin). The page fits itself to the frame width and
  * reports its height, which the frame takes. A new document is laid out unseen
  * behind the last one and takes its place when ready, so changes do not flicker.
  *
@@ -115,8 +115,8 @@ export function ResumePreview({
   }, [next, shown]);
 
   /**
-   * Once for a frame: it loads again when a link in the resume is followed, and
-   * the site it leads to must not get the resume.
+   * Once for a frame: should it ever load again, with another site, that site
+   * must not get the resume.
    */
   const fill = (frame: HTMLIFrameElement, html: string) => {
     if (filled.current.has(frame)) return;
@@ -154,7 +154,7 @@ export function ResumePreview({
                   else frames.current.delete(document.version);
                 }}
                 title={title}
-                sandbox="allow-scripts"
+                sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"
                 src={FRAME_URL}
                 onLoad={(event) => fill(event.currentTarget, document.html)}
                 aria-hidden={waiting || undefined}

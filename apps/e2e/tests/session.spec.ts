@@ -5,6 +5,7 @@ import { createProfile, newAccount, signIn, signUp, type Account } from "./accou
 /** Signs up, starts a profile and loses the session with a name typed but not saved. */
 async function loseSessionWhileEditing(page: Page, account: Account): Promise<void> {
   await signUp(page, account);
+  const preview = page.waitForResponse((response) => response.url().endsWith("/api/render/preview"));
   await createProfile(page, "Analyst");
   await page.getByLabel("Full name").fill("Ada Lovelace");
   // The app stores the language of a new account a moment after the sign-up: that request would meet the lost session
@@ -12,6 +13,8 @@ async function loseSessionWhileEditing(page: Page, account: Account): Promise<vo
   await expect
     .poll(async () => ((await (await page.request.get("/api/preferences")).json()) as { language: unknown }).language)
     .toBe("en");
+  // So would the preview, which is asked for a moment after the profile opens
+  await preview;
   await page.context().clearCookies();
   await page.getByRole("button", { name: "Save", exact: true }).click();
   await expect(page.getByRole("dialog", { name: "Your session has ended" })).toBeVisible();

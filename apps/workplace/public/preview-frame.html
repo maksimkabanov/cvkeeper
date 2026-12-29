@@ -13,5 +13,9 @@
     document.open();
     document.write(event.data.html);
     document.close();
+    // The policy of the app lets no other site into this frame: a link opens in a tab of its own
+    const base = document.createElement("base");
+    base.target = "_blank";
+    document.head.prepend(base);
   });
 </script>
