@@ -303,6 +303,8 @@ export function createFakePrisma() {
         'resumeLink',
         'job',
         'userPreferences',
+        'skillGroup',
+        'personSkill',
         'profileRevision',
         'notification',
       ].map((name) => [name, table((data) => ({ id: id(name), ...data }))]),
