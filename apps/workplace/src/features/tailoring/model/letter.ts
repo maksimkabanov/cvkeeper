@@ -1,4 +1,5 @@
 import type { LettersService } from "@repo/api-client";
+import { vacancyOf } from "../../vacancies/model";
 import { isActive } from "../../waiting/use-wait-notice";
 
 export type Letters = Awaited<ReturnType<typeof LettersService.lettersControllerOf>>;
@@ -8,8 +9,23 @@ export type Letter = Awaited<ReturnType<typeof LettersService.lettersControllerL
 /** Goes with the address of the letters: opens the form also when there are letters. */
 export const ASKS_FOR_LETTER = { asksForLetter: true } as const;
 
-export const asksForLetter = (state: unknown): boolean =>
+const asksForLetter = (state: unknown): boolean =>
   typeof state === "object" && state !== null && "asksForLetter" in state;
+
+/** Goes with the address of the letters: opens this one. */
+export const opensLetter = (id: string) => ({ letterId: id });
+
+const letterOf = (state: unknown): string | undefined =>
+  typeof state === "object" && state !== null && "letterId" in state && typeof state.letterId === "string"
+    ? state.letterId
+    : undefined;
+
+/** What the page opens with, by what came with its address. */
+export function openedBy(state: unknown): Opened {
+  if (asksForLetter(state) || vacancyOf(state) !== undefined) return "form";
+  const id = letterOf(state);
+  return id === undefined ? undefined : { id };
+}
 
 /** What the user has opened: the form, a letter, or nothing yet. */
 export type Opened = "form" | { id: string } | undefined;

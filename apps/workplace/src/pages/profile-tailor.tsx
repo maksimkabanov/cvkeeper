@@ -1,11 +1,11 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { Link, Navigate, useNavigate, useParams } from "react-router";
+import { Link, Navigate, useLocation, useNavigate, useParams } from "react-router";
 import { Alert, Anchor, Button, Group, Loader, Paper, Stack, Text, Title } from "@mantine/core";
 import { modals } from "@mantine/modals";
 import { notifications } from "@mantine/notifications";
 import { ArrowLeft } from "lucide-react";
-import { ProfileDataService, ProfileDraftsService, TailoringService } from "@repo/api-client";
+import { ProfileDataService, ProfileDraftsService, TailoringService, VacanciesService } from "@repo/api-client";
 import { PageLoader } from "../components/page-loader";
 import { offeredPath } from "../features/company/offered-profiles";
 import { useCompany } from "../features/company/use-company";
@@ -47,6 +47,7 @@ import { ASKS_FOR_LETTER } from "../features/tailoring/model/letter";
 import { useLastVacancy } from "../features/tailoring/use-last-vacancy";
 import { useProblemText } from "../features/tailoring/use-problem-text";
 import { useUnsavedChanges } from "../features/unsaved/use-unsaved-changes";
+import { vacancyOf } from "../features/vacancies/model";
 import { useAsking } from "../features/waiting/use-asking";
 import { useSeen } from "../features/waiting-results/waiting-results-context";
 import { isActive, useWaitNotice } from "../features/waiting/use-wait-notice";
@@ -65,6 +66,7 @@ function ProfileTailor({ id }: { id: string }) {
   const { tr, locale } = useProfileT();
   usePageTitle(tr("tailor.title"));
   const navigate = useNavigate();
+  const { state } = useLocation();
   const { offerPlans } = usePlanOffer();
   const problemText = useProblemText();
   const { tellNameLimit } = useNameLimit();
@@ -80,8 +82,12 @@ function ProfileTailor({ id }: { id: string }) {
   const [drafts, setDrafts] = useState<Drafts>({});
   const [answers, setAnswers] = useState<Answers>({});
   const [asked, setAsked] = useState(NOTHING_ASKED);
+  /** The one of the list of vacancies the form was opened for, until it is sent. */
+  const [vacancyId, setVacancyId] = useState(() => vacancyOf(state));
   /** The form is open over edits that are there. */
-  const [askingAgain, setAskingAgain] = useState(false);
+  const [askingAgain, setAskingAgain] = useState(vacancyId !== undefined);
+  /** The texts stay until the edits are there, for another try. */
+  const sent = useRef(false);
   const [problem, setProblem] = useState<TailoringProblem>();
   const [wordProblem, setWordProblem] = useState<TailoringProblem>();
   const [busy, setBusy] = useState<"send" | "save" | "word">();
@@ -92,7 +98,10 @@ function ProfileTailor({ id }: { id: string }) {
   const doneId = job?.status === "DONE" ? job.id : undefined;
 
   // Not over edits that are there: another vacancy is asked for then
-  const lastVacancy = useLastVacancy(status !== undefined && (!job || job.status === "FAILED"));
+  const lastVacancy = useLastVacancy(
+    status !== undefined && (vacancyId !== undefined || !job || job.status === "FAILED"),
+    vacancyId,
+  );
   useEffect(() => {
     if (lastVacancy) setAsked((current) => (current.vacancy ? current : { ...current, vacancy: lastVacancy }));
   }, [lastVacancy]);
@@ -133,7 +142,8 @@ function ProfileTailor({ id }: { id: string }) {
         ]);
         if (cancelled) return;
         setReady({ jobId: doneId, tailoring });
-        setAsked(NOTHING_ASKED);
+        if (sent.current) setAsked(NOTHING_ASKED);
+        sent.current = false;
       } catch {
         if (!cancelled) setLoadError("failed");
       }
@@ -193,6 +203,10 @@ function ProfileTailor({ id }: { id: string }) {
       setAnswers({});
       setWordProblem(undefined);
       setAskingAgain(false);
+      sent.current = true;
+      setVacancyId(undefined);
+      // A reload must not open the form over the new edits
+      navigate(`/profiles/${id}/tailor`, { replace: true, state: null });
     } catch (error) {
       setProblem(tailoringProblemOf(error));
       await loadStatus().catch(() => {});
@@ -235,6 +249,12 @@ function ProfileTailor({ id }: { id: string }) {
     navigate(path);
   };
 
+  /** Only for the list of vacancies: what is saved stays saved without it. */
+  const rememberSaved = async (profileId: string) => {
+    if (!tailoring?.vacancyId) return;
+    await VacanciesService.vacanciesControllerAddProfile(tailoring.vacancyId, profileId).catch(() => {});
+  };
+
   const saveCopy = async () => {
     if (!profile || !tailoring || !applied) return;
     let createdId: string | undefined;
@@ -272,6 +292,8 @@ function ProfileTailor({ id }: { id: string }) {
       },
     });
     if (createdId === undefined) return;
+    // The company is not to learn of the vacancy of an employee
+    if (mayEdit) await rememberSaved(createdId);
     notifications.show({
       color: "green",
       message: tr(mayEdit ? "tailor.saved" : "company.employeeTailoring.saved"),
@@ -302,6 +324,7 @@ function ProfileTailor({ id }: { id: string }) {
       }
       return;
     }
+    await rememberSaved(profile.id);
     // Made for the version that is gone; they expire by themselves too
     if (doneId) await TailoringService.tailoringControllerDismiss(doneId).catch(() => {});
     notifications.show({ color: "green", message: tr("tailor.saved") });
@@ -476,7 +499,7 @@ function ProfileTailor({ id }: { id: string }) {
         sending={busy === "send"}
         onSend={() => void send()}
         onCancel={tailoring && (() => setAskingAgain(false))}
-        onClear={!tailoring && lastVacancy && asked.vacancy === lastVacancy ? () => setAsked(NOTHING_ASKED) : undefined}
+        onClear={!tailoring && !vacancyId && lastVacancy && asked.vacancy === lastVacancy ? () => setAsked(NOTHING_ASKED) : undefined}
       />
     );
   };

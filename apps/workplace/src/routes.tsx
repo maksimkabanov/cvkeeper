@@ -36,6 +36,9 @@ const LinksPage = lazy(() =>
 const SkillsPage = lazy(() =>
   loadPage(() => import("./pages/skills").then((page) => ({ default: page.SkillsPage }))),
 );
+const VacanciesPage = lazy(() =>
+  loadPage(() => import("./pages/vacancies").then((page) => ({ default: page.VacanciesPage }))),
+);
 const EmployeesPage = lazy(() =>
   loadPage(() => import("./pages/employees").then((page) => ({ default: page.EmployeesPage }))),
 );
@@ -107,6 +110,15 @@ export function WorkplaceRoutes({ isAdmin, shell }: { isAdmin: boolean; shell: R
             element={
               <KnownRole>
                 <ProfileTailorPage />
+              </KnownRole>
+            }
+          />
+          {/* Their own: employees who tailor have them too */}
+          <Route
+            path="vacancies"
+            element={
+              <KnownRole>
+                <VacanciesPage />
               </KnownRole>
             }
           />
