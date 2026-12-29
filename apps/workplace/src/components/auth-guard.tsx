@@ -10,7 +10,7 @@ import React, {
   useState,
 } from "react";
 import { flushSync } from "react-dom";
-import { Navigate, useLocation, useNavigate } from "react-router-dom";
+import { Navigate, useLocation, useNavigate } from "react-router";
 import { AuthService } from "@repo/api-client";
 import { onSessionLost } from "@repo/api-client/refresh-on-unauthorized";
 import { countSignUpForm } from "@repo/api-client/site-counts";

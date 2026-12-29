@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { Button, Group, Stack, Text } from "@mantine/core";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { useProfileT } from "../profile-data/i18n";
 import { Modal } from "../windows/windows";
 import { LimitContext, type NameRefusal } from "./name-limit-context";

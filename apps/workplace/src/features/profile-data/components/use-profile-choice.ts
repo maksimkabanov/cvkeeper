@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import type { LoadedUntil } from "../../lists/infinite-list";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router";
 import { NONE_SELECTED, withItems, type Selected } from "../../lists/selection";
 import { ANY, choiceAskedOf, choiceOf, choiceState, withChoice, type AskedChoice, type ChoiceAction } from "../model/choice";
 import type { ProfileDataSummary } from "../model/types";

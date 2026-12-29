@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation } from "react-router";
 import { WaitingResultsService } from "@repo/api-client";
 import { useAsking } from "../waiting/use-asking";
 import { isActive } from "../waiting/use-wait-notice";

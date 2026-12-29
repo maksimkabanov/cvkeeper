@@ -3,7 +3,7 @@ import { ActionIcon, Alert, Anchor, Button, Card, Center, Group, Loader, Stack, 
 import { modals } from "@mantine/modals";
 import { notifications } from "@mantine/notifications";
 import { ArrowLeft, Upload as UploadIcon, X } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { ApiError, ResumeUploadsService } from "@repo/api-client";
 import { PickFiles } from "../../../components/pick-file";
 import { usePageTitle } from "../../page-title/use-page-title";

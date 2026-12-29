@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { Anchor, Button, Card, Group, NativeSelect, Stack, Text, Textarea, Title } from "@mantine/core";
 import { Plus } from "lucide-react";
 import { useProfileT } from "../../profile-data/i18n";

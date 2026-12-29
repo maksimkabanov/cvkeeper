@@ -4,7 +4,7 @@ import { useClipboard } from "@mantine/hooks";
 import { modals } from "@mantine/modals";
 import { notifications } from "@mantine/notifications";
 import { ArrowLeft, Check, Copy, ExternalLink, Trash2 } from "lucide-react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router";
 import { OffersService } from "@repo/api-client";
 import { usePageTitle } from "../../page-title/use-page-title";
 import { statusOf } from "../../profile-data/api";

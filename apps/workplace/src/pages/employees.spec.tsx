@@ -1,7 +1,7 @@
 import { MantineProvider } from "@mantine/core";
 import { I18nProvider } from "@repo/i18n";
 import { renderToString } from "react-dom/server";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter } from "react-router";
 import { describe, expect, it, vi } from "vitest";
 import { CompanyContext, type CompanyContextValue } from "../features/company/use-company";
 import { OfferContext } from "../features/plans/offer-context";

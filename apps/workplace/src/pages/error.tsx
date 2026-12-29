@@ -1,5 +1,5 @@
 import { Button, Group, Stack, Text, Title } from "@mantine/core";
-import { useHref } from "react-router-dom";
+import { useHref } from "react-router";
 import { useTranslation } from "@repo/i18n";
 import { usePageTitle } from "../features/page-title/use-page-title";
 

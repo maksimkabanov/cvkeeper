@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { Alert, Button } from "@mantine/core";
 import { RevisionsService } from "@repo/api-client";
 import { useProfileT } from "../profile-data/i18n";

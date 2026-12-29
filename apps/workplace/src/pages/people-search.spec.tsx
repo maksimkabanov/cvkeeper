@@ -1,7 +1,7 @@
 import { MantineProvider } from "@mantine/core";
 import { I18nProvider } from "@repo/i18n";
 import { renderToString } from "react-dom/server";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter } from "react-router";
 import { describe, expect, it } from "vitest";
 import { PersonCard } from "../features/company/people/person-card";
 import type { FoundPerson } from "../features/company/people/search";

@@ -2,7 +2,7 @@ import { useCallback, useState } from "react";
 import { Alert, Button, Stack, Text } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { Handshake, Plus } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 import { OffersService } from "@repo/api-client";
 import { useInfiniteList } from "../../lists/infinite-list";
 import { LoadMore } from "../../lists/load-more";

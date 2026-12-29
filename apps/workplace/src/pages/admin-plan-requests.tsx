@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import { Navigate } from "react-router-dom";
+import { Navigate } from "react-router";
 import { Alert, Button, Center, Loader, Stack, Table, Text, Title } from "@mantine/core";
 import { AdminService } from "@repo/api-client";
 import { useInfiniteList, type FetchPage } from "../features/lists/infinite-list";

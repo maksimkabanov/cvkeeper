@@ -1,6 +1,6 @@
 import { Button, Loader, Text } from "@mantine/core";
 import type { TailoringService } from "@repo/api-client";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { ProfileHeading } from "../../profile-data/components/profile-heading";
 import { useProfileT } from "../../profile-data/i18n";
 import { profileHeading } from "../../profile-data/model/names";

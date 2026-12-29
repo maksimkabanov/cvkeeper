@@ -32,7 +32,7 @@ import {
   UserCheck,
   UserMinus,
   UserX, UserSearch } from "lucide-react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router";
 import { AuthService, EmployeesService, ProfileDataService } from "@repo/api-client";
 import { SelectButton } from "../lists/select-button";
 import { boxOver, hiddenOf, NONE_SELECTED, withItems, type Selected } from "../lists/selection";

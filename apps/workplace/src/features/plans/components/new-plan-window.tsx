@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 import { Button, Group, List, Stack, Text, ThemeIcon } from "@mantine/core";
 import { Check, Gift } from "lucide-react";
 import { Modal } from "../../windows/windows";
