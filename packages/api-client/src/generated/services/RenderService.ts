@@ -23,6 +23,10 @@ export class RenderService {
                  */
                 showSkillLevel?: boolean;
                 /**
+                 * Show the levels of the skills of the person: as words, or as dots, which a parser may not understand. Without it they are not shown
+                 */
+                skillLevelStyle?: 'words' | 'dots';
+                /**
                  * Show how long each job and separate project lasted after its dates
                  */
                 showDuration?: boolean;
@@ -61,6 +65,16 @@ export class RenderService {
                 email?: string;
                 phone?: string;
             };
+            /**
+             * Levels of the skills of the person, shown with `skillLevelStyle` after those the resume names
+             */
+            skillLevels?: Array<{
+                /**
+                 * Every spelling of it, in lower case without spaces, dots, `-` and `_`
+                 */
+                names: Array<string>;
+                level: number;
+            }>;
             /**
              * Mark the elements of the page with the data they show: `data-edit` holds the path of an entry or a list item (`work[0]`, `work[0].highlights[2]`), `data-edit-fields` the fields of it the element shows, separated by spaces. The page looks the same
              */
@@ -108,6 +122,10 @@ export class RenderService {
                  */
                 showSkillLevel?: boolean;
                 /**
+                 * Show the levels of the skills of the person: as words, or as dots, which a parser may not understand. Without it they are not shown
+                 */
+                skillLevelStyle?: 'words' | 'dots';
+                /**
                  * Show how long each job and separate project lasted after its dates
                  */
                 showDuration?: boolean;
@@ -146,6 +164,16 @@ export class RenderService {
                 email?: string;
                 phone?: string;
             };
+            /**
+             * Levels of the skills of the person, shown with `skillLevelStyle` after those the resume names
+             */
+            skillLevels?: Array<{
+                /**
+                 * Every spelling of it, in lower case without spaces, dots, `-` and `_`
+                 */
+                names: Array<string>;
+                level: number;
+            }>;
         },
     ): CancelablePromise<Blob> {
         return __request(OpenAPI, {

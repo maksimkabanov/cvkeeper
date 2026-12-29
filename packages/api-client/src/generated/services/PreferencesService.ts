@@ -34,6 +34,10 @@ export class PreferencesService {
                  */
                 showSkillLevel?: boolean;
                 /**
+                 * Show the levels of the skills of the person: as words, or as dots, which a parser may not understand. Without it they are not shown
+                 */
+                skillLevelStyle?: 'words' | 'dots';
+                /**
                  * Show how long each job and separate project lasted after its dates
                  */
                 showDuration?: boolean;
@@ -99,6 +103,10 @@ export class PreferencesService {
                      * Show the level of each skill after its name
                      */
                     showSkillLevel?: boolean;
+                    /**
+                     * Show the levels of the skills of the person: as words, or as dots, which a parser may not understand. Without it they are not shown
+                     */
+                    skillLevelStyle?: 'words' | 'dots';
                     /**
                      * Show how long each job and separate project lasted after its dates
                      */
