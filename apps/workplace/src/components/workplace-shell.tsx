@@ -1,6 +1,7 @@
 import { type ComponentType, lazy, Suspense } from "react";
 import { cn } from "@repo/ui/lib/utils";
 import {
+  Gauge,
   Handshake,
   User,
   Users,
@@ -33,6 +34,7 @@ const AdminSwitch = lazy<ComponentType<{ iconOnly?: boolean }>>(() =>
 const navIcons = {
   profiles: User,
   links: Link2,
+  skills: Gauge,
   employees: Users,
   offers: Handshake,
 } as const;
@@ -74,7 +76,9 @@ function AccountLink({ className, iconOnly }: { className?: string; iconOnly?: b
 export function WorkplaceShell() {
   const { t } = useTranslation();
   const { isAdmin } = useAuth();
-  const { manages, mayEdit } = useCompany();
+  const { manages, mayEdit, status, checking } = useCompany();
+  // The list is of a person: accounts of companies have none yet
+  const hasSkills = mayEdit && checking !== "loading" && !status?.company;
   // A profile has a way back of its own, and on a phone its fields need the room
   const profile = useMatch("/profiles/:id");
   const offered = useMatch("/profiles/offered/:id");
@@ -88,7 +92,8 @@ export function WorkplaceShell() {
     },
     // Who only reads profiles shares none
     ...(mayEdit ? [{ route: "/links", label: t("workplace.nav.links"), icon: navIcons.links }] : []),
-    // Last, so nothing moves when it appears
+    // Last, so nothing moves when they appear
+    ...(hasSkills ? [{ route: "/skills", label: t("workplace.nav.skills"), icon: navIcons.skills }] : []),
     ...(manages
       ? [
           { route: "/employees", label: t("company.employees.title"), icon: navIcons.employees },
@@ -120,7 +125,7 @@ export function WorkplaceShell() {
         menu={
           <>
             {/* Phones: the sections side by side; wider screens: a column */}
-            <nav className={cn("grid gap-1 p-2 md:flex md:flex-col", manages ? "grid-cols-4" : mayEdit ? "grid-cols-2" : "grid-cols-1", inEditor && "max-md:hidden")}>
+            <nav className={cn("grid gap-1 p-2 md:flex md:flex-col", manages ? "grid-cols-4" : hasSkills ? "grid-cols-3" : mayEdit ? "grid-cols-2" : "grid-cols-1", inEditor && "max-md:hidden")}>
               {navItems.map((item) => (
                 <NavLink key={item.route} to={item.route} label={item.label} icon={item.icon} narrow={manages} />
               ))}

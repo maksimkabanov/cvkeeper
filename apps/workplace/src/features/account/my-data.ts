@@ -1,4 +1,4 @@
-import { ProfileDataService, ProfileDraftsService } from "@repo/api-client";
+import { ProfileDataService, ProfileDraftsService, SkillsService } from "@repo/api-client";
 import { statusOf } from "../profile-data/api";
 import { cleanResume } from "../profile-data/model/document";
 
@@ -51,10 +51,21 @@ export async function collectMyData(account: { name: string; email: string }, no
     const { title, project, comment, updatedAt, content } = record;
     offeredProfiles.push({ title, project, comment, updatedAt, resume: cleanResume(content) });
   }
+  // A 403 is of an account of a company, which has no list
+  const list = await paced(() => SkillsService.skillsControllerFind()).catch((error: unknown) => {
+    if (statusOf(error) !== 403) throw error;
+    return undefined;
+  });
+  const skills = list?.skills.map(({ id, name, level }) => ({
+    name,
+    level,
+    groups: list.groups.filter(({ skillIds }) => skillIds.includes(id)).map((group) => group.name),
+  }));
   return {
     account: { name: account.name, email: account.email },
     exportedAt: now.toISOString(),
     profiles,
+    ...(skills && skills.length > 0 && { skills }),
     ...(offeredProfiles.length > 0 && { offeredProfiles }),
   };
 }

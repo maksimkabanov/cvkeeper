@@ -1,4 +1,4 @@
-import { ApiError, ProfileDataService, ProfileDraftsService } from "@repo/api-client";
+import { ApiError, ProfileDataService, ProfileDraftsService, SkillsService } from "@repo/api-client";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { collectMyData } from "./my-data";
 
@@ -9,6 +9,7 @@ const refusal = (status: number) =>
 
 /** An api with these pages of profiles; `failures` are the answers for some of them. */
 function serve(pages: string[][], failures: Record<string, number> = {}) {
+  vi.spyOn(SkillsService, "skillsControllerFind").mockRejectedValue(refusal(failures.skills ?? 403));
   vi.spyOn(ProfileDraftsService, "profileDraftsControllerList").mockRejectedValue(refusal(failures.offered ?? 404));
   vi.spyOn(ProfileDataService, "profileDataControllerFindPage").mockImplementation(((_: unknown, cursor?: string) => {
     const index = Number(cursor ?? 0);
@@ -51,6 +52,23 @@ describe("collectMyData", () => {
         : Promise.reject(refusal(404))) as never);
     const { offeredProfiles } = await collectMyData(me);
     expect(offeredProfiles?.map(({ title, resume }) => [title, resume.basics?.name])).toEqual([["Offered", "Ann"]]);
+  });
+
+  it("holds the skills with their levels and groups", async () => {
+    serve([["a"]]);
+    vi.spyOn(SkillsService, "skillsControllerFind").mockResolvedValue({
+      skills: [{ id: "1", key: "react", name: "React", level: 5 }],
+      groups: [
+        { id: "2", name: "Web", skillIds: ["1"] },
+        { id: "3", name: "Other", skillIds: [] },
+      ],
+    });
+    expect((await collectMyData(me)).skills).toEqual([{ name: "React", level: 5, groups: ["Web"] }]);
+  });
+
+  it("fails when the skills did not load", async () => {
+    serve([["a"]], { skills: 500 });
+    await expect(collectMyData(me)).rejects.toThrow();
   });
 
   it("fails when the offered profiles did not load", async () => {
