@@ -11,6 +11,7 @@ import {
 } from '../anonymous-resumes/company-resumes';
 import { PrismaService } from '../prisma.service';
 import type { RenderRequest } from '../prints/renderer-client';
+import { levelsForRenderer, SKILL_LEVELS } from '../skills/levels-in-links';
 import { withoutHidden } from './hidden-parts';
 import { CODE, LOOK, lookOf } from './link-parts';
 import { LinkChanged, type OpenResume } from './open-resume';
@@ -106,10 +107,12 @@ export class OpenLinks {
           anonymous: true,
           alias: true,
           ...LOOK,
+          createdBy: { select: { skills: SKILL_LEVELS } },
           profileData: {
             select: {
               content: true,
               look: true,
+              organizationId: true,
               organization: { select: COMPANY_OF_RESUME },
             },
           },
@@ -122,7 +125,18 @@ export class OpenLinks {
     if (!link.anonymous) {
       const data = withoutHidden(profileData.content, link.hidden);
       const brand = brandOfNamed(profileData.organization);
-      return { templateId, settings, data, ...(brand && { brand }) };
+      // The list is of a person: the resumes of a company are of its employees
+      const skillLevels =
+        settings.skillLevelStyle && profileData.organizationId === null
+          ? levelsForRenderer(link.createdBy.skills)
+          : [];
+      return {
+        templateId,
+        settings,
+        data,
+        ...(brand && { brand }),
+        ...(skillLevels.length > 0 && { skillLevels }),
+      };
     }
     // Hides more by itself, and looks for the hidden contacts in the texts
     const resume = anonymousResume(

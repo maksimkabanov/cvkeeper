@@ -5,6 +5,7 @@ import { isFileGone } from "../../downloads/model/handover";
 import { zip, type ZippedFile } from "../../downloads/model/zip";
 import { useSaveFile } from "../../downloads/save-file-context";
 import { reportError } from "../../error-reports/report-error";
+import { latestLevels } from "../../skills/skill-levels";
 import { useCompany } from "../../company/use-company";
 import { useNameLimit } from "../../name-limit/name-limit-context";
 import { usePlanOffer } from "../../plans/offer-context";
@@ -61,13 +62,16 @@ export function PrintsProvider({ children }: { children: ReactNode }) {
     else notifications.show({ color: "red", message });
   };
 
-  /** An anonymous resume comes with the company above it, any other gets what the company has chosen for them. */
-  const branded = async (request: PrintRequest): Promise<PrintRequest> => ({
-    ...request,
-    brand: request.brand ?? (await latestNamedBrand()),
-  });
+  /**
+   * An anonymous resume comes with the company above it, any other gets what the company has chosen for them. Levels
+   * of skills come from the list of the user.
+   */
+  const complete = async (request: PrintRequest): Promise<PrintRequest> => {
+    const [brand, skillLevels] = await Promise.all([request.brand ?? latestNamedBrand(), latestLevels(request)]);
+    return { ...request, brand, skillLevels };
+  };
 
-  const isReady = async (request: PrintRequest) => isPrintReady(await branded(request));
+  const isReady = async (request: PrintRequest) => isPrintReady(await complete(request));
 
   const agrees = (allowance: PrintAllowance) =>
     new Promise<boolean>((answer) => setQuestion({ allowance, answer }));
@@ -88,7 +92,7 @@ export function PrintsProvider({ children }: { children: ReactNode }) {
 
   const printOne = async (fileName: string, asked: PrintRequest) => {
     const [request, allowance] = await Promise.all([
-      branded(asked),
+      complete(asked),
       printAllowance().catch(() => undefined),
     ]);
     if (!(await maySpend(request, allowance, isPrintReady, agrees))) return;
@@ -178,7 +182,7 @@ export function PrintsProvider({ children }: { children: ReactNode }) {
         show(index);
         try {
           const { fileName, request } = await load();
-          const job = await addPrint(await branded(request));
+          const job = await addPrint(await complete(request));
           const { pdf } = await printedResume(job.id, job, () => undefined);
           files.push({ name: fileName, data: new Uint8Array(await pdf.arrayBuffer()) });
         } catch (error) {

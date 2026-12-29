@@ -1,15 +1,19 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import {
+  ArrayMaxSize,
   ArrayUnique,
   IsArray,
   IsBoolean,
   IsIn,
+  IsInt,
   IsObject,
   IsOptional,
   IsString,
   Matches,
+  Max,
   MaxLength,
+  Min,
   ValidateNested,
 } from 'class-validator';
 import { RESUME_FONTS, type ResumeFont } from '../../fonts/fonts';
@@ -17,8 +21,11 @@ import { RESUME_LANGUAGES, type ResumeLanguage } from '../labels';
 import {
   HEX_COLOR,
   RESUME_SECTIONS,
+  SKILL_LEVEL_MAX,
+  SKILL_LEVEL_STYLES,
   TAG_STYLES,
   type ResumeSection,
+  type SkillLevelStyle,
   type TagStyle,
 } from '../settings';
 
@@ -46,6 +53,15 @@ export class RenderSettingsDto {
   @IsOptional()
   @IsBoolean()
   showSkillLevel?: boolean;
+
+  @ApiPropertyOptional({
+    enum: SKILL_LEVEL_STYLES,
+    description:
+      'Show the levels of the skills of the person: as words, or as dots, which a parser may not understand. Without it they are not shown',
+  })
+  @IsOptional()
+  @IsIn(SKILL_LEVEL_STYLES)
+  skillLevelStyle?: SkillLevelStyle;
 
   @ApiPropertyOptional({
     description:
@@ -132,6 +148,28 @@ export class BrandDto {
   phone?: string;
 }
 
+/** How well the person knows one skill. */
+export class SkillLevelDto {
+  @ApiProperty({
+    type: [String],
+    maxItems: 20,
+    description:
+      'Every spelling of it, in lower case without spaces, dots, `-` and `_`',
+    example: ['react', 'reactjs'],
+  })
+  @IsArray()
+  @ArrayMaxSize(20)
+  @IsString({ each: true })
+  @MaxLength(200, { each: true })
+  names: string[];
+
+  @ApiProperty({ type: 'integer', minimum: 1, maximum: SKILL_LEVEL_MAX })
+  @IsInt()
+  @Min(1)
+  @Max(SKILL_LEVEL_MAX)
+  level: number;
+}
+
 export class RenderRequestDto {
   @ApiProperty({ example: 'classic' })
   @IsString()
@@ -162,6 +200,19 @@ export class RenderRequestDto {
   @ValidateNested()
   @Type(() => BrandDto)
   brand?: BrandDto;
+
+  @ApiPropertyOptional({
+    type: [SkillLevelDto],
+    maxItems: 500,
+    description:
+      'Levels of the skills of the person, shown with `skillLevelStyle` after those the resume names',
+  })
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(500)
+  @ValidateNested({ each: true })
+  @Type(() => SkillLevelDto)
+  skillLevels?: SkillLevelDto[];
 }
 
 /** The body of a preview: that of a print, and what only a screen needs. */

@@ -17,6 +17,8 @@ export interface Labels {
   references: string;
   technologies: string;
   courses: string;
+  /** From the lowest; the same words as `skills.levels` of the workplace. */
+  skillLevels: readonly string[];
   present: string;
   months: readonly string[];
   years: Record<Intl.LDMLPluralRule, string>;
@@ -42,6 +44,7 @@ export const LABELS: Record<ResumeLanguage, Labels> = {
     references: 'References',
     technologies: 'Technologies',
     courses: 'Courses',
+    skillLevels: ['Basics', 'Elementary', 'Confident', 'Advanced', 'Expert'],
     present: 'Present',
     months: [
       'Jan',
@@ -75,6 +78,7 @@ export const LABELS: Record<ResumeLanguage, Labels> = {
     references: 'Referencias',
     technologies: 'Tecnologías',
     courses: 'Cursos',
+    skillLevels: ['Nociones', 'Básico', 'Intermedio', 'Avanzado', 'Experto'],
     present: 'Actualidad',
     months: [
       'ene',
@@ -108,6 +112,7 @@ export const LABELS: Record<ResumeLanguage, Labels> = {
     references: 'Рекомендации',
     technologies: 'Технологии',
     courses: 'Курсы',
+    skillLevels: ['Основы', 'Базовый', 'Уверенный', 'Продвинутый', 'Эксперт'],
     present: 'н. в.',
     months: [
       'янв',

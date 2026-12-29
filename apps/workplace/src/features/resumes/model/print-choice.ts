@@ -1,6 +1,7 @@
 import {
   RESUME_FONTS,
   RESUME_SECTIONS,
+  SKILL_LEVEL_STYLES,
   TAG_STYLES,
   isResumeLanguage,
   resolveSettings,
@@ -56,6 +57,8 @@ export function parsePrintChoice(stored: unknown): PrintChoice {
   }
   const tagStyle = TAG_STYLES.find((style) => style === own.tagStyle);
   if (tagStyle) settings.tagStyle = tagStyle;
+  const levelStyle = SKILL_LEVEL_STYLES.find((style) => style === own.skillLevelStyle);
+  if (levelStyle) settings.skillLevelStyle = levelStyle;
   const font = RESUME_FONTS.find((name) => name === own.font);
   if (font) settings.font = font;
   if (Array.isArray(own.sectionOrder)) {

@@ -7,6 +7,8 @@ import { AppModule } from '../src/app.module';
 import { configureApp } from '../src/configure-app';
 import type { Prisma } from '../src/generated/client';
 import { PrismaService } from '../src/prisma.service';
+import { OpenLinks } from '../src/resume-links/open-links';
+import { newCode } from '../src/resume-links/link-parts';
 import { type SkillListDto, SKILLS_MAX } from '../src/skills/skills.dto';
 import { deleteUserData } from './delete-user-data';
 
@@ -97,6 +99,9 @@ describe('skills of a person (e2e)', () => {
     const ours = { userId: { startsWith: run } };
     await prisma.skillGroup.deleteMany({ where: ours });
     await prisma.personSkill.deleteMany({ where: ours });
+    await prisma.resumeLink.deleteMany({
+      where: { createdById: { startsWith: run } },
+    });
     await prisma.profileData.deleteMany({
       where: { createdById: { startsWith: run } },
     });
@@ -293,6 +298,95 @@ describe('skills of a person (e2e)', () => {
     const lists = await Promise.all([1, 2, 3, 4].map(() => person.list()));
 
     for (const list of lists) expect(list).toEqual(lists[0]);
+  });
+
+  describe('in links', () => {
+    const shared = async (settings: Prisma.InputJsonObject, look = false) => {
+      const person = await newPerson();
+      const { id: profileDataId } = await person.addProfile(RESUME);
+      await prisma.profileData.update({
+        where: { id: profileDataId },
+        data: { look: look ? { templateId: 'classic', settings } : undefined },
+      });
+      const { code } = await prisma.resumeLink.create({
+        data: {
+          code: newCode(),
+          profileDataId,
+          createdById: person.userId,
+          access: 'ANYONE',
+          templateId: 'classic',
+          followsProfile: look,
+          settings: look ? {} : settings,
+        },
+      });
+      const react = `${SKILLS}/${await person.idOf('React')}`;
+      return {
+        person,
+        react,
+        profileDataId,
+        open: () => app.get(OpenLinks).open(code, undefined),
+      };
+    };
+
+    it.each([
+      ['its own look', false],
+      ['the look of the profile', true],
+    ])('shows a new level at once with %s', async (_, look) => {
+      const { person, react, open } = await shared(
+        { skillLevelStyle: 'dots' },
+        look,
+      );
+      const before = await open();
+      expect((await before.request()).skillLevels).toBeUndefined();
+
+      await person.send('patch', react, { level: 5 }).expect(200);
+
+      const after = await open();
+      expect(after.page).not.toBe(before.page);
+      expect((await after.request()).skillLevels).toEqual([
+        { names: ['react', 'reactjs'], level: 5 },
+      ]);
+
+      await person.send('delete', react).expect(200);
+      const last = await open();
+      expect(last.page).not.toBe(after.page);
+      expect((await last.request()).skillLevels).toBeUndefined();
+    });
+
+    it('leaves the link edited last the newest', async () => {
+      const { person, react, profileDataId } = await shared({
+        skillLevelStyle: 'words',
+      });
+      const { id } = await prisma.resumeLink.create({
+        data: {
+          code: newCode(),
+          profileDataId,
+          createdById: person.userId,
+          access: 'ANYONE',
+          templateId: 'classic',
+          updatedAt: new Date(Date.now() + 1_000),
+        },
+      });
+
+      await person.send('patch', react, { level: 5 }).expect(200);
+
+      const newest = await prisma.resumeLink.findFirst({
+        where: { profileDataId },
+        orderBy: { updatedAt: 'desc' },
+      });
+      expect(newest?.id).toBe(id);
+    });
+
+    it('gives out no levels the resume does not show, and keeps its page', async () => {
+      const { person, react, open } = await shared({ showSkillLevel: true });
+      const before = await open();
+
+      await person.send('patch', react, { level: 5 }).expect(200);
+
+      const after = await open();
+      expect(after.page).toBe(before.page);
+      expect((await after.request()).skillLevels).toBeUndefined();
+    });
   });
 
   it('has no list for an account of a company', async () => {

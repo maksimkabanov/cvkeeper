@@ -97,7 +97,13 @@ export class RenderService {
   ): ResumeView {
     const { meta } = this.template(request.templateId);
     const settings = resolveSettings(meta.settings, request.settings);
-    return buildView(request.data, { ...settings, ...changes });
+    return buildView(
+      request.data,
+      { ...settings, ...changes },
+      undefined,
+      false,
+      request.skillLevels,
+    );
   }
 
   private template(id: string) {
@@ -116,7 +122,13 @@ export class RenderService {
   ): { html: string; name: string } {
     const template = this.template(request.templateId);
     const settings = resolveSettings(template.meta.settings, request.settings);
-    const view = buildView(request.data, settings, now, request.editable);
+    const view = buildView(
+      request.data,
+      settings,
+      now,
+      request.editable,
+      request.skillLevels,
+    );
     if (request.brand) view.brand = buildBrand(request.brand);
     const title = view.basics.name || template.locales[settings.language].name;
 

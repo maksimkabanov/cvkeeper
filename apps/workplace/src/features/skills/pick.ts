@@ -7,8 +7,8 @@ export type Picked = { group: string; names: string[] };
 /** Spelled the same but for case, spaces, dots and dashes, as the api compares names. */
 const plain = (name: string) => name.toLowerCase().replace(/[\s._-]+/g, "");
 
-export const holdsSkill = (names: readonly string[], skill: Pick<Skill, "name" | "key">) =>
-  names.some((name) => [plain(skill.name), skill.key].includes(plain(name)));
+export const holdsSkill = (names: readonly string[], { spellings }: Pick<Skill, "spellings">) =>
+  names.some((name) => spellings.includes(plain(name)));
 
 export type SkillEntry = NonNullable<JsonResume["skills"]>[number];
 

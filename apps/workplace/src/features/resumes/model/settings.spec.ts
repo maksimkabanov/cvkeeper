@@ -84,6 +84,7 @@ describe("resolveSettings", () => {
           accentColor: "#0f766e",
           showPhoto: true,
           showSkillLevel: true,
+          skillLevelStyle: "dots",
           showDuration: true,
           smartPageBreaks: false,
           font: "inter",
@@ -96,6 +97,7 @@ describe("resolveSettings", () => {
       showPhoto: false,
       // Every template takes skill levels, durations, page breaks and a font.
       showSkillLevel: true,
+      skillLevelStyle: "dots",
       showDuration: true,
       smartPageBreaks: false,
       font: "inter",

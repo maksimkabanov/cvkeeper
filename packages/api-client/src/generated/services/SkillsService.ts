@@ -17,6 +17,10 @@ export class SkillsService {
              * The same for every spelling of one technology
              */
             key: string;
+            /**
+             * Its spellings, in lower case without spaces, dots, `-` and `_`
+             */
+            spellings: Array<string>;
             name: string;
             /**
              * Null while the person has not set it
@@ -64,6 +68,10 @@ export class SkillsService {
              * The same for every spelling of one technology
              */
             key: string;
+            /**
+             * Its spellings, in lower case without spaces, dots, `-` and `_`
+             */
+            spellings: Array<string>;
             name: string;
             /**
              * Null while the person has not set it
@@ -106,6 +114,10 @@ export class SkillsService {
              * The same for every spelling of one technology
              */
             key: string;
+            /**
+             * Its spellings, in lower case without spaces, dots, `-` and `_`
+             */
+            spellings: Array<string>;
             name: string;
             /**
              * Null while the person has not set it
@@ -155,6 +167,10 @@ export class SkillsService {
              * The same for every spelling of one technology
              */
             key: string;
+            /**
+             * Its spellings, in lower case without spaces, dots, `-` and `_`
+             */
+            spellings: Array<string>;
             name: string;
             /**
              * Null while the person has not set it
@@ -200,6 +216,10 @@ export class SkillsService {
              * The same for every spelling of one technology
              */
             key: string;
+            /**
+             * Its spellings, in lower case without spaces, dots, `-` and `_`
+             */
+            spellings: Array<string>;
             name: string;
             /**
              * Null while the person has not set it
@@ -250,6 +270,10 @@ export class SkillsService {
              * The same for every spelling of one technology
              */
             key: string;
+            /**
+             * Its spellings, in lower case without spaces, dots, `-` and `_`
+             */
+            spellings: Array<string>;
             name: string;
             /**
              * Null while the person has not set it
@@ -295,6 +319,10 @@ export class SkillsService {
              * The same for every spelling of one technology
              */
             key: string;
+            /**
+             * Its spellings, in lower case without spaces, dots, `-` and `_`
+             */
+            spellings: Array<string>;
             name: string;
             /**
              * Null while the person has not set it

@@ -80,6 +80,8 @@ of emoji, but for fields named `...password`, which are only hashed. A text that
 - `GET` adds what the profiles name. A skill taken off the list keeps its row (`removedAt`) while a profile names it, so read
   the list with `removedAt: null`; so does a group, which also
   remembers its `formerNames`: resumes go on naming it so. All profiles of the account count, whoever they are of.
+- A link that shows levels sends them to the renderer apart from the document (`levels-in-links.ts`), and its row gets a new
+  `updatedAt` when one changes, as pages and PDFs of links are kept by it. The user's own previews and prints get them from the workplace.
 - Only for individuals: in a company the list will belong to the `Employee` (`docs/roadmap/35-skills-and-facts-of-a-person.md`).
 
 ## Companies

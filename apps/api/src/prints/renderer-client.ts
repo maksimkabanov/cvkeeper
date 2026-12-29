@@ -48,6 +48,8 @@ export type RenderRequest = {
   data: object;
   /** The company that sends an anonymous resume. */
   brand?: object;
+  /** Levels of the skills of the person, by all spellings of each. */
+  skillLevels?: { names: string[]; level: number }[];
 };
 
 /** Where the renderer listens; required in production. */

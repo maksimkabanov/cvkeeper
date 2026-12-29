@@ -14,7 +14,7 @@ import type { useLook } from "./use-template-choice";
  * and the look is behind a button. `picker` stands above the template.
  */
 export function LookPanes({
-  look: { failed, retry, chosen, chooseTemplate, chooseSetting },
+  look: { failed, retry, chosen, chooseTemplate, chooseSettings },
   content,
   anonymous,
   picker,
@@ -52,7 +52,7 @@ export function LookPanes({
       shown={chosen.shown}
       content={content}
       anonymous={anonymous}
-      onChange={chooseSetting}
+      onChange={chooseSettings}
     />
   );
 

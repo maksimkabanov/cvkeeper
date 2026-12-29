@@ -4,6 +4,12 @@ import { RESUME_LANGUAGES, type ResumeLanguage } from './labels';
 export const TAG_STYLES = ['plain', 'pill'] as const;
 export type TagStyle = (typeof TAG_STYLES)[number];
 
+/** How the level of a single skill is shown: a word in brackets or five dots. */
+export const SKILL_LEVEL_STYLES = ['words', 'dots'] as const;
+export type SkillLevelStyle = (typeof SKILL_LEVEL_STYLES)[number];
+
+export const SKILL_LEVEL_MAX = 5;
+
 /** The sections of a resume under its header, in the order they are shown by default. */
 export const RESUME_SECTIONS = [
   'summary',
@@ -34,6 +40,12 @@ export interface RenderSettings {
   showPhoto: boolean;
   /** Show `skills[].level` after the skill name, `Frontend (Expert)`. */
   showSkillLevel: boolean;
+  /**
+   * How to show the `skillLevels` of the request after the skills; without it
+   * they are not shown. Apart from `showSkillLevel`, as those who chose that
+   * one have not agreed to show the levels of their list.
+   */
+  skillLevelStyle?: SkillLevelStyle;
   /** Show how long each job and separate project lasted after its dates. */
   showDuration: boolean;
   /**
@@ -52,7 +64,7 @@ export interface RenderSettings {
 
 /** Settings a template offers, each with its default. */
 export type TemplateSettings = Partial<
-  Omit<RenderSettings, 'font' | 'sectionOrder' | 'language'>
+  Omit<RenderSettings, 'skillLevelStyle' | 'font' | 'sectionOrder' | 'language'>
 >;
 
 const BASE_DEFAULTS: RenderSettings = {
@@ -106,6 +118,7 @@ export function resolveSettings(
       requested.showSkillLevel ??
       offered.showSkillLevel ??
       BASE_DEFAULTS.showSkillLevel,
+    skillLevelStyle: requested.skillLevelStyle,
     showDuration:
       requested.showDuration ??
       offered.showDuration ??

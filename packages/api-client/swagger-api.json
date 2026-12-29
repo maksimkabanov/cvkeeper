@@ -5978,6 +5978,14 @@
             "type": "boolean",
             "description": "Show the level of each skill after its name"
           },
+          "skillLevelStyle": {
+            "type": "string",
+            "enum": [
+              "words",
+              "dots"
+            ],
+            "description": "Show the levels of the skills of the person: as words, or as dots, which a parser may not understand. Without it they are not shown"
+          },
           "showDuration": {
             "type": "boolean",
             "description": "Show how long each job and separate project lasted after its dates"
@@ -10796,6 +10804,17 @@
             "description": "The same for every spelling of one technology",
             "example": "react"
           },
+          "spellings": {
+            "description": "Its spellings, in lower case without spaces, dots, `-` and `_`",
+            "example": [
+              "react",
+              "reactjs"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "name": {
             "type": "string",
             "example": "React"
@@ -10811,6 +10830,7 @@
         "required": [
           "id",
           "key",
+          "spellings",
           "name",
           "level"
         ]

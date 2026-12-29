@@ -9,9 +9,10 @@ import {
 import { membershipOf } from '../access/membership';
 import { scopeSql } from '../access/profile-access';
 import { Prisma } from '../generated/client';
-import { skillKey } from '../people/patterns';
+import { skillKey, spellingsOf } from '../people/patterns';
 import { PrismaService } from '../prisma.service';
 import { UsersService } from '../users/users.service';
+import { renewLinksWithLevels } from './levels-in-links';
 import {
   type NamedSkill,
   namedSkills,
@@ -108,6 +109,10 @@ export class SkillsService {
         where: { id },
         data: { key, name, level },
       });
+      const shown = level === undefined ? skill.level : level;
+      if (shown !== skill.level || (shown !== null && key !== skill.key)) {
+        await renewLinksWithLevels(tx, userId);
+      }
       if (key !== skill.key && (await this.isNamed(tx, userId, skill.key))) {
         await tx.personSkill.create({
           data: {
@@ -123,7 +128,8 @@ export class SkillsService {
 
   remove(userId: string, id: string) {
     return this.change(userId, async (tx) => {
-      const { key } = await this.skill(tx, userId, id);
+      const { key, level } = await this.skill(tx, userId, id);
+      if (level !== null) await renewLinksWithLevels(tx, userId);
       if (!(await this.isNamed(tx, userId, key))) {
         await tx.personSkill.delete({ where: { id } });
         return;
@@ -242,7 +248,10 @@ export class SkillsService {
       orderBy: byAge,
     });
     return {
-      skills,
+      skills: skills.map((skill) => ({
+        ...skill,
+        spellings: [...spellingsOf(skill.key)],
+      })),
       groups: groups.map(({ skills: inside, ...group }) => ({
         ...group,
         skillIds: inside.map(({ skillId }) => skillId),

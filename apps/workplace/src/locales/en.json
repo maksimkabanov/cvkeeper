@@ -793,7 +793,7 @@
     "tagStylePlain": "Text",
     "tagStylePill": "Pills",
     "showPhoto": "Show photo",
-    "showSkillLevel": "Show skill levels",
+    "showSkillLevel": "Show levels typed in the resume",
     "showSkillLevelHint": "For example, Frontend (Expert)",
     "showDuration": "Show how long jobs and separate projects lasted",
     "showDurationHint": "For example, Apr 2021 - Mar 2023 · 2 years. Needs dates with months",
@@ -809,7 +809,15 @@
     "previewTitle": "Resume preview",
     "previewFailed": "Could not render the preview. It will retry on the next change.",
     "noProfileMatch": "No profile data with this title",
-    "profileFailed": "Could not load the profile data"
+    "profileFailed": "Could not load the profile data",
+    "skillLevels": {
+      "label": "Skill levels",
+      "hint": "Set them on the page “Skills”: they are the same in all your resumes.",
+      "none": "Do not show",
+      "words": "In words: React (Expert)",
+      "dots": "As dots: React ●●●●○",
+      "dotsHint": "Programs that sort resumes may not understand the dots. They still read the skill itself."
+    }
   },
   "templates": {
     "compare": "Compare templates",

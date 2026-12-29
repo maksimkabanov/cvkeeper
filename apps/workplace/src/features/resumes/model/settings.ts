@@ -16,6 +16,9 @@ export type ResumeLanguage = (typeof RESUME_LANGUAGES)[number];
 
 export const TAG_STYLES = ["plain", "pill"] as const;
 
+/** How the levels from the list of the person are shown; without a style they are not. */
+export const SKILL_LEVEL_STYLES = ["words", "dots"] as const;
+
 export const RESUME_FONTS = ["arial", "times", "roboto", "inter"] as const;
 export type ResumeFont = (typeof RESUME_FONTS)[number];
 
@@ -53,15 +56,17 @@ export const LANGUAGE_NAMES: Record<ResumeLanguage, string> = {
 
 /**
  * Every setting with the value the page shows. `showFooter` only when it was set: without it the page has a footer when a
- * company stands above the resume, which the settings do not know.
+ * company stands above the resume, which the settings do not know. `skillLevelStyle` only when levels are shown.
  */
-export type ShownSettings = Required<Omit<ResumeSettings, "showFooter">> & Pick<ResumeSettings, "showFooter">;
+export type ShownSettings = Required<Omit<ResumeSettings, "showFooter" | "skillLevelStyle">> &
+  Pick<ResumeSettings, "showFooter" | "skillLevelStyle">;
 
 type SettingKey = keyof ResumeSettings;
 
 /** Settings every template takes, whether it lists them or not. */
 const UNIVERSAL: SettingKey[] = [
   "showSkillLevel",
+  "skillLevelStyle",
   "showDuration",
   "smartPageBreaks",
   "showFooter",
@@ -115,6 +120,7 @@ export function resolveSettings(
     accentColor: pick("accentColor"),
     showPhoto: pick("showPhoto"),
     showSkillLevel: pick("showSkillLevel"),
+    ...(own.skillLevelStyle && { skillLevelStyle: own.skillLevelStyle }),
     showDuration: pick("showDuration"),
     smartPageBreaks: pick("smartPageBreaks"),
     ...(own.showFooter !== undefined && { showFooter: own.showFooter }),

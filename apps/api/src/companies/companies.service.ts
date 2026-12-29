@@ -13,6 +13,7 @@ import { PrismaService } from '../prisma.service';
 import { UsersService } from '../users/users.service';
 import { companiesEnabled, companiesOpenTo } from './companies-enabled';
 import { CompanyDto, CompanyStatusDto } from './companies.dto';
+import { renewLinksWithLevels } from '../skills/levels-in-links';
 
 @Injectable()
 export class CompaniesService {
@@ -63,6 +64,8 @@ export class CompaniesService {
       await tx.$executeRaw`
         UPDATE "ProfileData" SET "organizationId" = ${organizationId}
         WHERE "createdById" = ${userId}`;
+      // Resumes of a company show no levels
+      await renewLinksWithLevels(tx, userId);
       return { id: organizationId, name, role };
     });
   }

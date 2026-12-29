@@ -275,6 +275,14 @@
             "type": "boolean",
             "description": "Show the level of each skill after its name"
           },
+          "skillLevelStyle": {
+            "type": "string",
+            "enum": [
+              "words",
+              "dots"
+            ],
+            "description": "Show the levels of the skills of the person: as words, or as dots, which a parser may not understand. Without it they are not shown"
+          },
           "showDuration": {
             "type": "boolean",
             "description": "Show how long each job and separate project lasted after its dates"
@@ -359,6 +367,32 @@
           "name"
         ]
       },
+      "SkillLevelDto": {
+        "type": "object",
+        "properties": {
+          "names": {
+            "maxItems": 20,
+            "description": "Every spelling of it, in lower case without spaces, dots, `-` and `_`",
+            "example": [
+              "react",
+              "reactjs"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "level": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          }
+        },
+        "required": [
+          "names",
+          "level"
+        ]
+      },
       "PreviewRequestDto": {
         "type": "object",
         "properties": {
@@ -381,6 +415,14 @@
                 "$ref": "#/components/schemas/BrandDto"
               }
             ]
+          },
+          "skillLevels": {
+            "maxItems": 500,
+            "description": "Levels of the skills of the person, shown with `skillLevelStyle` after those the resume names",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SkillLevelDto"
+            }
           },
           "editable": {
             "type": "boolean",
@@ -415,6 +457,14 @@
                 "$ref": "#/components/schemas/BrandDto"
               }
             ]
+          },
+          "skillLevels": {
+            "maxItems": 500,
+            "description": "Levels of the skills of the person, shown with `skillLevelStyle` after those the resume names",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SkillLevelDto"
+            }
           }
         },
         "required": [

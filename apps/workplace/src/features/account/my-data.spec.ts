@@ -58,7 +58,7 @@ describe("collectMyData", () => {
   it("holds the skills with their levels and groups", async () => {
     serve([["a"]]);
     vi.spyOn(SkillsService, "skillsControllerFind").mockResolvedValue({
-      skills: [{ id: "1", key: "react", name: "React", level: 5 }],
+      skills: [{ id: "1", key: "react", spellings: ["react", "reactjs"], name: "React", level: 5 }],
       groups: [
         { id: "2", name: "Web", skillIds: ["1"] },
         { id: "3", name: "Other", skillIds: [] },

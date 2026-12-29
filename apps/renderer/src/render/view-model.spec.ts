@@ -83,6 +83,96 @@ describe('buildView', () => {
     ]);
   });
 
+  describe('with the levels of the person', () => {
+    const levels = [
+      { names: ['react', 'reactjs'], level: 5 },
+      { names: ['css'], level: 2 },
+    ];
+    const data = {
+      skills: [
+        { name: 'Frontend', keywords: ['React.js', 'CSS', 'Vite'] },
+        { name: 'Mobile', level: 'Expert', keywords: ['React'] },
+      ],
+      work: [{ name: 'Acme', keywords: ['React'] }],
+    };
+    const view = (changes: object) =>
+      buildView(data, { ...settings, ...changes }, now, false, levels);
+
+    it('writes them after the skills, in the language of the resume', () => {
+      const { skillGroups, work } = view({
+        showSkillLevel: true,
+        skillLevelStyle: 'words',
+        language: 'ru',
+      });
+      expect(
+        skillGroups.map(({ name, keywords }) => [name, shown(keywords)]),
+      ).toEqual([
+        ['Frontend', ['React.js (Эксперт)', 'CSS (Базовый)', 'Vite']],
+        ['Mobile (Expert)', ['React (Эксперт)']],
+      ]);
+      expect(shown(work[0]?.keywords)).toEqual(['React']);
+    });
+
+    it('draws them as dots, apart from the name of the skill', () => {
+      const [frontend] = view({
+        skillLevelStyle: 'dots',
+      }).skillGroups;
+      expect(shown(frontend?.keywords)).toEqual(['React.js', 'CSS', 'Vite']);
+      expect(frontend?.keywords.map(({ level }) => level)).toEqual([
+        { name: 'Expert', dots: '●●●●●' },
+        { name: 'Elementary', dots: '●●○○○' },
+        undefined,
+      ]);
+    });
+
+    it('takes them before the level of a skill without keywords', () => {
+      const { skillTags } = buildView(
+        {
+          skills: [
+            { name: 'React', level: 'Good' },
+            { name: 'Go', level: 'Good' },
+          ],
+        },
+        { ...withLevels, skillLevelStyle: 'words' },
+        now,
+        false,
+        levels,
+      );
+      expect(shown(skillTags)).toEqual(['React (Expert)', 'Go (Good)']);
+    });
+
+    it.each([
+      ['words', { name: 'React (Expert)', keywords: [] }],
+      [
+        'dots',
+        {
+          name: 'React',
+          level: { name: 'Expert', dots: '●●●●●' },
+          keywords: [],
+        },
+      ],
+    ] as const)(
+      'shows as %s that of a skill which stands among groups',
+      (skillLevelStyle, expected) => {
+        const { skillGroups } = buildView(
+          { skills: [{ name: 'Web', keywords: ['Vite'] }, { name: 'React' }] },
+          { ...settings, skillLevelStyle },
+          now,
+          false,
+          levels,
+        );
+        expect(skillGroups[1]).toEqual({ path: '', ...expected });
+      },
+    );
+
+    it('has none of them when only the levels of the document are shown', () => {
+      const { skillGroups } = view({ showSkillLevel: true });
+      const page = JSON.stringify(skillGroups);
+      expect(page).toContain('Mobile (Expert)');
+      expect(page).not.toMatch(/"level"|React \(Expert\)|Elementary/);
+    });
+  });
+
   it('shows only the keywords of a single skill without a level', () => {
     const view = buildView(
       { skills: [{ name: 'Frontend', keywords: ['React', 'CSS'] }] },
@@ -461,6 +551,7 @@ describe('resolveSettings', () => {
         tagStyle: 'plain',
         showPhoto: true,
         showSkillLevel: true,
+        skillLevelStyle: 'dots',
         showDuration: true,
         smartPageBreaks: false,
         font: 'inter',
@@ -474,6 +565,7 @@ describe('resolveSettings', () => {
       showPhoto: false,
       // Skill levels, durations, page breaks and the font apply to every template.
       showSkillLevel: true,
+      skillLevelStyle: 'dots',
       showDuration: true,
       smartPageBreaks: false,
       font: 'inter',
