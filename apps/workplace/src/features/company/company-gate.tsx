@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Navigate, Outlet, useParams } from "react-router";
-import { Alert, Button, Center, Loader } from "@mantine/core";
+import { LoadFailed } from "../../components/load-failed";
+import { PageLoader } from "../../components/page-loader";
 import { useProfileT } from "../profile-data/i18n";
 import { useCompany } from "./use-company";
 
@@ -18,15 +19,9 @@ export function CompanyGate({ allowed, otherwise, children }: Props) {
   if (allowed) return children;
   if (checking === "done") return <Navigate to={otherwise} replace />;
   return checking === "loading" ? (
-    <Center py="xl">
-      <Loader />
-    </Center>
+    <PageLoader />
   ) : (
-    <Alert color="red" title={tr("profiles.errorGeneric")} maw={600}>
-      <Button size="xs" variant="light" color="red" onClick={reload}>
-        {tr("profiles.retry")}
-      </Button>
-    </Alert>
+    <LoadFailed title={tr("profiles.errorGeneric")} maw={600} onRetry={reload} />
   );
 }
 

@@ -1,8 +1,10 @@
 import { useCallback, useState, type FormEvent } from "react";
-import { Alert, Badge, Button, Card, Center, Group, Loader, Stack, Text, TextInput, Title } from "@mantine/core";
+import { Alert, Badge, Button, Card, Group, Stack, Text, TextInput, Title } from "@mantine/core";
 import { Plus } from "lucide-react";
 import { Link, useNavigate } from "react-router";
 import { CompanyLookService, OffersService } from "@repo/api-client";
+import { LoadFailed } from "../../../components/load-failed";
+import { PageLoader } from "../../../components/page-loader";
 import { useInfiniteList } from "../../lists/infinite-list";
 import { LoadMore } from "../../lists/load-more";
 import { usePageTitle } from "../../page-title/use-page-title";
@@ -63,15 +65,9 @@ export function OfferList() {
       </Group>
       {!items ? (
         failed ? (
-          <Alert color="red" title={tr("company.offers.loadFailed")}>
-            <Button size="xs" variant="light" color="red" onClick={reload}>
-              {tr("profiles.retry")}
-            </Button>
-          </Alert>
+          <LoadFailed title={tr("company.offers.loadFailed")} onRetry={reload} />
         ) : (
-          <Center py="xl">
-            <Loader />
-          </Center>
+          <PageLoader />
         )
       ) : items.length === 0 ? (
         <Card withBorder radius="lg" padding="xl">

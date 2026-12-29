@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
-import { Alert, Anchor, Button, Card, Center, List, Loader, SimpleGrid, Stack, Text, Title } from "@mantine/core";
+import { Alert, Anchor, Button, Card, List, SimpleGrid, Stack, Text, Title } from "@mantine/core";
 import { Check } from "lucide-react";
 import { AuthService, PlanService } from "@repo/api-client";
+import { LoadFailed } from "../../../components/load-failed";
+import { PageLoader } from "../../../components/page-loader";
 import { useProfileT } from "../../profile-data/i18n";
 import { hasPlan, offerView, type HeldPlan } from "../model/held-plan";
 import { planFeatures, priceText, type Offers, type PlanCode, type PlanSource } from "../model/offer";
@@ -60,15 +62,9 @@ export function PlanOffers({
       {reason && <Alert color="yellow">{reason}</Alert>}
       {view === "plans" && <Text size="sm">{tr("plans.intro")}</Text>}
       {view === "failed" ? (
-        <Alert color="red" title={tr("plans.loadFailed")}>
-          <Button size="xs" variant="light" color="red" onClick={load}>
-            {tr("lists.retry")}
-          </Button>
-        </Alert>
+        <LoadFailed title={tr("plans.loadFailed")} onRetry={load} />
       ) : !plans || !held ? (
-        <Center py="xl">
-          <Loader />
-        </Center>
+        <PageLoader />
       ) : (
         <SimpleGrid cols={{ base: 1, sm: held.company ? 3 : 2 }} spacing="md">
           {(held.company ? plans.companyPlans : plans.plans).map(({ plan, priceCents, requested }) => (

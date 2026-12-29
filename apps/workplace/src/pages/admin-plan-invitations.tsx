@@ -1,10 +1,12 @@
 import { useCallback, useState } from "react";
 import { Navigate } from "react-router";
-import { Alert, Badge, Button, Center, CopyButton, Group, Loader, Stack, Table, Text, Title } from "@mantine/core";
+import { Badge, Button, CopyButton, Group, Stack, Table, Text, Title } from "@mantine/core";
 import { modals } from "@mantine/modals";
 import { notifications } from "@mantine/notifications";
 import { Check, Copy, Plus } from "lucide-react";
 import { AdminService } from "@repo/api-client";
+import { LoadFailed } from "../components/load-failed";
+import { PageLoader } from "../components/page-loader";
 import { InvitationDialog, type AdminInvitation } from "../features/admin/components/invitation-dialog";
 import { useAdminT } from "../features/admin/i18n";
 import { useInfiniteList, type FetchPage } from "../features/lists/infinite-list";
@@ -70,15 +72,9 @@ export default function AdminPlanInvitationsPage() {
       </Group>
 
       {list.failed && invitations === undefined ? (
-        <Alert color="red" title={tr("admin.invitations.loadFailed")}>
-          <Button size="xs" variant="light" color="red" onClick={list.reload}>
-            {tr("lists.retry")}
-          </Button>
-        </Alert>
+        <LoadFailed title={tr("admin.invitations.loadFailed")} onRetry={list.reload} />
       ) : !invitations ? (
-        <Center py="xl">
-          <Loader />
-        </Center>
+        <PageLoader />
       ) : invitations.length === 0 ? (
         <Text c="dimmed">{tr("admin.invitations.empty")}</Text>
       ) : (

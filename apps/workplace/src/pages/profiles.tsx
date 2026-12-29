@@ -7,7 +7,6 @@ import {
   Avatar,
   Button,
   Card,
-  Center,
   Checkbox,
   Group,
   Loader,
@@ -40,6 +39,8 @@ import {
   UserPlus,
 } from "lucide-react";
 import { ProfileDataService } from "@repo/api-client";
+import { LoadFailed } from "../components/load-failed";
+import { PageLoader } from "../components/page-loader";
 import { useAuth } from "../components/auth-guard";
 import { PickFile } from "../components/pick-file";
 import { EmployeeSelect } from "../features/company/employee-select";
@@ -864,15 +865,9 @@ export function ProfilesPage() {
       {!onlyReads && !choosing && !filter.employeeId && !query && <OfferedSection profiles={[]} />}
 
       {failed ? (
-        <Alert color="red" title={tr("profiles.loadFailed")}>
-          <Button size="xs" variant="light" color="red" onClick={list.reload}>
-            {tr("profiles.retry")}
-          </Button>
-        </Alert>
+        <LoadFailed title={tr("profiles.loadFailed")} onRetry={list.reload} />
       ) : !profiles || (profiles.length === 0 && mayEdit && !pdf.settled) ? (
-        <Center py="xl">
-          <Loader />
-        </Center>
+        <PageLoader />
       ) : profiles.length === 0 && query ? (
         <Text c="dimmed" role="status">
           {tr("profiles.search.nothing")}

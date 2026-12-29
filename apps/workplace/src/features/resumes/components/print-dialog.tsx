@@ -3,9 +3,7 @@ import {
   ActionIcon,
   Alert,
   Button,
-  Center,
   Group,
-  Loader,
   ModalBody,
   ModalCloseButton,
   ModalContent,
@@ -14,6 +12,7 @@ import {
   Stack,
 } from "@mantine/core";
 import { FileDown, Share2 } from "lucide-react";
+import { PageLoader } from "../../../components/page-loader";
 import { AnonymousFields } from "../../company/anonymous-fields";
 import { CheckNames, ClientNames } from "../../company/client-names";
 import { useAnonymousResume, type Anonymous } from "../../company/use-anonymous-resume";
@@ -205,9 +204,7 @@ function PrintForm({
             </>
           ) : (
             !anonymizingFailed && (
-              <Center py="xl">
-                <Loader />
-              </Center>
+              <PageLoader />
             )
           )}
         </LookPanes>

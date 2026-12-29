@@ -1,8 +1,9 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from "react";
-import { Alert, Button, Group, Loader, Stack, Text, Title } from "@mantine/core";
+import { Button, Group, Loader, Stack, Text, Title } from "@mantine/core";
 import { modals } from "@mantine/modals";
 import { notifications } from "@mantine/notifications";
 import { CompanyLookService } from "@repo/api-client";
+import { LoadFailed } from "../../components/load-failed";
 import { preferenceOf } from "../preferences/preferences";
 import { useProfileT } from "../profile-data/i18n";
 import { useLook } from "../resumes/components/use-template-choice";
@@ -67,11 +68,7 @@ export function CompanyLook() {
       <Title order={3} size="h5">{tr("company.look.title")}</Title>
       <Text size="sm">{tr("company.look.text")}</Text>
       {failed ? (
-        <Alert color="red" title={tr("company.look.loadFailed")}>
-          <Button size="xs" variant="light" color="red" onClick={load}>
-            {tr("lists.retry")}
-          </Button>
-        </Alert>
+        <LoadFailed title={tr("company.look.loadFailed")} onRetry={load} />
       ) : look === undefined ? (
         <Loader size="sm" />
       ) : (

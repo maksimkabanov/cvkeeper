@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Alert, Button, Center, Group, Loader, PasswordInput, Stack, Text } from "@mantine/core";
+import { Alert, Button, Group, PasswordInput, Stack, Text } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
+import { LoadFailed } from "../../components/load-failed";
+import { PageLoader } from "../../components/page-loader";
 import { useAuth } from "../../components/auth-guard";
 import { useProfileT } from "../profile-data/i18n";
 import { AccountEmailField } from "./account-email-field";
@@ -33,15 +35,9 @@ export function DeleteAccountForm({
   }
   if (checking === "done") return <ConfirmForm {...props} />;
   return checking === "failed" ? (
-    <Alert color="red" title={tr("account.delete.checkFailed")}>
-      <Button size="xs" variant="light" color="red" onClick={onRetry}>
-        {tr("lists.retry")}
-      </Button>
-    </Alert>
+    <LoadFailed title={tr("account.delete.checkFailed")} onRetry={onRetry} />
   ) : (
-    <Center py="xl">
-      <Loader />
-    </Center>
+    <PageLoader />
   );
 }
 

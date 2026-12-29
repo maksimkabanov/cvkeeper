@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
-import { Alert, Button, Group, List, Loader, Stack, Table, Text, Title } from "@mantine/core";
+import { Button, Group, List, Loader, Stack, Table, Text, Title } from "@mantine/core";
 import { AuthService, PlanService } from "@repo/api-client";
+import { LoadFailed } from "../../../components/load-failed";
 import { useProfileT } from "../../profile-data/i18n";
 import { limitLines, openRequests, type HeldPlan } from "../model/held-plan";
 import type { Offers } from "../model/offer";
@@ -51,11 +52,7 @@ export function AccountPlan({ onlyReads = false }: { onlyReads?: boolean }) {
     <Stack gap="sm">
       <Title order={2} size="h4">{tr(held?.company ? "company.limits" : "plans.yours")}</Title>
       {failed ? (
-        <Alert color="red" title={tr("plans.loadFailed")}>
-          <Button size="xs" variant="light" color="red" onClick={load}>
-            {tr("lists.retry")}
-          </Button>
-        </Alert>
+        <LoadFailed title={tr("plans.loadFailed")} onRetry={load} />
       ) : !held ? (
         <Loader size="sm" />
       ) : (

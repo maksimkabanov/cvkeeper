@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, Navigate, useLocation, useParams } from "react-router";
-import { Alert, Anchor, Button, Center, Loader, Paper, Stack, Text, Title } from "@mantine/core";
+import { Alert, Anchor, Button, Loader, Paper, Stack, Text, Title } from "@mantine/core";
 import { modals } from "@mantine/modals";
 import { notifications } from "@mantine/notifications";
 import { ArrowLeft } from "lucide-react";
 import { LettersService, ProfileDataService } from "@repo/api-client";
+import { PageLoader } from "../components/page-loader";
 import { usePageTitle } from "../features/page-title/use-page-title";
 import { statusOf } from "../features/profile-data/api";
 import { useProfileT } from "../features/profile-data/i18n";
@@ -168,9 +169,7 @@ function ProfileLetter({ id }: { id: string }) {
     }
     if (!letters || !shown || (letterId !== undefined && !letter)) {
       return (
-        <Center py="xl">
-          <Loader />
-        </Center>
+        <PageLoader />
       );
     }
     if (shown.step === "waiting") {

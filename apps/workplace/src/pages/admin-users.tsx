@@ -1,11 +1,13 @@
 import { useCallback, useState } from "react";
 import { Navigate } from "react-router";
-import { Alert, Badge, Button, Center, Group, Loader, Stack, Table, Text, TextInput, Title } from "@mantine/core";
+import { Alert, Badge, Button, Group, Stack, Table, Text, TextInput, Title } from "@mantine/core";
 import { useDebouncedValue } from "@mantine/hooks";
 import { modals } from "@mantine/modals";
 import { notifications } from "@mantine/notifications";
 import { Search } from "lucide-react";
 import { AdminService } from "@repo/api-client";
+import { LoadFailed } from "../components/load-failed";
+import { PageLoader } from "../components/page-loader";
 import { statusOf } from "../features/profile-data/api";
 import { FeaturesDialog } from "../features/admin/components/features-dialog";
 import { PlanDialog } from "../features/admin/components/plan-dialog";
@@ -137,15 +139,9 @@ export default function AdminUsersPage() {
       {users?.some(({ company }) => company === null) && <Alert color="yellow">{tr("admin.users.companiesUnknown")}</Alert>}
 
       {list.failed && users === undefined ? (
-        <Alert color="red" title={tr("admin.users.loadFailed")}>
-          <Button size="xs" variant="light" color="red" onClick={list.reload}>
-            {tr("lists.retry")}
-          </Button>
-        </Alert>
+        <LoadFailed title={tr("admin.users.loadFailed")} onRetry={list.reload} />
       ) : !users ? (
-        <Center py="xl">
-          <Loader />
-        </Center>
+        <PageLoader />
       ) : users.length === 0 ? (
         <Text c="dimmed">{tr("admin.users.empty")}</Text>
       ) : (

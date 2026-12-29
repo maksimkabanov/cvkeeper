@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { notifications } from "@mantine/notifications";
-import { Alert, Button, Center, Group, List, Loader, Paper, Stack, Text, Title } from "@mantine/core";
+import { Alert, Button, Group, List, Paper, Stack, Text, Title } from "@mantine/core";
 import { Check } from "lucide-react";
 import { AuthService } from "@repo/api-client";
+import { LoadFailed } from "../components/load-failed";
+import { PageLoader } from "../components/page-loader";
 import { useAuth } from "../components/auth-guard";
 import { isCompanyPlan } from "../features/plans/model/company-plans";
 import { AUTH_PATHS } from "../features/account/auth-pages";
@@ -53,18 +55,12 @@ function InvitationCard({
   if (failure?.problem) return <ProblemCard problem={failure.problem}>{wayOut}</ProblemCard>;
   if (failure) {
     return (
-      <Alert color="red" title={tr("plans.invitation.loadFailed")}>
-        <Button size="xs" variant="light" color="red" onClick={load}>
-          {tr("lists.retry")}
-        </Button>
-      </Alert>
+      <LoadFailed title={tr("plans.invitation.loadFailed")} onRetry={load} />
     );
   }
   if (!invitation) {
     return (
-      <Center py="xl">
-        <Loader />
-      </Center>
+      <PageLoader />
     );
   }
   // The limits are those of the company, and no plan of a person raises them

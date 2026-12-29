@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
-import { Alert, Button, Center, Group, Loader, ModalCloseButton, ModalContent, ModalHeader, ModalTitle } from "@mantine/core";
+import { Button, Group, ModalCloseButton, ModalContent, ModalHeader, ModalTitle } from "@mantine/core";
+import { LoadFailed } from "../../components/load-failed";
+import { PageLoader } from "../../components/page-loader";
 import { useProfileT } from "../profile-data/i18n";
 import type { JsonResume } from "../profile-data/model/types";
 import { sampleResume } from "../resumes/api";
@@ -64,11 +66,7 @@ function LookForm({ look: initial, onChoose, onClose }: Props) {
       </ModalHeader>
       <LookPanes look={look} content={sample}>
         {failed ? (
-          <Alert color="red" title={tr("resumeEditor.previewFailed")}>
-            <Button size="xs" variant="light" color="red" onClick={() => setFailed(false)}>
-              {tr("lists.retry")}
-            </Button>
-          </Alert>
+          <LoadFailed title={tr("resumeEditor.previewFailed")} onRetry={() => setFailed(false)} />
         ) : chosen && sample ? (
           <ResumePreview
             {...chosen.request}
@@ -77,9 +75,7 @@ function LookForm({ look: initial, onChoose, onClose }: Props) {
             failedText={tr("resumeEditor.previewFailed")}
           />
         ) : (
-          <Center py="xl">
-            <Loader />
-          </Center>
+          <PageLoader />
         )}
       </LookPanes>
     </div>

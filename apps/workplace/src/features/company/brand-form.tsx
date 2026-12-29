@@ -3,6 +3,7 @@ import { Alert, Button, Group, Input, Loader, Stack, Switch, Text, TextInput, Ti
 import { notifications } from "@mantine/notifications";
 import { ImageUp, Trash2 } from "lucide-react";
 import { CompanyResumesService } from "@repo/api-client";
+import { LoadFailed } from "../../components/load-failed";
 import { PickFile } from "../../components/pick-file";
 import { useProfileT } from "../profile-data/i18n";
 import { useCompany } from "./use-company";
@@ -28,11 +29,7 @@ export function BrandForm({ companyName }: { companyName: string }) {
       {brand ? (
         <Fields initial={brand} companyName={companyName} />
       ) : failed ? (
-        <Alert color="red" title={tr("company.brand.loadFailed")}>
-          <Button size="xs" variant="light" color="red" onClick={load}>
-            {tr("lists.retry")}
-          </Button>
-        </Alert>
+        <LoadFailed title={tr("company.brand.loadFailed")} onRetry={load} />
       ) : (
         <Loader size="sm" />
       )}

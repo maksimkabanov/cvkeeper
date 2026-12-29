@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { Button, Group, Paper, Stack, Text, TextInput } from "@mantine/core";
-import { useClipboard } from "@mantine/hooks";
+import { Button, Group, Paper, Stack, Text } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
-import { Check, Copy, ExternalLink, Trash2 } from "lucide-react";
+import { ExternalLink, Trash2 } from "lucide-react";
 import { ResumeLinksService } from "@repo/api-client";
+import { AddressToCopy } from "../../../components/address-to-copy";
 import { statusOf } from "../../profile-data/api";
 import { CheckNames } from "../../company/client-names";
 import { useProfileT } from "../../profile-data/i18n";
@@ -28,7 +28,6 @@ export function LinkCard({
   onStale: () => void;
 }) {
   const { tr } = useProfileT();
-  const clipboard = useClipboard();
   const [busy, setBusy] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const address = linkAddress(link.code);
@@ -66,20 +65,7 @@ export function LinkCard({
         {link.mine === false && (
           <Text size="sm">{tr(link.opens ? "share.ofColleague" : "share.ofColleagueClosed")}</Text>
         )}
-        <Group gap="xs" align="flex-end">
-          <TextInput
-            label={tr("share.address")}
-            value={address}
-            readOnly
-            onFocus={(event) => event.currentTarget.select()}
-            className="min-w-0 flex-[1_1_14rem]"
-          />
-          <Button
-            leftSection={clipboard.copied ? <Check size={16} /> : <Copy size={16} />}
-            onClick={() => clipboard.copy(address)}
-          >
-            {tr(clipboard.copied ? "share.copied" : "share.copy")}
-          </Button>
+        <AddressToCopy address={address}>
           <Button
             component="a"
             href={address}
@@ -90,7 +76,7 @@ export function LinkCard({
           >
             {tr("share.open")}
           </Button>
-        </Group>
+        </AddressToCopy>
         <LinkOptionsFields
           value={link}
           disabled={busy}

@@ -1,5 +1,6 @@
 import { useRef, useState, type ReactNode } from "react";
-import { Alert, Button, Center, Loader, ModalBody, Paper, Stack, Text } from "@mantine/core";
+import { Alert, Button, ModalBody, Paper, Stack, Text } from "@mantine/core";
+import { PageLoader } from "../../../components/page-loader";
 import { useProfileT } from "../../profile-data/i18n";
 import type { JsonResume } from "../../profile-data/model/types";
 import { LookButton, LookDrawer } from "./look-drawer";
@@ -65,9 +66,7 @@ export function LookPanes({
             </Button>
           </Alert>
         ) : !chosen ? (
-          <Center py="xl">
-            <Loader />
-          </Center>
+          <PageLoader />
         ) : (
           <div className="grid items-start gap-6 lg:h-full lg:grid-cols-[360px_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)] lg:items-stretch">
             <Stack gap="md" className="lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain">

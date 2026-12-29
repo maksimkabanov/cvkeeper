@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { Navigate } from "react-router";
-import { Alert, Button, Center, Loader, SegmentedControl, Stack, Table, Text, Title } from "@mantine/core";
+import { SegmentedControl, Stack, Table, Text, Title } from "@mantine/core";
 import { AdminService } from "@repo/api-client";
+import { LoadFailed } from "../components/load-failed";
+import { PageLoader } from "../components/page-loader";
 import { useAdminT } from "../features/admin/i18n";
 import { usePageTitle } from "../features/page-title/use-page-title";
 import { statusOf } from "../features/profile-data/api";
@@ -88,15 +90,9 @@ export default function AdminStepsPage() {
       />
 
       {failure ? (
-        <Alert color="red" title={tr("admin.steps.loadFailed")}>
-          <Button size="xs" variant="light" color="red" onClick={() => load(() => true)}>
-            {tr("lists.retry")}
-          </Button>
-        </Alert>
+        <LoadFailed title={tr("admin.steps.loadFailed")} onRetry={() => load(() => true)} />
       ) : !steps ? (
-        <Center py="xl">
-          <Loader />
-        </Center>
+        <PageLoader />
       ) : (
         <>
           <Table.ScrollContainer minWidth={900}>

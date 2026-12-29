@@ -6,10 +6,8 @@ import {
   Alert,
   Badge,
   Button,
-  Center,
   Group,
   List,
-  Loader,
   Menu,
   Paper,
   SegmentedControl,
@@ -36,6 +34,7 @@ import {
   UserPlus,
 } from "lucide-react";
 import { ProfileDataService, ProfileDraftsService } from "@repo/api-client";
+import { PageLoader } from "../components/page-loader";
 import { PickFile } from "../components/pick-file";
 import { useSaveFile } from "../features/downloads/save-file-context";
 import { SectionErrorBoundary } from "../features/error-reports/section-error-boundary";
@@ -788,9 +787,7 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
 
   if (!profile) {
     return (
-      <Center py="xl">
-        <Loader />
-      </Center>
+      <PageLoader />
     );
   }
 

@@ -1,14 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import {
   ActionIcon,
-  Alert,
   Badge,
   Button,
   Card,
-  Center,
   Checkbox,
   Group,
-  Loader,
   Menu,
   Select,
   Stack,
@@ -34,6 +31,8 @@ import {
   UserX, UserSearch } from "lucide-react";
 import { Link, useNavigate } from "react-router";
 import { AuthService, EmployeesService, ProfileDataService } from "@repo/api-client";
+import { LoadFailed } from "../../components/load-failed";
+import { PageLoader } from "../../components/page-loader";
 import { SelectButton } from "../lists/select-button";
 import { boxOver, hiddenOf, NONE_SELECTED, withItems, type Selected } from "../lists/selection";
 import { SelectionBar } from "../lists/selection-bar";
@@ -446,15 +445,9 @@ export function EmployeeList() {
 
       {!items ? (
         employeesFailed ? (
-          <Alert color="red" title={tr("company.employees.loadFailed")}>
-            <Button size="xs" variant="light" color="red" onClick={() => void loadEmployees()}>
-              {tr("profiles.retry")}
-            </Button>
-          </Alert>
+          <LoadFailed title={tr("company.employees.loadFailed")} onRetry={() => void loadEmployees()} />
         ) : (
-          <Center py="xl">
-            <Loader />
-          </Center>
+          <PageLoader />
         )
       ) : items.length === 0 ? (
         <Card withBorder radius="lg" padding="xl">
@@ -523,11 +516,7 @@ export function EmployeeList() {
             </Group>
           )}
           {accounts.failed && (
-            <Alert color="red" title={tr("company.accounts.loadFailed")}>
-              <Button size="xs" variant="light" color="red" onClick={() => void accounts.reload()}>
-                {tr("profiles.retry")}
-              </Button>
-            </Alert>
+            <LoadFailed title={tr("company.accounts.loadFailed")} onRetry={() => void accounts.reload()} />
           )}
           {found?.length === 0 ? (
             <Text c="dimmed" role="status">

@@ -5,6 +5,7 @@ import { modals } from "@mantine/modals";
 import { notifications } from "@mantine/notifications";
 import { Plus, Trash2 } from "lucide-react";
 import { ProfileDataService, ProfileDraftsService } from "@repo/api-client";
+import { LoadFailed } from "../../components/load-failed";
 import { statusOf } from "../profile-data/api";
 import { useProfileT } from "../profile-data/i18n";
 import { titleSchema } from "../profile-data/model/schema";
@@ -56,11 +57,7 @@ function Offered({ profiles }: { profiles: ProfileDataSummary[] }) {
 
   if (failed) {
     return (
-      <Alert color="red" title={tr("company.offered.loadFailed")}>
-        <Button size="xs" variant="light" color="red" onClick={load}>
-          {tr("profiles.retry")}
-        </Button>
-      </Alert>
+      <LoadFailed title={tr("company.offered.loadFailed")} onRetry={load} />
     );
   }
   // A manager hears of it only when there is something to decide

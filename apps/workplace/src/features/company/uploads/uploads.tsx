@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent } from "react";
-import { ActionIcon, Alert, Anchor, Button, Card, Center, Group, Loader, Stack, Text, Title } from "@mantine/core";
+import { ActionIcon, Alert, Anchor, Button, Card, Group, Loader, Stack, Text, Title } from "@mantine/core";
 import { modals } from "@mantine/modals";
 import { notifications } from "@mantine/notifications";
 import { ArrowLeft, Upload as UploadIcon, X } from "lucide-react";
 import { Link } from "react-router";
 import { ApiError, ResumeUploadsService } from "@repo/api-client";
+import { LoadFailed } from "../../../components/load-failed";
+import { PageLoader } from "../../../components/page-loader";
 import { PickFiles } from "../../../components/pick-file";
 import { usePageTitle } from "../../page-title/use-page-title";
 import { usePlanOffer } from "../../plans/offer-context";
@@ -320,15 +322,9 @@ export function Uploads() {
 
       {!list || !people ? (
         (failed && !list) || (employeesFailed && !people) ? (
-          <Alert color="red" title={tr("profiles.errorGeneric")}>
-            <Button size="xs" variant="light" color="red" onClick={() => void Promise.all([reload(), loadEmployees()])}>
-              {tr("profiles.retry")}
-            </Button>
-          </Alert>
+          <LoadFailed title={tr("profiles.errorGeneric")} onRetry={() => void Promise.all([reload(), loadEmployees()])} />
         ) : (
-          <Center py="xl">
-            <Loader />
-          </Center>
+          <PageLoader />
         )
       ) : (
         <>

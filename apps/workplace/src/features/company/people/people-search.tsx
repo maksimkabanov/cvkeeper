@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
-import { Alert, Button, Stack, Text, Title } from "@mantine/core";
+import { Button, Stack, Text, Title } from "@mantine/core";
 import { ArrowLeft } from "lucide-react";
 import { Link, useSearchParams } from "react-router";
 import { PeopleService } from "@repo/api-client";
+import { LoadFailed } from "../../../components/load-failed";
 import { SelectFound } from "../../lists/select-found";
 import { usePageTitle } from "../../page-title/use-page-title";
 import { useProfileT } from "../../profile-data/i18n";
@@ -53,11 +54,7 @@ export function PeopleSearch() {
         onSearch={(search) => (search.toString() === address ? again() : setParams(search))}
       />
       {failed && (
-        <Alert color="red" title={tr("company.search.failed")}>
-          <Button size="xs" variant="light" color="red" onClick={again}>
-            {tr("profiles.retry")}
-          </Button>
-        </Alert>
+        <LoadFailed title={tr("company.search.failed")} onRetry={again} />
       )}
       <Text role="status" className={found ? undefined : "sr-only"}>
         {found &&

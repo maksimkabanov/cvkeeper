@@ -1,9 +1,24 @@
 import { memo, useCallback, useMemo, useState, type DragEvent } from "react";
-import { Alert, Anchor, Badge, Button, Card, Center, Checkbox, Group, Loader, MultiSelect, Select, Stack, Text, Title } from "@mantine/core";
+import {
+  Alert,
+  Anchor,
+  Badge,
+  Button,
+  Card,
+  Checkbox,
+  Group,
+  MultiSelect,
+  Select,
+  Stack,
+  Text,
+  Title,
+} from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { ArrowLeft, Upload } from "lucide-react";
 import { Link, useNavigate } from "react-router";
 import { EmployeesService } from "@repo/api-client";
+import { LoadFailed } from "../../../components/load-failed";
+import { PageLoader } from "../../../components/page-loader";
 import { PickFile } from "../../../components/pick-file";
 import { usePageTitle } from "../../page-title/use-page-title";
 import { usePlanOffer } from "../../plans/offer-context";
@@ -154,15 +169,9 @@ export function ImportEmployees() {
         </Card>
       ) : !employees ? (
         employeesFailed ? (
-          <Alert color="red" title={tr("company.employees.loadFailed")}>
-            <Button size="xs" variant="light" color="red" onClick={() => void loadEmployees()}>
-              {tr("profiles.retry")}
-            </Button>
-          </Alert>
+          <LoadFailed title={tr("company.employees.loadFailed")} onRetry={() => void loadEmployees()} />
         ) : (
-          <Center py="xl">
-            <Loader />
-          </Center>
+          <PageLoader />
         )
       ) : (
         <>
