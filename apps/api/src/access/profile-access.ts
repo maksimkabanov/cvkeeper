@@ -9,8 +9,7 @@ import { membershipOf } from './membership';
  * which would replace the same key here: a choice between owners goes into
  * `AND`, as `{ AND: [{ OR: [...] }] }`, never into a top-level `OR`.
  */
-export type EditableScope =
-  { createdById: string } | { organizationId: string };
+type EditableScope = { createdById: string } | { organizationId: string };
 
 /** What a company has shared with one of its employees. */
 type SharedScope = {
@@ -18,10 +17,10 @@ type SharedScope = {
   employee: { userId: string };
 };
 
-export type ProfileScope = EditableScope | SharedScope;
+type ProfileScope = EditableScope | SharedScope;
 
 /** The same for links to profiles. */
-export type LinkScope =
+type LinkScope =
   { createdById: string } | { profileData: { organizationId: string } };
 
 /** Leaves nothing: no user has this id. */

@@ -25,7 +25,7 @@ function rsaKeyPair() {
   });
 }
 
-// Stands in for the auth service: the test signs with the private key, the
+// Stands in for `src/auth`: the test signs with the private key, the
 // app under test only gets the public key.
 const keys = rsaKeyPair();
 const otherKeys = rsaKeyPair();
@@ -96,20 +96,6 @@ const keysetOf = (where: {
   OR?: [unknown, { updatedAt: Date; id: { lt: string } }];
 }) => where.OR && { updatedAt: where.OR[1].updatedAt, id: where.OR[1].id.lt };
 
-const SECTIONS = [
-  'skills',
-  'work',
-  'projects',
-  'education',
-  'languages',
-  'certificates',
-  'awards',
-  'volunteer',
-  'publications',
-  'interests',
-  'references',
-];
-
 /** What the summary SQL computes from a document, done in JavaScript. */
 function summaryOf(row: ProfileRow) {
   const content = (row.content ?? {}) as Record<string, unknown> & {
@@ -138,14 +124,6 @@ function summaryOf(row: ProfileRow) {
     summary: content.basics?.summary?.trim().slice(0, 200) || null,
     workPosition: items('work')[0]?.position ?? null,
     workName: items('work')[0]?.name ?? null,
-    sectionCounts: Object.fromEntries(
-      SECTIONS.map((section) => [
-        section,
-        section === 'projects'
-          ? items(section).filter((project) => !('workId' in project)).length
-          : items(section).length,
-      ]),
-    ),
   };
 }
 
@@ -527,7 +505,6 @@ describe('profile-data HTTP API', () => {
             summary: null,
             workPosition: null,
             workName: null,
-            sectionCounts: expect.objectContaining({ work: 0, projects: 0 }),
           },
         ],
         nextCursor: null,

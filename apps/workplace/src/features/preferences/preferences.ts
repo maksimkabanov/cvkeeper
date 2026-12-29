@@ -4,7 +4,7 @@ import { parseArrangement, type Arrangement } from "../profile-data/model/arrang
 import { parsePrintChoice, type PrintChoice } from "../resumes/model/print-choice";
 
 /** How the user likes the app: kept by the api, the same on every device. */
-export type Preferences = {
+type Preferences = {
   profileList: Arrangement;
   print: PrintChoice;
   /** Of the interface. Without one it is that of the site's link or the browser (`language.ts`). */

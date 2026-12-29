@@ -9,7 +9,7 @@ import { StorableTextPipe } from './storable-text';
  * base64 `data:` URL, which does not fit Express's default 100 KB. Keep it
  * within the gateway's `client_max_body_size`.
  */
-export const REQUEST_BODY_LIMIT = '1mb';
+const REQUEST_BODY_LIMIT = '1mb';
 
 /**
  * Proxies whose `X-Forwarded-For` is believed: the gateway, on the same host or
@@ -17,7 +17,7 @@ export const REQUEST_BODY_LIMIT = '1mb';
  * the client's address. A client cannot spoof it: the gateway appends the real
  * address it sees.
  */
-export const TRUSTED_PROXIES = 'loopback, linklocal, uniquelocal';
+const TRUSTED_PROXIES = 'loopback, linklocal, uniquelocal';
 
 /**
  * App-wide HTTP setup shared by `main.ts` and tests, so tests exercise the

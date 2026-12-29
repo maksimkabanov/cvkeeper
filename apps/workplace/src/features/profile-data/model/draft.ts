@@ -10,8 +10,7 @@ export type Draft = {
   updatedAt: string;
   title: string;
   project: string;
-  /** Left out of drafts of the previous release. */
-  employeeId?: string | null;
+  employeeId: string | null;
   content: JsonResume;
   /** Left out when the profile has no look. */
   look?: PrintChoice;

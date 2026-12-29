@@ -3,11 +3,11 @@ import { ApiResponse } from '@nestjs/swagger';
 import { Throttle, ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 
 /** Window of every limit below. */
-export const RATE_LIMIT_WINDOW_MS = 60 * 1000;
+const RATE_LIMIT_WINDOW_MS = 60 * 1000;
 /** Attempts to sign in or check a code, per client IP and route, per window. */
 export const CREDENTIAL_ATTEMPTS_PER_WINDOW = 10;
 /** Requests that send an email, per client IP and route, per window. */
-export const MAIL_REQUESTS_PER_WINDOW = 5;
+const MAIL_REQUESTS_PER_WINDOW = 5;
 
 /**
  * Views of invitations, per client IP and window. Many, as a team opens a link

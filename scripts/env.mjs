@@ -95,8 +95,7 @@ function blocksOf(content) {
         i = end;
       }
     }
-    const empty = /=\s*(""|'')?\s*$/.test(value.join("\n"));
-    blocks.push({ name, empty, value, text: [...comment, ...value] });
+    blocks.push({ name, text: [...comment, ...value] });
     comment = [];
   }
   if (comment.length) blocks.push({ text: comment });
@@ -104,15 +103,12 @@ function blocksOf(content) {
 }
 
 /**
- * The .env with only the variables of `known`, each once: the last one counts, as for dotenv and compose. `from` is
- * another .env, whose values take the place of what is missing or empty here, and of `always`.
+ * The .env with only the variables of `known`, each once: the last one counts, as for dotenv and compose.
  */
-export function tidied(content, known, { from = "", always = [] } = {}) {
-  const others = new Map(blocksOf(from).filter(({ name }) => name).map((block) => [block.name, block]));
+export function tidied(content, known) {
   const blocks = blocksOf(content);
   const last = new Map(blocks.flatMap(({ name }, at) => (name ? [[name, at]] : [])));
   const removed = new Set();
-  const moved = [];
   const kept = blocks.flatMap((block, at) => {
     const { name } = block;
     if (!name) return [block.text];
@@ -120,18 +116,10 @@ export function tidied(content, known, { from = "", always = [] } = {}) {
       removed.add(name);
       return [];
     }
-    const other = others.get(name);
-    if (!other || other.empty || !(block.empty || always.includes(name))) return [block.text];
-    moved.push(name);
-    return [[...block.text.slice(0, block.text.length - block.value.length), ...other.value]];
+    return [block.text];
   });
-  for (const [name, other] of others) {
-    if (last.has(name) || !known.has(name)) continue;
-    moved.push(name);
-    kept.push(["", ...other.text]);
-  }
   const text = kept.flat().join("\n").replace(/\n{3,}/g, "\n\n").trim();
-  return { text: `${text}\n`, removed: [...removed], moved };
+  return { text: `${text}\n`, removed: [...removed] };
 }
 
 const NAMES = /\b[A-Z][A-Z0-9_]{2,}\b/g;
@@ -143,12 +131,11 @@ const readAll = (folder, wanted) =>
     .join("\n");
 
 /** Tidies one file; keeps the earlier one in `backup`. */
-function tidyFile(file, known, backup, options) {
+function tidyFile(file, known, backup) {
   if (!fs.existsSync(file)) return;
   const content = fs.readFileSync(file, "utf8");
-  const { text, removed, moved } = tidied(content, known, options);
-  const list = [moved.length && `took over ${moved.join(", ")}`, removed.length && `removed ${removed.join(", ")}`];
-  console.log(`${file}: ${list.filter(Boolean).join("; ") || "nothing to change"}`);
+  const { text, removed } = tidied(content, known);
+  console.log(`${file}: ${removed.length ? `removed ${removed.join(", ")}` : "nothing to change"}`);
   if (text === content) return;
   const copy = path.join(backup, file.replace(/[\\/]/g, "_"));
   fs.mkdirSync(backup, { recursive: true, mode: 0o700 });
@@ -166,30 +153,13 @@ export function tidy(root, backup, deployFolder) {
     const known = namesOf(fs.readFileSync(file, "utf8")).filter((name) => mentioned.has(name) || /^(COMPOSE|DOCKER)_/.test(name));
     return tidyFile(file, new Set(known), backup);
   }
-  // auth was an app of its own: its variables are those of api now
-  const old = path.join(root, "apps/auth/.env");
-  const from = fs.existsSync(old) ? fs.readFileSync(old, "utf8") : "";
   for (const folder of foldersOf(root)) {
     const known = new Set(namesOf(fs.readFileSync(path.join(root, folder, EXAMPLE), "utf8")));
-    const isApi = path.basename(folder) === "api";
-    // The public key must be the one of the private key
-    tidyFile(path.join(root, folder, ".env"), known, backup, isApi ? { from: withoutDatabase(from), always: ["JWT_PUBLIC_KEY"] } : {});
+    tidyFile(path.join(root, folder, ".env"), known, backup);
   }
   const compose = readAll(root, /^docker-compose.*\.yml$/).match(/\$\{[A-Z0-9_]+/g) ?? [];
   tidyFile(path.join(root, ".env"), new Set(compose.map((name) => name.slice(2))), backup);
-  if (!from) return;
-  fs.mkdirSync(backup, { recursive: true, mode: 0o700 });
-  fs.writeFileSync(path.join(backup, "apps_auth_.env"), from, { mode: 0o600 });
-  fs.rmSync(old);
-  console.log(`${old}: removed, its variables are in apps/api/.env`);
 }
-
-/** Each service had a database of its own; api keeps its. */
-const withoutDatabase = (content) =>
-  blocksOf(content)
-    .filter(({ name }) => name && name !== "DATABASE_URL")
-    .map(({ text }) => text.join("\n"))
-    .join("\n");
 
 function main(command, folder) {
   const root = process.cwd();

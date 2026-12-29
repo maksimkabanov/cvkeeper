@@ -76,7 +76,7 @@ const without = (key: string, entry: Entry): Entry =>
   Object.fromEntries(Object.entries(entry).filter(([name]) => name !== key));
 
 /** Pairs of indexes of the same entry in both lists: the surest signs first, each entry once. */
-export function matchEntries(id: ListId, before: Entry[], after: Entry[]): [number, number][] {
+function matchEntries(id: ListId, before: Entry[], after: Entry[]): [number, number][] {
   const { name, date } = KEYS[id];
   const both = (a: string | undefined, b: string | undefined) => a !== undefined && a === b;
   const sameName = (a: Entry, b: Entry) => both(keyOf(a[name]), keyOf(b[name]));

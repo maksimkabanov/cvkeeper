@@ -1,4 +1,4 @@
-export type Side = "user" | "admin";
+type Side = "user" | "admin";
 
 const START: Record<Side, string> = { user: "/profiles", admin: "/admin" };
 

@@ -7,6 +7,7 @@ const draft: Draft = {
   updatedAt: "2026-12-24T10:00:00.000Z",
   title: "Analyst",
   project: "",
+  employeeId: null,
   content: { basics: { name: "Ada" }, work: [{}] },
 };
 

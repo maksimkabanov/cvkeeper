@@ -7,7 +7,7 @@ import { PlanCode } from '../../generated/client';
  * in the questions of the site, and enforced by `src/entitlements/plans.ts` of
  * the api: change them together.
  */
-export const PLANS: { plan: PlanCode; priceCents: number }[] = [
+const PLANS: { plan: PlanCode; priceCents: number }[] = [
   { plan: PlanCode.PLUS, priceCents: 399 },
   { plan: PlanCode.AI, priceCents: 1199 },
 ];

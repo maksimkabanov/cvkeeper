@@ -49,8 +49,7 @@ export function withoutHidden({ basics, references, ...rest }: JsonResume, hidde
 
 /** The links that show a profile to readers, also those of colleagues: not those of somebody stopped from sharing. */
 export const openLinksOf = ({ items }: Pick<Links, "items">, profileId: string) =>
-  // An api of the previous release does not say: then ask rather once too often
-  items.filter((link) => link.opens !== false && link.profileDataId === profileId);
+  items.filter((link) => link.opens && link.profileDataId === profileId);
 
 /** Why the api makes no link: an admin stopped the user from sharing, or they have as many as they may. */
 export function shareProblemOf(error: unknown): "blocked" | { limit: number } | undefined {

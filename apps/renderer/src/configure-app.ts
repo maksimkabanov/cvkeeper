@@ -8,7 +8,7 @@ import cookieParser from 'cookie-parser';
  * a `data:` URL. Same as the API's, and within the gateway's
  * `client_max_body_size`.
  */
-export const REQUEST_BODY_LIMIT = '1mb';
+const REQUEST_BODY_LIMIT = '1mb';
 
 /**
  * App-wide HTTP setup shared by `main.ts` and tests, so tests exercise the

@@ -74,7 +74,7 @@ cases('blocks', /\.env files/, 'feat/x', [
   'cat .env',
   'cat "$APP_DIR/.env"',
   'cat apps/api/.env | head',
-  'grep JWT apps/auth/.env.local',
+  'grep JWT apps/renderer/.env.local',
   'grep -e JWT .env',
   "sed -n '1,5p' .env",
   'source .env',

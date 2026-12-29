@@ -5,7 +5,7 @@ import { EmployeesService } from "@repo/api-client";
 import { useProfileT } from "../profile-data/i18n";
 import { useCompany } from "./use-company";
 
-export type EmployeeTailoring = Awaited<ReturnType<typeof EmployeesService.employeesControllerTailoring>>;
+type EmployeeTailoring = Awaited<ReturnType<typeof EmployeesService.employeesControllerTailoring>>;
 
 const PER_EMPLOYEE_MAX = 20;
 

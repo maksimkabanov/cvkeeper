@@ -34,7 +34,7 @@ import {
 } from './wording';
 
 /** Both calls together. */
-export const TAILOR_TIMEOUT_MS = 60_000;
+const TAILOR_TIMEOUT_MS = 60_000;
 
 /** A vacancy of 20,000 characters and a profile of about 15 pages. */
 export const INPUT_TOKENS_MAX = 40_000;

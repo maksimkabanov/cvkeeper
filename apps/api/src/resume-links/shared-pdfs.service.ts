@@ -14,7 +14,7 @@ import { SharedPrintQueue } from './shared-print-queue';
 import { SharedPrintWorker } from './shared-print-worker';
 
 /** How long one request waits for a PDF before it tells how long it takes. */
-export const PDF_ANSWER_MS = 5_000;
+const PDF_ANSWER_MS = 5_000;
 
 /** Another container may print it, so its end is looked up. */
 const LOOK_EVERY_MS = 300;

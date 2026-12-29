@@ -1,7 +1,7 @@
 import { ServiceUnavailableException } from '@nestjs/common';
 import { reportError } from '@repo/error-reporting';
 
-export type Limits = {
+type Limits = {
   /** Jobs that run at once. */
   active: number;
   /** Jobs that may wait for a turn. */

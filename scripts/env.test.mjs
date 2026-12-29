@@ -53,35 +53,25 @@ describe("tidying an .env", () => {
     assert.deepEqual(removed, ["A", "X"]);
   });
 
-  test("takes over what is missing or empty, never what is set, but for the named ones", () => {
-    const from = 'A=other\nB=other\nKEY="two\nlines"\nX=1\n';
-    const { text, moved } = tidied("A=mine\n# Empty\nB=\n", known, { from });
-    assert.equal(text, 'A=mine\n# Empty\nB=other\n\nKEY="two\nlines"\n');
-    assert.deepEqual(moved, ["B", "KEY"]);
-    assert.match(tidied("A=mine\n", known, { from, always: ["A"] }).text, /^A=other$/m);
-  });
-
   test("leaves a value of several lines whole and changes nothing the second time", () => {
     const content = "KEY='-----BEGIN\nX=not a variable\nEND-----'\nB=2\n";
     assert.equal(tidied(content, known).text, content);
   });
 
-  test("moves the .env of auth into that of api, without its database, and keeps the files as they were", () => {
+  test("keeps the files as they were", () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), "env-"));
     const write = (file, text) => {
       fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
       fs.writeFileSync(path.join(root, file), text);
     };
     write("apps/api/.env.example", "DATABASE_URL=\nJWT_PUBLIC_KEY=\nJWT_PRIVATE_KEY=\n");
-    write("apps/api/.env", "DATABASE_URL=api\nJWT_PUBLIC_KEY=stale\nGONE=1\n");
-    write("apps/auth/.env", "DATABASE_URL=auth\nJWT_PUBLIC_KEY=pair\nJWT_PRIVATE_KEY=pair\n");
+    write("apps/api/.env", "DATABASE_URL=api\nJWT_PUBLIC_KEY=pair\nGONE=1\n");
     const backup = path.join(root, "backup");
     try {
       tidy(root, backup);
       const written = fs.readFileSync(path.join(root, "apps/api/.env"), "utf8");
-      assert.equal(written, "DATABASE_URL=api\nJWT_PUBLIC_KEY=pair\n\nJWT_PRIVATE_KEY=pair\n");
-      assert.equal(fs.existsSync(path.join(root, "apps/auth/.env")), false);
-      assert.equal(fs.readdirSync(backup).length, 2);
+      assert.equal(written, "DATABASE_URL=api\nJWT_PUBLIC_KEY=pair\n");
+      assert.equal(fs.readdirSync(backup).length, 1);
     } finally {
       fs.rmSync(root, { recursive: true, force: true });
     }

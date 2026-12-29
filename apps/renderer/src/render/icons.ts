@@ -57,7 +57,7 @@ const OUTLINES = {
     '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
 } as const;
 
-export type ContactIcon = keyof typeof OUTLINES;
+type ContactIcon = keyof typeof OUTLINES;
 
 /** Key of the brand icon of a network, or `null` when there is none. */
 export function networkIcon(network: unknown): string | null {

@@ -94,7 +94,7 @@ export interface EducationView {
 }
 
 /** One entry of a generic section (certificates, awards, ...). */
-export interface ItemView {
+interface ItemView {
   path: DataPath;
   /** The fields of the data the texts below come from; empty when none. */
   fields: { title: string; subtitle: string; dates: string; summary: string };
@@ -107,7 +107,7 @@ export interface ItemView {
   highlights: TextItem[];
 }
 
-export interface ExtraSection {
+interface ExtraSection {
   path: DataPath;
   key: ResumeSection;
   title: string;

@@ -5,7 +5,7 @@
 //
 //   node scripts/generate-jwt-keys.mjs
 //
-// JWT_PRIVATE_KEY and JWT_REFRESH_SECRET go only to the auth service.
+// JWT_PRIVATE_KEY and JWT_REFRESH_SECRET go only to api.
 // JWT_PUBLIC_KEY goes to every service that verifies tokens.
 // RENDERER_KEY goes to api and renderer.
 import { generateKeyPairSync, randomBytes } from "node:crypto";

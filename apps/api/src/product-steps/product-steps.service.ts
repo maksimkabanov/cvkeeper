@@ -6,7 +6,7 @@ const IMPORT: FlowMetric = 'parses';
 const PRINT: FlowMetric = 'prints';
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
-export type AccountOfGroup = {
+type AccountOfGroup = {
   /** What the answer is added up by. */
   group: string;
   id: string;
@@ -18,7 +18,7 @@ export type AccountOfGroup = {
   returned: boolean;
 };
 
-export type StepsOfGroup = {
+type StepsOfGroup = {
   group: string;
   profiles: number;
   imports: number;

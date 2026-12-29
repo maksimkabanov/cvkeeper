@@ -13,7 +13,7 @@ const USED_EVERY_MS = 60_000;
 /** One run of a job. `attempts` tells it from a later run of the same job. */
 export type Run = { id: string; attempts: number };
 
-export type QueueRules = {
+type QueueRules = {
   type: JobType;
   /** The limit a job is paid with; a failed job gives its use back, see `failuresCount`. */
   metric: FlowMetric;

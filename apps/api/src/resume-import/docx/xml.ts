@@ -1,7 +1,7 @@
 import { SaxesParser } from 'saxes';
 
 /** Names without their prefix: the two kinds of DOCX differ in namespaces only. */
-export type XmlHandler = {
+type XmlHandler = {
   open?: (name: string, attributes: Record<string, string>) => void;
   close?: (name: string) => void;
   text?: (text: string) => void;

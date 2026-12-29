@@ -1,7 +1,7 @@
 import { cleanResume } from "../../profile-data/model/document";
 import { importDocument, type ImportedDocument } from "../../profile-data/model/transfer";
 
-export type ImportResult =
+type ImportResult =
   | ({ status: "ok" } & ImportedDocument)
   | { status: "invalidJson" | "notObject" };
 

@@ -2,7 +2,7 @@
   "name": "@repo/common-auth",
   "version": "0.1.0",
   "type": "commonjs",
-  "description": "Verifies RS256 access tokens issued by the auth service",
+  "description": "Verifies RS256 access tokens issued by the api",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {

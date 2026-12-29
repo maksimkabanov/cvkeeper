@@ -10,12 +10,12 @@ import { reviewPath } from "./revision-notice";
 import { useAsking } from "../waiting/use-asking";
 import { useCompany } from "./use-company";
 
-export type Told = Awaited<ReturnType<typeof NotificationsService.notificationsControllerList>>["items"][number];
+type Told = Awaited<ReturnType<typeof NotificationsService.notificationsControllerList>>["items"][number];
 
 const POLL_MS = 60_000;
 
 /** The page where one goes on with it. */
-export const targetOf = ({ type, profile }: Told) => {
+const targetOf = ({ type, profile }: Told) => {
   if (type === "REVISION_PROPOSED") return reviewPath(profile.id);
   if (type === "DRAFT_SENT") return offeredReviewPath(profile.id);
   if (type === "DRAFT_REJECTED") return offeredPath(profile.id);

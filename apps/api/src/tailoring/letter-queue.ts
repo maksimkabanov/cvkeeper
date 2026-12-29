@@ -38,7 +38,7 @@ const TYPE = JobType.LETTER;
 
 export type ClaimedLetter = Run & { input: LetterInput };
 
-export type StoredLetter = Letter & { vacancyText: string };
+type StoredLetter = Letter & { vacancyText: string };
 
 /**
  * The queue of cover letters. A user has one at a time in it; those that are

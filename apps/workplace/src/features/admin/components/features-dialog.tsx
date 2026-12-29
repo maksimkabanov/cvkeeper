@@ -6,7 +6,7 @@ import { Modal } from "../../windows/windows";
 import { useAdminT } from "../i18n";
 
 type AdminUser = Awaited<ReturnType<typeof AdminService.adminControllerUsers>>["items"][number];
-export type Feature = AdminUser["features"][number];
+type Feature = AdminUser["features"][number];
 
 /** Every rare tool there is. The type makes a new one of the api appear here. */
 const FEATURES = Object.keys({ PROFILE_JSON: true } satisfies Record<Feature, true>) as Feature[];

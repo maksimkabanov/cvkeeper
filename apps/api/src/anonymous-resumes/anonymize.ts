@@ -1,9 +1,9 @@
 import type { ResumeLanguage } from '../resume-settings/resume-settings.dto';
 
 /** A name and what a reader sees instead; empty while nobody has decided. */
-export type NameShown = { name: string; shownAs: string };
+type NameShown = { name: string; shownAs: string };
 
-export type AnonymizeOptions = {
+type AnonymizeOptions = {
   /** Stands instead of the name of the person; empty for the initials. */
   alias: string;
   /** What the company has decided about names of clients and employers. */

@@ -29,7 +29,7 @@ export type AuthTokens = {
 };
 
 /**
- * Result of a sign-in inside the auth service. The controller puts `tokens`
+ * Result of a sign-in inside `src/auth`. The controller puts `tokens`
  * into httpOnly cookies, picks their lifetimes by `persistent` (the "remember
  * me" choice) and sends only `user` in the body.
  */

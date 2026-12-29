@@ -8,7 +8,7 @@ import type { TemplateSettings } from '../render/settings';
 import type { ResumeView } from '../render/view-model';
 
 /** Folder of the built-in templates: `src/library` (copied to `dist/library`). */
-export const LIBRARY_DIR = join(__dirname, '..', 'library');
+const LIBRARY_DIR = join(__dirname, '..', 'library');
 
 /**
  * What the templates share: `base.css`, put before the `style.css` of each, and
@@ -18,7 +18,7 @@ export const LIBRARY_DIR = join(__dirname, '..', 'library');
 const SHARED_DIR = join(LIBRARY_DIR, '_shared');
 
 /** `meta.json` of a template. */
-export interface TemplateMeta {
+interface TemplateMeta {
   id: string;
   /** Place in the catalog. The first one is what a new resume starts with. */
   order: number;
@@ -27,12 +27,12 @@ export interface TemplateMeta {
 }
 
 /** `locales/<language>.json` of a template: how pickers show it. */
-export interface TemplateLocale {
+interface TemplateLocale {
   name: string;
   description: string;
 }
 
-export interface LoadedTemplate {
+interface LoadedTemplate {
   meta: TemplateMeta;
   /** Name and description in every language of `RESUME_LANGUAGES`. */
   locales: Record<ResumeLanguage, TemplateLocale>;

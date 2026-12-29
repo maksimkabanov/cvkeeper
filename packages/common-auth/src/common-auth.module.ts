@@ -5,7 +5,7 @@ import { CommonJwtAuthGuard } from "./guards";
 
 /**
  * Verifies access tokens. Every service imports it; it needs only the
- * public key. Refresh tokens are handled by the auth service alone.
+ * public key. Refresh tokens are handled by `api` alone.
  */
 @Module({
   imports: [PassportModule.register({ defaultStrategy: "jwt" })],

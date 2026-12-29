@@ -3,7 +3,7 @@ import { PrismaService } from '../prisma.service';
 import type { SiteEvent, VisitSource } from './site-events';
 
 /** Midnight in UTC, as a column of type DATE is read and written. */
-export const dayOf = (time: Date) =>
+const dayOf = (time: Date) =>
   new Date(
     Date.UTC(time.getUTCFullYear(), time.getUTCMonth(), time.getUTCDate()),
   );

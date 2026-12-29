@@ -8,7 +8,7 @@ const ALIASES: { section: "work" | "projects"; from: string; to: string }[] = [
   { section: "projects", from: "technologies", to: "keywords" },
 ];
 
-export type Renamed = { path: string; to: string };
+type Renamed = { path: string; to: string };
 
 const isPlainObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);

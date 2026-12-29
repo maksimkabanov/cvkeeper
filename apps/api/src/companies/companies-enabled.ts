@@ -3,7 +3,7 @@
  * an invitation to it), or nobody. Off unless set, as companies are not ready
  * for everybody.
  */
-export type CompaniesOpenTo = 'everybody' | 'invited' | 'nobody';
+type CompaniesOpenTo = 'everybody' | 'invited' | 'nobody';
 
 export function companiesOpenTo(
   env: NodeJS.ProcessEnv = process.env,

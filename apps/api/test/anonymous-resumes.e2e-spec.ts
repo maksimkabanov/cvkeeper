@@ -283,7 +283,7 @@ describe('anonymous resumes (e2e)', () => {
     await owner
       .send('put', BRAND, { ...logo, onNamedResumes: true })
       .expect(204);
-    // As the workplace of the previous release sends it
+    // Without the fields that may be left out
     const old = { logo: LOGO, website: '', email: '', phone: '' };
     await owner.send('put', BRAND, old).expect(204);
     const brand = { name: 'Studio', logo: LOGO };

@@ -12,7 +12,7 @@ import { EDITS_MAX, type TailoringAnswer } from './tailoring-schema';
 import { mentions, namesIn, numbersOf } from './terms';
 
 /** Why an edit of the model is not shown to the user. */
-export type DropReason =
+type DropReason =
   | 'WRONG_PLACE'
   | 'NO_EVIDENCE'
   | 'NOTHING_NEW'
@@ -23,7 +23,7 @@ export type DropReason =
   | 'UNPROVEN_NAME'
   | 'OVER_LIMIT';
 
-export type CheckedTailoring = {
+type CheckedTailoring = {
   tailoring: Tailoring;
   dropped: { edit: ProposedEdit; reason: DropReason }[];
 };

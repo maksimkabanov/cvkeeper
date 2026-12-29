@@ -343,18 +343,6 @@ describe('the queue of prints (e2e)', () => {
       await expect(queue.succeed(run!, PRINTED)).resolves.toBe(true);
       await expect(queue.pdf(account.userId, id)).resolves.toEqual(PRINTED);
     });
-
-    it('leaves a print of the previous release alone', async () => {
-      const account = newAccount();
-      const id = await queue.add(account, another());
-      await prisma.job.updateMany({ data: { keptUntil: null } });
-      await queue.keep(account.userId, id);
-      await cancel();
-      await expect(prisma.job.findFirst()).resolves.toMatchObject({
-        status: 'QUEUED',
-        keptUntil: null,
-      });
-    });
   });
 
   it('tells a longer time to those who are later', async () => {

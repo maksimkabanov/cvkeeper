@@ -202,20 +202,6 @@ describe('sign-in with Google over HTTP', () => {
     expect((await meOf(await signIn(claims))).id).not.toBe(id);
   });
 
-  it('makes a new account when the deleted one still has the id of Google', async () => {
-    const claims = { sub: 'rolled', email: 'rolled@gmail.com' };
-    const { id } = await meOf(await signIn(claims));
-    // As the release before the column deletes an account
-    await fake.account.update({
-      where: { id },
-      data: { email: null, deletedAt: new Date() },
-    });
-    expect((await meOf(await signIn(claims))).id).not.toBe(id);
-    expect(
-      fake.account.rows.filter(({ googleSub }) => googleSub === 'rolled'),
-    ).toHaveLength(1);
-  });
-
   it('does not touch an account a company made', async () => {
     const { id } = await addUser('employee@gmail.com');
     await fake.account.update({ where: { id }, data: { companyId: 'acme' } });

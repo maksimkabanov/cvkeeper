@@ -15,7 +15,7 @@ function Pages() {
 }
 
 /** The providers stay when the interface changes to that of the admin and back: a PDF being made goes on. */
-export function App() {
+function App() {
   return (
     <AuthGuard>
       <CompanyProvider>

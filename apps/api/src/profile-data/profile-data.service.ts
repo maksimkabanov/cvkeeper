@@ -40,8 +40,6 @@ import { JsonResumeDto } from './dto/json-resume.dto';
 import {
   ProfileDataQueryDto,
   ProfileDataSummaryDto,
-  SectionCountsDto,
-  SUMMARY_SECTIONS,
   SUMMARY_TEXT_LENGTH,
 } from './dto/profile-data-summary.dto';
 
@@ -86,17 +84,17 @@ export function toJson(
 }
 
 /** Escapes `%`, `_` and `\\` for a LIKE pattern. */
-export function likePattern(text: string): string {
+function likePattern(text: string): string {
   return `%${text.replace(/[\\%_]/g, '\\$&')}%`;
 }
 
 /** Path of the endpoint that serves an uploaded photo, versioned for caching. */
-export function photoPath(id: string, updatedAt: Date): string {
+function photoPath(id: string, updatedAt: Date): string {
   return `/api/profile-data/${id}/photo?v=${updatedAt.getTime()}`;
 }
 
 /** A photo stored as a `data:` URL, decoded. */
-export function decodePhoto(
+function decodePhoto(
   image: unknown,
 ): { type: string; bytes: Buffer } | undefined {
   if (typeof image !== 'string') return undefined;
@@ -132,31 +130,7 @@ export type SummaryRow = {
   /** Of the first work entry. */
   workPosition: string | null;
   workName: string | null;
-  sectionCounts: Record<string, number>;
 };
-
-/** A constant section name as an SQL literal: no parameter for it. */
-const key = (section: string) => Prisma.raw(`'${section}'`);
-
-/** Items in a list section of `content`, 0 when it is not an array. */
-const arrayLength = (section: string) =>
-  Prisma.sql`CASE WHEN jsonb_typeof(content -> ${key(section)}) = 'array'
-    THEN jsonb_array_length(content -> ${key(section)}) ELSE 0 END`;
-
-/**
- * Counts of every summary section, built in SQL. Projects count only those
- * linked to no work entry (the API guarantees a `workId` names one).
- */
-const SECTION_COUNTS = Prisma.sql`jsonb_build_object(${Prisma.join(
-  SUMMARY_SECTIONS.map((section) =>
-    section === 'projects'
-      ? Prisma.sql`${key(section)}, (SELECT count(*)::int FROM jsonb_array_elements(
-          CASE WHEN jsonb_typeof(content -> 'projects') = 'array'
-            THEN content -> 'projects' ELSE '[]'::jsonb END) AS item
-          WHERE NOT (item ? 'workId'))`
-      : Prisma.sql`${key(section)}, ${arrayLength(section)}`,
-  ),
-)})`;
 
 const HAS_REVISION = Prisma.sql`EXISTS (SELECT 1 FROM "ProfileRevision"
   WHERE "profileDataId" = "ProfileData".id AND status = 'PENDING')`;
@@ -196,8 +170,7 @@ export function summaryQuery(
       coalesce(left(${image}, 5) = 'data:', false) AS "hasPhoto",
       nullif(left(btrim(content #>> '{basics,summary}', ${BLANKS}), ${SUMMARY_LENGTH}), '') AS summary,
       content #>> '{work,0,position}' AS "workPosition",
-      content #>> '{work,0,name}' AS "workName",
-      ${SECTION_COUNTS} AS "sectionCounts"
+      content #>> '{work,0,name}' AS "workName"
     FROM "ProfileData" ${groups}
     WHERE ${scope}
       ${
@@ -212,13 +185,7 @@ export function summaryQuery(
     LIMIT ${take}`;
 }
 
-export function toSummary(row: SummaryRow): ProfileDataSummaryDto {
-  const sectionCounts = Object.fromEntries(
-    SUMMARY_SECTIONS.map((section) => [
-      section,
-      Number(row.sectionCounts[section] ?? 0),
-    ]),
-  ) as unknown as SectionCountsDto;
+function toSummary(row: SummaryRow): ProfileDataSummaryDto {
   return {
     id: row.id,
     title: row.title,
@@ -239,7 +206,6 @@ export function toSummary(row: SummaryRow): ProfileDataSummaryDto {
     summary: row.summary,
     workPosition: row.workPosition,
     workName: row.workName,
-    sectionCounts,
   };
 }
 

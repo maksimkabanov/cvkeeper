@@ -42,7 +42,6 @@ describe("summaryOf", () => {
       summary: "Ten years of Go",
       workPosition: "Lead",
       workName: "Acme",
-      sectionCounts: expect.objectContaining({ work: 1, projects: 1, skills: 2, awards: 0 }),
     });
     expect(summary).not.toHaveProperty("content");
   });

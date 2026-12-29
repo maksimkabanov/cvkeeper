@@ -1,6 +1,6 @@
 import { Check } from "lucide-react";
 
-export type SuggestedEditTexts = {
+type SuggestedEditTexts = {
   asksFor: string;
   before: string;
   after: string;

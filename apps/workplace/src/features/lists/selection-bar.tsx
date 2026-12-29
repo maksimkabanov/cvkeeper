@@ -4,7 +4,7 @@ import { useMediaQuery } from "@mantine/hooks";
 import { ChevronUp } from "lucide-react";
 import { useProfileT } from "../profile-data/i18n";
 
-export type SelectionAction = {
+type SelectionAction = {
   key: string;
   label: string;
   icon: ReactNode;

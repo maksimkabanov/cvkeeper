@@ -9,7 +9,7 @@ export type PrintJob = Awaited<ReturnType<typeof PrintsService.printsControllerA
 const JOBS = "/api/prints/jobs";
 
 /** A printed PDF, which the API keeps for a week. */
-export type PrintedResume = { pdf: Blob; open: () => Promise<void> };
+type PrintedResume = { pdf: Blob; open: () => Promise<void> };
 
 /** Requests in a row that may get no answer before the print is given up. */
 const LOST_ANSWERS_MAX = 5;

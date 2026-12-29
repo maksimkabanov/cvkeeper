@@ -1,6 +1,6 @@
-export type TagLimits = { maxTags?: number; maxLength?: number };
+type TagLimits = { maxTags?: number; maxLength?: number };
 
-export type TagProblem =
+type TagProblem =
   | { kind: "tooMany"; limit: number }
   | { kind: "tooLong"; limit: number }
   | { kind: "duplicate"; tag: string };

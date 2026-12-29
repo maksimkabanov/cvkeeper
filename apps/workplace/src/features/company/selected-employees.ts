@@ -2,7 +2,7 @@ import type { EmployeeAccount } from "./employee-accounts";
 import type { Invitee } from "./invitations";
 import type { Employee } from "./use-company";
 
-export type EmployeeWithAccount = { employee: Employee; account: EmployeeAccount | undefined };
+type EmployeeWithAccount = { employee: Employee; account: EmployeeAccount | undefined };
 
 /** What can be done with each of the selected employees; one action rarely fits all of them. */
 export function sortSelected(selected: EmployeeWithAccount[]) {

@@ -5,7 +5,7 @@ import { ContactText } from "../contact-text";
 import { localeOf, pageMetadata, type LocaleParams } from "../../lib/site";
 
 /** Namespace of the text in the locale files. */
-export type LegalDocument = "privacy" | "terms";
+type LegalDocument = "privacy" | "terms";
 
 type Section = { title: string; paragraphs: string[]; items: string[] };
 

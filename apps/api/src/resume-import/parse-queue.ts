@@ -18,7 +18,7 @@ export const CONCURRENT_READS = 3;
  * Files of one owner read at the same time by all processes. Below
  * `CONCURRENT_READS`, so a company with many files leaves a place for the others.
  */
-export const OWNER_READS = 2;
+const OWNER_READS = 2;
 
 /**
  * Files sent to the model in a day, of all users together. The limits of a

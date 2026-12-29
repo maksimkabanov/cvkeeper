@@ -14,20 +14,6 @@ import {
 import { UsersModule } from '../src/users/users.module';
 
 const PHOTO = 'data:image/png;base64,iVBORw0KGgo=';
-const NO_SECTIONS = {
-  skills: 0,
-  work: 0,
-  projects: 0,
-  education: 0,
-  languages: 0,
-  certificates: 0,
-  awards: 0,
-  volunteer: 0,
-  publications: 0,
-  interests: 0,
-  references: 0,
-};
-
 /** What the list reads out of the documents, against a real Postgres. */
 describe('summaries of profiles (e2e)', () => {
   const run = `e2e-summary-${process.pid}-${Date.now()}`;
@@ -107,7 +93,6 @@ describe('summaries of profiles (e2e)', () => {
       summary: 'Ten years of Go',
       workPosition: 'Lead',
       workName: 'Globex',
-      sectionCounts: { ...NO_SECTIONS, skills: 3, work: 2, projects: 1 },
     };
 
     for (const query of [{}, { group: 'label' as const }]) {
@@ -121,7 +106,7 @@ describe('summaries of profiles (e2e)', () => {
   it.each([
     ['an empty document', {}],
     ['blank texts and empty lists', { basics: { summary: ' \n' }, work: [] }],
-  ])('has nulls and zeros for %s', async (_name, content) => {
+  ])('has nulls for %s', async (_name, content) => {
     await add('CV', content);
 
     const { items } = await service.findPage(userId, {});
@@ -134,7 +119,6 @@ describe('summaries of profiles (e2e)', () => {
         summary: null,
         workPosition: null,
         workName: null,
-        sectionCounts: NO_SECTIONS,
       }),
     ]);
   });
