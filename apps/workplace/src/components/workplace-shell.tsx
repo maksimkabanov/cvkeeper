@@ -1,6 +1,7 @@
 import { type ComponentType, lazy, Suspense } from "react";
 import { cn } from "@repo/ui/lib/utils";
 import {
+  Briefcase,
   Gauge,
   Handshake,
   User,
@@ -22,6 +23,7 @@ import { useCompany } from "../features/company/use-company";
 import { WaitingResults } from "../features/waiting-results/waiting-results";
 import { WaitingResultsProvider } from "../features/waiting-results/waiting-results-provider";
 import { useHasSkills } from "../features/skills/use-has-skills";
+import { useVacanciesShown } from "../features/vacancies/use-vacancies-shown";
 import { FeedbackButton } from "../features/feedback/feedback-button";
 
 /**
@@ -38,6 +40,7 @@ const navIcons = {
   skills: Gauge,
   employees: Users,
   offers: Handshake,
+  vacancies: Briefcase,
 } as const;
 
 function LogoutButton({ className }: { className?: string }) {
@@ -79,6 +82,7 @@ export function WorkplaceShell() {
   const { isAdmin } = useAuth();
   const { manages, mayEdit } = useCompany();
   const hasSkills = useHasSkills();
+  const hasVacancies = useVacanciesShown();
   // A profile has a way back of its own, and on a phone its fields need the room
   const profile = useMatch("/profiles/:id");
   const offered = useMatch("/profiles/offered/:id");
@@ -100,7 +104,9 @@ export function WorkplaceShell() {
           { route: "/offers", label: t("company.offers.title"), icon: navIcons.offers },
         ]
       : []),
+    ...(hasVacancies ? [{ route: "/vacancies", label: t("workplace.nav.vacancies"), icon: navIcons.vacancies }] : []),
   ];
+  const crowded = navItems.length > 3;
 
   return (
     <WaitingResultsProvider>
@@ -125,9 +131,15 @@ export function WorkplaceShell() {
         menu={
           <>
             {/* Phones: the sections side by side; wider screens: a column */}
-            <nav className={cn("grid gap-1 p-2 md:flex md:flex-col", manages ? "grid-cols-4" : hasSkills ? "grid-cols-3" : mayEdit ? "grid-cols-2" : "grid-cols-1", inEditor && "max-md:hidden")}>
+            <nav
+              className={cn(
+                // Each as wide as its text, so that five fit on a phone
+                "grid auto-cols-auto grid-flow-col gap-1 p-2 md:flex md:flex-col",
+                inEditor && "max-md:hidden",
+              )}
+            >
               {navItems.map((item) => (
-                <NavLink key={item.route} to={item.route} label={item.label} icon={item.icon} narrow={manages} />
+                <NavLink key={item.route} to={item.route} label={item.label} icon={item.icon} narrow={crowded} />
               ))}
             </nav>
             {/* In the editor too: it is there only while something waits */}

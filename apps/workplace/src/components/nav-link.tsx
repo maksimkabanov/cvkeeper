@@ -7,7 +7,7 @@ type NavLinkProps = {
   to: string;
   label: string;
   icon: LucideIcon;
-  /** One of four on phones: its text needs the room of the icon. */
+  /** One of many on phones: its text needs the room of the icon. */
   narrow?: boolean;
   /** At its end. */
   badge?: ReactNode;

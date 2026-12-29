@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Link, Navigate, useLocation, useParams } from "react-router";
+import { Link, Navigate, useLocation, useNavigate, useParams } from "react-router";
 import { Alert, Anchor, Button, Loader, Paper, Stack, Text, Title } from "@mantine/core";
 import { modals } from "@mantine/modals";
 import { notifications } from "@mantine/notifications";
@@ -12,7 +12,7 @@ import { useProfileT } from "../features/profile-data/i18n";
 import { LetterEditor } from "../features/tailoring/components/letter-editor";
 import { VacancyForm, type Asked } from "../features/tailoring/components/vacancy-form";
 import { projectOf } from "../features/tailoring/model/edits";
-import { asksForLetter, shownOf, type Letter, type Letters, type Opened } from "../features/tailoring/model/letter";
+import { openedBy, shownOf, type Letter, type Letters, type Opened } from "../features/tailoring/model/letter";
 import {
   jobProblemOf,
   limitProblemOf,
@@ -22,6 +22,7 @@ import {
 import { useLastVacancy } from "../features/tailoring/use-last-vacancy";
 import { useProblemText } from "../features/tailoring/use-problem-text";
 import { useUnsavedChanges } from "../features/unsaved/use-unsaved-changes";
+import { vacancyOf } from "../features/vacancies/model";
 import { useAsking } from "../features/waiting/use-asking";
 import { useWaitNotice } from "../features/waiting/use-wait-notice";
 import { useSeen } from "../features/waiting-results/waiting-results-context";
@@ -40,15 +41,18 @@ function ProfileLetter({ id }: { id: string }) {
   const { tr, locale } = useProfileT();
   usePageTitle(tr("letter.title"));
   const { state } = useLocation();
+  const navigate = useNavigate();
   const problemText = useProblemText("letter");
   const [title, setTitle] = useState<string>();
   const [letters, setLetters] = useState<Letters>();
   const [loadError, setLoadError] = useState<"notFound" | "failed">();
-  const [opened, setOpened] = useState<Opened>(asksForLetter(state) ? "form" : undefined);
+  const [opened, setOpened] = useState<Opened>(() => openedBy(state));
   const [texts, setTexts] = useState<Record<string, Letter>>({});
   /** What was typed into letters and is not saved. */
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [asked, setAsked] = useState(NOTHING_ASKED);
+  /** The one of the list of vacancies the form was opened for, until it is sent. */
+  const [vacancyId, setVacancyId] = useState(() => vacancyOf(state));
   const [problem, setProblem] = useState<TailoringProblem>();
   const [busy, setBusy] = useState<"send" | "save">();
 
@@ -82,7 +86,7 @@ function ProfileLetter({ id }: { id: string }) {
     );
   }, [letterId, letter]);
 
-  const lastVacancy = useLastVacancy(shown?.step === "form");
+  const lastVacancy = useLastVacancy(shown?.step === "form", vacancyId);
   useEffect(() => {
     if (lastVacancy) setAsked((current) => (current.vacancy ? current : { ...current, vacancy: lastVacancy }));
   }, [lastVacancy]);
@@ -107,6 +111,9 @@ function ProfileLetter({ id }: { id: string }) {
       setOpened(undefined);
       // The vacancy stays for another try or another letter
       setAsked({ vacancy, wishes });
+      setVacancyId(undefined);
+      // A reload must not open the form again
+      navigate(`/profiles/${id}/letter`, { replace: true, state: null });
     } catch (error) {
       setProblem(tailoringProblemOf(error));
       await loadLetters().catch(() => {});
@@ -221,7 +228,7 @@ function ProfileLetter({ id }: { id: string }) {
         onSend={() => void send()}
         onCancel={written && (() => open({ id: written.id }))}
         onClear={
-          asked.vacancy && asked.vacancy === lastVacancy ? () => setAsked({ ...asked, vacancy: "" }) : undefined
+          !vacancyId && asked.vacancy && asked.vacancy === lastVacancy ? () => setAsked({ ...asked, vacancy: "" }) : undefined
         }
       />
     );

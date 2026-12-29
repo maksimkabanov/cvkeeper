@@ -93,7 +93,8 @@
       "profiles": "Perfiles",
       "links": "Enlaces",
       "account": "Cuenta",
-      "skills": "Habilidades"
+      "skills": "Habilidades",
+      "vacancies": "Vacantes"
     },
     "profiles": {
       "title": "Perfiles de CV",
@@ -1590,6 +1591,26 @@
     "title": "Imprimir",
     "titleOf": "Imprimir: {title}",
     "close": "Cerrar"
+  },
+  "vacancies": {
+    "title": "Vacantes",
+    "description": "Todas las vacantes a las que adaptaste un currículum o para las que pediste una carta, con lo que se hizo para cada una. Solo las ves tú.",
+    "empty": "Aquí todavía no hay nada. Pulsa «Adaptar» en un perfil y pega una vacante: se quedará aquí.",
+    "loadFailed": "No se pudieron cargar las vacantes",
+    "resumes": "Currículums:",
+    "edits": "Cambios por revisar:",
+    "letters": "Cartas:",
+    "tailor": "Adaptar un currículum",
+    "letter": "Escribir una carta",
+    "text": "Texto",
+    "textFailed": "No se pudo cargar el texto. Ciérralo y vuelve a intentarlo.",
+    "chooseToTailor": "¿Qué perfil quieres adaptar?",
+    "chooseForLetter": "¿Para qué perfil es la carta?",
+    "searchProfiles": "Buscar perfiles",
+    "delete": "Eliminar",
+    "deleteTitle": "¿Eliminar la vacante?",
+    "deleteText": "Se eliminará su texto. Los currículums y las cartas hechos para ella se conservan.",
+    "deleteFailed": "No se pudo eliminar la vacante. Inténtalo de nuevo."
   },
   "links": {
     "title": "Enlaces",
