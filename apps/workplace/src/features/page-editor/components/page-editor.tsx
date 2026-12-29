@@ -43,7 +43,7 @@ export function PageEditor({
   onAddSection: (id: SectionId) => void;
   ref?: Ref<PageEditorHandle>;
 }) {
-  const { failed, retry, chosen, chooseTemplate, chooseSetting } = look;
+  const { failed, retry, chosen, chooseTemplate, chooseSettings } = look;
   const { tr, locale } = useProfileT();
   const { content } = useResumeDocument();
   const [choosing, setChoosing] = useState(false);
@@ -136,7 +136,7 @@ export function PageEditor({
             template={chosen.template}
             shown={chosen.shown}
             content={content}
-            onChange={chooseSetting}
+            onChange={chooseSettings}
           />
         </Stack>
       </LookDrawer>

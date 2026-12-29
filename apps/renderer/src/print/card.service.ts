@@ -30,7 +30,10 @@ export class CardService {
   async draw(request: RenderRequestDto): Promise<Buffer> {
     // Unknown templates fail here, before taking a turn. Levels are too long for a card
     const html = cardDocument(
-      this.renderer.view(request, { showSkillLevel: false }),
+      this.renderer.view(request, {
+        showSkillLevel: false,
+        skillLevelStyle: undefined,
+      }),
     );
     return this.limiter.run(() => this.picture(html));
   }

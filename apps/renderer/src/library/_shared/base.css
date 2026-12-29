@@ -85,6 +85,19 @@
 .cv-tags { display: inline; padding: 0; list-style: none; }
 .cv-tag { display: inline; }
 /*
+ * Characters, not shapes: a gap without text looks to a reader of the PDF like
+ * the edge of a column, and it tears the line apart.
+ */
+.cv-dots {
+  font-family: var(--font-dots);
+  font-size: 0.75em;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  vertical-align: 0.08em;
+  white-space: nowrap;
+  color: var(--accent-ink);
+}
+/*
  * The comma between tags is text in the page, so a resume parser reads
  * `a, b` in either style. With pills the pill is the tag's text, and the
  * comma follows it outside, pale but visible, so a reader that looks at the

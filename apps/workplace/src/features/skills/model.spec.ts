@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { arrangeSkills } from "./model";
 
-const skill = (id: string) => ({ id, key: id, name: id, level: null });
+const skill = (id: string) => ({ id, key: id, spellings: [id], name: id, level: null });
 
 describe("arrangeSkills", () => {
   it("shows a skill in each of its groups, in their order, and the rest apart", () => {

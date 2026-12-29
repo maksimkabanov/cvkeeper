@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Alert, Center, Loader, Paper, Text } from "@mantine/core";
 import { RenderService } from "@repo/api-client";
+import { useSkillLevels } from "../../skills/skill-levels";
 import { useCompany } from "../../company/use-company";
 import { parseMarks, type Mark } from "../../page-editor/model/marks";
 import type { PrintRequest } from "../api";
@@ -70,7 +71,15 @@ export function ResumePreview({
 
   const { namedBrand } = useCompany();
   const editable = overlay !== undefined;
-  const request = JSON.stringify({ templateId, settings, data, brand: brand ?? namedBrand, ...(editable && { editable }) });
+  const skillLevels = useSkillLevels({ settings, data });
+  const request = JSON.stringify({
+    templateId,
+    settings,
+    data,
+    brand: brand ?? namedBrand,
+    skillLevels,
+    ...(editable && { editable }),
+  });
 
   useEffect(() => {
     let current = true;

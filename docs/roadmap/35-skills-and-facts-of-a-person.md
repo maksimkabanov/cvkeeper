@@ -4,8 +4,8 @@ A person describes once what they know and have done, each technology with a lev
 it to one reader; this holds all of it. Companies compare their people by it, and tailoring finds in it what a resume
 leaves out.
 
-**Today** a person has one list of skills with levels and groups in `api` (`src/skills`) and keeps it on the page "My skills",
-and the editor puts single skills or whole groups of it into a resume. Levels in resumes are being built (step 1). In a resume only a whole entry has a level (`Frontend (Expert)`).
+**Today** a person has one list of skills with levels and groups in `api` (`src/skills`) and keeps it on the page "My skills".
+The editor puts single skills or whole groups of it into a resume, which shows their levels if the person wants it.
 The search of people counts the years of a technology from jobs and projects, but knows no levels, and there is no table to
 compare people.
 
@@ -63,9 +63,8 @@ hold what did not fit into a resume. They also come from the answers under "I ha
 
 Each is useful without the next one.
 
-1. Levels in resumes, PDFs and links.
-2. For companies: skills of an employee, levels in the search, the table, confirmation by a manager.
-3. Facts, and both in tailoring.
+1. For companies: skills of an employee, levels in the search, the table, confirmation by a manager.
+2. Facts, and both in tailoring.
 
 ## Open questions
 

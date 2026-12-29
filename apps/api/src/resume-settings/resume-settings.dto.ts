@@ -22,6 +22,9 @@ export const TEMPLATE_ID = /^[a-z0-9-]{1,64}$/;
 export const TAG_STYLES = ['plain', 'pill'] as const;
 export type TagStyle = (typeof TAG_STYLES)[number];
 
+export const SKILL_LEVEL_STYLES = ['words', 'dots'] as const;
+export type SkillLevelStyle = (typeof SKILL_LEVEL_STYLES)[number];
+
 export const RESUME_FONTS = ['arial', 'times', 'roboto', 'inter'] as const;
 export type ResumeFont = (typeof RESUME_FONTS)[number];
 
@@ -73,6 +76,15 @@ export class ResumeSettingsDto {
   @IsOptional()
   @IsBoolean()
   showSkillLevel?: boolean;
+
+  @ApiPropertyOptional({
+    enum: SKILL_LEVEL_STYLES,
+    description:
+      'Show the levels of the skills of the person: as words, or as dots, which a parser may not understand. Without it they are not shown',
+  })
+  @IsOptional()
+  @IsIn(SKILL_LEVEL_STYLES)
+  skillLevelStyle?: SkillLevelStyle;
 
   @ApiPropertyOptional({
     description:

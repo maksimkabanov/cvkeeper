@@ -290,6 +290,7 @@ describe('RenderService', () => {
     const css = library.get(templateId)?.css ?? '';
     expect(css.match(/font-family:[^;]*/g)).toEqual([
       'font-family: var(--font)',
+      'font-family: var(--font-dots)',
     ]);
   });
 

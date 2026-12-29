@@ -21,7 +21,7 @@ the steps of new users on the admin pages. Then, in this order:
 | Item | Why here |
 | ---- | -------- |
 | [15. Monitoring](roadmap/15-monitoring.md) | Readable errors of the workplace, errors of `web` |
-| [35. Skills and facts of a person](roadmap/35-skills-and-facts-of-a-person.md) | Being built: a level for each technology, once for all profiles. Levels in companies and facts come later |
+| [35. Skills and facts of a person](roadmap/35-skills-and-facts-of-a-person.md) | Built for individuals: a level for each technology, once for all profiles. Left: levels in companies and facts |
 | [27. Tailoring to a vacancy](roadmap/27-tailoring-to-a-vacancy.md) | Built, cover letters included. Left: reaching its limit opens the plans |
 
 The steps of new users (admin pages) may change the order:

@@ -56,11 +56,16 @@ function plainSkill(name: string): string {
   return name.toLowerCase().replace(/[\s._-]+/g, '');
 }
 
-/** The same for every spelling of one technology; empty for a name of signs only. */
-export function skillKey(name: string): string {
+/** Every spelling of a technology, in lower case and without what is ignored. */
+export function spellingsOf(name: string): readonly [string, ...string[]] {
   const plain = plainSkill(name);
-  return SPELLINGS.find((names) => names.includes(plain))?.[0] ?? plain;
+  const [first, ...others] =
+    SPELLINGS.find((names) => names.includes(plain)) ?? [];
+  return first === undefined ? [plain] : [first, ...others];
 }
+
+/** The same for every spelling of one technology; empty for a name of signs only. */
+export const skillKey = (name: string): string => spellingsOf(name)[0];
 
 const escaped = (text: string) =>
   text.replace(/[\\^$.*+?()[\]{}|]/g, String.raw`\$&`);
@@ -72,9 +77,7 @@ const escaped = (text: string) =>
  * Postgres read the same; case is ignored by a flag.
  */
 export function skillPattern(skill: string): string {
-  const plain = plainSkill(skill);
-  const spellings = SPELLINGS.find((names) => names.includes(plain)) ?? [plain];
-  const names = spellings.map((name) => {
+  const names = spellingsOf(skill).map((name) => {
     const letters = Array.from(name, escaped).join(GAP);
     // "C4" and "R2" are names of their own
     return Array.from(name).length > 1 ? `${letters}${GAP}${VERSION}` : letters;

@@ -39,6 +39,14 @@ export class SkillDto {
   })
   key: string;
 
+  @ApiProperty({
+    type: [String],
+    description:
+      'Its spellings, in lower case without spaces, dots, `-` and `_`',
+    example: ['react', 'reactjs'],
+  })
+  spellings: string[];
+
   @ApiProperty({ example: 'React' })
   name: string;
 

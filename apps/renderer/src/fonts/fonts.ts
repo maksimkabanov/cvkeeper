@@ -19,6 +19,10 @@ const FONT_STACKS: Record<ResumeFont, string> = {
   inter: "Inter, Arial, 'Liberation Sans', sans-serif",
 };
 
+/*
+ * `--font-dots` is for `●○` of the levels of skills, which the served fonts lack.
+ */
+
 /** Fonts served from their `@fontsource` packages. */
 const FONT_FAMILIES = {
   roboto: '@fontsource/roboto',
@@ -45,7 +49,7 @@ function packageDir(family: FontFamily): string {
  * included, pointing at this service's font route.
  */
 export function fontCss(font: ResumeFont): string {
-  const root = `:root { --font: ${FONT_STACKS[font]}; }`;
+  const root = `:root { --font: ${FONT_STACKS[font]}; --font-dots: ${FONT_STACKS.arial}; }`;
   if (!isFontFamily(font)) return root;
   const dir = packageDir(font);
   const faces = VARIANTS.map((variant) =>

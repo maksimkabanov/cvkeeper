@@ -6,8 +6,12 @@ import {
 } from './dates';
 import { networkIcon } from './icons';
 import { LABELS, type Labels } from './labels';
-import type { BrandDto } from './dto/render-request.dto';
-import type { RenderSettings, ResumeSection } from './settings';
+import type { BrandDto, SkillLevelDto } from './dto/render-request.dto';
+import {
+  type RenderSettings,
+  type ResumeSection,
+  SKILL_LEVEL_MAX,
+} from './settings';
 
 /*
  * What templates see. The renderer gets resume data straight from the
@@ -28,6 +32,13 @@ export type DataPath = string;
 export interface TextItem {
   text: string;
   path: DataPath;
+  /** Of a skill whose level is shown as dots; as a word it is in the text. */
+  level?: {
+    /** For screen readers. */
+    name: string;
+    /** `●●●○○`. */
+    dots: string;
+  };
 }
 
 export interface Profile {
@@ -174,7 +185,13 @@ export interface ResumeView {
    * the only one is shown: shown as `Name (level): keyword, keyword`, some without
    * keywords.
    */
-  skillGroups: { path: DataPath; name: string; keywords: TextItem[] }[];
+  skillGroups: {
+    path: DataPath;
+    name: string;
+    /** Of one without keywords, which is a skill itself. */
+    level?: TextItem['level'];
+    keywords: TextItem[];
+  }[];
   work: WorkView[];
   /** Total work experience, e.g. `15 years 1 month`. */
   workDuration: string | null;
@@ -301,6 +318,7 @@ export function buildView(
   settings: RenderSettings,
   now: Date = new Date(),
   editable = false,
+  skillLevels: readonly SkillLevelDto[] = [],
 ): ResumeView {
   const root = (path: string): DataPath => (editable ? path : '');
   const resume: Data = isRecord(data) ? data : {};
@@ -393,6 +411,22 @@ export function buildView(
   const level = (skill: Data) =>
     settings.showSkillLevel ? text(skill.level) : '';
   const skillName = (skill: Data) => withNote(text(skill.name), level(skill));
+  /** A skill with its level of the list of the person, or `own`, that of the data. */
+  const leveled = (item: TextItem, own = ''): TextItem => {
+    const plain = item.text.toLowerCase().replace(/[\s._-]+/g, '');
+    const known = settings.skillLevelStyle
+      ? skillLevels.find(({ names }) => names.includes(plain))
+      : undefined;
+    if (!known) return { ...item, text: withNote(item.text, own) };
+    const name = LABELS[language].skillLevels[known.level - 1] ?? '';
+    if (settings.skillLevelStyle === 'words') {
+      return { ...item, text: withNote(item.text, name) };
+    }
+    const dots = '●'.repeat(known.level).padEnd(SKILL_LEVEL_MAX, '○');
+    return { ...item, level: { name, dots } };
+  };
+  const skillKeywords = (skill: Entry) =>
+    textItems(skill, 'keywords').map((item) => leveled(item));
   const onlySkill =
     skills.length === 1 && skills[0] && !level(skills[0].data)
       ? skills[0]
@@ -555,17 +589,26 @@ export function buildView(
       profiles,
     },
     skillTags: !grouped
-      ? skills.map(({ data, path }) => ({ text: skillName(data), path }))
+      ? skills.map(({ data, path }) =>
+          leveled({ text: text(data.name), path }, level(data)),
+        )
       : onlySkill
-        ? textItems(onlySkill, 'keywords')
+        ? skillKeywords(onlySkill)
         : [],
     skillGroups:
       grouped && !onlySkill
-        ? skills.map((skill) => ({
-            path: skill.path,
-            name: skillName(skill.data),
-            keywords: textItems(skill, 'keywords'),
-          }))
+        ? skills.map((skill) => {
+            const { data, path } = skill;
+            const keywords = skillKeywords(skill);
+            if (keywords.length > 0) {
+              return { path, name: skillName(data), keywords };
+            }
+            const { text: name, level: dots } = leveled(
+              { text: text(data.name), path },
+              level(data),
+            );
+            return { path, name, ...(dots && { level: dots }), keywords };
+          })
         : [],
     work,
     workDuration: formatDuration(

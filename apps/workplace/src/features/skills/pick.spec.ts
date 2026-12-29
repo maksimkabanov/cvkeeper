@@ -48,10 +48,10 @@ describe("fillEntry", () => {
 
 describe("holdsSkill", () => {
   it.each([
-    ["Node.js", { name: "NodeJS", key: "nodejs" }, true],
-    ["React", { name: "ReactJS", key: "react" }, true],
-    ["Java", { name: "JavaScript", key: "javascript" }, false],
-  ])("compares %s with the skill %o", (name, skill, expected) => {
-    expect(holdsSkill([name], skill)).toBe(expected);
+    ["Node.js", ["nodejs", "node"], true],
+    ["ReactJS", ["react", "reactjs"], true],
+    ["Java", ["javascript", "js"], false],
+  ])("compares %s with the skill %j", (name, spellings, expected) => {
+    expect(holdsSkill([name], { spellings })).toBe(expected);
   });
 });

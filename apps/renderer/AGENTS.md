@@ -35,7 +35,7 @@ Repository-wide rules are in the root `AGENTS.md`.
   only http(s)/mailto/tel links and https or PNG/JPEG `data:` photos. It also names the country of
   `basics.location.countryCode` in the resume language and makes a `tel:` link of the phone.
 - `src/render/settings.ts`: a setting the template does not offer in its `meta.json` gets the base default, whatever was
-  requested; `showSkillLevel`, `showDuration`, `smartPageBreaks`, `showFooter`, `font`, `sectionOrder` and `language` apply to every template.
+  requested; `showSkillLevel`, `skillLevelStyle`, `showDuration`, `smartPageBreaks`, `showFooter`, `font`, `sectionOrder` and `language` apply to every template.
 - `RenderService` inlines the CSS of the chosen font, `PAGE_CSS` and the browser script of `@repo/resume-paginator`, the
   accent colour as `--accent`, a CSP that allows no requests other than fonts and the photo, and the filled template
   inside `.pg-page.pg-measure > .pg-body`. The script then copies it onto pages and posts
@@ -145,6 +145,11 @@ What the owner hides (a phone, the references) must be cut from `data` by `api`:
   parser a hidden link is lost. Entries show it on a line of its own (the `link` partial, `.cv-link`). Skill levels
   follow the name in brackets, `Frontend (Expert)`, as language fluency does, only with the `showSkillLevel` setting
   (off by default).
+- `skillLevels` of a request are the levels of single skills from the list of the person, found by spelling and shown in the
+  section of skills only, with the `skillLevelStyle` setting: as words in brackets or as dots. It is apart from `showSkillLevel`,
+  so a resume that shows a level of its document does not begin to show the list of the person. The dots
+  are visible characters (`●●●○○`), as shapes would leave a gap in the text, which `pdftotext` takes for the edge of a column.
+  Never hide a word under them: a parser may not understand the dots, and the workplace says so.
 - With the `showDuration` setting (off by default) the dates of jobs and separate projects are followed by their length,
   `Apr 2021 - Mar 2023 · 2 years`. It is part of the `dates` text, after the dates, so parsers read them as before. A period
   with a date known only by its year gets none: `2020 - 2021` may be two months or two years. Projects
