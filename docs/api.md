@@ -18,6 +18,9 @@ The rules behind [`apps/api`](../apps/api/README.md), one by one. Accounts, sign
 - **Preferences.** How the user arranges the list of profiles, the look they chose last (a new profile starts with it), the
   language and whether to ask before readers of a shared resume see a change are one row per user, so they are the same on
   every device. A change replaces one part and leaves the others; of two devices, the last change wins.
+- **Skills of a person.** One list for all profiles: a skill has a level from 1 to 5, if the person sets one, and may stand in
+  several groups. Reading the list first adds what the profiles name and it has never had, each spelling of a technology once
+  and with the groups of the resume; what the person took off does not come back. A profile holds no level.
 - **Deleted accounts.** The data goes in the transaction that deletes the account. The id of the deleted user is kept,
   because their access token stays valid for up to 15 minutes and must not create the data again. Usage counters are kept
   too: they are counted under the `limitsId` of the token, which a new account of the same email shares with the deleted one.

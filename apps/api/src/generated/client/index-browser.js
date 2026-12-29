@@ -178,6 +178,31 @@ exports.Prisma.UserPreferencesScalarFieldEnum = {
   updatedAt: 'updatedAt'
 };
 
+exports.Prisma.PersonSkillScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  key: 'key',
+  name: 'name',
+  level: 'level',
+  removedAt: 'removedAt',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.SkillGroupScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  name: 'name',
+  formerNames: 'formerNames',
+  removedAt: 'removedAt',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.SkillInGroupScalarFieldEnum = {
+  groupId: 'groupId',
+  skillId: 'skillId',
+  position: 'position'
+};
+
 exports.Prisma.UsageCounterScalarFieldEnum = {
   userId: 'userId',
   metric: 'metric',
@@ -630,6 +655,9 @@ exports.Prisma.ModelName = {
   Employee: 'Employee',
   OrganizationManager: 'OrganizationManager',
   UserPreferences: 'UserPreferences',
+  PersonSkill: 'PersonSkill',
+  SkillGroup: 'SkillGroup',
+  SkillInGroup: 'SkillInGroup',
   UsageCounter: 'UsageCounter',
   SiteCount: 'SiteCount',
   ProfileData: 'ProfileData',

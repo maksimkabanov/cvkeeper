@@ -21,6 +21,7 @@ import { ResumeLinksModule } from './resume-links/resume-links.module';
 import { ResumeUploadsModule } from './resume-uploads/resume-uploads.module';
 import { RevisionsModule } from './revisions/revisions.module';
 import { SiteCountsModule } from './site-counts/site-counts.module';
+import { SkillsModule } from './skills/skills.module';
 import { TailoringModule } from './tailoring/tailoring.module';
 import { WaitingResultsModule } from './waiting-results/waiting-results.module';
 import { UsersModule } from './users/users.module';
@@ -46,6 +47,7 @@ import { UsersModule } from './users/users.module';
     TailoringModule,
     WaitingResultsModule,
     PreferencesModule,
+    SkillsModule,
     ClientErrorsModule,
     SiteCountsModule,
     ProductStepsModule,

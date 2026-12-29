@@ -4829,6 +4829,308 @@
         ]
       }
     },
+    "/api/skills": {
+      "get": {
+        "description": "Skills the profiles name are added by themselves; those taken off the list are not.",
+        "operationId": "SkillsController_find",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SkillListDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "An account of a company"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The skills of the user with their levels and groups",
+        "tags": [
+          "skills"
+        ]
+      },
+      "post": {
+        "operationId": "SkillsController_add",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddSkillsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SkillListDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "An account of a company"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Add skills, also to a group",
+        "tags": [
+          "skills"
+        ]
+      }
+    },
+    "/api/skills/groups": {
+      "post": {
+        "operationId": "SkillsController_addGroup",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSkillGroupDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SkillListDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "An account of a company"
+          },
+          "409": {
+            "description": "SKILL_GROUP_EXISTS"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Add an empty group",
+        "tags": [
+          "skills"
+        ]
+      }
+    },
+    "/api/skills/groups/{id}": {
+      "patch": {
+        "operationId": "SkillsController_updateGroup",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateSkillGroupDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SkillListDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "An account of a company"
+          },
+          "404": {
+            "description": "No such group"
+          },
+          "409": {
+            "description": "SKILL_GROUP_EXISTS"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Rename a group or change what is in it",
+        "tags": [
+          "skills"
+        ]
+      },
+      "delete": {
+        "operationId": "SkillsController_removeGroup",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SkillListDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "An account of a company"
+          },
+          "404": {
+            "description": "No such group"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete a group; its skills stay in the list",
+        "tags": [
+          "skills"
+        ]
+      }
+    },
+    "/api/skills/{id}": {
+      "patch": {
+        "operationId": "SkillsController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateSkillDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SkillListDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "An account of a company"
+          },
+          "404": {
+            "description": "No such skill"
+          },
+          "409": {
+            "description": "SKILL_EXISTS"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Rename a skill or set its level",
+        "tags": [
+          "skills"
+        ]
+      },
+      "delete": {
+        "operationId": "SkillsController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SkillListDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "An account of a company"
+          },
+          "404": {
+            "description": "No such skill"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Take a skill off the list; resumes keep it",
+        "tags": [
+          "skills"
+        ]
+      }
+    },
     "/api/client-errors": {
       "post": {
         "description": "Sent on only when error reports are on. The message is passed on only when it is known to hold no data of a user.",
@@ -10316,6 +10618,150 @@
           "warnAboutReaders": {
             "type": "boolean",
             "description": "Ask before a change that readers of a shared resume see"
+          }
+        }
+      },
+      "SkillDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string",
+            "description": "The same for every spelling of one technology",
+            "example": "react"
+          },
+          "name": {
+            "type": "string",
+            "example": "React"
+          },
+          "level": {
+            "type": "integer",
+            "nullable": true,
+            "minimum": 1,
+            "maximum": 5,
+            "description": "Null while the person has not set it"
+          }
+        },
+        "required": [
+          "id",
+          "key",
+          "name",
+          "level"
+        ]
+      },
+      "SkillGroupDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "example": "Frontend"
+          },
+          "skillIds": {
+            "description": "In their order; a skill may be in several groups",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "skillIds"
+        ]
+      },
+      "SkillListDto": {
+        "type": "object",
+        "properties": {
+          "skills": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SkillDto"
+            }
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SkillGroupDto"
+            }
+          }
+        },
+        "required": [
+          "skills",
+          "groups"
+        ]
+      },
+      "AddSkillsDto": {
+        "type": "object",
+        "properties": {
+          "names": {
+            "minItems": 1,
+            "maxItems": 50,
+            "description": "One that is in the list already is not added again",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "groupId": {
+            "type": "string",
+            "description": "The group to put them into"
+          }
+        },
+        "required": [
+          "names"
+        ]
+      },
+      "CreateSkillGroupDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "UpdateSkillGroupDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "skillIds": {
+            "maxItems": 500,
+            "description": "All skills of the group in their order",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "UpdateSkillDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "level": {
+            "type": "integer",
+            "nullable": true,
+            "minimum": 1,
+            "maximum": 5,
+            "description": "Null takes the level away"
           }
         }
       },

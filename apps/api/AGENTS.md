@@ -73,6 +73,15 @@ of emoji, but for fields named `...password`, which are only hashed. A text that
   Alphabetical order uses the collation `natural_order`, which matches `Intl.Collator("en", { numeric: true })`.
 - Keep the parameters of `summaryQuery` in their order: the fake of the HTTP test reads them by position.
 
+## Skills of a person
+
+- `src/skills`: a level belongs to the person (`PersonSkill`), never to the document of a profile, which would show it to a
+  client by mistake and differ between profiles. A skill of a document is found in the list by `skillKey`, never by its text.
+- `GET` adds what the profiles name. A skill taken off the list keeps its row (`removedAt`) while a profile names it, so read
+  the list with `removedAt: null`; so does a group, which also
+  remembers its `formerNames`: resumes go on naming it so. All profiles of the account count, whoever they are of.
+- Only for individuals: in a company the list will belong to the `Employee` (`docs/roadmap/35-skills-and-facts-of-a-person.md`).
+
 ## Companies
 
 - `src/companies`, off unless `COMPANIES_ENABLED` is `true` (staging) or `invited`. `invited` lets only

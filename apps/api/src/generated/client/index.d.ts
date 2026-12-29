@@ -56,6 +56,22 @@ export type OrganizationManager = $Result.DefaultSelection<Prisma.$OrganizationM
  */
 export type UserPreferences = $Result.DefaultSelection<Prisma.$UserPreferencesPayload>
 /**
+ * Model PersonSkill
+ * What a person knows, once for all their profiles. A profile only names it: the
+ * level is found by `key` when a resume is shown, never stored in the document.
+ */
+export type PersonSkill = $Result.DefaultSelection<Prisma.$PersonSkillPayload>
+/**
+ * Model SkillGroup
+ * A group of the list of skills. Those of a resume are its own.
+ */
+export type SkillGroup = $Result.DefaultSelection<Prisma.$SkillGroupPayload>
+/**
+ * Model SkillInGroup
+ * A skill may be in several groups.
+ */
+export type SkillInGroup = $Result.DefaultSelection<Prisma.$SkillInGroupPayload>
+/**
  * Model UsageCounter
  * How much of a limit over time a user has used in the current period. One
  * row per metric (`FlowMetric` of src/entitlements/plans.ts), started anew by
@@ -624,6 +640,36 @@ export class PrismaClient<
     * ```
     */
   get userPreferences(): Prisma.UserPreferencesDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.personSkill`: Exposes CRUD operations for the **PersonSkill** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more PersonSkills
+    * const personSkills = await prisma.personSkill.findMany()
+    * ```
+    */
+  get personSkill(): Prisma.PersonSkillDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.skillGroup`: Exposes CRUD operations for the **SkillGroup** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more SkillGroups
+    * const skillGroups = await prisma.skillGroup.findMany()
+    * ```
+    */
+  get skillGroup(): Prisma.SkillGroupDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.skillInGroup`: Exposes CRUD operations for the **SkillInGroup** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more SkillInGroups
+    * const skillInGroups = await prisma.skillInGroup.findMany()
+    * ```
+    */
+  get skillInGroup(): Prisma.SkillInGroupDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.usageCounter`: Exposes CRUD operations for the **UsageCounter** model.
@@ -1308,6 +1354,9 @@ export namespace Prisma {
     Employee: 'Employee',
     OrganizationManager: 'OrganizationManager',
     UserPreferences: 'UserPreferences',
+    PersonSkill: 'PersonSkill',
+    SkillGroup: 'SkillGroup',
+    SkillInGroup: 'SkillInGroup',
     UsageCounter: 'UsageCounter',
     SiteCount: 'SiteCount',
     ProfileData: 'ProfileData',
@@ -1346,7 +1395,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "organization" | "organizationBrand" | "clientName" | "employee" | "organizationManager" | "userPreferences" | "usageCounter" | "siteCount" | "profileData" | "searchedProfile" | "profileRevision" | "profileDraft" | "notification" | "resumeLink" | "offer" | "offerPerson" | "pageTicket" | "job" | "account" | "companyInvitation" | "unconfirmedAccounts" | "refreshToken" | "emailCode" | "accountPlan" | "planInvitation" | "planInvitationUse" | "planRequest" | "businessRequest" | "feedback"
+      modelProps: "user" | "organization" | "organizationBrand" | "clientName" | "employee" | "organizationManager" | "userPreferences" | "personSkill" | "skillGroup" | "skillInGroup" | "usageCounter" | "siteCount" | "profileData" | "searchedProfile" | "profileRevision" | "profileDraft" | "notification" | "resumeLink" | "offer" | "offerPerson" | "pageTicket" | "job" | "account" | "companyInvitation" | "unconfirmedAccounts" | "refreshToken" | "emailCode" | "accountPlan" | "planInvitation" | "planInvitationUse" | "planRequest" | "businessRequest" | "feedback"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -1865,6 +1914,228 @@ export namespace Prisma {
           count: {
             args: Prisma.UserPreferencesCountArgs<ExtArgs>
             result: $Utils.Optional<UserPreferencesCountAggregateOutputType> | number
+          }
+        }
+      }
+      PersonSkill: {
+        payload: Prisma.$PersonSkillPayload<ExtArgs>
+        fields: Prisma.PersonSkillFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.PersonSkillFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PersonSkillPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.PersonSkillFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PersonSkillPayload>
+          }
+          findFirst: {
+            args: Prisma.PersonSkillFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PersonSkillPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.PersonSkillFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PersonSkillPayload>
+          }
+          findMany: {
+            args: Prisma.PersonSkillFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PersonSkillPayload>[]
+          }
+          create: {
+            args: Prisma.PersonSkillCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PersonSkillPayload>
+          }
+          createMany: {
+            args: Prisma.PersonSkillCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.PersonSkillCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PersonSkillPayload>[]
+          }
+          delete: {
+            args: Prisma.PersonSkillDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PersonSkillPayload>
+          }
+          update: {
+            args: Prisma.PersonSkillUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PersonSkillPayload>
+          }
+          deleteMany: {
+            args: Prisma.PersonSkillDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.PersonSkillUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.PersonSkillUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PersonSkillPayload>[]
+          }
+          upsert: {
+            args: Prisma.PersonSkillUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PersonSkillPayload>
+          }
+          aggregate: {
+            args: Prisma.PersonSkillAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregatePersonSkill>
+          }
+          groupBy: {
+            args: Prisma.PersonSkillGroupByArgs<ExtArgs>
+            result: $Utils.Optional<PersonSkillGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.PersonSkillCountArgs<ExtArgs>
+            result: $Utils.Optional<PersonSkillCountAggregateOutputType> | number
+          }
+        }
+      }
+      SkillGroup: {
+        payload: Prisma.$SkillGroupPayload<ExtArgs>
+        fields: Prisma.SkillGroupFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.SkillGroupFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillGroupPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.SkillGroupFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillGroupPayload>
+          }
+          findFirst: {
+            args: Prisma.SkillGroupFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillGroupPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.SkillGroupFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillGroupPayload>
+          }
+          findMany: {
+            args: Prisma.SkillGroupFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillGroupPayload>[]
+          }
+          create: {
+            args: Prisma.SkillGroupCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillGroupPayload>
+          }
+          createMany: {
+            args: Prisma.SkillGroupCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.SkillGroupCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillGroupPayload>[]
+          }
+          delete: {
+            args: Prisma.SkillGroupDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillGroupPayload>
+          }
+          update: {
+            args: Prisma.SkillGroupUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillGroupPayload>
+          }
+          deleteMany: {
+            args: Prisma.SkillGroupDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.SkillGroupUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.SkillGroupUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillGroupPayload>[]
+          }
+          upsert: {
+            args: Prisma.SkillGroupUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillGroupPayload>
+          }
+          aggregate: {
+            args: Prisma.SkillGroupAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateSkillGroup>
+          }
+          groupBy: {
+            args: Prisma.SkillGroupGroupByArgs<ExtArgs>
+            result: $Utils.Optional<SkillGroupGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.SkillGroupCountArgs<ExtArgs>
+            result: $Utils.Optional<SkillGroupCountAggregateOutputType> | number
+          }
+        }
+      }
+      SkillInGroup: {
+        payload: Prisma.$SkillInGroupPayload<ExtArgs>
+        fields: Prisma.SkillInGroupFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.SkillInGroupFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillInGroupPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.SkillInGroupFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillInGroupPayload>
+          }
+          findFirst: {
+            args: Prisma.SkillInGroupFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillInGroupPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.SkillInGroupFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillInGroupPayload>
+          }
+          findMany: {
+            args: Prisma.SkillInGroupFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillInGroupPayload>[]
+          }
+          create: {
+            args: Prisma.SkillInGroupCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillInGroupPayload>
+          }
+          createMany: {
+            args: Prisma.SkillInGroupCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.SkillInGroupCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillInGroupPayload>[]
+          }
+          delete: {
+            args: Prisma.SkillInGroupDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillInGroupPayload>
+          }
+          update: {
+            args: Prisma.SkillInGroupUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillInGroupPayload>
+          }
+          deleteMany: {
+            args: Prisma.SkillInGroupDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.SkillInGroupUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.SkillInGroupUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillInGroupPayload>[]
+          }
+          upsert: {
+            args: Prisma.SkillInGroupUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$SkillInGroupPayload>
+          }
+          aggregate: {
+            args: Prisma.SkillInGroupAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateSkillInGroup>
+          }
+          groupBy: {
+            args: Prisma.SkillInGroupGroupByArgs<ExtArgs>
+            result: $Utils.Optional<SkillInGroupGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.SkillInGroupCountArgs<ExtArgs>
+            result: $Utils.Optional<SkillInGroupCountAggregateOutputType> | number
           }
         }
       }
@@ -3700,6 +3971,9 @@ export namespace Prisma {
     employee?: EmployeeOmit
     organizationManager?: OrganizationManagerOmit
     userPreferences?: UserPreferencesOmit
+    personSkill?: PersonSkillOmit
+    skillGroup?: SkillGroupOmit
+    skillInGroup?: SkillInGroupOmit
     usageCounter?: UsageCounterOmit
     siteCount?: SiteCountOmit
     profileData?: ProfileDataOmit
@@ -3809,6 +4083,8 @@ export namespace Prisma {
     offers: number
     revisions: number
     notifications: number
+    skills: number
+    skillGroups: number
   }
 
   export type UserCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -3818,6 +4094,8 @@ export namespace Prisma {
     offers?: boolean | UserCountOutputTypeCountOffersArgs
     revisions?: boolean | UserCountOutputTypeCountRevisionsArgs
     notifications?: boolean | UserCountOutputTypeCountNotificationsArgs
+    skills?: boolean | UserCountOutputTypeCountSkillsArgs
+    skillGroups?: boolean | UserCountOutputTypeCountSkillGroupsArgs
   }
 
   // Custom InputTypes
@@ -3871,6 +4149,20 @@ export namespace Prisma {
    */
   export type UserCountOutputTypeCountNotificationsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: NotificationWhereInput
+  }
+
+  /**
+   * UserCountOutputType without action
+   */
+  export type UserCountOutputTypeCountSkillsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: PersonSkillWhereInput
+  }
+
+  /**
+   * UserCountOutputType without action
+   */
+  export type UserCountOutputTypeCountSkillGroupsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: SkillGroupWhereInput
   }
 
 
@@ -4005,6 +4297,68 @@ export namespace Prisma {
    */
   export type EmployeeCountOutputTypeCountDraftsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: ProfileDraftWhereInput
+  }
+
+
+  /**
+   * Count Type PersonSkillCountOutputType
+   */
+
+  export type PersonSkillCountOutputType = {
+    groups: number
+  }
+
+  export type PersonSkillCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    groups?: boolean | PersonSkillCountOutputTypeCountGroupsArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * PersonSkillCountOutputType without action
+   */
+  export type PersonSkillCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PersonSkillCountOutputType
+     */
+    select?: PersonSkillCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * PersonSkillCountOutputType without action
+   */
+  export type PersonSkillCountOutputTypeCountGroupsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: SkillInGroupWhereInput
+  }
+
+
+  /**
+   * Count Type SkillGroupCountOutputType
+   */
+
+  export type SkillGroupCountOutputType = {
+    skills: number
+  }
+
+  export type SkillGroupCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    skills?: boolean | SkillGroupCountOutputTypeCountSkillsArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * SkillGroupCountOutputType without action
+   */
+  export type SkillGroupCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillGroupCountOutputType
+     */
+    select?: SkillGroupCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * SkillGroupCountOutputType without action
+   */
+  export type SkillGroupCountOutputTypeCountSkillsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: SkillInGroupWhereInput
   }
 
 
@@ -4403,6 +4757,8 @@ export namespace Prisma {
     offers?: boolean | User$offersArgs<ExtArgs>
     revisions?: boolean | User$revisionsArgs<ExtArgs>
     notifications?: boolean | User$notificationsArgs<ExtArgs>
+    skills?: boolean | User$skillsArgs<ExtArgs>
+    skillGroups?: boolean | User$skillGroupsArgs<ExtArgs>
     _count?: boolean | UserCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["user"]>
 
@@ -4447,6 +4803,8 @@ export namespace Prisma {
     offers?: boolean | User$offersArgs<ExtArgs>
     revisions?: boolean | User$revisionsArgs<ExtArgs>
     notifications?: boolean | User$notificationsArgs<ExtArgs>
+    skills?: boolean | User$skillsArgs<ExtArgs>
+    skillGroups?: boolean | User$skillGroupsArgs<ExtArgs>
     _count?: boolean | UserCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type UserIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -4469,6 +4827,8 @@ export namespace Prisma {
       offers: Prisma.$OfferPayload<ExtArgs>[]
       revisions: Prisma.$ProfileRevisionPayload<ExtArgs>[]
       notifications: Prisma.$NotificationPayload<ExtArgs>[]
+      skills: Prisma.$PersonSkillPayload<ExtArgs>[]
+      skillGroups: Prisma.$SkillGroupPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       /**
@@ -4895,6 +5255,8 @@ export namespace Prisma {
     offers<T extends User$offersArgs<ExtArgs> = {}>(args?: Subset<T, User$offersArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$OfferPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     revisions<T extends User$revisionsArgs<ExtArgs> = {}>(args?: Subset<T, User$revisionsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ProfileRevisionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     notifications<T extends User$notificationsArgs<ExtArgs> = {}>(args?: Subset<T, User$notificationsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$NotificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    skills<T extends User$skillsArgs<ExtArgs> = {}>(args?: Subset<T, User$skillsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PersonSkillPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    skillGroups<T extends User$skillGroupsArgs<ExtArgs> = {}>(args?: Subset<T, User$skillGroupsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SkillGroupPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -5548,6 +5910,54 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: NotificationScalarFieldEnum | NotificationScalarFieldEnum[]
+  }
+
+  /**
+   * User.skills
+   */
+  export type User$skillsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PersonSkill
+     */
+    select?: PersonSkillSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PersonSkill
+     */
+    omit?: PersonSkillOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PersonSkillInclude<ExtArgs> | null
+    where?: PersonSkillWhereInput
+    orderBy?: PersonSkillOrderByWithRelationInput | PersonSkillOrderByWithRelationInput[]
+    cursor?: PersonSkillWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: PersonSkillScalarFieldEnum | PersonSkillScalarFieldEnum[]
+  }
+
+  /**
+   * User.skillGroups
+   */
+  export type User$skillGroupsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillGroup
+     */
+    select?: SkillGroupSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillGroup
+     */
+    omit?: SkillGroupOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SkillGroupInclude<ExtArgs> | null
+    where?: SkillGroupWhereInput
+    orderBy?: SkillGroupOrderByWithRelationInput | SkillGroupOrderByWithRelationInput[]
+    cursor?: SkillGroupWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: SkillGroupScalarFieldEnum | SkillGroupScalarFieldEnum[]
   }
 
   /**
@@ -12342,6 +12752,3357 @@ export namespace Prisma {
      * Choose, which related nodes to fetch as well
      */
     include?: UserPreferencesInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model PersonSkill
+   */
+
+  export type AggregatePersonSkill = {
+    _count: PersonSkillCountAggregateOutputType | null
+    _avg: PersonSkillAvgAggregateOutputType | null
+    _sum: PersonSkillSumAggregateOutputType | null
+    _min: PersonSkillMinAggregateOutputType | null
+    _max: PersonSkillMaxAggregateOutputType | null
+  }
+
+  export type PersonSkillAvgAggregateOutputType = {
+    level: number | null
+  }
+
+  export type PersonSkillSumAggregateOutputType = {
+    level: number | null
+  }
+
+  export type PersonSkillMinAggregateOutputType = {
+    id: string | null
+    userId: string | null
+    key: string | null
+    name: string | null
+    level: number | null
+    removedAt: Date | null
+    createdAt: Date | null
+  }
+
+  export type PersonSkillMaxAggregateOutputType = {
+    id: string | null
+    userId: string | null
+    key: string | null
+    name: string | null
+    level: number | null
+    removedAt: Date | null
+    createdAt: Date | null
+  }
+
+  export type PersonSkillCountAggregateOutputType = {
+    id: number
+    userId: number
+    key: number
+    name: number
+    level: number
+    removedAt: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type PersonSkillAvgAggregateInputType = {
+    level?: true
+  }
+
+  export type PersonSkillSumAggregateInputType = {
+    level?: true
+  }
+
+  export type PersonSkillMinAggregateInputType = {
+    id?: true
+    userId?: true
+    key?: true
+    name?: true
+    level?: true
+    removedAt?: true
+    createdAt?: true
+  }
+
+  export type PersonSkillMaxAggregateInputType = {
+    id?: true
+    userId?: true
+    key?: true
+    name?: true
+    level?: true
+    removedAt?: true
+    createdAt?: true
+  }
+
+  export type PersonSkillCountAggregateInputType = {
+    id?: true
+    userId?: true
+    key?: true
+    name?: true
+    level?: true
+    removedAt?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type PersonSkillAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which PersonSkill to aggregate.
+     */
+    where?: PersonSkillWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PersonSkills to fetch.
+     */
+    orderBy?: PersonSkillOrderByWithRelationInput | PersonSkillOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: PersonSkillWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PersonSkills from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PersonSkills.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned PersonSkills
+    **/
+    _count?: true | PersonSkillCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: PersonSkillAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: PersonSkillSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: PersonSkillMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: PersonSkillMaxAggregateInputType
+  }
+
+  export type GetPersonSkillAggregateType<T extends PersonSkillAggregateArgs> = {
+        [P in keyof T & keyof AggregatePersonSkill]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregatePersonSkill[P]>
+      : GetScalarType<T[P], AggregatePersonSkill[P]>
+  }
+
+
+
+
+  export type PersonSkillGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: PersonSkillWhereInput
+    orderBy?: PersonSkillOrderByWithAggregationInput | PersonSkillOrderByWithAggregationInput[]
+    by: PersonSkillScalarFieldEnum[] | PersonSkillScalarFieldEnum
+    having?: PersonSkillScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: PersonSkillCountAggregateInputType | true
+    _avg?: PersonSkillAvgAggregateInputType
+    _sum?: PersonSkillSumAggregateInputType
+    _min?: PersonSkillMinAggregateInputType
+    _max?: PersonSkillMaxAggregateInputType
+  }
+
+  export type PersonSkillGroupByOutputType = {
+    id: string
+    userId: string
+    key: string
+    name: string
+    level: number | null
+    removedAt: Date | null
+    createdAt: Date
+    _count: PersonSkillCountAggregateOutputType | null
+    _avg: PersonSkillAvgAggregateOutputType | null
+    _sum: PersonSkillSumAggregateOutputType | null
+    _min: PersonSkillMinAggregateOutputType | null
+    _max: PersonSkillMaxAggregateOutputType | null
+  }
+
+  type GetPersonSkillGroupByPayload<T extends PersonSkillGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<PersonSkillGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof PersonSkillGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], PersonSkillGroupByOutputType[P]>
+            : GetScalarType<T[P], PersonSkillGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type PersonSkillSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    userId?: boolean
+    key?: boolean
+    name?: boolean
+    level?: boolean
+    removedAt?: boolean
+    createdAt?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
+    groups?: boolean | PersonSkill$groupsArgs<ExtArgs>
+    _count?: boolean | PersonSkillCountOutputTypeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["personSkill"]>
+
+  export type PersonSkillSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    userId?: boolean
+    key?: boolean
+    name?: boolean
+    level?: boolean
+    removedAt?: boolean
+    createdAt?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["personSkill"]>
+
+  export type PersonSkillSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    userId?: boolean
+    key?: boolean
+    name?: boolean
+    level?: boolean
+    removedAt?: boolean
+    createdAt?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["personSkill"]>
+
+  export type PersonSkillSelectScalar = {
+    id?: boolean
+    userId?: boolean
+    key?: boolean
+    name?: boolean
+    level?: boolean
+    removedAt?: boolean
+    createdAt?: boolean
+  }
+
+  export type PersonSkillOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "key" | "name" | "level" | "removedAt" | "createdAt", ExtArgs["result"]["personSkill"]>
+  export type PersonSkillInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | UserDefaultArgs<ExtArgs>
+    groups?: boolean | PersonSkill$groupsArgs<ExtArgs>
+    _count?: boolean | PersonSkillCountOutputTypeDefaultArgs<ExtArgs>
+  }
+  export type PersonSkillIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }
+  export type PersonSkillIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }
+
+  export type $PersonSkillPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "PersonSkill"
+    objects: {
+      user: Prisma.$UserPayload<ExtArgs>
+      groups: Prisma.$SkillInGroupPayload<ExtArgs>[]
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      userId: string
+      /**
+       * One for all spellings of a technology, see `skillKey` of src/people/patterns.ts.
+       */
+      key: string
+      name: string
+      /**
+       * From 1 to 5 (SKILL_LEVEL_MAX); empty while the person has not set it.
+       */
+      level: number | null
+      /**
+       * When the person took it off the list. The row stays while a profile names the
+       * skill, or it would come back from there.
+       */
+      removedAt: Date | null
+      createdAt: Date
+    }, ExtArgs["result"]["personSkill"]>
+    composites: {}
+  }
+
+  type PersonSkillGetPayload<S extends boolean | null | undefined | PersonSkillDefaultArgs> = $Result.GetResult<Prisma.$PersonSkillPayload, S>
+
+  type PersonSkillCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<PersonSkillFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: PersonSkillCountAggregateInputType | true
+    }
+
+  export interface PersonSkillDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['PersonSkill'], meta: { name: 'PersonSkill' } }
+    /**
+     * Find zero or one PersonSkill that matches the filter.
+     * @param {PersonSkillFindUniqueArgs} args - Arguments to find a PersonSkill
+     * @example
+     * // Get one PersonSkill
+     * const personSkill = await prisma.personSkill.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends PersonSkillFindUniqueArgs>(args: SelectSubset<T, PersonSkillFindUniqueArgs<ExtArgs>>): Prisma__PersonSkillClient<$Result.GetResult<Prisma.$PersonSkillPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one PersonSkill that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {PersonSkillFindUniqueOrThrowArgs} args - Arguments to find a PersonSkill
+     * @example
+     * // Get one PersonSkill
+     * const personSkill = await prisma.personSkill.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends PersonSkillFindUniqueOrThrowArgs>(args: SelectSubset<T, PersonSkillFindUniqueOrThrowArgs<ExtArgs>>): Prisma__PersonSkillClient<$Result.GetResult<Prisma.$PersonSkillPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first PersonSkill that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PersonSkillFindFirstArgs} args - Arguments to find a PersonSkill
+     * @example
+     * // Get one PersonSkill
+     * const personSkill = await prisma.personSkill.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends PersonSkillFindFirstArgs>(args?: SelectSubset<T, PersonSkillFindFirstArgs<ExtArgs>>): Prisma__PersonSkillClient<$Result.GetResult<Prisma.$PersonSkillPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first PersonSkill that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PersonSkillFindFirstOrThrowArgs} args - Arguments to find a PersonSkill
+     * @example
+     * // Get one PersonSkill
+     * const personSkill = await prisma.personSkill.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends PersonSkillFindFirstOrThrowArgs>(args?: SelectSubset<T, PersonSkillFindFirstOrThrowArgs<ExtArgs>>): Prisma__PersonSkillClient<$Result.GetResult<Prisma.$PersonSkillPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more PersonSkills that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PersonSkillFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all PersonSkills
+     * const personSkills = await prisma.personSkill.findMany()
+     * 
+     * // Get first 10 PersonSkills
+     * const personSkills = await prisma.personSkill.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const personSkillWithIdOnly = await prisma.personSkill.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends PersonSkillFindManyArgs>(args?: SelectSubset<T, PersonSkillFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PersonSkillPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a PersonSkill.
+     * @param {PersonSkillCreateArgs} args - Arguments to create a PersonSkill.
+     * @example
+     * // Create one PersonSkill
+     * const PersonSkill = await prisma.personSkill.create({
+     *   data: {
+     *     // ... data to create a PersonSkill
+     *   }
+     * })
+     * 
+     */
+    create<T extends PersonSkillCreateArgs>(args: SelectSubset<T, PersonSkillCreateArgs<ExtArgs>>): Prisma__PersonSkillClient<$Result.GetResult<Prisma.$PersonSkillPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many PersonSkills.
+     * @param {PersonSkillCreateManyArgs} args - Arguments to create many PersonSkills.
+     * @example
+     * // Create many PersonSkills
+     * const personSkill = await prisma.personSkill.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends PersonSkillCreateManyArgs>(args?: SelectSubset<T, PersonSkillCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many PersonSkills and returns the data saved in the database.
+     * @param {PersonSkillCreateManyAndReturnArgs} args - Arguments to create many PersonSkills.
+     * @example
+     * // Create many PersonSkills
+     * const personSkill = await prisma.personSkill.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many PersonSkills and only return the `id`
+     * const personSkillWithIdOnly = await prisma.personSkill.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends PersonSkillCreateManyAndReturnArgs>(args?: SelectSubset<T, PersonSkillCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PersonSkillPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a PersonSkill.
+     * @param {PersonSkillDeleteArgs} args - Arguments to delete one PersonSkill.
+     * @example
+     * // Delete one PersonSkill
+     * const PersonSkill = await prisma.personSkill.delete({
+     *   where: {
+     *     // ... filter to delete one PersonSkill
+     *   }
+     * })
+     * 
+     */
+    delete<T extends PersonSkillDeleteArgs>(args: SelectSubset<T, PersonSkillDeleteArgs<ExtArgs>>): Prisma__PersonSkillClient<$Result.GetResult<Prisma.$PersonSkillPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one PersonSkill.
+     * @param {PersonSkillUpdateArgs} args - Arguments to update one PersonSkill.
+     * @example
+     * // Update one PersonSkill
+     * const personSkill = await prisma.personSkill.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends PersonSkillUpdateArgs>(args: SelectSubset<T, PersonSkillUpdateArgs<ExtArgs>>): Prisma__PersonSkillClient<$Result.GetResult<Prisma.$PersonSkillPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more PersonSkills.
+     * @param {PersonSkillDeleteManyArgs} args - Arguments to filter PersonSkills to delete.
+     * @example
+     * // Delete a few PersonSkills
+     * const { count } = await prisma.personSkill.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends PersonSkillDeleteManyArgs>(args?: SelectSubset<T, PersonSkillDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more PersonSkills.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PersonSkillUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many PersonSkills
+     * const personSkill = await prisma.personSkill.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends PersonSkillUpdateManyArgs>(args: SelectSubset<T, PersonSkillUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more PersonSkills and returns the data updated in the database.
+     * @param {PersonSkillUpdateManyAndReturnArgs} args - Arguments to update many PersonSkills.
+     * @example
+     * // Update many PersonSkills
+     * const personSkill = await prisma.personSkill.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more PersonSkills and only return the `id`
+     * const personSkillWithIdOnly = await prisma.personSkill.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends PersonSkillUpdateManyAndReturnArgs>(args: SelectSubset<T, PersonSkillUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PersonSkillPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one PersonSkill.
+     * @param {PersonSkillUpsertArgs} args - Arguments to update or create a PersonSkill.
+     * @example
+     * // Update or create a PersonSkill
+     * const personSkill = await prisma.personSkill.upsert({
+     *   create: {
+     *     // ... data to create a PersonSkill
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the PersonSkill we want to update
+     *   }
+     * })
+     */
+    upsert<T extends PersonSkillUpsertArgs>(args: SelectSubset<T, PersonSkillUpsertArgs<ExtArgs>>): Prisma__PersonSkillClient<$Result.GetResult<Prisma.$PersonSkillPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of PersonSkills.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PersonSkillCountArgs} args - Arguments to filter PersonSkills to count.
+     * @example
+     * // Count the number of PersonSkills
+     * const count = await prisma.personSkill.count({
+     *   where: {
+     *     // ... the filter for the PersonSkills we want to count
+     *   }
+     * })
+    **/
+    count<T extends PersonSkillCountArgs>(
+      args?: Subset<T, PersonSkillCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], PersonSkillCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a PersonSkill.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PersonSkillAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends PersonSkillAggregateArgs>(args: Subset<T, PersonSkillAggregateArgs>): Prisma.PrismaPromise<GetPersonSkillAggregateType<T>>
+
+    /**
+     * Group by PersonSkill.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PersonSkillGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends PersonSkillGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: PersonSkillGroupByArgs['orderBy'] }
+        : { orderBy?: PersonSkillGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, PersonSkillGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetPersonSkillGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the PersonSkill model
+   */
+  readonly fields: PersonSkillFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for PersonSkill.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__PersonSkillClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    user<T extends UserDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserDefaultArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    groups<T extends PersonSkill$groupsArgs<ExtArgs> = {}>(args?: Subset<T, PersonSkill$groupsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SkillInGroupPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the PersonSkill model
+   */
+  interface PersonSkillFieldRefs {
+    readonly id: FieldRef<"PersonSkill", 'String'>
+    readonly userId: FieldRef<"PersonSkill", 'String'>
+    readonly key: FieldRef<"PersonSkill", 'String'>
+    readonly name: FieldRef<"PersonSkill", 'String'>
+    readonly level: FieldRef<"PersonSkill", 'Int'>
+    readonly removedAt: FieldRef<"PersonSkill", 'DateTime'>
+    readonly createdAt: FieldRef<"PersonSkill", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * PersonSkill findUnique
+   */
+  export type PersonSkillFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PersonSkill
+     */
+    select?: PersonSkillSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PersonSkill
+     */
+    omit?: PersonSkillOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PersonSkillInclude<ExtArgs> | null
+    /**
+     * Filter, which PersonSkill to fetch.
+     */
+    where: PersonSkillWhereUniqueInput
+  }
+
+  /**
+   * PersonSkill findUniqueOrThrow
+   */
+  export type PersonSkillFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PersonSkill
+     */
+    select?: PersonSkillSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PersonSkill
+     */
+    omit?: PersonSkillOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PersonSkillInclude<ExtArgs> | null
+    /**
+     * Filter, which PersonSkill to fetch.
+     */
+    where: PersonSkillWhereUniqueInput
+  }
+
+  /**
+   * PersonSkill findFirst
+   */
+  export type PersonSkillFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PersonSkill
+     */
+    select?: PersonSkillSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PersonSkill
+     */
+    omit?: PersonSkillOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PersonSkillInclude<ExtArgs> | null
+    /**
+     * Filter, which PersonSkill to fetch.
+     */
+    where?: PersonSkillWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PersonSkills to fetch.
+     */
+    orderBy?: PersonSkillOrderByWithRelationInput | PersonSkillOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for PersonSkills.
+     */
+    cursor?: PersonSkillWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PersonSkills from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PersonSkills.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of PersonSkills.
+     */
+    distinct?: PersonSkillScalarFieldEnum | PersonSkillScalarFieldEnum[]
+  }
+
+  /**
+   * PersonSkill findFirstOrThrow
+   */
+  export type PersonSkillFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PersonSkill
+     */
+    select?: PersonSkillSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PersonSkill
+     */
+    omit?: PersonSkillOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PersonSkillInclude<ExtArgs> | null
+    /**
+     * Filter, which PersonSkill to fetch.
+     */
+    where?: PersonSkillWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PersonSkills to fetch.
+     */
+    orderBy?: PersonSkillOrderByWithRelationInput | PersonSkillOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for PersonSkills.
+     */
+    cursor?: PersonSkillWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PersonSkills from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PersonSkills.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of PersonSkills.
+     */
+    distinct?: PersonSkillScalarFieldEnum | PersonSkillScalarFieldEnum[]
+  }
+
+  /**
+   * PersonSkill findMany
+   */
+  export type PersonSkillFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PersonSkill
+     */
+    select?: PersonSkillSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PersonSkill
+     */
+    omit?: PersonSkillOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PersonSkillInclude<ExtArgs> | null
+    /**
+     * Filter, which PersonSkills to fetch.
+     */
+    where?: PersonSkillWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of PersonSkills to fetch.
+     */
+    orderBy?: PersonSkillOrderByWithRelationInput | PersonSkillOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing PersonSkills.
+     */
+    cursor?: PersonSkillWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` PersonSkills from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` PersonSkills.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of PersonSkills.
+     */
+    distinct?: PersonSkillScalarFieldEnum | PersonSkillScalarFieldEnum[]
+  }
+
+  /**
+   * PersonSkill create
+   */
+  export type PersonSkillCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PersonSkill
+     */
+    select?: PersonSkillSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PersonSkill
+     */
+    omit?: PersonSkillOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PersonSkillInclude<ExtArgs> | null
+    /**
+     * The data needed to create a PersonSkill.
+     */
+    data: XOR<PersonSkillCreateInput, PersonSkillUncheckedCreateInput>
+  }
+
+  /**
+   * PersonSkill createMany
+   */
+  export type PersonSkillCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many PersonSkills.
+     */
+    data: PersonSkillCreateManyInput | PersonSkillCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * PersonSkill createManyAndReturn
+   */
+  export type PersonSkillCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PersonSkill
+     */
+    select?: PersonSkillSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the PersonSkill
+     */
+    omit?: PersonSkillOmit<ExtArgs> | null
+    /**
+     * The data used to create many PersonSkills.
+     */
+    data: PersonSkillCreateManyInput | PersonSkillCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PersonSkillIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * PersonSkill update
+   */
+  export type PersonSkillUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PersonSkill
+     */
+    select?: PersonSkillSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PersonSkill
+     */
+    omit?: PersonSkillOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PersonSkillInclude<ExtArgs> | null
+    /**
+     * The data needed to update a PersonSkill.
+     */
+    data: XOR<PersonSkillUpdateInput, PersonSkillUncheckedUpdateInput>
+    /**
+     * Choose, which PersonSkill to update.
+     */
+    where: PersonSkillWhereUniqueInput
+  }
+
+  /**
+   * PersonSkill updateMany
+   */
+  export type PersonSkillUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update PersonSkills.
+     */
+    data: XOR<PersonSkillUpdateManyMutationInput, PersonSkillUncheckedUpdateManyInput>
+    /**
+     * Filter which PersonSkills to update
+     */
+    where?: PersonSkillWhereInput
+    /**
+     * Limit how many PersonSkills to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * PersonSkill updateManyAndReturn
+   */
+  export type PersonSkillUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PersonSkill
+     */
+    select?: PersonSkillSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the PersonSkill
+     */
+    omit?: PersonSkillOmit<ExtArgs> | null
+    /**
+     * The data used to update PersonSkills.
+     */
+    data: XOR<PersonSkillUpdateManyMutationInput, PersonSkillUncheckedUpdateManyInput>
+    /**
+     * Filter which PersonSkills to update
+     */
+    where?: PersonSkillWhereInput
+    /**
+     * Limit how many PersonSkills to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PersonSkillIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * PersonSkill upsert
+   */
+  export type PersonSkillUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PersonSkill
+     */
+    select?: PersonSkillSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PersonSkill
+     */
+    omit?: PersonSkillOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PersonSkillInclude<ExtArgs> | null
+    /**
+     * The filter to search for the PersonSkill to update in case it exists.
+     */
+    where: PersonSkillWhereUniqueInput
+    /**
+     * In case the PersonSkill found by the `where` argument doesn't exist, create a new PersonSkill with this data.
+     */
+    create: XOR<PersonSkillCreateInput, PersonSkillUncheckedCreateInput>
+    /**
+     * In case the PersonSkill was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<PersonSkillUpdateInput, PersonSkillUncheckedUpdateInput>
+  }
+
+  /**
+   * PersonSkill delete
+   */
+  export type PersonSkillDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PersonSkill
+     */
+    select?: PersonSkillSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PersonSkill
+     */
+    omit?: PersonSkillOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PersonSkillInclude<ExtArgs> | null
+    /**
+     * Filter which PersonSkill to delete.
+     */
+    where: PersonSkillWhereUniqueInput
+  }
+
+  /**
+   * PersonSkill deleteMany
+   */
+  export type PersonSkillDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which PersonSkills to delete
+     */
+    where?: PersonSkillWhereInput
+    /**
+     * Limit how many PersonSkills to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * PersonSkill.groups
+   */
+  export type PersonSkill$groupsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillInGroup
+     */
+    select?: SkillInGroupSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillInGroup
+     */
+    omit?: SkillInGroupOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SkillInGroupInclude<ExtArgs> | null
+    where?: SkillInGroupWhereInput
+    orderBy?: SkillInGroupOrderByWithRelationInput | SkillInGroupOrderByWithRelationInput[]
+    cursor?: SkillInGroupWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: SkillInGroupScalarFieldEnum | SkillInGroupScalarFieldEnum[]
+  }
+
+  /**
+   * PersonSkill without action
+   */
+  export type PersonSkillDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PersonSkill
+     */
+    select?: PersonSkillSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PersonSkill
+     */
+    omit?: PersonSkillOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PersonSkillInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model SkillGroup
+   */
+
+  export type AggregateSkillGroup = {
+    _count: SkillGroupCountAggregateOutputType | null
+    _min: SkillGroupMinAggregateOutputType | null
+    _max: SkillGroupMaxAggregateOutputType | null
+  }
+
+  export type SkillGroupMinAggregateOutputType = {
+    id: string | null
+    userId: string | null
+    name: string | null
+    removedAt: Date | null
+    createdAt: Date | null
+  }
+
+  export type SkillGroupMaxAggregateOutputType = {
+    id: string | null
+    userId: string | null
+    name: string | null
+    removedAt: Date | null
+    createdAt: Date | null
+  }
+
+  export type SkillGroupCountAggregateOutputType = {
+    id: number
+    userId: number
+    name: number
+    formerNames: number
+    removedAt: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type SkillGroupMinAggregateInputType = {
+    id?: true
+    userId?: true
+    name?: true
+    removedAt?: true
+    createdAt?: true
+  }
+
+  export type SkillGroupMaxAggregateInputType = {
+    id?: true
+    userId?: true
+    name?: true
+    removedAt?: true
+    createdAt?: true
+  }
+
+  export type SkillGroupCountAggregateInputType = {
+    id?: true
+    userId?: true
+    name?: true
+    formerNames?: true
+    removedAt?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type SkillGroupAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which SkillGroup to aggregate.
+     */
+    where?: SkillGroupWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SkillGroups to fetch.
+     */
+    orderBy?: SkillGroupOrderByWithRelationInput | SkillGroupOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: SkillGroupWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SkillGroups from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SkillGroups.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned SkillGroups
+    **/
+    _count?: true | SkillGroupCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: SkillGroupMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: SkillGroupMaxAggregateInputType
+  }
+
+  export type GetSkillGroupAggregateType<T extends SkillGroupAggregateArgs> = {
+        [P in keyof T & keyof AggregateSkillGroup]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateSkillGroup[P]>
+      : GetScalarType<T[P], AggregateSkillGroup[P]>
+  }
+
+
+
+
+  export type SkillGroupGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: SkillGroupWhereInput
+    orderBy?: SkillGroupOrderByWithAggregationInput | SkillGroupOrderByWithAggregationInput[]
+    by: SkillGroupScalarFieldEnum[] | SkillGroupScalarFieldEnum
+    having?: SkillGroupScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: SkillGroupCountAggregateInputType | true
+    _min?: SkillGroupMinAggregateInputType
+    _max?: SkillGroupMaxAggregateInputType
+  }
+
+  export type SkillGroupGroupByOutputType = {
+    id: string
+    userId: string
+    name: string
+    formerNames: string[]
+    removedAt: Date | null
+    createdAt: Date
+    _count: SkillGroupCountAggregateOutputType | null
+    _min: SkillGroupMinAggregateOutputType | null
+    _max: SkillGroupMaxAggregateOutputType | null
+  }
+
+  type GetSkillGroupGroupByPayload<T extends SkillGroupGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<SkillGroupGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof SkillGroupGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], SkillGroupGroupByOutputType[P]>
+            : GetScalarType<T[P], SkillGroupGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type SkillGroupSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    userId?: boolean
+    name?: boolean
+    formerNames?: boolean
+    removedAt?: boolean
+    createdAt?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
+    skills?: boolean | SkillGroup$skillsArgs<ExtArgs>
+    _count?: boolean | SkillGroupCountOutputTypeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["skillGroup"]>
+
+  export type SkillGroupSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    userId?: boolean
+    name?: boolean
+    formerNames?: boolean
+    removedAt?: boolean
+    createdAt?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["skillGroup"]>
+
+  export type SkillGroupSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    userId?: boolean
+    name?: boolean
+    formerNames?: boolean
+    removedAt?: boolean
+    createdAt?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["skillGroup"]>
+
+  export type SkillGroupSelectScalar = {
+    id?: boolean
+    userId?: boolean
+    name?: boolean
+    formerNames?: boolean
+    removedAt?: boolean
+    createdAt?: boolean
+  }
+
+  export type SkillGroupOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "name" | "formerNames" | "removedAt" | "createdAt", ExtArgs["result"]["skillGroup"]>
+  export type SkillGroupInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | UserDefaultArgs<ExtArgs>
+    skills?: boolean | SkillGroup$skillsArgs<ExtArgs>
+    _count?: boolean | SkillGroupCountOutputTypeDefaultArgs<ExtArgs>
+  }
+  export type SkillGroupIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }
+  export type SkillGroupIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }
+
+  export type $SkillGroupPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "SkillGroup"
+    objects: {
+      user: Prisma.$UserPayload<ExtArgs>
+      skills: Prisma.$SkillInGroupPayload<ExtArgs>[]
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      userId: string
+      name: string
+      /**
+       * What the group was called before: resumes may still name it so.
+       */
+      formerNames: string[]
+      /**
+       * When the person deleted it. The row stays while a profile names the group, or
+       * the next new skill in it would bring it back.
+       */
+      removedAt: Date | null
+      createdAt: Date
+    }, ExtArgs["result"]["skillGroup"]>
+    composites: {}
+  }
+
+  type SkillGroupGetPayload<S extends boolean | null | undefined | SkillGroupDefaultArgs> = $Result.GetResult<Prisma.$SkillGroupPayload, S>
+
+  type SkillGroupCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<SkillGroupFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: SkillGroupCountAggregateInputType | true
+    }
+
+  export interface SkillGroupDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['SkillGroup'], meta: { name: 'SkillGroup' } }
+    /**
+     * Find zero or one SkillGroup that matches the filter.
+     * @param {SkillGroupFindUniqueArgs} args - Arguments to find a SkillGroup
+     * @example
+     * // Get one SkillGroup
+     * const skillGroup = await prisma.skillGroup.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends SkillGroupFindUniqueArgs>(args: SelectSubset<T, SkillGroupFindUniqueArgs<ExtArgs>>): Prisma__SkillGroupClient<$Result.GetResult<Prisma.$SkillGroupPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one SkillGroup that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {SkillGroupFindUniqueOrThrowArgs} args - Arguments to find a SkillGroup
+     * @example
+     * // Get one SkillGroup
+     * const skillGroup = await prisma.skillGroup.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends SkillGroupFindUniqueOrThrowArgs>(args: SelectSubset<T, SkillGroupFindUniqueOrThrowArgs<ExtArgs>>): Prisma__SkillGroupClient<$Result.GetResult<Prisma.$SkillGroupPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first SkillGroup that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SkillGroupFindFirstArgs} args - Arguments to find a SkillGroup
+     * @example
+     * // Get one SkillGroup
+     * const skillGroup = await prisma.skillGroup.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends SkillGroupFindFirstArgs>(args?: SelectSubset<T, SkillGroupFindFirstArgs<ExtArgs>>): Prisma__SkillGroupClient<$Result.GetResult<Prisma.$SkillGroupPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first SkillGroup that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SkillGroupFindFirstOrThrowArgs} args - Arguments to find a SkillGroup
+     * @example
+     * // Get one SkillGroup
+     * const skillGroup = await prisma.skillGroup.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends SkillGroupFindFirstOrThrowArgs>(args?: SelectSubset<T, SkillGroupFindFirstOrThrowArgs<ExtArgs>>): Prisma__SkillGroupClient<$Result.GetResult<Prisma.$SkillGroupPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more SkillGroups that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SkillGroupFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all SkillGroups
+     * const skillGroups = await prisma.skillGroup.findMany()
+     * 
+     * // Get first 10 SkillGroups
+     * const skillGroups = await prisma.skillGroup.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const skillGroupWithIdOnly = await prisma.skillGroup.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends SkillGroupFindManyArgs>(args?: SelectSubset<T, SkillGroupFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SkillGroupPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a SkillGroup.
+     * @param {SkillGroupCreateArgs} args - Arguments to create a SkillGroup.
+     * @example
+     * // Create one SkillGroup
+     * const SkillGroup = await prisma.skillGroup.create({
+     *   data: {
+     *     // ... data to create a SkillGroup
+     *   }
+     * })
+     * 
+     */
+    create<T extends SkillGroupCreateArgs>(args: SelectSubset<T, SkillGroupCreateArgs<ExtArgs>>): Prisma__SkillGroupClient<$Result.GetResult<Prisma.$SkillGroupPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many SkillGroups.
+     * @param {SkillGroupCreateManyArgs} args - Arguments to create many SkillGroups.
+     * @example
+     * // Create many SkillGroups
+     * const skillGroup = await prisma.skillGroup.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends SkillGroupCreateManyArgs>(args?: SelectSubset<T, SkillGroupCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many SkillGroups and returns the data saved in the database.
+     * @param {SkillGroupCreateManyAndReturnArgs} args - Arguments to create many SkillGroups.
+     * @example
+     * // Create many SkillGroups
+     * const skillGroup = await prisma.skillGroup.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many SkillGroups and only return the `id`
+     * const skillGroupWithIdOnly = await prisma.skillGroup.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends SkillGroupCreateManyAndReturnArgs>(args?: SelectSubset<T, SkillGroupCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SkillGroupPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a SkillGroup.
+     * @param {SkillGroupDeleteArgs} args - Arguments to delete one SkillGroup.
+     * @example
+     * // Delete one SkillGroup
+     * const SkillGroup = await prisma.skillGroup.delete({
+     *   where: {
+     *     // ... filter to delete one SkillGroup
+     *   }
+     * })
+     * 
+     */
+    delete<T extends SkillGroupDeleteArgs>(args: SelectSubset<T, SkillGroupDeleteArgs<ExtArgs>>): Prisma__SkillGroupClient<$Result.GetResult<Prisma.$SkillGroupPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one SkillGroup.
+     * @param {SkillGroupUpdateArgs} args - Arguments to update one SkillGroup.
+     * @example
+     * // Update one SkillGroup
+     * const skillGroup = await prisma.skillGroup.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends SkillGroupUpdateArgs>(args: SelectSubset<T, SkillGroupUpdateArgs<ExtArgs>>): Prisma__SkillGroupClient<$Result.GetResult<Prisma.$SkillGroupPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more SkillGroups.
+     * @param {SkillGroupDeleteManyArgs} args - Arguments to filter SkillGroups to delete.
+     * @example
+     * // Delete a few SkillGroups
+     * const { count } = await prisma.skillGroup.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends SkillGroupDeleteManyArgs>(args?: SelectSubset<T, SkillGroupDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more SkillGroups.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SkillGroupUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many SkillGroups
+     * const skillGroup = await prisma.skillGroup.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends SkillGroupUpdateManyArgs>(args: SelectSubset<T, SkillGroupUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more SkillGroups and returns the data updated in the database.
+     * @param {SkillGroupUpdateManyAndReturnArgs} args - Arguments to update many SkillGroups.
+     * @example
+     * // Update many SkillGroups
+     * const skillGroup = await prisma.skillGroup.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more SkillGroups and only return the `id`
+     * const skillGroupWithIdOnly = await prisma.skillGroup.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends SkillGroupUpdateManyAndReturnArgs>(args: SelectSubset<T, SkillGroupUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SkillGroupPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one SkillGroup.
+     * @param {SkillGroupUpsertArgs} args - Arguments to update or create a SkillGroup.
+     * @example
+     * // Update or create a SkillGroup
+     * const skillGroup = await prisma.skillGroup.upsert({
+     *   create: {
+     *     // ... data to create a SkillGroup
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the SkillGroup we want to update
+     *   }
+     * })
+     */
+    upsert<T extends SkillGroupUpsertArgs>(args: SelectSubset<T, SkillGroupUpsertArgs<ExtArgs>>): Prisma__SkillGroupClient<$Result.GetResult<Prisma.$SkillGroupPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of SkillGroups.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SkillGroupCountArgs} args - Arguments to filter SkillGroups to count.
+     * @example
+     * // Count the number of SkillGroups
+     * const count = await prisma.skillGroup.count({
+     *   where: {
+     *     // ... the filter for the SkillGroups we want to count
+     *   }
+     * })
+    **/
+    count<T extends SkillGroupCountArgs>(
+      args?: Subset<T, SkillGroupCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], SkillGroupCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a SkillGroup.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SkillGroupAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends SkillGroupAggregateArgs>(args: Subset<T, SkillGroupAggregateArgs>): Prisma.PrismaPromise<GetSkillGroupAggregateType<T>>
+
+    /**
+     * Group by SkillGroup.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SkillGroupGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends SkillGroupGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: SkillGroupGroupByArgs['orderBy'] }
+        : { orderBy?: SkillGroupGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, SkillGroupGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetSkillGroupGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the SkillGroup model
+   */
+  readonly fields: SkillGroupFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for SkillGroup.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__SkillGroupClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    user<T extends UserDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserDefaultArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    skills<T extends SkillGroup$skillsArgs<ExtArgs> = {}>(args?: Subset<T, SkillGroup$skillsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SkillInGroupPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the SkillGroup model
+   */
+  interface SkillGroupFieldRefs {
+    readonly id: FieldRef<"SkillGroup", 'String'>
+    readonly userId: FieldRef<"SkillGroup", 'String'>
+    readonly name: FieldRef<"SkillGroup", 'String'>
+    readonly formerNames: FieldRef<"SkillGroup", 'String[]'>
+    readonly removedAt: FieldRef<"SkillGroup", 'DateTime'>
+    readonly createdAt: FieldRef<"SkillGroup", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * SkillGroup findUnique
+   */
+  export type SkillGroupFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillGroup
+     */
+    select?: SkillGroupSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillGroup
+     */
+    omit?: SkillGroupOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SkillGroupInclude<ExtArgs> | null
+    /**
+     * Filter, which SkillGroup to fetch.
+     */
+    where: SkillGroupWhereUniqueInput
+  }
+
+  /**
+   * SkillGroup findUniqueOrThrow
+   */
+  export type SkillGroupFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillGroup
+     */
+    select?: SkillGroupSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillGroup
+     */
+    omit?: SkillGroupOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SkillGroupInclude<ExtArgs> | null
+    /**
+     * Filter, which SkillGroup to fetch.
+     */
+    where: SkillGroupWhereUniqueInput
+  }
+
+  /**
+   * SkillGroup findFirst
+   */
+  export type SkillGroupFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillGroup
+     */
+    select?: SkillGroupSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillGroup
+     */
+    omit?: SkillGroupOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SkillGroupInclude<ExtArgs> | null
+    /**
+     * Filter, which SkillGroup to fetch.
+     */
+    where?: SkillGroupWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SkillGroups to fetch.
+     */
+    orderBy?: SkillGroupOrderByWithRelationInput | SkillGroupOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for SkillGroups.
+     */
+    cursor?: SkillGroupWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SkillGroups from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SkillGroups.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of SkillGroups.
+     */
+    distinct?: SkillGroupScalarFieldEnum | SkillGroupScalarFieldEnum[]
+  }
+
+  /**
+   * SkillGroup findFirstOrThrow
+   */
+  export type SkillGroupFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillGroup
+     */
+    select?: SkillGroupSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillGroup
+     */
+    omit?: SkillGroupOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SkillGroupInclude<ExtArgs> | null
+    /**
+     * Filter, which SkillGroup to fetch.
+     */
+    where?: SkillGroupWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SkillGroups to fetch.
+     */
+    orderBy?: SkillGroupOrderByWithRelationInput | SkillGroupOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for SkillGroups.
+     */
+    cursor?: SkillGroupWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SkillGroups from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SkillGroups.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of SkillGroups.
+     */
+    distinct?: SkillGroupScalarFieldEnum | SkillGroupScalarFieldEnum[]
+  }
+
+  /**
+   * SkillGroup findMany
+   */
+  export type SkillGroupFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillGroup
+     */
+    select?: SkillGroupSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillGroup
+     */
+    omit?: SkillGroupOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SkillGroupInclude<ExtArgs> | null
+    /**
+     * Filter, which SkillGroups to fetch.
+     */
+    where?: SkillGroupWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SkillGroups to fetch.
+     */
+    orderBy?: SkillGroupOrderByWithRelationInput | SkillGroupOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing SkillGroups.
+     */
+    cursor?: SkillGroupWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SkillGroups from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SkillGroups.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of SkillGroups.
+     */
+    distinct?: SkillGroupScalarFieldEnum | SkillGroupScalarFieldEnum[]
+  }
+
+  /**
+   * SkillGroup create
+   */
+  export type SkillGroupCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillGroup
+     */
+    select?: SkillGroupSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillGroup
+     */
+    omit?: SkillGroupOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SkillGroupInclude<ExtArgs> | null
+    /**
+     * The data needed to create a SkillGroup.
+     */
+    data: XOR<SkillGroupCreateInput, SkillGroupUncheckedCreateInput>
+  }
+
+  /**
+   * SkillGroup createMany
+   */
+  export type SkillGroupCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many SkillGroups.
+     */
+    data: SkillGroupCreateManyInput | SkillGroupCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * SkillGroup createManyAndReturn
+   */
+  export type SkillGroupCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillGroup
+     */
+    select?: SkillGroupSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillGroup
+     */
+    omit?: SkillGroupOmit<ExtArgs> | null
+    /**
+     * The data used to create many SkillGroups.
+     */
+    data: SkillGroupCreateManyInput | SkillGroupCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SkillGroupIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * SkillGroup update
+   */
+  export type SkillGroupUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillGroup
+     */
+    select?: SkillGroupSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillGroup
+     */
+    omit?: SkillGroupOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SkillGroupInclude<ExtArgs> | null
+    /**
+     * The data needed to update a SkillGroup.
+     */
+    data: XOR<SkillGroupUpdateInput, SkillGroupUncheckedUpdateInput>
+    /**
+     * Choose, which SkillGroup to update.
+     */
+    where: SkillGroupWhereUniqueInput
+  }
+
+  /**
+   * SkillGroup updateMany
+   */
+  export type SkillGroupUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update SkillGroups.
+     */
+    data: XOR<SkillGroupUpdateManyMutationInput, SkillGroupUncheckedUpdateManyInput>
+    /**
+     * Filter which SkillGroups to update
+     */
+    where?: SkillGroupWhereInput
+    /**
+     * Limit how many SkillGroups to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * SkillGroup updateManyAndReturn
+   */
+  export type SkillGroupUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillGroup
+     */
+    select?: SkillGroupSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillGroup
+     */
+    omit?: SkillGroupOmit<ExtArgs> | null
+    /**
+     * The data used to update SkillGroups.
+     */
+    data: XOR<SkillGroupUpdateManyMutationInput, SkillGroupUncheckedUpdateManyInput>
+    /**
+     * Filter which SkillGroups to update
+     */
+    where?: SkillGroupWhereInput
+    /**
+     * Limit how many SkillGroups to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SkillGroupIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * SkillGroup upsert
+   */
+  export type SkillGroupUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillGroup
+     */
+    select?: SkillGroupSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillGroup
+     */
+    omit?: SkillGroupOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SkillGroupInclude<ExtArgs> | null
+    /**
+     * The filter to search for the SkillGroup to update in case it exists.
+     */
+    where: SkillGroupWhereUniqueInput
+    /**
+     * In case the SkillGroup found by the `where` argument doesn't exist, create a new SkillGroup with this data.
+     */
+    create: XOR<SkillGroupCreateInput, SkillGroupUncheckedCreateInput>
+    /**
+     * In case the SkillGroup was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<SkillGroupUpdateInput, SkillGroupUncheckedUpdateInput>
+  }
+
+  /**
+   * SkillGroup delete
+   */
+  export type SkillGroupDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillGroup
+     */
+    select?: SkillGroupSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillGroup
+     */
+    omit?: SkillGroupOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SkillGroupInclude<ExtArgs> | null
+    /**
+     * Filter which SkillGroup to delete.
+     */
+    where: SkillGroupWhereUniqueInput
+  }
+
+  /**
+   * SkillGroup deleteMany
+   */
+  export type SkillGroupDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which SkillGroups to delete
+     */
+    where?: SkillGroupWhereInput
+    /**
+     * Limit how many SkillGroups to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * SkillGroup.skills
+   */
+  export type SkillGroup$skillsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillInGroup
+     */
+    select?: SkillInGroupSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillInGroup
+     */
+    omit?: SkillInGroupOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SkillInGroupInclude<ExtArgs> | null
+    where?: SkillInGroupWhereInput
+    orderBy?: SkillInGroupOrderByWithRelationInput | SkillInGroupOrderByWithRelationInput[]
+    cursor?: SkillInGroupWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: SkillInGroupScalarFieldEnum | SkillInGroupScalarFieldEnum[]
+  }
+
+  /**
+   * SkillGroup without action
+   */
+  export type SkillGroupDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillGroup
+     */
+    select?: SkillGroupSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillGroup
+     */
+    omit?: SkillGroupOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SkillGroupInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model SkillInGroup
+   */
+
+  export type AggregateSkillInGroup = {
+    _count: SkillInGroupCountAggregateOutputType | null
+    _avg: SkillInGroupAvgAggregateOutputType | null
+    _sum: SkillInGroupSumAggregateOutputType | null
+    _min: SkillInGroupMinAggregateOutputType | null
+    _max: SkillInGroupMaxAggregateOutputType | null
+  }
+
+  export type SkillInGroupAvgAggregateOutputType = {
+    position: number | null
+  }
+
+  export type SkillInGroupSumAggregateOutputType = {
+    position: number | null
+  }
+
+  export type SkillInGroupMinAggregateOutputType = {
+    groupId: string | null
+    skillId: string | null
+    position: number | null
+  }
+
+  export type SkillInGroupMaxAggregateOutputType = {
+    groupId: string | null
+    skillId: string | null
+    position: number | null
+  }
+
+  export type SkillInGroupCountAggregateOutputType = {
+    groupId: number
+    skillId: number
+    position: number
+    _all: number
+  }
+
+
+  export type SkillInGroupAvgAggregateInputType = {
+    position?: true
+  }
+
+  export type SkillInGroupSumAggregateInputType = {
+    position?: true
+  }
+
+  export type SkillInGroupMinAggregateInputType = {
+    groupId?: true
+    skillId?: true
+    position?: true
+  }
+
+  export type SkillInGroupMaxAggregateInputType = {
+    groupId?: true
+    skillId?: true
+    position?: true
+  }
+
+  export type SkillInGroupCountAggregateInputType = {
+    groupId?: true
+    skillId?: true
+    position?: true
+    _all?: true
+  }
+
+  export type SkillInGroupAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which SkillInGroup to aggregate.
+     */
+    where?: SkillInGroupWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SkillInGroups to fetch.
+     */
+    orderBy?: SkillInGroupOrderByWithRelationInput | SkillInGroupOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: SkillInGroupWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SkillInGroups from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SkillInGroups.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned SkillInGroups
+    **/
+    _count?: true | SkillInGroupCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: SkillInGroupAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: SkillInGroupSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: SkillInGroupMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: SkillInGroupMaxAggregateInputType
+  }
+
+  export type GetSkillInGroupAggregateType<T extends SkillInGroupAggregateArgs> = {
+        [P in keyof T & keyof AggregateSkillInGroup]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateSkillInGroup[P]>
+      : GetScalarType<T[P], AggregateSkillInGroup[P]>
+  }
+
+
+
+
+  export type SkillInGroupGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: SkillInGroupWhereInput
+    orderBy?: SkillInGroupOrderByWithAggregationInput | SkillInGroupOrderByWithAggregationInput[]
+    by: SkillInGroupScalarFieldEnum[] | SkillInGroupScalarFieldEnum
+    having?: SkillInGroupScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: SkillInGroupCountAggregateInputType | true
+    _avg?: SkillInGroupAvgAggregateInputType
+    _sum?: SkillInGroupSumAggregateInputType
+    _min?: SkillInGroupMinAggregateInputType
+    _max?: SkillInGroupMaxAggregateInputType
+  }
+
+  export type SkillInGroupGroupByOutputType = {
+    groupId: string
+    skillId: string
+    position: number
+    _count: SkillInGroupCountAggregateOutputType | null
+    _avg: SkillInGroupAvgAggregateOutputType | null
+    _sum: SkillInGroupSumAggregateOutputType | null
+    _min: SkillInGroupMinAggregateOutputType | null
+    _max: SkillInGroupMaxAggregateOutputType | null
+  }
+
+  type GetSkillInGroupGroupByPayload<T extends SkillInGroupGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<SkillInGroupGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof SkillInGroupGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], SkillInGroupGroupByOutputType[P]>
+            : GetScalarType<T[P], SkillInGroupGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type SkillInGroupSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    groupId?: boolean
+    skillId?: boolean
+    position?: boolean
+    group?: boolean | SkillGroupDefaultArgs<ExtArgs>
+    skill?: boolean | PersonSkillDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["skillInGroup"]>
+
+  export type SkillInGroupSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    groupId?: boolean
+    skillId?: boolean
+    position?: boolean
+    group?: boolean | SkillGroupDefaultArgs<ExtArgs>
+    skill?: boolean | PersonSkillDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["skillInGroup"]>
+
+  export type SkillInGroupSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    groupId?: boolean
+    skillId?: boolean
+    position?: boolean
+    group?: boolean | SkillGroupDefaultArgs<ExtArgs>
+    skill?: boolean | PersonSkillDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["skillInGroup"]>
+
+  export type SkillInGroupSelectScalar = {
+    groupId?: boolean
+    skillId?: boolean
+    position?: boolean
+  }
+
+  export type SkillInGroupOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"groupId" | "skillId" | "position", ExtArgs["result"]["skillInGroup"]>
+  export type SkillInGroupInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    group?: boolean | SkillGroupDefaultArgs<ExtArgs>
+    skill?: boolean | PersonSkillDefaultArgs<ExtArgs>
+  }
+  export type SkillInGroupIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    group?: boolean | SkillGroupDefaultArgs<ExtArgs>
+    skill?: boolean | PersonSkillDefaultArgs<ExtArgs>
+  }
+  export type SkillInGroupIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    group?: boolean | SkillGroupDefaultArgs<ExtArgs>
+    skill?: boolean | PersonSkillDefaultArgs<ExtArgs>
+  }
+
+  export type $SkillInGroupPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "SkillInGroup"
+    objects: {
+      group: Prisma.$SkillGroupPayload<ExtArgs>
+      skill: Prisma.$PersonSkillPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      groupId: string
+      skillId: string
+      position: number
+    }, ExtArgs["result"]["skillInGroup"]>
+    composites: {}
+  }
+
+  type SkillInGroupGetPayload<S extends boolean | null | undefined | SkillInGroupDefaultArgs> = $Result.GetResult<Prisma.$SkillInGroupPayload, S>
+
+  type SkillInGroupCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<SkillInGroupFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: SkillInGroupCountAggregateInputType | true
+    }
+
+  export interface SkillInGroupDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['SkillInGroup'], meta: { name: 'SkillInGroup' } }
+    /**
+     * Find zero or one SkillInGroup that matches the filter.
+     * @param {SkillInGroupFindUniqueArgs} args - Arguments to find a SkillInGroup
+     * @example
+     * // Get one SkillInGroup
+     * const skillInGroup = await prisma.skillInGroup.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends SkillInGroupFindUniqueArgs>(args: SelectSubset<T, SkillInGroupFindUniqueArgs<ExtArgs>>): Prisma__SkillInGroupClient<$Result.GetResult<Prisma.$SkillInGroupPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one SkillInGroup that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {SkillInGroupFindUniqueOrThrowArgs} args - Arguments to find a SkillInGroup
+     * @example
+     * // Get one SkillInGroup
+     * const skillInGroup = await prisma.skillInGroup.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends SkillInGroupFindUniqueOrThrowArgs>(args: SelectSubset<T, SkillInGroupFindUniqueOrThrowArgs<ExtArgs>>): Prisma__SkillInGroupClient<$Result.GetResult<Prisma.$SkillInGroupPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first SkillInGroup that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SkillInGroupFindFirstArgs} args - Arguments to find a SkillInGroup
+     * @example
+     * // Get one SkillInGroup
+     * const skillInGroup = await prisma.skillInGroup.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends SkillInGroupFindFirstArgs>(args?: SelectSubset<T, SkillInGroupFindFirstArgs<ExtArgs>>): Prisma__SkillInGroupClient<$Result.GetResult<Prisma.$SkillInGroupPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first SkillInGroup that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SkillInGroupFindFirstOrThrowArgs} args - Arguments to find a SkillInGroup
+     * @example
+     * // Get one SkillInGroup
+     * const skillInGroup = await prisma.skillInGroup.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends SkillInGroupFindFirstOrThrowArgs>(args?: SelectSubset<T, SkillInGroupFindFirstOrThrowArgs<ExtArgs>>): Prisma__SkillInGroupClient<$Result.GetResult<Prisma.$SkillInGroupPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more SkillInGroups that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SkillInGroupFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all SkillInGroups
+     * const skillInGroups = await prisma.skillInGroup.findMany()
+     * 
+     * // Get first 10 SkillInGroups
+     * const skillInGroups = await prisma.skillInGroup.findMany({ take: 10 })
+     * 
+     * // Only select the `groupId`
+     * const skillInGroupWithGroupIdOnly = await prisma.skillInGroup.findMany({ select: { groupId: true } })
+     * 
+     */
+    findMany<T extends SkillInGroupFindManyArgs>(args?: SelectSubset<T, SkillInGroupFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SkillInGroupPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a SkillInGroup.
+     * @param {SkillInGroupCreateArgs} args - Arguments to create a SkillInGroup.
+     * @example
+     * // Create one SkillInGroup
+     * const SkillInGroup = await prisma.skillInGroup.create({
+     *   data: {
+     *     // ... data to create a SkillInGroup
+     *   }
+     * })
+     * 
+     */
+    create<T extends SkillInGroupCreateArgs>(args: SelectSubset<T, SkillInGroupCreateArgs<ExtArgs>>): Prisma__SkillInGroupClient<$Result.GetResult<Prisma.$SkillInGroupPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many SkillInGroups.
+     * @param {SkillInGroupCreateManyArgs} args - Arguments to create many SkillInGroups.
+     * @example
+     * // Create many SkillInGroups
+     * const skillInGroup = await prisma.skillInGroup.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends SkillInGroupCreateManyArgs>(args?: SelectSubset<T, SkillInGroupCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many SkillInGroups and returns the data saved in the database.
+     * @param {SkillInGroupCreateManyAndReturnArgs} args - Arguments to create many SkillInGroups.
+     * @example
+     * // Create many SkillInGroups
+     * const skillInGroup = await prisma.skillInGroup.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many SkillInGroups and only return the `groupId`
+     * const skillInGroupWithGroupIdOnly = await prisma.skillInGroup.createManyAndReturn({
+     *   select: { groupId: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends SkillInGroupCreateManyAndReturnArgs>(args?: SelectSubset<T, SkillInGroupCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SkillInGroupPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a SkillInGroup.
+     * @param {SkillInGroupDeleteArgs} args - Arguments to delete one SkillInGroup.
+     * @example
+     * // Delete one SkillInGroup
+     * const SkillInGroup = await prisma.skillInGroup.delete({
+     *   where: {
+     *     // ... filter to delete one SkillInGroup
+     *   }
+     * })
+     * 
+     */
+    delete<T extends SkillInGroupDeleteArgs>(args: SelectSubset<T, SkillInGroupDeleteArgs<ExtArgs>>): Prisma__SkillInGroupClient<$Result.GetResult<Prisma.$SkillInGroupPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one SkillInGroup.
+     * @param {SkillInGroupUpdateArgs} args - Arguments to update one SkillInGroup.
+     * @example
+     * // Update one SkillInGroup
+     * const skillInGroup = await prisma.skillInGroup.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends SkillInGroupUpdateArgs>(args: SelectSubset<T, SkillInGroupUpdateArgs<ExtArgs>>): Prisma__SkillInGroupClient<$Result.GetResult<Prisma.$SkillInGroupPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more SkillInGroups.
+     * @param {SkillInGroupDeleteManyArgs} args - Arguments to filter SkillInGroups to delete.
+     * @example
+     * // Delete a few SkillInGroups
+     * const { count } = await prisma.skillInGroup.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends SkillInGroupDeleteManyArgs>(args?: SelectSubset<T, SkillInGroupDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more SkillInGroups.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SkillInGroupUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many SkillInGroups
+     * const skillInGroup = await prisma.skillInGroup.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends SkillInGroupUpdateManyArgs>(args: SelectSubset<T, SkillInGroupUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more SkillInGroups and returns the data updated in the database.
+     * @param {SkillInGroupUpdateManyAndReturnArgs} args - Arguments to update many SkillInGroups.
+     * @example
+     * // Update many SkillInGroups
+     * const skillInGroup = await prisma.skillInGroup.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more SkillInGroups and only return the `groupId`
+     * const skillInGroupWithGroupIdOnly = await prisma.skillInGroup.updateManyAndReturn({
+     *   select: { groupId: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends SkillInGroupUpdateManyAndReturnArgs>(args: SelectSubset<T, SkillInGroupUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SkillInGroupPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one SkillInGroup.
+     * @param {SkillInGroupUpsertArgs} args - Arguments to update or create a SkillInGroup.
+     * @example
+     * // Update or create a SkillInGroup
+     * const skillInGroup = await prisma.skillInGroup.upsert({
+     *   create: {
+     *     // ... data to create a SkillInGroup
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the SkillInGroup we want to update
+     *   }
+     * })
+     */
+    upsert<T extends SkillInGroupUpsertArgs>(args: SelectSubset<T, SkillInGroupUpsertArgs<ExtArgs>>): Prisma__SkillInGroupClient<$Result.GetResult<Prisma.$SkillInGroupPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of SkillInGroups.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SkillInGroupCountArgs} args - Arguments to filter SkillInGroups to count.
+     * @example
+     * // Count the number of SkillInGroups
+     * const count = await prisma.skillInGroup.count({
+     *   where: {
+     *     // ... the filter for the SkillInGroups we want to count
+     *   }
+     * })
+    **/
+    count<T extends SkillInGroupCountArgs>(
+      args?: Subset<T, SkillInGroupCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], SkillInGroupCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a SkillInGroup.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SkillInGroupAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends SkillInGroupAggregateArgs>(args: Subset<T, SkillInGroupAggregateArgs>): Prisma.PrismaPromise<GetSkillInGroupAggregateType<T>>
+
+    /**
+     * Group by SkillInGroup.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {SkillInGroupGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends SkillInGroupGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: SkillInGroupGroupByArgs['orderBy'] }
+        : { orderBy?: SkillInGroupGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, SkillInGroupGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetSkillInGroupGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the SkillInGroup model
+   */
+  readonly fields: SkillInGroupFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for SkillInGroup.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__SkillInGroupClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    group<T extends SkillGroupDefaultArgs<ExtArgs> = {}>(args?: Subset<T, SkillGroupDefaultArgs<ExtArgs>>): Prisma__SkillGroupClient<$Result.GetResult<Prisma.$SkillGroupPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    skill<T extends PersonSkillDefaultArgs<ExtArgs> = {}>(args?: Subset<T, PersonSkillDefaultArgs<ExtArgs>>): Prisma__PersonSkillClient<$Result.GetResult<Prisma.$PersonSkillPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the SkillInGroup model
+   */
+  interface SkillInGroupFieldRefs {
+    readonly groupId: FieldRef<"SkillInGroup", 'String'>
+    readonly skillId: FieldRef<"SkillInGroup", 'String'>
+    readonly position: FieldRef<"SkillInGroup", 'Int'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * SkillInGroup findUnique
+   */
+  export type SkillInGroupFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillInGroup
+     */
+    select?: SkillInGroupSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillInGroup
+     */
+    omit?: SkillInGroupOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SkillInGroupInclude<ExtArgs> | null
+    /**
+     * Filter, which SkillInGroup to fetch.
+     */
+    where: SkillInGroupWhereUniqueInput
+  }
+
+  /**
+   * SkillInGroup findUniqueOrThrow
+   */
+  export type SkillInGroupFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillInGroup
+     */
+    select?: SkillInGroupSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillInGroup
+     */
+    omit?: SkillInGroupOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SkillInGroupInclude<ExtArgs> | null
+    /**
+     * Filter, which SkillInGroup to fetch.
+     */
+    where: SkillInGroupWhereUniqueInput
+  }
+
+  /**
+   * SkillInGroup findFirst
+   */
+  export type SkillInGroupFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillInGroup
+     */
+    select?: SkillInGroupSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillInGroup
+     */
+    omit?: SkillInGroupOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SkillInGroupInclude<ExtArgs> | null
+    /**
+     * Filter, which SkillInGroup to fetch.
+     */
+    where?: SkillInGroupWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SkillInGroups to fetch.
+     */
+    orderBy?: SkillInGroupOrderByWithRelationInput | SkillInGroupOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for SkillInGroups.
+     */
+    cursor?: SkillInGroupWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SkillInGroups from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SkillInGroups.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of SkillInGroups.
+     */
+    distinct?: SkillInGroupScalarFieldEnum | SkillInGroupScalarFieldEnum[]
+  }
+
+  /**
+   * SkillInGroup findFirstOrThrow
+   */
+  export type SkillInGroupFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillInGroup
+     */
+    select?: SkillInGroupSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillInGroup
+     */
+    omit?: SkillInGroupOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SkillInGroupInclude<ExtArgs> | null
+    /**
+     * Filter, which SkillInGroup to fetch.
+     */
+    where?: SkillInGroupWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SkillInGroups to fetch.
+     */
+    orderBy?: SkillInGroupOrderByWithRelationInput | SkillInGroupOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for SkillInGroups.
+     */
+    cursor?: SkillInGroupWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SkillInGroups from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SkillInGroups.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of SkillInGroups.
+     */
+    distinct?: SkillInGroupScalarFieldEnum | SkillInGroupScalarFieldEnum[]
+  }
+
+  /**
+   * SkillInGroup findMany
+   */
+  export type SkillInGroupFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillInGroup
+     */
+    select?: SkillInGroupSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillInGroup
+     */
+    omit?: SkillInGroupOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SkillInGroupInclude<ExtArgs> | null
+    /**
+     * Filter, which SkillInGroups to fetch.
+     */
+    where?: SkillInGroupWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of SkillInGroups to fetch.
+     */
+    orderBy?: SkillInGroupOrderByWithRelationInput | SkillInGroupOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing SkillInGroups.
+     */
+    cursor?: SkillInGroupWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` SkillInGroups from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` SkillInGroups.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of SkillInGroups.
+     */
+    distinct?: SkillInGroupScalarFieldEnum | SkillInGroupScalarFieldEnum[]
+  }
+
+  /**
+   * SkillInGroup create
+   */
+  export type SkillInGroupCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillInGroup
+     */
+    select?: SkillInGroupSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillInGroup
+     */
+    omit?: SkillInGroupOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SkillInGroupInclude<ExtArgs> | null
+    /**
+     * The data needed to create a SkillInGroup.
+     */
+    data: XOR<SkillInGroupCreateInput, SkillInGroupUncheckedCreateInput>
+  }
+
+  /**
+   * SkillInGroup createMany
+   */
+  export type SkillInGroupCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many SkillInGroups.
+     */
+    data: SkillInGroupCreateManyInput | SkillInGroupCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * SkillInGroup createManyAndReturn
+   */
+  export type SkillInGroupCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillInGroup
+     */
+    select?: SkillInGroupSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillInGroup
+     */
+    omit?: SkillInGroupOmit<ExtArgs> | null
+    /**
+     * The data used to create many SkillInGroups.
+     */
+    data: SkillInGroupCreateManyInput | SkillInGroupCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SkillInGroupIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * SkillInGroup update
+   */
+  export type SkillInGroupUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillInGroup
+     */
+    select?: SkillInGroupSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillInGroup
+     */
+    omit?: SkillInGroupOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SkillInGroupInclude<ExtArgs> | null
+    /**
+     * The data needed to update a SkillInGroup.
+     */
+    data: XOR<SkillInGroupUpdateInput, SkillInGroupUncheckedUpdateInput>
+    /**
+     * Choose, which SkillInGroup to update.
+     */
+    where: SkillInGroupWhereUniqueInput
+  }
+
+  /**
+   * SkillInGroup updateMany
+   */
+  export type SkillInGroupUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update SkillInGroups.
+     */
+    data: XOR<SkillInGroupUpdateManyMutationInput, SkillInGroupUncheckedUpdateManyInput>
+    /**
+     * Filter which SkillInGroups to update
+     */
+    where?: SkillInGroupWhereInput
+    /**
+     * Limit how many SkillInGroups to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * SkillInGroup updateManyAndReturn
+   */
+  export type SkillInGroupUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillInGroup
+     */
+    select?: SkillInGroupSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillInGroup
+     */
+    omit?: SkillInGroupOmit<ExtArgs> | null
+    /**
+     * The data used to update SkillInGroups.
+     */
+    data: XOR<SkillInGroupUpdateManyMutationInput, SkillInGroupUncheckedUpdateManyInput>
+    /**
+     * Filter which SkillInGroups to update
+     */
+    where?: SkillInGroupWhereInput
+    /**
+     * Limit how many SkillInGroups to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SkillInGroupIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * SkillInGroup upsert
+   */
+  export type SkillInGroupUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillInGroup
+     */
+    select?: SkillInGroupSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillInGroup
+     */
+    omit?: SkillInGroupOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SkillInGroupInclude<ExtArgs> | null
+    /**
+     * The filter to search for the SkillInGroup to update in case it exists.
+     */
+    where: SkillInGroupWhereUniqueInput
+    /**
+     * In case the SkillInGroup found by the `where` argument doesn't exist, create a new SkillInGroup with this data.
+     */
+    create: XOR<SkillInGroupCreateInput, SkillInGroupUncheckedCreateInput>
+    /**
+     * In case the SkillInGroup was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<SkillInGroupUpdateInput, SkillInGroupUncheckedUpdateInput>
+  }
+
+  /**
+   * SkillInGroup delete
+   */
+  export type SkillInGroupDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillInGroup
+     */
+    select?: SkillInGroupSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillInGroup
+     */
+    omit?: SkillInGroupOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SkillInGroupInclude<ExtArgs> | null
+    /**
+     * Filter which SkillInGroup to delete.
+     */
+    where: SkillInGroupWhereUniqueInput
+  }
+
+  /**
+   * SkillInGroup deleteMany
+   */
+  export type SkillInGroupDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which SkillInGroups to delete
+     */
+    where?: SkillInGroupWhereInput
+    /**
+     * Limit how many SkillInGroups to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * SkillInGroup without action
+   */
+  export type SkillInGroupDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the SkillInGroup
+     */
+    select?: SkillInGroupSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the SkillInGroup
+     */
+    omit?: SkillInGroupOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: SkillInGroupInclude<ExtArgs> | null
   }
 
 
@@ -39061,6 +42822,40 @@ export namespace Prisma {
   export type UserPreferencesScalarFieldEnum = (typeof UserPreferencesScalarFieldEnum)[keyof typeof UserPreferencesScalarFieldEnum]
 
 
+  export const PersonSkillScalarFieldEnum: {
+    id: 'id',
+    userId: 'userId',
+    key: 'key',
+    name: 'name',
+    level: 'level',
+    removedAt: 'removedAt',
+    createdAt: 'createdAt'
+  };
+
+  export type PersonSkillScalarFieldEnum = (typeof PersonSkillScalarFieldEnum)[keyof typeof PersonSkillScalarFieldEnum]
+
+
+  export const SkillGroupScalarFieldEnum: {
+    id: 'id',
+    userId: 'userId',
+    name: 'name',
+    formerNames: 'formerNames',
+    removedAt: 'removedAt',
+    createdAt: 'createdAt'
+  };
+
+  export type SkillGroupScalarFieldEnum = (typeof SkillGroupScalarFieldEnum)[keyof typeof SkillGroupScalarFieldEnum]
+
+
+  export const SkillInGroupScalarFieldEnum: {
+    groupId: 'groupId',
+    skillId: 'skillId',
+    position: 'position'
+  };
+
+  export type SkillInGroupScalarFieldEnum = (typeof SkillInGroupScalarFieldEnum)[keyof typeof SkillInGroupScalarFieldEnum]
+
+
   export const UsageCounterScalarFieldEnum: {
     userId: 'userId',
     metric: 'metric',
@@ -39840,6 +43635,8 @@ export namespace Prisma {
     offers?: OfferListRelationFilter
     revisions?: ProfileRevisionListRelationFilter
     notifications?: NotificationListRelationFilter
+    skills?: PersonSkillListRelationFilter
+    skillGroups?: SkillGroupListRelationFilter
   }
 
   export type UserOrderByWithRelationInput = {
@@ -39859,6 +43656,8 @@ export namespace Prisma {
     offers?: OfferOrderByRelationAggregateInput
     revisions?: ProfileRevisionOrderByRelationAggregateInput
     notifications?: NotificationOrderByRelationAggregateInput
+    skills?: PersonSkillOrderByRelationAggregateInput
+    skillGroups?: SkillGroupOrderByRelationAggregateInput
   }
 
   export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -39881,6 +43680,8 @@ export namespace Prisma {
     offers?: OfferListRelationFilter
     revisions?: ProfileRevisionListRelationFilter
     notifications?: NotificationListRelationFilter
+    skills?: PersonSkillListRelationFilter
+    skillGroups?: SkillGroupListRelationFilter
   }, "id">
 
   export type UserOrderByWithAggregationInput = {
@@ -40279,6 +44080,192 @@ export namespace Prisma {
     language?: StringNullableWithAggregatesFilter<"UserPreferences"> | string | null
     warnAboutReaders?: BoolNullableWithAggregatesFilter<"UserPreferences"> | boolean | null
     updatedAt?: DateTimeWithAggregatesFilter<"UserPreferences"> | Date | string
+  }
+
+  export type PersonSkillWhereInput = {
+    AND?: PersonSkillWhereInput | PersonSkillWhereInput[]
+    OR?: PersonSkillWhereInput[]
+    NOT?: PersonSkillWhereInput | PersonSkillWhereInput[]
+    id?: StringFilter<"PersonSkill"> | string
+    userId?: StringFilter<"PersonSkill"> | string
+    key?: StringFilter<"PersonSkill"> | string
+    name?: StringFilter<"PersonSkill"> | string
+    level?: IntNullableFilter<"PersonSkill"> | number | null
+    removedAt?: DateTimeNullableFilter<"PersonSkill"> | Date | string | null
+    createdAt?: DateTimeFilter<"PersonSkill"> | Date | string
+    user?: XOR<UserScalarRelationFilter, UserWhereInput>
+    groups?: SkillInGroupListRelationFilter
+  }
+
+  export type PersonSkillOrderByWithRelationInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    key?: SortOrder
+    name?: SortOrder
+    level?: SortOrderInput | SortOrder
+    removedAt?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    user?: UserOrderByWithRelationInput
+    groups?: SkillInGroupOrderByRelationAggregateInput
+  }
+
+  export type PersonSkillWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    userId_key?: PersonSkillUserIdKeyCompoundUniqueInput
+    AND?: PersonSkillWhereInput | PersonSkillWhereInput[]
+    OR?: PersonSkillWhereInput[]
+    NOT?: PersonSkillWhereInput | PersonSkillWhereInput[]
+    userId?: StringFilter<"PersonSkill"> | string
+    key?: StringFilter<"PersonSkill"> | string
+    name?: StringFilter<"PersonSkill"> | string
+    level?: IntNullableFilter<"PersonSkill"> | number | null
+    removedAt?: DateTimeNullableFilter<"PersonSkill"> | Date | string | null
+    createdAt?: DateTimeFilter<"PersonSkill"> | Date | string
+    user?: XOR<UserScalarRelationFilter, UserWhereInput>
+    groups?: SkillInGroupListRelationFilter
+  }, "id" | "userId_key">
+
+  export type PersonSkillOrderByWithAggregationInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    key?: SortOrder
+    name?: SortOrder
+    level?: SortOrderInput | SortOrder
+    removedAt?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    _count?: PersonSkillCountOrderByAggregateInput
+    _avg?: PersonSkillAvgOrderByAggregateInput
+    _max?: PersonSkillMaxOrderByAggregateInput
+    _min?: PersonSkillMinOrderByAggregateInput
+    _sum?: PersonSkillSumOrderByAggregateInput
+  }
+
+  export type PersonSkillScalarWhereWithAggregatesInput = {
+    AND?: PersonSkillScalarWhereWithAggregatesInput | PersonSkillScalarWhereWithAggregatesInput[]
+    OR?: PersonSkillScalarWhereWithAggregatesInput[]
+    NOT?: PersonSkillScalarWhereWithAggregatesInput | PersonSkillScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"PersonSkill"> | string
+    userId?: StringWithAggregatesFilter<"PersonSkill"> | string
+    key?: StringWithAggregatesFilter<"PersonSkill"> | string
+    name?: StringWithAggregatesFilter<"PersonSkill"> | string
+    level?: IntNullableWithAggregatesFilter<"PersonSkill"> | number | null
+    removedAt?: DateTimeNullableWithAggregatesFilter<"PersonSkill"> | Date | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"PersonSkill"> | Date | string
+  }
+
+  export type SkillGroupWhereInput = {
+    AND?: SkillGroupWhereInput | SkillGroupWhereInput[]
+    OR?: SkillGroupWhereInput[]
+    NOT?: SkillGroupWhereInput | SkillGroupWhereInput[]
+    id?: StringFilter<"SkillGroup"> | string
+    userId?: StringFilter<"SkillGroup"> | string
+    name?: StringFilter<"SkillGroup"> | string
+    formerNames?: StringNullableListFilter<"SkillGroup">
+    removedAt?: DateTimeNullableFilter<"SkillGroup"> | Date | string | null
+    createdAt?: DateTimeFilter<"SkillGroup"> | Date | string
+    user?: XOR<UserScalarRelationFilter, UserWhereInput>
+    skills?: SkillInGroupListRelationFilter
+  }
+
+  export type SkillGroupOrderByWithRelationInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    name?: SortOrder
+    formerNames?: SortOrder
+    removedAt?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    user?: UserOrderByWithRelationInput
+    skills?: SkillInGroupOrderByRelationAggregateInput
+  }
+
+  export type SkillGroupWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    userId_name?: SkillGroupUserIdNameCompoundUniqueInput
+    AND?: SkillGroupWhereInput | SkillGroupWhereInput[]
+    OR?: SkillGroupWhereInput[]
+    NOT?: SkillGroupWhereInput | SkillGroupWhereInput[]
+    userId?: StringFilter<"SkillGroup"> | string
+    name?: StringFilter<"SkillGroup"> | string
+    formerNames?: StringNullableListFilter<"SkillGroup">
+    removedAt?: DateTimeNullableFilter<"SkillGroup"> | Date | string | null
+    createdAt?: DateTimeFilter<"SkillGroup"> | Date | string
+    user?: XOR<UserScalarRelationFilter, UserWhereInput>
+    skills?: SkillInGroupListRelationFilter
+  }, "id" | "userId_name">
+
+  export type SkillGroupOrderByWithAggregationInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    name?: SortOrder
+    formerNames?: SortOrder
+    removedAt?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    _count?: SkillGroupCountOrderByAggregateInput
+    _max?: SkillGroupMaxOrderByAggregateInput
+    _min?: SkillGroupMinOrderByAggregateInput
+  }
+
+  export type SkillGroupScalarWhereWithAggregatesInput = {
+    AND?: SkillGroupScalarWhereWithAggregatesInput | SkillGroupScalarWhereWithAggregatesInput[]
+    OR?: SkillGroupScalarWhereWithAggregatesInput[]
+    NOT?: SkillGroupScalarWhereWithAggregatesInput | SkillGroupScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"SkillGroup"> | string
+    userId?: StringWithAggregatesFilter<"SkillGroup"> | string
+    name?: StringWithAggregatesFilter<"SkillGroup"> | string
+    formerNames?: StringNullableListFilter<"SkillGroup">
+    removedAt?: DateTimeNullableWithAggregatesFilter<"SkillGroup"> | Date | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"SkillGroup"> | Date | string
+  }
+
+  export type SkillInGroupWhereInput = {
+    AND?: SkillInGroupWhereInput | SkillInGroupWhereInput[]
+    OR?: SkillInGroupWhereInput[]
+    NOT?: SkillInGroupWhereInput | SkillInGroupWhereInput[]
+    groupId?: StringFilter<"SkillInGroup"> | string
+    skillId?: StringFilter<"SkillInGroup"> | string
+    position?: IntFilter<"SkillInGroup"> | number
+    group?: XOR<SkillGroupScalarRelationFilter, SkillGroupWhereInput>
+    skill?: XOR<PersonSkillScalarRelationFilter, PersonSkillWhereInput>
+  }
+
+  export type SkillInGroupOrderByWithRelationInput = {
+    groupId?: SortOrder
+    skillId?: SortOrder
+    position?: SortOrder
+    group?: SkillGroupOrderByWithRelationInput
+    skill?: PersonSkillOrderByWithRelationInput
+  }
+
+  export type SkillInGroupWhereUniqueInput = Prisma.AtLeast<{
+    groupId_skillId?: SkillInGroupGroupIdSkillIdCompoundUniqueInput
+    AND?: SkillInGroupWhereInput | SkillInGroupWhereInput[]
+    OR?: SkillInGroupWhereInput[]
+    NOT?: SkillInGroupWhereInput | SkillInGroupWhereInput[]
+    groupId?: StringFilter<"SkillInGroup"> | string
+    skillId?: StringFilter<"SkillInGroup"> | string
+    position?: IntFilter<"SkillInGroup"> | number
+    group?: XOR<SkillGroupScalarRelationFilter, SkillGroupWhereInput>
+    skill?: XOR<PersonSkillScalarRelationFilter, PersonSkillWhereInput>
+  }, "groupId_skillId">
+
+  export type SkillInGroupOrderByWithAggregationInput = {
+    groupId?: SortOrder
+    skillId?: SortOrder
+    position?: SortOrder
+    _count?: SkillInGroupCountOrderByAggregateInput
+    _avg?: SkillInGroupAvgOrderByAggregateInput
+    _max?: SkillInGroupMaxOrderByAggregateInput
+    _min?: SkillInGroupMinOrderByAggregateInput
+    _sum?: SkillInGroupSumOrderByAggregateInput
+  }
+
+  export type SkillInGroupScalarWhereWithAggregatesInput = {
+    AND?: SkillInGroupScalarWhereWithAggregatesInput | SkillInGroupScalarWhereWithAggregatesInput[]
+    OR?: SkillInGroupScalarWhereWithAggregatesInput[]
+    NOT?: SkillInGroupScalarWhereWithAggregatesInput | SkillInGroupScalarWhereWithAggregatesInput[]
+    groupId?: StringWithAggregatesFilter<"SkillInGroup"> | string
+    skillId?: StringWithAggregatesFilter<"SkillInGroup"> | string
+    position?: IntWithAggregatesFilter<"SkillInGroup"> | number
   }
 
   export type UsageCounterWhereInput = {
@@ -42244,6 +46231,8 @@ export namespace Prisma {
     offers?: OfferCreateNestedManyWithoutCreatedByInput
     revisions?: ProfileRevisionCreateNestedManyWithoutAuthorInput
     notifications?: NotificationCreateNestedManyWithoutUserInput
+    skills?: PersonSkillCreateNestedManyWithoutUserInput
+    skillGroups?: SkillGroupCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateInput = {
@@ -42262,6 +46251,8 @@ export namespace Prisma {
     offers?: OfferUncheckedCreateNestedManyWithoutCreatedByInput
     revisions?: ProfileRevisionUncheckedCreateNestedManyWithoutAuthorInput
     notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
+    skills?: PersonSkillUncheckedCreateNestedManyWithoutUserInput
+    skillGroups?: SkillGroupUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserUpdateInput = {
@@ -42280,6 +46271,8 @@ export namespace Prisma {
     offers?: OfferUpdateManyWithoutCreatedByNestedInput
     revisions?: ProfileRevisionUpdateManyWithoutAuthorNestedInput
     notifications?: NotificationUpdateManyWithoutUserNestedInput
+    skills?: PersonSkillUpdateManyWithoutUserNestedInput
+    skillGroups?: SkillGroupUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateInput = {
@@ -42298,6 +46291,8 @@ export namespace Prisma {
     offers?: OfferUncheckedUpdateManyWithoutCreatedByNestedInput
     revisions?: ProfileRevisionUncheckedUpdateManyWithoutAuthorNestedInput
     notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
+    skills?: PersonSkillUncheckedUpdateManyWithoutUserNestedInput
+    skillGroups?: SkillGroupUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type UserCreateManyInput = {
@@ -42704,6 +46699,185 @@ export namespace Prisma {
     language?: NullableStringFieldUpdateOperationsInput | string | null
     warnAboutReaders?: NullableBoolFieldUpdateOperationsInput | boolean | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PersonSkillCreateInput = {
+    id?: string
+    key: string
+    name: string
+    level?: number | null
+    removedAt?: Date | string | null
+    createdAt?: Date | string
+    user: UserCreateNestedOneWithoutSkillsInput
+    groups?: SkillInGroupCreateNestedManyWithoutSkillInput
+  }
+
+  export type PersonSkillUncheckedCreateInput = {
+    id?: string
+    userId: string
+    key: string
+    name: string
+    level?: number | null
+    removedAt?: Date | string | null
+    createdAt?: Date | string
+    groups?: SkillInGroupUncheckedCreateNestedManyWithoutSkillInput
+  }
+
+  export type PersonSkillUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    key?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    level?: NullableIntFieldUpdateOperationsInput | number | null
+    removedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    user?: UserUpdateOneRequiredWithoutSkillsNestedInput
+    groups?: SkillInGroupUpdateManyWithoutSkillNestedInput
+  }
+
+  export type PersonSkillUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    key?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    level?: NullableIntFieldUpdateOperationsInput | number | null
+    removedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    groups?: SkillInGroupUncheckedUpdateManyWithoutSkillNestedInput
+  }
+
+  export type PersonSkillCreateManyInput = {
+    id?: string
+    userId: string
+    key: string
+    name: string
+    level?: number | null
+    removedAt?: Date | string | null
+    createdAt?: Date | string
+  }
+
+  export type PersonSkillUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    key?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    level?: NullableIntFieldUpdateOperationsInput | number | null
+    removedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PersonSkillUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    key?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    level?: NullableIntFieldUpdateOperationsInput | number | null
+    removedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SkillGroupCreateInput = {
+    id?: string
+    name: string
+    formerNames?: SkillGroupCreateformerNamesInput | string[]
+    removedAt?: Date | string | null
+    createdAt?: Date | string
+    user: UserCreateNestedOneWithoutSkillGroupsInput
+    skills?: SkillInGroupCreateNestedManyWithoutGroupInput
+  }
+
+  export type SkillGroupUncheckedCreateInput = {
+    id?: string
+    userId: string
+    name: string
+    formerNames?: SkillGroupCreateformerNamesInput | string[]
+    removedAt?: Date | string | null
+    createdAt?: Date | string
+    skills?: SkillInGroupUncheckedCreateNestedManyWithoutGroupInput
+  }
+
+  export type SkillGroupUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    formerNames?: SkillGroupUpdateformerNamesInput | string[]
+    removedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    user?: UserUpdateOneRequiredWithoutSkillGroupsNestedInput
+    skills?: SkillInGroupUpdateManyWithoutGroupNestedInput
+  }
+
+  export type SkillGroupUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    formerNames?: SkillGroupUpdateformerNamesInput | string[]
+    removedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    skills?: SkillInGroupUncheckedUpdateManyWithoutGroupNestedInput
+  }
+
+  export type SkillGroupCreateManyInput = {
+    id?: string
+    userId: string
+    name: string
+    formerNames?: SkillGroupCreateformerNamesInput | string[]
+    removedAt?: Date | string | null
+    createdAt?: Date | string
+  }
+
+  export type SkillGroupUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    formerNames?: SkillGroupUpdateformerNamesInput | string[]
+    removedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SkillGroupUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    formerNames?: SkillGroupUpdateformerNamesInput | string[]
+    removedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SkillInGroupCreateInput = {
+    position: number
+    group: SkillGroupCreateNestedOneWithoutSkillsInput
+    skill: PersonSkillCreateNestedOneWithoutGroupsInput
+  }
+
+  export type SkillInGroupUncheckedCreateInput = {
+    groupId: string
+    skillId: string
+    position: number
+  }
+
+  export type SkillInGroupUpdateInput = {
+    position?: IntFieldUpdateOperationsInput | number
+    group?: SkillGroupUpdateOneRequiredWithoutSkillsNestedInput
+    skill?: PersonSkillUpdateOneRequiredWithoutGroupsNestedInput
+  }
+
+  export type SkillInGroupUncheckedUpdateInput = {
+    groupId?: StringFieldUpdateOperationsInput | string
+    skillId?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+  }
+
+  export type SkillInGroupCreateManyInput = {
+    groupId: string
+    skillId: string
+    position: number
+  }
+
+  export type SkillInGroupUpdateManyMutationInput = {
+    position?: IntFieldUpdateOperationsInput | number
+  }
+
+  export type SkillInGroupUncheckedUpdateManyInput = {
+    groupId?: StringFieldUpdateOperationsInput | string
+    skillId?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
   }
 
   export type UsageCounterCreateInput = {
@@ -44979,6 +49153,18 @@ export namespace Prisma {
     none?: NotificationWhereInput
   }
 
+  export type PersonSkillListRelationFilter = {
+    every?: PersonSkillWhereInput
+    some?: PersonSkillWhereInput
+    none?: PersonSkillWhereInput
+  }
+
+  export type SkillGroupListRelationFilter = {
+    every?: SkillGroupWhereInput
+    some?: SkillGroupWhereInput
+    none?: SkillGroupWhereInput
+  }
+
   export type SortOrderInput = {
     sort: SortOrder
     nulls?: NullsOrder
@@ -45005,6 +49191,14 @@ export namespace Prisma {
   }
 
   export type NotificationOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type PersonSkillOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type SkillGroupOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -45453,6 +49647,154 @@ export namespace Prisma {
     not?: NestedIntNullableFilter<$PrismaModel> | number | null
   }
 
+  export type SkillInGroupListRelationFilter = {
+    every?: SkillInGroupWhereInput
+    some?: SkillInGroupWhereInput
+    none?: SkillInGroupWhereInput
+  }
+
+  export type SkillInGroupOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type PersonSkillUserIdKeyCompoundUniqueInput = {
+    userId: string
+    key: string
+  }
+
+  export type PersonSkillCountOrderByAggregateInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    key?: SortOrder
+    name?: SortOrder
+    level?: SortOrder
+    removedAt?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type PersonSkillAvgOrderByAggregateInput = {
+    level?: SortOrder
+  }
+
+  export type PersonSkillMaxOrderByAggregateInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    key?: SortOrder
+    name?: SortOrder
+    level?: SortOrder
+    removedAt?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type PersonSkillMinOrderByAggregateInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    key?: SortOrder
+    name?: SortOrder
+    level?: SortOrder
+    removedAt?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type PersonSkillSumOrderByAggregateInput = {
+    level?: SortOrder
+  }
+
+  export type IntNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel> | null
+    in?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntNullableWithAggregatesFilter<$PrismaModel> | number | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _avg?: NestedFloatNullableFilter<$PrismaModel>
+    _sum?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedIntNullableFilter<$PrismaModel>
+    _max?: NestedIntNullableFilter<$PrismaModel>
+  }
+
+  export type StringNullableListFilter<$PrismaModel = never> = {
+    equals?: string[] | ListStringFieldRefInput<$PrismaModel> | null
+    has?: string | StringFieldRefInput<$PrismaModel> | null
+    hasEvery?: string[] | ListStringFieldRefInput<$PrismaModel>
+    hasSome?: string[] | ListStringFieldRefInput<$PrismaModel>
+    isEmpty?: boolean
+  }
+
+  export type SkillGroupUserIdNameCompoundUniqueInput = {
+    userId: string
+    name: string
+  }
+
+  export type SkillGroupCountOrderByAggregateInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    name?: SortOrder
+    formerNames?: SortOrder
+    removedAt?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type SkillGroupMaxOrderByAggregateInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    name?: SortOrder
+    removedAt?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type SkillGroupMinOrderByAggregateInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    name?: SortOrder
+    removedAt?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type SkillGroupScalarRelationFilter = {
+    is?: SkillGroupWhereInput
+    isNot?: SkillGroupWhereInput
+  }
+
+  export type PersonSkillScalarRelationFilter = {
+    is?: PersonSkillWhereInput
+    isNot?: PersonSkillWhereInput
+  }
+
+  export type SkillInGroupGroupIdSkillIdCompoundUniqueInput = {
+    groupId: string
+    skillId: string
+  }
+
+  export type SkillInGroupCountOrderByAggregateInput = {
+    groupId?: SortOrder
+    skillId?: SortOrder
+    position?: SortOrder
+  }
+
+  export type SkillInGroupAvgOrderByAggregateInput = {
+    position?: SortOrder
+  }
+
+  export type SkillInGroupMaxOrderByAggregateInput = {
+    groupId?: SortOrder
+    skillId?: SortOrder
+    position?: SortOrder
+  }
+
+  export type SkillInGroupMinOrderByAggregateInput = {
+    groupId?: SortOrder
+    skillId?: SortOrder
+    position?: SortOrder
+  }
+
+  export type SkillInGroupSumOrderByAggregateInput = {
+    position?: SortOrder
+  }
+
   export type UsageCounterUserIdMetricCompoundUniqueInput = {
     userId: string
     metric: string
@@ -45490,22 +49832,6 @@ export namespace Prisma {
   export type UsageCounterSumOrderByAggregateInput = {
     days?: SortOrder
     value?: SortOrder
-  }
-
-  export type IntNullableWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: number | IntFieldRefInput<$PrismaModel> | null
-    in?: number[] | ListIntFieldRefInput<$PrismaModel> | null
-    notIn?: number[] | ListIntFieldRefInput<$PrismaModel> | null
-    lt?: number | IntFieldRefInput<$PrismaModel>
-    lte?: number | IntFieldRefInput<$PrismaModel>
-    gt?: number | IntFieldRefInput<$PrismaModel>
-    gte?: number | IntFieldRefInput<$PrismaModel>
-    not?: NestedIntNullableWithAggregatesFilter<$PrismaModel> | number | null
-    _count?: NestedIntNullableFilter<$PrismaModel>
-    _avg?: NestedFloatNullableFilter<$PrismaModel>
-    _sum?: NestedIntNullableFilter<$PrismaModel>
-    _min?: NestedIntNullableFilter<$PrismaModel>
-    _max?: NestedIntNullableFilter<$PrismaModel>
   }
 
   export type SiteCountDayEventSourceCompoundUniqueInput = {
@@ -45907,14 +50233,6 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedEnumNotificationTypeFilter<$PrismaModel>
     _max?: NestedEnumNotificationTypeFilter<$PrismaModel>
-  }
-
-  export type StringNullableListFilter<$PrismaModel = never> = {
-    equals?: string[] | ListStringFieldRefInput<$PrismaModel> | null
-    has?: string | StringFieldRefInput<$PrismaModel> | null
-    hasEvery?: string[] | ListStringFieldRefInput<$PrismaModel>
-    hasSome?: string[] | ListStringFieldRefInput<$PrismaModel>
-    isEmpty?: boolean
   }
 
   export type EnumLinkAccessFilter<$PrismaModel = never> = {
@@ -46962,6 +51280,20 @@ export namespace Prisma {
     connect?: NotificationWhereUniqueInput | NotificationWhereUniqueInput[]
   }
 
+  export type PersonSkillCreateNestedManyWithoutUserInput = {
+    create?: XOR<PersonSkillCreateWithoutUserInput, PersonSkillUncheckedCreateWithoutUserInput> | PersonSkillCreateWithoutUserInput[] | PersonSkillUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: PersonSkillCreateOrConnectWithoutUserInput | PersonSkillCreateOrConnectWithoutUserInput[]
+    createMany?: PersonSkillCreateManyUserInputEnvelope
+    connect?: PersonSkillWhereUniqueInput | PersonSkillWhereUniqueInput[]
+  }
+
+  export type SkillGroupCreateNestedManyWithoutUserInput = {
+    create?: XOR<SkillGroupCreateWithoutUserInput, SkillGroupUncheckedCreateWithoutUserInput> | SkillGroupCreateWithoutUserInput[] | SkillGroupUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: SkillGroupCreateOrConnectWithoutUserInput | SkillGroupCreateOrConnectWithoutUserInput[]
+    createMany?: SkillGroupCreateManyUserInputEnvelope
+    connect?: SkillGroupWhereUniqueInput | SkillGroupWhereUniqueInput[]
+  }
+
   export type EmployeeUncheckedCreateNestedOneWithoutUserInput = {
     create?: XOR<EmployeeCreateWithoutUserInput, EmployeeUncheckedCreateWithoutUserInput>
     connectOrCreate?: EmployeeCreateOrConnectWithoutUserInput
@@ -47020,6 +51352,20 @@ export namespace Prisma {
     connectOrCreate?: NotificationCreateOrConnectWithoutUserInput | NotificationCreateOrConnectWithoutUserInput[]
     createMany?: NotificationCreateManyUserInputEnvelope
     connect?: NotificationWhereUniqueInput | NotificationWhereUniqueInput[]
+  }
+
+  export type PersonSkillUncheckedCreateNestedManyWithoutUserInput = {
+    create?: XOR<PersonSkillCreateWithoutUserInput, PersonSkillUncheckedCreateWithoutUserInput> | PersonSkillCreateWithoutUserInput[] | PersonSkillUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: PersonSkillCreateOrConnectWithoutUserInput | PersonSkillCreateOrConnectWithoutUserInput[]
+    createMany?: PersonSkillCreateManyUserInputEnvelope
+    connect?: PersonSkillWhereUniqueInput | PersonSkillWhereUniqueInput[]
+  }
+
+  export type SkillGroupUncheckedCreateNestedManyWithoutUserInput = {
+    create?: XOR<SkillGroupCreateWithoutUserInput, SkillGroupUncheckedCreateWithoutUserInput> | SkillGroupCreateWithoutUserInput[] | SkillGroupUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: SkillGroupCreateOrConnectWithoutUserInput | SkillGroupCreateOrConnectWithoutUserInput[]
+    createMany?: SkillGroupCreateManyUserInputEnvelope
+    connect?: SkillGroupWhereUniqueInput | SkillGroupWhereUniqueInput[]
   }
 
   export type StringFieldUpdateOperationsInput = {
@@ -47158,6 +51504,34 @@ export namespace Prisma {
     deleteMany?: NotificationScalarWhereInput | NotificationScalarWhereInput[]
   }
 
+  export type PersonSkillUpdateManyWithoutUserNestedInput = {
+    create?: XOR<PersonSkillCreateWithoutUserInput, PersonSkillUncheckedCreateWithoutUserInput> | PersonSkillCreateWithoutUserInput[] | PersonSkillUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: PersonSkillCreateOrConnectWithoutUserInput | PersonSkillCreateOrConnectWithoutUserInput[]
+    upsert?: PersonSkillUpsertWithWhereUniqueWithoutUserInput | PersonSkillUpsertWithWhereUniqueWithoutUserInput[]
+    createMany?: PersonSkillCreateManyUserInputEnvelope
+    set?: PersonSkillWhereUniqueInput | PersonSkillWhereUniqueInput[]
+    disconnect?: PersonSkillWhereUniqueInput | PersonSkillWhereUniqueInput[]
+    delete?: PersonSkillWhereUniqueInput | PersonSkillWhereUniqueInput[]
+    connect?: PersonSkillWhereUniqueInput | PersonSkillWhereUniqueInput[]
+    update?: PersonSkillUpdateWithWhereUniqueWithoutUserInput | PersonSkillUpdateWithWhereUniqueWithoutUserInput[]
+    updateMany?: PersonSkillUpdateManyWithWhereWithoutUserInput | PersonSkillUpdateManyWithWhereWithoutUserInput[]
+    deleteMany?: PersonSkillScalarWhereInput | PersonSkillScalarWhereInput[]
+  }
+
+  export type SkillGroupUpdateManyWithoutUserNestedInput = {
+    create?: XOR<SkillGroupCreateWithoutUserInput, SkillGroupUncheckedCreateWithoutUserInput> | SkillGroupCreateWithoutUserInput[] | SkillGroupUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: SkillGroupCreateOrConnectWithoutUserInput | SkillGroupCreateOrConnectWithoutUserInput[]
+    upsert?: SkillGroupUpsertWithWhereUniqueWithoutUserInput | SkillGroupUpsertWithWhereUniqueWithoutUserInput[]
+    createMany?: SkillGroupCreateManyUserInputEnvelope
+    set?: SkillGroupWhereUniqueInput | SkillGroupWhereUniqueInput[]
+    disconnect?: SkillGroupWhereUniqueInput | SkillGroupWhereUniqueInput[]
+    delete?: SkillGroupWhereUniqueInput | SkillGroupWhereUniqueInput[]
+    connect?: SkillGroupWhereUniqueInput | SkillGroupWhereUniqueInput[]
+    update?: SkillGroupUpdateWithWhereUniqueWithoutUserInput | SkillGroupUpdateWithWhereUniqueWithoutUserInput[]
+    updateMany?: SkillGroupUpdateManyWithWhereWithoutUserInput | SkillGroupUpdateManyWithWhereWithoutUserInput[]
+    deleteMany?: SkillGroupScalarWhereInput | SkillGroupScalarWhereInput[]
+  }
+
   export type NullableStringFieldUpdateOperationsInput = {
     set?: string | null
   }
@@ -47274,6 +51648,34 @@ export namespace Prisma {
     update?: NotificationUpdateWithWhereUniqueWithoutUserInput | NotificationUpdateWithWhereUniqueWithoutUserInput[]
     updateMany?: NotificationUpdateManyWithWhereWithoutUserInput | NotificationUpdateManyWithWhereWithoutUserInput[]
     deleteMany?: NotificationScalarWhereInput | NotificationScalarWhereInput[]
+  }
+
+  export type PersonSkillUncheckedUpdateManyWithoutUserNestedInput = {
+    create?: XOR<PersonSkillCreateWithoutUserInput, PersonSkillUncheckedCreateWithoutUserInput> | PersonSkillCreateWithoutUserInput[] | PersonSkillUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: PersonSkillCreateOrConnectWithoutUserInput | PersonSkillCreateOrConnectWithoutUserInput[]
+    upsert?: PersonSkillUpsertWithWhereUniqueWithoutUserInput | PersonSkillUpsertWithWhereUniqueWithoutUserInput[]
+    createMany?: PersonSkillCreateManyUserInputEnvelope
+    set?: PersonSkillWhereUniqueInput | PersonSkillWhereUniqueInput[]
+    disconnect?: PersonSkillWhereUniqueInput | PersonSkillWhereUniqueInput[]
+    delete?: PersonSkillWhereUniqueInput | PersonSkillWhereUniqueInput[]
+    connect?: PersonSkillWhereUniqueInput | PersonSkillWhereUniqueInput[]
+    update?: PersonSkillUpdateWithWhereUniqueWithoutUserInput | PersonSkillUpdateWithWhereUniqueWithoutUserInput[]
+    updateMany?: PersonSkillUpdateManyWithWhereWithoutUserInput | PersonSkillUpdateManyWithWhereWithoutUserInput[]
+    deleteMany?: PersonSkillScalarWhereInput | PersonSkillScalarWhereInput[]
+  }
+
+  export type SkillGroupUncheckedUpdateManyWithoutUserNestedInput = {
+    create?: XOR<SkillGroupCreateWithoutUserInput, SkillGroupUncheckedCreateWithoutUserInput> | SkillGroupCreateWithoutUserInput[] | SkillGroupUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: SkillGroupCreateOrConnectWithoutUserInput | SkillGroupCreateOrConnectWithoutUserInput[]
+    upsert?: SkillGroupUpsertWithWhereUniqueWithoutUserInput | SkillGroupUpsertWithWhereUniqueWithoutUserInput[]
+    createMany?: SkillGroupCreateManyUserInputEnvelope
+    set?: SkillGroupWhereUniqueInput | SkillGroupWhereUniqueInput[]
+    disconnect?: SkillGroupWhereUniqueInput | SkillGroupWhereUniqueInput[]
+    delete?: SkillGroupWhereUniqueInput | SkillGroupWhereUniqueInput[]
+    connect?: SkillGroupWhereUniqueInput | SkillGroupWhereUniqueInput[]
+    update?: SkillGroupUpdateWithWhereUniqueWithoutUserInput | SkillGroupUpdateWithWhereUniqueWithoutUserInput[]
+    updateMany?: SkillGroupUpdateManyWithWhereWithoutUserInput | SkillGroupUpdateManyWithWhereWithoutUserInput[]
+    deleteMany?: SkillGroupScalarWhereInput | SkillGroupScalarWhereInput[]
   }
 
   export type UserCreateNestedManyWithoutOrganizationInput = {
@@ -47848,12 +52250,161 @@ export namespace Prisma {
     update?: XOR<XOR<UserUpdateToOneWithWhereWithoutPreferencesInput, UserUpdateWithoutPreferencesInput>, UserUncheckedUpdateWithoutPreferencesInput>
   }
 
+  export type UserCreateNestedOneWithoutSkillsInput = {
+    create?: XOR<UserCreateWithoutSkillsInput, UserUncheckedCreateWithoutSkillsInput>
+    connectOrCreate?: UserCreateOrConnectWithoutSkillsInput
+    connect?: UserWhereUniqueInput
+  }
+
+  export type SkillInGroupCreateNestedManyWithoutSkillInput = {
+    create?: XOR<SkillInGroupCreateWithoutSkillInput, SkillInGroupUncheckedCreateWithoutSkillInput> | SkillInGroupCreateWithoutSkillInput[] | SkillInGroupUncheckedCreateWithoutSkillInput[]
+    connectOrCreate?: SkillInGroupCreateOrConnectWithoutSkillInput | SkillInGroupCreateOrConnectWithoutSkillInput[]
+    createMany?: SkillInGroupCreateManySkillInputEnvelope
+    connect?: SkillInGroupWhereUniqueInput | SkillInGroupWhereUniqueInput[]
+  }
+
+  export type SkillInGroupUncheckedCreateNestedManyWithoutSkillInput = {
+    create?: XOR<SkillInGroupCreateWithoutSkillInput, SkillInGroupUncheckedCreateWithoutSkillInput> | SkillInGroupCreateWithoutSkillInput[] | SkillInGroupUncheckedCreateWithoutSkillInput[]
+    connectOrCreate?: SkillInGroupCreateOrConnectWithoutSkillInput | SkillInGroupCreateOrConnectWithoutSkillInput[]
+    createMany?: SkillInGroupCreateManySkillInputEnvelope
+    connect?: SkillInGroupWhereUniqueInput | SkillInGroupWhereUniqueInput[]
+  }
+
   export type NullableIntFieldUpdateOperationsInput = {
     set?: number | null
     increment?: number
     decrement?: number
     multiply?: number
     divide?: number
+  }
+
+  export type UserUpdateOneRequiredWithoutSkillsNestedInput = {
+    create?: XOR<UserCreateWithoutSkillsInput, UserUncheckedCreateWithoutSkillsInput>
+    connectOrCreate?: UserCreateOrConnectWithoutSkillsInput
+    upsert?: UserUpsertWithoutSkillsInput
+    connect?: UserWhereUniqueInput
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutSkillsInput, UserUpdateWithoutSkillsInput>, UserUncheckedUpdateWithoutSkillsInput>
+  }
+
+  export type SkillInGroupUpdateManyWithoutSkillNestedInput = {
+    create?: XOR<SkillInGroupCreateWithoutSkillInput, SkillInGroupUncheckedCreateWithoutSkillInput> | SkillInGroupCreateWithoutSkillInput[] | SkillInGroupUncheckedCreateWithoutSkillInput[]
+    connectOrCreate?: SkillInGroupCreateOrConnectWithoutSkillInput | SkillInGroupCreateOrConnectWithoutSkillInput[]
+    upsert?: SkillInGroupUpsertWithWhereUniqueWithoutSkillInput | SkillInGroupUpsertWithWhereUniqueWithoutSkillInput[]
+    createMany?: SkillInGroupCreateManySkillInputEnvelope
+    set?: SkillInGroupWhereUniqueInput | SkillInGroupWhereUniqueInput[]
+    disconnect?: SkillInGroupWhereUniqueInput | SkillInGroupWhereUniqueInput[]
+    delete?: SkillInGroupWhereUniqueInput | SkillInGroupWhereUniqueInput[]
+    connect?: SkillInGroupWhereUniqueInput | SkillInGroupWhereUniqueInput[]
+    update?: SkillInGroupUpdateWithWhereUniqueWithoutSkillInput | SkillInGroupUpdateWithWhereUniqueWithoutSkillInput[]
+    updateMany?: SkillInGroupUpdateManyWithWhereWithoutSkillInput | SkillInGroupUpdateManyWithWhereWithoutSkillInput[]
+    deleteMany?: SkillInGroupScalarWhereInput | SkillInGroupScalarWhereInput[]
+  }
+
+  export type SkillInGroupUncheckedUpdateManyWithoutSkillNestedInput = {
+    create?: XOR<SkillInGroupCreateWithoutSkillInput, SkillInGroupUncheckedCreateWithoutSkillInput> | SkillInGroupCreateWithoutSkillInput[] | SkillInGroupUncheckedCreateWithoutSkillInput[]
+    connectOrCreate?: SkillInGroupCreateOrConnectWithoutSkillInput | SkillInGroupCreateOrConnectWithoutSkillInput[]
+    upsert?: SkillInGroupUpsertWithWhereUniqueWithoutSkillInput | SkillInGroupUpsertWithWhereUniqueWithoutSkillInput[]
+    createMany?: SkillInGroupCreateManySkillInputEnvelope
+    set?: SkillInGroupWhereUniqueInput | SkillInGroupWhereUniqueInput[]
+    disconnect?: SkillInGroupWhereUniqueInput | SkillInGroupWhereUniqueInput[]
+    delete?: SkillInGroupWhereUniqueInput | SkillInGroupWhereUniqueInput[]
+    connect?: SkillInGroupWhereUniqueInput | SkillInGroupWhereUniqueInput[]
+    update?: SkillInGroupUpdateWithWhereUniqueWithoutSkillInput | SkillInGroupUpdateWithWhereUniqueWithoutSkillInput[]
+    updateMany?: SkillInGroupUpdateManyWithWhereWithoutSkillInput | SkillInGroupUpdateManyWithWhereWithoutSkillInput[]
+    deleteMany?: SkillInGroupScalarWhereInput | SkillInGroupScalarWhereInput[]
+  }
+
+  export type SkillGroupCreateformerNamesInput = {
+    set: string[]
+  }
+
+  export type UserCreateNestedOneWithoutSkillGroupsInput = {
+    create?: XOR<UserCreateWithoutSkillGroupsInput, UserUncheckedCreateWithoutSkillGroupsInput>
+    connectOrCreate?: UserCreateOrConnectWithoutSkillGroupsInput
+    connect?: UserWhereUniqueInput
+  }
+
+  export type SkillInGroupCreateNestedManyWithoutGroupInput = {
+    create?: XOR<SkillInGroupCreateWithoutGroupInput, SkillInGroupUncheckedCreateWithoutGroupInput> | SkillInGroupCreateWithoutGroupInput[] | SkillInGroupUncheckedCreateWithoutGroupInput[]
+    connectOrCreate?: SkillInGroupCreateOrConnectWithoutGroupInput | SkillInGroupCreateOrConnectWithoutGroupInput[]
+    createMany?: SkillInGroupCreateManyGroupInputEnvelope
+    connect?: SkillInGroupWhereUniqueInput | SkillInGroupWhereUniqueInput[]
+  }
+
+  export type SkillInGroupUncheckedCreateNestedManyWithoutGroupInput = {
+    create?: XOR<SkillInGroupCreateWithoutGroupInput, SkillInGroupUncheckedCreateWithoutGroupInput> | SkillInGroupCreateWithoutGroupInput[] | SkillInGroupUncheckedCreateWithoutGroupInput[]
+    connectOrCreate?: SkillInGroupCreateOrConnectWithoutGroupInput | SkillInGroupCreateOrConnectWithoutGroupInput[]
+    createMany?: SkillInGroupCreateManyGroupInputEnvelope
+    connect?: SkillInGroupWhereUniqueInput | SkillInGroupWhereUniqueInput[]
+  }
+
+  export type SkillGroupUpdateformerNamesInput = {
+    set?: string[]
+    push?: string | string[]
+  }
+
+  export type UserUpdateOneRequiredWithoutSkillGroupsNestedInput = {
+    create?: XOR<UserCreateWithoutSkillGroupsInput, UserUncheckedCreateWithoutSkillGroupsInput>
+    connectOrCreate?: UserCreateOrConnectWithoutSkillGroupsInput
+    upsert?: UserUpsertWithoutSkillGroupsInput
+    connect?: UserWhereUniqueInput
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutSkillGroupsInput, UserUpdateWithoutSkillGroupsInput>, UserUncheckedUpdateWithoutSkillGroupsInput>
+  }
+
+  export type SkillInGroupUpdateManyWithoutGroupNestedInput = {
+    create?: XOR<SkillInGroupCreateWithoutGroupInput, SkillInGroupUncheckedCreateWithoutGroupInput> | SkillInGroupCreateWithoutGroupInput[] | SkillInGroupUncheckedCreateWithoutGroupInput[]
+    connectOrCreate?: SkillInGroupCreateOrConnectWithoutGroupInput | SkillInGroupCreateOrConnectWithoutGroupInput[]
+    upsert?: SkillInGroupUpsertWithWhereUniqueWithoutGroupInput | SkillInGroupUpsertWithWhereUniqueWithoutGroupInput[]
+    createMany?: SkillInGroupCreateManyGroupInputEnvelope
+    set?: SkillInGroupWhereUniqueInput | SkillInGroupWhereUniqueInput[]
+    disconnect?: SkillInGroupWhereUniqueInput | SkillInGroupWhereUniqueInput[]
+    delete?: SkillInGroupWhereUniqueInput | SkillInGroupWhereUniqueInput[]
+    connect?: SkillInGroupWhereUniqueInput | SkillInGroupWhereUniqueInput[]
+    update?: SkillInGroupUpdateWithWhereUniqueWithoutGroupInput | SkillInGroupUpdateWithWhereUniqueWithoutGroupInput[]
+    updateMany?: SkillInGroupUpdateManyWithWhereWithoutGroupInput | SkillInGroupUpdateManyWithWhereWithoutGroupInput[]
+    deleteMany?: SkillInGroupScalarWhereInput | SkillInGroupScalarWhereInput[]
+  }
+
+  export type SkillInGroupUncheckedUpdateManyWithoutGroupNestedInput = {
+    create?: XOR<SkillInGroupCreateWithoutGroupInput, SkillInGroupUncheckedCreateWithoutGroupInput> | SkillInGroupCreateWithoutGroupInput[] | SkillInGroupUncheckedCreateWithoutGroupInput[]
+    connectOrCreate?: SkillInGroupCreateOrConnectWithoutGroupInput | SkillInGroupCreateOrConnectWithoutGroupInput[]
+    upsert?: SkillInGroupUpsertWithWhereUniqueWithoutGroupInput | SkillInGroupUpsertWithWhereUniqueWithoutGroupInput[]
+    createMany?: SkillInGroupCreateManyGroupInputEnvelope
+    set?: SkillInGroupWhereUniqueInput | SkillInGroupWhereUniqueInput[]
+    disconnect?: SkillInGroupWhereUniqueInput | SkillInGroupWhereUniqueInput[]
+    delete?: SkillInGroupWhereUniqueInput | SkillInGroupWhereUniqueInput[]
+    connect?: SkillInGroupWhereUniqueInput | SkillInGroupWhereUniqueInput[]
+    update?: SkillInGroupUpdateWithWhereUniqueWithoutGroupInput | SkillInGroupUpdateWithWhereUniqueWithoutGroupInput[]
+    updateMany?: SkillInGroupUpdateManyWithWhereWithoutGroupInput | SkillInGroupUpdateManyWithWhereWithoutGroupInput[]
+    deleteMany?: SkillInGroupScalarWhereInput | SkillInGroupScalarWhereInput[]
+  }
+
+  export type SkillGroupCreateNestedOneWithoutSkillsInput = {
+    create?: XOR<SkillGroupCreateWithoutSkillsInput, SkillGroupUncheckedCreateWithoutSkillsInput>
+    connectOrCreate?: SkillGroupCreateOrConnectWithoutSkillsInput
+    connect?: SkillGroupWhereUniqueInput
+  }
+
+  export type PersonSkillCreateNestedOneWithoutGroupsInput = {
+    create?: XOR<PersonSkillCreateWithoutGroupsInput, PersonSkillUncheckedCreateWithoutGroupsInput>
+    connectOrCreate?: PersonSkillCreateOrConnectWithoutGroupsInput
+    connect?: PersonSkillWhereUniqueInput
+  }
+
+  export type SkillGroupUpdateOneRequiredWithoutSkillsNestedInput = {
+    create?: XOR<SkillGroupCreateWithoutSkillsInput, SkillGroupUncheckedCreateWithoutSkillsInput>
+    connectOrCreate?: SkillGroupCreateOrConnectWithoutSkillsInput
+    upsert?: SkillGroupUpsertWithoutSkillsInput
+    connect?: SkillGroupWhereUniqueInput
+    update?: XOR<XOR<SkillGroupUpdateToOneWithWhereWithoutSkillsInput, SkillGroupUpdateWithoutSkillsInput>, SkillGroupUncheckedUpdateWithoutSkillsInput>
+  }
+
+  export type PersonSkillUpdateOneRequiredWithoutGroupsNestedInput = {
+    create?: XOR<PersonSkillCreateWithoutGroupsInput, PersonSkillUncheckedCreateWithoutGroupsInput>
+    connectOrCreate?: PersonSkillCreateOrConnectWithoutGroupsInput
+    upsert?: PersonSkillUpsertWithoutGroupsInput
+    connect?: PersonSkillWhereUniqueInput
+    update?: XOR<XOR<PersonSkillUpdateToOneWithWhereWithoutGroupsInput, PersonSkillUpdateWithoutGroupsInput>, PersonSkillUncheckedUpdateWithoutGroupsInput>
   }
 
   export type UserCreateNestedOneWithoutProfileDataInput = {
@@ -49830,6 +54381,64 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type PersonSkillCreateWithoutUserInput = {
+    id?: string
+    key: string
+    name: string
+    level?: number | null
+    removedAt?: Date | string | null
+    createdAt?: Date | string
+    groups?: SkillInGroupCreateNestedManyWithoutSkillInput
+  }
+
+  export type PersonSkillUncheckedCreateWithoutUserInput = {
+    id?: string
+    key: string
+    name: string
+    level?: number | null
+    removedAt?: Date | string | null
+    createdAt?: Date | string
+    groups?: SkillInGroupUncheckedCreateNestedManyWithoutSkillInput
+  }
+
+  export type PersonSkillCreateOrConnectWithoutUserInput = {
+    where: PersonSkillWhereUniqueInput
+    create: XOR<PersonSkillCreateWithoutUserInput, PersonSkillUncheckedCreateWithoutUserInput>
+  }
+
+  export type PersonSkillCreateManyUserInputEnvelope = {
+    data: PersonSkillCreateManyUserInput | PersonSkillCreateManyUserInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type SkillGroupCreateWithoutUserInput = {
+    id?: string
+    name: string
+    formerNames?: SkillGroupCreateformerNamesInput | string[]
+    removedAt?: Date | string | null
+    createdAt?: Date | string
+    skills?: SkillInGroupCreateNestedManyWithoutGroupInput
+  }
+
+  export type SkillGroupUncheckedCreateWithoutUserInput = {
+    id?: string
+    name: string
+    formerNames?: SkillGroupCreateformerNamesInput | string[]
+    removedAt?: Date | string | null
+    createdAt?: Date | string
+    skills?: SkillInGroupUncheckedCreateNestedManyWithoutGroupInput
+  }
+
+  export type SkillGroupCreateOrConnectWithoutUserInput = {
+    where: SkillGroupWhereUniqueInput
+    create: XOR<SkillGroupCreateWithoutUserInput, SkillGroupUncheckedCreateWithoutUserInput>
+  }
+
+  export type SkillGroupCreateManyUserInputEnvelope = {
+    data: SkillGroupCreateManyUserInput | SkillGroupCreateManyUserInput[]
+    skipDuplicates?: boolean
+  }
+
   export type OrganizationUpsertWithoutUsersInput = {
     update: XOR<OrganizationUpdateWithoutUsersInput, OrganizationUncheckedUpdateWithoutUsersInput>
     create: XOR<OrganizationCreateWithoutUsersInput, OrganizationUncheckedCreateWithoutUsersInput>
@@ -50177,6 +54786,63 @@ export namespace Prisma {
     readAt?: DateTimeNullableFilter<"Notification"> | Date | string | null
   }
 
+  export type PersonSkillUpsertWithWhereUniqueWithoutUserInput = {
+    where: PersonSkillWhereUniqueInput
+    update: XOR<PersonSkillUpdateWithoutUserInput, PersonSkillUncheckedUpdateWithoutUserInput>
+    create: XOR<PersonSkillCreateWithoutUserInput, PersonSkillUncheckedCreateWithoutUserInput>
+  }
+
+  export type PersonSkillUpdateWithWhereUniqueWithoutUserInput = {
+    where: PersonSkillWhereUniqueInput
+    data: XOR<PersonSkillUpdateWithoutUserInput, PersonSkillUncheckedUpdateWithoutUserInput>
+  }
+
+  export type PersonSkillUpdateManyWithWhereWithoutUserInput = {
+    where: PersonSkillScalarWhereInput
+    data: XOR<PersonSkillUpdateManyMutationInput, PersonSkillUncheckedUpdateManyWithoutUserInput>
+  }
+
+  export type PersonSkillScalarWhereInput = {
+    AND?: PersonSkillScalarWhereInput | PersonSkillScalarWhereInput[]
+    OR?: PersonSkillScalarWhereInput[]
+    NOT?: PersonSkillScalarWhereInput | PersonSkillScalarWhereInput[]
+    id?: StringFilter<"PersonSkill"> | string
+    userId?: StringFilter<"PersonSkill"> | string
+    key?: StringFilter<"PersonSkill"> | string
+    name?: StringFilter<"PersonSkill"> | string
+    level?: IntNullableFilter<"PersonSkill"> | number | null
+    removedAt?: DateTimeNullableFilter<"PersonSkill"> | Date | string | null
+    createdAt?: DateTimeFilter<"PersonSkill"> | Date | string
+  }
+
+  export type SkillGroupUpsertWithWhereUniqueWithoutUserInput = {
+    where: SkillGroupWhereUniqueInput
+    update: XOR<SkillGroupUpdateWithoutUserInput, SkillGroupUncheckedUpdateWithoutUserInput>
+    create: XOR<SkillGroupCreateWithoutUserInput, SkillGroupUncheckedCreateWithoutUserInput>
+  }
+
+  export type SkillGroupUpdateWithWhereUniqueWithoutUserInput = {
+    where: SkillGroupWhereUniqueInput
+    data: XOR<SkillGroupUpdateWithoutUserInput, SkillGroupUncheckedUpdateWithoutUserInput>
+  }
+
+  export type SkillGroupUpdateManyWithWhereWithoutUserInput = {
+    where: SkillGroupScalarWhereInput
+    data: XOR<SkillGroupUpdateManyMutationInput, SkillGroupUncheckedUpdateManyWithoutUserInput>
+  }
+
+  export type SkillGroupScalarWhereInput = {
+    AND?: SkillGroupScalarWhereInput | SkillGroupScalarWhereInput[]
+    OR?: SkillGroupScalarWhereInput[]
+    NOT?: SkillGroupScalarWhereInput | SkillGroupScalarWhereInput[]
+    id?: StringFilter<"SkillGroup"> | string
+    userId?: StringFilter<"SkillGroup"> | string
+    name?: StringFilter<"SkillGroup"> | string
+    formerNames?: StringNullableListFilter<"SkillGroup">
+    removedAt?: DateTimeNullableFilter<"SkillGroup"> | Date | string | null
+    createdAt?: DateTimeFilter<"SkillGroup"> | Date | string
+  }
+
   export type UserCreateWithoutOrganizationInput = {
     id: string
     createdAt?: Date | string
@@ -50192,6 +54858,8 @@ export namespace Prisma {
     offers?: OfferCreateNestedManyWithoutCreatedByInput
     revisions?: ProfileRevisionCreateNestedManyWithoutAuthorInput
     notifications?: NotificationCreateNestedManyWithoutUserInput
+    skills?: PersonSkillCreateNestedManyWithoutUserInput
+    skillGroups?: SkillGroupCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutOrganizationInput = {
@@ -50209,6 +54877,8 @@ export namespace Prisma {
     offers?: OfferUncheckedCreateNestedManyWithoutCreatedByInput
     revisions?: ProfileRevisionUncheckedCreateNestedManyWithoutAuthorInput
     notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
+    skills?: PersonSkillUncheckedCreateNestedManyWithoutUserInput
+    skillGroups?: SkillGroupUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutOrganizationInput = {
@@ -50974,6 +55644,8 @@ export namespace Prisma {
     offers?: OfferCreateNestedManyWithoutCreatedByInput
     revisions?: ProfileRevisionCreateNestedManyWithoutAuthorInput
     notifications?: NotificationCreateNestedManyWithoutUserInput
+    skills?: PersonSkillCreateNestedManyWithoutUserInput
+    skillGroups?: SkillGroupCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutEmployeeInput = {
@@ -50991,6 +55663,8 @@ export namespace Prisma {
     offers?: OfferUncheckedCreateNestedManyWithoutCreatedByInput
     revisions?: ProfileRevisionUncheckedCreateNestedManyWithoutAuthorInput
     notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
+    skills?: PersonSkillUncheckedCreateNestedManyWithoutUserInput
+    skillGroups?: SkillGroupUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutEmployeeInput = {
@@ -51167,6 +55841,8 @@ export namespace Prisma {
     offers?: OfferUpdateManyWithoutCreatedByNestedInput
     revisions?: ProfileRevisionUpdateManyWithoutAuthorNestedInput
     notifications?: NotificationUpdateManyWithoutUserNestedInput
+    skills?: PersonSkillUpdateManyWithoutUserNestedInput
+    skillGroups?: SkillGroupUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutEmployeeInput = {
@@ -51184,6 +55860,8 @@ export namespace Prisma {
     offers?: OfferUncheckedUpdateManyWithoutCreatedByNestedInput
     revisions?: ProfileRevisionUncheckedUpdateManyWithoutAuthorNestedInput
     notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
+    skills?: PersonSkillUncheckedUpdateManyWithoutUserNestedInput
+    skillGroups?: SkillGroupUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type ProfileDataUpsertWithWhereUniqueWithoutEmployeeInput = {
@@ -51233,6 +55911,8 @@ export namespace Prisma {
     offers?: OfferCreateNestedManyWithoutCreatedByInput
     revisions?: ProfileRevisionCreateNestedManyWithoutAuthorInput
     notifications?: NotificationCreateNestedManyWithoutUserInput
+    skills?: PersonSkillCreateNestedManyWithoutUserInput
+    skillGroups?: SkillGroupCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutManagerInput = {
@@ -51250,6 +55930,8 @@ export namespace Prisma {
     offers?: OfferUncheckedCreateNestedManyWithoutCreatedByInput
     revisions?: ProfileRevisionUncheckedCreateNestedManyWithoutAuthorInput
     notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
+    skills?: PersonSkillUncheckedCreateNestedManyWithoutUserInput
+    skillGroups?: SkillGroupUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutManagerInput = {
@@ -51322,6 +56004,8 @@ export namespace Prisma {
     offers?: OfferUpdateManyWithoutCreatedByNestedInput
     revisions?: ProfileRevisionUpdateManyWithoutAuthorNestedInput
     notifications?: NotificationUpdateManyWithoutUserNestedInput
+    skills?: PersonSkillUpdateManyWithoutUserNestedInput
+    skillGroups?: SkillGroupUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutManagerInput = {
@@ -51339,6 +56023,8 @@ export namespace Prisma {
     offers?: OfferUncheckedUpdateManyWithoutCreatedByNestedInput
     revisions?: ProfileRevisionUncheckedUpdateManyWithoutAuthorNestedInput
     notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
+    skills?: PersonSkillUncheckedUpdateManyWithoutUserNestedInput
+    skillGroups?: SkillGroupUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type OrganizationUpsertWithoutManagersInput = {
@@ -51401,6 +56087,8 @@ export namespace Prisma {
     offers?: OfferCreateNestedManyWithoutCreatedByInput
     revisions?: ProfileRevisionCreateNestedManyWithoutAuthorInput
     notifications?: NotificationCreateNestedManyWithoutUserInput
+    skills?: PersonSkillCreateNestedManyWithoutUserInput
+    skillGroups?: SkillGroupCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutPreferencesInput = {
@@ -51418,6 +56106,8 @@ export namespace Prisma {
     offers?: OfferUncheckedCreateNestedManyWithoutCreatedByInput
     revisions?: ProfileRevisionUncheckedCreateNestedManyWithoutAuthorInput
     notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
+    skills?: PersonSkillUncheckedCreateNestedManyWithoutUserInput
+    skillGroups?: SkillGroupUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutPreferencesInput = {
@@ -51451,6 +56141,8 @@ export namespace Prisma {
     offers?: OfferUpdateManyWithoutCreatedByNestedInput
     revisions?: ProfileRevisionUpdateManyWithoutAuthorNestedInput
     notifications?: NotificationUpdateManyWithoutUserNestedInput
+    skills?: PersonSkillUpdateManyWithoutUserNestedInput
+    skillGroups?: SkillGroupUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutPreferencesInput = {
@@ -51468,6 +56160,381 @@ export namespace Prisma {
     offers?: OfferUncheckedUpdateManyWithoutCreatedByNestedInput
     revisions?: ProfileRevisionUncheckedUpdateManyWithoutAuthorNestedInput
     notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
+    skills?: PersonSkillUncheckedUpdateManyWithoutUserNestedInput
+    skillGroups?: SkillGroupUncheckedUpdateManyWithoutUserNestedInput
+  }
+
+  export type UserCreateWithoutSkillsInput = {
+    id: string
+    createdAt?: Date | string
+    deletedAt?: Date | string | null
+    sharingBlockedAt?: Date | string | null
+    deactivatedAt?: Date | string | null
+    organization?: OrganizationCreateNestedOneWithoutUsersInput
+    employee?: EmployeeCreateNestedOneWithoutUserInput
+    manager?: OrganizationManagerCreateNestedOneWithoutUserInput
+    profileData?: ProfileDataCreateNestedManyWithoutCreatedByInput
+    jobs?: JobCreateNestedManyWithoutCreatedByInput
+    preferences?: UserPreferencesCreateNestedOneWithoutUserInput
+    resumeLinks?: ResumeLinkCreateNestedManyWithoutCreatedByInput
+    offers?: OfferCreateNestedManyWithoutCreatedByInput
+    revisions?: ProfileRevisionCreateNestedManyWithoutAuthorInput
+    notifications?: NotificationCreateNestedManyWithoutUserInput
+    skillGroups?: SkillGroupCreateNestedManyWithoutUserInput
+  }
+
+  export type UserUncheckedCreateWithoutSkillsInput = {
+    id: string
+    createdAt?: Date | string
+    deletedAt?: Date | string | null
+    sharingBlockedAt?: Date | string | null
+    organizationId?: string | null
+    deactivatedAt?: Date | string | null
+    employee?: EmployeeUncheckedCreateNestedOneWithoutUserInput
+    manager?: OrganizationManagerUncheckedCreateNestedOneWithoutUserInput
+    profileData?: ProfileDataUncheckedCreateNestedManyWithoutCreatedByInput
+    jobs?: JobUncheckedCreateNestedManyWithoutCreatedByInput
+    preferences?: UserPreferencesUncheckedCreateNestedOneWithoutUserInput
+    resumeLinks?: ResumeLinkUncheckedCreateNestedManyWithoutCreatedByInput
+    offers?: OfferUncheckedCreateNestedManyWithoutCreatedByInput
+    revisions?: ProfileRevisionUncheckedCreateNestedManyWithoutAuthorInput
+    notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
+    skillGroups?: SkillGroupUncheckedCreateNestedManyWithoutUserInput
+  }
+
+  export type UserCreateOrConnectWithoutSkillsInput = {
+    where: UserWhereUniqueInput
+    create: XOR<UserCreateWithoutSkillsInput, UserUncheckedCreateWithoutSkillsInput>
+  }
+
+  export type SkillInGroupCreateWithoutSkillInput = {
+    position: number
+    group: SkillGroupCreateNestedOneWithoutSkillsInput
+  }
+
+  export type SkillInGroupUncheckedCreateWithoutSkillInput = {
+    groupId: string
+    position: number
+  }
+
+  export type SkillInGroupCreateOrConnectWithoutSkillInput = {
+    where: SkillInGroupWhereUniqueInput
+    create: XOR<SkillInGroupCreateWithoutSkillInput, SkillInGroupUncheckedCreateWithoutSkillInput>
+  }
+
+  export type SkillInGroupCreateManySkillInputEnvelope = {
+    data: SkillInGroupCreateManySkillInput | SkillInGroupCreateManySkillInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type UserUpsertWithoutSkillsInput = {
+    update: XOR<UserUpdateWithoutSkillsInput, UserUncheckedUpdateWithoutSkillsInput>
+    create: XOR<UserCreateWithoutSkillsInput, UserUncheckedCreateWithoutSkillsInput>
+    where?: UserWhereInput
+  }
+
+  export type UserUpdateToOneWithWhereWithoutSkillsInput = {
+    where?: UserWhereInput
+    data: XOR<UserUpdateWithoutSkillsInput, UserUncheckedUpdateWithoutSkillsInput>
+  }
+
+  export type UserUpdateWithoutSkillsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    sharingBlockedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    deactivatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    organization?: OrganizationUpdateOneWithoutUsersNestedInput
+    employee?: EmployeeUpdateOneWithoutUserNestedInput
+    manager?: OrganizationManagerUpdateOneWithoutUserNestedInput
+    profileData?: ProfileDataUpdateManyWithoutCreatedByNestedInput
+    jobs?: JobUpdateManyWithoutCreatedByNestedInput
+    preferences?: UserPreferencesUpdateOneWithoutUserNestedInput
+    resumeLinks?: ResumeLinkUpdateManyWithoutCreatedByNestedInput
+    offers?: OfferUpdateManyWithoutCreatedByNestedInput
+    revisions?: ProfileRevisionUpdateManyWithoutAuthorNestedInput
+    notifications?: NotificationUpdateManyWithoutUserNestedInput
+    skillGroups?: SkillGroupUpdateManyWithoutUserNestedInput
+  }
+
+  export type UserUncheckedUpdateWithoutSkillsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    sharingBlockedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    organizationId?: NullableStringFieldUpdateOperationsInput | string | null
+    deactivatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    employee?: EmployeeUncheckedUpdateOneWithoutUserNestedInput
+    manager?: OrganizationManagerUncheckedUpdateOneWithoutUserNestedInput
+    profileData?: ProfileDataUncheckedUpdateManyWithoutCreatedByNestedInput
+    jobs?: JobUncheckedUpdateManyWithoutCreatedByNestedInput
+    preferences?: UserPreferencesUncheckedUpdateOneWithoutUserNestedInput
+    resumeLinks?: ResumeLinkUncheckedUpdateManyWithoutCreatedByNestedInput
+    offers?: OfferUncheckedUpdateManyWithoutCreatedByNestedInput
+    revisions?: ProfileRevisionUncheckedUpdateManyWithoutAuthorNestedInput
+    notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
+    skillGroups?: SkillGroupUncheckedUpdateManyWithoutUserNestedInput
+  }
+
+  export type SkillInGroupUpsertWithWhereUniqueWithoutSkillInput = {
+    where: SkillInGroupWhereUniqueInput
+    update: XOR<SkillInGroupUpdateWithoutSkillInput, SkillInGroupUncheckedUpdateWithoutSkillInput>
+    create: XOR<SkillInGroupCreateWithoutSkillInput, SkillInGroupUncheckedCreateWithoutSkillInput>
+  }
+
+  export type SkillInGroupUpdateWithWhereUniqueWithoutSkillInput = {
+    where: SkillInGroupWhereUniqueInput
+    data: XOR<SkillInGroupUpdateWithoutSkillInput, SkillInGroupUncheckedUpdateWithoutSkillInput>
+  }
+
+  export type SkillInGroupUpdateManyWithWhereWithoutSkillInput = {
+    where: SkillInGroupScalarWhereInput
+    data: XOR<SkillInGroupUpdateManyMutationInput, SkillInGroupUncheckedUpdateManyWithoutSkillInput>
+  }
+
+  export type SkillInGroupScalarWhereInput = {
+    AND?: SkillInGroupScalarWhereInput | SkillInGroupScalarWhereInput[]
+    OR?: SkillInGroupScalarWhereInput[]
+    NOT?: SkillInGroupScalarWhereInput | SkillInGroupScalarWhereInput[]
+    groupId?: StringFilter<"SkillInGroup"> | string
+    skillId?: StringFilter<"SkillInGroup"> | string
+    position?: IntFilter<"SkillInGroup"> | number
+  }
+
+  export type UserCreateWithoutSkillGroupsInput = {
+    id: string
+    createdAt?: Date | string
+    deletedAt?: Date | string | null
+    sharingBlockedAt?: Date | string | null
+    deactivatedAt?: Date | string | null
+    organization?: OrganizationCreateNestedOneWithoutUsersInput
+    employee?: EmployeeCreateNestedOneWithoutUserInput
+    manager?: OrganizationManagerCreateNestedOneWithoutUserInput
+    profileData?: ProfileDataCreateNestedManyWithoutCreatedByInput
+    jobs?: JobCreateNestedManyWithoutCreatedByInput
+    preferences?: UserPreferencesCreateNestedOneWithoutUserInput
+    resumeLinks?: ResumeLinkCreateNestedManyWithoutCreatedByInput
+    offers?: OfferCreateNestedManyWithoutCreatedByInput
+    revisions?: ProfileRevisionCreateNestedManyWithoutAuthorInput
+    notifications?: NotificationCreateNestedManyWithoutUserInput
+    skills?: PersonSkillCreateNestedManyWithoutUserInput
+  }
+
+  export type UserUncheckedCreateWithoutSkillGroupsInput = {
+    id: string
+    createdAt?: Date | string
+    deletedAt?: Date | string | null
+    sharingBlockedAt?: Date | string | null
+    organizationId?: string | null
+    deactivatedAt?: Date | string | null
+    employee?: EmployeeUncheckedCreateNestedOneWithoutUserInput
+    manager?: OrganizationManagerUncheckedCreateNestedOneWithoutUserInput
+    profileData?: ProfileDataUncheckedCreateNestedManyWithoutCreatedByInput
+    jobs?: JobUncheckedCreateNestedManyWithoutCreatedByInput
+    preferences?: UserPreferencesUncheckedCreateNestedOneWithoutUserInput
+    resumeLinks?: ResumeLinkUncheckedCreateNestedManyWithoutCreatedByInput
+    offers?: OfferUncheckedCreateNestedManyWithoutCreatedByInput
+    revisions?: ProfileRevisionUncheckedCreateNestedManyWithoutAuthorInput
+    notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
+    skills?: PersonSkillUncheckedCreateNestedManyWithoutUserInput
+  }
+
+  export type UserCreateOrConnectWithoutSkillGroupsInput = {
+    where: UserWhereUniqueInput
+    create: XOR<UserCreateWithoutSkillGroupsInput, UserUncheckedCreateWithoutSkillGroupsInput>
+  }
+
+  export type SkillInGroupCreateWithoutGroupInput = {
+    position: number
+    skill: PersonSkillCreateNestedOneWithoutGroupsInput
+  }
+
+  export type SkillInGroupUncheckedCreateWithoutGroupInput = {
+    skillId: string
+    position: number
+  }
+
+  export type SkillInGroupCreateOrConnectWithoutGroupInput = {
+    where: SkillInGroupWhereUniqueInput
+    create: XOR<SkillInGroupCreateWithoutGroupInput, SkillInGroupUncheckedCreateWithoutGroupInput>
+  }
+
+  export type SkillInGroupCreateManyGroupInputEnvelope = {
+    data: SkillInGroupCreateManyGroupInput | SkillInGroupCreateManyGroupInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type UserUpsertWithoutSkillGroupsInput = {
+    update: XOR<UserUpdateWithoutSkillGroupsInput, UserUncheckedUpdateWithoutSkillGroupsInput>
+    create: XOR<UserCreateWithoutSkillGroupsInput, UserUncheckedCreateWithoutSkillGroupsInput>
+    where?: UserWhereInput
+  }
+
+  export type UserUpdateToOneWithWhereWithoutSkillGroupsInput = {
+    where?: UserWhereInput
+    data: XOR<UserUpdateWithoutSkillGroupsInput, UserUncheckedUpdateWithoutSkillGroupsInput>
+  }
+
+  export type UserUpdateWithoutSkillGroupsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    sharingBlockedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    deactivatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    organization?: OrganizationUpdateOneWithoutUsersNestedInput
+    employee?: EmployeeUpdateOneWithoutUserNestedInput
+    manager?: OrganizationManagerUpdateOneWithoutUserNestedInput
+    profileData?: ProfileDataUpdateManyWithoutCreatedByNestedInput
+    jobs?: JobUpdateManyWithoutCreatedByNestedInput
+    preferences?: UserPreferencesUpdateOneWithoutUserNestedInput
+    resumeLinks?: ResumeLinkUpdateManyWithoutCreatedByNestedInput
+    offers?: OfferUpdateManyWithoutCreatedByNestedInput
+    revisions?: ProfileRevisionUpdateManyWithoutAuthorNestedInput
+    notifications?: NotificationUpdateManyWithoutUserNestedInput
+    skills?: PersonSkillUpdateManyWithoutUserNestedInput
+  }
+
+  export type UserUncheckedUpdateWithoutSkillGroupsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    sharingBlockedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    organizationId?: NullableStringFieldUpdateOperationsInput | string | null
+    deactivatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    employee?: EmployeeUncheckedUpdateOneWithoutUserNestedInput
+    manager?: OrganizationManagerUncheckedUpdateOneWithoutUserNestedInput
+    profileData?: ProfileDataUncheckedUpdateManyWithoutCreatedByNestedInput
+    jobs?: JobUncheckedUpdateManyWithoutCreatedByNestedInput
+    preferences?: UserPreferencesUncheckedUpdateOneWithoutUserNestedInput
+    resumeLinks?: ResumeLinkUncheckedUpdateManyWithoutCreatedByNestedInput
+    offers?: OfferUncheckedUpdateManyWithoutCreatedByNestedInput
+    revisions?: ProfileRevisionUncheckedUpdateManyWithoutAuthorNestedInput
+    notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
+    skills?: PersonSkillUncheckedUpdateManyWithoutUserNestedInput
+  }
+
+  export type SkillInGroupUpsertWithWhereUniqueWithoutGroupInput = {
+    where: SkillInGroupWhereUniqueInput
+    update: XOR<SkillInGroupUpdateWithoutGroupInput, SkillInGroupUncheckedUpdateWithoutGroupInput>
+    create: XOR<SkillInGroupCreateWithoutGroupInput, SkillInGroupUncheckedCreateWithoutGroupInput>
+  }
+
+  export type SkillInGroupUpdateWithWhereUniqueWithoutGroupInput = {
+    where: SkillInGroupWhereUniqueInput
+    data: XOR<SkillInGroupUpdateWithoutGroupInput, SkillInGroupUncheckedUpdateWithoutGroupInput>
+  }
+
+  export type SkillInGroupUpdateManyWithWhereWithoutGroupInput = {
+    where: SkillInGroupScalarWhereInput
+    data: XOR<SkillInGroupUpdateManyMutationInput, SkillInGroupUncheckedUpdateManyWithoutGroupInput>
+  }
+
+  export type SkillGroupCreateWithoutSkillsInput = {
+    id?: string
+    name: string
+    formerNames?: SkillGroupCreateformerNamesInput | string[]
+    removedAt?: Date | string | null
+    createdAt?: Date | string
+    user: UserCreateNestedOneWithoutSkillGroupsInput
+  }
+
+  export type SkillGroupUncheckedCreateWithoutSkillsInput = {
+    id?: string
+    userId: string
+    name: string
+    formerNames?: SkillGroupCreateformerNamesInput | string[]
+    removedAt?: Date | string | null
+    createdAt?: Date | string
+  }
+
+  export type SkillGroupCreateOrConnectWithoutSkillsInput = {
+    where: SkillGroupWhereUniqueInput
+    create: XOR<SkillGroupCreateWithoutSkillsInput, SkillGroupUncheckedCreateWithoutSkillsInput>
+  }
+
+  export type PersonSkillCreateWithoutGroupsInput = {
+    id?: string
+    key: string
+    name: string
+    level?: number | null
+    removedAt?: Date | string | null
+    createdAt?: Date | string
+    user: UserCreateNestedOneWithoutSkillsInput
+  }
+
+  export type PersonSkillUncheckedCreateWithoutGroupsInput = {
+    id?: string
+    userId: string
+    key: string
+    name: string
+    level?: number | null
+    removedAt?: Date | string | null
+    createdAt?: Date | string
+  }
+
+  export type PersonSkillCreateOrConnectWithoutGroupsInput = {
+    where: PersonSkillWhereUniqueInput
+    create: XOR<PersonSkillCreateWithoutGroupsInput, PersonSkillUncheckedCreateWithoutGroupsInput>
+  }
+
+  export type SkillGroupUpsertWithoutSkillsInput = {
+    update: XOR<SkillGroupUpdateWithoutSkillsInput, SkillGroupUncheckedUpdateWithoutSkillsInput>
+    create: XOR<SkillGroupCreateWithoutSkillsInput, SkillGroupUncheckedCreateWithoutSkillsInput>
+    where?: SkillGroupWhereInput
+  }
+
+  export type SkillGroupUpdateToOneWithWhereWithoutSkillsInput = {
+    where?: SkillGroupWhereInput
+    data: XOR<SkillGroupUpdateWithoutSkillsInput, SkillGroupUncheckedUpdateWithoutSkillsInput>
+  }
+
+  export type SkillGroupUpdateWithoutSkillsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    formerNames?: SkillGroupUpdateformerNamesInput | string[]
+    removedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    user?: UserUpdateOneRequiredWithoutSkillGroupsNestedInput
+  }
+
+  export type SkillGroupUncheckedUpdateWithoutSkillsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    formerNames?: SkillGroupUpdateformerNamesInput | string[]
+    removedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PersonSkillUpsertWithoutGroupsInput = {
+    update: XOR<PersonSkillUpdateWithoutGroupsInput, PersonSkillUncheckedUpdateWithoutGroupsInput>
+    create: XOR<PersonSkillCreateWithoutGroupsInput, PersonSkillUncheckedCreateWithoutGroupsInput>
+    where?: PersonSkillWhereInput
+  }
+
+  export type PersonSkillUpdateToOneWithWhereWithoutGroupsInput = {
+    where?: PersonSkillWhereInput
+    data: XOR<PersonSkillUpdateWithoutGroupsInput, PersonSkillUncheckedUpdateWithoutGroupsInput>
+  }
+
+  export type PersonSkillUpdateWithoutGroupsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    key?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    level?: NullableIntFieldUpdateOperationsInput | number | null
+    removedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    user?: UserUpdateOneRequiredWithoutSkillsNestedInput
+  }
+
+  export type PersonSkillUncheckedUpdateWithoutGroupsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    key?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    level?: NullableIntFieldUpdateOperationsInput | number | null
+    removedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type UserCreateWithoutProfileDataInput = {
@@ -51485,6 +56552,8 @@ export namespace Prisma {
     offers?: OfferCreateNestedManyWithoutCreatedByInput
     revisions?: ProfileRevisionCreateNestedManyWithoutAuthorInput
     notifications?: NotificationCreateNestedManyWithoutUserInput
+    skills?: PersonSkillCreateNestedManyWithoutUserInput
+    skillGroups?: SkillGroupCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutProfileDataInput = {
@@ -51502,6 +56571,8 @@ export namespace Prisma {
     offers?: OfferUncheckedCreateNestedManyWithoutCreatedByInput
     revisions?: ProfileRevisionUncheckedCreateNestedManyWithoutAuthorInput
     notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
+    skills?: PersonSkillUncheckedCreateNestedManyWithoutUserInput
+    skillGroups?: SkillGroupUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutProfileDataInput = {
@@ -51881,6 +56952,8 @@ export namespace Prisma {
     offers?: OfferUpdateManyWithoutCreatedByNestedInput
     revisions?: ProfileRevisionUpdateManyWithoutAuthorNestedInput
     notifications?: NotificationUpdateManyWithoutUserNestedInput
+    skills?: PersonSkillUpdateManyWithoutUserNestedInput
+    skillGroups?: SkillGroupUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutProfileDataInput = {
@@ -51898,6 +56971,8 @@ export namespace Prisma {
     offers?: OfferUncheckedUpdateManyWithoutCreatedByNestedInput
     revisions?: ProfileRevisionUncheckedUpdateManyWithoutAuthorNestedInput
     notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
+    skills?: PersonSkillUncheckedUpdateManyWithoutUserNestedInput
+    skillGroups?: SkillGroupUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type OrganizationUpsertWithoutProfileDataInput = {
@@ -52304,6 +57379,8 @@ export namespace Prisma {
     resumeLinks?: ResumeLinkCreateNestedManyWithoutCreatedByInput
     offers?: OfferCreateNestedManyWithoutCreatedByInput
     notifications?: NotificationCreateNestedManyWithoutUserInput
+    skills?: PersonSkillCreateNestedManyWithoutUserInput
+    skillGroups?: SkillGroupCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutRevisionsInput = {
@@ -52321,6 +57398,8 @@ export namespace Prisma {
     resumeLinks?: ResumeLinkUncheckedCreateNestedManyWithoutCreatedByInput
     offers?: OfferUncheckedCreateNestedManyWithoutCreatedByInput
     notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
+    skills?: PersonSkillUncheckedCreateNestedManyWithoutUserInput
+    skillGroups?: SkillGroupUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutRevisionsInput = {
@@ -52409,6 +57488,8 @@ export namespace Prisma {
     resumeLinks?: ResumeLinkUpdateManyWithoutCreatedByNestedInput
     offers?: OfferUpdateManyWithoutCreatedByNestedInput
     notifications?: NotificationUpdateManyWithoutUserNestedInput
+    skills?: PersonSkillUpdateManyWithoutUserNestedInput
+    skillGroups?: SkillGroupUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutRevisionsInput = {
@@ -52426,6 +57507,8 @@ export namespace Prisma {
     resumeLinks?: ResumeLinkUncheckedUpdateManyWithoutCreatedByNestedInput
     offers?: OfferUncheckedUpdateManyWithoutCreatedByNestedInput
     notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
+    skills?: PersonSkillUncheckedUpdateManyWithoutUserNestedInput
+    skillGroups?: SkillGroupUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type OrganizationCreateWithoutDraftsInput = {
@@ -52731,6 +57814,8 @@ export namespace Prisma {
     resumeLinks?: ResumeLinkCreateNestedManyWithoutCreatedByInput
     offers?: OfferCreateNestedManyWithoutCreatedByInput
     revisions?: ProfileRevisionCreateNestedManyWithoutAuthorInput
+    skills?: PersonSkillCreateNestedManyWithoutUserInput
+    skillGroups?: SkillGroupCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutNotificationsInput = {
@@ -52748,6 +57833,8 @@ export namespace Prisma {
     resumeLinks?: ResumeLinkUncheckedCreateNestedManyWithoutCreatedByInput
     offers?: OfferUncheckedCreateNestedManyWithoutCreatedByInput
     revisions?: ProfileRevisionUncheckedCreateNestedManyWithoutAuthorInput
+    skills?: PersonSkillUncheckedCreateNestedManyWithoutUserInput
+    skillGroups?: SkillGroupUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutNotificationsInput = {
@@ -52869,6 +57956,8 @@ export namespace Prisma {
     resumeLinks?: ResumeLinkUpdateManyWithoutCreatedByNestedInput
     offers?: OfferUpdateManyWithoutCreatedByNestedInput
     revisions?: ProfileRevisionUpdateManyWithoutAuthorNestedInput
+    skills?: PersonSkillUpdateManyWithoutUserNestedInput
+    skillGroups?: SkillGroupUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutNotificationsInput = {
@@ -52886,6 +57975,8 @@ export namespace Prisma {
     resumeLinks?: ResumeLinkUncheckedUpdateManyWithoutCreatedByNestedInput
     offers?: OfferUncheckedUpdateManyWithoutCreatedByNestedInput
     revisions?: ProfileRevisionUncheckedUpdateManyWithoutAuthorNestedInput
+    skills?: PersonSkillUncheckedUpdateManyWithoutUserNestedInput
+    skillGroups?: SkillGroupUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type ProfileDataUpsertWithoutNotificationsInput = {
@@ -53003,6 +58094,8 @@ export namespace Prisma {
     offers?: OfferCreateNestedManyWithoutCreatedByInput
     revisions?: ProfileRevisionCreateNestedManyWithoutAuthorInput
     notifications?: NotificationCreateNestedManyWithoutUserInput
+    skills?: PersonSkillCreateNestedManyWithoutUserInput
+    skillGroups?: SkillGroupCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutResumeLinksInput = {
@@ -53020,6 +58113,8 @@ export namespace Prisma {
     offers?: OfferUncheckedCreateNestedManyWithoutCreatedByInput
     revisions?: ProfileRevisionUncheckedCreateNestedManyWithoutAuthorInput
     notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
+    skills?: PersonSkillUncheckedCreateNestedManyWithoutUserInput
+    skillGroups?: SkillGroupUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutResumeLinksInput = {
@@ -53204,6 +58299,8 @@ export namespace Prisma {
     offers?: OfferUpdateManyWithoutCreatedByNestedInput
     revisions?: ProfileRevisionUpdateManyWithoutAuthorNestedInput
     notifications?: NotificationUpdateManyWithoutUserNestedInput
+    skills?: PersonSkillUpdateManyWithoutUserNestedInput
+    skillGroups?: SkillGroupUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutResumeLinksInput = {
@@ -53221,6 +58318,8 @@ export namespace Prisma {
     offers?: OfferUncheckedUpdateManyWithoutCreatedByNestedInput
     revisions?: ProfileRevisionUncheckedUpdateManyWithoutAuthorNestedInput
     notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
+    skills?: PersonSkillUncheckedUpdateManyWithoutUserNestedInput
+    skillGroups?: SkillGroupUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type ProfileDataUpsertWithoutLinksInput = {
@@ -53378,6 +58477,8 @@ export namespace Prisma {
     resumeLinks?: ResumeLinkCreateNestedManyWithoutCreatedByInput
     revisions?: ProfileRevisionCreateNestedManyWithoutAuthorInput
     notifications?: NotificationCreateNestedManyWithoutUserInput
+    skills?: PersonSkillCreateNestedManyWithoutUserInput
+    skillGroups?: SkillGroupCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutOffersInput = {
@@ -53395,6 +58496,8 @@ export namespace Prisma {
     resumeLinks?: ResumeLinkUncheckedCreateNestedManyWithoutCreatedByInput
     revisions?: ProfileRevisionUncheckedCreateNestedManyWithoutAuthorInput
     notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
+    skills?: PersonSkillUncheckedCreateNestedManyWithoutUserInput
+    skillGroups?: SkillGroupUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutOffersInput = {
@@ -53519,6 +58622,8 @@ export namespace Prisma {
     resumeLinks?: ResumeLinkUpdateManyWithoutCreatedByNestedInput
     revisions?: ProfileRevisionUpdateManyWithoutAuthorNestedInput
     notifications?: NotificationUpdateManyWithoutUserNestedInput
+    skills?: PersonSkillUpdateManyWithoutUserNestedInput
+    skillGroups?: SkillGroupUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutOffersInput = {
@@ -53536,6 +58641,8 @@ export namespace Prisma {
     resumeLinks?: ResumeLinkUncheckedUpdateManyWithoutCreatedByNestedInput
     revisions?: ProfileRevisionUncheckedUpdateManyWithoutAuthorNestedInput
     notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
+    skills?: PersonSkillUncheckedUpdateManyWithoutUserNestedInput
+    skillGroups?: SkillGroupUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type OfferPersonUpsertWithWhereUniqueWithoutOfferInput = {
@@ -54075,6 +59182,8 @@ export namespace Prisma {
     offers?: OfferCreateNestedManyWithoutCreatedByInput
     revisions?: ProfileRevisionCreateNestedManyWithoutAuthorInput
     notifications?: NotificationCreateNestedManyWithoutUserInput
+    skills?: PersonSkillCreateNestedManyWithoutUserInput
+    skillGroups?: SkillGroupCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutJobsInput = {
@@ -54092,6 +59201,8 @@ export namespace Prisma {
     offers?: OfferUncheckedCreateNestedManyWithoutCreatedByInput
     revisions?: ProfileRevisionUncheckedCreateNestedManyWithoutAuthorInput
     notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
+    skills?: PersonSkillUncheckedCreateNestedManyWithoutUserInput
+    skillGroups?: SkillGroupUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutJobsInput = {
@@ -54427,6 +59538,8 @@ export namespace Prisma {
     offers?: OfferUpdateManyWithoutCreatedByNestedInput
     revisions?: ProfileRevisionUpdateManyWithoutAuthorNestedInput
     notifications?: NotificationUpdateManyWithoutUserNestedInput
+    skills?: PersonSkillUpdateManyWithoutUserNestedInput
+    skillGroups?: SkillGroupUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutJobsInput = {
@@ -54444,6 +59557,8 @@ export namespace Prisma {
     offers?: OfferUncheckedUpdateManyWithoutCreatedByNestedInput
     revisions?: ProfileRevisionUncheckedUpdateManyWithoutAuthorNestedInput
     notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
+    skills?: PersonSkillUncheckedUpdateManyWithoutUserNestedInput
+    skillGroups?: SkillGroupUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type OrganizationUpsertWithoutJobsInput = {
@@ -54887,6 +60002,23 @@ export namespace Prisma {
     readAt?: Date | string | null
   }
 
+  export type PersonSkillCreateManyUserInput = {
+    id?: string
+    key: string
+    name: string
+    level?: number | null
+    removedAt?: Date | string | null
+    createdAt?: Date | string
+  }
+
+  export type SkillGroupCreateManyUserInput = {
+    id?: string
+    name: string
+    formerNames?: SkillGroupCreateformerNamesInput | string[]
+    removedAt?: Date | string | null
+    createdAt?: Date | string
+  }
+
   export type ProfileDataUpdateWithoutCreatedByInput = {
     id?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
@@ -55218,6 +60350,61 @@ export namespace Prisma {
     readAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
+  export type PersonSkillUpdateWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    key?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    level?: NullableIntFieldUpdateOperationsInput | number | null
+    removedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    groups?: SkillInGroupUpdateManyWithoutSkillNestedInput
+  }
+
+  export type PersonSkillUncheckedUpdateWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    key?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    level?: NullableIntFieldUpdateOperationsInput | number | null
+    removedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    groups?: SkillInGroupUncheckedUpdateManyWithoutSkillNestedInput
+  }
+
+  export type PersonSkillUncheckedUpdateManyWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    key?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    level?: NullableIntFieldUpdateOperationsInput | number | null
+    removedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SkillGroupUpdateWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    formerNames?: SkillGroupUpdateformerNamesInput | string[]
+    removedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    skills?: SkillInGroupUpdateManyWithoutGroupNestedInput
+  }
+
+  export type SkillGroupUncheckedUpdateWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    formerNames?: SkillGroupUpdateformerNamesInput | string[]
+    removedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    skills?: SkillInGroupUncheckedUpdateManyWithoutGroupNestedInput
+  }
+
+  export type SkillGroupUncheckedUpdateManyWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    formerNames?: SkillGroupUpdateformerNamesInput | string[]
+    removedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type UserCreateManyOrganizationInput = {
     id: string
     createdAt?: Date | string
@@ -55340,6 +60527,8 @@ export namespace Prisma {
     offers?: OfferUpdateManyWithoutCreatedByNestedInput
     revisions?: ProfileRevisionUpdateManyWithoutAuthorNestedInput
     notifications?: NotificationUpdateManyWithoutUserNestedInput
+    skills?: PersonSkillUpdateManyWithoutUserNestedInput
+    skillGroups?: SkillGroupUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutOrganizationInput = {
@@ -55357,6 +60546,8 @@ export namespace Prisma {
     offers?: OfferUncheckedUpdateManyWithoutCreatedByNestedInput
     revisions?: ProfileRevisionUncheckedUpdateManyWithoutAuthorNestedInput
     notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
+    skills?: PersonSkillUncheckedUpdateManyWithoutUserNestedInput
+    skillGroups?: SkillGroupUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateManyWithoutOrganizationInput = {
@@ -55826,6 +61017,46 @@ export namespace Prisma {
     sentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type SkillInGroupCreateManySkillInput = {
+    groupId: string
+    position: number
+  }
+
+  export type SkillInGroupUpdateWithoutSkillInput = {
+    position?: IntFieldUpdateOperationsInput | number
+    group?: SkillGroupUpdateOneRequiredWithoutSkillsNestedInput
+  }
+
+  export type SkillInGroupUncheckedUpdateWithoutSkillInput = {
+    groupId?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+  }
+
+  export type SkillInGroupUncheckedUpdateManyWithoutSkillInput = {
+    groupId?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+  }
+
+  export type SkillInGroupCreateManyGroupInput = {
+    skillId: string
+    position: number
+  }
+
+  export type SkillInGroupUpdateWithoutGroupInput = {
+    position?: IntFieldUpdateOperationsInput | number
+    skill?: PersonSkillUpdateOneRequiredWithoutGroupsNestedInput
+  }
+
+  export type SkillInGroupUncheckedUpdateWithoutGroupInput = {
+    skillId?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+  }
+
+  export type SkillInGroupUncheckedUpdateManyWithoutGroupInput = {
+    skillId?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
   }
 
   export type ResumeLinkCreateManyProfileDataInput = {

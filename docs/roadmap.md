@@ -21,6 +21,7 @@ the steps of new users on the admin pages. Then, in this order:
 | Item | Why here |
 | ---- | -------- |
 | [15. Monitoring](roadmap/15-monitoring.md) | Readable errors of the workplace, errors of `web` |
+| [35. Skills and facts of a person](roadmap/35-skills-and-facts-of-a-person.md) | Being built: a level for each technology, once for all profiles. Levels in companies and facts come later |
 | [27. Tailoring to a vacancy](roadmap/27-tailoring-to-a-vacancy.md) | Built, cover letters included. Left: reaching its limit opens the plans |
 
 The steps of new users (admin pages) may change the order:
@@ -37,8 +38,6 @@ The steps of new users (admin pages) may change the order:
 
 - [3. Template presets](roadmap/03-template-presets.md)
 - [12. Payments](roadmap/12-payments.md). A lawyer reviews the privacy policy and the terms before anything is sold.
-- [35. Skills and facts of a person](roadmap/35-skills-and-facts-of-a-person.md): a level for each technology, a table to compare
-  the people of a company, and facts tailoring can use. Its first two steps are what companies need, the third is for everyone.
 
 ### Companies: the first version
 

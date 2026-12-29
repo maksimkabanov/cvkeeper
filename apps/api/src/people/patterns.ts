@@ -56,6 +56,12 @@ function plainSkill(name: string): string {
   return name.toLowerCase().replace(/[\s._-]+/g, '');
 }
 
+/** The same for every spelling of one technology; empty for a name of signs only. */
+export function skillKey(name: string): string {
+  const plain = plainSkill(name);
+  return SPELLINGS.find((names) => names.includes(plain))?.[0] ?? plain;
+}
+
 const escaped = (text: string) =>
   text.replace(/[\\^$.*+?()[\]{}|]/g, String.raw`\$&`);
 
