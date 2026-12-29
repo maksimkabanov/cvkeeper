@@ -6,6 +6,9 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
+  --color-mist: var(--mist);
+  --color-pine: var(--pine);
+  --color-marker: var(--marker);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-sans);
@@ -49,25 +52,32 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+/* The colours of cvkeeper, for the site and the workplace alike: ink, paper and the teal of the logo.
+   `theme.ts` of the workplace gives the same ones to Mantine. */
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.141 0.005 285.823);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.141 0.005 285.823);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.141 0.005 285.823);
-  --primary: oklch(0.21 0.006 285.885);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.967 0.001 286.375);
-  --secondary-foreground: oklch(0.21 0.006 285.885);
-  --muted: oklch(0.967 0.001 286.375);
-  --muted-foreground: oklch(0.552 0.016 285.938);
-  --accent: oklch(0.967 0.001 286.375);
-  --accent-foreground: oklch(0.21 0.006 285.885);
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --mist: #eff5f3;
+  --pine: #0d2623;
+  /* The highlighter: what was changed for this reader. Under dark text only, or as text on pine. */
+  --marker: #ffe27a;
+  --background: #ffffff;
+  --foreground: #10201e;
+  --card: #ffffff;
+  --card-foreground: #10201e;
+  --popover: #ffffff;
+  --popover-foreground: #10201e;
+  --primary: #0f766e;
+  --primary-foreground: #ffffff;
+  --secondary: #eff5f3;
+  --secondary-foreground: #10201e;
+  --muted: #eff5f3;
+  --muted-foreground: #51615e;
+  --accent: #eff5f3;
+  --accent-foreground: #10201e;
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.92 0.004 286.32);
-  --input: oklch(0.92 0.004 286.32);
-  --ring: oklch(0.705 0.015 286.067);
+  --border: #dde6e3;
+  --input: #cbd8d4;
+  --ring: #0f766e;
   --chart-1: oklch(0.879 0.169 91.605);
   --chart-2: oklch(0.769 0.188 70.08);
   --chart-3: oklch(0.666 0.179 58.318);

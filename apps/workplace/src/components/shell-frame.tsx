@@ -1,8 +1,7 @@
 import { type ReactNode, useRef } from "react";
-import { FileText } from "lucide-react";
 import { useTranslation } from "@repo/i18n";
 import { APP_VERSION } from "../app-version";
-import { homeAddress } from "../language";
+import { HomeLink } from "./home-link";
 
 type ShellFrameProps = {
   /** Beside the logo. */
@@ -16,7 +15,7 @@ type ShellFrameProps = {
 
 /** A page with its menu: above it on phones, at the left on wider screens. */
 export function ShellFrame({ corner, menu, bottom, children }: ShellFrameProps) {
-  const { t, locale } = useTranslation();
+  const { t } = useTranslation();
   const main = useRef<HTMLElement>(null);
 
   return (
@@ -32,17 +31,9 @@ export function ShellFrame({ corner, menu, bottom, children }: ShellFrameProps) 
       >
         {t("workplace.skip")}
       </a>
-      <aside className="border-b border-border/60 bg-muted/20 md:sticky md:top-0 md:flex md:h-screen md:w-56 md:shrink-0 md:flex-col md:overflow-y-auto md:border-b-0 md:border-r">
-        <div className="flex h-14 shrink-0 items-center gap-2 border-b border-border/40 px-4 md:h-16">
-          <a
-            href={homeAddress(locale)}
-            className="flex items-center gap-2 rounded-sm transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            <FileText className="size-5 text-primary" />
-            <span className="font-bold tracking-tight text-foreground">
-              {t("meta.siteName", "CVKeeper")}
-            </span>
-          </a>
+      <aside className="border-b border-border bg-mist md:sticky md:top-0 md:flex md:h-screen md:w-56 md:shrink-0 md:flex-col md:overflow-y-auto md:border-b-0 md:border-r">
+        <div className="flex h-14 shrink-0 items-center gap-2 border-b border-border px-4 md:h-16">
+          <HomeLink />
           {corner}
         </div>
 

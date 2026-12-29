@@ -4,7 +4,7 @@ import { getLocalizedHref } from "@repo/ui/lib/utils";
 import { getTranslations } from "../lib/i18n";
 import { SITE_NAME } from "../lib/site";
 import { LanguageLinks } from "./language-links";
-import { Logo } from "./logo";
+import { Logo } from "@repo/ui/components/logo";
 
 type Column = {
   title: string;

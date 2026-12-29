@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ASK_AHEAD_SCRIPT } from "@repo/api-client/shared-resume-ahead";
 import { ContactText } from "../../../components/contact-text";
-import { Logo } from "../../../components/logo";
+import { Logo } from "@repo/ui/components/logo";
 import { SharedResume } from "../../../components/shared-resume";
 import { resources } from "../../../lib/i18n";
 import {

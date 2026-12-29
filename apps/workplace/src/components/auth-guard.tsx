@@ -60,6 +60,7 @@ import { hasUnsaved } from "../features/unsaved/ask-to-leave";
 import { usePageTitle } from "../features/page-title/use-page-title";
 import { format } from "../features/profile-data/i18n";
 import { homeAddress } from "../language";
+import { HomeLink } from "./home-link";
 import { LanguagePicker } from "./language-picker";
 import { SessionLostDialog, type AuthHandlers } from "./session-lost-dialog";
 
@@ -145,13 +146,21 @@ const TITLES: Record<AuthPage, string> = {
   forgot: "authCard.forgotTitle",
 };
 
+/** Above the forms and the invitations, which have no menu. */
+function AuthHeader() {
+  return (
+    <div className="flex w-full items-center justify-between gap-4">
+      <HomeLink />
+      <LanguagePicker />
+    </div>
+  );
+}
+
 /** An invitation, outside of the pages of an account. */
 function InvitedPage({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex min-h-screen flex-col items-center gap-4 bg-muted/30 p-4">
-      <div className="self-end">
-        <LanguagePicker />
-      </div>
+    <div className="flex min-h-screen flex-col items-center gap-4 bg-mist p-4">
+      <AuthHeader />
       <main className="my-auto w-full max-w-lg">
         <Suspense fallback={null}>{children}</Suspense>
       </main>
@@ -524,11 +533,9 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
       );
     }
     return (
-      <div className="flex min-h-screen flex-col items-center gap-4 bg-muted/30 p-4">
+      <div className="flex min-h-screen flex-col items-center gap-4 bg-mist p-4">
         <AuthPageTitle page={page} />
-        <div className="self-end">
-          <LanguagePicker />
-        </div>
+        <AuthHeader />
         <main className="my-auto flex w-full justify-center">
           <AuthCard
             {...handlers}
