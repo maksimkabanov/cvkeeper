@@ -11,9 +11,14 @@ import { openLinksOf, type LinkOptions, type Look } from "../../resume-links/api
 import { useResumeLinks } from "../../resume-links/links-context";
 import { useProfileT } from "../i18n";
 import type { ChoiceAction } from "../model/choice";
+import { keepChoice } from "./use-profile-choice";
 
 const LinkLookDialog = lazy(() =>
   import("../../resume-links/components/link-look-dialog").then((dialog) => ({ default: dialog.LinkLookDialog })),
+);
+
+const SideBySide = lazy(() =>
+  import("../../resumes/components/side-by-side").then((dialog) => ({ default: dialog.SideBySide })),
 );
 
 /** The whole resume, as its owner sees it. */
@@ -80,6 +85,14 @@ export function ChoiceWindow({
   if (action === "offer") return <ToOffer opened onClose={onClose} profileDataIds={profileIds} />;
   if (action === "copies") {
     return <CopiesForClient profileIds={profileIds} onClose={onClose} onSend={onSend} />;
+  }
+  if (action === "sideBySide") {
+    return (
+      <Suspense>
+        {/* Whoever comes back from the editor finds them still chosen */}
+        <SideBySide profileIds={profileIds} onOpen={() => keepChoice(action, profileIds)} onClose={onClose} />
+      </Suspense>
+    );
   }
   if (action === "sharing") {
     return (
