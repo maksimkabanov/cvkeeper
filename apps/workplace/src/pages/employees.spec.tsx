@@ -64,6 +64,15 @@ describe("EmployeesPage", () => {
   it("offers to add the first one", () => {
     const html = render({ manages: true, employees: { items: [], limit: 25 } });
     expect(html).toContain(en.company.employees.empty);
-    expect(html).toContain(en.company.employees.add);
+    for (const text of [en.company.employees.add, 'href="/employees/upload"', 'href="/employees/import"']) {
+      expect(html).toContain(text);
+    }
+  });
+
+  it("has the search by skills and every way to add over the list", () => {
+    const html = render({ manages: true, employees: { items: [ada], limit: 25 } });
+    for (const text of ['href="/employees/search"', en.company.employees.add, en.company.employees.addMore]) {
+      expect(html).toContain(text);
+    }
   });
 });

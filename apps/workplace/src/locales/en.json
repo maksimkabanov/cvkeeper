@@ -1065,7 +1065,7 @@
       }
     },
     "inviteMany": {
-      "open": "Invite all without an account ({count})",
+      "open": "Invite all ({count})",
       "title": "Invite employees",
       "text": "Each gets a link by email to make an account of your company. There they see the profiles you choose to show them. They sign in with this email, and it cannot be changed later.",
       "send": "Invite: {count}",
@@ -1139,6 +1139,7 @@
       "title": "Employees",
       "used": "Added: {count} of {limit}",
       "add": "Add employee",
+      "addMore": "Other ways to add",
       "addTitle": "Add an employee",
       "edit": "Edit",
       "editTitle": "Edit the employee",
@@ -1212,6 +1213,7 @@
     },
     "import": {
       "open": "Import from CSV",
+      "menuText": "Names and emails from a table.",
       "title": "Import employees from CSV",
       "description": "Adds people from a table. You see everyone before anything is saved. Nobody is changed or deleted, and people are invited only if you choose it.",
       "choose": "Choose a file",
@@ -1563,7 +1565,11 @@
       "description": "Employees can tailor the profiles they may propose changes to. It uses the AI actions of the company: all employees together at most {limit} in {days} days. You see how often each of them did it, not for which vacancy.",
       "perEmployee": "Uses for each employee in {days} days",
       "off": "0 switches it off.",
-      "each": "Each employee: {count} in {days} days.",
+      "summary": {
+        "off": "Tailoring for employees: off",
+        "on": "Tailoring for employees: {count} each in {days} days",
+        "sleeps": "Tailoring for employees: needs a paid plan"
+      },
       "used": "Used by all employees: {used} of {limit}.",
       "sleeps": "It does not work now: the company needs a paid plan. The setting is kept.",
       "count": "Tailored: {count}",
