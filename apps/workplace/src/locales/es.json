@@ -792,7 +792,7 @@
     "tagStylePlain": "Texto",
     "tagStylePill": "Píldoras",
     "showPhoto": "Mostrar foto",
-    "showSkillLevel": "Mostrar el nivel de las habilidades",
+    "showSkillLevel": "Mostrar los niveles escritos en el currículum",
     "showSkillLevelHint": "Por ejemplo, Frontend (Experto)",
     "showDuration": "Mostrar la duración de los empleos y de los proyectos independientes",
     "showDurationHint": "Por ejemplo, abr 2021 - mar 2023 · 2 años. Requiere fechas con mes",
@@ -808,7 +808,15 @@
     "previewTitle": "Vista previa del currículum",
     "previewFailed": "No se pudo generar la vista previa. Se reintentará con el próximo cambio.",
     "noProfileMatch": "No hay datos de perfil con este título",
-    "profileFailed": "No se pudieron cargar los datos del perfil"
+    "profileFailed": "No se pudieron cargar los datos del perfil",
+    "skillLevels": {
+      "label": "Niveles de las habilidades",
+      "hint": "Se indican en la página «Habilidades» y son los mismos en todos tus currículums.",
+      "none": "No mostrar",
+      "words": "Con palabras: React (Experto)",
+      "dots": "Con puntos: React ●●●●○",
+      "dotsHint": "Los programas que filtran currículums quizá no entiendan los puntos. La habilidad en sí la leen igualmente."
+    }
   },
   "templates": {
     "compare": "Comparar plantillas",
