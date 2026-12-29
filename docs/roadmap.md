@@ -21,7 +21,6 @@ the steps of new users on the admin pages. Then, in this order:
 | Item | Why here |
 | ---- | -------- |
 | [15. Monitoring](roadmap/15-monitoring.md) | Readable errors of the workplace, errors of `web` |
-| [37. One look for the site and the app](roadmap/37-one-look-for-site-and-app.md) | The app looks like another product than the site, and tailoring, its first promise, is hidden in a menu |
 | [27. Tailoring to a vacancy](roadmap/27-tailoring-to-a-vacancy.md) | Built, cover letters included. Left: reaching its limit opens the plans |
 
 The steps of new users (admin pages) may change the order:
