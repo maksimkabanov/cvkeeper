@@ -1639,7 +1639,16 @@
     "cancel": "Cancel",
     "close": "Close",
     "failed": "Could not save the change. Please try again.",
-    "loadFailed": "Could not load your skills"
+    "loadFailed": "Could not load your skills",
+    "pick": {
+      "open": "From my skills",
+      "title": "Choose from my skills",
+      "empty": "Your list is empty. Add skills on the page “Skills”.",
+      "other": "Other",
+      "otherLabel": "Name in the resume for skills without a group",
+      "add": "Add: {count}",
+      "openGroups": "Add from my skills"
+    }
   },
   "share": {
     "action": "Share",

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Group, SimpleGrid, Stack, Text, Title } from "@mantine/core";
+import { PickSkillsFor } from "../../../skills/pick-skills";
 import { fieldRows, isFullRow, type FieldDef } from "../../model/field-rows";
 import type { Path } from "../../model/types";
 import { useProfileT } from "../../i18n";
@@ -63,7 +64,14 @@ export function Field({
     case "image":
       return <ImageField {...props} />;
     case "tags":
-      return <TagInput {...props} />;
+      return section === "skills" && typeof base[1] === "number" ? (
+        <Stack gap={6}>
+          <TagInput {...props} />
+          <PickSkillsFor index={base[1]} />
+        </Stack>
+      ) : (
+        <TagInput {...props} />
+      );
     case "list":
       return <StringListField {...props} addLabel={tr("profileEditor.array.addLine")} />;
   }
