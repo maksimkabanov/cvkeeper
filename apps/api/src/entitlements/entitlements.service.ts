@@ -8,12 +8,34 @@ import {
 import { companiesOpenTo } from '../companies/companies-enabled';
 import type { Prisma } from '../generated/client';
 import { PrismaService } from '../prisma.service';
-import { DAY_MS } from '../durations';
-import { heldPlans, HeldPlans } from './held-plans';
+import type { HeldPlans } from './held-plans';
+import {
+  companyLimits,
+  companyPlans,
+  hasCompanyPlan,
+  individualPlans,
+  limitsIn,
+} from './current-plans';
+import {
+  type Allowance,
+  allowanceOf,
+  type Counter,
+  countUse,
+  employeeCounter,
+  employeesCounter,
+  endOf,
+  giveBackUse,
+  lockCounters,
+  periodsOf,
+  refusalBy,
+  SERVICE_LIMITS_ID,
+  sharesOf,
+  takeBack,
+  type Use,
+} from './usage-counters';
 import { LimitReachedDto, LimitReachedException } from './limit-reached';
 import { nameKey } from './person-name';
 import {
-  COMPANY_PLANS,
   CompanyLimits,
   FlowLimit,
   FlowMetric,
@@ -30,54 +52,9 @@ type StockTables = Pick<
   'profileData' | 'resumeLink' | 'user'
 >;
 
-/**
- * A counted use, kept to give it back if what it paid for fails. `limitsId`
- * is the `UsageCounter.userId` it was counted under.
- */
-type Use = {
-  limitsId: string;
-  metric: FlowMetric;
-  periodStart: Date;
-  /** The employee whose share it took too, see `countersOf`. */
-  shareOfId?: string;
-};
-
-/** `UsageCounter.userId` of what the employees of a company use all together, and of what one does. */
-const employeesCounter = (limitsId: string) => `employees:${limitsId}`;
-const employeeCounter = (employeeId: string) => `employee:${employeeId}`;
-
-/** One of the counters a use counts in, with its limit. */
-type Counter = {
-  userId: string;
-  flow: FlowLimit;
-  /** Its period is the one of the counter of the company. */
-  withCompany?: true;
-};
-
-/**
- * `UsageCounter.userId` of the counters of the whole service, which no new
- * account can escape. No cuid looks like it.
- */
-export const SERVICE_LIMITS_ID = 'service';
-
-/**
- * Makes the uses of one counter wait for each other. `UsersService.lockActive`
- * is not enough: the counter may be shared with the user's deleted accounts.
- */
-const lockCounters = (tx: Prisma.TransactionClient, limitsId: string) =>
-  tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`limits:${limitsId}`}, 0))`;
-
 /** Of the people of a company only its managers add profiles. */
 const addsProfiles = (membership: Membership | undefined) =>
   !membership || membership.role !== undefined;
-
-type Period = { value: number; periodStart: Date; end: Date };
-
-type Allowance = FlowLimit & {
-  remaining: number;
-  renewsAt?: Date;
-  availableAt?: Date;
-};
 
 /** What tells the plan of an account. */
 type PlanTables = Pick<Prisma.TransactionClient, 'accountPlan' | 'user'>;
@@ -89,16 +66,6 @@ type CompanyTables = Pick<
   Prisma.TransactionClient,
   'organization' | 'accountPlan' | 'employee'
 >;
-
-/** Given and taken away by `AccountPlansService` of `src/auth`. */
-const plansUnder = (
-  limitsId: string,
-  db: Pick<Prisma.TransactionClient, 'accountPlan'>,
-) =>
-  db.accountPlan.findMany({
-    where: { limitsId },
-    select: { plan: true, endsAt: true },
-  });
 
 /**
  * The one place that knows what a user may do. Features ask it instead of
@@ -116,18 +83,7 @@ export class Entitlements {
     account: Account,
     db: PlanTables = this.prisma,
   ): Promise<PlanLimits> {
-    return this.limitsIn(await membershipOf(db, account.userId), account, db);
-  }
-
-  /** `limitsOf` for a caller that has read the membership. */
-  private async limitsIn(
-    membership: Membership | undefined,
-    account: Account,
-    db: PlanTables,
-  ): Promise<PlanLimits> {
-    return membership
-      ? this.companyLimits(membership.limitsId, db)
-      : INDIVIDUAL_PLANS[(await this.individualPlans(account, db)).plan];
+    return limitsIn(await membershipOf(db, account.userId), account, db);
   }
 
   /**
@@ -142,7 +98,7 @@ export class Entitlements {
     db: ShareTables = this.prisma,
   ): Promise<{ counters: Counter[]; shareOfId?: string }> {
     const membership = await membershipOf(db, account.userId);
-    const flow = (await this.limitsIn(membership, account, db))[metric];
+    const flow = (await limitsIn(membership, account, db))[metric];
     const limitsId = membership?.limitsId ?? account.limitsId;
     const counters = [{ userId: limitsId, flow }];
     if (!membership || membership.role) return { counters };
@@ -181,7 +137,7 @@ export class Entitlements {
     if (!employee) return undefined;
     const { limitsId, employeeTailorings: tailorings } = employee.organization;
     // Kept for the time the company has a plan again
-    if (tailorings === 0 || !(await this.hasCompanyPlan(limitsId, db))) {
+    if (tailorings === 0 || !(await hasCompanyPlan(limitsId, db))) {
       return undefined;
     }
     return { employeeId: employee.id, tailorings };
@@ -209,10 +165,11 @@ export class Entitlements {
           employees: { select: { id: true } },
         },
       });
-    const { aiActions } = await this.companyLimits(limitsId, this.prisma);
+    const { aiActions } = await companyLimits(limitsId, this.prisma);
     const together = forAllEmployees(aiActions);
     const metric = 'aiActions';
-    const [, ofAll] = await this.periodsOf(
+    const [, ofAll] = await periodsOf(
+      this.prisma,
       [
         { userId: limitsId, flow: aiActions },
         {
@@ -236,7 +193,7 @@ export class Entitlements {
         .map(({ userId, value }) => [userId, value]),
     );
     return {
-      available: await this.hasCompanyPlan(limitsId, this.prisma),
+      available: await hasCompanyPlan(limitsId, this.prisma),
       perEmployee: employeeTailorings,
       together: {
         ...together,
@@ -258,45 +215,16 @@ export class Entitlements {
   ): Promise<HeldPlans<PlanCode> & { company: boolean }> {
     const membership = await membershipOf(this.prisma, account.userId);
     const held = membership
-      ? await this.companyPlans(membership.limitsId)
-      : await this.individualPlans(account);
+      ? await companyPlans(membership.limitsId, this.prisma)
+      : await individualPlans(account, this.prisma);
     return { company: membership !== undefined, ...held };
-  }
-
-  private async individualPlans(
-    { limitsId }: Pick<Account, 'limitsId'>,
-    db: Pick<Prisma.TransactionClient, 'accountPlan'> = this.prisma,
-  ) {
-    return heldPlans(await plansUnder(limitsId, db), INDIVIDUAL_PLANS);
   }
 
   /** Whether the account has a plan of a company now, with a company or not. */
   async holdsCompanyPlan({
     limitsId,
   }: Pick<Account, 'limitsId'>): Promise<boolean> {
-    return this.hasCompanyPlan(limitsId, this.prisma);
-  }
-
-  private async hasCompanyPlan(
-    limitsId: string,
-    db: Pick<Prisma.TransactionClient, 'accountPlan'>,
-  ): Promise<boolean> {
-    return (await this.companyPlans(limitsId, db)).plan !== 'FREE';
-  }
-
-  /** By `Organization.limitsId`. */
-  private async companyPlans(
-    limitsId: string,
-    db: Pick<Prisma.TransactionClient, 'accountPlan'> = this.prisma,
-  ) {
-    return heldPlans(await plansUnder(limitsId, db), COMPANY_PLANS);
-  }
-
-  private async companyLimits(
-    limitsId: string,
-    db: Pick<Prisma.TransactionClient, 'accountPlan'>,
-  ): Promise<CompanyLimits> {
-    return COMPANY_PLANS[(await this.companyPlans(limitsId, db)).plan];
+    return hasCompanyPlan(limitsId, this.prisma);
   }
 
   /** How many of these the account has now. */
@@ -426,8 +354,7 @@ export class Entitlements {
     db: Pick<Prisma.TransactionClient, 'accountPlan'>,
     account: Account,
   ): Promise<number> {
-    return INDIVIDUAL_PLANS[(await this.individualPlans(account, db)).plan]
-      .names;
+    return INDIVIDUAL_PLANS[(await individualPlans(account, db)).plan].names;
   }
 
   /** The different names in the profiles of an individual. */
@@ -461,7 +388,7 @@ export class Entitlements {
       where: { id },
       select: { limitsId: true },
     });
-    return this.companyLimits(limitsId, db);
+    return companyLimits(limitsId, db);
   }
 
   /** The same by an account; undefined for an individual. */
@@ -528,7 +455,7 @@ export class Entitlements {
     metric: StockMetric,
     count = 1,
   ): Promise<LimitReachedException | undefined> {
-    const limit = (await this.limitsIn(membership, account, db))[metric];
+    const limit = (await limitsIn(membership, account, db))[metric];
     const stock = await this.stockIn(membership, account.userId, metric, db);
     // At a limit that has gone down, as at the end of a plan, one has more
     return stock + count > limit
@@ -565,7 +492,7 @@ export class Entitlements {
     metric: FlowMetric,
   ): Promise<LimitReachedException | undefined> {
     const { counters } = await this.countersOf(account, metric);
-    const periods = await this.periodsOf(counters, metric);
+    const periods = await periodsOf(this.prisma, counters, metric);
     return refusalBy(
       metric,
       counters,
@@ -594,7 +521,7 @@ export class Entitlements {
     let companyStart: Date | undefined;
     const refusals: (Date | undefined)[] = [];
     for (const { userId, flow, withCompany } of counters) {
-      const { periodStart, refusedUntil } = await this.count(
+      const { periodStart, refusedUntil } = await countUse(
         tx,
         userId,
         metric,
@@ -621,7 +548,7 @@ export class Entitlements {
     metric: FlowMetric,
     flow: FlowLimit,
   ): Promise<{ refusedUntil?: Date }> {
-    const { refusedUntil } = await this.count(
+    const { refusedUntil } = await countUse(
       tx,
       SERVICE_LIMITS_ID,
       metric,
@@ -630,44 +557,16 @@ export class Entitlements {
     return { refusedUntil };
   }
 
-  /** One more use of a counter, or the end of its full period; `startedAt` is the only period that counts. */
-  private async count(
-    tx: Prisma.TransactionClient,
-    limitsId: string,
-    metric: FlowMetric,
-    { limit, days }: FlowLimit,
-    startedAt?: Date,
-  ): Promise<{ periodStart: Date; refusedUntil?: Date }> {
-    await lockCounters(tx, limitsId);
-    const key = { userId: limitsId, metric };
-    const current = await this.currentPeriod(tx, key, days, startedAt);
-
-    if (current) {
-      const { periodStart, value, end } = current;
-      if (value >= limit) return { periodStart, refusedUntil: end };
-      await tx.usageCounter.update({
-        where: { userId_metric: key },
-        data: { value: { increment: 1 } },
-      });
-      return { periodStart };
-    }
-
-    const period = { periodStart: startedAt ?? new Date(), value: 1, days };
-    await tx.usageCounter.upsert({
-      where: { userId_metric: key },
-      create: { ...key, ...period },
-      update: period,
-    });
-    return { periodStart: period.periodStart };
-  }
-
   /**
    * What is left of a limit over time, to show before it is used: to an employee
    * what is left for them, which may be less than their own share.
    */
   async allowance(account: Account, metric: FlowMetric): Promise<Allowance> {
     const { counters } = await this.countersOf(account, metric);
-    return allowanceOf(counters, await this.periodsOf(counters, metric));
+    return allowanceOf(
+      counters,
+      await periodsOf(this.prisma, counters, metric),
+    );
   }
 
   /** The same of the plan: people of a company see what all of them share. */
@@ -677,48 +576,7 @@ export class Entitlements {
   ): Promise<Allowance> {
     const counters = (await this.countersOf(account, metric)).counters;
     const first = counters.slice(0, 1);
-    return allowanceOf(first, await this.periodsOf(first, metric));
-  }
-
-  /** The running period of each counter. */
-  private async periodsOf(
-    counters: Counter[],
-    metric: FlowMetric,
-  ): Promise<(Period | undefined)[]> {
-    const periods: (Period | undefined)[] = [];
-    for (const { userId, flow, withCompany } of counters) {
-      const key = { userId, metric };
-      periods.push(
-        withCompany && !periods[0]
-          ? undefined
-          : await this.currentPeriod(
-              this.prisma,
-              key,
-              flow.days,
-              withCompany && periods[0]?.periodStart,
-            ),
-      );
-    }
-    return periods;
-  }
-
-  /** The counter, if its period still runs and is one of the plan of now. */
-  private async currentPeriod(
-    db: Pick<Prisma.TransactionClient, 'usageCounter'>,
-    key: { userId: string; metric: FlowMetric },
-    days: number,
-    startedAt?: Date,
-  ): Promise<Period | undefined> {
-    const counter = await db.usageCounter.findUnique({
-      where: { userId_metric: key },
-    });
-    if (!counter) return undefined;
-    const { value, periodStart } = counter;
-    if (startedAt && periodStart.getTime() !== startedAt.getTime()) {
-      return undefined;
-    }
-    const end = endOf(counter, days);
-    return end && { value, periodStart, end };
+    return allowanceOf(first, await periodsOf(this.prisma, first, metric));
   }
 
   /**
@@ -746,31 +604,8 @@ export class Entitlements {
   }
 
   /** Takes back a use that came to nothing, unless its period is over. */
-  async giveBack(
-    tx: Prisma.TransactionClient,
-    { limitsId, metric, periodStart, shareOfId }: Use,
-  ): Promise<void> {
-    const { count } = await tx.usageCounter.updateMany({
-      where: { userId: limitsId, metric, periodStart, value: { gt: 0 } },
-      data: { value: { decrement: 1 } },
-    });
-    // Nothing of the shares either: its period is over, or it was paid with something else
-    if (count === 0) return;
-    await this.takeBack(tx, sharesOf(limitsId, shareOfId), metric);
-  }
-
-  /** One use less in each of these counters, whatever their period. */
-  private async takeBack(
-    tx: Prisma.TransactionClient,
-    counters: string[],
-    metric: FlowMetric,
-  ): Promise<void> {
-    for (const userId of counters) {
-      await tx.usageCounter.updateMany({
-        where: { userId, metric, value: { gt: 0 } },
-        data: { value: { decrement: 1 } },
-      });
-    }
+  giveBack(tx: Prisma.TransactionClient, use: Use): Promise<void> {
+    return giveBackUse(tx, use);
   }
 
   /**
@@ -793,63 +628,6 @@ export class Entitlements {
     ]);
     for (const userId of counters) await lockCounters(tx, userId);
     await this.giveBack(tx, use);
-    await this.takeBack(tx, [...counters], attemptMetric);
+    await takeBack(tx, [...counters], attemptMetric);
   }
-}
-
-/** Refused by any of the counters, until the last of them has room again. */
-function refusalBy(
-  metric: FlowMetric,
-  counters: Counter[],
-  refusals: (Date | undefined)[],
-): LimitReachedException | undefined {
-  const until = refusals.flatMap((date) => date?.getTime() ?? []);
-  if (until.length === 0) return undefined;
-  const last = counters.length - 1;
-  return new LimitReachedException(
-    metric,
-    counters[last].flow.limit,
-    new Date(Math.max(...until)),
-    refusals[last] === undefined,
-  );
-}
-
-function allowanceOf(
-  counters: Counter[],
-  periods: (Period | undefined)[],
-): Allowance {
-  const left = counters.map(({ flow }, index) =>
-    Math.max(0, flow.limit - (periods[index]?.value ?? 0)),
-  );
-  const remaining = Math.min(...left);
-  // The last one is of the account itself; the next use needs room in all
-  const last = counters.length - 1;
-  const { limit, days } = counters[last].flow;
-  const full = periods.flatMap((period, index) =>
-    period && left[index] === 0 ? period.end.getTime() : [],
-  );
-  const own = periods[last];
-  return {
-    limit,
-    days,
-    remaining,
-    ...(own && { renewsAt: own.end }),
-    ...(full.length > 0 && { availableAt: new Date(Math.max(...full)) }),
-  };
-}
-
-/** The counters a use of an employee took besides the one of the company. */
-const sharesOf = (limitsId: string, shareOfId: string | undefined) =>
-  shareOfId ? [employeesCounter(limitsId), employeeCounter(shareOfId)] : [];
-
-/** The end of the period of a counter; undefined when none of `days` runs. */
-function endOf(
-  counter: { value: number; days: number | null; periodStart: Date },
-  days: number,
-): Date | undefined {
-  // A period whose uses were all given back never started
-  if (counter.value === 0) return undefined;
-  if (counter.days !== null && counter.days !== days) return undefined;
-  const end = new Date(counter.periodStart.getTime() + days * DAY_MS);
-  return new Date() < end ? end : undefined;
 }

@@ -1,7 +1,8 @@
 import { Test } from '@nestjs/testing';
 import type { Prisma } from '../generated/client';
 import { PrismaService } from '../prisma.service';
-import { Entitlements, SERVICE_LIMITS_ID } from './entitlements.service';
+import { Entitlements } from './entitlements.service';
+import { SERVICE_LIMITS_ID } from './usage-counters';
 import { INDIVIDUAL_PLANS, type PlanLimits } from './plans';
 
 /** A user whose earlier account of the same email was deleted. */
