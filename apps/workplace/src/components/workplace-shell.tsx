@@ -21,6 +21,7 @@ import { NotificationBell } from "../features/company/notification-bell";
 import { useCompany } from "../features/company/use-company";
 import { WaitingResults } from "../features/waiting-results/waiting-results";
 import { WaitingResultsProvider } from "../features/waiting-results/waiting-results-provider";
+import { useHasSkills } from "../features/skills/use-has-skills";
 import { FeedbackButton } from "../features/feedback/feedback-button";
 
 /**
@@ -76,9 +77,8 @@ function AccountLink({ className, iconOnly }: { className?: string; iconOnly?: b
 export function WorkplaceShell() {
   const { t } = useTranslation();
   const { isAdmin } = useAuth();
-  const { manages, mayEdit, status, checking } = useCompany();
-  // The list is of a person: accounts of companies have none yet
-  const hasSkills = mayEdit && checking !== "loading" && !status?.company;
+  const { manages, mayEdit } = useCompany();
+  const hasSkills = useHasSkills();
   // A profile has a way back of its own, and on a phone its fields need the room
   const profile = useMatch("/profiles/:id");
   const offered = useMatch("/profiles/offered/:id");
