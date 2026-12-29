@@ -1065,7 +1065,7 @@
       }
     },
     "inviteMany": {
-      "open": "Invitar a todos los que no tienen cuenta ({count})",
+      "open": "Invitar a todos ({count})",
       "title": "Invitar a empleados",
       "text": "Cada persona recibirá por correo un enlace para crear una cuenta de tu empresa. Allí verá los perfiles que decidas mostrarle. Inicia sesión con este correo y no se puede cambiar después.",
       "send": "Invitar: {count}",
@@ -1139,6 +1139,7 @@
       "title": "Empleados",
       "used": "Añadidos: {count} de {limit}",
       "add": "Añadir empleado",
+      "addMore": "Otras formas de añadir",
       "addTitle": "Añadir un empleado",
       "edit": "Editar",
       "editTitle": "Editar el empleado",
@@ -1212,6 +1213,7 @@
     },
     "import": {
       "open": "Importar de CSV",
+      "menuText": "Nombres y correos de una tabla.",
       "title": "Importar empleados de un CSV",
       "description": "Añade personas desde una tabla. Las ves a todas antes de guardar. No se cambia ni elimina a nadie, y solo se invita si tú lo eliges.",
       "choose": "Elegir un archivo",
@@ -1563,7 +1565,11 @@
       "description": "Los empleados pueden adaptar los perfiles en los que pueden proponer cambios. Se usan las acciones de IA de la empresa: entre todos los empleados, como máximo {limit} en {days} días. Ves cuántas veces lo ha hecho cada uno, pero no para qué oferta.",
       "perEmployee": "Usos por empleado en {days} días",
       "off": "Con 0 se desactiva.",
-      "each": "Cada empleado: {count} en {days} días.",
+      "summary": {
+        "off": "Adaptación para empleados: desactivada",
+        "on": "Adaptación para empleados: {count} por persona en {days} días",
+        "sleeps": "Adaptación para empleados: necesita un plan de pago"
+      },
       "used": "Usado por todos los empleados: {used} de {limit}.",
       "sleeps": "Ahora no funciona: la empresa necesita un plan de pago. El ajuste se conserva.",
       "count": "Adaptaciones: {count}",
