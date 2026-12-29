@@ -297,7 +297,6 @@ export class TailorQueue extends JobQueue {
       take: RECENT_MAX,
       select: {
         ...JOB,
-        result: true,
         profile: {
           select: {
             id: true,
@@ -316,18 +315,22 @@ export class TailorQueue extends JobQueue {
       SELECT "id", "content" #>> '{basics,name}' AS "name"
       FROM "ProfileData" WHERE "id" = ANY(${ids})`;
     const names = new Map(rows.map(({ id, name }) => [id, name]));
+    const done = await this.prisma.$queryRaw<
+      { id: string; vacancy: string; edits: number }[]
+    >`
+      SELECT "id", "result" #>> '{vacancy,title}' AS "vacancy",
+        jsonb_array_length("result" -> 'edits') AS "edits"
+      FROM "Job"
+      WHERE "id" = ANY(${jobs.map(({ id }) => id)}) AND "status" = 'DONE'`;
+    const results = new Map(done.map(({ id, ...result }) => [id, result]));
     return Promise.all(
-      jobs.flatMap(({ profile, result, ...job }) => {
+      jobs.flatMap(({ profile, ...job }) => {
         if (!profile) return [];
-        const edits = result as StoredTailoring | null;
         return [
           this.stateOf(userId, job).then((state) => ({
             ...state,
             profile: { ...profile, name: names.get(profile.id) ?? '' },
-            ...(edits && {
-              vacancy: edits.vacancy.title,
-              edits: edits.edits.length,
-            }),
+            ...results.get(job.id),
           })),
         ];
       }),

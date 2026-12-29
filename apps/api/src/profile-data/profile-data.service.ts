@@ -323,10 +323,9 @@ export class ProfileDataService {
   ) {
     const createdById = account.userId;
     await this.users.lockActive(tx, createdById);
-    await this.entitlements.assertProfileRoom(tx, account);
-    const membership = await membershipOf(tx, createdById);
+    const membership = await this.entitlements.assertProfileRoom(tx, account);
     if (data.employeeId) {
-      await this.assertEmployee(tx, createdById, data.employeeId);
+      await this.assertEmployee(tx, membership, data.employeeId);
     }
     const look = data.look ?? (await companyLook(tx, membership, data.content));
     const created = await this.entitlements.withinNames(tx, account, () =>
@@ -383,10 +382,9 @@ export class ProfileDataService {
    */
   private async assertEmployee(
     tx: Prisma.TransactionClient,
-    userId: string,
+    membership: Membership | undefined,
     employeeId: string,
   ): Promise<void> {
-    const membership = await membershipOf(tx, userId);
     const found = membership?.role
       ? await tx.employee.count({
           where: { id: employeeId, organizationId: membership.organizationId },
@@ -579,7 +577,11 @@ export class ProfileDataService {
     dto: UpdateProfileDataDto & { employeeId: string | null },
   ) {
     const { employeeId } = dto;
-    if (employeeId) await this.assertEmployee(tx, userId, employeeId);
+    if (employeeId) {
+      // Read under the lock: it may have changed during the wait
+      const membership = await membershipOf(tx, userId);
+      await this.assertEmployee(tx, membership, employeeId);
+    }
     const before = await tx.profileData.findFirst({
       where: { ...(await this.access.editable(userId, tx)), id },
       select: { employeeId: true },

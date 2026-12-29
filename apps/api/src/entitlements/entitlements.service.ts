@@ -1,6 +1,10 @@
 import { ForbiddenException, Injectable } from '@nestjs/common';
 import type { Account } from '@repo/common-auth';
-import { lockCompany, membershipOf } from '../access/membership';
+import {
+  lockCompany,
+  type Membership,
+  membershipOf,
+} from '../access/membership';
 import { companiesOpenTo } from '../companies/companies-enabled';
 import type { Prisma } from '../generated/client';
 import { PrismaService } from '../prisma.service';
@@ -64,6 +68,10 @@ export const SERVICE_LIMITS_ID = 'service';
 const lockCounters = (tx: Prisma.TransactionClient, limitsId: string) =>
   tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`limits:${limitsId}`}, 0))`;
 
+/** Of the people of a company only its managers add profiles. */
+const addsProfiles = (membership: Membership | undefined) =>
+  !membership || membership.role !== undefined;
+
 type Period = { value: number; periodStart: Date; end: Date };
 
 type Allowance = FlowLimit & {
@@ -109,7 +117,15 @@ export class Entitlements {
     account: Account,
     db: PlanTables = this.prisma,
   ): Promise<PlanLimits> {
-    const membership = await membershipOf(db, account.userId);
+    return this.limitsIn(await membershipOf(db, account.userId), account, db);
+  }
+
+  /** `limitsOf` for a caller that has read the membership. */
+  private async limitsIn(
+    membership: Membership | undefined,
+    account: Account,
+    db: PlanTables,
+  ): Promise<PlanLimits> {
     return membership
       ? this.companyLimits(membership.limitsId, db)
       : INDIVIDUAL_PLANS[(await this.individualPlans(account, db)).plan];
@@ -127,7 +143,7 @@ export class Entitlements {
     db: ShareTables = this.prisma,
   ): Promise<{ counters: Counter[]; shareOfId?: string }> {
     const membership = await membershipOf(db, account.userId);
-    const flow = (await this.limitsOf(account, db))[metric];
+    const flow = (await this.limitsIn(membership, account, db))[metric];
     const limitsId = membership?.limitsId ?? account.limitsId;
     const counters = [{ userId: limitsId, flow }];
     if (!membership || membership.role) return { counters };
@@ -288,9 +304,18 @@ export class Entitlements {
   async stockOf(
     { userId }: Pick<Account, 'userId'>,
     metric: StockMetric,
-    db: StockTables = this.prisma,
   ): Promise<number> {
-    const membership = await membershipOf(db, userId);
+    const membership = await membershipOf(this.prisma, userId);
+    return this.stockIn(membership, userId, metric, this.prisma);
+  }
+
+  /** `stockOf` for a caller that has read the membership. */
+  private stockIn(
+    membership: Membership | undefined,
+    userId: string,
+    metric: StockMetric,
+    db: StockTables,
+  ): Promise<number> {
     if (membership) {
       const { organizationId } = membership;
       return metric === 'profiles'
@@ -307,28 +332,31 @@ export class Entitlements {
    * Refuses (403) `count` more profiles, all of them, and any profile of an account that may not
    * manage its company. Call under `UsersService.lockActive`, or parallel
    * requests pass the limit together; people of one company wait for each other
-   * here.
+   * here. Returns the membership, which holds until the transaction ends.
    */
   async assertProfileRoom(
     tx: Prisma.TransactionClient,
     account: Account,
     count = 1,
-  ): Promise<void> {
-    await this.lockCompanyOf(tx, account);
-    if (!(await this.mayAddProfiles(account, tx))) {
+  ): Promise<Membership | undefined> {
+    const membership = await this.lockCompanyOf(tx, account);
+    if (!addsProfiles(membership)) {
       throw new ForbiddenException('Only managers add profiles of a company');
     }
-    const refusal = await this.stockRefusal(tx, account, 'profiles', count);
+    const refusal = await this.stockRefusal(
+      tx,
+      membership,
+      account,
+      'profiles',
+      count,
+    );
     if (refusal) throw refusal;
+    return membership;
   }
 
   /** Of the people of a company only its managers add profiles. */
-  async mayAddProfiles(
-    { userId }: Pick<Account, 'userId'>,
-    db: Pick<Prisma.TransactionClient, 'user'> = this.prisma,
-  ): Promise<boolean> {
-    const membership = await membershipOf(db, userId);
-    return !membership || membership.role !== undefined;
+  async mayAddProfiles({ userId }: Pick<Account, 'userId'>): Promise<boolean> {
+    return addsProfiles(await membershipOf(this.prisma, userId));
   }
 
   /** The same for one more link to a resume. */
@@ -336,8 +364,8 @@ export class Entitlements {
     tx: Prisma.TransactionClient,
     account: Account,
   ): Promise<void> {
-    await this.lockCompanyOf(tx, account);
-    const refusal = await this.stockRefusal(tx, account, 'links');
+    const membership = await this.lockCompanyOf(tx, account);
+    const refusal = await this.stockRefusal(tx, membership, account, 'links');
     if (refusal) throw refusal;
   }
 
@@ -482,23 +510,29 @@ export class Entitlements {
     if (used >= offers) throw new LimitReachedException('offers', offers);
   }
 
+  /** The membership of the account, true until the transaction ends. */
   private async lockCompanyOf(
     tx: Prisma.TransactionClient,
     { userId }: Account,
-  ): Promise<void> {
-    const membership = await membershipOf(tx, userId);
-    if (membership) await lockCompany(tx, membership.organizationId);
+  ): Promise<Membership | undefined> {
+    const found = await membershipOf(tx, userId);
+    if (!found) return undefined;
+    await lockCompany(tx, found.organizationId);
+    // It may have changed during the wait
+    return membershipOf(tx, userId);
   }
 
   private async stockRefusal(
     db: StockTables & PlanTables,
+    membership: Membership | undefined,
     account: Account,
     metric: StockMetric,
     count = 1,
   ): Promise<LimitReachedException | undefined> {
-    const limit = (await this.limitsOf(account, db))[metric];
+    const limit = (await this.limitsIn(membership, account, db))[metric];
+    const stock = await this.stockIn(membership, account.userId, metric, db);
     // At a limit that has gone down, as at the end of a plan, one has more
-    return (await this.stockOf(account, metric, db)) + count > limit
+    return stock + count > limit
       ? new LimitReachedException(metric, limit)
       : undefined;
   }
@@ -515,7 +549,12 @@ export class Entitlements {
     for (const metric of metrics) {
       const refusal =
         metric === 'profiles' || metric === 'links'
-          ? await this.stockRefusal(this.prisma, account, metric)
+          ? await this.stockRefusal(
+              this.prisma,
+              await membershipOf(this.prisma, account.userId),
+              account,
+              metric,
+            )
           : await this.flowRefusal(account, metric);
       if (refusal) return refusal.getResponse() as LimitReachedDto;
     }
