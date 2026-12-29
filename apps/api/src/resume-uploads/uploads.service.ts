@@ -49,19 +49,19 @@ import {
 const MB = 1024 * 1024;
 
 /** A larger one could not be sent back to be saved (`REQUEST_BODY_LIMIT`). */
-export const JSON_FILE_MAX_BYTES = MB - 50 * 1024;
+const JSON_FILE_MAX_BYTES = MB - 50 * 1024;
 
 /** Files of a company that wait to be read or decided on. */
 export const COMPANY_UPLOADS_MAX = 200;
 
 /** What they and the texts read from them may take in the database. */
-export const COMPANY_UPLOADS_MAX_BYTES = 100 * MB;
+const COMPANY_UPLOADS_MAX_BYTES = 100 * MB;
 
 /**
  * The same of all companies together, as making one costs only an email. Only
  * for the disk: files for the model alone cannot reach it (`COMPANY_SERVICE_READS`).
  */
-export const ALL_UPLOADS_MAX_BYTES = 2 * 1024 * MB;
+const ALL_UPLOADS_MAX_BYTES = 2 * 1024 * MB;
 
 /** Of a text shown in the list. */
 const SHOWN_LENGTH = 200;

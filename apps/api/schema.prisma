@@ -585,7 +585,7 @@ model Job {
   /// pause before the next attempt of a queued one.
   lockedUntil    DateTime?
   /// A waiting PRINT is given up after this time: nobody has asked for it
-  /// lately. Empty in other jobs and those of the previous release.
+  /// lately. Empty in other jobs.
   keptUntil      DateTime?
   /// Of a SHARED_PRINT: its link, which takes the PDF with it when it closes.
   linkId         String?
@@ -594,7 +594,7 @@ model Job {
   /// Of a SHARED_PRINT: the version of the resume (`OpenResume`).
   page           String?   @unique
   /// Of a PRINT: what its PDF is made of (`contentHashOf`), so that the same one
-  /// is not printed and counted again. Empty in those of the previous release.
+  /// is not printed and counted again.
   contentHash    String?
   /// Of a TAILOR or a LETTER: its profile, whose texts go with it when it is deleted.
   profileDataId  String?

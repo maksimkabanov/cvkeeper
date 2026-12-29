@@ -37,7 +37,7 @@ export const newPerson = ({ name }: Named) => ({
 });
 
 /** Whose resume a file seems to be. Files already decided on come first: they know people by two emails. */
-export function suggestPerson(resume: Named, employees: Employee[], confirmed: Confirmed[]) {
+function suggestPerson(resume: Named, employees: Employee[], confirmed: Confirmed[]) {
   const known = confirmed.find(
     (other) => samePerson(other, resume) && employees.some(({ id }) => id === other.employeeId),
   );

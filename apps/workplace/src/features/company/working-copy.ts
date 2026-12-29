@@ -9,7 +9,7 @@ export type OwnRevision = NonNullable<
  * What an employee edits: the profile with their own text in it while the company has not decided on it. `updatedAt` is
  * then the version of that text, as the api expects with the next one.
  */
-export type WorkingCopy = { record: ProfileData; revision: OwnRevision | null };
+type WorkingCopy = { record: ProfileData; revision: OwnRevision | null };
 
 /** The profile as the employee goes on with it. */
 export function workingCopy(record: ProfileData, revision: OwnRevision | null): WorkingCopy {

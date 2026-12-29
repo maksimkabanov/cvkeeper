@@ -11,17 +11,17 @@ import { PrismaService } from '../../prisma.service';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 /** How long a new account may wait for its email to be confirmed. */
-export const UNVERIFIED_ACCOUNT_TTL_MS = 7 * DAY_MS;
+const UNVERIFIED_ACCOUNT_TTL_MS = 7 * DAY_MS;
 /**
  * How long a deleted account keeps the hash of its email, so that a new
  * account of the email goes on with the limits used. Longer than the longest
  * limit over time (`plans.ts` of the api), as short as that allows: the hash
  * is personal data.
  */
-export const DELETED_EMAIL_HASH_TTL_MS = 30 * DAY_MS;
+const DELETED_EMAIL_HASH_TTL_MS = 30 * DAY_MS;
 
 /** How long a request of a company is kept, answered or not: the privacy policy names it. */
-export const BUSINESS_REQUEST_TTL_MS = 365 * DAY_MS;
+const BUSINESS_REQUEST_TTL_MS = 365 * DAY_MS;
 
 /**
  * Deletes refresh tokens, email codes and invitations of companies a day after they stopped working, the

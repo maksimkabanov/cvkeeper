@@ -147,7 +147,7 @@ export const COMPANY_PLANS = {
 } as const satisfies Record<string, CompanyLimits>;
 
 /** The days in which `Organization.employeeTailorings` counts. */
-export const EMPLOYEE_TAILORING_DAYS = 30;
+const EMPLOYEE_TAILORING_DAYS = 30;
 /** The most an owner may let each employee tailor in them. */
 export const EMPLOYEE_TAILORINGS_MAX = 20;
 /** Tries of one employee, done or failed, so that nobody uses up the day of the company. */

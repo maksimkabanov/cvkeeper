@@ -31,7 +31,7 @@ import {
 } from '../users';
 
 /** How often the email of an account can change: once in this time. */
-export const EMAIL_CHANGE_INTERVAL_MS = 30 * 24 * 60 * 60 * 1000;
+const EMAIL_CHANGE_INTERVAL_MS = 30 * 24 * 60 * 60 * 1000;
 
 /** Moves an account to another email, confirmed with a code sent there. */
 @Injectable()

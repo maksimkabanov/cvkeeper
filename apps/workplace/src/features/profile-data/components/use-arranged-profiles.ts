@@ -4,7 +4,6 @@ import { preferenceOf, setPreference } from "../../preferences/preferences";
 import { useInfiniteList, type FetchPage } from "../../lists/infinite-list";
 import {
   arrangeProfiles,
-  PROFILE_SORTS,
   type Arrangement,
 } from "../model/arrange";
 import type { ProfileDataSummary } from "../model/types";
@@ -37,8 +36,7 @@ export function useArrangedProfiles({
         undefined,
         cursor,
         search || undefined,
-        // The default is not named: an api of the previous release refuses it
-        asked.sort === PROFILE_SORTS[0] ? undefined : asked.sort,
+        asked.sort,
         asked.group,
         employeeId,
       ),

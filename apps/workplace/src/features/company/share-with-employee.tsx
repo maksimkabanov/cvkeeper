@@ -12,9 +12,9 @@ const SHARINGS = {
   reads: { visibility: "SHARED_WITH_EMPLOYEE", employeeAccess: "READ" },
   proposes: { visibility: "SHARED_WITH_EMPLOYEE", employeeAccess: "EDIT" },
 } as const satisfies Record<string, Sharing>;
-export type SharingName = keyof typeof SHARINGS;
+type SharingName = keyof typeof SHARINGS;
 
-export const sharingOf = ({ visibility, employeeAccess }: Sharing): SharingName =>
+const sharingOf = ({ visibility, employeeAccess }: Sharing): SharingName =>
   visibility === "INTERNAL" ? "hidden" : employeeAccess === "EDIT" ? "proposes" : "reads";
 
 /** Asks what the employee may do with the profile, or each employee with theirs; mounted while it is open. */

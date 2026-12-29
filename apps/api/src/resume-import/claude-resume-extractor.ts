@@ -20,7 +20,7 @@ const MODEL = 'claude-haiku-5-5';
  * All calls together. The lease of a job (`LEASE_SECONDS`) is longer, and so is
  * the time a deploy gives the old container (`stop_grace_period`).
  */
-export const READ_TIMEOUT_MS = 60_000;
+const READ_TIMEOUT_MS = 60_000;
 
 /**
  * Stands for the length of the file: a full page takes about 3,000 tokens

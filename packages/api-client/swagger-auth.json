@@ -1923,7 +1923,7 @@
   },
   "info": {
     "title": "CVKeeper Auth API",
-    "description": "Auth Microservice API",
+    "description": "Accounts and sign-in",
     "version": "1.0",
     "contact": {}
   },

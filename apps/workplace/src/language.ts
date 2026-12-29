@@ -3,7 +3,7 @@ import { isLocale, preferredLocale, type Locale } from "@repo/i18n";
 import { preferenceOf, setPreference } from "./features/preferences/preferences";
 
 /** What `openInterface` needs of the browser; tests pass a stand-in. */
-export interface Browser {
+interface Browser {
   location: Pick<Location, "pathname" | "search" | "hash">;
   history: Pick<History, "state" | "replaceState">;
   readonly sessionStorage: Pick<Storage, "getItem" | "setItem">;

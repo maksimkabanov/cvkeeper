@@ -1,21 +1,4 @@
-import { linkProjects, sectionItemCount } from "./employer-projects";
 import type { JsonResume, ProfileData, ProfileDataSummary } from "./types";
-
-type SectionCounts = ProfileDataSummary["sectionCounts"];
-
-const SECTIONS: (keyof SectionCounts & keyof JsonResume)[] = [
-  "skills",
-  "work",
-  "projects",
-  "education",
-  "languages",
-  "certificates",
-  "awards",
-  "volunteer",
-  "publications",
-  "interests",
-  "references",
-];
 
 /** As many characters of the text as the api puts into a summary. */
 const TEXT_LENGTH = 200;
@@ -32,10 +15,7 @@ export function summaryOf(
   employees: { id: string; fullName: string }[] = [],
 ): ProfileDataSummary {
   const employee = employees.find(({ id }) => id === record.employeeId);
-  const content = linkProjects((record.content ?? {}) as JsonResume).content;
-  const sectionCounts = Object.fromEntries(
-    SECTIONS.map((section) => [section, sectionItemCount(content, section)]),
-  ) as SectionCounts;
+  const content = (record.content ?? {}) as JsonResume;
   const work = content.work?.[0];
   return {
     id: record.id,
@@ -55,7 +35,6 @@ export function summaryOf(
     summary: [...(content.basics?.summary ?? "").trim()].slice(0, TEXT_LENGTH).join("") || null,
     workPosition: work?.position ?? null,
     workName: work?.name ?? null,
-    sectionCounts,
   };
 }
 

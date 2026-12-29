@@ -404,25 +404,6 @@ export class ProfileDataService {
              * Employer of the first work entry
              */
             workName: string | null;
-            /**
-             * No longer shown; kept for tabs still open on the previous release
-             */
-            sectionCounts: {
-                skills: number;
-                work: number;
-                /**
-                 * Projects linked to no work entry
-                 */
-                projects: number;
-                education: number;
-                languages: number;
-                certificates: number;
-                awards: number;
-                volunteer: number;
-                publications: number;
-                interests: number;
-                references: number;
-            };
         }>;
         /**
          * Pass as `cursor` for the next page; null on the last page

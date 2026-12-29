@@ -62,7 +62,7 @@ export type WaitTexts = {
 export type MessageTexts = Record<Problem, { title: string; text: string }> &
   WaitTexts & { retry: string; signInButton: string; home: string };
 
-export const timeLeft = (texts: WaitTexts, minutes: number) =>
+const timeLeft = (texts: WaitTexts, minutes: number) =>
   minutes === 0
     ? texts.underMinute
     : texts.minutes.replace("{minutes}", String(minutes));

@@ -6,12 +6,12 @@ import { IsVersion } from '../profile-data/dto/is-version';
  * How long a manager holds what an employee has sent without saying again that
  * they still read it: a page that is closed or forgotten lets go by itself.
  */
-export const REVIEW_LEASE_MS = 5 * 60 * 1000;
+const REVIEW_LEASE_MS = 5 * 60 * 1000;
 
 /** What a manager reads now stays as it is until they decide or let go. */
 type Held = { reviewedUntil: Date | null };
 
-export const isHeld = ({ reviewedUntil }: Held): boolean =>
+const isHeld = ({ reviewedUntil }: Held): boolean =>
   reviewedUntil !== null && reviewedUntil > new Date();
 
 /** For an answer: the end of a hold that is over says nothing. */

@@ -2,7 +2,7 @@ import axios from "axios";
 import { PrintFailedError } from "./print-failed";
 
 /** A message for a print that gave no PDF: its key and placeholders. */
-export type PrintProblem = {
+type PrintProblem = {
   key: string;
   values?: Record<string, number>;
   /** When the next PDF may be printed: the `{date}` of the message. */

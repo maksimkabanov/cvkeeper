@@ -13,21 +13,6 @@ import {
   PROFILE_DATA_TITLE_MAX_LENGTH,
 } from './profile-data.dto';
 
-/** List sections of a JSON Resume document whose items a summary counts. */
-export const SUMMARY_SECTIONS = [
-  'skills',
-  'work',
-  'projects',
-  'education',
-  'languages',
-  'certificates',
-  'awards',
-  'volunteer',
-  'publications',
-  'interests',
-  'references',
-] as const;
-
 /** Characters of `basics.summary` a list shows: enough for two lines. */
 export const SUMMARY_TEXT_LENGTH = 200;
 
@@ -78,21 +63,6 @@ export class ProfileEmployeeDto {
 
   @ApiProperty()
   fullName: string;
-}
-
-export class SectionCountsDto {
-  @ApiProperty() skills: number;
-  @ApiProperty() work: number;
-  @ApiProperty({ description: 'Projects linked to no work entry' })
-  projects: number;
-  @ApiProperty() education: number;
-  @ApiProperty() languages: number;
-  @ApiProperty() certificates: number;
-  @ApiProperty() awards: number;
-  @ApiProperty() volunteer: number;
-  @ApiProperty() publications: number;
-  @ApiProperty() interests: number;
-  @ApiProperty() references: number;
 }
 
 /** What a list shows of a profile data record, without its document. */
@@ -180,13 +150,6 @@ export class ProfileDataSummaryDto {
     description: 'Employer of the first work entry',
   })
   workName: string | null;
-
-  @ApiProperty({
-    type: () => SectionCountsDto,
-    description:
-      'No longer shown; kept for tabs still open on the previous release',
-  })
-  sectionCounts: SectionCountsDto;
 }
 
 export class ProfileDataPageDto {

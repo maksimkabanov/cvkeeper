@@ -26,7 +26,7 @@ export const RESEND_WAIT_MS = 10 * 1000;
  * daily limit, when nothing goes out. `checkSpam` is true when the mail may
  * land in spam: it went, or may still go, through the own server.
  */
-export type CodeSent = { sent: boolean; checkSpam: boolean };
+type CodeSent = { sent: boolean; checkSpam: boolean };
 
 /** The server a delivery ended on, `null` when both failed. */
 type Delivered = MailVia | null;

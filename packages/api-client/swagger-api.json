@@ -5812,58 +5812,6 @@
           "fullName"
         ]
       },
-      "SectionCountsDto": {
-        "type": "object",
-        "properties": {
-          "skills": {
-            "type": "number"
-          },
-          "work": {
-            "type": "number"
-          },
-          "projects": {
-            "type": "number",
-            "description": "Projects linked to no work entry"
-          },
-          "education": {
-            "type": "number"
-          },
-          "languages": {
-            "type": "number"
-          },
-          "certificates": {
-            "type": "number"
-          },
-          "awards": {
-            "type": "number"
-          },
-          "volunteer": {
-            "type": "number"
-          },
-          "publications": {
-            "type": "number"
-          },
-          "interests": {
-            "type": "number"
-          },
-          "references": {
-            "type": "number"
-          }
-        },
-        "required": [
-          "skills",
-          "work",
-          "projects",
-          "education",
-          "languages",
-          "certificates",
-          "awards",
-          "volunteer",
-          "publications",
-          "interests",
-          "references"
-        ]
-      },
       "ProfileDataSummaryDto": {
         "type": "object",
         "properties": {
@@ -5948,14 +5896,6 @@
             "type": "string",
             "nullable": true,
             "description": "Employer of the first work entry"
-          },
-          "sectionCounts": {
-            "description": "No longer shown; kept for tabs still open on the previous release",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/SectionCountsDto"
-              }
-            ]
           }
         },
         "required": [
@@ -5974,8 +5914,7 @@
           "imageUrl",
           "summary",
           "workPosition",
-          "workName",
-          "sectionCounts"
+          "workName"
         ]
       },
       "ProfileDataPageDto": {

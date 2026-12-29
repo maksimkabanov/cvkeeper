@@ -106,7 +106,7 @@ services:
       - app-network
 
   # The stack's own mail server (Postfix): sends the codes Resend does not, straight to the inboxes over port 25, signed
-  # with DKIM (deploy/README.md, Mail). Not published to the host: only auth reaches it, on the compose network.
+  # with DKIM (deploy/README.md, Mail). Not published to the host: only api reaches it, on the compose network.
   # The deployer stops it before starting a new one, as two must never share the queue.
   mail:
     image: boky/postfix:v5.2.1-alpine@sha256:f88cc3667ca4f48e0f96edc63fb1689b8f47430724b383938908449d17aa060b
@@ -116,7 +116,7 @@ services:
       POSTFIX_myhostname: ${MAIL_HOSTNAME:-mail.maxkab.com}
       # Only the stack's own sender domain; MAIL_FROM must be on it
       ALLOWED_SENDER_DOMAINS: ${MAIL_SENDER_DOMAIN:-maxkab.com}
-      # Plain SMTP inside the Docker network, so auth needs no certificate for it
+      # Plain SMTP inside the Docker network, so api needs no certificate for it
       POSTFIX_smtpd_tls_security_level: none
       # Makes a key on first start into deploy/mail/dkim; its public part goes into DNS
       DKIM_AUTOGENERATE: "true"
@@ -173,7 +173,6 @@ services:
       - RENDERER_KEY=${RENDERER_KEY:?RENDERER_KEY is required}
       # Optional: the Claude API key that reads resume files; off while it is empty
       - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
-      # Optional: "true" turns on tailoring to a vacancy, which needs the key too.
       # Optional: "true" lets people make companies, which are not ready yet.
       - COMPANIES_ENABLED=${COMPANIES_ENABLED:-}
       # Optional: where unexpected errors are reported (README.md, Error reports)

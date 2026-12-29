@@ -4,7 +4,7 @@ import { IsEnum, IsInt, Max, Min } from 'class-validator';
 import { DurationUnit } from '../../generated/client';
 
 /** Of either unit: more than anyone gives, small enough for any date. */
-export const DURATION_MAX = 365;
+const DURATION_MAX = 365;
 
 /** How long a plan is given for. */
 export class DurationDto {

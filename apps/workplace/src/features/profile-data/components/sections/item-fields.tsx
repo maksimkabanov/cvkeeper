@@ -15,7 +15,7 @@ import { TagInput } from "../tag-input";
 import type { SectionId } from "./definitions";
 
 /** Label of a field: specific to the section if translated, else shared. */
-export function useFieldText() {
+function useFieldText() {
   const { tr } = useProfileT();
   return (section: string, key: string, kind: "label" | "placeholder" | "hint") => {
     const keys = [

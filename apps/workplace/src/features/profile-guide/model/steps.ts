@@ -3,7 +3,7 @@ import type { JsonResume } from "../../profile-data/model/types";
 
 /** What the guide asks for, in its order: the sections every resume needs. */
 export const GUIDE_SECTIONS = ["basics", "work", "education", "skills"] as const;
-export type GuideSection = (typeof GUIDE_SECTIONS)[number];
+type GuideSection = (typeof GUIDE_SECTIONS)[number];
 
 /** The guide through a first profile ends with the resume itself. */
 export const GUIDE_STEPS = [...GUIDE_SECTIONS, "ready"] as const;
@@ -25,7 +25,7 @@ const ADVICE = {
   education: "education",
   skills: "skills",
 } as const satisfies Record<string, GuideSection>;
-export type Advice = keyof typeof ADVICE;
+type Advice = keyof typeof ADVICE;
 
 export const stepOfAdvice = (advice: Advice): GuideSection => ADVICE[advice];
 

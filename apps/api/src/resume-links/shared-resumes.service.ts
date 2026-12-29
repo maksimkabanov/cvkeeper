@@ -5,7 +5,7 @@ import { AWAY_MS, PageQueue } from './page-queue';
 import { SharedPages } from './shared-pages';
 
 /** A page, or about how long the reader still has to wait for it. */
-export type SharedPage = { html: string } | { waitSeconds: number };
+type SharedPage = { html: string } | { waitSeconds: number };
 
 /** Resumes as their readers get them, behind a link or in an offer. */
 @Injectable()

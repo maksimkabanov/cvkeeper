@@ -12,7 +12,7 @@ const FONT_PATH = new RegExp(
   `^${PUBLIC_PATH.replace(/\//g, '\\/')}/fonts/([^/]+)/([^/]+)$`,
 );
 
-export type PrintRequest =
+type PrintRequest =
   { kind: 'document' } | { kind: 'font'; path: string } | { kind: 'blocked' };
 
 /**

@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
  * Raise it when the same request gives a PDF that looks different, as after a
  * change of a template: PDFs made before are then not given out again.
  */
-export const PRINT_VERSION = 1;
+const PRINT_VERSION = 1;
 
 /**
  * Tells whether two prints give the same PDF. The order of keys means nothing:

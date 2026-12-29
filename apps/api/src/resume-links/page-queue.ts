@@ -21,10 +21,10 @@ export const PAGES_AT_ONCE = 4;
 export const AWAY_MS = 15_000;
 
 /** How long a request waits before it tells a new reader that it takes longer. */
-export const FIRST_WAIT_MS = 3_000;
+const FIRST_WAIT_MS = 3_000;
 
 /** The same for a reader who has been told. */
-export const NEXT_WAIT_MS = 15_000;
+const NEXT_WAIT_MS = 15_000;
 
 /** Finds the turns that another container, or one that died, has freed. */
 const POLL_MS = 1_000;
@@ -33,7 +33,7 @@ const POLL_MS = 1_000;
 const USUAL_PAGE_MS = 500;
 
 /** The page, or: look again, it may be there now; or: the wait is over. */
-export type Turn<T> = { made: T } | 'look' | 'over';
+type Turn<T> = { made: T } | 'look' | 'over';
 
 type Waiter = {
   ticket: Ticket;

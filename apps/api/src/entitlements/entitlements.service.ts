@@ -35,7 +35,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
  * A counted use, kept to give it back if what it paid for fails. `limitsId`
  * is the `UsageCounter.userId` it was counted under.
  */
-export type Use = {
+type Use = {
   limitsId: string;
   metric: FlowMetric;
   periodStart: Date;

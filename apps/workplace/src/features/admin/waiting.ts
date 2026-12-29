@@ -14,7 +14,7 @@ const LOAD = {
 };
 
 export type WaitingSection = keyof typeof LOAD;
-export type Waiting = Partial<Record<WaitingSection, number>>;
+type Waiting = Partial<Record<WaitingSection, number>>;
 
 type Tell = (section: WaitingSection, count: number) => void;
 

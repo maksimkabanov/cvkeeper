@@ -1,6 +1,6 @@
 import { createContext, useContext } from "react";
 
-export type NewPlanContextValue = {
+type NewPlanContextValue = {
   /** Asks for new plans and tells about one, as after an invitation. `false` when there is nothing to show now. */
   showNewPlan: () => Promise<boolean>;
 };

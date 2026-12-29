@@ -3,7 +3,7 @@
  * `15.04.2022`) into JSON Resume dates: `YYYY-MM-DD`, `YYYY-MM` or `YYYY`.
  * Words such as "Present" are not dates: an ongoing period has no end date.
  */
-export type DateFix = {
+type DateFix = {
   value: string;
   /** Day and month could not be told apart, only the year is kept. */
   partial?: boolean;

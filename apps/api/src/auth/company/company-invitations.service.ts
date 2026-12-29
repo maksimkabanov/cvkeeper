@@ -55,11 +55,11 @@ import {
 const MINUTE_MS = 60 * 1000;
 const DAY_MS = 24 * 60 * MINUTE_MS;
 /** The email and the privacy policy name it. */
-export const INVITATION_TTL_MS = 7 * DAY_MS;
+const INVITATION_TTL_MS = 7 * DAY_MS;
 /** Anyone can make a company, so these keep it from sending mail to the world. */
 export const INVITATIONS_A_DAY = 50;
 export const INVITATIONS_TO_EMAIL_A_DAY = 3;
-export const INVITATIONS_OF_ALL_A_DAY = 500;
+const INVITATIONS_OF_ALL_A_DAY = 500;
 
 /**
  * Invitations to an account that belongs to a company. Every change locks the

@@ -24,13 +24,6 @@ export const CONCURRENT_PRINTS = 2;
  */
 export const AWAY_MS = 15_000;
 
-/**
- * The same until the first request that waits for the print. During a deploy
- * that request may reach a container of the release before `keep`, which holds
- * it for 25 seconds.
- */
-const FIRST_AWAY_MS = 45_000;
-
 /** What a print is taken to need before the first one is done. */
 const USUAL_PRINT_MS = 1_500;
 
@@ -127,7 +120,7 @@ export class PrintQueue extends JobQueue {
             file: new Uint8Array(Buffer.from(JSON.stringify(request))),
             usePeriodStart: use.periodStart,
             limitsId: use.limitsId,
-            keptUntil: new Date(Date.now() + FIRST_AWAY_MS),
+            keptUntil: new Date(Date.now() + AWAY_MS),
           },
           select: { id: true },
         });
@@ -157,7 +150,7 @@ export class PrintQueue extends JobQueue {
     const states = [
       {
         where: { status: { in: ACTIVE } },
-        data: { keptUntil: new Date(now + FIRST_AWAY_MS) },
+        data: { keptUntil: new Date(now + AWAY_MS) },
       },
       // Second, as the print may end in between
       {
@@ -211,8 +204,6 @@ export class PrintQueue extends JobQueue {
         type: TYPE,
         // Also while it runs: it may have to wait for another attempt
         status: { in: ACTIVE },
-        // Never sets it: one of the previous release is not asked for this way
-        keptUntil: { not: null },
       },
       data: { keptUntil: new Date(Date.now() + AWAY_MS) },
     });

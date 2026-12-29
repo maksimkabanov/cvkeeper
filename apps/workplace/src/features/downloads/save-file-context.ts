@@ -1,7 +1,7 @@
 import { createContext, useContext } from "react";
 import type { ReadyFile } from "./model/handover";
 
-export type SaveFileContext = {
+type SaveFileContext = {
   /** Gives a file to the user: a download, or a window in the browser of an app. */
   saveFile: (file: ReadyFile) => void;
 };

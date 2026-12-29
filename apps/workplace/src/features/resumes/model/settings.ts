@@ -57,7 +57,7 @@ export const LANGUAGE_NAMES: Record<ResumeLanguage, string> = {
  */
 export type ShownSettings = Required<Omit<ResumeSettings, "showFooter">> & Pick<ResumeSettings, "showFooter">;
 
-export type SettingKey = keyof ResumeSettings;
+type SettingKey = keyof ResumeSettings;
 
 /** Settings every template takes, whether it lists them or not. */
 const UNIVERSAL: SettingKey[] = [

@@ -4,7 +4,7 @@ import type { PrintRequest } from "./api";
 /** A resume to print, loaded when its turn comes. */
 export type LoadPrint = () => Promise<{ fileName: string; request: PrintRequest }>;
 
-export type PrintsContext = {
+type PrintsContext = {
   /** A PDF is being made; the next one waits for it. */
   printing: boolean;
   /** Makes a PDF and gives it to the user. Never rejects: it shows what went wrong. */

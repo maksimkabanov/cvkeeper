@@ -5,7 +5,7 @@ import type { JsonResume } from "./types";
  * Side of the square resume photo after shrinking, in pixels: about 200 dpi
  * at the largest size a template prints it (30 mm).
  */
-export const PHOTO_MAX_SIDE = 240;
+const PHOTO_MAX_SIDE = 240;
 
 const JPEG_QUALITY = 0.82;
 
@@ -13,7 +13,7 @@ const JPEG_QUALITY = 0.82;
 const COMPACT_PHOTO_LENGTH = 60_000;
 
 /** The photo is not shrunk below this side to fit the limit, in pixels. */
-export const PHOTO_MIN_SIDE = 100;
+const PHOTO_MIN_SIDE = 100;
 
 /** Larger files are not even opened. */
 export const PHOTO_MAX_SOURCE_BYTES = 20 * 1024 * 1024;
@@ -50,7 +50,7 @@ export class PhotoError extends Error {
 type FileInfo = Pick<File, "name" | "type" | "size">;
 
 /** A decoded image that can be drawn on a canvas. */
-export type DecodedImage = CanvasImageSource & {
+type DecodedImage = CanvasImageSource & {
   naturalWidth: number;
   naturalHeight: number;
 };
@@ -119,7 +119,7 @@ async function decodePhoto(file: File): Promise<HTMLImageElement> {
 }
 
 /** The part of an image that is kept: a square, a rectangle in source pixels. */
-export type CropArea = { x: number; y: number; side: number };
+type CropArea = { x: number; y: number; side: number };
 
 /**
  * The square cut out of a `width` × `height` image: as big as the shorter

@@ -13,7 +13,7 @@ import type { PrintedPdf } from './renderer-client';
  * How long one request waits for a print to end before it answers. Below the
  * 60 s the gateway waits.
  */
-export const JOB_WAIT_MS = 25_000;
+const JOB_WAIT_MS = 25_000;
 
 /** Another container may print the job, so its end is looked up. */
 const LOOK_EVERY_MS = 300;

@@ -14,7 +14,7 @@ export const asksForLetter = (state: unknown): boolean =>
 /** What the user has opened: the form, a letter, or nothing yet. */
 export type Opened = "form" | { id: string } | undefined;
 
-export type Shown =
+type Shown =
   | { step: "waiting"; job: LetterSummary }
   | { step: "letter"; id: string }
   /** `failed`: the last request, when it gave no letter. */

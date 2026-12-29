@@ -18,7 +18,7 @@ export function fullApiDocument(app: INestApplication): OpenAPIObject {
     app,
     new DocumentBuilder()
       .setTitle('CVKeeper Auth API')
-      .setDescription('Auth Microservice API')
+      .setDescription('Accounts and sign-in')
       .setVersion('1.0')
       .build(),
     ONLY_AUTH,
@@ -30,7 +30,7 @@ export function publicApiDocument(app: INestApplication): OpenAPIObject {
   const document = SwaggerModule.createDocument(
     app,
     new DocumentBuilder()
-      .setTitle('Auth Service API')
+      .setTitle('CVKeeper Auth API')
       .setVersion('1.0')
       .addBearerAuth()
       .build(),

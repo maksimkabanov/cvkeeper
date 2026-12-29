@@ -49,13 +49,6 @@ export class GoogleSignInService {
     });
     const known = activeOrNull(row);
     if (known) return known;
-    if (row) {
-      // Deleted by the release before this column, which left it there
-      await this.prisma.account.update({
-        where: { id: row.id },
-        data: { googleSub: null },
-      });
-    }
 
     if (!identity.email || !identity.ownsMailbox) {
       throw new GoogleProblem('email');

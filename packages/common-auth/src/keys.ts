@@ -1,7 +1,7 @@
 import { createPrivateKey, createPublicKey } from "node:crypto";
 
 /**
- * Access tokens are signed with RS256: only the auth service holds the private
+ * Access tokens are signed with RS256: only `api` holds the private
  * key and can issue tokens; every other service gets the public key and can
  * only verify them.
  */
@@ -58,7 +58,7 @@ export function getJwtPublicKey(): string {
   return pem;
 }
 
-/** Private key that signs access tokens. Only the auth service may have it. */
+/** Private key that signs access tokens. Only `api` may have it. */
 export function getJwtPrivateKey(): string {
   const pem = readPem(JWT_PRIVATE_KEY_ENV);
   let key;

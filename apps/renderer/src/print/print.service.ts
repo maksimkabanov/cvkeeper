@@ -12,7 +12,7 @@ const ACTIVE_PRINTS = 2;
 /** Prints that may wait for a turn before new ones are refused. */
 const WAITING_PRINTS = 16;
 /** Longest a print may take, from opening the page to the PDF. */
-export const PRINT_TIMEOUT_MS = 20_000;
+const PRINT_TIMEOUT_MS = 20_000;
 
 /**
  * Catches the paginator's `cvkeeper:paginated` message, which it posts to
@@ -24,7 +24,7 @@ const LISTEN_FOR_PAGES = `window.addEventListener('message', (event) => {
   }
 });`;
 
-export type PrintedResume = { pdf: Buffer; pages: number; fileName: string };
+type PrintedResume = { pdf: Buffer; pages: number; fileName: string };
 
 /**
  * Prints a resume to PDF: the same document as the preview, opened in

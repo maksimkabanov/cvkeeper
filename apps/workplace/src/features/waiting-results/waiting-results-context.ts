@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect } from "react";
 import type { Results } from "./model/results";
 
-export type WaitingResultsValue = {
+type WaitingResultsValue = {
   /** Undefined until the api answers. */
   results: Results | undefined;
   /** The user sees how these requests for edits ended: tell no more about them. */

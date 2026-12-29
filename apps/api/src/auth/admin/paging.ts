@@ -8,14 +8,14 @@ import { ADMIN_PAGE_DEFAULT, AdminPageQueryDto } from './admin.dto';
  */
 type Cursor = { createdAt: Date; id: string };
 
-export function encodeCursor({ createdAt, id }: Cursor): string {
+function encodeCursor({ createdAt, id }: Cursor): string {
   return Buffer.from(JSON.stringify([createdAt.toISOString(), id])).toString(
     'base64url',
   );
 }
 
 /** Reads a cursor from the client; a malformed one gets 400. */
-export function decodeCursor(cursor: string): Cursor {
+function decodeCursor(cursor: string): Cursor {
   const invalid = () => new BadRequestException('cursor is not valid');
   let parsed: unknown;
   try {

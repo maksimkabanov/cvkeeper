@@ -1,4 +1,4 @@
-export type Period = { startDate: string | null; endDate: string | null };
+type Period = { startDate: string | null; endDate: string | null };
 
 const DATE = /^(\d{4})(?:-(\d{2}))?/;
 

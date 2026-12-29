@@ -69,7 +69,7 @@ export function arrangeProfiles(
   });
 }
 
-export type ProfilesOfGroup = {
+type ProfilesOfGroup = {
   key: string;
   /** The value as the first profile has it; empty for those without one and for the main ones. */
   title: string;

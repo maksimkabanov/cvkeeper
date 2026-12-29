@@ -23,7 +23,7 @@ export const SITE_PAGES = [
   "/privacy",
   "/terms",
 ] as const;
-export type SitePage = (typeof SITE_PAGES)[number];
+type SitePage = (typeof SITE_PAGES)[number];
 
 const SOCIAL_IMAGES = {
   en: socialEn,

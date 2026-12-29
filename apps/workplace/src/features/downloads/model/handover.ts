@@ -9,7 +9,7 @@ export type ReadyFile = {
 };
 
 /** How a browser inside an app can give a file to the user. */
-export type Handover = "share" | "open" | "none";
+type Handover = "share" | "open" | "none";
 
 type Sharing = Partial<Pick<Navigator, "share" | "canShare">>;
 

@@ -9,7 +9,7 @@ const MB = 1024 * 1024;
  * What the files of all jobs may take in the database together. The disk also
  * holds the images, the backups and the same table of staging.
  */
-export const ALL_FILES_MAX_BYTES = 5 * 1024 * MB;
+const ALL_FILES_MAX_BYTES = 5 * 1024 * MB;
 
 /** The same for one owner, so that nobody pushes out the files of the others. */
 export const OWNER_FILES_MAX_BYTES = 100 * MB;

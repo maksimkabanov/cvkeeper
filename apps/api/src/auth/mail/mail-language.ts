@@ -10,7 +10,7 @@ export type MailLanguage = (typeof MAIL_LANGUAGES)[number];
  * language of its interface in `Accept-Language`; other clients send the
  * languages of the browser.
  */
-export function languageOf(req: Request): MailLanguage {
+function languageOf(req: Request): MailLanguage {
   const accepted = req.acceptsLanguages([...MAIL_LANGUAGES]);
   return (
     MAIL_LANGUAGES.find((language) => language === accepted) ??

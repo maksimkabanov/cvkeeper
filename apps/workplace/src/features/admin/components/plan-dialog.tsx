@@ -9,7 +9,7 @@ import { statusOf } from "../../profile-data/api";
 import { useAdminT } from "../i18n";
 import { DurationField, type Duration } from "./duration-field";
 
-export type GivenPlan = Awaited<ReturnType<typeof AdminService.adminControllerGivePlan>>[number];
+type GivenPlan = Awaited<ReturnType<typeof AdminService.adminControllerGivePlan>>[number];
 type PlanCode = GivenPlan["plan"];
 
 

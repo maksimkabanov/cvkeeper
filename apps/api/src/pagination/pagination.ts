@@ -47,7 +47,7 @@ export class PageQueryDto {
  * Position after the last item of a page, in the order every list uses:
  * newest `updatedAt` first, ties broken by `id` descending.
  */
-export type Cursor = { updatedAt: Date; id: string };
+type Cursor = { updatedAt: Date; id: string };
 
 export function encodeCursor({ updatedAt, id }: Cursor): string {
   return Buffer.from(JSON.stringify([updatedAt.toISOString(), id])).toString(

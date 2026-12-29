@@ -1,7 +1,7 @@
 import type { Mark } from "../page-editor/model/marks";
 import type { EntryDiff, SectionDiff } from "./revision-diff";
 
-export type ChangedMark = Mark & { kind: "added" | "changed" };
+type ChangedMark = Mark & { kind: "added" | "changed" };
 
 const pathOf = (section: SectionDiff["id"], index: number | undefined) => {
   if (section === "basics") return "basics";
