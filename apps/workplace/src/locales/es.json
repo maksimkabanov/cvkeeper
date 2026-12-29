@@ -124,6 +124,12 @@
     "deleteTitle": "¿Eliminar el perfil?",
     "deleteText": "«{title}» se eliminará para siempre. Expórtalo antes si puedes necesitarlo.",
     "actions": "Acciones",
+    "sideBySide": {
+      "action": "Ver lado a lado",
+      "title": "Currículums lado a lado",
+      "names": "Ir a un currículum",
+      "open": "Abrir"
+    },
     "choice": {
       "pdfs": "Descargar los PDF",
       "look": "Dar el mismo aspecto",

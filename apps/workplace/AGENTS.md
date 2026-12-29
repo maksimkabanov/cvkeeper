@@ -36,6 +36,8 @@ holds only what is easy to break without noticing; how a feature works is in the
   search shows the boxes, a search or a filter keeps what is selected, and `SelectionBar` has the actions with how many of
   the selected each fits. The box over the list takes all that was found. Nothing is deleted for several items at once.
   A list that is there only to choose from has its boxes always, and `SelectFound` above it.
+- Several resumes at once are shown in a `ResumeStrip`: a row that scrolls sideways and makes the pages of a resume only when
+  they are near.
 - A plain list section of the profile editor is an entry of `LIST_SECTIONS` (`sections/definitions.ts`), not a new file.
   Their order there is the way through the editor: what every resume needs comes first. The page orders them by its template.
 - A new blank profile opens with the guide (`features/profile-guide`, `?guide=<step>`): the sections every resume needs, one

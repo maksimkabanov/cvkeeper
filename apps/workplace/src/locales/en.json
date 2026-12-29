@@ -124,6 +124,12 @@
     "deleteTitle": "Delete profile?",
     "deleteText": "“{title}” will be deleted for good. Export it first if you may need it.",
     "actions": "Actions",
+    "sideBySide": {
+      "action": "View side by side",
+      "title": "Resumes side by side",
+      "names": "Go to a resume",
+      "open": "Open"
+    },
     "choice": {
       "pdfs": "Download PDFs",
       "look": "Give one look",

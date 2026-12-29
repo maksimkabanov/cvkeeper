@@ -23,6 +23,9 @@ type Choice = {
 /** They are printed one after another, a second or two each, while the page is open. */
 const PDFS_MAX = 20;
 
+/** More are not compared by eye. */
+const SIDE_BY_SIDE_MAX = 10;
+
 /** Each becomes a row with fields that the manager looks through. */
 const EMPLOYEES_MAX = 200;
 
@@ -36,6 +39,7 @@ export const CHOICES = {
     company: true,
   },
   pdfs: { title: "profiles.choice.pdfs", max: PDFS_MAX, readers: true },
+  sideBySide: { title: "profiles.sideBySide.action", max: SIDE_BY_SIDE_MAX, readers: true },
   look: { title: "profiles.choice.look" },
   sharing: { title: "company.sharing.many", company: true, employee: "some" },
   copies: {

@@ -102,9 +102,10 @@ export function ProfilesPage() {
   const actions: ChoiceAction[] = [
     // The browser of an app could not save the file
     ...(!single && !isInAppBrowser(navigator.userAgent) ? (["pdfs"] as const) : []),
+    ...(!single ? (["sideBySide"] as const) : []),
+    ...(manages && tailoring ? (["tailor"] as const) : []),
     // One profile gets its look in the editor
     ...(mayEdit && !single ? (["look"] as const) : []),
-    ...(manages && tailoring ? (["tailor"] as const) : []),
     ...(manages ? (["offer", "copies", "sharing", "employees"] as const) : []),
     ...(mayEdit ? (["replace"] as const) : []),
   ];
