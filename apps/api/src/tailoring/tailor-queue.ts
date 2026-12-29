@@ -12,10 +12,18 @@ import { ServiceLimitReachedException } from '../entitlements/limit-reached';
 import type { FlowLimit } from '../entitlements/plans';
 import { JobStatus, JobType, Prisma } from '../generated/client';
 import { claimOldest, jobsAhead } from '../jobs/claim-oldest';
-import { ACTIVE, JobQueue, OVER, type Run } from '../jobs/job-queue';
+import {
+  ACTIVE,
+  JOB_TRANSACTION,
+  JobQueue,
+  OVER,
+  type Run,
+} from '../jobs/job-queue';
 import { PrismaService } from '../prisma.service';
 import { storable } from '../storable-text';
 import { UsersService } from '../users/users.service';
+import { DAY_MS } from '../durations';
+import { isReferenceGone } from '../prisma-errors';
 import type {
   CreateTailoringDto,
   CreateTailoringsDto,
@@ -55,7 +63,6 @@ const LEASE_SECONDS = 90;
 const USUAL_MS = 10_000;
 
 const RETRY_DELAY_MS = 15_000;
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** The edits cost the user one of a few uses, so they wait for them a while. */
 export const RESULT_KEPT_MS = 7 * DAY_MS;
@@ -73,7 +80,10 @@ export type ClaimedTailoring = Run & { input: TailoringInput & ForVersion };
 /** `vacancyText`: for the next request about the same vacancy, see `LetterQueue.lastVacancy`. */
 export type StoredTailoring = Tailoring & ForVersion & { vacancyText?: string };
 
-const conflict = (code: TailoringConflictDto['code'], message: string) => {
+export const conflict = (
+  code: TailoringConflictDto['code'],
+  message: string,
+) => {
   const body: TailoringConflictDto = {
     statusCode: HttpStatus.CONFLICT,
     message,
@@ -98,9 +108,6 @@ const JOB = {
   problem: true,
   createdAt: true,
 } satisfies Prisma.JobSelect;
-
-/** Many requests at once wait for a connection instead of failing. */
-const TRANSACTION = { maxWait: 15_000, timeout: 15_000 };
 
 /**
  * The queue of vacancies. A user has one at a time in it, a manager of a company
@@ -149,10 +156,7 @@ export class TailorQueue extends JobQueue {
       return await add();
     } catch (error) {
       // The profile was deleted between the check and the insert
-      if (
-        error instanceof Prisma.PrismaClientKnownRequestError &&
-        error.code === 'P2003'
-      ) {
+      if (isReferenceGone(error)) {
         return false;
       }
       throw error;
@@ -180,7 +184,7 @@ export class TailorQueue extends JobQueue {
       await this.assertNoneRuns(tx, userId);
       await this.store(tx, account, profile, texts, SERVICE_TAILORINGS);
       return true;
-    }, TRANSACTION);
+    }, JOB_TRANSACTION);
   }
 
   private addJobs(
@@ -212,7 +216,7 @@ export class TailorQueue extends JobQueue {
         );
       }
       return true;
-    }, TRANSACTION);
+    }, JOB_TRANSACTION);
   }
 
   private async assertNoneRuns(

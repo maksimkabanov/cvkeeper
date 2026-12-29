@@ -7,6 +7,9 @@ import { makeRoom } from './job-files';
 export const ACTIVE = [JobStatus.QUEUED, JobStatus.RUNNING];
 export const OVER = [JobStatus.DONE, JobStatus.FAILED];
 
+/** Many requests at once wait for a connection instead of failing. */
+export const JOB_TRANSACTION = { maxWait: 15_000, timeout: 15_000 };
+
 /** How exact `Job.usedAt` is, so that not every request writes. */
 const USED_EVERY_MS = 60_000;
 

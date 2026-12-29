@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { Prisma } from '../generated/client';
 import { PrismaService } from '../prisma.service';
+import { isReferenceGone } from '../prisma-errors';
 
 /** Longer than making a page may take (`PAGE_TIMEOUT_MS` of the renderer client). */
 const LEASE_SECONDS = 20;
@@ -57,10 +57,8 @@ export class PageTickets {
       });
       return createdAt.getTime() === now.getTime() ? 'new' : 'known';
     } catch (error) {
-      const linkGone =
-        error instanceof Prisma.PrismaClientKnownRequestError &&
-        error.code === 'P2003';
-      if (linkGone) return undefined;
+      // The link is gone
+      if (isReferenceGone(error)) return undefined;
       throw error;
     }
   }

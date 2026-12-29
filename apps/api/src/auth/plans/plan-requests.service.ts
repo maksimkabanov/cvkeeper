@@ -1,11 +1,11 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 
-import { AdminPageQueryDto } from '../admin/admin.dto';
 import { pageArgs, toPage } from '../admin/paging';
 import { companyMembershipsOf } from '../../companies/company-accounts';
 import { PlanCode, PlanRequest, Account } from '../../generated/client';
 import { PrismaService } from '../../prisma.service';
 import { findActiveUser, limitsIdOf } from '../users';
+import { PageQueryDto } from '../../pagination/pagination';
 import { AccountPlansService } from './account-plans.service';
 import {
   AddPlanRequestDto,
@@ -97,7 +97,7 @@ export class PlanRequestsService {
   }
 
   /** A page of the open requests for the admin, newest first, with who asked. */
-  async page(query: AdminPageQueryDto): Promise<PlanRequestsPageDto> {
+  async page(query: PageQueryDto): Promise<PlanRequestsPageDto> {
     const { limit, take, after, orderBy } = pageArgs(query);
     const [rows, totals] = await Promise.all([
       this.prisma.planRequest.findMany({

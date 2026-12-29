@@ -15,7 +15,7 @@ import {
 } from '../access/membership';
 import { Entitlements } from '../entitlements/entitlements.service';
 import { ManagerRole, type Prisma } from '../generated/client';
-import { lockProfiles } from '../profile-data/lock-profiles';
+import { lockProfiles, SAVE_WAIT } from '../profile-data/lock-profiles';
 import { PrismaService } from '../prisma.service';
 import { lockUser, UsersService } from '../users/users.service';
 import {
@@ -48,9 +48,6 @@ const toDto = ({ _count, user, ...employee }: ShownEmployee): EmployeeDto => ({
   hasAccount: user !== null,
   manages: Boolean(user?.manager),
 });
-
-/** The profiles may be held by a longer change, such as a find and replace. */
-const SAVE_WAIT = { maxWait: 15_000, timeout: 25_000 };
 
 const notFound = (id: string) =>
   new NotFoundException(`Employee with ID ${id} not found`);

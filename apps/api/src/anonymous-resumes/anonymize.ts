@@ -1,4 +1,5 @@
 import type { ResumeLanguage } from '../resume-settings/resume-settings.dto';
+import { isJsonObject } from '../json-object';
 
 /** A name and what a reader sees instead; empty while nobody has decided. */
 type NameShown = { name: string; shownAs: string };
@@ -26,11 +27,8 @@ const NO_TEXTS = new Set(['id', 'workId', 'startDate', 'endDate', 'date']);
 
 type Data = Record<string, unknown>;
 
-const isRecord = (value: unknown): value is Data =>
-  typeof value === 'object' && value !== null && !Array.isArray(value);
-
 const records = (value: unknown): Data[] =>
-  Array.isArray(value) ? value.filter(isRecord) : [];
+  Array.isArray(value) ? value.filter(isJsonObject) : [];
 
 /** A name in one line, written in one way. */
 const nameOf = (value: unknown): string =>
@@ -225,7 +223,7 @@ function mapTexts(value: unknown, change: Change, tags = change): unknown {
   if (Array.isArray(value)) {
     return value.map((item) => mapTexts(item, change, tags));
   }
-  if (!isRecord(value)) return value;
+  if (!isJsonObject(value)) return value;
   return Object.fromEntries(
     Object.entries(value)
       .filter(([field]) => !DROPPED.has(field))
@@ -251,8 +249,8 @@ export function anonymize(
   content: unknown,
   { alias, clientNames, companyName, language = 'en' }: AnonymizeOptions,
 ): { data: Data; names: NameShown[] } {
-  const document = isRecord(content) ? content : {};
-  const basics = isRecord(document.basics) ? document.basics : {};
+  const document = isJsonObject(content) ? content : {};
+  const basics = isJsonObject(document.basics) ? document.basics : {};
   const person = withoutTitles(nameOf(basics.name));
   const shownName = nameOf(alias) || initialsOf(person);
 
@@ -312,7 +310,7 @@ export function anonymize(
       };
     });
 
-  const location = isRecord(basics.location) ? basics.location : {};
+  const location = isJsonObject(basics.location) ? basics.location : {};
   const { city, region, countryCode } = location;
   const data = {
     basics: {

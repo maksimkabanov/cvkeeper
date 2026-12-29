@@ -5,9 +5,10 @@ import { ServiceLimitReachedException } from '../entitlements/limit-reached';
 import type { FlowLimit } from '../entitlements/plans';
 import { JobStatus, JobType, Prisma } from '../generated/client';
 import { makeRoom } from '../jobs/job-files';
-import { JobQueue, type Run } from '../jobs/job-queue';
+import { JOB_TRANSACTION, JobQueue, type Run } from '../jobs/job-queue';
 import { PrismaService } from '../prisma.service';
 import { UsersService } from '../users/users.service';
+import { DAY_MS } from '../durations';
 import type { ParseJobDto } from './dto/resume-import.dto';
 import type { ParseProblem } from './resume-extractor';
 
@@ -46,7 +47,6 @@ const LEASE_SECONDS = 90;
 const USUAL_READ_MS = 20_000;
 
 const RETRY_DELAY_MS = 30_000;
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** A file nobody could read for so long is given up, e.g. without an API key. */
 const WAIT_MAX_MS = DAY_MS;
@@ -55,9 +55,6 @@ const WAIT_MAX_MS = DAY_MS;
 export const RESULT_KEPT_MS = 7 * DAY_MS;
 
 const TYPE = JobType.PARSE;
-
-/** Many uploads at once wait for a connection instead of failing. */
-export const UPLOAD_TRANSACTION = { maxWait: 15_000, timeout: 15_000 };
 
 export type ClaimedJob = Run & { file: Uint8Array };
 
@@ -132,7 +129,7 @@ export class ParseQueue extends JobQueue {
         data: { ...mine, ...use, fileName, file: new Uint8Array(file) },
         select: { id: true },
       });
-    }, UPLOAD_TRANSACTION);
+    }, JOB_TRANSACTION);
   }
 
   /**

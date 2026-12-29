@@ -1,8 +1,6 @@
 import {
   BadRequestException,
-  ConflictException,
   ForbiddenException,
-  HttpStatus,
   Injectable,
 } from '@nestjs/common';
 import type { Account } from '@repo/common-auth';
@@ -14,18 +12,16 @@ import {
 import { ServiceLimitReachedException } from '../entitlements/limit-reached';
 import { JobStatus, JobType, Prisma } from '../generated/client';
 import { claimOldest, jobsAhead } from '../jobs/claim-oldest';
-import { JobQueue, type Run } from '../jobs/job-queue';
+import { JOB_TRANSACTION, JobQueue, type Run } from '../jobs/job-queue';
 import { PrismaService } from '../prisma.service';
 import { storable } from '../storable-text';
 import { UsersService } from '../users/users.service';
-import type {
-  TailoringConflictDto,
-  TailoringWordingDto,
-  WordAnswersDto,
-} from './dto/tailoring.dto';
+import { isReferenceGone } from '../prisma-errors';
+import type { TailoringWordingDto, WordAnswersDto } from './dto/tailoring.dto';
 import { profileForModel } from './profile-for-model';
 import {
   ATTEMPTS_MAX,
+  conflict,
   RESULT_KEPT_MS,
   SERVICE_TAILORINGS,
   type StoredTailoring,
@@ -48,12 +44,6 @@ type ForVersion = { profileUpdatedAt: string };
 export type ClaimedWording = Run & { input: WordingInput & ForVersion };
 
 type StoredWording = { texts: WordedAnswer[] } & ForVersion;
-
-const conflict = (code: TailoringConflictDto['code'], message: string) => {
-  const statusCode = HttpStatus.CONFLICT;
-  const body: TailoringConflictDto = { statusCode, message, code };
-  return new ConflictException(body);
-};
 
 /**
  * The answers to what a profile lacks, on their way to the model: one request
@@ -90,10 +80,7 @@ export class WordingQueue extends JobQueue {
       return await this.addJob(account, tailoringId, dto);
     } catch (error) {
       // The tailoring was deleted between the check and the insert
-      if (
-        error instanceof Prisma.PrismaClientKnownRequestError &&
-        error.code === 'P2003'
-      ) {
+      if (isReferenceGone(error)) {
         return false;
       }
       throw error;
@@ -106,78 +93,75 @@ export class WordingQueue extends JobQueue {
     { updatedAt, answers }: WordAnswersDto,
   ): Promise<boolean> {
     const { userId } = account;
-    return this.prisma.$transaction(
-      async (tx) => {
-        await this.users.lockActive(tx, userId);
-        const tailoring = await tx.job.findFirst({
-          where: {
-            id: tailoringId,
-            createdById: userId,
-            type: JobType.TAILOR,
-            status: JobStatus.DONE,
-            profile: await this.access.tailorable(userId, tx),
-          },
-          select: {
-            result: true,
-            profileDataId: true,
-            profile: { select: { content: true, updatedAt: true } },
-            wording: { select: { id: true, status: true } },
-          },
-        });
-        if (!tailoring?.profile) return false;
-        if (!(await this.entitlements.mayTailor(account, tx))) {
-          throw new ForbiddenException('The company does not offer it');
-        }
-        const { profile, wording } = tailoring;
-        if (profile.updatedAt.getTime() !== new Date(updatedAt).getTime()) {
-          throw conflict('PROFILE_CHANGED', 'The profile was changed since');
-        }
-        if (wording && wording.status !== JobStatus.FAILED) {
-          throw conflict('ANSWERS_WORDED', 'The answers were worded already');
-        }
-        const input: ClaimedWording['input'] = {
-          ...inputOf(
-            answers,
-            tailoring.result as StoredTailoring,
-            profileForModel(profile.content),
-          ),
-          profileUpdatedAt: profile.updatedAt.toISOString(),
-        };
-        // Whose attempt is given back while the model is not paid for
-        let limitsId = SERVICE_LIMITS_ID;
-        let shareOfId: string | undefined;
-        if (wording) {
-          ({ limitsId, shareOfId } = await this.entitlements.spend(
-            tx,
-            account,
-            'aiAttempts',
-          ));
-          await tx.job.deleteMany({ where: { id: wording.id } });
-        }
-        const { refusedUntil } = await this.entitlements.spendServiceWide(
+    return this.prisma.$transaction(async (tx) => {
+      await this.users.lockActive(tx, userId);
+      const tailoring = await tx.job.findFirst({
+        where: {
+          id: tailoringId,
+          createdById: userId,
+          type: JobType.TAILOR,
+          status: JobStatus.DONE,
+          profile: await this.access.tailorable(userId, tx),
+        },
+        select: {
+          result: true,
+          profileDataId: true,
+          profile: { select: { content: true, updatedAt: true } },
+          wording: { select: { id: true, status: true } },
+        },
+      });
+      if (!tailoring?.profile) return false;
+      if (!(await this.entitlements.mayTailor(account, tx))) {
+        throw new ForbiddenException('The company does not offer it');
+      }
+      const { profile, wording } = tailoring;
+      if (profile.updatedAt.getTime() !== new Date(updatedAt).getTime()) {
+        throw conflict('PROFILE_CHANGED', 'The profile was changed since');
+      }
+      if (wording && wording.status !== JobStatus.FAILED) {
+        throw conflict('ANSWERS_WORDED', 'The answers were worded already');
+      }
+      const input: ClaimedWording['input'] = {
+        ...inputOf(
+          answers,
+          tailoring.result as StoredTailoring,
+          profileForModel(profile.content),
+        ),
+        profileUpdatedAt: profile.updatedAt.toISOString(),
+      };
+      // Whose attempt is given back while the model is not paid for
+      let limitsId = SERVICE_LIMITS_ID;
+      let shareOfId: string | undefined;
+      if (wording) {
+        ({ limitsId, shareOfId } = await this.entitlements.spend(
           tx,
+          account,
           'aiAttempts',
-          SERVICE_TAILORINGS,
-        );
-        if (refusedUntil) throw new ServiceLimitReachedException(refusedUntil);
-        await tx.job.create({
-          data: {
-            type: TYPE,
-            createdById: userId,
-            fileName: '',
-            tailoringId,
-            profileDataId: tailoring.profileDataId,
-            input: input as Prisma.InputJsonObject,
-            usePeriodStart: NO_USE,
-            limitsId,
-            shareOfId,
-          },
-          select: { id: true },
-        });
-        return true;
-      },
-      { maxWait: 15_000, timeout: 15_000 },
-    );
+        ));
+        await tx.job.deleteMany({ where: { id: wording.id } });
+      }
+      const { refusedUntil } = await this.entitlements.spendServiceWide(
+        tx,
+        'aiAttempts',
+        SERVICE_TAILORINGS,
+      );
+      if (refusedUntil) throw new ServiceLimitReachedException(refusedUntil);
+      await tx.job.create({
+        data: {
+          type: TYPE,
+          createdById: userId,
+          fileName: '',
+          tailoringId,
+          profileDataId: tailoring.profileDataId,
+          input: input as Prisma.InputJsonObject,
+          usePeriodStart: NO_USE,
+          limitsId,
+          shareOfId,
+        },
+        select: { id: true },
+      });
+      return true;
+    }, JOB_TRANSACTION);
   }
 
   /** How the answers of a tailoring go; the caller checks whose it is. */

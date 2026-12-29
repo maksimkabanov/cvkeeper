@@ -14,18 +14,14 @@ import { EmployeesService } from '../companies/employees.service';
 import { Entitlements } from '../entitlements/entitlements.service';
 import { JobStatus, JobType, Prisma } from '../generated/client';
 import { makeRoom } from '../jobs/job-files';
-import { OVER } from '../jobs/job-queue';
+import { JOB_TRANSACTION, OVER } from '../jobs/job-queue';
 import { PrismaService } from '../prisma.service';
 import { ProfileDataService } from '../profile-data/profile-data.service';
 import type {
   ImportedResumeDto,
   ResumeFileProblemDto,
 } from '../resume-import/dto/resume-import.dto';
-import {
-  ParseQueue,
-  RESULT_KEPT_MS,
-  UPLOAD_TRANSACTION,
-} from '../resume-import/parse-queue';
+import { ParseQueue, RESULT_KEPT_MS } from '../resume-import/parse-queue';
 import { ParseWorker } from '../resume-import/parse-worker';
 import {
   ResumeExtractor,
@@ -193,7 +189,7 @@ export class UploadsService {
         },
         select: { id: true },
       });
-    }, UPLOAD_TRANSACTION);
+    }, JOB_TRANSACTION);
     if (forModel) this.worker.wake();
   }
 

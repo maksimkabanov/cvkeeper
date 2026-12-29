@@ -1,3 +1,4 @@
+import { isJsonObject } from '../json-object';
 type Json = Record<string, unknown>;
 
 /** The sections that help to tailor a resume; `references` name other people. */
@@ -14,18 +15,15 @@ const SECTIONS = [
   'interests',
 ] as const;
 
-const isObject = (value: unknown): value is Json =>
-  typeof value === 'object' && value !== null && !Array.isArray(value);
-
 /**
  * What the model gets of a profile: no name, contacts, photo, links or
  * references. Entries and items of lists all stay, blank ones too, so a path in
  * the answer means the same place in the stored document.
  */
 export function profileForModel(profile: unknown): Json {
-  if (!isObject(profile)) return {};
+  if (!isJsonObject(profile)) return {};
   const result: Json = {};
-  if (isObject(profile.basics)) {
+  if (isJsonObject(profile.basics)) {
     const { label, summary } = profile.basics;
     result.basics = { label, summary };
   }
@@ -33,7 +31,7 @@ export function profileForModel(profile: unknown): Json {
     const entries = profile[section];
     if (!Array.isArray(entries)) continue;
     result[section] = (entries as unknown[]).map((entry) => {
-      if (!isObject(entry)) return entry;
+      if (!isJsonObject(entry)) return entry;
       const { url: _url, ...rest } = entry;
       return rest;
     });

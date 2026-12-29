@@ -1,10 +1,8 @@
+import { isJsonObject } from '../json-object';
 /** Messengers show about two lines of it. */
 const ABOUT_MAX = 200;
 
 type Data = Record<string, unknown>;
-
-const isRecord = (value: unknown): value is Data =>
-  typeof value === 'object' && value !== null && !Array.isArray(value);
 
 /** A text in one line. */
 const text = (value: unknown): string =>
@@ -27,9 +25,9 @@ export function linkPreview(resume: object): {
   about: string;
 } {
   const { basics, skills } = resume as Data;
-  const { name, label, summary } = isRecord(basics) ? basics : {};
+  const { name, label, summary } = isJsonObject(basics) ? basics : {};
   const skillNames = (Array.isArray(skills) ? skills : [])
-    .filter(isRecord)
+    .filter(isJsonObject)
     // As on the card: the skills of a group say more than its name
     .flatMap(({ name, keywords }) => {
       const inGroup = (Array.isArray(keywords) ? keywords : [])

@@ -7,6 +7,7 @@ import { keyedHash } from '../keyed-hash';
 import { MailVia } from '../mail/mail.service';
 import { PrismaService } from '../../prisma.service';
 import { ActiveUser, idsWithLimitsOf, lockUnchangedUser } from '../users';
+import { DAY_MS } from '../../durations';
 
 /** What a code is for; stored in `EmailCode.purpose`. */
 export const EmailCodePurpose = {
@@ -40,7 +41,6 @@ export const EMAIL_CODES_A_DAY = 2000;
  * server.
  */
 export const RESEND_CODES_A_DAY = 90;
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 export const EMAIL_CODE_PATTERN = /^\d{6}$/;
 

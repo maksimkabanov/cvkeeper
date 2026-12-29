@@ -10,8 +10,8 @@ import type { ResumeLookDto } from '../resume-settings/resume-settings.dto';
 import { giveLook } from './chosen-profiles.service';
 import type { ChangedProfilesDto } from './dto/chosen-profiles.dto';
 import type { CompanyLookDto } from './dto/company-look.dto';
-import { lockProfiles } from './lock-profiles';
-import { ProfileDataService, SAVE_WAIT } from './profile-data.service';
+import { lockProfiles, SAVE_WAIT } from './lock-profiles';
+import { ProfileDataService } from './profile-data.service';
 
 /** The look new profiles of a company start with. Its owner decides it. */
 @Injectable()

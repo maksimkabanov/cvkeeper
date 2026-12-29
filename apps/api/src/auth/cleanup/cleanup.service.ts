@@ -8,8 +8,8 @@ import { reportError } from '@repo/error-reporting';
 
 import { dayOf } from '../admin/steps/periods';
 import { PrismaService } from '../../prisma.service';
+import { DAY_MS } from '../../durations';
 
-const DAY_MS = 24 * 60 * 60 * 1000;
 /** How long a new account may wait for its email to be confirmed. */
 const UNVERIFIED_ACCOUNT_TTL_MS = 7 * DAY_MS;
 /**

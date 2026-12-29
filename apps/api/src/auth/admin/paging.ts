@@ -1,6 +1,9 @@
-import { BadRequestException } from '@nestjs/common';
-
-import { ADMIN_PAGE_DEFAULT, AdminPageQueryDto } from './admin.dto';
+import {
+  decodePosition,
+  encodePosition,
+  PAGE_LIMIT_DEFAULT,
+  type PageQueryDto,
+} from '../../pagination/pagination';
 
 /**
  * Position after the last account of a page, in the order of the list:
@@ -8,39 +11,10 @@ import { ADMIN_PAGE_DEFAULT, AdminPageQueryDto } from './admin.dto';
  */
 type Cursor = { createdAt: Date; id: string };
 
-function encodeCursor({ createdAt, id }: Cursor): string {
-  return Buffer.from(JSON.stringify([createdAt.toISOString(), id])).toString(
-    'base64url',
-  );
-}
-
-/** Reads a cursor from the client; a malformed one gets 400. */
-function decodeCursor(cursor: string): Cursor {
-  const invalid = () => new BadRequestException('cursor is not valid');
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(Buffer.from(cursor, 'base64url').toString('utf8'));
-  } catch {
-    throw invalid();
-  }
-  if (
-    !Array.isArray(parsed) ||
-    parsed.length !== 2 ||
-    typeof parsed[0] !== 'string' ||
-    typeof parsed[1] !== 'string' ||
-    parsed[1] === ''
-  ) {
-    throw invalid();
-  }
-  const createdAt = new Date(parsed[0]);
-  if (Number.isNaN(createdAt.getTime())) throw invalid();
-  return { createdAt, id: parsed[1] };
-}
-
 /** What a query of a list needs to read one page. */
-export function pageArgs(query: AdminPageQueryDto) {
-  const limit = query.limit ?? ADMIN_PAGE_DEFAULT;
-  const cursor = query.cursor ? decodeCursor(query.cursor) : undefined;
+export function pageArgs(query: PageQueryDto) {
+  const limit = query.limit ?? PAGE_LIMIT_DEFAULT;
+  const cursor = query.cursor ? decodePosition(query.cursor) : undefined;
   return {
     limit,
     /** One more than asked for: tells whether there is a next page. */
@@ -49,8 +23,8 @@ export function pageArgs(query: AdminPageQueryDto) {
     after: cursor
       ? {
           OR: [
-            { createdAt: { lt: cursor.createdAt } },
-            { createdAt: cursor.createdAt, id: { lt: cursor.id } },
+            { createdAt: { lt: cursor.time } },
+            { createdAt: cursor.time, id: { lt: cursor.id } },
           ],
         }
       : {},
@@ -64,6 +38,9 @@ export function toPage<T extends Cursor>(rows: T[], limit: number) {
   const last = items.at(-1);
   return {
     items,
-    nextCursor: rows.length > limit && last ? encodeCursor(last) : null,
+    nextCursor:
+      rows.length > limit && last
+        ? encodePosition(last.createdAt, last.id)
+        : null,
   };
 }

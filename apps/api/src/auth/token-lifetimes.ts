@@ -1,5 +1,4 @@
-const MINUTE_MS = 60 * 1000;
-const DAY_MS = 24 * 60 * MINUTE_MS;
+import { DAY_MS, MINUTE_MS } from '../durations';
 
 /** Access tokens are short-lived; clients renew them via /api/auth/refresh. */
 export const ACCESS_TOKEN_TTL_MS = 15 * MINUTE_MS;

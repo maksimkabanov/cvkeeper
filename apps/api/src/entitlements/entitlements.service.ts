@@ -8,6 +8,7 @@ import {
 import { companiesOpenTo } from '../companies/companies-enabled';
 import type { Prisma } from '../generated/client';
 import { PrismaService } from '../prisma.service';
+import { DAY_MS } from '../durations';
 import { heldPlans, HeldPlans } from './held-plans';
 import { LimitReachedDto, LimitReachedException } from './limit-reached';
 import { nameKey } from './person-name';
@@ -28,8 +29,6 @@ type StockTables = Pick<
   Prisma.TransactionClient,
   'profileData' | 'resumeLink' | 'user'
 >;
-
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 /**
  * A counted use, kept to give it back if what it paid for fails. `limitsId`

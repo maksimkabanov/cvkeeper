@@ -1,10 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import type { FlowMetric } from '../entitlements/plans';
 import { PrismaService } from '../prisma.service';
+import { DAY_MS } from '../durations';
 
 const IMPORT: FlowMetric = 'parses';
 const PRINT: FlowMetric = 'prints';
-const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+const WEEK_MS = 7 * DAY_MS;
 
 type AccountOfGroup = {
   /** What the answer is added up by. */

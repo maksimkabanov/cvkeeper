@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 
+import { isDuplicate } from '../../prisma-errors';
 import { PrismaService } from '../../prisma.service';
 import { storableText } from '../../storable-text';
 import { NAME_MAX_LENGTH } from '../dto/auth.dto';
@@ -11,7 +12,6 @@ import {
   type ActiveUser,
   asActive,
   inheritedByEmail,
-  isDuplicate,
   lockActiveUser,
 } from '../users';
 import type { GoogleIdentity } from './google.client';
