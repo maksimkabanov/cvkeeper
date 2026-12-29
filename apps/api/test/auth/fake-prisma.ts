@@ -303,6 +303,7 @@ export function createFakePrisma() {
         'resumeLink',
         'job',
         'userPreferences',
+        'vacancy',
         'skillGroup',
         'personSkill',
         'profileRevision',

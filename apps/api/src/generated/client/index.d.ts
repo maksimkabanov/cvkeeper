@@ -147,6 +147,17 @@ export type PageTicket = $Result.DefaultSelection<Prisma.$PageTicketPayload>
  */
 export type Job = $Result.DefaultSelection<Prisma.$JobPayload>
 /**
+ * Model Vacancy
+ * A vacancy somebody has tailored a profile to or asked a letter for, kept until
+ * they delete it. Only they see it, also in a company.
+ */
+export type Vacancy = $Result.DefaultSelection<Prisma.$VacancyPayload>
+/**
+ * Model VacancyProfile
+ * A profile into which the edits for a vacancy were saved: a copy or the same one.
+ */
+export type VacancyProfile = $Result.DefaultSelection<Prisma.$VacancyProfilePayload>
+/**
  * Model Account
  * An account. A deleted one keeps only its row, marked with `deletedAt`: name,
  * email and password are cleared, so it can no longer be found or signed in
@@ -792,6 +803,26 @@ export class PrismaClient<
   get job(): Prisma.JobDelegate<ExtArgs, ClientOptions>;
 
   /**
+   * `prisma.vacancy`: Exposes CRUD operations for the **Vacancy** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more Vacancies
+    * const vacancies = await prisma.vacancy.findMany()
+    * ```
+    */
+  get vacancy(): Prisma.VacancyDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.vacancyProfile`: Exposes CRUD operations for the **VacancyProfile** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more VacancyProfiles
+    * const vacancyProfiles = await prisma.vacancyProfile.findMany()
+    * ```
+    */
+  get vacancyProfile(): Prisma.VacancyProfileDelegate<ExtArgs, ClientOptions>;
+
+  /**
    * `prisma.account`: Exposes CRUD operations for the **Account** model.
     * Example usage:
     * ```ts
@@ -1369,6 +1400,8 @@ export namespace Prisma {
     OfferPerson: 'OfferPerson',
     PageTicket: 'PageTicket',
     Job: 'Job',
+    Vacancy: 'Vacancy',
+    VacancyProfile: 'VacancyProfile',
     Account: 'Account',
     CompanyInvitation: 'CompanyInvitation',
     UnconfirmedAccounts: 'UnconfirmedAccounts',
@@ -1395,7 +1428,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "organization" | "organizationBrand" | "clientName" | "employee" | "organizationManager" | "userPreferences" | "personSkill" | "skillGroup" | "skillInGroup" | "usageCounter" | "siteCount" | "profileData" | "searchedProfile" | "profileRevision" | "profileDraft" | "notification" | "resumeLink" | "offer" | "offerPerson" | "pageTicket" | "job" | "account" | "companyInvitation" | "unconfirmedAccounts" | "refreshToken" | "emailCode" | "accountPlan" | "planInvitation" | "planInvitationUse" | "planRequest" | "businessRequest" | "feedback"
+      modelProps: "user" | "organization" | "organizationBrand" | "clientName" | "employee" | "organizationManager" | "userPreferences" | "personSkill" | "skillGroup" | "skillInGroup" | "usageCounter" | "siteCount" | "profileData" | "searchedProfile" | "profileRevision" | "profileDraft" | "notification" | "resumeLink" | "offer" | "offerPerson" | "pageTicket" | "job" | "vacancy" | "vacancyProfile" | "account" | "companyInvitation" | "unconfirmedAccounts" | "refreshToken" | "emailCode" | "accountPlan" | "planInvitation" | "planInvitationUse" | "planRequest" | "businessRequest" | "feedback"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -3027,6 +3060,154 @@ export namespace Prisma {
           }
         }
       }
+      Vacancy: {
+        payload: Prisma.$VacancyPayload<ExtArgs>
+        fields: Prisma.VacancyFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.VacancyFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$VacancyPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.VacancyFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$VacancyPayload>
+          }
+          findFirst: {
+            args: Prisma.VacancyFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$VacancyPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.VacancyFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$VacancyPayload>
+          }
+          findMany: {
+            args: Prisma.VacancyFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$VacancyPayload>[]
+          }
+          create: {
+            args: Prisma.VacancyCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$VacancyPayload>
+          }
+          createMany: {
+            args: Prisma.VacancyCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.VacancyCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$VacancyPayload>[]
+          }
+          delete: {
+            args: Prisma.VacancyDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$VacancyPayload>
+          }
+          update: {
+            args: Prisma.VacancyUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$VacancyPayload>
+          }
+          deleteMany: {
+            args: Prisma.VacancyDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.VacancyUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.VacancyUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$VacancyPayload>[]
+          }
+          upsert: {
+            args: Prisma.VacancyUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$VacancyPayload>
+          }
+          aggregate: {
+            args: Prisma.VacancyAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateVacancy>
+          }
+          groupBy: {
+            args: Prisma.VacancyGroupByArgs<ExtArgs>
+            result: $Utils.Optional<VacancyGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.VacancyCountArgs<ExtArgs>
+            result: $Utils.Optional<VacancyCountAggregateOutputType> | number
+          }
+        }
+      }
+      VacancyProfile: {
+        payload: Prisma.$VacancyProfilePayload<ExtArgs>
+        fields: Prisma.VacancyProfileFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.VacancyProfileFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$VacancyProfilePayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.VacancyProfileFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$VacancyProfilePayload>
+          }
+          findFirst: {
+            args: Prisma.VacancyProfileFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$VacancyProfilePayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.VacancyProfileFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$VacancyProfilePayload>
+          }
+          findMany: {
+            args: Prisma.VacancyProfileFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$VacancyProfilePayload>[]
+          }
+          create: {
+            args: Prisma.VacancyProfileCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$VacancyProfilePayload>
+          }
+          createMany: {
+            args: Prisma.VacancyProfileCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.VacancyProfileCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$VacancyProfilePayload>[]
+          }
+          delete: {
+            args: Prisma.VacancyProfileDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$VacancyProfilePayload>
+          }
+          update: {
+            args: Prisma.VacancyProfileUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$VacancyProfilePayload>
+          }
+          deleteMany: {
+            args: Prisma.VacancyProfileDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.VacancyProfileUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.VacancyProfileUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$VacancyProfilePayload>[]
+          }
+          upsert: {
+            args: Prisma.VacancyProfileUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$VacancyProfilePayload>
+          }
+          aggregate: {
+            args: Prisma.VacancyProfileAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateVacancyProfile>
+          }
+          groupBy: {
+            args: Prisma.VacancyProfileGroupByArgs<ExtArgs>
+            result: $Utils.Optional<VacancyProfileGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.VacancyProfileCountArgs<ExtArgs>
+            result: $Utils.Optional<VacancyProfileCountAggregateOutputType> | number
+          }
+        }
+      }
       Account: {
         payload: Prisma.$AccountPayload<ExtArgs>
         fields: Prisma.AccountFieldRefs
@@ -3986,6 +4167,8 @@ export namespace Prisma {
     offerPerson?: OfferPersonOmit
     pageTicket?: PageTicketOmit
     job?: JobOmit
+    vacancy?: VacancyOmit
+    vacancyProfile?: VacancyProfileOmit
     account?: AccountOmit
     companyInvitation?: CompanyInvitationOmit
     unconfirmedAccounts?: UnconfirmedAccountsOmit
@@ -4085,6 +4268,7 @@ export namespace Prisma {
     notifications: number
     skills: number
     skillGroups: number
+    vacancies: number
   }
 
   export type UserCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -4096,6 +4280,7 @@ export namespace Prisma {
     notifications?: boolean | UserCountOutputTypeCountNotificationsArgs
     skills?: boolean | UserCountOutputTypeCountSkillsArgs
     skillGroups?: boolean | UserCountOutputTypeCountSkillGroupsArgs
+    vacancies?: boolean | UserCountOutputTypeCountVacanciesArgs
   }
 
   // Custom InputTypes
@@ -4163,6 +4348,13 @@ export namespace Prisma {
    */
   export type UserCountOutputTypeCountSkillGroupsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: SkillGroupWhereInput
+  }
+
+  /**
+   * UserCountOutputType without action
+   */
+  export type UserCountOutputTypeCountVacanciesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: VacancyWhereInput
   }
 
 
@@ -4372,6 +4564,7 @@ export namespace Prisma {
     offered: number
     notifications: number
     basedDrafts: number
+    vacancies: number
   }
 
   export type ProfileDataCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -4380,6 +4573,7 @@ export namespace Prisma {
     offered?: boolean | ProfileDataCountOutputTypeCountOfferedArgs
     notifications?: boolean | ProfileDataCountOutputTypeCountNotificationsArgs
     basedDrafts?: boolean | ProfileDataCountOutputTypeCountBasedDraftsArgs
+    vacancies?: boolean | ProfileDataCountOutputTypeCountVacanciesArgs
   }
 
   // Custom InputTypes
@@ -4426,6 +4620,13 @@ export namespace Prisma {
    */
   export type ProfileDataCountOutputTypeCountBasedDraftsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: ProfileDraftWhereInput
+  }
+
+  /**
+   * ProfileDataCountOutputType without action
+   */
+  export type ProfileDataCountOutputTypeCountVacanciesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: VacancyProfileWhereInput
   }
 
 
@@ -4568,6 +4769,46 @@ export namespace Prisma {
    */
   export type OfferPersonCountOutputTypeCountJobsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: JobWhereInput
+  }
+
+
+  /**
+   * Count Type VacancyCountOutputType
+   */
+
+  export type VacancyCountOutputType = {
+    jobs: number
+    profiles: number
+  }
+
+  export type VacancyCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    jobs?: boolean | VacancyCountOutputTypeCountJobsArgs
+    profiles?: boolean | VacancyCountOutputTypeCountProfilesArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * VacancyCountOutputType without action
+   */
+  export type VacancyCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the VacancyCountOutputType
+     */
+    select?: VacancyCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * VacancyCountOutputType without action
+   */
+  export type VacancyCountOutputTypeCountJobsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: JobWhereInput
+  }
+
+  /**
+   * VacancyCountOutputType without action
+   */
+  export type VacancyCountOutputTypeCountProfilesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: VacancyProfileWhereInput
   }
 
 
@@ -4759,6 +5000,7 @@ export namespace Prisma {
     notifications?: boolean | User$notificationsArgs<ExtArgs>
     skills?: boolean | User$skillsArgs<ExtArgs>
     skillGroups?: boolean | User$skillGroupsArgs<ExtArgs>
+    vacancies?: boolean | User$vacanciesArgs<ExtArgs>
     _count?: boolean | UserCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["user"]>
 
@@ -4805,6 +5047,7 @@ export namespace Prisma {
     notifications?: boolean | User$notificationsArgs<ExtArgs>
     skills?: boolean | User$skillsArgs<ExtArgs>
     skillGroups?: boolean | User$skillGroupsArgs<ExtArgs>
+    vacancies?: boolean | User$vacanciesArgs<ExtArgs>
     _count?: boolean | UserCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type UserIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -4829,6 +5072,7 @@ export namespace Prisma {
       notifications: Prisma.$NotificationPayload<ExtArgs>[]
       skills: Prisma.$PersonSkillPayload<ExtArgs>[]
       skillGroups: Prisma.$SkillGroupPayload<ExtArgs>[]
+      vacancies: Prisma.$VacancyPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       /**
@@ -5257,6 +5501,7 @@ export namespace Prisma {
     notifications<T extends User$notificationsArgs<ExtArgs> = {}>(args?: Subset<T, User$notificationsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$NotificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     skills<T extends User$skillsArgs<ExtArgs> = {}>(args?: Subset<T, User$skillsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PersonSkillPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     skillGroups<T extends User$skillGroupsArgs<ExtArgs> = {}>(args?: Subset<T, User$skillGroupsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SkillGroupPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    vacancies<T extends User$vacanciesArgs<ExtArgs> = {}>(args?: Subset<T, User$vacanciesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$VacancyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -5958,6 +6203,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: SkillGroupScalarFieldEnum | SkillGroupScalarFieldEnum[]
+  }
+
+  /**
+   * User.vacancies
+   */
+  export type User$vacanciesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Vacancy
+     */
+    select?: VacancySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Vacancy
+     */
+    omit?: VacancyOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VacancyInclude<ExtArgs> | null
+    where?: VacancyWhereInput
+    orderBy?: VacancyOrderByWithRelationInput | VacancyOrderByWithRelationInput[]
+    cursor?: VacancyWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: VacancyScalarFieldEnum | VacancyScalarFieldEnum[]
   }
 
   /**
@@ -18416,6 +18685,7 @@ export namespace Prisma {
     notifications?: boolean | ProfileData$notificationsArgs<ExtArgs>
     searched?: boolean | ProfileData$searchedArgs<ExtArgs>
     basedDrafts?: boolean | ProfileData$basedDraftsArgs<ExtArgs>
+    vacancies?: boolean | ProfileData$vacanciesArgs<ExtArgs>
     _count?: boolean | ProfileDataCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["profileData"]>
 
@@ -18485,6 +18755,7 @@ export namespace Prisma {
     notifications?: boolean | ProfileData$notificationsArgs<ExtArgs>
     searched?: boolean | ProfileData$searchedArgs<ExtArgs>
     basedDrafts?: boolean | ProfileData$basedDraftsArgs<ExtArgs>
+    vacancies?: boolean | ProfileData$vacanciesArgs<ExtArgs>
     _count?: boolean | ProfileDataCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type ProfileDataIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -18511,6 +18782,7 @@ export namespace Prisma {
       notifications: Prisma.$NotificationPayload<ExtArgs>[]
       searched: Prisma.$SearchedProfilePayload<ExtArgs> | null
       basedDrafts: Prisma.$ProfileDraftPayload<ExtArgs>[]
+      vacancies: Prisma.$VacancyProfilePayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -18954,6 +19226,7 @@ export namespace Prisma {
     notifications<T extends ProfileData$notificationsArgs<ExtArgs> = {}>(args?: Subset<T, ProfileData$notificationsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$NotificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     searched<T extends ProfileData$searchedArgs<ExtArgs> = {}>(args?: Subset<T, ProfileData$searchedArgs<ExtArgs>>): Prisma__SearchedProfileClient<$Result.GetResult<Prisma.$SearchedProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     basedDrafts<T extends ProfileData$basedDraftsArgs<ExtArgs> = {}>(args?: Subset<T, ProfileData$basedDraftsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ProfileDraftPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    vacancies<T extends ProfileData$vacanciesArgs<ExtArgs> = {}>(args?: Subset<T, ProfileData$vacanciesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$VacancyProfilePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -19590,6 +19863,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: ProfileDraftScalarFieldEnum | ProfileDraftScalarFieldEnum[]
+  }
+
+  /**
+   * ProfileData.vacancies
+   */
+  export type ProfileData$vacanciesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the VacancyProfile
+     */
+    select?: VacancyProfileSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the VacancyProfile
+     */
+    omit?: VacancyProfileOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VacancyProfileInclude<ExtArgs> | null
+    where?: VacancyProfileWhereInput
+    orderBy?: VacancyProfileOrderByWithRelationInput | VacancyProfileOrderByWithRelationInput[]
+    cursor?: VacancyProfileWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: VacancyProfileScalarFieldEnum | VacancyProfileScalarFieldEnum[]
   }
 
   /**
@@ -29259,6 +29556,7 @@ export namespace Prisma {
     contentHash: string | null
     profileDataId: string | null
     tailoringId: string | null
+    vacancyId: string | null
     createdById: string | null
     organizationId: string | null
     createdAt: Date | null
@@ -29288,6 +29586,7 @@ export namespace Prisma {
     contentHash: string | null
     profileDataId: string | null
     tailoringId: string | null
+    vacancyId: string | null
     createdById: string | null
     organizationId: string | null
     createdAt: Date | null
@@ -29319,6 +29618,7 @@ export namespace Prisma {
     contentHash: number
     profileDataId: number
     tailoringId: number
+    vacancyId: number
     createdById: number
     organizationId: number
     createdAt: number
@@ -29358,6 +29658,7 @@ export namespace Prisma {
     contentHash?: true
     profileDataId?: true
     tailoringId?: true
+    vacancyId?: true
     createdById?: true
     organizationId?: true
     createdAt?: true
@@ -29387,6 +29688,7 @@ export namespace Prisma {
     contentHash?: true
     profileDataId?: true
     tailoringId?: true
+    vacancyId?: true
     createdById?: true
     organizationId?: true
     createdAt?: true
@@ -29418,6 +29720,7 @@ export namespace Prisma {
     contentHash?: true
     profileDataId?: true
     tailoringId?: true
+    vacancyId?: true
     createdById?: true
     organizationId?: true
     createdAt?: true
@@ -29536,6 +29839,7 @@ export namespace Prisma {
     contentHash: string | null
     profileDataId: string | null
     tailoringId: string | null
+    vacancyId: string | null
     createdById: string
     organizationId: string | null
     createdAt: Date
@@ -29586,6 +29890,7 @@ export namespace Prisma {
     contentHash?: boolean
     profileDataId?: boolean
     tailoringId?: boolean
+    vacancyId?: boolean
     createdById?: boolean
     organizationId?: boolean
     createdAt?: boolean
@@ -29600,6 +29905,7 @@ export namespace Prisma {
     profile?: boolean | Job$profileArgs<ExtArgs>
     tailoring?: boolean | Job$tailoringArgs<ExtArgs>
     wording?: boolean | Job$wordingArgs<ExtArgs>
+    vacancy?: boolean | Job$vacancyArgs<ExtArgs>
   }, ExtArgs["result"]["job"]>
 
   export type JobSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -29624,6 +29930,7 @@ export namespace Prisma {
     contentHash?: boolean
     profileDataId?: boolean
     tailoringId?: boolean
+    vacancyId?: boolean
     createdById?: boolean
     organizationId?: boolean
     createdAt?: boolean
@@ -29637,6 +29944,7 @@ export namespace Prisma {
     offerPerson?: boolean | Job$offerPersonArgs<ExtArgs>
     profile?: boolean | Job$profileArgs<ExtArgs>
     tailoring?: boolean | Job$tailoringArgs<ExtArgs>
+    vacancy?: boolean | Job$vacancyArgs<ExtArgs>
   }, ExtArgs["result"]["job"]>
 
   export type JobSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -29661,6 +29969,7 @@ export namespace Prisma {
     contentHash?: boolean
     profileDataId?: boolean
     tailoringId?: boolean
+    vacancyId?: boolean
     createdById?: boolean
     organizationId?: boolean
     createdAt?: boolean
@@ -29674,6 +29983,7 @@ export namespace Prisma {
     offerPerson?: boolean | Job$offerPersonArgs<ExtArgs>
     profile?: boolean | Job$profileArgs<ExtArgs>
     tailoring?: boolean | Job$tailoringArgs<ExtArgs>
+    vacancy?: boolean | Job$vacancyArgs<ExtArgs>
   }, ExtArgs["result"]["job"]>
 
   export type JobSelectScalar = {
@@ -29698,6 +30008,7 @@ export namespace Prisma {
     contentHash?: boolean
     profileDataId?: boolean
     tailoringId?: boolean
+    vacancyId?: boolean
     createdById?: boolean
     organizationId?: boolean
     createdAt?: boolean
@@ -29707,7 +30018,7 @@ export namespace Prisma {
     seenAt?: boolean
   }
 
-  export type JobOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "type" | "status" | "fileName" | "file" | "input" | "result" | "pdf" | "problem" | "usePeriodStart" | "limitsId" | "shareOfId" | "attempts" | "lockedUntil" | "keptUntil" | "linkId" | "offerPersonId" | "page" | "contentHash" | "profileDataId" | "tailoringId" | "createdById" | "organizationId" | "createdAt" | "startedAt" | "finishedAt" | "usedAt" | "seenAt", ExtArgs["result"]["job"]>
+  export type JobOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "type" | "status" | "fileName" | "file" | "input" | "result" | "pdf" | "problem" | "usePeriodStart" | "limitsId" | "shareOfId" | "attempts" | "lockedUntil" | "keptUntil" | "linkId" | "offerPersonId" | "page" | "contentHash" | "profileDataId" | "tailoringId" | "vacancyId" | "createdById" | "organizationId" | "createdAt" | "startedAt" | "finishedAt" | "usedAt" | "seenAt", ExtArgs["result"]["job"]>
   export type JobInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     createdBy?: boolean | UserDefaultArgs<ExtArgs>
     organization?: boolean | Job$organizationArgs<ExtArgs>
@@ -29716,6 +30027,7 @@ export namespace Prisma {
     profile?: boolean | Job$profileArgs<ExtArgs>
     tailoring?: boolean | Job$tailoringArgs<ExtArgs>
     wording?: boolean | Job$wordingArgs<ExtArgs>
+    vacancy?: boolean | Job$vacancyArgs<ExtArgs>
   }
   export type JobIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     createdBy?: boolean | UserDefaultArgs<ExtArgs>
@@ -29724,6 +30036,7 @@ export namespace Prisma {
     offerPerson?: boolean | Job$offerPersonArgs<ExtArgs>
     profile?: boolean | Job$profileArgs<ExtArgs>
     tailoring?: boolean | Job$tailoringArgs<ExtArgs>
+    vacancy?: boolean | Job$vacancyArgs<ExtArgs>
   }
   export type JobIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     createdBy?: boolean | UserDefaultArgs<ExtArgs>
@@ -29732,6 +30045,7 @@ export namespace Prisma {
     offerPerson?: boolean | Job$offerPersonArgs<ExtArgs>
     profile?: boolean | Job$profileArgs<ExtArgs>
     tailoring?: boolean | Job$tailoringArgs<ExtArgs>
+    vacancy?: boolean | Job$vacancyArgs<ExtArgs>
   }
 
   export type $JobPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -29744,6 +30058,7 @@ export namespace Prisma {
       profile: Prisma.$ProfileDataPayload<ExtArgs> | null
       tailoring: Prisma.$JobPayload<ExtArgs> | null
       wording: Prisma.$JobPayload<ExtArgs> | null
+      vacancy: Prisma.$VacancyPayload<ExtArgs> | null
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -29828,6 +30143,10 @@ export namespace Prisma {
        * Of a WORD_ANSWERS: its TAILOR, which has one at most and takes it along.
        */
       tailoringId: string | null
+      /**
+       * Of a TAILOR or a LETTER that is done: what it was made for.
+       */
+      vacancyId: string | null
       createdById: string
       /**
        * Of a PARSE from an upload of many files: the company, whose managers
@@ -30251,6 +30570,7 @@ export namespace Prisma {
     profile<T extends Job$profileArgs<ExtArgs> = {}>(args?: Subset<T, Job$profileArgs<ExtArgs>>): Prisma__ProfileDataClient<$Result.GetResult<Prisma.$ProfileDataPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     tailoring<T extends Job$tailoringArgs<ExtArgs> = {}>(args?: Subset<T, Job$tailoringArgs<ExtArgs>>): Prisma__JobClient<$Result.GetResult<Prisma.$JobPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     wording<T extends Job$wordingArgs<ExtArgs> = {}>(args?: Subset<T, Job$wordingArgs<ExtArgs>>): Prisma__JobClient<$Result.GetResult<Prisma.$JobPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    vacancy<T extends Job$vacancyArgs<ExtArgs> = {}>(args?: Subset<T, Job$vacancyArgs<ExtArgs>>): Prisma__VacancyClient<$Result.GetResult<Prisma.$VacancyPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -30301,6 +30621,7 @@ export namespace Prisma {
     readonly contentHash: FieldRef<"Job", 'String'>
     readonly profileDataId: FieldRef<"Job", 'String'>
     readonly tailoringId: FieldRef<"Job", 'String'>
+    readonly vacancyId: FieldRef<"Job", 'String'>
     readonly createdById: FieldRef<"Job", 'String'>
     readonly organizationId: FieldRef<"Job", 'String'>
     readonly createdAt: FieldRef<"Job", 'DateTime'>
@@ -30823,6 +31144,25 @@ export namespace Prisma {
   }
 
   /**
+   * Job.vacancy
+   */
+  export type Job$vacancyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Vacancy
+     */
+    select?: VacancySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Vacancy
+     */
+    omit?: VacancyOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VacancyInclude<ExtArgs> | null
+    where?: VacancyWhereInput
+  }
+
+  /**
    * Job without action
    */
   export type JobDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -30838,6 +31178,2220 @@ export namespace Prisma {
      * Choose, which related nodes to fetch as well
      */
     include?: JobInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model Vacancy
+   */
+
+  export type AggregateVacancy = {
+    _count: VacancyCountAggregateOutputType | null
+    _min: VacancyMinAggregateOutputType | null
+    _max: VacancyMaxAggregateOutputType | null
+  }
+
+  export type VacancyMinAggregateOutputType = {
+    id: string | null
+    userId: string | null
+    hash: string | null
+    text: string | null
+    title: string | null
+    company: string | null
+    createdAt: Date | null
+    usedAt: Date | null
+  }
+
+  export type VacancyMaxAggregateOutputType = {
+    id: string | null
+    userId: string | null
+    hash: string | null
+    text: string | null
+    title: string | null
+    company: string | null
+    createdAt: Date | null
+    usedAt: Date | null
+  }
+
+  export type VacancyCountAggregateOutputType = {
+    id: number
+    userId: number
+    hash: number
+    text: number
+    title: number
+    company: number
+    createdAt: number
+    usedAt: number
+    _all: number
+  }
+
+
+  export type VacancyMinAggregateInputType = {
+    id?: true
+    userId?: true
+    hash?: true
+    text?: true
+    title?: true
+    company?: true
+    createdAt?: true
+    usedAt?: true
+  }
+
+  export type VacancyMaxAggregateInputType = {
+    id?: true
+    userId?: true
+    hash?: true
+    text?: true
+    title?: true
+    company?: true
+    createdAt?: true
+    usedAt?: true
+  }
+
+  export type VacancyCountAggregateInputType = {
+    id?: true
+    userId?: true
+    hash?: true
+    text?: true
+    title?: true
+    company?: true
+    createdAt?: true
+    usedAt?: true
+    _all?: true
+  }
+
+  export type VacancyAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which Vacancy to aggregate.
+     */
+    where?: VacancyWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Vacancies to fetch.
+     */
+    orderBy?: VacancyOrderByWithRelationInput | VacancyOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: VacancyWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Vacancies from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Vacancies.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned Vacancies
+    **/
+    _count?: true | VacancyCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: VacancyMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: VacancyMaxAggregateInputType
+  }
+
+  export type GetVacancyAggregateType<T extends VacancyAggregateArgs> = {
+        [P in keyof T & keyof AggregateVacancy]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateVacancy[P]>
+      : GetScalarType<T[P], AggregateVacancy[P]>
+  }
+
+
+
+
+  export type VacancyGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: VacancyWhereInput
+    orderBy?: VacancyOrderByWithAggregationInput | VacancyOrderByWithAggregationInput[]
+    by: VacancyScalarFieldEnum[] | VacancyScalarFieldEnum
+    having?: VacancyScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: VacancyCountAggregateInputType | true
+    _min?: VacancyMinAggregateInputType
+    _max?: VacancyMaxAggregateInputType
+  }
+
+  export type VacancyGroupByOutputType = {
+    id: string
+    userId: string
+    hash: string
+    text: string
+    title: string
+    company: string
+    createdAt: Date
+    usedAt: Date
+    _count: VacancyCountAggregateOutputType | null
+    _min: VacancyMinAggregateOutputType | null
+    _max: VacancyMaxAggregateOutputType | null
+  }
+
+  type GetVacancyGroupByPayload<T extends VacancyGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<VacancyGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof VacancyGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], VacancyGroupByOutputType[P]>
+            : GetScalarType<T[P], VacancyGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type VacancySelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    userId?: boolean
+    hash?: boolean
+    text?: boolean
+    title?: boolean
+    company?: boolean
+    createdAt?: boolean
+    usedAt?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
+    jobs?: boolean | Vacancy$jobsArgs<ExtArgs>
+    profiles?: boolean | Vacancy$profilesArgs<ExtArgs>
+    _count?: boolean | VacancyCountOutputTypeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["vacancy"]>
+
+  export type VacancySelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    userId?: boolean
+    hash?: boolean
+    text?: boolean
+    title?: boolean
+    company?: boolean
+    createdAt?: boolean
+    usedAt?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["vacancy"]>
+
+  export type VacancySelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    userId?: boolean
+    hash?: boolean
+    text?: boolean
+    title?: boolean
+    company?: boolean
+    createdAt?: boolean
+    usedAt?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["vacancy"]>
+
+  export type VacancySelectScalar = {
+    id?: boolean
+    userId?: boolean
+    hash?: boolean
+    text?: boolean
+    title?: boolean
+    company?: boolean
+    createdAt?: boolean
+    usedAt?: boolean
+  }
+
+  export type VacancyOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "hash" | "text" | "title" | "company" | "createdAt" | "usedAt", ExtArgs["result"]["vacancy"]>
+  export type VacancyInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | UserDefaultArgs<ExtArgs>
+    jobs?: boolean | Vacancy$jobsArgs<ExtArgs>
+    profiles?: boolean | Vacancy$profilesArgs<ExtArgs>
+    _count?: boolean | VacancyCountOutputTypeDefaultArgs<ExtArgs>
+  }
+  export type VacancyIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }
+  export type VacancyIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }
+
+  export type $VacancyPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "Vacancy"
+    objects: {
+      user: Prisma.$UserPayload<ExtArgs>
+      jobs: Prisma.$JobPayload<ExtArgs>[]
+      profiles: Prisma.$VacancyProfilePayload<ExtArgs>[]
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      userId: string
+      /**
+       * Of `text`, so that the same vacancy is there once, see `vacancyHash`.
+       */
+      hash: string
+      text: string
+      /**
+       * As the model read them; may be empty.
+       */
+      title: string
+      company: string
+      createdAt: Date
+      /**
+       * When edits or a letter were last made for it: the order of the list.
+       */
+      usedAt: Date
+    }, ExtArgs["result"]["vacancy"]>
+    composites: {}
+  }
+
+  type VacancyGetPayload<S extends boolean | null | undefined | VacancyDefaultArgs> = $Result.GetResult<Prisma.$VacancyPayload, S>
+
+  type VacancyCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<VacancyFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: VacancyCountAggregateInputType | true
+    }
+
+  export interface VacancyDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['Vacancy'], meta: { name: 'Vacancy' } }
+    /**
+     * Find zero or one Vacancy that matches the filter.
+     * @param {VacancyFindUniqueArgs} args - Arguments to find a Vacancy
+     * @example
+     * // Get one Vacancy
+     * const vacancy = await prisma.vacancy.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends VacancyFindUniqueArgs>(args: SelectSubset<T, VacancyFindUniqueArgs<ExtArgs>>): Prisma__VacancyClient<$Result.GetResult<Prisma.$VacancyPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one Vacancy that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {VacancyFindUniqueOrThrowArgs} args - Arguments to find a Vacancy
+     * @example
+     * // Get one Vacancy
+     * const vacancy = await prisma.vacancy.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends VacancyFindUniqueOrThrowArgs>(args: SelectSubset<T, VacancyFindUniqueOrThrowArgs<ExtArgs>>): Prisma__VacancyClient<$Result.GetResult<Prisma.$VacancyPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first Vacancy that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {VacancyFindFirstArgs} args - Arguments to find a Vacancy
+     * @example
+     * // Get one Vacancy
+     * const vacancy = await prisma.vacancy.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends VacancyFindFirstArgs>(args?: SelectSubset<T, VacancyFindFirstArgs<ExtArgs>>): Prisma__VacancyClient<$Result.GetResult<Prisma.$VacancyPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first Vacancy that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {VacancyFindFirstOrThrowArgs} args - Arguments to find a Vacancy
+     * @example
+     * // Get one Vacancy
+     * const vacancy = await prisma.vacancy.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends VacancyFindFirstOrThrowArgs>(args?: SelectSubset<T, VacancyFindFirstOrThrowArgs<ExtArgs>>): Prisma__VacancyClient<$Result.GetResult<Prisma.$VacancyPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more Vacancies that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {VacancyFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all Vacancies
+     * const vacancies = await prisma.vacancy.findMany()
+     * 
+     * // Get first 10 Vacancies
+     * const vacancies = await prisma.vacancy.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const vacancyWithIdOnly = await prisma.vacancy.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends VacancyFindManyArgs>(args?: SelectSubset<T, VacancyFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$VacancyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a Vacancy.
+     * @param {VacancyCreateArgs} args - Arguments to create a Vacancy.
+     * @example
+     * // Create one Vacancy
+     * const Vacancy = await prisma.vacancy.create({
+     *   data: {
+     *     // ... data to create a Vacancy
+     *   }
+     * })
+     * 
+     */
+    create<T extends VacancyCreateArgs>(args: SelectSubset<T, VacancyCreateArgs<ExtArgs>>): Prisma__VacancyClient<$Result.GetResult<Prisma.$VacancyPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many Vacancies.
+     * @param {VacancyCreateManyArgs} args - Arguments to create many Vacancies.
+     * @example
+     * // Create many Vacancies
+     * const vacancy = await prisma.vacancy.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends VacancyCreateManyArgs>(args?: SelectSubset<T, VacancyCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many Vacancies and returns the data saved in the database.
+     * @param {VacancyCreateManyAndReturnArgs} args - Arguments to create many Vacancies.
+     * @example
+     * // Create many Vacancies
+     * const vacancy = await prisma.vacancy.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many Vacancies and only return the `id`
+     * const vacancyWithIdOnly = await prisma.vacancy.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends VacancyCreateManyAndReturnArgs>(args?: SelectSubset<T, VacancyCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$VacancyPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a Vacancy.
+     * @param {VacancyDeleteArgs} args - Arguments to delete one Vacancy.
+     * @example
+     * // Delete one Vacancy
+     * const Vacancy = await prisma.vacancy.delete({
+     *   where: {
+     *     // ... filter to delete one Vacancy
+     *   }
+     * })
+     * 
+     */
+    delete<T extends VacancyDeleteArgs>(args: SelectSubset<T, VacancyDeleteArgs<ExtArgs>>): Prisma__VacancyClient<$Result.GetResult<Prisma.$VacancyPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one Vacancy.
+     * @param {VacancyUpdateArgs} args - Arguments to update one Vacancy.
+     * @example
+     * // Update one Vacancy
+     * const vacancy = await prisma.vacancy.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends VacancyUpdateArgs>(args: SelectSubset<T, VacancyUpdateArgs<ExtArgs>>): Prisma__VacancyClient<$Result.GetResult<Prisma.$VacancyPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more Vacancies.
+     * @param {VacancyDeleteManyArgs} args - Arguments to filter Vacancies to delete.
+     * @example
+     * // Delete a few Vacancies
+     * const { count } = await prisma.vacancy.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends VacancyDeleteManyArgs>(args?: SelectSubset<T, VacancyDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more Vacancies.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {VacancyUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many Vacancies
+     * const vacancy = await prisma.vacancy.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends VacancyUpdateManyArgs>(args: SelectSubset<T, VacancyUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more Vacancies and returns the data updated in the database.
+     * @param {VacancyUpdateManyAndReturnArgs} args - Arguments to update many Vacancies.
+     * @example
+     * // Update many Vacancies
+     * const vacancy = await prisma.vacancy.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more Vacancies and only return the `id`
+     * const vacancyWithIdOnly = await prisma.vacancy.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends VacancyUpdateManyAndReturnArgs>(args: SelectSubset<T, VacancyUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$VacancyPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one Vacancy.
+     * @param {VacancyUpsertArgs} args - Arguments to update or create a Vacancy.
+     * @example
+     * // Update or create a Vacancy
+     * const vacancy = await prisma.vacancy.upsert({
+     *   create: {
+     *     // ... data to create a Vacancy
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the Vacancy we want to update
+     *   }
+     * })
+     */
+    upsert<T extends VacancyUpsertArgs>(args: SelectSubset<T, VacancyUpsertArgs<ExtArgs>>): Prisma__VacancyClient<$Result.GetResult<Prisma.$VacancyPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of Vacancies.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {VacancyCountArgs} args - Arguments to filter Vacancies to count.
+     * @example
+     * // Count the number of Vacancies
+     * const count = await prisma.vacancy.count({
+     *   where: {
+     *     // ... the filter for the Vacancies we want to count
+     *   }
+     * })
+    **/
+    count<T extends VacancyCountArgs>(
+      args?: Subset<T, VacancyCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], VacancyCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a Vacancy.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {VacancyAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends VacancyAggregateArgs>(args: Subset<T, VacancyAggregateArgs>): Prisma.PrismaPromise<GetVacancyAggregateType<T>>
+
+    /**
+     * Group by Vacancy.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {VacancyGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends VacancyGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: VacancyGroupByArgs['orderBy'] }
+        : { orderBy?: VacancyGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, VacancyGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetVacancyGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the Vacancy model
+   */
+  readonly fields: VacancyFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for Vacancy.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__VacancyClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    user<T extends UserDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserDefaultArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    jobs<T extends Vacancy$jobsArgs<ExtArgs> = {}>(args?: Subset<T, Vacancy$jobsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$JobPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    profiles<T extends Vacancy$profilesArgs<ExtArgs> = {}>(args?: Subset<T, Vacancy$profilesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$VacancyProfilePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the Vacancy model
+   */
+  interface VacancyFieldRefs {
+    readonly id: FieldRef<"Vacancy", 'String'>
+    readonly userId: FieldRef<"Vacancy", 'String'>
+    readonly hash: FieldRef<"Vacancy", 'String'>
+    readonly text: FieldRef<"Vacancy", 'String'>
+    readonly title: FieldRef<"Vacancy", 'String'>
+    readonly company: FieldRef<"Vacancy", 'String'>
+    readonly createdAt: FieldRef<"Vacancy", 'DateTime'>
+    readonly usedAt: FieldRef<"Vacancy", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * Vacancy findUnique
+   */
+  export type VacancyFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Vacancy
+     */
+    select?: VacancySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Vacancy
+     */
+    omit?: VacancyOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VacancyInclude<ExtArgs> | null
+    /**
+     * Filter, which Vacancy to fetch.
+     */
+    where: VacancyWhereUniqueInput
+  }
+
+  /**
+   * Vacancy findUniqueOrThrow
+   */
+  export type VacancyFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Vacancy
+     */
+    select?: VacancySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Vacancy
+     */
+    omit?: VacancyOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VacancyInclude<ExtArgs> | null
+    /**
+     * Filter, which Vacancy to fetch.
+     */
+    where: VacancyWhereUniqueInput
+  }
+
+  /**
+   * Vacancy findFirst
+   */
+  export type VacancyFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Vacancy
+     */
+    select?: VacancySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Vacancy
+     */
+    omit?: VacancyOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VacancyInclude<ExtArgs> | null
+    /**
+     * Filter, which Vacancy to fetch.
+     */
+    where?: VacancyWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Vacancies to fetch.
+     */
+    orderBy?: VacancyOrderByWithRelationInput | VacancyOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for Vacancies.
+     */
+    cursor?: VacancyWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Vacancies from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Vacancies.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of Vacancies.
+     */
+    distinct?: VacancyScalarFieldEnum | VacancyScalarFieldEnum[]
+  }
+
+  /**
+   * Vacancy findFirstOrThrow
+   */
+  export type VacancyFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Vacancy
+     */
+    select?: VacancySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Vacancy
+     */
+    omit?: VacancyOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VacancyInclude<ExtArgs> | null
+    /**
+     * Filter, which Vacancy to fetch.
+     */
+    where?: VacancyWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Vacancies to fetch.
+     */
+    orderBy?: VacancyOrderByWithRelationInput | VacancyOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for Vacancies.
+     */
+    cursor?: VacancyWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Vacancies from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Vacancies.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of Vacancies.
+     */
+    distinct?: VacancyScalarFieldEnum | VacancyScalarFieldEnum[]
+  }
+
+  /**
+   * Vacancy findMany
+   */
+  export type VacancyFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Vacancy
+     */
+    select?: VacancySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Vacancy
+     */
+    omit?: VacancyOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VacancyInclude<ExtArgs> | null
+    /**
+     * Filter, which Vacancies to fetch.
+     */
+    where?: VacancyWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Vacancies to fetch.
+     */
+    orderBy?: VacancyOrderByWithRelationInput | VacancyOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing Vacancies.
+     */
+    cursor?: VacancyWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Vacancies from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Vacancies.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of Vacancies.
+     */
+    distinct?: VacancyScalarFieldEnum | VacancyScalarFieldEnum[]
+  }
+
+  /**
+   * Vacancy create
+   */
+  export type VacancyCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Vacancy
+     */
+    select?: VacancySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Vacancy
+     */
+    omit?: VacancyOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VacancyInclude<ExtArgs> | null
+    /**
+     * The data needed to create a Vacancy.
+     */
+    data: XOR<VacancyCreateInput, VacancyUncheckedCreateInput>
+  }
+
+  /**
+   * Vacancy createMany
+   */
+  export type VacancyCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many Vacancies.
+     */
+    data: VacancyCreateManyInput | VacancyCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * Vacancy createManyAndReturn
+   */
+  export type VacancyCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Vacancy
+     */
+    select?: VacancySelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the Vacancy
+     */
+    omit?: VacancyOmit<ExtArgs> | null
+    /**
+     * The data used to create many Vacancies.
+     */
+    data: VacancyCreateManyInput | VacancyCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VacancyIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * Vacancy update
+   */
+  export type VacancyUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Vacancy
+     */
+    select?: VacancySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Vacancy
+     */
+    omit?: VacancyOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VacancyInclude<ExtArgs> | null
+    /**
+     * The data needed to update a Vacancy.
+     */
+    data: XOR<VacancyUpdateInput, VacancyUncheckedUpdateInput>
+    /**
+     * Choose, which Vacancy to update.
+     */
+    where: VacancyWhereUniqueInput
+  }
+
+  /**
+   * Vacancy updateMany
+   */
+  export type VacancyUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update Vacancies.
+     */
+    data: XOR<VacancyUpdateManyMutationInput, VacancyUncheckedUpdateManyInput>
+    /**
+     * Filter which Vacancies to update
+     */
+    where?: VacancyWhereInput
+    /**
+     * Limit how many Vacancies to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * Vacancy updateManyAndReturn
+   */
+  export type VacancyUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Vacancy
+     */
+    select?: VacancySelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the Vacancy
+     */
+    omit?: VacancyOmit<ExtArgs> | null
+    /**
+     * The data used to update Vacancies.
+     */
+    data: XOR<VacancyUpdateManyMutationInput, VacancyUncheckedUpdateManyInput>
+    /**
+     * Filter which Vacancies to update
+     */
+    where?: VacancyWhereInput
+    /**
+     * Limit how many Vacancies to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VacancyIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * Vacancy upsert
+   */
+  export type VacancyUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Vacancy
+     */
+    select?: VacancySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Vacancy
+     */
+    omit?: VacancyOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VacancyInclude<ExtArgs> | null
+    /**
+     * The filter to search for the Vacancy to update in case it exists.
+     */
+    where: VacancyWhereUniqueInput
+    /**
+     * In case the Vacancy found by the `where` argument doesn't exist, create a new Vacancy with this data.
+     */
+    create: XOR<VacancyCreateInput, VacancyUncheckedCreateInput>
+    /**
+     * In case the Vacancy was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<VacancyUpdateInput, VacancyUncheckedUpdateInput>
+  }
+
+  /**
+   * Vacancy delete
+   */
+  export type VacancyDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Vacancy
+     */
+    select?: VacancySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Vacancy
+     */
+    omit?: VacancyOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VacancyInclude<ExtArgs> | null
+    /**
+     * Filter which Vacancy to delete.
+     */
+    where: VacancyWhereUniqueInput
+  }
+
+  /**
+   * Vacancy deleteMany
+   */
+  export type VacancyDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which Vacancies to delete
+     */
+    where?: VacancyWhereInput
+    /**
+     * Limit how many Vacancies to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * Vacancy.jobs
+   */
+  export type Vacancy$jobsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Job
+     */
+    select?: JobSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Job
+     */
+    omit?: JobOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: JobInclude<ExtArgs> | null
+    where?: JobWhereInput
+    orderBy?: JobOrderByWithRelationInput | JobOrderByWithRelationInput[]
+    cursor?: JobWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: JobScalarFieldEnum | JobScalarFieldEnum[]
+  }
+
+  /**
+   * Vacancy.profiles
+   */
+  export type Vacancy$profilesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the VacancyProfile
+     */
+    select?: VacancyProfileSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the VacancyProfile
+     */
+    omit?: VacancyProfileOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VacancyProfileInclude<ExtArgs> | null
+    where?: VacancyProfileWhereInput
+    orderBy?: VacancyProfileOrderByWithRelationInput | VacancyProfileOrderByWithRelationInput[]
+    cursor?: VacancyProfileWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: VacancyProfileScalarFieldEnum | VacancyProfileScalarFieldEnum[]
+  }
+
+  /**
+   * Vacancy without action
+   */
+  export type VacancyDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Vacancy
+     */
+    select?: VacancySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Vacancy
+     */
+    omit?: VacancyOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VacancyInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model VacancyProfile
+   */
+
+  export type AggregateVacancyProfile = {
+    _count: VacancyProfileCountAggregateOutputType | null
+    _min: VacancyProfileMinAggregateOutputType | null
+    _max: VacancyProfileMaxAggregateOutputType | null
+  }
+
+  export type VacancyProfileMinAggregateOutputType = {
+    vacancyId: string | null
+    profileDataId: string | null
+    savedAt: Date | null
+  }
+
+  export type VacancyProfileMaxAggregateOutputType = {
+    vacancyId: string | null
+    profileDataId: string | null
+    savedAt: Date | null
+  }
+
+  export type VacancyProfileCountAggregateOutputType = {
+    vacancyId: number
+    profileDataId: number
+    savedAt: number
+    _all: number
+  }
+
+
+  export type VacancyProfileMinAggregateInputType = {
+    vacancyId?: true
+    profileDataId?: true
+    savedAt?: true
+  }
+
+  export type VacancyProfileMaxAggregateInputType = {
+    vacancyId?: true
+    profileDataId?: true
+    savedAt?: true
+  }
+
+  export type VacancyProfileCountAggregateInputType = {
+    vacancyId?: true
+    profileDataId?: true
+    savedAt?: true
+    _all?: true
+  }
+
+  export type VacancyProfileAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which VacancyProfile to aggregate.
+     */
+    where?: VacancyProfileWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of VacancyProfiles to fetch.
+     */
+    orderBy?: VacancyProfileOrderByWithRelationInput | VacancyProfileOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: VacancyProfileWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` VacancyProfiles from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` VacancyProfiles.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned VacancyProfiles
+    **/
+    _count?: true | VacancyProfileCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: VacancyProfileMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: VacancyProfileMaxAggregateInputType
+  }
+
+  export type GetVacancyProfileAggregateType<T extends VacancyProfileAggregateArgs> = {
+        [P in keyof T & keyof AggregateVacancyProfile]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateVacancyProfile[P]>
+      : GetScalarType<T[P], AggregateVacancyProfile[P]>
+  }
+
+
+
+
+  export type VacancyProfileGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: VacancyProfileWhereInput
+    orderBy?: VacancyProfileOrderByWithAggregationInput | VacancyProfileOrderByWithAggregationInput[]
+    by: VacancyProfileScalarFieldEnum[] | VacancyProfileScalarFieldEnum
+    having?: VacancyProfileScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: VacancyProfileCountAggregateInputType | true
+    _min?: VacancyProfileMinAggregateInputType
+    _max?: VacancyProfileMaxAggregateInputType
+  }
+
+  export type VacancyProfileGroupByOutputType = {
+    vacancyId: string
+    profileDataId: string
+    savedAt: Date
+    _count: VacancyProfileCountAggregateOutputType | null
+    _min: VacancyProfileMinAggregateOutputType | null
+    _max: VacancyProfileMaxAggregateOutputType | null
+  }
+
+  type GetVacancyProfileGroupByPayload<T extends VacancyProfileGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<VacancyProfileGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof VacancyProfileGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], VacancyProfileGroupByOutputType[P]>
+            : GetScalarType<T[P], VacancyProfileGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type VacancyProfileSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    vacancyId?: boolean
+    profileDataId?: boolean
+    savedAt?: boolean
+    vacancy?: boolean | VacancyDefaultArgs<ExtArgs>
+    profile?: boolean | ProfileDataDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["vacancyProfile"]>
+
+  export type VacancyProfileSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    vacancyId?: boolean
+    profileDataId?: boolean
+    savedAt?: boolean
+    vacancy?: boolean | VacancyDefaultArgs<ExtArgs>
+    profile?: boolean | ProfileDataDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["vacancyProfile"]>
+
+  export type VacancyProfileSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    vacancyId?: boolean
+    profileDataId?: boolean
+    savedAt?: boolean
+    vacancy?: boolean | VacancyDefaultArgs<ExtArgs>
+    profile?: boolean | ProfileDataDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["vacancyProfile"]>
+
+  export type VacancyProfileSelectScalar = {
+    vacancyId?: boolean
+    profileDataId?: boolean
+    savedAt?: boolean
+  }
+
+  export type VacancyProfileOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"vacancyId" | "profileDataId" | "savedAt", ExtArgs["result"]["vacancyProfile"]>
+  export type VacancyProfileInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    vacancy?: boolean | VacancyDefaultArgs<ExtArgs>
+    profile?: boolean | ProfileDataDefaultArgs<ExtArgs>
+  }
+  export type VacancyProfileIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    vacancy?: boolean | VacancyDefaultArgs<ExtArgs>
+    profile?: boolean | ProfileDataDefaultArgs<ExtArgs>
+  }
+  export type VacancyProfileIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    vacancy?: boolean | VacancyDefaultArgs<ExtArgs>
+    profile?: boolean | ProfileDataDefaultArgs<ExtArgs>
+  }
+
+  export type $VacancyProfilePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "VacancyProfile"
+    objects: {
+      vacancy: Prisma.$VacancyPayload<ExtArgs>
+      profile: Prisma.$ProfileDataPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      vacancyId: string
+      profileDataId: string
+      savedAt: Date
+    }, ExtArgs["result"]["vacancyProfile"]>
+    composites: {}
+  }
+
+  type VacancyProfileGetPayload<S extends boolean | null | undefined | VacancyProfileDefaultArgs> = $Result.GetResult<Prisma.$VacancyProfilePayload, S>
+
+  type VacancyProfileCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<VacancyProfileFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: VacancyProfileCountAggregateInputType | true
+    }
+
+  export interface VacancyProfileDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['VacancyProfile'], meta: { name: 'VacancyProfile' } }
+    /**
+     * Find zero or one VacancyProfile that matches the filter.
+     * @param {VacancyProfileFindUniqueArgs} args - Arguments to find a VacancyProfile
+     * @example
+     * // Get one VacancyProfile
+     * const vacancyProfile = await prisma.vacancyProfile.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends VacancyProfileFindUniqueArgs>(args: SelectSubset<T, VacancyProfileFindUniqueArgs<ExtArgs>>): Prisma__VacancyProfileClient<$Result.GetResult<Prisma.$VacancyProfilePayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one VacancyProfile that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {VacancyProfileFindUniqueOrThrowArgs} args - Arguments to find a VacancyProfile
+     * @example
+     * // Get one VacancyProfile
+     * const vacancyProfile = await prisma.vacancyProfile.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends VacancyProfileFindUniqueOrThrowArgs>(args: SelectSubset<T, VacancyProfileFindUniqueOrThrowArgs<ExtArgs>>): Prisma__VacancyProfileClient<$Result.GetResult<Prisma.$VacancyProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first VacancyProfile that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {VacancyProfileFindFirstArgs} args - Arguments to find a VacancyProfile
+     * @example
+     * // Get one VacancyProfile
+     * const vacancyProfile = await prisma.vacancyProfile.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends VacancyProfileFindFirstArgs>(args?: SelectSubset<T, VacancyProfileFindFirstArgs<ExtArgs>>): Prisma__VacancyProfileClient<$Result.GetResult<Prisma.$VacancyProfilePayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first VacancyProfile that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {VacancyProfileFindFirstOrThrowArgs} args - Arguments to find a VacancyProfile
+     * @example
+     * // Get one VacancyProfile
+     * const vacancyProfile = await prisma.vacancyProfile.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends VacancyProfileFindFirstOrThrowArgs>(args?: SelectSubset<T, VacancyProfileFindFirstOrThrowArgs<ExtArgs>>): Prisma__VacancyProfileClient<$Result.GetResult<Prisma.$VacancyProfilePayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more VacancyProfiles that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {VacancyProfileFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all VacancyProfiles
+     * const vacancyProfiles = await prisma.vacancyProfile.findMany()
+     * 
+     * // Get first 10 VacancyProfiles
+     * const vacancyProfiles = await prisma.vacancyProfile.findMany({ take: 10 })
+     * 
+     * // Only select the `vacancyId`
+     * const vacancyProfileWithVacancyIdOnly = await prisma.vacancyProfile.findMany({ select: { vacancyId: true } })
+     * 
+     */
+    findMany<T extends VacancyProfileFindManyArgs>(args?: SelectSubset<T, VacancyProfileFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$VacancyProfilePayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a VacancyProfile.
+     * @param {VacancyProfileCreateArgs} args - Arguments to create a VacancyProfile.
+     * @example
+     * // Create one VacancyProfile
+     * const VacancyProfile = await prisma.vacancyProfile.create({
+     *   data: {
+     *     // ... data to create a VacancyProfile
+     *   }
+     * })
+     * 
+     */
+    create<T extends VacancyProfileCreateArgs>(args: SelectSubset<T, VacancyProfileCreateArgs<ExtArgs>>): Prisma__VacancyProfileClient<$Result.GetResult<Prisma.$VacancyProfilePayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many VacancyProfiles.
+     * @param {VacancyProfileCreateManyArgs} args - Arguments to create many VacancyProfiles.
+     * @example
+     * // Create many VacancyProfiles
+     * const vacancyProfile = await prisma.vacancyProfile.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends VacancyProfileCreateManyArgs>(args?: SelectSubset<T, VacancyProfileCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many VacancyProfiles and returns the data saved in the database.
+     * @param {VacancyProfileCreateManyAndReturnArgs} args - Arguments to create many VacancyProfiles.
+     * @example
+     * // Create many VacancyProfiles
+     * const vacancyProfile = await prisma.vacancyProfile.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many VacancyProfiles and only return the `vacancyId`
+     * const vacancyProfileWithVacancyIdOnly = await prisma.vacancyProfile.createManyAndReturn({
+     *   select: { vacancyId: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends VacancyProfileCreateManyAndReturnArgs>(args?: SelectSubset<T, VacancyProfileCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$VacancyProfilePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a VacancyProfile.
+     * @param {VacancyProfileDeleteArgs} args - Arguments to delete one VacancyProfile.
+     * @example
+     * // Delete one VacancyProfile
+     * const VacancyProfile = await prisma.vacancyProfile.delete({
+     *   where: {
+     *     // ... filter to delete one VacancyProfile
+     *   }
+     * })
+     * 
+     */
+    delete<T extends VacancyProfileDeleteArgs>(args: SelectSubset<T, VacancyProfileDeleteArgs<ExtArgs>>): Prisma__VacancyProfileClient<$Result.GetResult<Prisma.$VacancyProfilePayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one VacancyProfile.
+     * @param {VacancyProfileUpdateArgs} args - Arguments to update one VacancyProfile.
+     * @example
+     * // Update one VacancyProfile
+     * const vacancyProfile = await prisma.vacancyProfile.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends VacancyProfileUpdateArgs>(args: SelectSubset<T, VacancyProfileUpdateArgs<ExtArgs>>): Prisma__VacancyProfileClient<$Result.GetResult<Prisma.$VacancyProfilePayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more VacancyProfiles.
+     * @param {VacancyProfileDeleteManyArgs} args - Arguments to filter VacancyProfiles to delete.
+     * @example
+     * // Delete a few VacancyProfiles
+     * const { count } = await prisma.vacancyProfile.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends VacancyProfileDeleteManyArgs>(args?: SelectSubset<T, VacancyProfileDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more VacancyProfiles.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {VacancyProfileUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many VacancyProfiles
+     * const vacancyProfile = await prisma.vacancyProfile.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends VacancyProfileUpdateManyArgs>(args: SelectSubset<T, VacancyProfileUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more VacancyProfiles and returns the data updated in the database.
+     * @param {VacancyProfileUpdateManyAndReturnArgs} args - Arguments to update many VacancyProfiles.
+     * @example
+     * // Update many VacancyProfiles
+     * const vacancyProfile = await prisma.vacancyProfile.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more VacancyProfiles and only return the `vacancyId`
+     * const vacancyProfileWithVacancyIdOnly = await prisma.vacancyProfile.updateManyAndReturn({
+     *   select: { vacancyId: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends VacancyProfileUpdateManyAndReturnArgs>(args: SelectSubset<T, VacancyProfileUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$VacancyProfilePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one VacancyProfile.
+     * @param {VacancyProfileUpsertArgs} args - Arguments to update or create a VacancyProfile.
+     * @example
+     * // Update or create a VacancyProfile
+     * const vacancyProfile = await prisma.vacancyProfile.upsert({
+     *   create: {
+     *     // ... data to create a VacancyProfile
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the VacancyProfile we want to update
+     *   }
+     * })
+     */
+    upsert<T extends VacancyProfileUpsertArgs>(args: SelectSubset<T, VacancyProfileUpsertArgs<ExtArgs>>): Prisma__VacancyProfileClient<$Result.GetResult<Prisma.$VacancyProfilePayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of VacancyProfiles.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {VacancyProfileCountArgs} args - Arguments to filter VacancyProfiles to count.
+     * @example
+     * // Count the number of VacancyProfiles
+     * const count = await prisma.vacancyProfile.count({
+     *   where: {
+     *     // ... the filter for the VacancyProfiles we want to count
+     *   }
+     * })
+    **/
+    count<T extends VacancyProfileCountArgs>(
+      args?: Subset<T, VacancyProfileCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], VacancyProfileCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a VacancyProfile.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {VacancyProfileAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends VacancyProfileAggregateArgs>(args: Subset<T, VacancyProfileAggregateArgs>): Prisma.PrismaPromise<GetVacancyProfileAggregateType<T>>
+
+    /**
+     * Group by VacancyProfile.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {VacancyProfileGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends VacancyProfileGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: VacancyProfileGroupByArgs['orderBy'] }
+        : { orderBy?: VacancyProfileGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, VacancyProfileGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetVacancyProfileGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the VacancyProfile model
+   */
+  readonly fields: VacancyProfileFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for VacancyProfile.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__VacancyProfileClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    vacancy<T extends VacancyDefaultArgs<ExtArgs> = {}>(args?: Subset<T, VacancyDefaultArgs<ExtArgs>>): Prisma__VacancyClient<$Result.GetResult<Prisma.$VacancyPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    profile<T extends ProfileDataDefaultArgs<ExtArgs> = {}>(args?: Subset<T, ProfileDataDefaultArgs<ExtArgs>>): Prisma__ProfileDataClient<$Result.GetResult<Prisma.$ProfileDataPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the VacancyProfile model
+   */
+  interface VacancyProfileFieldRefs {
+    readonly vacancyId: FieldRef<"VacancyProfile", 'String'>
+    readonly profileDataId: FieldRef<"VacancyProfile", 'String'>
+    readonly savedAt: FieldRef<"VacancyProfile", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * VacancyProfile findUnique
+   */
+  export type VacancyProfileFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the VacancyProfile
+     */
+    select?: VacancyProfileSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the VacancyProfile
+     */
+    omit?: VacancyProfileOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VacancyProfileInclude<ExtArgs> | null
+    /**
+     * Filter, which VacancyProfile to fetch.
+     */
+    where: VacancyProfileWhereUniqueInput
+  }
+
+  /**
+   * VacancyProfile findUniqueOrThrow
+   */
+  export type VacancyProfileFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the VacancyProfile
+     */
+    select?: VacancyProfileSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the VacancyProfile
+     */
+    omit?: VacancyProfileOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VacancyProfileInclude<ExtArgs> | null
+    /**
+     * Filter, which VacancyProfile to fetch.
+     */
+    where: VacancyProfileWhereUniqueInput
+  }
+
+  /**
+   * VacancyProfile findFirst
+   */
+  export type VacancyProfileFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the VacancyProfile
+     */
+    select?: VacancyProfileSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the VacancyProfile
+     */
+    omit?: VacancyProfileOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VacancyProfileInclude<ExtArgs> | null
+    /**
+     * Filter, which VacancyProfile to fetch.
+     */
+    where?: VacancyProfileWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of VacancyProfiles to fetch.
+     */
+    orderBy?: VacancyProfileOrderByWithRelationInput | VacancyProfileOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for VacancyProfiles.
+     */
+    cursor?: VacancyProfileWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` VacancyProfiles from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` VacancyProfiles.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of VacancyProfiles.
+     */
+    distinct?: VacancyProfileScalarFieldEnum | VacancyProfileScalarFieldEnum[]
+  }
+
+  /**
+   * VacancyProfile findFirstOrThrow
+   */
+  export type VacancyProfileFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the VacancyProfile
+     */
+    select?: VacancyProfileSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the VacancyProfile
+     */
+    omit?: VacancyProfileOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VacancyProfileInclude<ExtArgs> | null
+    /**
+     * Filter, which VacancyProfile to fetch.
+     */
+    where?: VacancyProfileWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of VacancyProfiles to fetch.
+     */
+    orderBy?: VacancyProfileOrderByWithRelationInput | VacancyProfileOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for VacancyProfiles.
+     */
+    cursor?: VacancyProfileWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` VacancyProfiles from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` VacancyProfiles.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of VacancyProfiles.
+     */
+    distinct?: VacancyProfileScalarFieldEnum | VacancyProfileScalarFieldEnum[]
+  }
+
+  /**
+   * VacancyProfile findMany
+   */
+  export type VacancyProfileFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the VacancyProfile
+     */
+    select?: VacancyProfileSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the VacancyProfile
+     */
+    omit?: VacancyProfileOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VacancyProfileInclude<ExtArgs> | null
+    /**
+     * Filter, which VacancyProfiles to fetch.
+     */
+    where?: VacancyProfileWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of VacancyProfiles to fetch.
+     */
+    orderBy?: VacancyProfileOrderByWithRelationInput | VacancyProfileOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing VacancyProfiles.
+     */
+    cursor?: VacancyProfileWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` VacancyProfiles from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` VacancyProfiles.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of VacancyProfiles.
+     */
+    distinct?: VacancyProfileScalarFieldEnum | VacancyProfileScalarFieldEnum[]
+  }
+
+  /**
+   * VacancyProfile create
+   */
+  export type VacancyProfileCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the VacancyProfile
+     */
+    select?: VacancyProfileSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the VacancyProfile
+     */
+    omit?: VacancyProfileOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VacancyProfileInclude<ExtArgs> | null
+    /**
+     * The data needed to create a VacancyProfile.
+     */
+    data: XOR<VacancyProfileCreateInput, VacancyProfileUncheckedCreateInput>
+  }
+
+  /**
+   * VacancyProfile createMany
+   */
+  export type VacancyProfileCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many VacancyProfiles.
+     */
+    data: VacancyProfileCreateManyInput | VacancyProfileCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * VacancyProfile createManyAndReturn
+   */
+  export type VacancyProfileCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the VacancyProfile
+     */
+    select?: VacancyProfileSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the VacancyProfile
+     */
+    omit?: VacancyProfileOmit<ExtArgs> | null
+    /**
+     * The data used to create many VacancyProfiles.
+     */
+    data: VacancyProfileCreateManyInput | VacancyProfileCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VacancyProfileIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * VacancyProfile update
+   */
+  export type VacancyProfileUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the VacancyProfile
+     */
+    select?: VacancyProfileSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the VacancyProfile
+     */
+    omit?: VacancyProfileOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VacancyProfileInclude<ExtArgs> | null
+    /**
+     * The data needed to update a VacancyProfile.
+     */
+    data: XOR<VacancyProfileUpdateInput, VacancyProfileUncheckedUpdateInput>
+    /**
+     * Choose, which VacancyProfile to update.
+     */
+    where: VacancyProfileWhereUniqueInput
+  }
+
+  /**
+   * VacancyProfile updateMany
+   */
+  export type VacancyProfileUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update VacancyProfiles.
+     */
+    data: XOR<VacancyProfileUpdateManyMutationInput, VacancyProfileUncheckedUpdateManyInput>
+    /**
+     * Filter which VacancyProfiles to update
+     */
+    where?: VacancyProfileWhereInput
+    /**
+     * Limit how many VacancyProfiles to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * VacancyProfile updateManyAndReturn
+   */
+  export type VacancyProfileUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the VacancyProfile
+     */
+    select?: VacancyProfileSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the VacancyProfile
+     */
+    omit?: VacancyProfileOmit<ExtArgs> | null
+    /**
+     * The data used to update VacancyProfiles.
+     */
+    data: XOR<VacancyProfileUpdateManyMutationInput, VacancyProfileUncheckedUpdateManyInput>
+    /**
+     * Filter which VacancyProfiles to update
+     */
+    where?: VacancyProfileWhereInput
+    /**
+     * Limit how many VacancyProfiles to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VacancyProfileIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * VacancyProfile upsert
+   */
+  export type VacancyProfileUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the VacancyProfile
+     */
+    select?: VacancyProfileSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the VacancyProfile
+     */
+    omit?: VacancyProfileOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VacancyProfileInclude<ExtArgs> | null
+    /**
+     * The filter to search for the VacancyProfile to update in case it exists.
+     */
+    where: VacancyProfileWhereUniqueInput
+    /**
+     * In case the VacancyProfile found by the `where` argument doesn't exist, create a new VacancyProfile with this data.
+     */
+    create: XOR<VacancyProfileCreateInput, VacancyProfileUncheckedCreateInput>
+    /**
+     * In case the VacancyProfile was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<VacancyProfileUpdateInput, VacancyProfileUncheckedUpdateInput>
+  }
+
+  /**
+   * VacancyProfile delete
+   */
+  export type VacancyProfileDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the VacancyProfile
+     */
+    select?: VacancyProfileSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the VacancyProfile
+     */
+    omit?: VacancyProfileOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VacancyProfileInclude<ExtArgs> | null
+    /**
+     * Filter which VacancyProfile to delete.
+     */
+    where: VacancyProfileWhereUniqueInput
+  }
+
+  /**
+   * VacancyProfile deleteMany
+   */
+  export type VacancyProfileDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which VacancyProfiles to delete
+     */
+    where?: VacancyProfileWhereInput
+    /**
+     * Limit how many VacancyProfiles to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * VacancyProfile without action
+   */
+  export type VacancyProfileDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the VacancyProfile
+     */
+    select?: VacancyProfileSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the VacancyProfile
+     */
+    omit?: VacancyProfileOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: VacancyProfileInclude<ExtArgs> | null
   }
 
 
@@ -43054,6 +45608,7 @@ export namespace Prisma {
     contentHash: 'contentHash',
     profileDataId: 'profileDataId',
     tailoringId: 'tailoringId',
+    vacancyId: 'vacancyId',
     createdById: 'createdById',
     organizationId: 'organizationId',
     createdAt: 'createdAt',
@@ -43064,6 +45619,29 @@ export namespace Prisma {
   };
 
   export type JobScalarFieldEnum = (typeof JobScalarFieldEnum)[keyof typeof JobScalarFieldEnum]
+
+
+  export const VacancyScalarFieldEnum: {
+    id: 'id',
+    userId: 'userId',
+    hash: 'hash',
+    text: 'text',
+    title: 'title',
+    company: 'company',
+    createdAt: 'createdAt',
+    usedAt: 'usedAt'
+  };
+
+  export type VacancyScalarFieldEnum = (typeof VacancyScalarFieldEnum)[keyof typeof VacancyScalarFieldEnum]
+
+
+  export const VacancyProfileScalarFieldEnum: {
+    vacancyId: 'vacancyId',
+    profileDataId: 'profileDataId',
+    savedAt: 'savedAt'
+  };
+
+  export type VacancyProfileScalarFieldEnum = (typeof VacancyProfileScalarFieldEnum)[keyof typeof VacancyProfileScalarFieldEnum]
 
 
   export const AccountScalarFieldEnum: {
@@ -43637,6 +46215,7 @@ export namespace Prisma {
     notifications?: NotificationListRelationFilter
     skills?: PersonSkillListRelationFilter
     skillGroups?: SkillGroupListRelationFilter
+    vacancies?: VacancyListRelationFilter
   }
 
   export type UserOrderByWithRelationInput = {
@@ -43658,6 +46237,7 @@ export namespace Prisma {
     notifications?: NotificationOrderByRelationAggregateInput
     skills?: PersonSkillOrderByRelationAggregateInput
     skillGroups?: SkillGroupOrderByRelationAggregateInput
+    vacancies?: VacancyOrderByRelationAggregateInput
   }
 
   export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -43682,6 +46262,7 @@ export namespace Prisma {
     notifications?: NotificationListRelationFilter
     skills?: PersonSkillListRelationFilter
     skillGroups?: SkillGroupListRelationFilter
+    vacancies?: VacancyListRelationFilter
   }, "id">
 
   export type UserOrderByWithAggregationInput = {
@@ -44400,6 +46981,7 @@ export namespace Prisma {
     notifications?: NotificationListRelationFilter
     searched?: XOR<SearchedProfileNullableScalarRelationFilter, SearchedProfileWhereInput> | null
     basedDrafts?: ProfileDraftListRelationFilter
+    vacancies?: VacancyProfileListRelationFilter
   }
 
   export type ProfileDataOrderByWithRelationInput = {
@@ -44426,6 +47008,7 @@ export namespace Prisma {
     notifications?: NotificationOrderByRelationAggregateInput
     searched?: SearchedProfileOrderByWithRelationInput
     basedDrafts?: ProfileDraftOrderByRelationAggregateInput
+    vacancies?: VacancyProfileOrderByRelationAggregateInput
   }
 
   export type ProfileDataWhereUniqueInput = Prisma.AtLeast<{
@@ -44455,6 +47038,7 @@ export namespace Prisma {
     notifications?: NotificationListRelationFilter
     searched?: XOR<SearchedProfileNullableScalarRelationFilter, SearchedProfileWhereInput> | null
     basedDrafts?: ProfileDraftListRelationFilter
+    vacancies?: VacancyProfileListRelationFilter
   }, "id">
 
   export type ProfileDataOrderByWithAggregationInput = {
@@ -45250,6 +47834,7 @@ export namespace Prisma {
     contentHash?: StringNullableFilter<"Job"> | string | null
     profileDataId?: StringNullableFilter<"Job"> | string | null
     tailoringId?: StringNullableFilter<"Job"> | string | null
+    vacancyId?: StringNullableFilter<"Job"> | string | null
     createdById?: StringFilter<"Job"> | string
     organizationId?: StringNullableFilter<"Job"> | string | null
     createdAt?: DateTimeFilter<"Job"> | Date | string
@@ -45264,6 +47849,7 @@ export namespace Prisma {
     profile?: XOR<ProfileDataNullableScalarRelationFilter, ProfileDataWhereInput> | null
     tailoring?: XOR<JobNullableScalarRelationFilter, JobWhereInput> | null
     wording?: XOR<JobNullableScalarRelationFilter, JobWhereInput> | null
+    vacancy?: XOR<VacancyNullableScalarRelationFilter, VacancyWhereInput> | null
   }
 
   export type JobOrderByWithRelationInput = {
@@ -45288,6 +47874,7 @@ export namespace Prisma {
     contentHash?: SortOrderInput | SortOrder
     profileDataId?: SortOrderInput | SortOrder
     tailoringId?: SortOrderInput | SortOrder
+    vacancyId?: SortOrderInput | SortOrder
     createdById?: SortOrder
     organizationId?: SortOrderInput | SortOrder
     createdAt?: SortOrder
@@ -45302,6 +47889,7 @@ export namespace Prisma {
     profile?: ProfileDataOrderByWithRelationInput
     tailoring?: JobOrderByWithRelationInput
     wording?: JobOrderByWithRelationInput
+    vacancy?: VacancyOrderByWithRelationInput
   }
 
   export type JobWhereUniqueInput = Prisma.AtLeast<{
@@ -45329,6 +47917,7 @@ export namespace Prisma {
     offerPersonId?: StringNullableFilter<"Job"> | string | null
     contentHash?: StringNullableFilter<"Job"> | string | null
     profileDataId?: StringNullableFilter<"Job"> | string | null
+    vacancyId?: StringNullableFilter<"Job"> | string | null
     createdById?: StringFilter<"Job"> | string
     organizationId?: StringNullableFilter<"Job"> | string | null
     createdAt?: DateTimeFilter<"Job"> | Date | string
@@ -45343,6 +47932,7 @@ export namespace Prisma {
     profile?: XOR<ProfileDataNullableScalarRelationFilter, ProfileDataWhereInput> | null
     tailoring?: XOR<JobNullableScalarRelationFilter, JobWhereInput> | null
     wording?: XOR<JobNullableScalarRelationFilter, JobWhereInput> | null
+    vacancy?: XOR<VacancyNullableScalarRelationFilter, VacancyWhereInput> | null
   }, "id" | "page" | "tailoringId">
 
   export type JobOrderByWithAggregationInput = {
@@ -45367,6 +47957,7 @@ export namespace Prisma {
     contentHash?: SortOrderInput | SortOrder
     profileDataId?: SortOrderInput | SortOrder
     tailoringId?: SortOrderInput | SortOrder
+    vacancyId?: SortOrderInput | SortOrder
     createdById?: SortOrder
     organizationId?: SortOrderInput | SortOrder
     createdAt?: SortOrder
@@ -45406,6 +47997,7 @@ export namespace Prisma {
     contentHash?: StringNullableWithAggregatesFilter<"Job"> | string | null
     profileDataId?: StringNullableWithAggregatesFilter<"Job"> | string | null
     tailoringId?: StringNullableWithAggregatesFilter<"Job"> | string | null
+    vacancyId?: StringNullableWithAggregatesFilter<"Job"> | string | null
     createdById?: StringWithAggregatesFilter<"Job"> | string
     organizationId?: StringNullableWithAggregatesFilter<"Job"> | string | null
     createdAt?: DateTimeWithAggregatesFilter<"Job"> | Date | string
@@ -45413,6 +48005,132 @@ export namespace Prisma {
     finishedAt?: DateTimeNullableWithAggregatesFilter<"Job"> | Date | string | null
     usedAt?: DateTimeNullableWithAggregatesFilter<"Job"> | Date | string | null
     seenAt?: DateTimeNullableWithAggregatesFilter<"Job"> | Date | string | null
+  }
+
+  export type VacancyWhereInput = {
+    AND?: VacancyWhereInput | VacancyWhereInput[]
+    OR?: VacancyWhereInput[]
+    NOT?: VacancyWhereInput | VacancyWhereInput[]
+    id?: StringFilter<"Vacancy"> | string
+    userId?: StringFilter<"Vacancy"> | string
+    hash?: StringFilter<"Vacancy"> | string
+    text?: StringFilter<"Vacancy"> | string
+    title?: StringFilter<"Vacancy"> | string
+    company?: StringFilter<"Vacancy"> | string
+    createdAt?: DateTimeFilter<"Vacancy"> | Date | string
+    usedAt?: DateTimeFilter<"Vacancy"> | Date | string
+    user?: XOR<UserScalarRelationFilter, UserWhereInput>
+    jobs?: JobListRelationFilter
+    profiles?: VacancyProfileListRelationFilter
+  }
+
+  export type VacancyOrderByWithRelationInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    hash?: SortOrder
+    text?: SortOrder
+    title?: SortOrder
+    company?: SortOrder
+    createdAt?: SortOrder
+    usedAt?: SortOrder
+    user?: UserOrderByWithRelationInput
+    jobs?: JobOrderByRelationAggregateInput
+    profiles?: VacancyProfileOrderByRelationAggregateInput
+  }
+
+  export type VacancyWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    userId_hash?: VacancyUserIdHashCompoundUniqueInput
+    AND?: VacancyWhereInput | VacancyWhereInput[]
+    OR?: VacancyWhereInput[]
+    NOT?: VacancyWhereInput | VacancyWhereInput[]
+    userId?: StringFilter<"Vacancy"> | string
+    hash?: StringFilter<"Vacancy"> | string
+    text?: StringFilter<"Vacancy"> | string
+    title?: StringFilter<"Vacancy"> | string
+    company?: StringFilter<"Vacancy"> | string
+    createdAt?: DateTimeFilter<"Vacancy"> | Date | string
+    usedAt?: DateTimeFilter<"Vacancy"> | Date | string
+    user?: XOR<UserScalarRelationFilter, UserWhereInput>
+    jobs?: JobListRelationFilter
+    profiles?: VacancyProfileListRelationFilter
+  }, "id" | "userId_hash">
+
+  export type VacancyOrderByWithAggregationInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    hash?: SortOrder
+    text?: SortOrder
+    title?: SortOrder
+    company?: SortOrder
+    createdAt?: SortOrder
+    usedAt?: SortOrder
+    _count?: VacancyCountOrderByAggregateInput
+    _max?: VacancyMaxOrderByAggregateInput
+    _min?: VacancyMinOrderByAggregateInput
+  }
+
+  export type VacancyScalarWhereWithAggregatesInput = {
+    AND?: VacancyScalarWhereWithAggregatesInput | VacancyScalarWhereWithAggregatesInput[]
+    OR?: VacancyScalarWhereWithAggregatesInput[]
+    NOT?: VacancyScalarWhereWithAggregatesInput | VacancyScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"Vacancy"> | string
+    userId?: StringWithAggregatesFilter<"Vacancy"> | string
+    hash?: StringWithAggregatesFilter<"Vacancy"> | string
+    text?: StringWithAggregatesFilter<"Vacancy"> | string
+    title?: StringWithAggregatesFilter<"Vacancy"> | string
+    company?: StringWithAggregatesFilter<"Vacancy"> | string
+    createdAt?: DateTimeWithAggregatesFilter<"Vacancy"> | Date | string
+    usedAt?: DateTimeWithAggregatesFilter<"Vacancy"> | Date | string
+  }
+
+  export type VacancyProfileWhereInput = {
+    AND?: VacancyProfileWhereInput | VacancyProfileWhereInput[]
+    OR?: VacancyProfileWhereInput[]
+    NOT?: VacancyProfileWhereInput | VacancyProfileWhereInput[]
+    vacancyId?: StringFilter<"VacancyProfile"> | string
+    profileDataId?: StringFilter<"VacancyProfile"> | string
+    savedAt?: DateTimeFilter<"VacancyProfile"> | Date | string
+    vacancy?: XOR<VacancyScalarRelationFilter, VacancyWhereInput>
+    profile?: XOR<ProfileDataScalarRelationFilter, ProfileDataWhereInput>
+  }
+
+  export type VacancyProfileOrderByWithRelationInput = {
+    vacancyId?: SortOrder
+    profileDataId?: SortOrder
+    savedAt?: SortOrder
+    vacancy?: VacancyOrderByWithRelationInput
+    profile?: ProfileDataOrderByWithRelationInput
+  }
+
+  export type VacancyProfileWhereUniqueInput = Prisma.AtLeast<{
+    vacancyId_profileDataId?: VacancyProfileVacancyIdProfileDataIdCompoundUniqueInput
+    AND?: VacancyProfileWhereInput | VacancyProfileWhereInput[]
+    OR?: VacancyProfileWhereInput[]
+    NOT?: VacancyProfileWhereInput | VacancyProfileWhereInput[]
+    vacancyId?: StringFilter<"VacancyProfile"> | string
+    profileDataId?: StringFilter<"VacancyProfile"> | string
+    savedAt?: DateTimeFilter<"VacancyProfile"> | Date | string
+    vacancy?: XOR<VacancyScalarRelationFilter, VacancyWhereInput>
+    profile?: XOR<ProfileDataScalarRelationFilter, ProfileDataWhereInput>
+  }, "vacancyId_profileDataId">
+
+  export type VacancyProfileOrderByWithAggregationInput = {
+    vacancyId?: SortOrder
+    profileDataId?: SortOrder
+    savedAt?: SortOrder
+    _count?: VacancyProfileCountOrderByAggregateInput
+    _max?: VacancyProfileMaxOrderByAggregateInput
+    _min?: VacancyProfileMinOrderByAggregateInput
+  }
+
+  export type VacancyProfileScalarWhereWithAggregatesInput = {
+    AND?: VacancyProfileScalarWhereWithAggregatesInput | VacancyProfileScalarWhereWithAggregatesInput[]
+    OR?: VacancyProfileScalarWhereWithAggregatesInput[]
+    NOT?: VacancyProfileScalarWhereWithAggregatesInput | VacancyProfileScalarWhereWithAggregatesInput[]
+    vacancyId?: StringWithAggregatesFilter<"VacancyProfile"> | string
+    profileDataId?: StringWithAggregatesFilter<"VacancyProfile"> | string
+    savedAt?: DateTimeWithAggregatesFilter<"VacancyProfile"> | Date | string
   }
 
   export type AccountWhereInput = {
@@ -46233,6 +48951,7 @@ export namespace Prisma {
     notifications?: NotificationCreateNestedManyWithoutUserInput
     skills?: PersonSkillCreateNestedManyWithoutUserInput
     skillGroups?: SkillGroupCreateNestedManyWithoutUserInput
+    vacancies?: VacancyCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateInput = {
@@ -46253,6 +48972,7 @@ export namespace Prisma {
     notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
     skills?: PersonSkillUncheckedCreateNestedManyWithoutUserInput
     skillGroups?: SkillGroupUncheckedCreateNestedManyWithoutUserInput
+    vacancies?: VacancyUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserUpdateInput = {
@@ -46273,6 +48993,7 @@ export namespace Prisma {
     notifications?: NotificationUpdateManyWithoutUserNestedInput
     skills?: PersonSkillUpdateManyWithoutUserNestedInput
     skillGroups?: SkillGroupUpdateManyWithoutUserNestedInput
+    vacancies?: VacancyUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateInput = {
@@ -46293,6 +49014,7 @@ export namespace Prisma {
     notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
     skills?: PersonSkillUncheckedUpdateManyWithoutUserNestedInput
     skillGroups?: SkillGroupUncheckedUpdateManyWithoutUserNestedInput
+    vacancies?: VacancyUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type UserCreateManyInput = {
@@ -47006,6 +49728,7 @@ export namespace Prisma {
     notifications?: NotificationCreateNestedManyWithoutProfileDataInput
     searched?: SearchedProfileCreateNestedOneWithoutProfileDataInput
     basedDrafts?: ProfileDraftCreateNestedManyWithoutBasedOnInput
+    vacancies?: VacancyProfileCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileDataUncheckedCreateInput = {
@@ -47029,6 +49752,7 @@ export namespace Prisma {
     notifications?: NotificationUncheckedCreateNestedManyWithoutProfileDataInput
     searched?: SearchedProfileUncheckedCreateNestedOneWithoutProfileDataInput
     basedDrafts?: ProfileDraftUncheckedCreateNestedManyWithoutBasedOnInput
+    vacancies?: VacancyProfileUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileDataUpdateInput = {
@@ -47052,6 +49776,7 @@ export namespace Prisma {
     notifications?: NotificationUpdateManyWithoutProfileDataNestedInput
     searched?: SearchedProfileUpdateOneWithoutProfileDataNestedInput
     basedDrafts?: ProfileDraftUpdateManyWithoutBasedOnNestedInput
+    vacancies?: VacancyProfileUpdateManyWithoutProfileNestedInput
   }
 
   export type ProfileDataUncheckedUpdateInput = {
@@ -47075,6 +49800,7 @@ export namespace Prisma {
     notifications?: NotificationUncheckedUpdateManyWithoutProfileDataNestedInput
     searched?: SearchedProfileUncheckedUpdateOneWithoutProfileDataNestedInput
     basedDrafts?: ProfileDraftUncheckedUpdateManyWithoutBasedOnNestedInput
+    vacancies?: VacancyProfileUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type ProfileDataCreateManyInput = {
@@ -47943,6 +50669,7 @@ export namespace Prisma {
     profile?: ProfileDataCreateNestedOneWithoutJobsInput
     tailoring?: JobCreateNestedOneWithoutWordingInput
     wording?: JobCreateNestedOneWithoutTailoringInput
+    vacancy?: VacancyCreateNestedOneWithoutJobsInput
   }
 
   export type JobUncheckedCreateInput = {
@@ -47967,6 +50694,7 @@ export namespace Prisma {
     contentHash?: string | null
     profileDataId?: string | null
     tailoringId?: string | null
+    vacancyId?: string | null
     createdById: string
     organizationId?: string | null
     createdAt?: Date | string
@@ -48007,6 +50735,7 @@ export namespace Prisma {
     profile?: ProfileDataUpdateOneWithoutJobsNestedInput
     tailoring?: JobUpdateOneWithoutWordingNestedInput
     wording?: JobUpdateOneWithoutTailoringNestedInput
+    vacancy?: VacancyUpdateOneWithoutJobsNestedInput
   }
 
   export type JobUncheckedUpdateInput = {
@@ -48031,6 +50760,7 @@ export namespace Prisma {
     contentHash?: NullableStringFieldUpdateOperationsInput | string | null
     profileDataId?: NullableStringFieldUpdateOperationsInput | string | null
     tailoringId?: NullableStringFieldUpdateOperationsInput | string | null
+    vacancyId?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
     organizationId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -48063,6 +50793,7 @@ export namespace Prisma {
     contentHash?: string | null
     profileDataId?: string | null
     tailoringId?: string | null
+    vacancyId?: string | null
     createdById: string
     organizationId?: string | null
     createdAt?: Date | string
@@ -48119,6 +50850,7 @@ export namespace Prisma {
     contentHash?: NullableStringFieldUpdateOperationsInput | string | null
     profileDataId?: NullableStringFieldUpdateOperationsInput | string | null
     tailoringId?: NullableStringFieldUpdateOperationsInput | string | null
+    vacancyId?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
     organizationId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -48126,6 +50858,130 @@ export namespace Prisma {
     finishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     usedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     seenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type VacancyCreateInput = {
+    id?: string
+    hash: string
+    text: string
+    title: string
+    company: string
+    createdAt?: Date | string
+    usedAt: Date | string
+    user: UserCreateNestedOneWithoutVacanciesInput
+    jobs?: JobCreateNestedManyWithoutVacancyInput
+    profiles?: VacancyProfileCreateNestedManyWithoutVacancyInput
+  }
+
+  export type VacancyUncheckedCreateInput = {
+    id?: string
+    userId: string
+    hash: string
+    text: string
+    title: string
+    company: string
+    createdAt?: Date | string
+    usedAt: Date | string
+    jobs?: JobUncheckedCreateNestedManyWithoutVacancyInput
+    profiles?: VacancyProfileUncheckedCreateNestedManyWithoutVacancyInput
+  }
+
+  export type VacancyUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    hash?: StringFieldUpdateOperationsInput | string
+    text?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    company?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    usedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    user?: UserUpdateOneRequiredWithoutVacanciesNestedInput
+    jobs?: JobUpdateManyWithoutVacancyNestedInput
+    profiles?: VacancyProfileUpdateManyWithoutVacancyNestedInput
+  }
+
+  export type VacancyUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    hash?: StringFieldUpdateOperationsInput | string
+    text?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    company?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    usedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    jobs?: JobUncheckedUpdateManyWithoutVacancyNestedInput
+    profiles?: VacancyProfileUncheckedUpdateManyWithoutVacancyNestedInput
+  }
+
+  export type VacancyCreateManyInput = {
+    id?: string
+    userId: string
+    hash: string
+    text: string
+    title: string
+    company: string
+    createdAt?: Date | string
+    usedAt: Date | string
+  }
+
+  export type VacancyUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    hash?: StringFieldUpdateOperationsInput | string
+    text?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    company?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    usedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type VacancyUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    hash?: StringFieldUpdateOperationsInput | string
+    text?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    company?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    usedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type VacancyProfileCreateInput = {
+    savedAt?: Date | string
+    vacancy: VacancyCreateNestedOneWithoutProfilesInput
+    profile: ProfileDataCreateNestedOneWithoutVacanciesInput
+  }
+
+  export type VacancyProfileUncheckedCreateInput = {
+    vacancyId: string
+    profileDataId: string
+    savedAt?: Date | string
+  }
+
+  export type VacancyProfileUpdateInput = {
+    savedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    vacancy?: VacancyUpdateOneRequiredWithoutProfilesNestedInput
+    profile?: ProfileDataUpdateOneRequiredWithoutVacanciesNestedInput
+  }
+
+  export type VacancyProfileUncheckedUpdateInput = {
+    vacancyId?: StringFieldUpdateOperationsInput | string
+    profileDataId?: StringFieldUpdateOperationsInput | string
+    savedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type VacancyProfileCreateManyInput = {
+    vacancyId: string
+    profileDataId: string
+    savedAt?: Date | string
+  }
+
+  export type VacancyProfileUpdateManyMutationInput = {
+    savedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type VacancyProfileUncheckedUpdateManyInput = {
+    vacancyId?: StringFieldUpdateOperationsInput | string
+    profileDataId?: StringFieldUpdateOperationsInput | string
+    savedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type AccountCreateInput = {
@@ -49165,6 +52021,12 @@ export namespace Prisma {
     none?: SkillGroupWhereInput
   }
 
+  export type VacancyListRelationFilter = {
+    every?: VacancyWhereInput
+    some?: VacancyWhereInput
+    none?: VacancyWhereInput
+  }
+
   export type SortOrderInput = {
     sort: SortOrder
     nulls?: NullsOrder
@@ -49199,6 +52061,10 @@ export namespace Prisma {
   }
 
   export type SkillGroupOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type VacancyOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -49922,7 +52788,17 @@ export namespace Prisma {
     isNot?: SearchedProfileWhereInput | null
   }
 
+  export type VacancyProfileListRelationFilter = {
+    every?: VacancyProfileWhereInput
+    some?: VacancyProfileWhereInput
+    none?: VacancyProfileWhereInput
+  }
+
   export type OfferPersonOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type VacancyProfileOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -50521,6 +53397,11 @@ export namespace Prisma {
     isNot?: JobWhereInput | null
   }
 
+  export type VacancyNullableScalarRelationFilter = {
+    is?: VacancyWhereInput | null
+    isNot?: VacancyWhereInput | null
+  }
+
   export type JobCountOrderByAggregateInput = {
     id?: SortOrder
     type?: SortOrder
@@ -50543,6 +53424,7 @@ export namespace Prisma {
     contentHash?: SortOrder
     profileDataId?: SortOrder
     tailoringId?: SortOrder
+    vacancyId?: SortOrder
     createdById?: SortOrder
     organizationId?: SortOrder
     createdAt?: SortOrder
@@ -50576,6 +53458,7 @@ export namespace Prisma {
     contentHash?: SortOrder
     profileDataId?: SortOrder
     tailoringId?: SortOrder
+    vacancyId?: SortOrder
     createdById?: SortOrder
     organizationId?: SortOrder
     createdAt?: SortOrder
@@ -50605,6 +53488,7 @@ export namespace Prisma {
     contentHash?: SortOrder
     profileDataId?: SortOrder
     tailoringId?: SortOrder
+    vacancyId?: SortOrder
     createdById?: SortOrder
     organizationId?: SortOrder
     createdAt?: SortOrder
@@ -50646,6 +53530,72 @@ export namespace Prisma {
     _count?: NestedIntNullableFilter<$PrismaModel>
     _min?: NestedBytesNullableFilter<$PrismaModel>
     _max?: NestedBytesNullableFilter<$PrismaModel>
+  }
+
+  export type VacancyUserIdHashCompoundUniqueInput = {
+    userId: string
+    hash: string
+  }
+
+  export type VacancyCountOrderByAggregateInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    hash?: SortOrder
+    text?: SortOrder
+    title?: SortOrder
+    company?: SortOrder
+    createdAt?: SortOrder
+    usedAt?: SortOrder
+  }
+
+  export type VacancyMaxOrderByAggregateInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    hash?: SortOrder
+    text?: SortOrder
+    title?: SortOrder
+    company?: SortOrder
+    createdAt?: SortOrder
+    usedAt?: SortOrder
+  }
+
+  export type VacancyMinOrderByAggregateInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    hash?: SortOrder
+    text?: SortOrder
+    title?: SortOrder
+    company?: SortOrder
+    createdAt?: SortOrder
+    usedAt?: SortOrder
+  }
+
+  export type VacancyScalarRelationFilter = {
+    is?: VacancyWhereInput
+    isNot?: VacancyWhereInput
+  }
+
+  export type VacancyProfileVacancyIdProfileDataIdCompoundUniqueInput = {
+    vacancyId: string
+    profileDataId: string
+  }
+
+  export type VacancyProfileCountOrderByAggregateInput = {
+    vacancyId?: SortOrder
+    profileDataId?: SortOrder
+    savedAt?: SortOrder
+  }
+
+  export type VacancyProfileMaxOrderByAggregateInput = {
+    vacancyId?: SortOrder
+    profileDataId?: SortOrder
+    savedAt?: SortOrder
+  }
+
+  export type VacancyProfileMinOrderByAggregateInput = {
+    vacancyId?: SortOrder
+    profileDataId?: SortOrder
+    savedAt?: SortOrder
   }
 
   export type EnumRoleFilter<$PrismaModel = never> = {
@@ -51294,6 +54244,13 @@ export namespace Prisma {
     connect?: SkillGroupWhereUniqueInput | SkillGroupWhereUniqueInput[]
   }
 
+  export type VacancyCreateNestedManyWithoutUserInput = {
+    create?: XOR<VacancyCreateWithoutUserInput, VacancyUncheckedCreateWithoutUserInput> | VacancyCreateWithoutUserInput[] | VacancyUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: VacancyCreateOrConnectWithoutUserInput | VacancyCreateOrConnectWithoutUserInput[]
+    createMany?: VacancyCreateManyUserInputEnvelope
+    connect?: VacancyWhereUniqueInput | VacancyWhereUniqueInput[]
+  }
+
   export type EmployeeUncheckedCreateNestedOneWithoutUserInput = {
     create?: XOR<EmployeeCreateWithoutUserInput, EmployeeUncheckedCreateWithoutUserInput>
     connectOrCreate?: EmployeeCreateOrConnectWithoutUserInput
@@ -51366,6 +54323,13 @@ export namespace Prisma {
     connectOrCreate?: SkillGroupCreateOrConnectWithoutUserInput | SkillGroupCreateOrConnectWithoutUserInput[]
     createMany?: SkillGroupCreateManyUserInputEnvelope
     connect?: SkillGroupWhereUniqueInput | SkillGroupWhereUniqueInput[]
+  }
+
+  export type VacancyUncheckedCreateNestedManyWithoutUserInput = {
+    create?: XOR<VacancyCreateWithoutUserInput, VacancyUncheckedCreateWithoutUserInput> | VacancyCreateWithoutUserInput[] | VacancyUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: VacancyCreateOrConnectWithoutUserInput | VacancyCreateOrConnectWithoutUserInput[]
+    createMany?: VacancyCreateManyUserInputEnvelope
+    connect?: VacancyWhereUniqueInput | VacancyWhereUniqueInput[]
   }
 
   export type StringFieldUpdateOperationsInput = {
@@ -51532,6 +54496,20 @@ export namespace Prisma {
     deleteMany?: SkillGroupScalarWhereInput | SkillGroupScalarWhereInput[]
   }
 
+  export type VacancyUpdateManyWithoutUserNestedInput = {
+    create?: XOR<VacancyCreateWithoutUserInput, VacancyUncheckedCreateWithoutUserInput> | VacancyCreateWithoutUserInput[] | VacancyUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: VacancyCreateOrConnectWithoutUserInput | VacancyCreateOrConnectWithoutUserInput[]
+    upsert?: VacancyUpsertWithWhereUniqueWithoutUserInput | VacancyUpsertWithWhereUniqueWithoutUserInput[]
+    createMany?: VacancyCreateManyUserInputEnvelope
+    set?: VacancyWhereUniqueInput | VacancyWhereUniqueInput[]
+    disconnect?: VacancyWhereUniqueInput | VacancyWhereUniqueInput[]
+    delete?: VacancyWhereUniqueInput | VacancyWhereUniqueInput[]
+    connect?: VacancyWhereUniqueInput | VacancyWhereUniqueInput[]
+    update?: VacancyUpdateWithWhereUniqueWithoutUserInput | VacancyUpdateWithWhereUniqueWithoutUserInput[]
+    updateMany?: VacancyUpdateManyWithWhereWithoutUserInput | VacancyUpdateManyWithWhereWithoutUserInput[]
+    deleteMany?: VacancyScalarWhereInput | VacancyScalarWhereInput[]
+  }
+
   export type NullableStringFieldUpdateOperationsInput = {
     set?: string | null
   }
@@ -51676,6 +54654,20 @@ export namespace Prisma {
     update?: SkillGroupUpdateWithWhereUniqueWithoutUserInput | SkillGroupUpdateWithWhereUniqueWithoutUserInput[]
     updateMany?: SkillGroupUpdateManyWithWhereWithoutUserInput | SkillGroupUpdateManyWithWhereWithoutUserInput[]
     deleteMany?: SkillGroupScalarWhereInput | SkillGroupScalarWhereInput[]
+  }
+
+  export type VacancyUncheckedUpdateManyWithoutUserNestedInput = {
+    create?: XOR<VacancyCreateWithoutUserInput, VacancyUncheckedCreateWithoutUserInput> | VacancyCreateWithoutUserInput[] | VacancyUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: VacancyCreateOrConnectWithoutUserInput | VacancyCreateOrConnectWithoutUserInput[]
+    upsert?: VacancyUpsertWithWhereUniqueWithoutUserInput | VacancyUpsertWithWhereUniqueWithoutUserInput[]
+    createMany?: VacancyCreateManyUserInputEnvelope
+    set?: VacancyWhereUniqueInput | VacancyWhereUniqueInput[]
+    disconnect?: VacancyWhereUniqueInput | VacancyWhereUniqueInput[]
+    delete?: VacancyWhereUniqueInput | VacancyWhereUniqueInput[]
+    connect?: VacancyWhereUniqueInput | VacancyWhereUniqueInput[]
+    update?: VacancyUpdateWithWhereUniqueWithoutUserInput | VacancyUpdateWithWhereUniqueWithoutUserInput[]
+    updateMany?: VacancyUpdateManyWithWhereWithoutUserInput | VacancyUpdateManyWithWhereWithoutUserInput[]
+    deleteMany?: VacancyScalarWhereInput | VacancyScalarWhereInput[]
   }
 
   export type UserCreateNestedManyWithoutOrganizationInput = {
@@ -52472,6 +55464,13 @@ export namespace Prisma {
     connect?: ProfileDraftWhereUniqueInput | ProfileDraftWhereUniqueInput[]
   }
 
+  export type VacancyProfileCreateNestedManyWithoutProfileInput = {
+    create?: XOR<VacancyProfileCreateWithoutProfileInput, VacancyProfileUncheckedCreateWithoutProfileInput> | VacancyProfileCreateWithoutProfileInput[] | VacancyProfileUncheckedCreateWithoutProfileInput[]
+    connectOrCreate?: VacancyProfileCreateOrConnectWithoutProfileInput | VacancyProfileCreateOrConnectWithoutProfileInput[]
+    createMany?: VacancyProfileCreateManyProfileInputEnvelope
+    connect?: VacancyProfileWhereUniqueInput | VacancyProfileWhereUniqueInput[]
+  }
+
   export type ResumeLinkUncheckedCreateNestedManyWithoutProfileDataInput = {
     create?: XOR<ResumeLinkCreateWithoutProfileDataInput, ResumeLinkUncheckedCreateWithoutProfileDataInput> | ResumeLinkCreateWithoutProfileDataInput[] | ResumeLinkUncheckedCreateWithoutProfileDataInput[]
     connectOrCreate?: ResumeLinkCreateOrConnectWithoutProfileDataInput | ResumeLinkCreateOrConnectWithoutProfileDataInput[]
@@ -52517,6 +55516,13 @@ export namespace Prisma {
     connectOrCreate?: ProfileDraftCreateOrConnectWithoutBasedOnInput | ProfileDraftCreateOrConnectWithoutBasedOnInput[]
     createMany?: ProfileDraftCreateManyBasedOnInputEnvelope
     connect?: ProfileDraftWhereUniqueInput | ProfileDraftWhereUniqueInput[]
+  }
+
+  export type VacancyProfileUncheckedCreateNestedManyWithoutProfileInput = {
+    create?: XOR<VacancyProfileCreateWithoutProfileInput, VacancyProfileUncheckedCreateWithoutProfileInput> | VacancyProfileCreateWithoutProfileInput[] | VacancyProfileUncheckedCreateWithoutProfileInput[]
+    connectOrCreate?: VacancyProfileCreateOrConnectWithoutProfileInput | VacancyProfileCreateOrConnectWithoutProfileInput[]
+    createMany?: VacancyProfileCreateManyProfileInputEnvelope
+    connect?: VacancyProfileWhereUniqueInput | VacancyProfileWhereUniqueInput[]
   }
 
   export type EnumProfileVisibilityFieldUpdateOperationsInput = {
@@ -52645,6 +55651,20 @@ export namespace Prisma {
     deleteMany?: ProfileDraftScalarWhereInput | ProfileDraftScalarWhereInput[]
   }
 
+  export type VacancyProfileUpdateManyWithoutProfileNestedInput = {
+    create?: XOR<VacancyProfileCreateWithoutProfileInput, VacancyProfileUncheckedCreateWithoutProfileInput> | VacancyProfileCreateWithoutProfileInput[] | VacancyProfileUncheckedCreateWithoutProfileInput[]
+    connectOrCreate?: VacancyProfileCreateOrConnectWithoutProfileInput | VacancyProfileCreateOrConnectWithoutProfileInput[]
+    upsert?: VacancyProfileUpsertWithWhereUniqueWithoutProfileInput | VacancyProfileUpsertWithWhereUniqueWithoutProfileInput[]
+    createMany?: VacancyProfileCreateManyProfileInputEnvelope
+    set?: VacancyProfileWhereUniqueInput | VacancyProfileWhereUniqueInput[]
+    disconnect?: VacancyProfileWhereUniqueInput | VacancyProfileWhereUniqueInput[]
+    delete?: VacancyProfileWhereUniqueInput | VacancyProfileWhereUniqueInput[]
+    connect?: VacancyProfileWhereUniqueInput | VacancyProfileWhereUniqueInput[]
+    update?: VacancyProfileUpdateWithWhereUniqueWithoutProfileInput | VacancyProfileUpdateWithWhereUniqueWithoutProfileInput[]
+    updateMany?: VacancyProfileUpdateManyWithWhereWithoutProfileInput | VacancyProfileUpdateManyWithWhereWithoutProfileInput[]
+    deleteMany?: VacancyProfileScalarWhereInput | VacancyProfileScalarWhereInput[]
+  }
+
   export type ResumeLinkUncheckedUpdateManyWithoutProfileDataNestedInput = {
     create?: XOR<ResumeLinkCreateWithoutProfileDataInput, ResumeLinkUncheckedCreateWithoutProfileDataInput> | ResumeLinkCreateWithoutProfileDataInput[] | ResumeLinkUncheckedCreateWithoutProfileDataInput[]
     connectOrCreate?: ResumeLinkCreateOrConnectWithoutProfileDataInput | ResumeLinkCreateOrConnectWithoutProfileDataInput[]
@@ -52733,6 +55753,20 @@ export namespace Prisma {
     update?: ProfileDraftUpdateWithWhereUniqueWithoutBasedOnInput | ProfileDraftUpdateWithWhereUniqueWithoutBasedOnInput[]
     updateMany?: ProfileDraftUpdateManyWithWhereWithoutBasedOnInput | ProfileDraftUpdateManyWithWhereWithoutBasedOnInput[]
     deleteMany?: ProfileDraftScalarWhereInput | ProfileDraftScalarWhereInput[]
+  }
+
+  export type VacancyProfileUncheckedUpdateManyWithoutProfileNestedInput = {
+    create?: XOR<VacancyProfileCreateWithoutProfileInput, VacancyProfileUncheckedCreateWithoutProfileInput> | VacancyProfileCreateWithoutProfileInput[] | VacancyProfileUncheckedCreateWithoutProfileInput[]
+    connectOrCreate?: VacancyProfileCreateOrConnectWithoutProfileInput | VacancyProfileCreateOrConnectWithoutProfileInput[]
+    upsert?: VacancyProfileUpsertWithWhereUniqueWithoutProfileInput | VacancyProfileUpsertWithWhereUniqueWithoutProfileInput[]
+    createMany?: VacancyProfileCreateManyProfileInputEnvelope
+    set?: VacancyProfileWhereUniqueInput | VacancyProfileWhereUniqueInput[]
+    disconnect?: VacancyProfileWhereUniqueInput | VacancyProfileWhereUniqueInput[]
+    delete?: VacancyProfileWhereUniqueInput | VacancyProfileWhereUniqueInput[]
+    connect?: VacancyProfileWhereUniqueInput | VacancyProfileWhereUniqueInput[]
+    update?: VacancyProfileUpdateWithWhereUniqueWithoutProfileInput | VacancyProfileUpdateWithWhereUniqueWithoutProfileInput[]
+    updateMany?: VacancyProfileUpdateManyWithWhereWithoutProfileInput | VacancyProfileUpdateManyWithWhereWithoutProfileInput[]
+    deleteMany?: VacancyProfileScalarWhereInput | VacancyProfileScalarWhereInput[]
   }
 
   export type ProfileDataCreateNestedOneWithoutSearchedInput = {
@@ -53306,6 +56340,12 @@ export namespace Prisma {
     connect?: JobWhereUniqueInput
   }
 
+  export type VacancyCreateNestedOneWithoutJobsInput = {
+    create?: XOR<VacancyCreateWithoutJobsInput, VacancyUncheckedCreateWithoutJobsInput>
+    connectOrCreate?: VacancyCreateOrConnectWithoutJobsInput
+    connect?: VacancyWhereUniqueInput
+  }
+
   export type JobUncheckedCreateNestedOneWithoutTailoringInput = {
     create?: XOR<JobCreateWithoutTailoringInput, JobUncheckedCreateWithoutTailoringInput>
     connectOrCreate?: JobCreateOrConnectWithoutTailoringInput
@@ -53392,6 +56432,16 @@ export namespace Prisma {
     update?: XOR<XOR<JobUpdateToOneWithWhereWithoutTailoringInput, JobUpdateWithoutTailoringInput>, JobUncheckedUpdateWithoutTailoringInput>
   }
 
+  export type VacancyUpdateOneWithoutJobsNestedInput = {
+    create?: XOR<VacancyCreateWithoutJobsInput, VacancyUncheckedCreateWithoutJobsInput>
+    connectOrCreate?: VacancyCreateOrConnectWithoutJobsInput
+    upsert?: VacancyUpsertWithoutJobsInput
+    disconnect?: VacancyWhereInput | boolean
+    delete?: VacancyWhereInput | boolean
+    connect?: VacancyWhereUniqueInput
+    update?: XOR<XOR<VacancyUpdateToOneWithWhereWithoutJobsInput, VacancyUpdateWithoutJobsInput>, VacancyUncheckedUpdateWithoutJobsInput>
+  }
+
   export type JobUncheckedUpdateOneWithoutTailoringNestedInput = {
     create?: XOR<JobCreateWithoutTailoringInput, JobUncheckedCreateWithoutTailoringInput>
     connectOrCreate?: JobCreateOrConnectWithoutTailoringInput
@@ -53400,6 +56450,132 @@ export namespace Prisma {
     delete?: JobWhereInput | boolean
     connect?: JobWhereUniqueInput
     update?: XOR<XOR<JobUpdateToOneWithWhereWithoutTailoringInput, JobUpdateWithoutTailoringInput>, JobUncheckedUpdateWithoutTailoringInput>
+  }
+
+  export type UserCreateNestedOneWithoutVacanciesInput = {
+    create?: XOR<UserCreateWithoutVacanciesInput, UserUncheckedCreateWithoutVacanciesInput>
+    connectOrCreate?: UserCreateOrConnectWithoutVacanciesInput
+    connect?: UserWhereUniqueInput
+  }
+
+  export type JobCreateNestedManyWithoutVacancyInput = {
+    create?: XOR<JobCreateWithoutVacancyInput, JobUncheckedCreateWithoutVacancyInput> | JobCreateWithoutVacancyInput[] | JobUncheckedCreateWithoutVacancyInput[]
+    connectOrCreate?: JobCreateOrConnectWithoutVacancyInput | JobCreateOrConnectWithoutVacancyInput[]
+    createMany?: JobCreateManyVacancyInputEnvelope
+    connect?: JobWhereUniqueInput | JobWhereUniqueInput[]
+  }
+
+  export type VacancyProfileCreateNestedManyWithoutVacancyInput = {
+    create?: XOR<VacancyProfileCreateWithoutVacancyInput, VacancyProfileUncheckedCreateWithoutVacancyInput> | VacancyProfileCreateWithoutVacancyInput[] | VacancyProfileUncheckedCreateWithoutVacancyInput[]
+    connectOrCreate?: VacancyProfileCreateOrConnectWithoutVacancyInput | VacancyProfileCreateOrConnectWithoutVacancyInput[]
+    createMany?: VacancyProfileCreateManyVacancyInputEnvelope
+    connect?: VacancyProfileWhereUniqueInput | VacancyProfileWhereUniqueInput[]
+  }
+
+  export type JobUncheckedCreateNestedManyWithoutVacancyInput = {
+    create?: XOR<JobCreateWithoutVacancyInput, JobUncheckedCreateWithoutVacancyInput> | JobCreateWithoutVacancyInput[] | JobUncheckedCreateWithoutVacancyInput[]
+    connectOrCreate?: JobCreateOrConnectWithoutVacancyInput | JobCreateOrConnectWithoutVacancyInput[]
+    createMany?: JobCreateManyVacancyInputEnvelope
+    connect?: JobWhereUniqueInput | JobWhereUniqueInput[]
+  }
+
+  export type VacancyProfileUncheckedCreateNestedManyWithoutVacancyInput = {
+    create?: XOR<VacancyProfileCreateWithoutVacancyInput, VacancyProfileUncheckedCreateWithoutVacancyInput> | VacancyProfileCreateWithoutVacancyInput[] | VacancyProfileUncheckedCreateWithoutVacancyInput[]
+    connectOrCreate?: VacancyProfileCreateOrConnectWithoutVacancyInput | VacancyProfileCreateOrConnectWithoutVacancyInput[]
+    createMany?: VacancyProfileCreateManyVacancyInputEnvelope
+    connect?: VacancyProfileWhereUniqueInput | VacancyProfileWhereUniqueInput[]
+  }
+
+  export type UserUpdateOneRequiredWithoutVacanciesNestedInput = {
+    create?: XOR<UserCreateWithoutVacanciesInput, UserUncheckedCreateWithoutVacanciesInput>
+    connectOrCreate?: UserCreateOrConnectWithoutVacanciesInput
+    upsert?: UserUpsertWithoutVacanciesInput
+    connect?: UserWhereUniqueInput
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutVacanciesInput, UserUpdateWithoutVacanciesInput>, UserUncheckedUpdateWithoutVacanciesInput>
+  }
+
+  export type JobUpdateManyWithoutVacancyNestedInput = {
+    create?: XOR<JobCreateWithoutVacancyInput, JobUncheckedCreateWithoutVacancyInput> | JobCreateWithoutVacancyInput[] | JobUncheckedCreateWithoutVacancyInput[]
+    connectOrCreate?: JobCreateOrConnectWithoutVacancyInput | JobCreateOrConnectWithoutVacancyInput[]
+    upsert?: JobUpsertWithWhereUniqueWithoutVacancyInput | JobUpsertWithWhereUniqueWithoutVacancyInput[]
+    createMany?: JobCreateManyVacancyInputEnvelope
+    set?: JobWhereUniqueInput | JobWhereUniqueInput[]
+    disconnect?: JobWhereUniqueInput | JobWhereUniqueInput[]
+    delete?: JobWhereUniqueInput | JobWhereUniqueInput[]
+    connect?: JobWhereUniqueInput | JobWhereUniqueInput[]
+    update?: JobUpdateWithWhereUniqueWithoutVacancyInput | JobUpdateWithWhereUniqueWithoutVacancyInput[]
+    updateMany?: JobUpdateManyWithWhereWithoutVacancyInput | JobUpdateManyWithWhereWithoutVacancyInput[]
+    deleteMany?: JobScalarWhereInput | JobScalarWhereInput[]
+  }
+
+  export type VacancyProfileUpdateManyWithoutVacancyNestedInput = {
+    create?: XOR<VacancyProfileCreateWithoutVacancyInput, VacancyProfileUncheckedCreateWithoutVacancyInput> | VacancyProfileCreateWithoutVacancyInput[] | VacancyProfileUncheckedCreateWithoutVacancyInput[]
+    connectOrCreate?: VacancyProfileCreateOrConnectWithoutVacancyInput | VacancyProfileCreateOrConnectWithoutVacancyInput[]
+    upsert?: VacancyProfileUpsertWithWhereUniqueWithoutVacancyInput | VacancyProfileUpsertWithWhereUniqueWithoutVacancyInput[]
+    createMany?: VacancyProfileCreateManyVacancyInputEnvelope
+    set?: VacancyProfileWhereUniqueInput | VacancyProfileWhereUniqueInput[]
+    disconnect?: VacancyProfileWhereUniqueInput | VacancyProfileWhereUniqueInput[]
+    delete?: VacancyProfileWhereUniqueInput | VacancyProfileWhereUniqueInput[]
+    connect?: VacancyProfileWhereUniqueInput | VacancyProfileWhereUniqueInput[]
+    update?: VacancyProfileUpdateWithWhereUniqueWithoutVacancyInput | VacancyProfileUpdateWithWhereUniqueWithoutVacancyInput[]
+    updateMany?: VacancyProfileUpdateManyWithWhereWithoutVacancyInput | VacancyProfileUpdateManyWithWhereWithoutVacancyInput[]
+    deleteMany?: VacancyProfileScalarWhereInput | VacancyProfileScalarWhereInput[]
+  }
+
+  export type JobUncheckedUpdateManyWithoutVacancyNestedInput = {
+    create?: XOR<JobCreateWithoutVacancyInput, JobUncheckedCreateWithoutVacancyInput> | JobCreateWithoutVacancyInput[] | JobUncheckedCreateWithoutVacancyInput[]
+    connectOrCreate?: JobCreateOrConnectWithoutVacancyInput | JobCreateOrConnectWithoutVacancyInput[]
+    upsert?: JobUpsertWithWhereUniqueWithoutVacancyInput | JobUpsertWithWhereUniqueWithoutVacancyInput[]
+    createMany?: JobCreateManyVacancyInputEnvelope
+    set?: JobWhereUniqueInput | JobWhereUniqueInput[]
+    disconnect?: JobWhereUniqueInput | JobWhereUniqueInput[]
+    delete?: JobWhereUniqueInput | JobWhereUniqueInput[]
+    connect?: JobWhereUniqueInput | JobWhereUniqueInput[]
+    update?: JobUpdateWithWhereUniqueWithoutVacancyInput | JobUpdateWithWhereUniqueWithoutVacancyInput[]
+    updateMany?: JobUpdateManyWithWhereWithoutVacancyInput | JobUpdateManyWithWhereWithoutVacancyInput[]
+    deleteMany?: JobScalarWhereInput | JobScalarWhereInput[]
+  }
+
+  export type VacancyProfileUncheckedUpdateManyWithoutVacancyNestedInput = {
+    create?: XOR<VacancyProfileCreateWithoutVacancyInput, VacancyProfileUncheckedCreateWithoutVacancyInput> | VacancyProfileCreateWithoutVacancyInput[] | VacancyProfileUncheckedCreateWithoutVacancyInput[]
+    connectOrCreate?: VacancyProfileCreateOrConnectWithoutVacancyInput | VacancyProfileCreateOrConnectWithoutVacancyInput[]
+    upsert?: VacancyProfileUpsertWithWhereUniqueWithoutVacancyInput | VacancyProfileUpsertWithWhereUniqueWithoutVacancyInput[]
+    createMany?: VacancyProfileCreateManyVacancyInputEnvelope
+    set?: VacancyProfileWhereUniqueInput | VacancyProfileWhereUniqueInput[]
+    disconnect?: VacancyProfileWhereUniqueInput | VacancyProfileWhereUniqueInput[]
+    delete?: VacancyProfileWhereUniqueInput | VacancyProfileWhereUniqueInput[]
+    connect?: VacancyProfileWhereUniqueInput | VacancyProfileWhereUniqueInput[]
+    update?: VacancyProfileUpdateWithWhereUniqueWithoutVacancyInput | VacancyProfileUpdateWithWhereUniqueWithoutVacancyInput[]
+    updateMany?: VacancyProfileUpdateManyWithWhereWithoutVacancyInput | VacancyProfileUpdateManyWithWhereWithoutVacancyInput[]
+    deleteMany?: VacancyProfileScalarWhereInput | VacancyProfileScalarWhereInput[]
+  }
+
+  export type VacancyCreateNestedOneWithoutProfilesInput = {
+    create?: XOR<VacancyCreateWithoutProfilesInput, VacancyUncheckedCreateWithoutProfilesInput>
+    connectOrCreate?: VacancyCreateOrConnectWithoutProfilesInput
+    connect?: VacancyWhereUniqueInput
+  }
+
+  export type ProfileDataCreateNestedOneWithoutVacanciesInput = {
+    create?: XOR<ProfileDataCreateWithoutVacanciesInput, ProfileDataUncheckedCreateWithoutVacanciesInput>
+    connectOrCreate?: ProfileDataCreateOrConnectWithoutVacanciesInput
+    connect?: ProfileDataWhereUniqueInput
+  }
+
+  export type VacancyUpdateOneRequiredWithoutProfilesNestedInput = {
+    create?: XOR<VacancyCreateWithoutProfilesInput, VacancyUncheckedCreateWithoutProfilesInput>
+    connectOrCreate?: VacancyCreateOrConnectWithoutProfilesInput
+    upsert?: VacancyUpsertWithoutProfilesInput
+    connect?: VacancyWhereUniqueInput
+    update?: XOR<XOR<VacancyUpdateToOneWithWhereWithoutProfilesInput, VacancyUpdateWithoutProfilesInput>, VacancyUncheckedUpdateWithoutProfilesInput>
+  }
+
+  export type ProfileDataUpdateOneRequiredWithoutVacanciesNestedInput = {
+    create?: XOR<ProfileDataCreateWithoutVacanciesInput, ProfileDataUncheckedCreateWithoutVacanciesInput>
+    connectOrCreate?: ProfileDataCreateOrConnectWithoutVacanciesInput
+    upsert?: ProfileDataUpsertWithoutVacanciesInput
+    connect?: ProfileDataWhereUniqueInput
+    update?: XOR<XOR<ProfileDataUpdateToOneWithWhereWithoutVacanciesInput, ProfileDataUpdateWithoutVacanciesInput>, ProfileDataUncheckedUpdateWithoutVacanciesInput>
   }
 
   export type AccountCreatefeaturesInput = {
@@ -54092,6 +57268,7 @@ export namespace Prisma {
     notifications?: NotificationCreateNestedManyWithoutProfileDataInput
     searched?: SearchedProfileCreateNestedOneWithoutProfileDataInput
     basedDrafts?: ProfileDraftCreateNestedManyWithoutBasedOnInput
+    vacancies?: VacancyProfileCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileDataUncheckedCreateWithoutCreatedByInput = {
@@ -54114,6 +57291,7 @@ export namespace Prisma {
     notifications?: NotificationUncheckedCreateNestedManyWithoutProfileDataInput
     searched?: SearchedProfileUncheckedCreateNestedOneWithoutProfileDataInput
     basedDrafts?: ProfileDraftUncheckedCreateNestedManyWithoutBasedOnInput
+    vacancies?: VacancyProfileUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileDataCreateOrConnectWithoutCreatedByInput = {
@@ -54155,6 +57333,7 @@ export namespace Prisma {
     profile?: ProfileDataCreateNestedOneWithoutJobsInput
     tailoring?: JobCreateNestedOneWithoutWordingInput
     wording?: JobCreateNestedOneWithoutTailoringInput
+    vacancy?: VacancyCreateNestedOneWithoutJobsInput
   }
 
   export type JobUncheckedCreateWithoutCreatedByInput = {
@@ -54179,6 +57358,7 @@ export namespace Prisma {
     contentHash?: string | null
     profileDataId?: string | null
     tailoringId?: string | null
+    vacancyId?: string | null
     organizationId?: string | null
     createdAt?: Date | string
     startedAt?: Date | string | null
@@ -54439,6 +57619,40 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type VacancyCreateWithoutUserInput = {
+    id?: string
+    hash: string
+    text: string
+    title: string
+    company: string
+    createdAt?: Date | string
+    usedAt: Date | string
+    jobs?: JobCreateNestedManyWithoutVacancyInput
+    profiles?: VacancyProfileCreateNestedManyWithoutVacancyInput
+  }
+
+  export type VacancyUncheckedCreateWithoutUserInput = {
+    id?: string
+    hash: string
+    text: string
+    title: string
+    company: string
+    createdAt?: Date | string
+    usedAt: Date | string
+    jobs?: JobUncheckedCreateNestedManyWithoutVacancyInput
+    profiles?: VacancyProfileUncheckedCreateNestedManyWithoutVacancyInput
+  }
+
+  export type VacancyCreateOrConnectWithoutUserInput = {
+    where: VacancyWhereUniqueInput
+    create: XOR<VacancyCreateWithoutUserInput, VacancyUncheckedCreateWithoutUserInput>
+  }
+
+  export type VacancyCreateManyUserInputEnvelope = {
+    data: VacancyCreateManyUserInput | VacancyCreateManyUserInput[]
+    skipDuplicates?: boolean
+  }
+
   export type OrganizationUpsertWithoutUsersInput = {
     update: XOR<OrganizationUpdateWithoutUsersInput, OrganizationUncheckedUpdateWithoutUsersInput>
     create: XOR<OrganizationCreateWithoutUsersInput, OrganizationUncheckedCreateWithoutUsersInput>
@@ -54612,6 +57826,7 @@ export namespace Prisma {
     contentHash?: StringNullableFilter<"Job"> | string | null
     profileDataId?: StringNullableFilter<"Job"> | string | null
     tailoringId?: StringNullableFilter<"Job"> | string | null
+    vacancyId?: StringNullableFilter<"Job"> | string | null
     createdById?: StringFilter<"Job"> | string
     organizationId?: StringNullableFilter<"Job"> | string | null
     createdAt?: DateTimeFilter<"Job"> | Date | string
@@ -54843,6 +58058,36 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"SkillGroup"> | Date | string
   }
 
+  export type VacancyUpsertWithWhereUniqueWithoutUserInput = {
+    where: VacancyWhereUniqueInput
+    update: XOR<VacancyUpdateWithoutUserInput, VacancyUncheckedUpdateWithoutUserInput>
+    create: XOR<VacancyCreateWithoutUserInput, VacancyUncheckedCreateWithoutUserInput>
+  }
+
+  export type VacancyUpdateWithWhereUniqueWithoutUserInput = {
+    where: VacancyWhereUniqueInput
+    data: XOR<VacancyUpdateWithoutUserInput, VacancyUncheckedUpdateWithoutUserInput>
+  }
+
+  export type VacancyUpdateManyWithWhereWithoutUserInput = {
+    where: VacancyScalarWhereInput
+    data: XOR<VacancyUpdateManyMutationInput, VacancyUncheckedUpdateManyWithoutUserInput>
+  }
+
+  export type VacancyScalarWhereInput = {
+    AND?: VacancyScalarWhereInput | VacancyScalarWhereInput[]
+    OR?: VacancyScalarWhereInput[]
+    NOT?: VacancyScalarWhereInput | VacancyScalarWhereInput[]
+    id?: StringFilter<"Vacancy"> | string
+    userId?: StringFilter<"Vacancy"> | string
+    hash?: StringFilter<"Vacancy"> | string
+    text?: StringFilter<"Vacancy"> | string
+    title?: StringFilter<"Vacancy"> | string
+    company?: StringFilter<"Vacancy"> | string
+    createdAt?: DateTimeFilter<"Vacancy"> | Date | string
+    usedAt?: DateTimeFilter<"Vacancy"> | Date | string
+  }
+
   export type UserCreateWithoutOrganizationInput = {
     id: string
     createdAt?: Date | string
@@ -54860,6 +58105,7 @@ export namespace Prisma {
     notifications?: NotificationCreateNestedManyWithoutUserInput
     skills?: PersonSkillCreateNestedManyWithoutUserInput
     skillGroups?: SkillGroupCreateNestedManyWithoutUserInput
+    vacancies?: VacancyCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutOrganizationInput = {
@@ -54879,6 +58125,7 @@ export namespace Prisma {
     notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
     skills?: PersonSkillUncheckedCreateNestedManyWithoutUserInput
     skillGroups?: SkillGroupUncheckedCreateNestedManyWithoutUserInput
+    vacancies?: VacancyUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutOrganizationInput = {
@@ -54961,6 +58208,7 @@ export namespace Prisma {
     notifications?: NotificationCreateNestedManyWithoutProfileDataInput
     searched?: SearchedProfileCreateNestedOneWithoutProfileDataInput
     basedDrafts?: ProfileDraftCreateNestedManyWithoutBasedOnInput
+    vacancies?: VacancyProfileCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileDataUncheckedCreateWithoutOrganizationInput = {
@@ -54983,6 +58231,7 @@ export namespace Prisma {
     notifications?: NotificationUncheckedCreateNestedManyWithoutProfileDataInput
     searched?: SearchedProfileUncheckedCreateNestedOneWithoutProfileDataInput
     basedDrafts?: ProfileDraftUncheckedCreateNestedManyWithoutBasedOnInput
+    vacancies?: VacancyProfileUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileDataCreateOrConnectWithoutOrganizationInput = {
@@ -55024,6 +58273,7 @@ export namespace Prisma {
     profile?: ProfileDataCreateNestedOneWithoutJobsInput
     tailoring?: JobCreateNestedOneWithoutWordingInput
     wording?: JobCreateNestedOneWithoutTailoringInput
+    vacancy?: VacancyCreateNestedOneWithoutJobsInput
   }
 
   export type JobUncheckedCreateWithoutOrganizationInput = {
@@ -55048,6 +58298,7 @@ export namespace Prisma {
     contentHash?: string | null
     profileDataId?: string | null
     tailoringId?: string | null
+    vacancyId?: string | null
     createdById: string
     createdAt?: Date | string
     startedAt?: Date | string | null
@@ -55646,6 +58897,7 @@ export namespace Prisma {
     notifications?: NotificationCreateNestedManyWithoutUserInput
     skills?: PersonSkillCreateNestedManyWithoutUserInput
     skillGroups?: SkillGroupCreateNestedManyWithoutUserInput
+    vacancies?: VacancyCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutEmployeeInput = {
@@ -55665,6 +58917,7 @@ export namespace Prisma {
     notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
     skills?: PersonSkillUncheckedCreateNestedManyWithoutUserInput
     skillGroups?: SkillGroupUncheckedCreateNestedManyWithoutUserInput
+    vacancies?: VacancyUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutEmployeeInput = {
@@ -55692,6 +58945,7 @@ export namespace Prisma {
     notifications?: NotificationCreateNestedManyWithoutProfileDataInput
     searched?: SearchedProfileCreateNestedOneWithoutProfileDataInput
     basedDrafts?: ProfileDraftCreateNestedManyWithoutBasedOnInput
+    vacancies?: VacancyProfileCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileDataUncheckedCreateWithoutEmployeeInput = {
@@ -55714,6 +58968,7 @@ export namespace Prisma {
     notifications?: NotificationUncheckedCreateNestedManyWithoutProfileDataInput
     searched?: SearchedProfileUncheckedCreateNestedOneWithoutProfileDataInput
     basedDrafts?: ProfileDraftUncheckedCreateNestedManyWithoutBasedOnInput
+    vacancies?: VacancyProfileUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileDataCreateOrConnectWithoutEmployeeInput = {
@@ -55843,6 +59098,7 @@ export namespace Prisma {
     notifications?: NotificationUpdateManyWithoutUserNestedInput
     skills?: PersonSkillUpdateManyWithoutUserNestedInput
     skillGroups?: SkillGroupUpdateManyWithoutUserNestedInput
+    vacancies?: VacancyUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutEmployeeInput = {
@@ -55862,6 +59118,7 @@ export namespace Prisma {
     notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
     skills?: PersonSkillUncheckedUpdateManyWithoutUserNestedInput
     skillGroups?: SkillGroupUncheckedUpdateManyWithoutUserNestedInput
+    vacancies?: VacancyUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type ProfileDataUpsertWithWhereUniqueWithoutEmployeeInput = {
@@ -55913,6 +59170,7 @@ export namespace Prisma {
     notifications?: NotificationCreateNestedManyWithoutUserInput
     skills?: PersonSkillCreateNestedManyWithoutUserInput
     skillGroups?: SkillGroupCreateNestedManyWithoutUserInput
+    vacancies?: VacancyCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutManagerInput = {
@@ -55932,6 +59190,7 @@ export namespace Prisma {
     notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
     skills?: PersonSkillUncheckedCreateNestedManyWithoutUserInput
     skillGroups?: SkillGroupUncheckedCreateNestedManyWithoutUserInput
+    vacancies?: VacancyUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutManagerInput = {
@@ -56006,6 +59265,7 @@ export namespace Prisma {
     notifications?: NotificationUpdateManyWithoutUserNestedInput
     skills?: PersonSkillUpdateManyWithoutUserNestedInput
     skillGroups?: SkillGroupUpdateManyWithoutUserNestedInput
+    vacancies?: VacancyUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutManagerInput = {
@@ -56025,6 +59285,7 @@ export namespace Prisma {
     notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
     skills?: PersonSkillUncheckedUpdateManyWithoutUserNestedInput
     skillGroups?: SkillGroupUncheckedUpdateManyWithoutUserNestedInput
+    vacancies?: VacancyUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type OrganizationUpsertWithoutManagersInput = {
@@ -56089,6 +59350,7 @@ export namespace Prisma {
     notifications?: NotificationCreateNestedManyWithoutUserInput
     skills?: PersonSkillCreateNestedManyWithoutUserInput
     skillGroups?: SkillGroupCreateNestedManyWithoutUserInput
+    vacancies?: VacancyCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutPreferencesInput = {
@@ -56108,6 +59370,7 @@ export namespace Prisma {
     notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
     skills?: PersonSkillUncheckedCreateNestedManyWithoutUserInput
     skillGroups?: SkillGroupUncheckedCreateNestedManyWithoutUserInput
+    vacancies?: VacancyUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutPreferencesInput = {
@@ -56143,6 +59406,7 @@ export namespace Prisma {
     notifications?: NotificationUpdateManyWithoutUserNestedInput
     skills?: PersonSkillUpdateManyWithoutUserNestedInput
     skillGroups?: SkillGroupUpdateManyWithoutUserNestedInput
+    vacancies?: VacancyUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutPreferencesInput = {
@@ -56162,6 +59426,7 @@ export namespace Prisma {
     notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
     skills?: PersonSkillUncheckedUpdateManyWithoutUserNestedInput
     skillGroups?: SkillGroupUncheckedUpdateManyWithoutUserNestedInput
+    vacancies?: VacancyUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type UserCreateWithoutSkillsInput = {
@@ -56181,6 +59446,7 @@ export namespace Prisma {
     revisions?: ProfileRevisionCreateNestedManyWithoutAuthorInput
     notifications?: NotificationCreateNestedManyWithoutUserInput
     skillGroups?: SkillGroupCreateNestedManyWithoutUserInput
+    vacancies?: VacancyCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutSkillsInput = {
@@ -56200,6 +59466,7 @@ export namespace Prisma {
     revisions?: ProfileRevisionUncheckedCreateNestedManyWithoutAuthorInput
     notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
     skillGroups?: SkillGroupUncheckedCreateNestedManyWithoutUserInput
+    vacancies?: VacancyUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutSkillsInput = {
@@ -56255,6 +59522,7 @@ export namespace Prisma {
     revisions?: ProfileRevisionUpdateManyWithoutAuthorNestedInput
     notifications?: NotificationUpdateManyWithoutUserNestedInput
     skillGroups?: SkillGroupUpdateManyWithoutUserNestedInput
+    vacancies?: VacancyUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutSkillsInput = {
@@ -56274,6 +59542,7 @@ export namespace Prisma {
     revisions?: ProfileRevisionUncheckedUpdateManyWithoutAuthorNestedInput
     notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
     skillGroups?: SkillGroupUncheckedUpdateManyWithoutUserNestedInput
+    vacancies?: VacancyUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type SkillInGroupUpsertWithWhereUniqueWithoutSkillInput = {
@@ -56318,6 +59587,7 @@ export namespace Prisma {
     revisions?: ProfileRevisionCreateNestedManyWithoutAuthorInput
     notifications?: NotificationCreateNestedManyWithoutUserInput
     skills?: PersonSkillCreateNestedManyWithoutUserInput
+    vacancies?: VacancyCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutSkillGroupsInput = {
@@ -56337,6 +59607,7 @@ export namespace Prisma {
     revisions?: ProfileRevisionUncheckedCreateNestedManyWithoutAuthorInput
     notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
     skills?: PersonSkillUncheckedCreateNestedManyWithoutUserInput
+    vacancies?: VacancyUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutSkillGroupsInput = {
@@ -56392,6 +59663,7 @@ export namespace Prisma {
     revisions?: ProfileRevisionUpdateManyWithoutAuthorNestedInput
     notifications?: NotificationUpdateManyWithoutUserNestedInput
     skills?: PersonSkillUpdateManyWithoutUserNestedInput
+    vacancies?: VacancyUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutSkillGroupsInput = {
@@ -56411,6 +59683,7 @@ export namespace Prisma {
     revisions?: ProfileRevisionUncheckedUpdateManyWithoutAuthorNestedInput
     notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
     skills?: PersonSkillUncheckedUpdateManyWithoutUserNestedInput
+    vacancies?: VacancyUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type SkillInGroupUpsertWithWhereUniqueWithoutGroupInput = {
@@ -56554,6 +59827,7 @@ export namespace Prisma {
     notifications?: NotificationCreateNestedManyWithoutUserInput
     skills?: PersonSkillCreateNestedManyWithoutUserInput
     skillGroups?: SkillGroupCreateNestedManyWithoutUserInput
+    vacancies?: VacancyCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutProfileDataInput = {
@@ -56573,6 +59847,7 @@ export namespace Prisma {
     notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
     skills?: PersonSkillUncheckedCreateNestedManyWithoutUserInput
     skillGroups?: SkillGroupUncheckedCreateNestedManyWithoutUserInput
+    vacancies?: VacancyUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutProfileDataInput = {
@@ -56717,6 +59992,7 @@ export namespace Prisma {
     offerPerson?: OfferPersonCreateNestedOneWithoutJobsInput
     tailoring?: JobCreateNestedOneWithoutWordingInput
     wording?: JobCreateNestedOneWithoutTailoringInput
+    vacancy?: VacancyCreateNestedOneWithoutJobsInput
   }
 
   export type JobUncheckedCreateWithoutProfileInput = {
@@ -56740,6 +60016,7 @@ export namespace Prisma {
     page?: string | null
     contentHash?: string | null
     tailoringId?: string | null
+    vacancyId?: string | null
     createdById: string
     organizationId?: string | null
     createdAt?: Date | string
@@ -56926,6 +60203,26 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type VacancyProfileCreateWithoutProfileInput = {
+    savedAt?: Date | string
+    vacancy: VacancyCreateNestedOneWithoutProfilesInput
+  }
+
+  export type VacancyProfileUncheckedCreateWithoutProfileInput = {
+    vacancyId: string
+    savedAt?: Date | string
+  }
+
+  export type VacancyProfileCreateOrConnectWithoutProfileInput = {
+    where: VacancyProfileWhereUniqueInput
+    create: XOR<VacancyProfileCreateWithoutProfileInput, VacancyProfileUncheckedCreateWithoutProfileInput>
+  }
+
+  export type VacancyProfileCreateManyProfileInputEnvelope = {
+    data: VacancyProfileCreateManyProfileInput | VacancyProfileCreateManyProfileInput[]
+    skipDuplicates?: boolean
+  }
+
   export type UserUpsertWithoutProfileDataInput = {
     update: XOR<UserUpdateWithoutProfileDataInput, UserUncheckedUpdateWithoutProfileDataInput>
     create: XOR<UserCreateWithoutProfileDataInput, UserUncheckedCreateWithoutProfileDataInput>
@@ -56954,6 +60251,7 @@ export namespace Prisma {
     notifications?: NotificationUpdateManyWithoutUserNestedInput
     skills?: PersonSkillUpdateManyWithoutUserNestedInput
     skillGroups?: SkillGroupUpdateManyWithoutUserNestedInput
+    vacancies?: VacancyUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutProfileDataInput = {
@@ -56973,6 +60271,7 @@ export namespace Prisma {
     notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
     skills?: PersonSkillUncheckedUpdateManyWithoutUserNestedInput
     skillGroups?: SkillGroupUncheckedUpdateManyWithoutUserNestedInput
+    vacancies?: VacancyUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type OrganizationUpsertWithoutProfileDataInput = {
@@ -57211,6 +60510,31 @@ export namespace Prisma {
     data: XOR<ProfileDraftUpdateManyMutationInput, ProfileDraftUncheckedUpdateManyWithoutBasedOnInput>
   }
 
+  export type VacancyProfileUpsertWithWhereUniqueWithoutProfileInput = {
+    where: VacancyProfileWhereUniqueInput
+    update: XOR<VacancyProfileUpdateWithoutProfileInput, VacancyProfileUncheckedUpdateWithoutProfileInput>
+    create: XOR<VacancyProfileCreateWithoutProfileInput, VacancyProfileUncheckedCreateWithoutProfileInput>
+  }
+
+  export type VacancyProfileUpdateWithWhereUniqueWithoutProfileInput = {
+    where: VacancyProfileWhereUniqueInput
+    data: XOR<VacancyProfileUpdateWithoutProfileInput, VacancyProfileUncheckedUpdateWithoutProfileInput>
+  }
+
+  export type VacancyProfileUpdateManyWithWhereWithoutProfileInput = {
+    where: VacancyProfileScalarWhereInput
+    data: XOR<VacancyProfileUpdateManyMutationInput, VacancyProfileUncheckedUpdateManyWithoutProfileInput>
+  }
+
+  export type VacancyProfileScalarWhereInput = {
+    AND?: VacancyProfileScalarWhereInput | VacancyProfileScalarWhereInput[]
+    OR?: VacancyProfileScalarWhereInput[]
+    NOT?: VacancyProfileScalarWhereInput | VacancyProfileScalarWhereInput[]
+    vacancyId?: StringFilter<"VacancyProfile"> | string
+    profileDataId?: StringFilter<"VacancyProfile"> | string
+    savedAt?: DateTimeFilter<"VacancyProfile"> | Date | string
+  }
+
   export type ProfileDataCreateWithoutSearchedInput = {
     id?: string
     title: string
@@ -57231,6 +60555,7 @@ export namespace Prisma {
     revision?: ProfileRevisionCreateNestedOneWithoutProfileDataInput
     notifications?: NotificationCreateNestedManyWithoutProfileDataInput
     basedDrafts?: ProfileDraftCreateNestedManyWithoutBasedOnInput
+    vacancies?: VacancyProfileCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileDataUncheckedCreateWithoutSearchedInput = {
@@ -57253,6 +60578,7 @@ export namespace Prisma {
     revision?: ProfileRevisionUncheckedCreateNestedOneWithoutProfileDataInput
     notifications?: NotificationUncheckedCreateNestedManyWithoutProfileDataInput
     basedDrafts?: ProfileDraftUncheckedCreateNestedManyWithoutBasedOnInput
+    vacancies?: VacancyProfileUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileDataCreateOrConnectWithoutSearchedInput = {
@@ -57291,6 +60617,7 @@ export namespace Prisma {
     revision?: ProfileRevisionUpdateOneWithoutProfileDataNestedInput
     notifications?: NotificationUpdateManyWithoutProfileDataNestedInput
     basedDrafts?: ProfileDraftUpdateManyWithoutBasedOnNestedInput
+    vacancies?: VacancyProfileUpdateManyWithoutProfileNestedInput
   }
 
   export type ProfileDataUncheckedUpdateWithoutSearchedInput = {
@@ -57313,6 +60640,7 @@ export namespace Prisma {
     revision?: ProfileRevisionUncheckedUpdateOneWithoutProfileDataNestedInput
     notifications?: NotificationUncheckedUpdateManyWithoutProfileDataNestedInput
     basedDrafts?: ProfileDraftUncheckedUpdateManyWithoutBasedOnNestedInput
+    vacancies?: VacancyProfileUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type ProfileDataCreateWithoutRevisionInput = {
@@ -57335,6 +60663,7 @@ export namespace Prisma {
     notifications?: NotificationCreateNestedManyWithoutProfileDataInput
     searched?: SearchedProfileCreateNestedOneWithoutProfileDataInput
     basedDrafts?: ProfileDraftCreateNestedManyWithoutBasedOnInput
+    vacancies?: VacancyProfileCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileDataUncheckedCreateWithoutRevisionInput = {
@@ -57357,6 +60686,7 @@ export namespace Prisma {
     notifications?: NotificationUncheckedCreateNestedManyWithoutProfileDataInput
     searched?: SearchedProfileUncheckedCreateNestedOneWithoutProfileDataInput
     basedDrafts?: ProfileDraftUncheckedCreateNestedManyWithoutBasedOnInput
+    vacancies?: VacancyProfileUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileDataCreateOrConnectWithoutRevisionInput = {
@@ -57381,6 +60711,7 @@ export namespace Prisma {
     notifications?: NotificationCreateNestedManyWithoutUserInput
     skills?: PersonSkillCreateNestedManyWithoutUserInput
     skillGroups?: SkillGroupCreateNestedManyWithoutUserInput
+    vacancies?: VacancyCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutRevisionsInput = {
@@ -57400,6 +60731,7 @@ export namespace Prisma {
     notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
     skills?: PersonSkillUncheckedCreateNestedManyWithoutUserInput
     skillGroups?: SkillGroupUncheckedCreateNestedManyWithoutUserInput
+    vacancies?: VacancyUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutRevisionsInput = {
@@ -57438,6 +60770,7 @@ export namespace Prisma {
     notifications?: NotificationUpdateManyWithoutProfileDataNestedInput
     searched?: SearchedProfileUpdateOneWithoutProfileDataNestedInput
     basedDrafts?: ProfileDraftUpdateManyWithoutBasedOnNestedInput
+    vacancies?: VacancyProfileUpdateManyWithoutProfileNestedInput
   }
 
   export type ProfileDataUncheckedUpdateWithoutRevisionInput = {
@@ -57460,6 +60793,7 @@ export namespace Prisma {
     notifications?: NotificationUncheckedUpdateManyWithoutProfileDataNestedInput
     searched?: SearchedProfileUncheckedUpdateOneWithoutProfileDataNestedInput
     basedDrafts?: ProfileDraftUncheckedUpdateManyWithoutBasedOnNestedInput
+    vacancies?: VacancyProfileUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type UserUpsertWithoutRevisionsInput = {
@@ -57490,6 +60824,7 @@ export namespace Prisma {
     notifications?: NotificationUpdateManyWithoutUserNestedInput
     skills?: PersonSkillUpdateManyWithoutUserNestedInput
     skillGroups?: SkillGroupUpdateManyWithoutUserNestedInput
+    vacancies?: VacancyUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutRevisionsInput = {
@@ -57509,6 +60844,7 @@ export namespace Prisma {
     notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
     skills?: PersonSkillUncheckedUpdateManyWithoutUserNestedInput
     skillGroups?: SkillGroupUncheckedUpdateManyWithoutUserNestedInput
+    vacancies?: VacancyUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type OrganizationCreateWithoutDraftsInput = {
@@ -57595,6 +60931,7 @@ export namespace Prisma {
     revision?: ProfileRevisionCreateNestedOneWithoutProfileDataInput
     notifications?: NotificationCreateNestedManyWithoutProfileDataInput
     searched?: SearchedProfileCreateNestedOneWithoutProfileDataInput
+    vacancies?: VacancyProfileCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileDataUncheckedCreateWithoutBasedDraftsInput = {
@@ -57617,6 +60954,7 @@ export namespace Prisma {
     revision?: ProfileRevisionUncheckedCreateNestedOneWithoutProfileDataInput
     notifications?: NotificationUncheckedCreateNestedManyWithoutProfileDataInput
     searched?: SearchedProfileUncheckedCreateNestedOneWithoutProfileDataInput
+    vacancies?: VacancyProfileUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileDataCreateOrConnectWithoutBasedDraftsInput = {
@@ -57759,6 +61097,7 @@ export namespace Prisma {
     revision?: ProfileRevisionUpdateOneWithoutProfileDataNestedInput
     notifications?: NotificationUpdateManyWithoutProfileDataNestedInput
     searched?: SearchedProfileUpdateOneWithoutProfileDataNestedInput
+    vacancies?: VacancyProfileUpdateManyWithoutProfileNestedInput
   }
 
   export type ProfileDataUncheckedUpdateWithoutBasedDraftsInput = {
@@ -57781,6 +61120,7 @@ export namespace Prisma {
     revision?: ProfileRevisionUncheckedUpdateOneWithoutProfileDataNestedInput
     notifications?: NotificationUncheckedUpdateManyWithoutProfileDataNestedInput
     searched?: SearchedProfileUncheckedUpdateOneWithoutProfileDataNestedInput
+    vacancies?: VacancyProfileUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type NotificationUpsertWithWhereUniqueWithoutDraftInput = {
@@ -57816,6 +61156,7 @@ export namespace Prisma {
     revisions?: ProfileRevisionCreateNestedManyWithoutAuthorInput
     skills?: PersonSkillCreateNestedManyWithoutUserInput
     skillGroups?: SkillGroupCreateNestedManyWithoutUserInput
+    vacancies?: VacancyCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutNotificationsInput = {
@@ -57835,6 +61176,7 @@ export namespace Prisma {
     revisions?: ProfileRevisionUncheckedCreateNestedManyWithoutAuthorInput
     skills?: PersonSkillUncheckedCreateNestedManyWithoutUserInput
     skillGroups?: SkillGroupUncheckedCreateNestedManyWithoutUserInput
+    vacancies?: VacancyUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutNotificationsInput = {
@@ -57862,6 +61204,7 @@ export namespace Prisma {
     revision?: ProfileRevisionCreateNestedOneWithoutProfileDataInput
     searched?: SearchedProfileCreateNestedOneWithoutProfileDataInput
     basedDrafts?: ProfileDraftCreateNestedManyWithoutBasedOnInput
+    vacancies?: VacancyProfileCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileDataUncheckedCreateWithoutNotificationsInput = {
@@ -57884,6 +61227,7 @@ export namespace Prisma {
     revision?: ProfileRevisionUncheckedCreateNestedOneWithoutProfileDataInput
     searched?: SearchedProfileUncheckedCreateNestedOneWithoutProfileDataInput
     basedDrafts?: ProfileDraftUncheckedCreateNestedManyWithoutBasedOnInput
+    vacancies?: VacancyProfileUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileDataCreateOrConnectWithoutNotificationsInput = {
@@ -57958,6 +61302,7 @@ export namespace Prisma {
     revisions?: ProfileRevisionUpdateManyWithoutAuthorNestedInput
     skills?: PersonSkillUpdateManyWithoutUserNestedInput
     skillGroups?: SkillGroupUpdateManyWithoutUserNestedInput
+    vacancies?: VacancyUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutNotificationsInput = {
@@ -57977,6 +61322,7 @@ export namespace Prisma {
     revisions?: ProfileRevisionUncheckedUpdateManyWithoutAuthorNestedInput
     skills?: PersonSkillUncheckedUpdateManyWithoutUserNestedInput
     skillGroups?: SkillGroupUncheckedUpdateManyWithoutUserNestedInput
+    vacancies?: VacancyUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type ProfileDataUpsertWithoutNotificationsInput = {
@@ -58010,6 +61356,7 @@ export namespace Prisma {
     revision?: ProfileRevisionUpdateOneWithoutProfileDataNestedInput
     searched?: SearchedProfileUpdateOneWithoutProfileDataNestedInput
     basedDrafts?: ProfileDraftUpdateManyWithoutBasedOnNestedInput
+    vacancies?: VacancyProfileUpdateManyWithoutProfileNestedInput
   }
 
   export type ProfileDataUncheckedUpdateWithoutNotificationsInput = {
@@ -58032,6 +61379,7 @@ export namespace Prisma {
     revision?: ProfileRevisionUncheckedUpdateOneWithoutProfileDataNestedInput
     searched?: SearchedProfileUncheckedUpdateOneWithoutProfileDataNestedInput
     basedDrafts?: ProfileDraftUncheckedUpdateManyWithoutBasedOnNestedInput
+    vacancies?: VacancyProfileUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type ProfileDraftUpsertWithoutNotificationsInput = {
@@ -58096,6 +61444,7 @@ export namespace Prisma {
     notifications?: NotificationCreateNestedManyWithoutUserInput
     skills?: PersonSkillCreateNestedManyWithoutUserInput
     skillGroups?: SkillGroupCreateNestedManyWithoutUserInput
+    vacancies?: VacancyCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutResumeLinksInput = {
@@ -58115,6 +61464,7 @@ export namespace Prisma {
     notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
     skills?: PersonSkillUncheckedCreateNestedManyWithoutUserInput
     skillGroups?: SkillGroupUncheckedCreateNestedManyWithoutUserInput
+    vacancies?: VacancyUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutResumeLinksInput = {
@@ -58142,6 +61492,7 @@ export namespace Prisma {
     notifications?: NotificationCreateNestedManyWithoutProfileDataInput
     searched?: SearchedProfileCreateNestedOneWithoutProfileDataInput
     basedDrafts?: ProfileDraftCreateNestedManyWithoutBasedOnInput
+    vacancies?: VacancyProfileCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileDataUncheckedCreateWithoutLinksInput = {
@@ -58164,6 +61515,7 @@ export namespace Prisma {
     notifications?: NotificationUncheckedCreateNestedManyWithoutProfileDataInput
     searched?: SearchedProfileUncheckedCreateNestedOneWithoutProfileDataInput
     basedDrafts?: ProfileDraftUncheckedCreateNestedManyWithoutBasedOnInput
+    vacancies?: VacancyProfileUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileDataCreateOrConnectWithoutLinksInput = {
@@ -58230,6 +61582,7 @@ export namespace Prisma {
     profile?: ProfileDataCreateNestedOneWithoutJobsInput
     tailoring?: JobCreateNestedOneWithoutWordingInput
     wording?: JobCreateNestedOneWithoutTailoringInput
+    vacancy?: VacancyCreateNestedOneWithoutJobsInput
   }
 
   export type JobUncheckedCreateWithoutLinkInput = {
@@ -58253,6 +61606,7 @@ export namespace Prisma {
     contentHash?: string | null
     profileDataId?: string | null
     tailoringId?: string | null
+    vacancyId?: string | null
     createdById: string
     organizationId?: string | null
     createdAt?: Date | string
@@ -58301,6 +61655,7 @@ export namespace Prisma {
     notifications?: NotificationUpdateManyWithoutUserNestedInput
     skills?: PersonSkillUpdateManyWithoutUserNestedInput
     skillGroups?: SkillGroupUpdateManyWithoutUserNestedInput
+    vacancies?: VacancyUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutResumeLinksInput = {
@@ -58320,6 +61675,7 @@ export namespace Prisma {
     notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
     skills?: PersonSkillUncheckedUpdateManyWithoutUserNestedInput
     skillGroups?: SkillGroupUncheckedUpdateManyWithoutUserNestedInput
+    vacancies?: VacancyUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type ProfileDataUpsertWithoutLinksInput = {
@@ -58353,6 +61709,7 @@ export namespace Prisma {
     notifications?: NotificationUpdateManyWithoutProfileDataNestedInput
     searched?: SearchedProfileUpdateOneWithoutProfileDataNestedInput
     basedDrafts?: ProfileDraftUpdateManyWithoutBasedOnNestedInput
+    vacancies?: VacancyProfileUpdateManyWithoutProfileNestedInput
   }
 
   export type ProfileDataUncheckedUpdateWithoutLinksInput = {
@@ -58375,6 +61732,7 @@ export namespace Prisma {
     notifications?: NotificationUncheckedUpdateManyWithoutProfileDataNestedInput
     searched?: SearchedProfileUncheckedUpdateOneWithoutProfileDataNestedInput
     basedDrafts?: ProfileDraftUncheckedUpdateManyWithoutBasedOnNestedInput
+    vacancies?: VacancyProfileUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type PageTicketUpsertWithWhereUniqueWithoutLinkInput = {
@@ -58479,6 +61837,7 @@ export namespace Prisma {
     notifications?: NotificationCreateNestedManyWithoutUserInput
     skills?: PersonSkillCreateNestedManyWithoutUserInput
     skillGroups?: SkillGroupCreateNestedManyWithoutUserInput
+    vacancies?: VacancyCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutOffersInput = {
@@ -58498,6 +61857,7 @@ export namespace Prisma {
     notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
     skills?: PersonSkillUncheckedCreateNestedManyWithoutUserInput
     skillGroups?: SkillGroupUncheckedCreateNestedManyWithoutUserInput
+    vacancies?: VacancyUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutOffersInput = {
@@ -58624,6 +61984,7 @@ export namespace Prisma {
     notifications?: NotificationUpdateManyWithoutUserNestedInput
     skills?: PersonSkillUpdateManyWithoutUserNestedInput
     skillGroups?: SkillGroupUpdateManyWithoutUserNestedInput
+    vacancies?: VacancyUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutOffersInput = {
@@ -58643,6 +62004,7 @@ export namespace Prisma {
     notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
     skills?: PersonSkillUncheckedUpdateManyWithoutUserNestedInput
     skillGroups?: SkillGroupUncheckedUpdateManyWithoutUserNestedInput
+    vacancies?: VacancyUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type OfferPersonUpsertWithWhereUniqueWithoutOfferInput = {
@@ -58726,6 +62088,7 @@ export namespace Prisma {
     notifications?: NotificationCreateNestedManyWithoutProfileDataInput
     searched?: SearchedProfileCreateNestedOneWithoutProfileDataInput
     basedDrafts?: ProfileDraftCreateNestedManyWithoutBasedOnInput
+    vacancies?: VacancyProfileCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileDataUncheckedCreateWithoutOfferedInput = {
@@ -58748,6 +62111,7 @@ export namespace Prisma {
     notifications?: NotificationUncheckedCreateNestedManyWithoutProfileDataInput
     searched?: SearchedProfileUncheckedCreateNestedOneWithoutProfileDataInput
     basedDrafts?: ProfileDraftUncheckedCreateNestedManyWithoutBasedOnInput
+    vacancies?: VacancyProfileUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileDataCreateOrConnectWithoutOfferedInput = {
@@ -58814,6 +62178,7 @@ export namespace Prisma {
     profile?: ProfileDataCreateNestedOneWithoutJobsInput
     tailoring?: JobCreateNestedOneWithoutWordingInput
     wording?: JobCreateNestedOneWithoutTailoringInput
+    vacancy?: VacancyCreateNestedOneWithoutJobsInput
   }
 
   export type JobUncheckedCreateWithoutOfferPersonInput = {
@@ -58837,6 +62202,7 @@ export namespace Prisma {
     contentHash?: string | null
     profileDataId?: string | null
     tailoringId?: string | null
+    vacancyId?: string | null
     createdById: string
     organizationId?: string | null
     createdAt?: Date | string
@@ -58939,6 +62305,7 @@ export namespace Prisma {
     notifications?: NotificationUpdateManyWithoutProfileDataNestedInput
     searched?: SearchedProfileUpdateOneWithoutProfileDataNestedInput
     basedDrafts?: ProfileDraftUpdateManyWithoutBasedOnNestedInput
+    vacancies?: VacancyProfileUpdateManyWithoutProfileNestedInput
   }
 
   export type ProfileDataUncheckedUpdateWithoutOfferedInput = {
@@ -58961,6 +62328,7 @@ export namespace Prisma {
     notifications?: NotificationUncheckedUpdateManyWithoutProfileDataNestedInput
     searched?: SearchedProfileUncheckedUpdateOneWithoutProfileDataNestedInput
     basedDrafts?: ProfileDraftUncheckedUpdateManyWithoutBasedOnNestedInput
+    vacancies?: VacancyProfileUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type PageTicketUpsertWithWhereUniqueWithoutOfferPersonInput = {
@@ -59184,6 +62552,7 @@ export namespace Prisma {
     notifications?: NotificationCreateNestedManyWithoutUserInput
     skills?: PersonSkillCreateNestedManyWithoutUserInput
     skillGroups?: SkillGroupCreateNestedManyWithoutUserInput
+    vacancies?: VacancyCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutJobsInput = {
@@ -59203,6 +62572,7 @@ export namespace Prisma {
     notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
     skills?: PersonSkillUncheckedCreateNestedManyWithoutUserInput
     skillGroups?: SkillGroupUncheckedCreateNestedManyWithoutUserInput
+    vacancies?: VacancyUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutJobsInput = {
@@ -59349,6 +62719,7 @@ export namespace Prisma {
     notifications?: NotificationCreateNestedManyWithoutProfileDataInput
     searched?: SearchedProfileCreateNestedOneWithoutProfileDataInput
     basedDrafts?: ProfileDraftCreateNestedManyWithoutBasedOnInput
+    vacancies?: VacancyProfileCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileDataUncheckedCreateWithoutJobsInput = {
@@ -59371,6 +62742,7 @@ export namespace Prisma {
     notifications?: NotificationUncheckedCreateNestedManyWithoutProfileDataInput
     searched?: SearchedProfileUncheckedCreateNestedOneWithoutProfileDataInput
     basedDrafts?: ProfileDraftUncheckedCreateNestedManyWithoutBasedOnInput
+    vacancies?: VacancyProfileUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type ProfileDataCreateOrConnectWithoutJobsInput = {
@@ -59407,6 +62779,7 @@ export namespace Prisma {
     offerPerson?: OfferPersonCreateNestedOneWithoutJobsInput
     profile?: ProfileDataCreateNestedOneWithoutJobsInput
     tailoring?: JobCreateNestedOneWithoutWordingInput
+    vacancy?: VacancyCreateNestedOneWithoutJobsInput
   }
 
   export type JobUncheckedCreateWithoutWordingInput = {
@@ -59431,6 +62804,7 @@ export namespace Prisma {
     contentHash?: string | null
     profileDataId?: string | null
     tailoringId?: string | null
+    vacancyId?: string | null
     createdById: string
     organizationId?: string | null
     createdAt?: Date | string
@@ -59474,6 +62848,7 @@ export namespace Prisma {
     offerPerson?: OfferPersonCreateNestedOneWithoutJobsInput
     profile?: ProfileDataCreateNestedOneWithoutJobsInput
     wording?: JobCreateNestedOneWithoutTailoringInput
+    vacancy?: VacancyCreateNestedOneWithoutJobsInput
   }
 
   export type JobUncheckedCreateWithoutTailoringInput = {
@@ -59497,6 +62872,7 @@ export namespace Prisma {
     page?: string | null
     contentHash?: string | null
     profileDataId?: string | null
+    vacancyId?: string | null
     createdById: string
     organizationId?: string | null
     createdAt?: Date | string
@@ -59510,6 +62886,35 @@ export namespace Prisma {
   export type JobCreateOrConnectWithoutTailoringInput = {
     where: JobWhereUniqueInput
     create: XOR<JobCreateWithoutTailoringInput, JobUncheckedCreateWithoutTailoringInput>
+  }
+
+  export type VacancyCreateWithoutJobsInput = {
+    id?: string
+    hash: string
+    text: string
+    title: string
+    company: string
+    createdAt?: Date | string
+    usedAt: Date | string
+    user: UserCreateNestedOneWithoutVacanciesInput
+    profiles?: VacancyProfileCreateNestedManyWithoutVacancyInput
+  }
+
+  export type VacancyUncheckedCreateWithoutJobsInput = {
+    id?: string
+    userId: string
+    hash: string
+    text: string
+    title: string
+    company: string
+    createdAt?: Date | string
+    usedAt: Date | string
+    profiles?: VacancyProfileUncheckedCreateNestedManyWithoutVacancyInput
+  }
+
+  export type VacancyCreateOrConnectWithoutJobsInput = {
+    where: VacancyWhereUniqueInput
+    create: XOR<VacancyCreateWithoutJobsInput, VacancyUncheckedCreateWithoutJobsInput>
   }
 
   export type UserUpsertWithoutJobsInput = {
@@ -59540,6 +62945,7 @@ export namespace Prisma {
     notifications?: NotificationUpdateManyWithoutUserNestedInput
     skills?: PersonSkillUpdateManyWithoutUserNestedInput
     skillGroups?: SkillGroupUpdateManyWithoutUserNestedInput
+    vacancies?: VacancyUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutJobsInput = {
@@ -59559,6 +62965,7 @@ export namespace Prisma {
     notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
     skills?: PersonSkillUncheckedUpdateManyWithoutUserNestedInput
     skillGroups?: SkillGroupUncheckedUpdateManyWithoutUserNestedInput
+    vacancies?: VacancyUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type OrganizationUpsertWithoutJobsInput = {
@@ -59729,6 +63136,7 @@ export namespace Prisma {
     notifications?: NotificationUpdateManyWithoutProfileDataNestedInput
     searched?: SearchedProfileUpdateOneWithoutProfileDataNestedInput
     basedDrafts?: ProfileDraftUpdateManyWithoutBasedOnNestedInput
+    vacancies?: VacancyProfileUpdateManyWithoutProfileNestedInput
   }
 
   export type ProfileDataUncheckedUpdateWithoutJobsInput = {
@@ -59751,6 +63159,7 @@ export namespace Prisma {
     notifications?: NotificationUncheckedUpdateManyWithoutProfileDataNestedInput
     searched?: SearchedProfileUncheckedUpdateOneWithoutProfileDataNestedInput
     basedDrafts?: ProfileDraftUncheckedUpdateManyWithoutBasedOnNestedInput
+    vacancies?: VacancyProfileUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type JobUpsertWithoutWordingInput = {
@@ -59793,6 +63202,7 @@ export namespace Prisma {
     offerPerson?: OfferPersonUpdateOneWithoutJobsNestedInput
     profile?: ProfileDataUpdateOneWithoutJobsNestedInput
     tailoring?: JobUpdateOneWithoutWordingNestedInput
+    vacancy?: VacancyUpdateOneWithoutJobsNestedInput
   }
 
   export type JobUncheckedUpdateWithoutWordingInput = {
@@ -59817,6 +63227,7 @@ export namespace Prisma {
     contentHash?: NullableStringFieldUpdateOperationsInput | string | null
     profileDataId?: NullableStringFieldUpdateOperationsInput | string | null
     tailoringId?: NullableStringFieldUpdateOperationsInput | string | null
+    vacancyId?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
     organizationId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -59866,6 +63277,7 @@ export namespace Prisma {
     offerPerson?: OfferPersonUpdateOneWithoutJobsNestedInput
     profile?: ProfileDataUpdateOneWithoutJobsNestedInput
     wording?: JobUpdateOneWithoutTailoringNestedInput
+    vacancy?: VacancyUpdateOneWithoutJobsNestedInput
   }
 
   export type JobUncheckedUpdateWithoutTailoringInput = {
@@ -59889,6 +63301,7 @@ export namespace Prisma {
     page?: NullableStringFieldUpdateOperationsInput | string | null
     contentHash?: NullableStringFieldUpdateOperationsInput | string | null
     profileDataId?: NullableStringFieldUpdateOperationsInput | string | null
+    vacancyId?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
     organizationId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -59897,6 +63310,435 @@ export namespace Prisma {
     usedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     seenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     wording?: JobUncheckedUpdateOneWithoutTailoringNestedInput
+  }
+
+  export type VacancyUpsertWithoutJobsInput = {
+    update: XOR<VacancyUpdateWithoutJobsInput, VacancyUncheckedUpdateWithoutJobsInput>
+    create: XOR<VacancyCreateWithoutJobsInput, VacancyUncheckedCreateWithoutJobsInput>
+    where?: VacancyWhereInput
+  }
+
+  export type VacancyUpdateToOneWithWhereWithoutJobsInput = {
+    where?: VacancyWhereInput
+    data: XOR<VacancyUpdateWithoutJobsInput, VacancyUncheckedUpdateWithoutJobsInput>
+  }
+
+  export type VacancyUpdateWithoutJobsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    hash?: StringFieldUpdateOperationsInput | string
+    text?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    company?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    usedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    user?: UserUpdateOneRequiredWithoutVacanciesNestedInput
+    profiles?: VacancyProfileUpdateManyWithoutVacancyNestedInput
+  }
+
+  export type VacancyUncheckedUpdateWithoutJobsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    hash?: StringFieldUpdateOperationsInput | string
+    text?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    company?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    usedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    profiles?: VacancyProfileUncheckedUpdateManyWithoutVacancyNestedInput
+  }
+
+  export type UserCreateWithoutVacanciesInput = {
+    id: string
+    createdAt?: Date | string
+    deletedAt?: Date | string | null
+    sharingBlockedAt?: Date | string | null
+    deactivatedAt?: Date | string | null
+    organization?: OrganizationCreateNestedOneWithoutUsersInput
+    employee?: EmployeeCreateNestedOneWithoutUserInput
+    manager?: OrganizationManagerCreateNestedOneWithoutUserInput
+    profileData?: ProfileDataCreateNestedManyWithoutCreatedByInput
+    jobs?: JobCreateNestedManyWithoutCreatedByInput
+    preferences?: UserPreferencesCreateNestedOneWithoutUserInput
+    resumeLinks?: ResumeLinkCreateNestedManyWithoutCreatedByInput
+    offers?: OfferCreateNestedManyWithoutCreatedByInput
+    revisions?: ProfileRevisionCreateNestedManyWithoutAuthorInput
+    notifications?: NotificationCreateNestedManyWithoutUserInput
+    skills?: PersonSkillCreateNestedManyWithoutUserInput
+    skillGroups?: SkillGroupCreateNestedManyWithoutUserInput
+  }
+
+  export type UserUncheckedCreateWithoutVacanciesInput = {
+    id: string
+    createdAt?: Date | string
+    deletedAt?: Date | string | null
+    sharingBlockedAt?: Date | string | null
+    organizationId?: string | null
+    deactivatedAt?: Date | string | null
+    employee?: EmployeeUncheckedCreateNestedOneWithoutUserInput
+    manager?: OrganizationManagerUncheckedCreateNestedOneWithoutUserInput
+    profileData?: ProfileDataUncheckedCreateNestedManyWithoutCreatedByInput
+    jobs?: JobUncheckedCreateNestedManyWithoutCreatedByInput
+    preferences?: UserPreferencesUncheckedCreateNestedOneWithoutUserInput
+    resumeLinks?: ResumeLinkUncheckedCreateNestedManyWithoutCreatedByInput
+    offers?: OfferUncheckedCreateNestedManyWithoutCreatedByInput
+    revisions?: ProfileRevisionUncheckedCreateNestedManyWithoutAuthorInput
+    notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
+    skills?: PersonSkillUncheckedCreateNestedManyWithoutUserInput
+    skillGroups?: SkillGroupUncheckedCreateNestedManyWithoutUserInput
+  }
+
+  export type UserCreateOrConnectWithoutVacanciesInput = {
+    where: UserWhereUniqueInput
+    create: XOR<UserCreateWithoutVacanciesInput, UserUncheckedCreateWithoutVacanciesInput>
+  }
+
+  export type JobCreateWithoutVacancyInput = {
+    id?: string
+    type: $Enums.JobType
+    status?: $Enums.JobStatus
+    fileName: string
+    file?: Bytes | null
+    input?: NullableJsonNullValueInput | InputJsonValue
+    result?: NullableJsonNullValueInput | InputJsonValue
+    pdf?: Bytes | null
+    problem?: string | null
+    usePeriodStart: Date | string
+    limitsId?: string | null
+    shareOfId?: string | null
+    attempts?: number
+    lockedUntil?: Date | string | null
+    keptUntil?: Date | string | null
+    page?: string | null
+    contentHash?: string | null
+    createdAt?: Date | string
+    startedAt?: Date | string | null
+    finishedAt?: Date | string | null
+    usedAt?: Date | string | null
+    seenAt?: Date | string | null
+    createdBy: UserCreateNestedOneWithoutJobsInput
+    organization?: OrganizationCreateNestedOneWithoutJobsInput
+    link?: ResumeLinkCreateNestedOneWithoutJobsInput
+    offerPerson?: OfferPersonCreateNestedOneWithoutJobsInput
+    profile?: ProfileDataCreateNestedOneWithoutJobsInput
+    tailoring?: JobCreateNestedOneWithoutWordingInput
+    wording?: JobCreateNestedOneWithoutTailoringInput
+  }
+
+  export type JobUncheckedCreateWithoutVacancyInput = {
+    id?: string
+    type: $Enums.JobType
+    status?: $Enums.JobStatus
+    fileName: string
+    file?: Bytes | null
+    input?: NullableJsonNullValueInput | InputJsonValue
+    result?: NullableJsonNullValueInput | InputJsonValue
+    pdf?: Bytes | null
+    problem?: string | null
+    usePeriodStart: Date | string
+    limitsId?: string | null
+    shareOfId?: string | null
+    attempts?: number
+    lockedUntil?: Date | string | null
+    keptUntil?: Date | string | null
+    linkId?: string | null
+    offerPersonId?: string | null
+    page?: string | null
+    contentHash?: string | null
+    profileDataId?: string | null
+    tailoringId?: string | null
+    createdById: string
+    organizationId?: string | null
+    createdAt?: Date | string
+    startedAt?: Date | string | null
+    finishedAt?: Date | string | null
+    usedAt?: Date | string | null
+    seenAt?: Date | string | null
+    wording?: JobUncheckedCreateNestedOneWithoutTailoringInput
+  }
+
+  export type JobCreateOrConnectWithoutVacancyInput = {
+    where: JobWhereUniqueInput
+    create: XOR<JobCreateWithoutVacancyInput, JobUncheckedCreateWithoutVacancyInput>
+  }
+
+  export type JobCreateManyVacancyInputEnvelope = {
+    data: JobCreateManyVacancyInput | JobCreateManyVacancyInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type VacancyProfileCreateWithoutVacancyInput = {
+    savedAt?: Date | string
+    profile: ProfileDataCreateNestedOneWithoutVacanciesInput
+  }
+
+  export type VacancyProfileUncheckedCreateWithoutVacancyInput = {
+    profileDataId: string
+    savedAt?: Date | string
+  }
+
+  export type VacancyProfileCreateOrConnectWithoutVacancyInput = {
+    where: VacancyProfileWhereUniqueInput
+    create: XOR<VacancyProfileCreateWithoutVacancyInput, VacancyProfileUncheckedCreateWithoutVacancyInput>
+  }
+
+  export type VacancyProfileCreateManyVacancyInputEnvelope = {
+    data: VacancyProfileCreateManyVacancyInput | VacancyProfileCreateManyVacancyInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type UserUpsertWithoutVacanciesInput = {
+    update: XOR<UserUpdateWithoutVacanciesInput, UserUncheckedUpdateWithoutVacanciesInput>
+    create: XOR<UserCreateWithoutVacanciesInput, UserUncheckedCreateWithoutVacanciesInput>
+    where?: UserWhereInput
+  }
+
+  export type UserUpdateToOneWithWhereWithoutVacanciesInput = {
+    where?: UserWhereInput
+    data: XOR<UserUpdateWithoutVacanciesInput, UserUncheckedUpdateWithoutVacanciesInput>
+  }
+
+  export type UserUpdateWithoutVacanciesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    sharingBlockedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    deactivatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    organization?: OrganizationUpdateOneWithoutUsersNestedInput
+    employee?: EmployeeUpdateOneWithoutUserNestedInput
+    manager?: OrganizationManagerUpdateOneWithoutUserNestedInput
+    profileData?: ProfileDataUpdateManyWithoutCreatedByNestedInput
+    jobs?: JobUpdateManyWithoutCreatedByNestedInput
+    preferences?: UserPreferencesUpdateOneWithoutUserNestedInput
+    resumeLinks?: ResumeLinkUpdateManyWithoutCreatedByNestedInput
+    offers?: OfferUpdateManyWithoutCreatedByNestedInput
+    revisions?: ProfileRevisionUpdateManyWithoutAuthorNestedInput
+    notifications?: NotificationUpdateManyWithoutUserNestedInput
+    skills?: PersonSkillUpdateManyWithoutUserNestedInput
+    skillGroups?: SkillGroupUpdateManyWithoutUserNestedInput
+  }
+
+  export type UserUncheckedUpdateWithoutVacanciesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    sharingBlockedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    organizationId?: NullableStringFieldUpdateOperationsInput | string | null
+    deactivatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    employee?: EmployeeUncheckedUpdateOneWithoutUserNestedInput
+    manager?: OrganizationManagerUncheckedUpdateOneWithoutUserNestedInput
+    profileData?: ProfileDataUncheckedUpdateManyWithoutCreatedByNestedInput
+    jobs?: JobUncheckedUpdateManyWithoutCreatedByNestedInput
+    preferences?: UserPreferencesUncheckedUpdateOneWithoutUserNestedInput
+    resumeLinks?: ResumeLinkUncheckedUpdateManyWithoutCreatedByNestedInput
+    offers?: OfferUncheckedUpdateManyWithoutCreatedByNestedInput
+    revisions?: ProfileRevisionUncheckedUpdateManyWithoutAuthorNestedInput
+    notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
+    skills?: PersonSkillUncheckedUpdateManyWithoutUserNestedInput
+    skillGroups?: SkillGroupUncheckedUpdateManyWithoutUserNestedInput
+  }
+
+  export type JobUpsertWithWhereUniqueWithoutVacancyInput = {
+    where: JobWhereUniqueInput
+    update: XOR<JobUpdateWithoutVacancyInput, JobUncheckedUpdateWithoutVacancyInput>
+    create: XOR<JobCreateWithoutVacancyInput, JobUncheckedCreateWithoutVacancyInput>
+  }
+
+  export type JobUpdateWithWhereUniqueWithoutVacancyInput = {
+    where: JobWhereUniqueInput
+    data: XOR<JobUpdateWithoutVacancyInput, JobUncheckedUpdateWithoutVacancyInput>
+  }
+
+  export type JobUpdateManyWithWhereWithoutVacancyInput = {
+    where: JobScalarWhereInput
+    data: XOR<JobUpdateManyMutationInput, JobUncheckedUpdateManyWithoutVacancyInput>
+  }
+
+  export type VacancyProfileUpsertWithWhereUniqueWithoutVacancyInput = {
+    where: VacancyProfileWhereUniqueInput
+    update: XOR<VacancyProfileUpdateWithoutVacancyInput, VacancyProfileUncheckedUpdateWithoutVacancyInput>
+    create: XOR<VacancyProfileCreateWithoutVacancyInput, VacancyProfileUncheckedCreateWithoutVacancyInput>
+  }
+
+  export type VacancyProfileUpdateWithWhereUniqueWithoutVacancyInput = {
+    where: VacancyProfileWhereUniqueInput
+    data: XOR<VacancyProfileUpdateWithoutVacancyInput, VacancyProfileUncheckedUpdateWithoutVacancyInput>
+  }
+
+  export type VacancyProfileUpdateManyWithWhereWithoutVacancyInput = {
+    where: VacancyProfileScalarWhereInput
+    data: XOR<VacancyProfileUpdateManyMutationInput, VacancyProfileUncheckedUpdateManyWithoutVacancyInput>
+  }
+
+  export type VacancyCreateWithoutProfilesInput = {
+    id?: string
+    hash: string
+    text: string
+    title: string
+    company: string
+    createdAt?: Date | string
+    usedAt: Date | string
+    user: UserCreateNestedOneWithoutVacanciesInput
+    jobs?: JobCreateNestedManyWithoutVacancyInput
+  }
+
+  export type VacancyUncheckedCreateWithoutProfilesInput = {
+    id?: string
+    userId: string
+    hash: string
+    text: string
+    title: string
+    company: string
+    createdAt?: Date | string
+    usedAt: Date | string
+    jobs?: JobUncheckedCreateNestedManyWithoutVacancyInput
+  }
+
+  export type VacancyCreateOrConnectWithoutProfilesInput = {
+    where: VacancyWhereUniqueInput
+    create: XOR<VacancyCreateWithoutProfilesInput, VacancyUncheckedCreateWithoutProfilesInput>
+  }
+
+  export type ProfileDataCreateWithoutVacanciesInput = {
+    id?: string
+    title: string
+    project?: string
+    content: JsonNullValueInput | InputJsonValue
+    isMain?: boolean
+    look?: NullableJsonNullValueInput | InputJsonValue
+    visibility?: $Enums.ProfileVisibility
+    employeeAccess?: $Enums.EmployeeAccess
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    createdBy: UserCreateNestedOneWithoutProfileDataInput
+    organization?: OrganizationCreateNestedOneWithoutProfileDataInput
+    employee?: EmployeeCreateNestedOneWithoutProfileDataInput
+    links?: ResumeLinkCreateNestedManyWithoutProfileDataInput
+    jobs?: JobCreateNestedManyWithoutProfileInput
+    offered?: OfferPersonCreateNestedManyWithoutProfileDataInput
+    revision?: ProfileRevisionCreateNestedOneWithoutProfileDataInput
+    notifications?: NotificationCreateNestedManyWithoutProfileDataInput
+    searched?: SearchedProfileCreateNestedOneWithoutProfileDataInput
+    basedDrafts?: ProfileDraftCreateNestedManyWithoutBasedOnInput
+  }
+
+  export type ProfileDataUncheckedCreateWithoutVacanciesInput = {
+    id?: string
+    title: string
+    project?: string
+    content: JsonNullValueInput | InputJsonValue
+    isMain?: boolean
+    look?: NullableJsonNullValueInput | InputJsonValue
+    createdById: string
+    organizationId?: string | null
+    employeeId?: string | null
+    visibility?: $Enums.ProfileVisibility
+    employeeAccess?: $Enums.EmployeeAccess
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    links?: ResumeLinkUncheckedCreateNestedManyWithoutProfileDataInput
+    jobs?: JobUncheckedCreateNestedManyWithoutProfileInput
+    offered?: OfferPersonUncheckedCreateNestedManyWithoutProfileDataInput
+    revision?: ProfileRevisionUncheckedCreateNestedOneWithoutProfileDataInput
+    notifications?: NotificationUncheckedCreateNestedManyWithoutProfileDataInput
+    searched?: SearchedProfileUncheckedCreateNestedOneWithoutProfileDataInput
+    basedDrafts?: ProfileDraftUncheckedCreateNestedManyWithoutBasedOnInput
+  }
+
+  export type ProfileDataCreateOrConnectWithoutVacanciesInput = {
+    where: ProfileDataWhereUniqueInput
+    create: XOR<ProfileDataCreateWithoutVacanciesInput, ProfileDataUncheckedCreateWithoutVacanciesInput>
+  }
+
+  export type VacancyUpsertWithoutProfilesInput = {
+    update: XOR<VacancyUpdateWithoutProfilesInput, VacancyUncheckedUpdateWithoutProfilesInput>
+    create: XOR<VacancyCreateWithoutProfilesInput, VacancyUncheckedCreateWithoutProfilesInput>
+    where?: VacancyWhereInput
+  }
+
+  export type VacancyUpdateToOneWithWhereWithoutProfilesInput = {
+    where?: VacancyWhereInput
+    data: XOR<VacancyUpdateWithoutProfilesInput, VacancyUncheckedUpdateWithoutProfilesInput>
+  }
+
+  export type VacancyUpdateWithoutProfilesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    hash?: StringFieldUpdateOperationsInput | string
+    text?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    company?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    usedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    user?: UserUpdateOneRequiredWithoutVacanciesNestedInput
+    jobs?: JobUpdateManyWithoutVacancyNestedInput
+  }
+
+  export type VacancyUncheckedUpdateWithoutProfilesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    hash?: StringFieldUpdateOperationsInput | string
+    text?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    company?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    usedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    jobs?: JobUncheckedUpdateManyWithoutVacancyNestedInput
+  }
+
+  export type ProfileDataUpsertWithoutVacanciesInput = {
+    update: XOR<ProfileDataUpdateWithoutVacanciesInput, ProfileDataUncheckedUpdateWithoutVacanciesInput>
+    create: XOR<ProfileDataCreateWithoutVacanciesInput, ProfileDataUncheckedCreateWithoutVacanciesInput>
+    where?: ProfileDataWhereInput
+  }
+
+  export type ProfileDataUpdateToOneWithWhereWithoutVacanciesInput = {
+    where?: ProfileDataWhereInput
+    data: XOR<ProfileDataUpdateWithoutVacanciesInput, ProfileDataUncheckedUpdateWithoutVacanciesInput>
+  }
+
+  export type ProfileDataUpdateWithoutVacanciesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    project?: StringFieldUpdateOperationsInput | string
+    content?: JsonNullValueInput | InputJsonValue
+    isMain?: BoolFieldUpdateOperationsInput | boolean
+    look?: NullableJsonNullValueInput | InputJsonValue
+    visibility?: EnumProfileVisibilityFieldUpdateOperationsInput | $Enums.ProfileVisibility
+    employeeAccess?: EnumEmployeeAccessFieldUpdateOperationsInput | $Enums.EmployeeAccess
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdBy?: UserUpdateOneRequiredWithoutProfileDataNestedInput
+    organization?: OrganizationUpdateOneWithoutProfileDataNestedInput
+    employee?: EmployeeUpdateOneWithoutProfileDataNestedInput
+    links?: ResumeLinkUpdateManyWithoutProfileDataNestedInput
+    jobs?: JobUpdateManyWithoutProfileNestedInput
+    offered?: OfferPersonUpdateManyWithoutProfileDataNestedInput
+    revision?: ProfileRevisionUpdateOneWithoutProfileDataNestedInput
+    notifications?: NotificationUpdateManyWithoutProfileDataNestedInput
+    searched?: SearchedProfileUpdateOneWithoutProfileDataNestedInput
+    basedDrafts?: ProfileDraftUpdateManyWithoutBasedOnNestedInput
+  }
+
+  export type ProfileDataUncheckedUpdateWithoutVacanciesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    project?: StringFieldUpdateOperationsInput | string
+    content?: JsonNullValueInput | InputJsonValue
+    isMain?: BoolFieldUpdateOperationsInput | boolean
+    look?: NullableJsonNullValueInput | InputJsonValue
+    createdById?: StringFieldUpdateOperationsInput | string
+    organizationId?: NullableStringFieldUpdateOperationsInput | string | null
+    employeeId?: NullableStringFieldUpdateOperationsInput | string | null
+    visibility?: EnumProfileVisibilityFieldUpdateOperationsInput | $Enums.ProfileVisibility
+    employeeAccess?: EnumEmployeeAccessFieldUpdateOperationsInput | $Enums.EmployeeAccess
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    links?: ResumeLinkUncheckedUpdateManyWithoutProfileDataNestedInput
+    jobs?: JobUncheckedUpdateManyWithoutProfileNestedInput
+    offered?: OfferPersonUncheckedUpdateManyWithoutProfileDataNestedInput
+    revision?: ProfileRevisionUncheckedUpdateOneWithoutProfileDataNestedInput
+    notifications?: NotificationUncheckedUpdateManyWithoutProfileDataNestedInput
+    searched?: SearchedProfileUncheckedUpdateOneWithoutProfileDataNestedInput
+    basedDrafts?: ProfileDraftUncheckedUpdateManyWithoutBasedOnNestedInput
   }
 
   export type ProfileDataCreateManyCreatedByInput = {
@@ -59936,6 +63778,7 @@ export namespace Prisma {
     contentHash?: string | null
     profileDataId?: string | null
     tailoringId?: string | null
+    vacancyId?: string | null
     organizationId?: string | null
     createdAt?: Date | string
     startedAt?: Date | string | null
@@ -60019,6 +63862,16 @@ export namespace Prisma {
     createdAt?: Date | string
   }
 
+  export type VacancyCreateManyUserInput = {
+    id?: string
+    hash: string
+    text: string
+    title: string
+    company: string
+    createdAt?: Date | string
+    usedAt: Date | string
+  }
+
   export type ProfileDataUpdateWithoutCreatedByInput = {
     id?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
@@ -60039,6 +63892,7 @@ export namespace Prisma {
     notifications?: NotificationUpdateManyWithoutProfileDataNestedInput
     searched?: SearchedProfileUpdateOneWithoutProfileDataNestedInput
     basedDrafts?: ProfileDraftUpdateManyWithoutBasedOnNestedInput
+    vacancies?: VacancyProfileUpdateManyWithoutProfileNestedInput
   }
 
   export type ProfileDataUncheckedUpdateWithoutCreatedByInput = {
@@ -60061,6 +63915,7 @@ export namespace Prisma {
     notifications?: NotificationUncheckedUpdateManyWithoutProfileDataNestedInput
     searched?: SearchedProfileUncheckedUpdateOneWithoutProfileDataNestedInput
     basedDrafts?: ProfileDraftUncheckedUpdateManyWithoutBasedOnNestedInput
+    vacancies?: VacancyProfileUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type ProfileDataUncheckedUpdateManyWithoutCreatedByInput = {
@@ -60107,6 +63962,7 @@ export namespace Prisma {
     profile?: ProfileDataUpdateOneWithoutJobsNestedInput
     tailoring?: JobUpdateOneWithoutWordingNestedInput
     wording?: JobUpdateOneWithoutTailoringNestedInput
+    vacancy?: VacancyUpdateOneWithoutJobsNestedInput
   }
 
   export type JobUncheckedUpdateWithoutCreatedByInput = {
@@ -60131,6 +63987,7 @@ export namespace Prisma {
     contentHash?: NullableStringFieldUpdateOperationsInput | string | null
     profileDataId?: NullableStringFieldUpdateOperationsInput | string | null
     tailoringId?: NullableStringFieldUpdateOperationsInput | string | null
+    vacancyId?: NullableStringFieldUpdateOperationsInput | string | null
     organizationId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -60162,6 +64019,7 @@ export namespace Prisma {
     contentHash?: NullableStringFieldUpdateOperationsInput | string | null
     profileDataId?: NullableStringFieldUpdateOperationsInput | string | null
     tailoringId?: NullableStringFieldUpdateOperationsInput | string | null
+    vacancyId?: NullableStringFieldUpdateOperationsInput | string | null
     organizationId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -60405,6 +64263,40 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type VacancyUpdateWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    hash?: StringFieldUpdateOperationsInput | string
+    text?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    company?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    usedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    jobs?: JobUpdateManyWithoutVacancyNestedInput
+    profiles?: VacancyProfileUpdateManyWithoutVacancyNestedInput
+  }
+
+  export type VacancyUncheckedUpdateWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    hash?: StringFieldUpdateOperationsInput | string
+    text?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    company?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    usedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    jobs?: JobUncheckedUpdateManyWithoutVacancyNestedInput
+    profiles?: VacancyProfileUncheckedUpdateManyWithoutVacancyNestedInput
+  }
+
+  export type VacancyUncheckedUpdateManyWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    hash?: StringFieldUpdateOperationsInput | string
+    text?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    company?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    usedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type UserCreateManyOrganizationInput = {
     id: string
     createdAt?: Date | string
@@ -60463,6 +64355,7 @@ export namespace Prisma {
     contentHash?: string | null
     profileDataId?: string | null
     tailoringId?: string | null
+    vacancyId?: string | null
     createdById: string
     createdAt?: Date | string
     startedAt?: Date | string | null
@@ -60529,6 +64422,7 @@ export namespace Prisma {
     notifications?: NotificationUpdateManyWithoutUserNestedInput
     skills?: PersonSkillUpdateManyWithoutUserNestedInput
     skillGroups?: SkillGroupUpdateManyWithoutUserNestedInput
+    vacancies?: VacancyUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutOrganizationInput = {
@@ -60548,6 +64442,7 @@ export namespace Prisma {
     notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
     skills?: PersonSkillUncheckedUpdateManyWithoutUserNestedInput
     skillGroups?: SkillGroupUncheckedUpdateManyWithoutUserNestedInput
+    vacancies?: VacancyUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateManyWithoutOrganizationInput = {
@@ -60621,6 +64516,7 @@ export namespace Prisma {
     notifications?: NotificationUpdateManyWithoutProfileDataNestedInput
     searched?: SearchedProfileUpdateOneWithoutProfileDataNestedInput
     basedDrafts?: ProfileDraftUpdateManyWithoutBasedOnNestedInput
+    vacancies?: VacancyProfileUpdateManyWithoutProfileNestedInput
   }
 
   export type ProfileDataUncheckedUpdateWithoutOrganizationInput = {
@@ -60643,6 +64539,7 @@ export namespace Prisma {
     notifications?: NotificationUncheckedUpdateManyWithoutProfileDataNestedInput
     searched?: SearchedProfileUncheckedUpdateOneWithoutProfileDataNestedInput
     basedDrafts?: ProfileDraftUncheckedUpdateManyWithoutBasedOnNestedInput
+    vacancies?: VacancyProfileUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type ProfileDataUncheckedUpdateManyWithoutOrganizationInput = {
@@ -60689,6 +64586,7 @@ export namespace Prisma {
     profile?: ProfileDataUpdateOneWithoutJobsNestedInput
     tailoring?: JobUpdateOneWithoutWordingNestedInput
     wording?: JobUpdateOneWithoutTailoringNestedInput
+    vacancy?: VacancyUpdateOneWithoutJobsNestedInput
   }
 
   export type JobUncheckedUpdateWithoutOrganizationInput = {
@@ -60713,6 +64611,7 @@ export namespace Prisma {
     contentHash?: NullableStringFieldUpdateOperationsInput | string | null
     profileDataId?: NullableStringFieldUpdateOperationsInput | string | null
     tailoringId?: NullableStringFieldUpdateOperationsInput | string | null
+    vacancyId?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -60744,6 +64643,7 @@ export namespace Prisma {
     contentHash?: NullableStringFieldUpdateOperationsInput | string | null
     profileDataId?: NullableStringFieldUpdateOperationsInput | string | null
     tailoringId?: NullableStringFieldUpdateOperationsInput | string | null
+    vacancyId?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -60930,6 +64830,7 @@ export namespace Prisma {
     notifications?: NotificationUpdateManyWithoutProfileDataNestedInput
     searched?: SearchedProfileUpdateOneWithoutProfileDataNestedInput
     basedDrafts?: ProfileDraftUpdateManyWithoutBasedOnNestedInput
+    vacancies?: VacancyProfileUpdateManyWithoutProfileNestedInput
   }
 
   export type ProfileDataUncheckedUpdateWithoutEmployeeInput = {
@@ -60952,6 +64853,7 @@ export namespace Prisma {
     notifications?: NotificationUncheckedUpdateManyWithoutProfileDataNestedInput
     searched?: SearchedProfileUncheckedUpdateOneWithoutProfileDataNestedInput
     basedDrafts?: ProfileDraftUncheckedUpdateManyWithoutBasedOnNestedInput
+    vacancies?: VacancyProfileUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type ProfileDataUncheckedUpdateManyWithoutEmployeeInput = {
@@ -61095,6 +64997,7 @@ export namespace Prisma {
     page?: string | null
     contentHash?: string | null
     tailoringId?: string | null
+    vacancyId?: string | null
     createdById: string
     organizationId?: string | null
     createdAt?: Date | string
@@ -61143,6 +65046,11 @@ export namespace Prisma {
     sentAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+  }
+
+  export type VacancyProfileCreateManyProfileInput = {
+    vacancyId: string
+    savedAt?: Date | string
   }
 
   export type ResumeLinkUpdateWithoutProfileDataInput = {
@@ -61223,6 +65131,7 @@ export namespace Prisma {
     offerPerson?: OfferPersonUpdateOneWithoutJobsNestedInput
     tailoring?: JobUpdateOneWithoutWordingNestedInput
     wording?: JobUpdateOneWithoutTailoringNestedInput
+    vacancy?: VacancyUpdateOneWithoutJobsNestedInput
   }
 
   export type JobUncheckedUpdateWithoutProfileInput = {
@@ -61246,6 +65155,7 @@ export namespace Prisma {
     page?: NullableStringFieldUpdateOperationsInput | string | null
     contentHash?: NullableStringFieldUpdateOperationsInput | string | null
     tailoringId?: NullableStringFieldUpdateOperationsInput | string | null
+    vacancyId?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
     organizationId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -61277,6 +65187,7 @@ export namespace Prisma {
     page?: NullableStringFieldUpdateOperationsInput | string | null
     contentHash?: NullableStringFieldUpdateOperationsInput | string | null
     tailoringId?: NullableStringFieldUpdateOperationsInput | string | null
+    vacancyId?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
     organizationId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -61415,6 +65326,21 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type VacancyProfileUpdateWithoutProfileInput = {
+    savedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    vacancy?: VacancyUpdateOneRequiredWithoutProfilesNestedInput
+  }
+
+  export type VacancyProfileUncheckedUpdateWithoutProfileInput = {
+    vacancyId?: StringFieldUpdateOperationsInput | string
+    savedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type VacancyProfileUncheckedUpdateManyWithoutProfileInput = {
+    vacancyId?: StringFieldUpdateOperationsInput | string
+    savedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type NotificationCreateManyDraftInput = {
     id?: string
     userId: string
@@ -61482,6 +65408,7 @@ export namespace Prisma {
     contentHash?: string | null
     profileDataId?: string | null
     tailoringId?: string | null
+    vacancyId?: string | null
     createdById: string
     organizationId?: string | null
     createdAt?: Date | string
@@ -61550,6 +65477,7 @@ export namespace Prisma {
     profile?: ProfileDataUpdateOneWithoutJobsNestedInput
     tailoring?: JobUpdateOneWithoutWordingNestedInput
     wording?: JobUpdateOneWithoutTailoringNestedInput
+    vacancy?: VacancyUpdateOneWithoutJobsNestedInput
   }
 
   export type JobUncheckedUpdateWithoutLinkInput = {
@@ -61573,6 +65501,7 @@ export namespace Prisma {
     contentHash?: NullableStringFieldUpdateOperationsInput | string | null
     profileDataId?: NullableStringFieldUpdateOperationsInput | string | null
     tailoringId?: NullableStringFieldUpdateOperationsInput | string | null
+    vacancyId?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
     organizationId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -61604,6 +65533,7 @@ export namespace Prisma {
     contentHash?: NullableStringFieldUpdateOperationsInput | string | null
     profileDataId?: NullableStringFieldUpdateOperationsInput | string | null
     tailoringId?: NullableStringFieldUpdateOperationsInput | string | null
+    vacancyId?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
     organizationId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -61712,6 +65642,7 @@ export namespace Prisma {
     contentHash?: string | null
     profileDataId?: string | null
     tailoringId?: string | null
+    vacancyId?: string | null
     createdById: string
     organizationId?: string | null
     createdAt?: Date | string
@@ -61780,6 +65711,7 @@ export namespace Prisma {
     profile?: ProfileDataUpdateOneWithoutJobsNestedInput
     tailoring?: JobUpdateOneWithoutWordingNestedInput
     wording?: JobUpdateOneWithoutTailoringNestedInput
+    vacancy?: VacancyUpdateOneWithoutJobsNestedInput
   }
 
   export type JobUncheckedUpdateWithoutOfferPersonInput = {
@@ -61803,6 +65735,7 @@ export namespace Prisma {
     contentHash?: NullableStringFieldUpdateOperationsInput | string | null
     profileDataId?: NullableStringFieldUpdateOperationsInput | string | null
     tailoringId?: NullableStringFieldUpdateOperationsInput | string | null
+    vacancyId?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
     organizationId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -61834,6 +65767,7 @@ export namespace Prisma {
     contentHash?: NullableStringFieldUpdateOperationsInput | string | null
     profileDataId?: NullableStringFieldUpdateOperationsInput | string | null
     tailoringId?: NullableStringFieldUpdateOperationsInput | string | null
+    vacancyId?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
     organizationId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -61841,6 +65775,152 @@ export namespace Prisma {
     finishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     usedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     seenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type JobCreateManyVacancyInput = {
+    id?: string
+    type: $Enums.JobType
+    status?: $Enums.JobStatus
+    fileName: string
+    file?: Bytes | null
+    input?: NullableJsonNullValueInput | InputJsonValue
+    result?: NullableJsonNullValueInput | InputJsonValue
+    pdf?: Bytes | null
+    problem?: string | null
+    usePeriodStart: Date | string
+    limitsId?: string | null
+    shareOfId?: string | null
+    attempts?: number
+    lockedUntil?: Date | string | null
+    keptUntil?: Date | string | null
+    linkId?: string | null
+    offerPersonId?: string | null
+    page?: string | null
+    contentHash?: string | null
+    profileDataId?: string | null
+    tailoringId?: string | null
+    createdById: string
+    organizationId?: string | null
+    createdAt?: Date | string
+    startedAt?: Date | string | null
+    finishedAt?: Date | string | null
+    usedAt?: Date | string | null
+    seenAt?: Date | string | null
+  }
+
+  export type VacancyProfileCreateManyVacancyInput = {
+    profileDataId: string
+    savedAt?: Date | string
+  }
+
+  export type JobUpdateWithoutVacancyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    type?: EnumJobTypeFieldUpdateOperationsInput | $Enums.JobType
+    status?: EnumJobStatusFieldUpdateOperationsInput | $Enums.JobStatus
+    fileName?: StringFieldUpdateOperationsInput | string
+    file?: NullableBytesFieldUpdateOperationsInput | Bytes | null
+    input?: NullableJsonNullValueInput | InputJsonValue
+    result?: NullableJsonNullValueInput | InputJsonValue
+    pdf?: NullableBytesFieldUpdateOperationsInput | Bytes | null
+    problem?: NullableStringFieldUpdateOperationsInput | string | null
+    usePeriodStart?: DateTimeFieldUpdateOperationsInput | Date | string
+    limitsId?: NullableStringFieldUpdateOperationsInput | string | null
+    shareOfId?: NullableStringFieldUpdateOperationsInput | string | null
+    attempts?: IntFieldUpdateOperationsInput | number
+    lockedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    keptUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    page?: NullableStringFieldUpdateOperationsInput | string | null
+    contentHash?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    finishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    usedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    seenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdBy?: UserUpdateOneRequiredWithoutJobsNestedInput
+    organization?: OrganizationUpdateOneWithoutJobsNestedInput
+    link?: ResumeLinkUpdateOneWithoutJobsNestedInput
+    offerPerson?: OfferPersonUpdateOneWithoutJobsNestedInput
+    profile?: ProfileDataUpdateOneWithoutJobsNestedInput
+    tailoring?: JobUpdateOneWithoutWordingNestedInput
+    wording?: JobUpdateOneWithoutTailoringNestedInput
+  }
+
+  export type JobUncheckedUpdateWithoutVacancyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    type?: EnumJobTypeFieldUpdateOperationsInput | $Enums.JobType
+    status?: EnumJobStatusFieldUpdateOperationsInput | $Enums.JobStatus
+    fileName?: StringFieldUpdateOperationsInput | string
+    file?: NullableBytesFieldUpdateOperationsInput | Bytes | null
+    input?: NullableJsonNullValueInput | InputJsonValue
+    result?: NullableJsonNullValueInput | InputJsonValue
+    pdf?: NullableBytesFieldUpdateOperationsInput | Bytes | null
+    problem?: NullableStringFieldUpdateOperationsInput | string | null
+    usePeriodStart?: DateTimeFieldUpdateOperationsInput | Date | string
+    limitsId?: NullableStringFieldUpdateOperationsInput | string | null
+    shareOfId?: NullableStringFieldUpdateOperationsInput | string | null
+    attempts?: IntFieldUpdateOperationsInput | number
+    lockedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    keptUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    linkId?: NullableStringFieldUpdateOperationsInput | string | null
+    offerPersonId?: NullableStringFieldUpdateOperationsInput | string | null
+    page?: NullableStringFieldUpdateOperationsInput | string | null
+    contentHash?: NullableStringFieldUpdateOperationsInput | string | null
+    profileDataId?: NullableStringFieldUpdateOperationsInput | string | null
+    tailoringId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: StringFieldUpdateOperationsInput | string
+    organizationId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    finishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    usedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    seenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    wording?: JobUncheckedUpdateOneWithoutTailoringNestedInput
+  }
+
+  export type JobUncheckedUpdateManyWithoutVacancyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    type?: EnumJobTypeFieldUpdateOperationsInput | $Enums.JobType
+    status?: EnumJobStatusFieldUpdateOperationsInput | $Enums.JobStatus
+    fileName?: StringFieldUpdateOperationsInput | string
+    file?: NullableBytesFieldUpdateOperationsInput | Bytes | null
+    input?: NullableJsonNullValueInput | InputJsonValue
+    result?: NullableJsonNullValueInput | InputJsonValue
+    pdf?: NullableBytesFieldUpdateOperationsInput | Bytes | null
+    problem?: NullableStringFieldUpdateOperationsInput | string | null
+    usePeriodStart?: DateTimeFieldUpdateOperationsInput | Date | string
+    limitsId?: NullableStringFieldUpdateOperationsInput | string | null
+    shareOfId?: NullableStringFieldUpdateOperationsInput | string | null
+    attempts?: IntFieldUpdateOperationsInput | number
+    lockedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    keptUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    linkId?: NullableStringFieldUpdateOperationsInput | string | null
+    offerPersonId?: NullableStringFieldUpdateOperationsInput | string | null
+    page?: NullableStringFieldUpdateOperationsInput | string | null
+    contentHash?: NullableStringFieldUpdateOperationsInput | string | null
+    profileDataId?: NullableStringFieldUpdateOperationsInput | string | null
+    tailoringId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: StringFieldUpdateOperationsInput | string
+    organizationId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    finishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    usedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    seenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type VacancyProfileUpdateWithoutVacancyInput = {
+    savedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    profile?: ProfileDataUpdateOneRequiredWithoutVacanciesNestedInput
+  }
+
+  export type VacancyProfileUncheckedUpdateWithoutVacancyInput = {
+    profileDataId?: StringFieldUpdateOperationsInput | string
+    savedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type VacancyProfileUncheckedUpdateManyWithoutVacancyInput = {
+    profileDataId?: StringFieldUpdateOperationsInput | string
+    savedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
 

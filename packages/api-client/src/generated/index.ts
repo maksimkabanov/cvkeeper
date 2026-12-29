@@ -33,4 +33,5 @@ export { SharedResumesService } from './services/SharedResumesService';
 export { SiteCountsService } from './services/SiteCountsService';
 export { SkillsService } from './services/SkillsService';
 export { TailoringService } from './services/TailoringService';
+export { VacanciesService } from './services/VacanciesService';
 export { WaitingResultsService } from './services/WaitingResultsService';

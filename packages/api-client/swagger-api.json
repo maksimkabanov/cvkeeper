@@ -5131,6 +5131,166 @@
         ]
       }
     },
+    "/api/vacancies": {
+      "get": {
+        "description": "The last used first, without their texts. Only the user sees them, also in a company.",
+        "operationId": "VacanciesController_page",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Most items to return",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50,
+              "type": "number"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "`nextCursor` of the previous page; omit for the first page",
+            "schema": {
+              "maxLength": 4000,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VacancyPageDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The vacancies the user had edits or letters made for",
+        "tags": [
+          "Vacancies"
+        ]
+      }
+    },
+    "/api/vacancies/{id}": {
+      "get": {
+        "operationId": "VacanciesController_one",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KeptVacancyDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No vacancy with this id"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "A vacancy with its text",
+        "tags": [
+          "Vacancies"
+        ]
+      },
+      "delete": {
+        "operationId": "VacanciesController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "404": {
+            "description": "No vacancy with this id"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete a vacancy; profiles and letters made for it stay",
+        "tags": [
+          "Vacancies"
+        ]
+      }
+    },
+    "/api/vacancies/{id}/profiles/{profileId}": {
+      "put": {
+        "operationId": "VacanciesController_addProfile",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "profileId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "404": {
+            "description": "No vacancy or no profile with this id"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Remember that its edits were saved into a profile",
+        "tags": [
+          "Vacancies"
+        ]
+      }
+    },
     "/api/client-errors": {
       "post": {
         "description": "Sent on only when error reports are on. The message is passed on only when it is known to hold no data of a user.",
@@ -9940,6 +10100,10 @@
           "vacancy": {
             "$ref": "#/components/schemas/VacancyDto"
           },
+          "vacancyId": {
+            "type": "string",
+            "description": "The vacancy at `/api/vacancies`, unless it was deleted there: tell it which profile got the edits"
+          },
           "edits": {
             "type": "array",
             "items": {
@@ -10784,6 +10948,198 @@
             "description": "Null takes the level away"
           }
         }
+      },
+      "VacancyProfileDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "project": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "project"
+        ]
+      },
+      "VacancyTailoringDto": {
+        "type": "object",
+        "properties": {
+          "profileId": {
+            "type": "string"
+          },
+          "profileTitle": {
+            "type": "string",
+            "description": "The title of the profile"
+          }
+        },
+        "required": [
+          "profileId",
+          "profileTitle"
+        ]
+      },
+      "VacancyLetterDto": {
+        "type": "object",
+        "properties": {
+          "profileId": {
+            "type": "string"
+          },
+          "profileTitle": {
+            "type": "string",
+            "description": "The title of the profile"
+          },
+          "id": {
+            "type": "string",
+            "description": "The id of the letter"
+          }
+        },
+        "required": [
+          "profileId",
+          "profileTitle",
+          "id"
+        ]
+      },
+      "VacancySummaryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string",
+            "description": "May be empty"
+          },
+          "company": {
+            "type": "string",
+            "description": "May be empty"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "usedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When edits or a letter were last made for it"
+          },
+          "profiles": {
+            "description": "Profiles the edits were saved into, the last one first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VacancyProfileDto"
+            }
+          },
+          "tailorings": {
+            "description": "Edits that wait for a decision, as long as they are kept",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VacancyTailoringDto"
+            }
+          },
+          "letters": {
+            "description": "Letters for it, as long as they are kept",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VacancyLetterDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "company",
+          "createdAt",
+          "usedAt",
+          "profiles",
+          "tailorings",
+          "letters"
+        ]
+      },
+      "VacancyPageDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VacancySummaryDto"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true,
+            "description": "Cursor of the next page; null on the last page"
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ]
+      },
+      "KeptVacancyDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string",
+            "description": "May be empty"
+          },
+          "company": {
+            "type": "string",
+            "description": "May be empty"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "usedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When edits or a letter were last made for it"
+          },
+          "profiles": {
+            "description": "Profiles the edits were saved into, the last one first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VacancyProfileDto"
+            }
+          },
+          "tailorings": {
+            "description": "Edits that wait for a decision, as long as they are kept",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VacancyTailoringDto"
+            }
+          },
+          "letters": {
+            "description": "Letters for it, as long as they are kept",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VacancyLetterDto"
+            }
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "company",
+          "createdAt",
+          "usedAt",
+          "profiles",
+          "tailorings",
+          "letters",
+          "text"
+        ]
       },
       "ClientStackFrameDto": {
         "type": "object",

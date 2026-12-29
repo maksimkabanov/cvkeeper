@@ -147,6 +147,7 @@ describe('the queue of vacancies (e2e)', () => {
     const { body: edits } = await person.edits(queued.id).expect(200);
     expect(edits).toEqual({
       ...TAILORING,
+      vacancyId: expect.any(String) as string,
       notes: ['A NUL  the database refuses'],
       profileUpdatedAt: person.profile.updatedAt.toISOString(),
     });

@@ -214,6 +214,10 @@ export class TailoringService {
                 evidence: Array<string>;
             }>;
         };
+        /**
+         * The vacancy at `/api/vacancies`, unless it was deleted there: tell it which profile got the edits
+         */
+        vacancyId?: string;
         edits: Array<{
             kind: 'REPLACE' | 'ADD_KEYWORD';
             /**
@@ -358,6 +362,10 @@ export class TailoringService {
                 evidence: Array<string>;
             }>;
         };
+        /**
+         * The vacancy at `/api/vacancies`, unless it was deleted there: tell it which profile got the edits
+         */
+        vacancyId?: string;
         edits: Array<{
             kind: 'REPLACE' | 'ADD_KEYWORD';
             /**

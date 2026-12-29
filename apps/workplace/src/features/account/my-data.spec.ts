@@ -1,4 +1,4 @@
-import { ApiError, ProfileDataService, ProfileDraftsService, SkillsService } from "@repo/api-client";
+import { ApiError, ProfileDataService, ProfileDraftsService, SkillsService, VacanciesService } from "@repo/api-client";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { collectMyData } from "./my-data";
 
@@ -11,6 +11,7 @@ const refusal = (status: number) =>
 function serve(pages: string[][], failures: Record<string, number> = {}) {
   vi.spyOn(SkillsService, "skillsControllerFind").mockRejectedValue(refusal(failures.skills ?? 403));
   vi.spyOn(ProfileDraftsService, "profileDraftsControllerList").mockRejectedValue(refusal(failures.offered ?? 404));
+  vi.spyOn(VacanciesService, "vacanciesControllerPage").mockResolvedValue({ items: [], nextCursor: null });
   vi.spyOn(ProfileDataService, "profileDataControllerFindPage").mockImplementation(((_: unknown, cursor?: string) => {
     const index = Number(cursor ?? 0);
     const nextCursor = index + 1 < pages.length ? String(index + 1) : null;
@@ -69,6 +70,19 @@ describe("collectMyData", () => {
   it("fails when the skills did not load", async () => {
     serve([["a"]], { skills: 500 });
     await expect(collectMyData(me)).rejects.toThrow();
+  });
+
+  it("holds the vacancies with their texts", async () => {
+    serve([["a"]]);
+    vi.spyOn(VacanciesService, "vacanciesControllerPage").mockResolvedValue({
+      items: [{ id: "v" }, { id: "deleted" }],
+      nextCursor: null,
+    } as never);
+    vi.spyOn(VacanciesService, "vacanciesControllerOne").mockImplementation(((id: string) =>
+      id === "v"
+        ? Promise.resolve({ id, title: "Developer", company: "Acme", text: "The whole text" })
+        : Promise.reject(refusal(404))) as never);
+    expect((await collectMyData(me)).vacancies).toMatchObject([{ title: "Developer", text: "The whole text" }]);
   });
 
   it("fails when the offered profiles did not load", async () => {

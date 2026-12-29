@@ -368,6 +368,7 @@ exports.Prisma.JobScalarFieldEnum = {
   contentHash: 'contentHash',
   profileDataId: 'profileDataId',
   tailoringId: 'tailoringId',
+  vacancyId: 'vacancyId',
   createdById: 'createdById',
   organizationId: 'organizationId',
   createdAt: 'createdAt',
@@ -375,6 +376,23 @@ exports.Prisma.JobScalarFieldEnum = {
   finishedAt: 'finishedAt',
   usedAt: 'usedAt',
   seenAt: 'seenAt'
+};
+
+exports.Prisma.VacancyScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  hash: 'hash',
+  text: 'text',
+  title: 'title',
+  company: 'company',
+  createdAt: 'createdAt',
+  usedAt: 'usedAt'
+};
+
+exports.Prisma.VacancyProfileScalarFieldEnum = {
+  vacancyId: 'vacancyId',
+  profileDataId: 'profileDataId',
+  savedAt: 'savedAt'
 };
 
 exports.Prisma.AccountScalarFieldEnum = {
@@ -670,6 +688,8 @@ exports.Prisma.ModelName = {
   OfferPerson: 'OfferPerson',
   PageTicket: 'PageTicket',
   Job: 'Job',
+  Vacancy: 'Vacancy',
+  VacancyProfile: 'VacancyProfile',
   Account: 'Account',
   CompanyInvitation: 'CompanyInvitation',
   UnconfirmedAccounts: 'UnconfirmedAccounts',

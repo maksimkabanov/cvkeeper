@@ -20,6 +20,8 @@ import { OfferRelations as _OfferRelations } from './offer_relations';
 import { OfferPersonRelations as _OfferPersonRelations } from './offer_person_relations';
 import { PageTicketRelations as _PageTicketRelations } from './page_ticket_relations';
 import { JobRelations as _JobRelations } from './job_relations';
+import { VacancyRelations as _VacancyRelations } from './vacancy_relations';
+import { VacancyProfileRelations as _VacancyProfileRelations } from './vacancy_profile_relations';
 import { AccountRelations as _AccountRelations } from './account_relations';
 import { CompanyInvitationRelations as _CompanyInvitationRelations } from './company_invitation_relations';
 import { UnconfirmedAccountsRelations as _UnconfirmedAccountsRelations } from './unconfirmed_accounts_relations';
@@ -53,6 +55,8 @@ import { Offer as _Offer } from './offer';
 import { OfferPerson as _OfferPerson } from './offer_person';
 import { PageTicket as _PageTicket } from './page_ticket';
 import { Job as _Job } from './job';
+import { Vacancy as _Vacancy } from './vacancy';
+import { VacancyProfile as _VacancyProfile } from './vacancy_profile';
 import { Account as _Account } from './account';
 import { CompanyInvitation as _CompanyInvitation } from './company_invitation';
 import { UnconfirmedAccounts as _UnconfirmedAccounts } from './unconfirmed_accounts';
@@ -88,6 +92,8 @@ export namespace PrismaModel {
   export class OfferPersonRelations extends _OfferPersonRelations {}
   export class PageTicketRelations extends _PageTicketRelations {}
   export class JobRelations extends _JobRelations {}
+  export class VacancyRelations extends _VacancyRelations {}
+  export class VacancyProfileRelations extends _VacancyProfileRelations {}
   export class AccountRelations extends _AccountRelations {}
   export class CompanyInvitationRelations extends _CompanyInvitationRelations {}
   export class UnconfirmedAccountsRelations extends _UnconfirmedAccountsRelations {}
@@ -121,6 +127,8 @@ export namespace PrismaModel {
   export class OfferPerson extends _OfferPerson {}
   export class PageTicket extends _PageTicket {}
   export class Job extends _Job {}
+  export class Vacancy extends _Vacancy {}
+  export class VacancyProfile extends _VacancyProfile {}
   export class Account extends _Account {}
   export class CompanyInvitation extends _CompanyInvitation {}
   export class UnconfirmedAccounts extends _UnconfirmedAccounts {}
@@ -156,6 +164,8 @@ export namespace PrismaModel {
     OfferPersonRelations,
     PageTicketRelations,
     JobRelations,
+    VacancyRelations,
+    VacancyProfileRelations,
     AccountRelations,
     CompanyInvitationRelations,
     UnconfirmedAccountsRelations,
@@ -189,6 +199,8 @@ export namespace PrismaModel {
     OfferPerson,
     PageTicket,
     Job,
+    Vacancy,
+    VacancyProfile,
     Account,
     CompanyInvitation,
     UnconfirmedAccounts,

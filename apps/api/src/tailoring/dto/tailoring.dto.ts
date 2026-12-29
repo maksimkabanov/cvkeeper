@@ -397,6 +397,12 @@ export class TailoringDto {
   @ApiProperty({ type: () => VacancyDto })
   vacancy: VacancyDto;
 
+  @ApiPropertyOptional({
+    description:
+      'The vacancy at `/api/vacancies`, unless it was deleted there: tell it which profile got the edits',
+  })
+  vacancyId?: string;
+
   @ApiProperty({ type: () => TailoringEditDto, isArray: true })
   edits: TailoringEditDto[];
 

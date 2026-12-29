@@ -73,6 +73,8 @@ accounts, as an account costs only an email.
   about the person comes with the places of the profile it is based on, and `api` leaves out one that states a number or a technology
   these places lack. The user edits the letter. The vacancy sent last is offered again, so nobody pastes it twice for the
   edits and the letter.
+- **Vacancies.** Each vacancy the model has read is kept once for its user, with its title, the profiles its edits were saved into and
+  the letters for it, until the user deletes it. In a company too only its user sees it.
 
 ## Prints and links
 
