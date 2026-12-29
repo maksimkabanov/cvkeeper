@@ -1,17 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
-import {
-  Alert,
-  Button,
-  Center,
-  Group,
-  Loader,
-  ModalCloseButton,
-  ModalContent,
-  ModalHeader,
-  ModalTitle,
-  Text,
-} from "@mantine/core";
+import { Button, Group, ModalCloseButton, ModalContent, ModalHeader, ModalTitle, Text } from "@mantine/core";
 import { ProfileDataService } from "@repo/api-client";
+import { LoadFailed } from "../../../components/load-failed";
+import { PageLoader } from "../../../components/page-loader";
 import { CheckNames, ClientNames } from "../../company/client-names";
 import { useAnonymousResume } from "../../company/use-anonymous-resume";
 import { useProfileT } from "../../profile-data/i18n";
@@ -122,21 +113,11 @@ function LookForm({ profileId, options, look: initial, follows, onApply, onClose
             failedText={tr("resumeEditor.previewFailed")}
           />
         ) : anonymizing.failed ? (
-          <Alert color="red" title={tr("company.anonymous.failed")}>
-            <Button size="xs" variant="light" color="red" onClick={anonymizing.again}>
-              {tr("lists.retry")}
-            </Button>
-          </Alert>
+          <LoadFailed title={tr("company.anonymous.failed")} onRetry={anonymizing.again} />
         ) : failed ? (
-          <Alert color="red" title={tr("resumeEditor.profileFailed")}>
-            <Button size="xs" variant="light" color="red" onClick={retry}>
-              {tr("lists.retry")}
-            </Button>
-          </Alert>
+          <LoadFailed title={tr("resumeEditor.profileFailed")} onRetry={retry} />
         ) : (
-          <Center py="xl">
-            <Loader />
-          </Center>
+          <PageLoader />
         )}
       </LookPanes>
     </div>

@@ -1,10 +1,12 @@
 import { memo, useCallback, useEffect, useMemo, useState } from "react";
 import { flushSync } from "react-dom";
-import { Alert, Anchor, Button, Card, Center, Checkbox, Group, Loader, Stack, Text, TextInput, Title } from "@mantine/core";
+import { Alert, Anchor, Button, Card, Checkbox, Group, Stack, Text, TextInput, Title } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { ArrowLeft } from "lucide-react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router";
 import { EmployeesService } from "@repo/api-client";
+import { LoadFailed } from "../../../components/load-failed";
+import { PageLoader } from "../../../components/page-loader";
 import { usePageTitle } from "../../page-title/use-page-title";
 import { usePlanOffer } from "../../plans/offer-context";
 import { limitReachedOf, statusOf } from "../../profile-data/api";
@@ -120,23 +122,12 @@ export function EmployeesFromProfiles() {
         </Alert>
       )}
       {failed || (!employees && employeesFailed) ? (
-        <Alert color="red" title={tr("profiles.loadFailed")}>
-          <Button
-            size="xs"
-            variant="light"
-            color="red"
-            onClick={() => {
+        <LoadFailed title={tr("profiles.loadFailed")} onRetry={() => {
               void load();
               if (!employees) void loadEmployees();
-            }}
-          >
-            {tr("profiles.retry")}
-          </Button>
-        </Alert>
+            }} />
       ) : !profiles || !employees ? (
-        <Center py="xl">
-          <Loader />
-        </Center>
+        <PageLoader />
       ) : rows.length === 0 ? (
         <Text role="status">{tr("company.fromProfiles.nobody")}</Text>
       ) : (

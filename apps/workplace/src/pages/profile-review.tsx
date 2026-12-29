@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
-import { Alert, Anchor, Button, Center, Group, Loader, Stack, Text, Title } from "@mantine/core";
+import { Alert, Anchor, Button, Group, Stack, Text, Title } from "@mantine/core";
 import { modals } from "@mantine/modals";
 import { notifications } from "@mantine/notifications";
 import { ArrowLeft } from "lucide-react";
 import { ProfileDataService, RevisionsService } from "@repo/api-client";
+import { PageLoader } from "../components/page-loader";
 import { ReviewPanes } from "../features/company/review-panes";
 import { diffRevision, type SectionDiff } from "../features/company/revision-diff";
 import { useCompany } from "../features/company/use-company";
@@ -128,9 +129,7 @@ function ProfileReview({ id }: { id: string }) {
     }
     if (!loaded) {
       return (
-        <Center py="xl">
-          <Loader />
-        </Center>
+        <PageLoader />
       );
     }
     if (!loaded.revision) {

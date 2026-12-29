@@ -1,23 +1,11 @@
 import { useCallback, useState } from "react";
 import { Navigate } from "react-router";
-import {
-  Alert,
-  Anchor,
-  Badge,
-  Button,
-  Card,
-  Center,
-  CopyButton,
-  Group,
-  Loader,
-  SegmentedControl,
-  Stack,
-  Text,
-  Title,
-} from "@mantine/core";
+import { Anchor, Badge, Button, Card, CopyButton, Group, SegmentedControl, Stack, Text, Title } from "@mantine/core";
 import { modals } from "@mantine/modals";
 import { notifications } from "@mantine/notifications";
 import { AdminService } from "@repo/api-client";
+import { LoadFailed } from "../components/load-failed";
+import { PageLoader } from "../components/page-loader";
 import { InvitationDialog, type AdminInvitation } from "../features/admin/components/invitation-dialog";
 import { useAdminT } from "../features/admin/i18n";
 import { useTellWaiting } from "../features/admin/waiting";
@@ -126,15 +114,9 @@ export default function AdminBusinessRequestsPage() {
       />
 
       {list.failed && items === undefined ? (
-        <Alert color="red" title={tr("admin.businessRequests.loadFailed")}>
-          <Button size="xs" variant="light" color="red" onClick={list.reload}>
-            {tr("lists.retry")}
-          </Button>
-        </Alert>
+        <LoadFailed title={tr("admin.businessRequests.loadFailed")} onRetry={list.reload} />
       ) : !items ? (
-        <Center py="xl">
-          <Loader />
-        </Center>
+        <PageLoader />
       ) : items.length === 0 ? (
         <Text c="dimmed">{tr("admin.businessRequests.empty")}</Text>
       ) : (

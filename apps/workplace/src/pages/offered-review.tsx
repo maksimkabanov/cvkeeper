@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
-import { Alert, Anchor, Button, Center, Group, Loader, Stack, Text, Textarea, Title } from "@mantine/core";
+import { Alert, Anchor, Button, Group, Stack, Text, Textarea, Title } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { ArrowLeft } from "lucide-react";
 import { ProfileDataService, ProfileDraftsService } from "@repo/api-client";
+import { LoadFailed } from "../components/load-failed";
+import { PageLoader } from "../components/page-loader";
 import type { OfferedProfile } from "../features/company/offered-profiles";
 import { ReviewPanes } from "../features/company/review-panes";
 import { diffRevision } from "../features/company/revision-diff";
@@ -101,18 +103,12 @@ function OfferedReview({ id }: { id: string }) {
     if (loadError === "decided") return <Alert color="gray" title={tr("company.offered.review.nothing")} />;
     if (loadError) {
       return (
-        <Alert color="red" title={tr("company.offered.loadFailed")}>
-          <Button size="xs" variant="light" color="red" onClick={() => void load()}>
-            {tr("profiles.retry")}
-          </Button>
-        </Alert>
+        <LoadFailed title={tr("company.offered.loadFailed")} onRetry={() => void load()} />
       );
     }
     if (!offered) {
       return (
-        <Center py="xl">
-          <Loader />
-        </Center>
+        <PageLoader />
       );
     }
     return (

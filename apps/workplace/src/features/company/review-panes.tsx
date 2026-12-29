@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
-import { Alert, Button, Center, Loader, SegmentedControl, Stack, Text } from "@mantine/core";
+import { Alert, Button, SegmentedControl, Stack, Text } from "@mantine/core";
 import { useMediaQuery } from "@mantine/hooks";
+import { PageLoader } from "../../components/page-loader";
 import { useProfileT } from "../profile-data/i18n";
 import { ResumePreview, type LaidOutPage } from "../resumes/components/resume-preview";
 import { useTemplateChoice } from "../resumes/components/use-template-choice";
@@ -51,9 +52,7 @@ function WholeResume({ content, sections }: { content: unknown; sections: Sectio
   }
   if (!chosen) {
     return (
-      <Center py="xl">
-        <Loader />
-      </Center>
+      <PageLoader />
     );
   }
   return (

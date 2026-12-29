@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "react-router";
-import { Alert, Button, Center, Loader, Paper, Stack, Text, Title } from "@mantine/core";
+import { Alert, Button, Paper, Stack, Text, Title } from "@mantine/core";
 import { LayoutTemplate } from "lucide-react";
+import { PageLoader } from "../components/page-loader";
 import { useCompany } from "../features/company/use-company";
 import { usePageTitle } from "../features/page-title/use-page-title";
 import { useProfileT } from "../features/profile-data/i18n";
@@ -77,9 +78,7 @@ export function TemplatesPage() {
           </Button>
         </Alert>
       ) : !loaded || !template || !picker ? (
-        <Center py="xl">
-          <Loader />
-        </Center>
+        <PageLoader />
       ) : (
         <div className="grid grid-cols-1 gap-6 lg:min-h-0 lg:flex-1 lg:grid-cols-[minmax(280px,340px)_minmax(0,1fr)]">
           <div className="lg:hidden">

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Alert, Button, Center, Loader } from "@mantine/core";
+import { LoadFailed } from "../../../components/load-failed";
+import { PageLoader } from "../../../components/page-loader";
 import { Modal } from "../../windows/windows";
 import { useProfileT } from "../../profile-data/i18n";
 import { resumeLinks, type Links, type ResumeLink } from "../api";
@@ -92,15 +93,9 @@ export function ResumeLinksProvider({ children }: { children: ReactNode }) {
             onStale={reload}
           />
         ) : failed ? (
-          <Alert color="red" title={tr("share.loadFailed")}>
-            <Button size="xs" variant="light" color="red" onClick={reload}>
-              {tr("lists.retry")}
-            </Button>
-          </Alert>
+          <LoadFailed title={tr("share.loadFailed")} onRetry={reload} />
         ) : (
-          <Center py="xl">
-            <Loader />
-          </Center>
+          <PageLoader />
         )}
       </Modal>
     </LinksContext.Provider>

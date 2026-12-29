@@ -1,6 +1,7 @@
 import { useImperativeHandle, useRef, useState, type Ref } from "react";
-import { Alert, Button, Center, Group, Loader, Stack, Text } from "@mantine/core";
+import { Alert, Button, Group, Stack, Text } from "@mantine/core";
 import { LayoutTemplate } from "lucide-react";
+import { PageLoader } from "../../../components/page-loader";
 import { useResumeDocument } from "../../profile-data/components/resume-form";
 import type { SectionId } from "../../profile-data/components/sections";
 import { useProfileT } from "../../profile-data/i18n";
@@ -107,9 +108,7 @@ export function PageEditor({
   }
   if (!chosen) {
     return (
-      <Center py="xl">
-        <Loader />
-      </Center>
+      <PageLoader />
     );
   }
 

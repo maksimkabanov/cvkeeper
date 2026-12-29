@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { Alert, Button, Center, Group, Loader, Paper, Stack, Text, TextInput, Title } from "@mantine/core";
-import { useClipboard } from "@mantine/hooks";
+import { Alert, Button, Group, Paper, Stack, Text, Title } from "@mantine/core";
 import { modals } from "@mantine/modals";
 import { notifications } from "@mantine/notifications";
-import { ArrowLeft, Check, Copy, ExternalLink, Trash2 } from "lucide-react";
+import { ArrowLeft, ExternalLink, Trash2 } from "lucide-react";
 import { Link, useNavigate } from "react-router";
 import { OffersService } from "@repo/api-client";
+import { AddressToCopy } from "../../../components/address-to-copy";
+import { PageLoader } from "../../../components/page-loader";
 import { usePageTitle } from "../../page-title/use-page-title";
 import { statusOf } from "../../profile-data/api";
 import { useProfileT } from "../../profile-data/i18n";
@@ -57,9 +58,7 @@ export function OfferEditor({ id }: { id: string }) {
           )}
         </Alert>
       ) : (
-        <Center py="xl">
-          <Loader />
-        </Center>
+        <PageLoader />
       )}
     </Stack>
   );
@@ -68,7 +67,6 @@ export function OfferEditor({ id }: { id: string }) {
 /** What the client finds under the address, and the way to open and close it. */
 function OfferSharing({ offer, busy, change }: { offer: Offer; busy: boolean; change: ChangeOffer }) {
   const { tr } = useProfileT();
-  const clipboard = useClipboard();
   const [problem, setProblem] = useState<string>();
   const state = offerStateOf(offer);
   const live = state === "open" || state === "blocked";
@@ -81,21 +79,7 @@ function OfferSharing({ offer, busy, change }: { offer: Offer; busy: boolean; ch
       <Stack gap="md">
         <Text size="sm">{tr(`company.offers.about.${state}`)}</Text>
         {state === "open" && (
-          <Group gap="xs" align="flex-end">
-            <TextInput
-              label={tr("share.address")}
-              value={address}
-              readOnly
-              onFocus={(event) => event.currentTarget.select()}
-              className="min-w-0 flex-[1_1_14rem]"
-            />
-            <Button
-              leftSection={clipboard.copied ? <Check size={16} /> : <Copy size={16} />}
-              onClick={() => clipboard.copy(address)}
-            >
-              {tr(clipboard.copied ? "share.copied" : "share.copy")}
-            </Button>
-          </Group>
+          <AddressToCopy address={address} />
         )}
         {problem && <Alert color="yellow" role="alert">{problem}</Alert>}
         <Group gap="xs">

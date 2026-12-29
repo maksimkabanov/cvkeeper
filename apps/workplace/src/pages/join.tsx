@@ -1,23 +1,12 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useHref } from "react-router";
-import {
-  Alert,
-  Button,
-  Center,
-  Checkbox,
-  Group,
-  List,
-  Loader,
-  Paper,
-  PasswordInput,
-  Stack,
-  Text,
-  Title,
-} from "@mantine/core";
+import { Alert, Button, Checkbox, Group, List, Paper, PasswordInput, Stack, Text, Title } from "@mantine/core";
 import { AuthService } from "@repo/api-client";
 import { LegalNotice } from "@repo/ui/components/auth-card";
 import { PasswordHint } from "@repo/ui/components/password-hint";
 import { isPasswordTooLong, meetsPasswordRequirements } from "@repo/ui/lib/password";
+import { LoadFailed } from "../components/load-failed";
+import { PageLoader } from "../components/page-loader";
 import { AccountEmailField } from "../features/account/account-email-field";
 import { AUTH_PATHS } from "../features/account/auth-pages";
 import { joinProblemOf, type JoinProblem } from "../features/company/join-problem";
@@ -53,18 +42,12 @@ export function JoinPage({ code, signedInAs }: { code: string; signedInAs: strin
   if (failure?.problem) return <ProblemCard problem={failure.problem} />;
   if (failure) {
     return (
-      <Alert color="red" title={tr("company.join.loadFailed")}>
-        <Button size="xs" variant="light" color="red" onClick={load}>
-          {tr("lists.retry")}
-        </Button>
-      </Alert>
+      <LoadFailed title={tr("company.join.loadFailed")} onRetry={load} />
     );
   }
   if (!invitation) {
     return (
-      <Center py="xl">
-        <Loader />
-      </Center>
+      <PageLoader />
     );
   }
   return (

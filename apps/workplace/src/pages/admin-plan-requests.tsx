@@ -1,7 +1,9 @@
 import { useCallback, useState } from "react";
 import { Navigate } from "react-router";
-import { Alert, Button, Center, Loader, Stack, Table, Text, Title } from "@mantine/core";
+import { Alert, Button, Stack, Table, Text, Title } from "@mantine/core";
 import { AdminService } from "@repo/api-client";
+import { LoadFailed } from "../components/load-failed";
+import { PageLoader } from "../components/page-loader";
 import { useInfiniteList, type FetchPage } from "../features/lists/infinite-list";
 import { LoadMore } from "../features/lists/load-more";
 import { PlanDialog } from "../features/admin/components/plan-dialog";
@@ -58,15 +60,9 @@ export default function AdminPlanRequestsPage() {
       )}
 
       {list.failed && requests === undefined ? (
-        <Alert color="red" title={tr("admin.planRequests.loadFailed")}>
-          <Button size="xs" variant="light" color="red" onClick={list.reload}>
-            {tr("lists.retry")}
-          </Button>
-        </Alert>
+        <LoadFailed title={tr("admin.planRequests.loadFailed")} onRetry={list.reload} />
       ) : !requests ? (
-        <Center py="xl">
-          <Loader />
-        </Center>
+        <PageLoader />
       ) : requests.length === 0 ? (
         <Text c="dimmed">{tr("admin.planRequests.empty")}</Text>
       ) : (

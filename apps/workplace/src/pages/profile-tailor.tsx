@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { flushSync } from "react-dom";
 import { Link, Navigate, useNavigate, useParams } from "react-router";
-import { Alert, Anchor, Button, Center, Group, Loader, Paper, Stack, Text, Title } from "@mantine/core";
+import { Alert, Anchor, Button, Group, Loader, Paper, Stack, Text, Title } from "@mantine/core";
 import { modals } from "@mantine/modals";
 import { notifications } from "@mantine/notifications";
 import { ArrowLeft } from "lucide-react";
 import { ProfileDataService, ProfileDraftsService, TailoringService } from "@repo/api-client";
+import { PageLoader } from "../components/page-loader";
 import { offeredPath } from "../features/company/offered-profiles";
 import { useCompany } from "../features/company/use-company";
 import { usePageTitle } from "../features/page-title/use-page-title";
@@ -370,9 +371,7 @@ function ProfileTailor({ id }: { id: string }) {
     }
     if (!profile || !status || (doneId && !tailoring)) {
       return (
-        <Center py="xl">
-          <Loader />
-        </Center>
+        <PageLoader />
       );
     }
     if (active) {

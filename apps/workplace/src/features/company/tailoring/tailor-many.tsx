@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Alert, Anchor, Button, Card, Center, Group, Input, Loader, Stack, Text, Title } from "@mantine/core";
+import { Anchor, Button, Card, Group, Input, Stack, Text, Title } from "@mantine/core";
 import { ArrowLeft } from "lucide-react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router";
 import { TailoringService } from "@repo/api-client";
+import { LoadFailed } from "../../../components/load-failed";
+import { PageLoader } from "../../../components/page-loader";
 import { usePageTitle } from "../../page-title/use-page-title";
 import { useProfileT } from "../../profile-data/i18n";
 import { statusOf } from "../../profile-data/api";
@@ -125,15 +127,9 @@ export function TailorMany() {
   const content = () => {
     if (!list) {
       return failed ? (
-        <Alert color="red" title={tr("profiles.errorGeneric")}>
-          <Button size="xs" variant="light" color="red" onClick={() => void load()}>
-            {tr("profiles.retry")}
-          </Button>
-        </Alert>
+        <LoadFailed title={tr("profiles.errorGeneric")} onRetry={() => void load()} />
       ) : (
-        <Center py="xl">
-          <Loader />
-        </Center>
+        <PageLoader />
       );
     }
     if (asking) {

@@ -1,8 +1,10 @@
 import { useCallback, useState } from "react";
 import { Navigate } from "react-router";
-import { Alert, Anchor, Badge, Button, Card, Center, Group, Loader, SegmentedControl, Stack, Text, Title } from "@mantine/core";
+import { Anchor, Badge, Button, Card, Group, SegmentedControl, Stack, Text, Title } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { AdminService } from "@repo/api-client";
+import { LoadFailed } from "../components/load-failed";
+import { PageLoader } from "../components/page-loader";
 import { useInfiniteList, type FetchPage } from "../features/lists/infinite-list";
 import { LoadMore } from "../features/lists/load-more";
 import { useAdminT } from "../features/admin/i18n";
@@ -83,15 +85,9 @@ export default function AdminFeedbackPage() {
       />
 
       {list.failed && items === undefined ? (
-        <Alert color="red" title={tr("admin.feedback.loadFailed")}>
-          <Button size="xs" variant="light" color="red" onClick={list.reload}>
-            {tr("lists.retry")}
-          </Button>
-        </Alert>
+        <LoadFailed title={tr("admin.feedback.loadFailed")} onRetry={list.reload} />
       ) : !items ? (
-        <Center py="xl">
-          <Loader />
-        </Center>
+        <PageLoader />
       ) : items.length === 0 ? (
         <Text c="dimmed">{tr("admin.feedback.empty")}</Text>
       ) : (
