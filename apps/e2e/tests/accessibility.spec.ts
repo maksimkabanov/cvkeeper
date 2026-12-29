@@ -77,6 +77,12 @@ test("the workplace has no barriers and is used from the keyboard", async ({ pag
   await expect(look).toHaveCSS("opacity", "1");
   expect.soft(await barriersOf(page), "the look of the resume").toEqual([]);
 
+  await look.getByRole("button", { name: "Compare templates" }).click();
+  const compared = page.getByRole("dialog", { name: "Compare templates" });
+  await expect(compared.locator("iframe").first().contentFrame().getByRole("heading").first()).toBeVisible();
+  await expect(compared).toHaveCSS("opacity", "1");
+  expect.soft(await barriersOf(page), "the resume in every template").toEqual([]);
+
   await page.goto("/workplace/templates");
   await expect(page.locator("iframe").contentFrame().getByRole("heading").first()).toBeVisible();
   expect.soft(await barriersOf(page), "the templates").toEqual([]);

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router";
-import { Button, Group, ModalCloseButton, ModalContent, ModalHeader, ModalTitle } from "@mantine/core";
+import { Button, Group } from "@mantine/core";
 import { FileDown, Pencil } from "lucide-react";
 import { ApiError, ProfileDataService } from "@repo/api-client";
 import { LoadFailed } from "../../../components/load-failed";
@@ -12,10 +12,9 @@ import { profileHeading } from "../../profile-data/model/names";
 import { summaryOf } from "../../profile-data/model/summary";
 import type { ProfileData } from "../../profile-data/model/types";
 import { preferenceOf } from "../../preferences/preferences";
-import { ModalRoot } from "../../windows/windows";
 import { lookOfProfile } from "../model/profile-look";
 import { ResumePreview } from "./resume-preview";
-import { ResumeStrip } from "./resume-strip";
+import { ResumeStrip, StripWindow } from "./resume-strip";
 import { useSavedPdf } from "./use-saved-pdf";
 import { useLook } from "./use-template-choice";
 
@@ -32,19 +31,9 @@ export function SideBySide({
 }) {
   const { tr } = useProfileT();
   return (
-    <ModalRoot opened onClose={onClose} fullScreen>
-      <ModalContent>
-        <div className="flex h-dvh flex-col">
-          <ModalHeader className="shrink-0 border-b border-border/60">
-            <ModalTitle className="min-w-0 flex-1 truncate" fw={600}>
-              {tr("profiles.sideBySide.title")}
-            </ModalTitle>
-            <ModalCloseButton aria-label={tr("print.close")} />
-          </ModalHeader>
-          <Resumes profileIds={profileIds} onOpen={onOpen} />
-        </div>
-      </ModalContent>
-    </ModalRoot>
+    <StripWindow opened title={tr("profiles.sideBySide.title")} onClose={onClose}>
+      <Resumes profileIds={profileIds} onOpen={onOpen} />
+    </StripWindow>
   );
 }
 

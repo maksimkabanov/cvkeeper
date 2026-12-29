@@ -4,6 +4,7 @@ import { PageLoader } from "../../../components/page-loader";
 import { useResumeDocument } from "../../profile-data/components/resume-form";
 import type { SectionId } from "../../profile-data/components/sections";
 import { useProfileT } from "../../profile-data/i18n";
+import { CompareTemplates } from "../../resumes/components/compare-templates";
 import { ResumePreview, type LaidOutPage } from "../../resumes/components/resume-preview";
 import { LookDrawer } from "../../resumes/components/look-drawer";
 import { FoldedTemplatePicker } from "../../resumes/components/template-picker";
@@ -30,7 +31,7 @@ export type PageEditorHandle = {
  * It changes the same document as the form, through `ResumeFormProvider`.
  */
 export function PageEditor({
-  look: { failed, retry, chosen, chooseTemplate, chooseSetting },
+  look,
   startAt,
   onAddSection,
   ref,
@@ -42,6 +43,7 @@ export function PageEditor({
   onAddSection: (id: SectionId) => void;
   ref?: Ref<PageEditorHandle>;
 }) {
+  const { failed, retry, chosen, chooseTemplate, chooseSetting } = look;
   const { tr, locale } = useProfileT();
   const { content } = useResumeDocument();
   const [choosing, setChoosing] = useState(false);
@@ -129,6 +131,7 @@ export function PageEditor({
             locale={locale}
             onChange={chooseTemplate}
           />
+          <CompareTemplates look={look} content={content} />
           <TemplateSettings
             template={chosen.template}
             shown={chosen.shown}

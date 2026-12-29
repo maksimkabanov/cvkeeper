@@ -810,6 +810,9 @@
     "profileFailed": "No se pudieron cargar los datos del perfil"
   },
   "templates": {
+    "compare": "Comparar plantillas",
+    "chosen": "Elegida",
+    "choose": "Elegir",
     "title": "Plantillas",
     "description": "Cómo cada plantilla presenta un currículum completo. El ejemplo es inventado y rellena todos los campos.",
     "previewTitle": "Ejemplo de plantilla",

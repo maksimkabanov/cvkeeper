@@ -10,6 +10,7 @@ import { useProfileT } from "../../profile-data/i18n";
 import { cleanResume } from "../../profile-data/model/document";
 import { hasSection, withoutBlankEntries } from "../../profile-data/model/entries";
 import { ResumePreview } from "../../resumes/components/resume-preview";
+import { CompareTemplates } from "../../resumes/components/compare-templates";
 import { FoldedTemplatePicker } from "../../resumes/components/template-picker";
 import type { useLook } from "../../resumes/components/use-template-choice";
 import { Drawer } from "../../windows/windows";
@@ -209,7 +210,7 @@ export function ProfileGuide({
 
 /** The end of the guide: how it looks, the file, and what would make it better. */
 function Ready({
-  look: { chosen, chooseTemplate },
+  look,
   onGo,
   onAddMore,
   onEditPage,
@@ -221,6 +222,7 @@ function Ready({
   "look" | "onGo" | "onAddMore" | "onEditPage" | "onDownload" | "downloading" | "onShare"
 >) {
   const { tr, locale } = useProfileT();
+  const { chosen, chooseTemplate } = look;
   const { content } = useResumeDocument();
   const advice = adviceFor(content);
   const more = MORE_SECTIONS.filter((id) => !hasSection(content, id));
@@ -286,6 +288,7 @@ function Ready({
             {tr("resumeEditor.templateLabel")}
           </Title>
           <FoldedTemplatePicker templates={chosen.templates} value={chosen.template.id} locale={locale} onChange={chooseTemplate} />
+          <CompareTemplates look={look} content={content} />
         </Stack>
       )}
     </Stack>

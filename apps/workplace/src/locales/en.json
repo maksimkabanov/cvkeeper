@@ -810,6 +810,9 @@
     "profileFailed": "Could not load the profile data"
   },
   "templates": {
+    "compare": "Compare templates",
+    "chosen": "Chosen",
+    "choose": "Choose",
     "title": "Templates",
     "description": "How each template lays out a full resume. The example is made up and fills every field.",
     "previewTitle": "Template example",
