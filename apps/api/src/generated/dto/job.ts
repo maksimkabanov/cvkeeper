@@ -65,6 +65,9 @@ export class Job {
   @ApiPropertyOptional({ type: String })
   tailoringId?: string;
 
+  @ApiPropertyOptional({ type: String })
+  vacancyId?: string;
+
   @ApiProperty({ type: String })
   createdById: string;
 

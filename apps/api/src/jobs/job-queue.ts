@@ -16,6 +16,9 @@ const USED_EVERY_MS = 60_000;
 /** One run of a job. `attempts` tells it from a later run of the same job. */
 export type Run = { id: string; attempts: number };
 
+/** What is stored in the transaction that ends a job, only if the run still had it. */
+type AlsoStore = (tx: Prisma.TransactionClient) => Promise<void>;
+
 type QueueRules = {
   type: JobType;
   /** The limit a job is paid with; a failed job gives its use back, see `failuresCount`. */
@@ -133,6 +136,7 @@ export abstract class JobQueue {
   protected async finishDone(
     run: Run,
     outcome: { result: Prisma.InputJsonObject; pdf?: Uint8Array<ArrayBuffer> },
+    alsoStore?: AlsoStore,
   ): Promise<boolean> {
     if (outcome.pdf) {
       const job = await this.prisma.job.findFirst({
@@ -142,7 +146,13 @@ export abstract class JobQueue {
       if (!job) return false;
       await makeRoom(this.prisma, job.createdById, outcome.pdf.length);
     }
-    return this.finish(run, { ...outcome, status: JobStatus.DONE });
+    return this.finish(
+      run,
+      { ...outcome, status: JobStatus.DONE },
+      undefined,
+      undefined,
+      alsoStore,
+    );
   }
 
   /**
@@ -177,6 +187,7 @@ export abstract class JobQueue {
     outcome: Prisma.JobUpdateManyMutationInput,
     only?: Prisma.JobWhereInput,
     unusedAttempt?: FlowMetric,
+    alsoStore?: AlsoStore,
   ): Promise<boolean> {
     return this.prisma.$transaction(async (tx) => {
       const { count } = await tx.job.updateMany({
@@ -195,6 +206,7 @@ export abstract class JobQueue {
         },
       });
       if (count === 0) return false;
+      await alsoStore?.(tx);
       if (
         outcome.status === JobStatus.FAILED &&
         (unusedAttempt || !this.rules.failuresCount)

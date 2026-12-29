@@ -5,13 +5,7 @@ import { Entitlements } from '../entitlements/entitlements.service';
 import { ServiceLimitReachedException } from '../entitlements/limit-reached';
 import { JobStatus, JobType, Prisma } from '../generated/client';
 import { claimOldest, jobsAhead } from '../jobs/claim-oldest';
-import {
-  ACTIVE,
-  JOB_TRANSACTION,
-  JobQueue,
-  OVER,
-  type Run,
-} from '../jobs/job-queue';
+import { ACTIVE, JOB_TRANSACTION, JobQueue, type Run } from '../jobs/job-queue';
 import { PrismaService } from '../prisma.service';
 import { storable } from '../storable-text';
 import { UsersService } from '../users/users.service';
@@ -22,6 +16,7 @@ import type {
   LetterDto,
   LetterSummaryDto,
 } from './dto/letter.dto';
+import { keepVacancy } from '../vacancies/keep-vacancy';
 import type { Letter, LetterInput } from './letter';
 import { profileForModel } from './profile-for-model';
 import type { TailoringProblem } from './resume-tailor';
@@ -43,8 +38,6 @@ const SHOWN_MAX = 100;
 const TYPE = JobType.LETTER;
 
 export type ClaimedLetter = Run & { input: LetterInput };
-
-type StoredLetter = Letter & { vacancyText: string };
 
 /**
  * The queue of cover letters. A user has one at a time in it; those that are
@@ -221,8 +214,7 @@ export class LetterQueue extends JobQueue {
       select: { result: true },
     });
     if (!job) return undefined;
-    const { vacancyText: _text, ...letter } = job.result as StoredLetter;
-    return { id, ...letter };
+    return { id, ...(job.result as Letter) };
   }
 
   /** Keeps what the user made of a letter. False when there is no such letter. */
@@ -237,7 +229,7 @@ export class LetterQueue extends JobQueue {
       select: { result: true },
     });
     if (!job) return false;
-    const result = { ...(job.result as StoredLetter), text };
+    const result = { ...(job.result as Letter), text };
     const { count } = await this.prisma.job.updateMany({
       where,
       data: { result },
@@ -250,17 +242,21 @@ export class LetterQueue extends JobQueue {
    * vacancy twice. Nothing after a failure, rather than an earlier vacancy.
    */
   async lastVacancy(userId: string): Promise<string> {
-    const job = await this.prisma.job.findFirst({
+    const vacancy = await this.prisma.vacancy.findFirst({
+      where: { userId },
+      orderBy: [{ usedAt: 'desc' }, { id: 'desc' }],
+      select: { text: true, usedAt: true },
+    });
+    if (!vacancy) return '';
+    const failedSince = await this.prisma.job.count({
       where: {
         createdById: userId,
         type: { in: [JobType.TAILOR, TYPE] },
-        status: { in: OVER },
+        status: JobStatus.FAILED,
+        finishedAt: { gt: vacancy.usedAt },
       },
-      orderBy: { createdAt: 'desc' },
-      select: { result: true },
     });
-    const result = job?.result as { vacancyText?: string } | null | undefined;
-    return result?.vacancyText ?? '';
+    return failedSince ? '' : vacancy.text;
   }
 
   claim(): Promise<ClaimedLetter | undefined> {
@@ -272,10 +268,16 @@ export class LetterQueue extends JobQueue {
 
   /** Stores the letter. False when the run had lost the job. */
   succeed({ input, ...run }: ClaimedLetter, letter: Letter): Promise<boolean> {
-    const result: StoredLetter = { ...letter, vacancyText: input.vacancy };
-    return this.finishDone(run, {
-      result: storable(result) as Prisma.InputJsonObject,
-    });
+    return this.finishDone(
+      run,
+      { result: storable(letter) as Prisma.InputJsonObject },
+      (tx) =>
+        keepVacancy(tx, run.id, {
+          title: letter.title,
+          company: letter.company,
+          text: input.vacancy,
+        }),
+    );
   }
 
   /** Ends the job without a letter and gives the use back to the user. */

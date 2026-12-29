@@ -1,4 +1,4 @@
-import { ProfileDataService, ProfileDraftsService, SkillsService } from "@repo/api-client";
+import { ProfileDataService, ProfileDraftsService, SkillsService, VacanciesService } from "@repo/api-client";
 import { statusOf } from "../profile-data/api";
 import { cleanResume } from "../profile-data/model/document";
 
@@ -8,7 +8,7 @@ const PAUSE_MS = 400;
 
 const wait = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
 
-/** Everything the account keeps in its profiles, as one document a program can read. */
+/** Everything the account keeps in its profiles and vacancies, as one document a program can read. */
 export async function collectMyData(account: { name: string; email: string }, now = new Date()) {
   let requests = 0;
   const paced = async <T>(request: () => PromiseLike<T>): Promise<T> => {
@@ -61,11 +61,27 @@ export async function collectMyData(account: { name: string; email: string }, no
     level,
     groups: list.groups.filter(({ skillIds }) => skillIds.includes(id)).map((group) => group.name),
   }));
+
+  const vacancyIds = new Set<string>();
+  cursor = undefined;
+  do {
+    const page = await paced(() => VacanciesService.vacanciesControllerPage(undefined, cursor));
+    for (const { id } of page.items) vacancyIds.add(id);
+    cursor = page.nextCursor ?? undefined;
+  } while (cursor);
+  const vacancies = [];
+  for (const id of vacancyIds) {
+    const record = await known(() => VacanciesService.vacanciesControllerOne(id));
+    if (!record) continue;
+    const { title, company, text, createdAt } = record;
+    vacancies.push({ title, company, text, createdAt });
+  }
   return {
     account: { name: account.name, email: account.email },
     exportedAt: now.toISOString(),
     profiles,
     ...(skills && skills.length > 0 && { skills }),
     ...(offeredProfiles.length > 0 && { offeredProfiles }),
+    ...(vacancies.length > 0 && { vacancies }),
   };
 }
