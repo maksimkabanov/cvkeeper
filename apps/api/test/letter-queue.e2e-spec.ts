@@ -7,7 +7,7 @@ import request from 'supertest';
 import { App } from 'supertest/types';
 import { AppModule } from '../src/app.module';
 import { configureApp } from '../src/configure-app';
-import { SERVICE_LIMITS_ID } from '../src/entitlements/entitlements.service';
+import { SERVICE_LIMITS_ID } from '../src/entitlements/usage-counters';
 import { FREE_PLAN } from '../src/entitlements/plans';
 import { UnpaidModelError } from '../src/language-model/unpaid';
 import { PrismaService } from '../src/prisma.service';

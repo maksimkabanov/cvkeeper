@@ -5,10 +5,8 @@ import {
 } from '@nestjs/common';
 import type { Account } from '@repo/common-auth';
 import { ProfileAccess } from '../access/profile-access';
-import {
-  Entitlements,
-  SERVICE_LIMITS_ID,
-} from '../entitlements/entitlements.service';
+import { Entitlements } from '../entitlements/entitlements.service';
+import { SERVICE_LIMITS_ID } from '../entitlements/usage-counters';
 import { ServiceLimitReachedException } from '../entitlements/limit-reached';
 import { JobStatus, JobType, Prisma } from '../generated/client';
 import { claimOldest, jobsAhead } from '../jobs/claim-oldest';
