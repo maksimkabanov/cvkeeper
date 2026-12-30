@@ -34,11 +34,6 @@ describe("PeopleSearchPage", () => {
       expect(render(<PeopleSearchPage />, { manages: false, checking })).not.toMatch(/people|company/i);
     },
   );
-
-  it("shows a manager the search of the address", () => {
-    const html = render(<PeopleSearchPage />, undefined, "/?skill=Go&years=3&title=Backend");
-    for (const value of ["Go", "3", "Backend"]) expect(html).toContain(`value="${value}"`);
-  });
 });
 
 describe("PersonCard", () => {

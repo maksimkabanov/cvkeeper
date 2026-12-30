@@ -16,7 +16,7 @@ An individual never needs any of this and sees nothing of it.
    new, who is there already and who looks like somebody else before anything is saved.
 2. **Upload.** Many PDF, Word (DOCX) and JSON Resume files at once. A Claude model reads each PDF and Word file into a draft, and a manager decides whose it is:
    of an employee, of a new one, or of nobody. Nothing becomes a profile before that.
-3. **Search.** By technology with years of experience, by job title, language or any word.
+3. **Search.** By technology (the most experienced come first), by job title, language or any word.
 4. **Tailor.** One vacancy or request against up to 10 profiles at once, and a cover letter for one of them if needed. The model suggests edits with evidence from the
    resume, and a manager accepts or rejects each. The result is saved as a copy, and find and replace changes a word in
    many copies at once.

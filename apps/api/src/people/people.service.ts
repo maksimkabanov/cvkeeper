@@ -91,17 +91,13 @@ export class PeopleService {
     );
 
     const now = new Date();
-    const finders = skills.map(({ name, years = 0 }) => ({
-      find: skillFinder(name, now),
-      least: years * 12,
-    }));
+    const finders = skills.map(({ name }) => skillFinder(name, now));
     const findLanguage = language && languageFinder(language);
     const people = new Map<string, FoundPersonDto>();
     for (const row of rows) {
       const spoken = findLanguage?.(row.languages);
       if (findLanguage && !spoken) continue;
-      const found = finders.map(({ find }) => find(row.entries ?? []));
-      if (found.some(({ months }, i) => months < finders[i].least)) continue;
+      const found = finders.map((find) => find(row.entries ?? []));
       const { id, title, project, name, label, updatedAt } = row;
       const profile = {
         id,

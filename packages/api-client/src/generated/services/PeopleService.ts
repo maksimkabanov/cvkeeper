@@ -14,10 +14,6 @@ export class PeopleService {
         requestBody: {
             skills?: Array<{
                 name: string;
-                /**
-                 * At least so many years in jobs and projects that name it
-                 */
-                years?: number;
             }>;
             /**
              * Words of one job title, now or before, in any order

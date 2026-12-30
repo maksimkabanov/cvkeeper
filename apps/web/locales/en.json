@@ -390,7 +390,7 @@
       },
       "company-offers": {
         "note": "People, dates and resumes on one page",
-        "text": "Find who fits by technology and years of experience, and send them all by one link."
+        "text": "Find who fits by technology, the most experienced first, and send them all by one link."
       },
       "company-approvals": {
         "note": "Nothing changes without a manager",
@@ -682,10 +682,10 @@
           "id": "search",
           "title": "Search by skills",
           "text": [
-            "Who has at least three years of Go and speaks English? Ask for several technologies with years, a job title, a language with its level or any words."
+            "Who knows Go and speaks English? Ask for several technologies, a job title, a language with its level or any words."
           ],
           "points": [
-            "Years are counted from the jobs and projects that name the technology",
+            "Those who worked with the technology longest come first: the years are counted from jobs and projects",
             "Tick the people who fit and add them to an offer"
           ]
         },
@@ -876,7 +876,7 @@
         "title": "cvkeeper for a company",
         "paragraphs": [
           "A company that offers its people to clients gets their resumes in different styles, with names and contacts, and has to send them in one style and often without names. In a company account many PDF and Word files can be uploaded at once. All resumes take the same template with the company’s logo, and one switch puts a code in place of the name, hides the photo and contacts and replaces former clients with descriptions.",
-          "For each request a company makes copies: AI suggests edits for up to 10 resumes at a time, find and replace changes a word in many of them, and the originals stay as they were. People are found by technology and years of experience, and a client gets one link with the chosen people. Employees see the resumes shared with them and propose changes; a manager decides on each proposal.",
+          "For each request a company makes copies: AI suggests edits for up to 10 resumes at a time, find and replace changes a word in many of them, and the originals stay as they were. People are found by technology, the most experienced first, and a client gets one link with the chosen people. Employees see the resumes shared with them and propose changes; a manager decides on each proposal.",
           "Companies join by request for now, on the page “For companies”. Without a plan a company has up to 5 employees. Planned plans are for up to 25, 100 and 300 employees, at €29, €89 and €219 a month without VAT."
         ]
       },

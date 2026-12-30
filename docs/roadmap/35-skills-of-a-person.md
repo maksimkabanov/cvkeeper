@@ -6,8 +6,8 @@ has done is [item 39](39-my-experience.md).
 
 **Today** a person has one list of skills with levels and groups in `api` (`src/skills`) and keeps it on the page "My skills".
 The editor puts single skills or whole groups of it into a resume, which shows their levels if the person wants it.
-The search of people counts the years of a technology from jobs and projects, but knows no levels, and there is no table to
-compare people.
+The search of people sorts by the years of a technology, counted from jobs and projects, but knows no levels, and there is
+no table to compare people.
 
 ## Decided
 
@@ -41,8 +41,8 @@ Agreed on 2026-12-26, how resumes show levels on 2026-12-29.
 ## Comparing people
 
 For managers of a company: people in rows, the chosen technologies in columns. A cell shows the level, whether it is
-confirmed, the years and the last use. The search of people gets "at least this level" beside "at least so many years". A
-person without a level is shown as such, never as a low one.
+confirmed, the years and the last use. The search of people gets "at least this level". It has no "at least so many years"
+(taken out on 2026-12-30): that dropped, unseen, whoever names a technology only in the list of skills. A person without a level is shown as such, never as a low one.
 
 ## Facts
 
