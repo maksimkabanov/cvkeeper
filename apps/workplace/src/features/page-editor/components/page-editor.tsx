@@ -32,11 +32,14 @@ export type PageEditorHandle = {
  */
 export function PageEditor({
   look,
+  arrangesSections,
   startAt,
   onAddSection,
   ref,
 }: {
   look: ReturnType<typeof useLook>;
+  /** Whether the user may choose the look, and with it the order of the sections. */
+  arrangesSections: boolean;
   /** The section to scroll to once the page is laid out. */
   startAt: SectionId;
   /** Adds the first entry of a section, as the menu of sections does. */
@@ -155,6 +158,14 @@ export function PageEditor({
                 page={laidOut}
                 editing={editing}
                 actions={actions}
+                arrangement={
+                  arrangesSections
+                    ? {
+                        order: chosen.shown.sectionOrder,
+                        onChange: (sectionOrder) => chooseSettings({ sectionOrder }),
+                      }
+                    : undefined
+                }
                 // The basics are the top of the page, where it opens anyway
                 onFirstShown={() => {
                   if (startAt !== "basics") showSection(startAt, "instant");

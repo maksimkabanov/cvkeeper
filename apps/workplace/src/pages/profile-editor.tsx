@@ -652,7 +652,14 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
               {onPage ? (
                 <div className={`min-w-0 flex-1 ${underReview ? "opacity-60" : ""}`} inert={underReview}>
                   <SectionErrorBoundary>
-                    <PageEditor key={formVersion} ref={pageEditor} look={look} startAt={section} onAddSection={addTo} />
+                    <PageEditor
+                      key={formVersion}
+                      ref={pageEditor}
+                      look={look}
+                      arrangesSections={!proposes}
+                      startAt={section}
+                      onAddSection={addTo}
+                    />
                   </SectionErrorBoundary>
                 </div>
               ) : (

@@ -3,8 +3,10 @@
 The page of the profile editor is where people add and edit; the order of things should change there too, without going to
 the form or to the settings of the template.
 
-**Today** an entry (a job, a project, a school) has arrows up and down on the page, in `EntryButtons`. The order of sections
-changes only in the settings of the template (`SectionOrder`), the order of bullets and tags only in their form.
+**Today** a section has arrows at its heading, and a panel with them for phones and the keyboard; an entry (a job, a project, a
+school) has arrows in `EntryButtons`. The order of bullets and tags changes only in their form.
+
+**Left:** dragging, in two PRs: entries and sections by a handle, then bullets and tags.
 
 ## Decided
 
