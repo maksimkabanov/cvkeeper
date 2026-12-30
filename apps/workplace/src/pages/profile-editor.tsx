@@ -23,6 +23,7 @@ import { OwnRevisionNotice } from "../features/company/own-revision-notice";
 import { loadWorkingCopy } from "../features/company/working-copy";
 import { useAsking } from "../features/waiting/use-asking";
 import { useCompany } from "../features/company/use-company";
+import { FromExperience } from "../features/experience/from-experience";
 import { usePageTitle } from "../features/page-title/use-page-title";
 import { statusOf } from "../features/profile-data/api";
 import { finishTyping } from "../features/profile-data/components/finish-typing";
@@ -53,6 +54,7 @@ import { usePdfDownload } from "../features/resumes/components/use-pdf-download"
 import { useProfileLook } from "../features/resumes/components/use-template-choice";
 import { profilePdfName } from "../features/resumes/model/file-name";
 import { type ProfileLook } from "../features/resumes/model/profile-look";
+import { useHasSkills } from "../features/skills/use-has-skills";
 import { useTailoringEnabled } from "../features/tailoring/use-tailoring-enabled";
 import { useUnsavedChanges } from "../features/unsaved/use-unsaved-changes";
 
@@ -94,6 +96,7 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
   const { formVersion, target, setTarget, changed, version, accept, loadRecord, restartForm } = form;
   /** A manager has on the screen what the user sent: it stays as it is until they decide or leave. */
   const underReview = Boolean((offers ? offered : proposes ? revision : undefined)?.reviewedUntil);
+  const hasExperience = useHasSkills() && owns;
   const tailoring = useTailoringEnabled(!offers);
   const [searchParams, setSearchParams] = useSearchParams();
   const section: SectionId = isSection(searchParams.get("section"))
@@ -622,8 +625,10 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
                   <span className="pointer-coarse:hidden"> {tr("profileEditor.page.dragHint")}</span>
                 </Text>
               )}
-              <Group gap="xs" ml="auto">
+              {/* On phones the two buttons of the page share one line: the space there is for the resume */}
+              <Group gap="xs" ml="auto" className={onPage && hasExperience ? "max-md:w-full max-md:[&>button]:flex-1" : ""}>
                 {owns && <PdfAllowance allowance={allowance} />}
+                {hasExperience && <FromExperience into={content} onAdd={setContent} disabled={jsonDirty} />}
                 {/* The look is of the company: who proposes changes of the text does not choose it */}
                 {onPage && !proposes && look.chosen && (
                   <Button
@@ -632,7 +637,7 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
                     leftSection={<LayoutTemplate size={14} />}
                     onClick={() => pageEditor.current?.openLook()}
                     disabled={underReview}
-                    className="max-md:px-2.5 pointer-coarse:h-10"
+                    className="max-md:min-w-0 max-md:px-1.5 pointer-coarse:h-10"
                   >
                     {tr("profileEditor.page.template")}
                   </Button>
