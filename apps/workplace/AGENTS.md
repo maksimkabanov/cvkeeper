@@ -271,6 +271,10 @@ holds only what is easy to break without noticing; how a feature works is in the
 
 - The history is edited with the form of a profile (`ResumeFormProvider`, `SectionNav` with `sections`), but it is no profile: it has no
   page, look, title or links. `EXPERIENCE_SECTIONS` (`model/sections.ts`) leaves out `basics` and `skills`, which the api refuses there.
+- Entries go from one document into another only through `model/pick.ts`: `offersOf` tells what is missing, `addPicked` copies what was
+  chosen, keeps projects at their job and says what found no room. The same entry is known by its name and date (`IDENTITY`): a new
+  section needs a line there.
+- New entries may be ticked beforehand. What is missing in an entry that is there never is: it often says the same in other words.
 
 ## Tailoring to a vacancy
 

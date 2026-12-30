@@ -44,7 +44,7 @@ nothing is added before the person confirms it.
 Each is useful without the next one.
 
 1. The history, its place in the menu, and "From my experience" in the editor. The history and its place in the
-   menu are ready; next are adding from the other profiles and the button in the editor.
+   menu are ready; the button in the editor is next.
 2. Picking a resume for a vacancy.
 3. Telling it freely.
 

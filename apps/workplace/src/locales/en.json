@@ -1646,13 +1646,28 @@
     "description": "Everything you have done, more than fits into one resume. It is no resume itself: nobody sees it but you, and you pick from it what a resume needs.",
     "inHistory": "In my experience",
     "loadFailed": "Could not load your experience",
+    "profilesFailed": "Could not load your profiles",
     "conflict": "Your experience was changed elsewhere",
     "cancel": "Cancel",
+    "close": "Close",
+    "fromProfiles": "Add from profiles",
+    "fromProfilesHint": "What your experience does not have yet. New entries are ticked. In those you have, look at the points yourself: they often say the same in other words.",
+    "from": "From",
+    "allProfiles": "All profiles",
     "start": {
-      "text": "Start with the profile that tells the most about you. Its jobs, projects and education are copied here.",
+      "text": "Start with the profile that tells the most about you. Its jobs, projects and education are copied here, and what the other profiles have is added next.",
       "profile": "Start from a profile",
       "blank": "Start with a blank page",
       "choose": "Choose a profile to start from"
+    },
+    "pick": {
+      "nothing": "There is nothing new to add: all of it is there already.",
+      "untitled": "Without a name",
+      "points": "Points: {chosen} of {count}",
+      "held": "Already there",
+      "technologies": "Technologies: {names}",
+      "add": "Add: {count}",
+      "noRoom": "The list is full, so some of it was not added: {count}"
     }
   },
   "skills": {

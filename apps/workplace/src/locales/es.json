@@ -1646,13 +1646,28 @@
     "description": "Todo lo que has hecho, más de lo que cabe en un currículum. No es un currículum: solo lo ves tú, y de aquí eliges lo que cada currículum necesita.",
     "inHistory": "En mi experiencia",
     "loadFailed": "No se pudo cargar tu experiencia",
+    "profilesFailed": "No se pudieron cargar tus perfiles",
     "conflict": "Tu experiencia se modificó en otro lugar",
     "cancel": "Cancelar",
+    "close": "Cerrar",
+    "fromProfiles": "Añadir de los perfiles",
+    "fromProfilesHint": "Lo que aún falta en tu experiencia. Las entradas nuevas ya están marcadas. En las que ya tienes, revisa los puntos: a menudo dicen lo mismo con otras palabras.",
+    "from": "De",
+    "allProfiles": "Todos los perfiles",
     "start": {
-      "text": "Empieza con el perfil que más cuenta de ti. Sus empleos, proyectos y formación se copiarán aquí.",
+      "text": "Empieza con el perfil que más cuenta de ti. Sus empleos, proyectos y formación se copiarán aquí, y después se añadirá lo que tengan los demás perfiles.",
       "profile": "Empezar con un perfil",
       "blank": "Empezar desde cero",
       "choose": "Elige un perfil para empezar"
+    },
+    "pick": {
+      "nothing": "No hay nada nuevo que añadir: ya está todo.",
+      "untitled": "Sin nombre",
+      "points": "Puntos: {chosen} de {count}",
+      "held": "Ya está",
+      "technologies": "Tecnologías: {names}",
+      "add": "Añadir: {count}",
+      "noRoom": "La lista está llena, así que una parte no se añadió: {count}"
     }
   },
   "skills": {
