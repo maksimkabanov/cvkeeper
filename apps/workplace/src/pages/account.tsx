@@ -1,33 +1,28 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router";
 import {
   Button,
   Group,
   Paper,
-  PasswordInput,
   Stack,
   Switch,
   Text,
   Title,
 } from "@mantine/core";
-import { notifications } from "@mantine/notifications";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { LogOut } from "lucide-react";
 import { AuthService } from "@repo/api-client";
-import { PasswordHint } from "@repo/ui/components/password-hint";
-import { isPasswordTooLong, meetsPasswordRequirements } from "@repo/ui/lib/password";
 import { useAuth } from "../components/auth-guard";
 import { LanguagePicker } from "../components/language-picker";
 import { Modal } from "../features/windows/windows";
 import { useSignOut } from "../components/use-sign-out";
-import { AccountEmailField } from "../features/account/account-email-field";
 import { ChangeEmailForm } from "../features/account/change-email-form";
+import { ChangePasswordForm } from "../features/account/change-password-form";
 import { DownloadMyData } from "../features/account/download-my-data";
 import { DeleteAccountForm } from "../features/account/delete-account-form";
 import { DisconnectGoogleForm } from "../features/account/disconnect-google-form";
 import { SetPasswordForm } from "../features/account/set-password-form";
 import { SettingRow, SignInRow } from "../features/account/setting-row";
-import { passwordProblemOf } from "../features/account/password-problem";
 import { CompanySection } from "../features/company/company-section";
 import { asksForCompany } from "../features/company/create-company";
 import { useCompany } from "../features/company/use-company";
@@ -244,92 +239,5 @@ export function AccountPage() {
         />
       </Modal>
     </Stack>
-  );
-}
-
-function ChangePasswordForm({ email, onClose }: { email?: string; onClose: () => void }) {
-  const { tr } = useProfileT();
-  const [current, setCurrent] = useState("");
-  const [next, setNext] = useState("");
-  const [repeat, setRepeat] = useState("");
-  const [problem, setProblem] = useState<{
-    field: "current" | "next" | "repeat";
-    message: string;
-  }>();
-  const [attempted, setAttempted] = useState(false);
-  const nextInput = useRef<HTMLInputElement>(null);
-
-  const { mutate: change, isPending: saving } = useMutation({
-    mutationFn: () => AuthService.authControllerChangePassword({ currentPassword: current, newPassword: next }),
-    onSuccess: () => {
-      onClose();
-      notifications.show({ color: "green", message: tr("account.password.done") });
-    },
-    onError: (error) => setProblem({ field: "current", message: passwordProblemOf(error, "password") }),
-  });
-
-  const submit = (event: FormEvent) => {
-    event.preventDefault();
-    setAttempted(true);
-    if (!meetsPasswordRequirements(next)) {
-      setProblem(undefined);
-      nextInput.current?.focus();
-      return;
-    }
-    if (isPasswordTooLong(next)) {
-      return setProblem({ field: "next", message: "authCard.errorPasswordTooLong" });
-    }
-    if (next !== repeat) {
-      return setProblem({ field: "repeat", message: "account.password.differ" });
-    }
-    setProblem(undefined);
-    change();
-  };
-  const errorOf = (field: "current" | "next" | "repeat") =>
-    problem?.field === field && tr(problem.message);
-
-  return (
-    <form onSubmit={submit}>
-      <Stack gap="sm">
-        <Text size="sm">{tr("account.password.description")}</Text>
-        <AccountEmailField email={email} />
-        <PasswordInput
-          label={tr("account.password.current")}
-          name="current-password"
-          autoComplete="current-password"
-          autoFocus
-          value={current}
-          onChange={(event) => setCurrent(event.currentTarget.value)}
-          error={errorOf("current")}
-        />
-        <PasswordInput
-          label={tr("account.password.new")}
-          ref={nextInput}
-          description={<PasswordHint password={next} attempted={attempted} />}
-          inputWrapperOrder={["label", "input", "description", "error"]}
-          name="new-password"
-          autoComplete="new-password"
-          value={next}
-          onChange={(event) => setNext(event.currentTarget.value)}
-          error={errorOf("next") || (attempted && !meetsPasswordRequirements(next))}
-        />
-        <PasswordInput
-          label={tr("account.password.repeat")}
-          name="new-password-repeat"
-          autoComplete="new-password"
-          value={repeat}
-          onChange={(event) => setRepeat(event.currentTarget.value)}
-          error={errorOf("repeat")}
-        />
-        <Group>
-          <Button type="submit" loading={saving} disabled={!current || !next || !repeat}>
-            {tr("account.password.submit")}
-          </Button>
-          <Button variant="subtle" disabled={saving} onClick={onClose}>
-            {tr("account.email.cancel")}
-          </Button>
-        </Group>
-      </Stack>
-    </form>
   );
 }

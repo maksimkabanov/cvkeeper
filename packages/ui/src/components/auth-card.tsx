@@ -1,6 +1,8 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
+import { useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "@repo/i18n";
 import { isPasswordTooLong, meetsPasswordRequirements } from "../lib/password";
+import { useCooldown } from "../lib/use-cooldown";
 import { getLocalizedHref } from "../lib/utils";
 import { GoogleButton } from "./google-button";
 import { PasswordHint } from "./password-hint";
@@ -156,126 +158,61 @@ export function AuthCard({
   const [shownPage, setShownPage] = useState(page);
   const [codeStep, setCodeStep] = useState<CodeStep | null>(null);
   const mode: Mode = codeStep ?? page;
-  const setsPassword = mode === "register" || mode === "reset";
-
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState(initialEmail);
-  const [password, setPassword] = useState("");
-  const [passwordRepeat, setPasswordRepeat] = useState("");
-  const [attempted, setAttempted] = useState(false);
-  const passwordInput = useRef<HTMLInputElement>(null);
-  const [code, setCode] = useState("");
-  const [rememberMe, setRememberMe] = useState(false);
-  const [error, setError] = useState<string | null>(initialError ?? null);
-  const [notice, setNotice] = useState<string | null>(null);
+  /** What the forms have in common: the next one starts with it. */
+  const [kept, setKept] = useState<Kept>({ name: "", email: initialEmail, rememberMe: false });
+  const { email, rememberMe } = kept;
+  const [startError, setStartError] = useState(initialError);
   const [checkSpam, setCheckSpam] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [cooldown, setCooldown] = useState(0);
+  const [cooldown, startCooldown] = useCooldown();
 
-  useEffect(() => {
-    if (cooldown <= 0) return;
-    const timer = setTimeout(() => setCooldown((s) => s - 1), 1000);
-    return () => clearTimeout(timer);
-  }, [cooldown]);
-
-  /** Forgets what belongs to the form being left; the email stays. */
-  function clearForm() {
+  function leaveForm() {
+    setCodeStep(null);
     setCheckSpam(false);
-    setError(null);
-    setNotice(null);
-    setCode("");
-    setPassword("");
-    setPasswordRepeat("");
-    setAttempted(false);
+    setStartError(undefined);
   }
 
   // Also when the page changes from outside, by "back" of the browser
   if (page !== shownPage) {
     setShownPage(page);
-    setCodeStep(null);
-    clearForm();
+    leaveForm();
   }
 
   function openPage(next: AuthPage) {
-    setCodeStep(null);
-    clearForm();
+    leaveForm();
     if (next !== page) onPageChange(next);
   }
 
   function askForCode(step: CodeStep, sent: CodeSent) {
-    clearForm();
+    setStartError(undefined);
     setCheckSpam(sent.checkSpam);
-    setCooldown(RESEND_COOLDOWN_S);
+    startCooldown(RESEND_COOLDOWN_S);
     setCodeStep(step);
   }
 
-  /** Runs a request with the loading state; shows its error, if any. */
-  async function run(action: () => Promise<void>) {
-    setError(null);
-    setNotice(null);
-    setLoading(true);
-    try {
-      await action();
-    } catch (err) {
-      setError(
-        err instanceof Error && err.message
-          ? err.message
-          : t("authCard.errorGeneric"),
-      );
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-
-    if (setsPassword && !meetsPasswordRequirements(password)) {
-      setError(null);
-      passwordInput.current?.focus();
-      return;
-    }
-    if (setsPassword && isPasswordTooLong(password)) {
-      setError(t("authCard.errorPasswordTooLong"));
-      return;
-    }
+  async function submit(fields: Fields) {
+    const password = fields[mode === "login" ? "current-password" : "new-password"];
+    const code = fields["one-time-code"];
     switch (mode) {
       case "login":
-      case "register":
-        return run(async () => {
-          const result = await onSubmit(
-            { email, password, name, rememberMe },
-            mode === "login",
-          );
-          if (result) askForCode("verify", result);
-        });
+      case "register": {
+        const result = await onSubmit({ ...kept, password }, mode === "login");
+        if (result) askForCode("verify", result);
+        return;
+      }
       case "verify":
-        return run(() => onVerifyEmail(email, code, rememberMe));
+        return onVerifyEmail(email, code, rememberMe);
       case "forgot":
-        return run(async () => {
-          askForCode("reset", await onForgotPassword(email));
-        });
+        return askForCode("reset", await onForgotPassword(email));
       case "reset":
-        if (password !== passwordRepeat) {
-          setError(t("authCard.errorPasswordsDiffer"));
-          return;
-        }
-        return run(() =>
-          onResetPassword({ email, code, password, rememberMe }),
-        );
+        return onResetPassword({ email, code, password, rememberMe });
     }
   }
 
-  function resendCode() {
-    return run(async () => {
-      const sent = await (mode === "reset"
-        ? onForgotPassword(email)
-        : onResendCode(email));
-      // Only ever raised: the earlier code may still be in the spam folder
-      if (sent.checkSpam) setCheckSpam(true);
-      setCooldown(RESEND_COOLDOWN_S);
-      setNotice(t("authCard.codeResent"));
-    });
+  async function resendCode() {
+    const sent = await (mode === "reset" ? onForgotPassword(email) : onResendCode(email));
+    // Only ever raised: the earlier code may still be in the spam folder
+    if (sent.checkSpam) setCheckSpam(true);
+    startCooldown(RESEND_COOLDOWN_S);
   }
 
   const titles: Record<Mode, [string, string]> = {
@@ -291,17 +228,7 @@ export function AuthCard({
       t("authCard.codeSentTo").replace("{email}", email),
     ],
   };
-  const buttons: Record<Mode, string> = {
-    login: t("authCard.signInButton"),
-    register: t("authCard.signUpButton"),
-    verify: t("authCard.verifyButton"),
-    forgot: t("authCard.sendCodeButton"),
-    reset: t("authCard.resetButton"),
-  };
   const [title, subtitle] = titles[mode];
-  const usesCode = mode === "verify" || mode === "reset";
-  // The saved password is offered only for signing in, elsewhere a new one
-  const passwordField = mode === "login" ? "current-password" : "new-password";
 
   return (
     <Card className="w-full max-w-md shadow-md">
@@ -327,201 +254,19 @@ export function AuthCard({
         )}
         {/* The key gives every mode its own fields: password managers remember
             what a field was for, so one reused for another purpose confuses them */}
-        <form key={mode} onSubmit={handleSubmit} className="space-y-4">
-          {error && (
-            <div
-              role="alert"
-              className="rounded-lg bg-destructive/10 p-3 text-center text-sm font-medium text-destructive"
-            >
-              {error}
-            </div>
-          )}
-          {notice && (
-            <div
-              role="status"
-              className="rounded-lg bg-primary/10 p-3 text-center text-sm font-medium text-primary"
-            >
-              {notice}
-            </div>
-          )}
-
-          {usesCode && checkSpam && (
-            <div
-              role="note"
-              className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-center text-sm font-medium text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-100"
-            >
-              {t("authCard.checkSpam")}
-            </div>
-          )}
-
-          {mode === "register" && (
-            <Field label={t("authCard.nameLabel")}>
-              <Input
-                type="text"
-                required
-                maxLength={200}
-                id="name"
-                name="name"
-                autoComplete="name"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                className={inputClass}
-                readOnly={loading}
-              />
-            </Field>
-          )}
-
-          {/* Also shown, read-only, with the new password: password managers
-              need it to update the saved entry instead of adding another one */}
-          {mode !== "verify" && (
-            <Field label={t("authCard.emailLabel")}>
-              <Input
-                type="email"
-                required
-                id="username"
-                name="username"
-                autoComplete="username"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className={
-                  mode === "reset"
-                    ? `${inputClass} bg-muted text-muted-foreground`
-                    : inputClass
-                }
-                readOnly={loading || mode === "reset"}
-              />
-            </Field>
-          )}
-
-          {usesCode && (
-            <Field label={t("authCard.codeLabel")}>
-              <Input
-                type="text"
-                required
-                inputMode="numeric"
-                id="one-time-code"
-                name="one-time-code"
-                autoComplete="one-time-code"
-                pattern="\d{6}"
-                maxLength={6}
-                placeholder="000000"
-                value={code}
-                onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
-                className={`${inputClass} text-center font-mono text-lg tracking-[0.5em] md:text-lg`}
-                readOnly={loading}
-                autoFocus
-              />
-            </Field>
-          )}
-
-          {(mode === "login" || mode === "register" || mode === "reset") && (
-            <Field
-              label={
-                mode === "reset"
-                  ? t("authCard.newPasswordLabel")
-                  : t("authCard.passwordLabel")
-              }
-            >
-              <Input
-                ref={passwordInput}
-                type="password"
-                required
-                // Shorter ones the server refuses as a wrong request, not as a wrong password
-                minLength={mode === "login" ? 6 : undefined}
-                id={passwordField}
-                name={passwordField}
-                autoComplete={passwordField}
-                aria-describedby={
-                  mode === "login" ? undefined : "password-hint"
-                }
-                aria-invalid={
-                  (setsPassword && attempted && !meetsPasswordRequirements(password)) || undefined
-                }
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className={inputClass}
-                readOnly={loading}
-              />
-            </Field>
-          )}
-          {setsPassword && (
-            <div id="password-hint">
-              <PasswordHint password={password} attempted={attempted} />
-            </div>
-          )}
-
-          {mode === "reset" && (
-            <Field label={t("authCard.repeatPasswordLabel")}>
-              <Input
-                type="password"
-                required
-                id="new-password-repeat"
-                name="new-password-repeat"
-                autoComplete="new-password"
-                value={passwordRepeat}
-                onChange={(e) => setPasswordRepeat(e.target.value)}
-                className={inputClass}
-                readOnly={loading}
-              />
-            </Field>
-          )}
-
-          {mode === "login" && (
-            <div className="text-right text-sm">
-              <button
-                type="button"
-                onClick={() => openPage("forgot")}
-                className="font-medium text-primary underline cursor-pointer"
-              >
-                {t("authCard.forgotPassword")}
-              </button>
-            </div>
-          )}
-
-          {mode !== "forgot" && (
-            <label className="flex cursor-pointer items-center gap-2 text-sm">
-              <input
-                type="checkbox"
-                checked={rememberMe}
-                onChange={(e) => setRememberMe(e.target.checked)}
-                className="size-4 cursor-pointer accent-primary"
-                disabled={loading}
-              />
-              {t("authCard.rememberMe")}
-            </label>
-          )}
-
-          {mode === "register" && captcha}
-
-          <Button
-            type="submit"
-            className="w-full h-10 mt-2 cursor-pointer"
-            disabled={loading}
-            // Not on submit: the browser holds that back while another field is empty
-            onClick={() => setAttempted(true)}
-          >
-            {loading ? t("authCard.loading") : buttons[mode]}
-          </Button>
-
-          {mode === "register" && <LegalNotice />}
-
-          {usesCode && (
-            <div className="text-center text-sm text-muted-foreground">
-              {cooldown > 0 ? (
-                t("authCard.resendIn").replace("{seconds}", String(cooldown))
-              ) : (
-                <button
-                  type="button"
-                  onClick={resendCode}
-                  className="font-medium text-primary underline cursor-pointer"
-                  disabled={loading}
-                >
-                  {t("authCard.resendCode")}
-                </button>
-              )}
-            </div>
-          )}
-        </form>
+        <ModeForm
+          key={mode}
+          mode={mode}
+          kept={kept}
+          onKept={(changed) => setKept((current) => ({ ...current, ...changed }))}
+          startError={startError}
+          checkSpam={checkSpam}
+          cooldown={cooldown}
+          onSubmit={submit}
+          onResend={resendCode}
+          onForgot={() => openPage("forgot")}
+          captcha={captcha}
+        />
 
         {(mode === "login" || mode === "register") && !signInOnly && (
           <div className="mt-6 text-center text-sm text-muted-foreground">
@@ -573,5 +318,293 @@ export function AuthCard({
         )}
       </CardContent>
     </Card>
+  );
+}
+
+type ChangeEvent = React.ChangeEvent<HTMLInputElement>;
+type Kept = Pick<AuthSubmitData, "email" | "rememberMe"> & { name: string };
+
+/** Named as in the page: password managers and `register` go by the same names. */
+type Fields = Record<
+  "name" | "username" | "one-time-code" | "current-password" | "new-password" | "new-password-repeat",
+  string
+>;
+
+function ModeForm({
+  mode,
+  kept,
+  onKept,
+  startError,
+  checkSpam,
+  cooldown,
+  onSubmit,
+  onResend,
+  onForgot,
+  captcha,
+}: {
+  mode: Mode;
+  kept: Kept;
+  onKept: (changed: Partial<Kept>) => void;
+  startError: string | undefined;
+  checkSpam: boolean;
+  cooldown: number;
+  /** Rejects with an Error whose message is the text to show, as `onResend`. */
+  onSubmit: (fields: Fields) => Promise<void>;
+  onResend: () => Promise<void>;
+  onForgot: () => void;
+  captcha?: React.ReactNode;
+}) {
+  const { t } = useTranslation();
+  const { register, handleSubmit, setError, clearErrors, setValue, trigger, control, formState } = useForm<Fields>({
+    defaultValues: {
+      name: kept.name,
+      username: kept.email,
+      "one-time-code": "",
+      "current-password": "",
+      "new-password": "",
+      "new-password-repeat": "",
+    },
+  });
+  const { errors, isSubmitting, isSubmitted } = formState;
+  const [notice, setNotice] = useState<string>();
+  const [resending, setResending] = useState(false);
+  const loading = isSubmitting || resending;
+
+  const usesCode = mode === "verify" || mode === "reset";
+  const setsPassword = mode === "register" || mode === "reset";
+  // The saved password is offered only for signing in, elsewhere a new one
+  const passwordField = mode === "login" ? "current-password" : "new-password";
+  const password = useWatch({ control, name: "new-password" });
+  const attempted = setsPassword && (isSubmitted || errors["new-password"] !== undefined);
+  const newPasswordRules = {
+    // The hint under the field tells what is missing
+    needs: meetsPasswordRequirements,
+    length: (typed: string) => !isPasswordTooLong(typed) || t("authCard.errorPasswordTooLong"),
+  };
+
+  const fail = (error: unknown) =>
+    setError("root", {
+      message: error instanceof Error && error.message ? error.message : t("authCard.errorGeneric"),
+    });
+  useEffect(() => {
+    if (startError) setError("root", { message: startError });
+  }, [startError, setError]);
+  const error = errors.root?.message || errors["new-password"]?.message || errors["new-password-repeat"]?.message;
+
+  const send = async (fields: Fields) => {
+    setNotice(undefined);
+    await onSubmit(fields).catch(fail);
+  };
+  const resend = async () => {
+    clearErrors("root");
+    setNotice(undefined);
+    setResending(true);
+    try {
+      await onResend();
+      setNotice(t("authCard.codeResent"));
+    } catch (refusal) {
+      fail(refusal);
+    } finally {
+      setResending(false);
+    }
+  };
+
+  const buttons: Record<Mode, string> = {
+    login: t("authCard.signInButton"),
+    register: t("authCard.signUpButton"),
+    verify: t("authCard.verifyButton"),
+    forgot: t("authCard.sendCodeButton"),
+    reset: t("authCard.resetButton"),
+  };
+
+  return (
+    <form onSubmit={(event) => void handleSubmit(send)(event)} className="space-y-4">
+      {error && (
+        <div
+          role="alert"
+          className="rounded-lg bg-destructive/10 p-3 text-center text-sm font-medium text-destructive"
+        >
+          {error}
+        </div>
+      )}
+      {notice && (
+        <div
+          role="status"
+          className="rounded-lg bg-primary/10 p-3 text-center text-sm font-medium text-primary"
+        >
+          {notice}
+        </div>
+      )}
+
+      {usesCode && checkSpam && (
+        <div
+          role="note"
+          className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-center text-sm font-medium text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-100"
+        >
+          {t("authCard.checkSpam")}
+        </div>
+      )}
+
+      {mode === "register" && (
+        <Field label={t("authCard.nameLabel")}>
+          <Input
+            type="text"
+            required
+            maxLength={200}
+            id="name"
+            autoComplete="name"
+            {...register("name", { onChange: (e: ChangeEvent) => onKept({ name: e.target.value }) })}
+            className={inputClass}
+            readOnly={loading}
+          />
+        </Field>
+      )}
+
+      {/* Also shown, read-only, with the new password: password managers
+          need it to update the saved entry instead of adding another one */}
+      {mode !== "verify" && (
+        <Field label={t("authCard.emailLabel")}>
+          <Input
+            type="email"
+            required
+            id="username"
+            autoComplete="username"
+            {...register("username", { onChange: (e: ChangeEvent) => onKept({ email: e.target.value }) })}
+            className={
+              mode === "reset"
+                ? `${inputClass} bg-muted text-muted-foreground`
+                : inputClass
+            }
+            readOnly={loading || mode === "reset"}
+          />
+        </Field>
+      )}
+
+      {usesCode && (
+        <Field label={t("authCard.codeLabel")}>
+          <Input
+            type="text"
+            required
+            inputMode="numeric"
+            id="one-time-code"
+            autoComplete="one-time-code"
+            pattern="\d{6}"
+            maxLength={6}
+            placeholder="000000"
+            {...register("one-time-code", {
+              onChange: (e: ChangeEvent) => setValue("one-time-code", e.target.value.replace(/\D/g, "")),
+            })}
+            className={`${inputClass} text-center font-mono text-lg tracking-[0.5em] md:text-lg`}
+            readOnly={loading}
+            autoFocus
+          />
+        </Field>
+      )}
+
+      {(mode === "login" || mode === "register" || mode === "reset") && (
+        <Field
+          label={
+            mode === "reset"
+              ? t("authCard.newPasswordLabel")
+              : t("authCard.passwordLabel")
+          }
+        >
+          <Input
+            type="password"
+            required
+            // Shorter ones the server refuses as a wrong request, not as a wrong password
+            minLength={mode === "login" ? 6 : undefined}
+            id={passwordField}
+            autoComplete={passwordField}
+            aria-describedby={
+              mode === "login" ? undefined : "password-hint"
+            }
+            aria-invalid={
+              (attempted && !meetsPasswordRequirements(password)) || undefined
+            }
+            {...register(passwordField, { validate: setsPassword ? newPasswordRules : undefined, deps: "new-password-repeat" })}
+            className={inputClass}
+            readOnly={loading}
+          />
+        </Field>
+      )}
+      {setsPassword && (
+        <div id="password-hint">
+          <PasswordHint password={password} attempted={attempted} />
+        </div>
+      )}
+
+      {mode === "reset" && (
+        <Field label={t("authCard.repeatPasswordLabel")}>
+          <Input
+            type="password"
+            required
+            id="new-password-repeat"
+            autoComplete="new-password"
+            {...register("new-password-repeat", {
+              validate: (repeat, fields) => repeat === fields["new-password"] || t("authCard.errorPasswordsDiffer"),
+            })}
+            className={inputClass}
+            readOnly={loading}
+          />
+        </Field>
+      )}
+
+      {mode === "login" && (
+        <div className="text-right text-sm">
+          <button
+            type="button"
+            onClick={onForgot}
+            className="font-medium text-primary underline cursor-pointer"
+          >
+            {t("authCard.forgotPassword")}
+          </button>
+        </div>
+      )}
+
+      {mode !== "forgot" && (
+        <label className="flex cursor-pointer items-center gap-2 text-sm">
+          <input
+            type="checkbox"
+            checked={kept.rememberMe}
+            onChange={(e) => onKept({ rememberMe: e.target.checked })}
+            className="size-4 cursor-pointer accent-primary"
+            disabled={loading}
+          />
+          {t("authCard.rememberMe")}
+        </label>
+      )}
+
+      {mode === "register" && captcha}
+
+      <Button
+        type="submit"
+        className="w-full h-10 mt-2 cursor-pointer"
+        disabled={loading}
+        // Not on submit: the browser holds that back while another field is empty
+        onClick={() => setsPassword && void trigger("new-password")}
+      >
+        {loading ? t("authCard.loading") : buttons[mode]}
+      </Button>
+
+      {mode === "register" && <LegalNotice />}
+
+      {usesCode && (
+        <div className="text-center text-sm text-muted-foreground">
+          {cooldown > 0 ? (
+            t("authCard.resendIn").replace("{seconds}", String(cooldown))
+          ) : (
+            <button
+              type="button"
+              onClick={() => void resend()}
+              className="font-medium text-primary underline cursor-pointer"
+              disabled={loading}
+            >
+              {t("authCard.resendCode")}
+            </button>
+          )}
+        </div>
+      )}
+    </form>
   );
 }
