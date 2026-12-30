@@ -11,7 +11,8 @@ import type { ProfileDataSummary } from "../model/types";
 /**
  * The list of profiles, sorted and grouped. A list loaded to its end is
  * arranged here at once. One with more pages is asked of the api anew, as a
- * part of it cannot show what comes first.
+ * part of it cannot show what comes first: also when it was arranged while a
+ * search had found all of its few, and the search is gone.
  */
 export function useArrangedProfiles({
   employeeId,
@@ -46,6 +47,7 @@ export function useArrangedProfiles({
   );
   const list = useInfiniteList(["profiles", { ...asked, employeeId, search }], fetchPage);
   const complete = list.items !== undefined && !list.hasMore;
+  if (!complete && asked !== arrangement) setAsked(arrangement);
 
   // A page in the api's order stays in it; a renamed or copied profile moves
   const items = useMemo(
@@ -66,7 +68,6 @@ export function useArrangedProfiles({
   const arrange = (next: Arrangement) => {
     setArrangement(next);
     setPreference("profileList", next);
-    if (!complete) setAsked(next);
   };
 
   return {

@@ -31,7 +31,9 @@ const itemsOf = <T extends { id: string }>(data: InfiniteData<Page<T>> | undefin
  * loads at once and again whenever `queryKey` changes, the next ones on
  * `loadMore`. The key names all that `fetchPage` depends on; without
  * `fetchPage` nothing is asked for. With `keepsShown` the items of the last key
- * stay until those of the new one come.
+ * stay until those of the new one come. A list is empty only at its end: when
+ * all that was loaded is gone, the next page is asked for and there are no
+ * items until it comes.
  */
 export function useInfiniteList<T extends { id: string }>(
   queryKey: QueryKey,
@@ -49,7 +51,9 @@ export function useInfiniteList<T extends { id: string }>(
     gcTime: 0,
     ...(keepsShown && { placeholderData: keepPreviousData<InfiniteData<Page<T>, string | undefined>> }),
   });
-  const items = useMemo(() => itemsOf(data), [data]);
+  const loaded = useMemo(() => itemsOf(data), [data]);
+  const emptied = loaded?.length === 0 && hasNextPage;
+  const items = emptied ? undefined : loaded;
 
   /** The key by its value, as callers write a new array each time. */
   const hash = JSON.stringify(queryKey);
@@ -65,6 +69,10 @@ export function useInfiniteList<T extends { id: string }>(
     if (isRefetchError) void refetch();
     else if (hasNextPage) void fetchNextPage();
   }, [hasNextPage, isFetching, isRefetchError, fetchNextPage, refetch]);
+
+  useEffect(() => {
+    if (emptied && !isError) loadMore();
+  }, [emptied, isError, loadMore]);
 
   /**
    * Loads pages one after another until the items are enough or the list ends.

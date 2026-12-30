@@ -62,7 +62,7 @@ export function LinksPage() {
       )}
       {!items || (items.length === 0 && loading) ? (
         failed ? <LoadFailed title={tr("share.loadFailed")} onRetry={reload} /> : <PageLoader />
-      ) : items.length === 0 && !hasMore && !query ? (
+      ) : items.length === 0 && !query ? (
         <Paper withBorder radius="lg" p="xl">
           <Stack align="center" gap="md">
             <Text ta="center">{tr("links.empty")}</Text>
@@ -71,7 +71,7 @@ export function LinksPage() {
             </Button>
           </Stack>
         </Paper>
-      ) : items.length === 0 ? hasMore ? null : (
+      ) : items.length === 0 ? (
         <Text c="dimmed" role="status">
           {tr("links.nothing")}
         </Text>
