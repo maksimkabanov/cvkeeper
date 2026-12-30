@@ -618,6 +618,8 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
                 // A line of its own under the buttons until there is room beside them
                 <Text size="sm" c="dimmed" className="order-last w-full lg:order-none lg:w-auto lg:px-2">
                   {tr("profileEditor.page.hint")}
+                  {/* Fingers scroll the page instead */}
+                  <span className="pointer-coarse:hidden"> {tr("profileEditor.page.dragHint")}</span>
                 </Text>
               )}
               <Group gap="xs" ml="auto">

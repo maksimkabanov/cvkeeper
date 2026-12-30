@@ -1,5 +1,5 @@
-import { useEffect, useRef, type ReactNode, type RefObject } from "react";
-import { DndContext, MouseSensor, useSensor, useSensors, type Active } from "@dnd-kit/core";
+import { useEffect, useRef, type ComponentProps, type MouseEvent, type ReactNode, type RefObject } from "react";
+import { DndContext, MouseSensor, useDraggable, useSensor, useSensors, type Active } from "@dnd-kit/core";
 import type { Box } from "../model/marks";
 import type { Drop } from "../model/drop";
 
@@ -14,8 +14,12 @@ const SILENT = {
   screenReaderInstructions: { draggable: "" },
 };
 
+/** What is dragged: the item of a handle, or the one the pointer took from a `DragSurface`. */
+const keyOf = ({ id, data }: Active): string =>
+  (data.current as { taken?: RefObject<string | undefined> } | undefined)?.taken?.current ?? String(id);
+
 /**
- * Drags what a `DragHandle` in it names over the page. The page is in a frame and stands still, or its pages would break
+ * Drags what a `DragHandle` or a `DragSurface` in it names over the page. The page is in a frame and stands still, or its pages would break
  * anew at every move: only a line shows where the item goes.
  */
 export function PageDrag({
@@ -35,7 +39,7 @@ export function PageDrag({
   onEnd: (key: string, drop: Drop | undefined) => void;
   children: ReactNode;
 }) {
-  const sensors = useSensors(useSensor(MouseSensor, { activationConstraint: { distance: 4 } }));
+  const sensors = useSensors(useSensor(MouseSensor, { activationConstraint: { distance: 6 } }));
   /** Where the pointer is in the window: the `delta` of dnd-kit is wrong once the page has scrolled by itself. */
   const pointer = useRef({ x: 0, y: 0 });
   useEffect(() => {
@@ -49,7 +53,7 @@ export function PageDrag({
   const dropOf = ({ active }: { active: Active }) => {
     const corner = layer.current?.getBoundingClientRect();
     if (!corner) return undefined;
-    return findDrop(String(active.id), pointer.current.x - corner.left, pointer.current.y - corner.top);
+    return findDrop(keyOf(active), pointer.current.x - corner.left, pointer.current.y - corner.top);
   };
 
   return (
@@ -58,13 +62,33 @@ export function PageDrag({
       accessibility={SILENT}
       // At its own speed a resume is over before one can aim
       autoScroll={{ acceleration: 4 }}
-      onDragStart={({ active }) => onStart(String(active.id))}
+      onDragStart={({ active }) => onStart(keyOf(active))}
       onDragMove={(event) => onMove(dropOf(event))}
-      onDragEnd={(event) => onEnd(String(event.active.id), dropOf(event))}
-      onDragCancel={({ active }) => onEnd(String(active.id), undefined)}
+      onDragEnd={(event) => onEnd(keyOf(event.active), dropOf(event))}
+      onDragCancel={({ active }) => onEnd(keyOf(active), undefined)}
     >
       {children}
     </DndContext>
+  );
+}
+
+/** Lies over the page and drags what `keyAt` finds under the pointer; a press that does not move is a click as before. */
+export function DragSurface({
+  keyAt,
+  ...props
+}: { keyAt: (event: MouseEvent<HTMLDivElement>) => string | undefined } & ComponentProps<"div">) {
+  const taken = useRef<string>(undefined);
+  const { setNodeRef, listeners } = useDraggable({ id: "page", data: { taken } });
+  return (
+    <div
+      {...props}
+      role="presentation"
+      ref={setNodeRef}
+      onMouseDown={(event) => {
+        taken.current = keyAt(event);
+        if (taken.current !== undefined) listeners?.onMouseDown?.(event);
+      }}
+    />
   );
 }
 
