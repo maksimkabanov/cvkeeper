@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { notifications } from "@mantine/notifications";
+import { useQueryClient } from "@tanstack/react-query";
 import { nextNotice } from "@repo/api-client/wait-notice";
 import { isFileGone } from "../../downloads/model/handover";
 import { zip, type ZippedFile } from "../../downloads/model/zip";
@@ -37,6 +38,7 @@ export function PrintsProvider({ children }: { children: ReactNode }) {
   const { tellNameLimit } = useNameLimit();
   const { saveFile } = useSaveFile();
   const { latestNamedBrand } = useCompany();
+  const client = useQueryClient();
   const [printing, setPrinting] = useState(false);
   const busy = useRef(false);
   /** Whether to spend one of the last PDFs, while the user decides. */
@@ -67,7 +69,7 @@ export function PrintsProvider({ children }: { children: ReactNode }) {
    * of skills come from the list of the user.
    */
   const complete = async (request: PrintRequest): Promise<PrintRequest> => {
-    const [brand, skillLevels] = await Promise.all([request.brand ?? latestNamedBrand(), latestLevels(request)]);
+    const [brand, skillLevels] = await Promise.all([request.brand ?? latestNamedBrand(), latestLevels(client, request)]);
     return { ...request, brand, skillLevels };
   };
 

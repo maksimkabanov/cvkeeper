@@ -1,30 +1,15 @@
-import { useEffect, useState } from "react";
+import { queryOptions, useQuery } from "@tanstack/react-query";
 import { TailoringService } from "@repo/api-client";
 
-/** Asked once for the whole app; a request without an answer is asked again. */
-let asked: Promise<boolean> | undefined;
+const tailoringQuery = queryOptions({
+  queryKey: ["tailoring", "enabled"],
+  // The answer does not depend on the profile
+  queryFn: async () => (await TailoringService.tailoringControllerStatus("any")).enabled,
+  staleTime: Infinity,
+});
 
-function ask(profileId: string): Promise<boolean> {
-  asked ??= TailoringService.tailoringControllerStatus(profileId).then(
-    ({ enabled }) => enabled,
-    () => {
-      asked = undefined;
-      return false;
-    },
-  );
-  return asked;
-}
-
-/** Whether to offer tailoring; the api switches it off for everybody at once. Any profile will do to ask. */
-export function useTailoringEnabled(profileId: string | undefined): boolean {
-  const [enabled, setEnabled] = useState(false);
-  useEffect(() => {
-    if (!profileId) return;
-    let cancelled = false;
-    void ask(profileId).then((answer) => !cancelled && setEnabled(answer));
-    return () => {
-      cancelled = true;
-    };
-  }, [profileId]);
-  return enabled;
+/** Whether to offer tailoring, where it is `wanted`; the api switches it off for everybody at once. */
+export function useTailoringEnabled(wanted = true): boolean {
+  const { data } = useQuery({ ...tailoringQuery, enabled: wanted });
+  return wanted && data === true;
 }
