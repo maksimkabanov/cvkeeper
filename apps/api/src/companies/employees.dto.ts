@@ -16,6 +16,7 @@ import {
   ValidateNested,
 } from 'class-validator';
 import { CHOSEN_PROFILES_MAX } from '../profile-data/dto/chosen-profiles.dto';
+import { PageQueryDto } from '../pagination/pagination';
 import { ID_MAX_LENGTH } from '../profile-data/dto/profile-data.dto';
 import { COMPANY_PLANS, EMPLOYEE_TAILORINGS_MAX } from '../entitlements/plans';
 
@@ -205,12 +206,28 @@ export class EmployeeDto {
   manages: boolean;
 }
 
-export class EmployeeListDto {
-  @ApiProperty({
-    type: () => [EmployeeDto],
-    description: 'All employees by name: a plan keeps their number small',
+export class EmployeeQueryDto extends PageQueryDto {
+  @ApiPropertyOptional({
+    maxLength: EMPLOYEE_EMAIL_MAX_LENGTH,
+    description:
+      'Only those whose name or email has every word of this text, in any order, case and accents ignored',
   })
+  @IsOptional()
+  @IsString()
+  @MaxLength(EMPLOYEE_EMAIL_MAX_LENGTH)
+  q?: string;
+}
+
+export class EmployeeListDto {
+  @ApiProperty({ type: () => [EmployeeDto] })
   items: EmployeeDto[];
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description: 'The cursor of the next page; null on the last one',
+  })
+  nextCursor: string | null;
 
   @ApiProperty({ description: 'How many employees the company may have' })
   limit: number;

@@ -9,6 +9,7 @@ import {
   Patch,
   Post,
   Put,
+  Query,
   UseGuards,
 } from '@nestjs/common';
 import {
@@ -27,6 +28,7 @@ import {
   CreateEmployeesDto,
   EmployeeDto,
   EmployeeListDto,
+  EmployeeQueryDto,
   EmployeeTailoringDto,
   PeopleOfProfilesDto,
   ProfileWithoutEmployeeDto,
@@ -43,11 +45,15 @@ export class EmployeesController {
   constructor(private readonly employees: EmployeesService) {}
 
   @Get()
-  @ApiOperation({ summary: 'The employees of the company, by name' })
+  @ApiOperation({ summary: 'A page of the employees of the company, by name' })
   @ApiResponse({ status: 200, type: EmployeeListDto })
+  @ApiResponse({ status: 400, description: 'Invalid page parameters' })
   @ApiResponse({ status: 403, description: 'The user manages no company' })
-  list(@CurrentUserId() userId: string): Promise<EmployeeListDto> {
-    return this.employees.list(userId);
+  findPage(
+    @CurrentUserId() userId: string,
+    @Query() query: EmployeeQueryDto,
+  ): Promise<EmployeeListDto> {
+    return this.employees.findPage(userId, query);
   }
 
   @Get('tailoring')
