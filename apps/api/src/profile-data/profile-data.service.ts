@@ -22,6 +22,7 @@ import {
   ProfileVisibility,
 } from '../generated/client';
 import { tellEmployees } from '../notifications/notify';
+import { escapeLike } from '../pagination/like-pattern';
 import { Page, PAGE_LIMIT_DEFAULT } from '../pagination/pagination';
 import { SAVE_WAIT } from './lock-profiles';
 import { PrismaService } from '../prisma.service';
@@ -83,10 +84,7 @@ export function toJson(
   return JSON.parse(JSON.stringify(content)) as Prisma.InputJsonObject;
 }
 
-/** Escapes `%`, `_` and `\\` for a LIKE pattern. */
-function likePattern(text: string): string {
-  return `%${text.replace(/[\\%_]/g, '\\$&')}%`;
-}
+const likePattern = (text: string): string => `%${escapeLike(text)}%`;
 
 /** Path of the endpoint that serves an uploaded photo, versioned for caching. */
 function photoPath(id: string, updatedAt: Date): string {
@@ -123,6 +121,7 @@ export type SummaryRow = {
   visibility: ProfileVisibility;
   employeeAccess: EmployeeAccess;
   hasRevision: boolean;
+  isShared: boolean;
   employeeId: string | null;
   employeeName: string | null;
   /** The start of basics.summary; null when it is blank. */
@@ -134,6 +133,9 @@ export type SummaryRow = {
 
 const HAS_REVISION = Prisma.sql`EXISTS (SELECT 1 FROM "ProfileRevision"
   WHERE "profileDataId" = "ProfileData".id AND status = 'PENDING')`;
+
+const IS_SHARED = Prisma.sql`EXISTS (SELECT 1 FROM "ResumeLink"
+  WHERE "profileDataId" = "ProfileData".id)`;
 
 /** Constants of the query as SQL literals: no parameters for them. */
 const BLANKS = Prisma.raw(String.raw`E' \t\r\n'`);
@@ -162,6 +164,7 @@ export function summaryQuery(
   return Prisma.sql`
     SELECT id, title, ${hideProject ? Prisma.sql`'' AS project, false AS "isMain"` : Prisma.sql`project, "isMain"`}, "createdAt", "updatedAt",
       visibility, "employeeAccess", ${HAS_REVISION} AS "hasRevision",
+      ${hideProject ? Prisma.sql`false` : IS_SHARED} AS "isShared",
       "employeeId", ${EMPLOYEE_NAME} AS "employeeName",
       ${arrangement.group ? Prisma.sql`"groupKey",` : Prisma.empty}
       content #>> '{basics,name}' AS name,
@@ -200,6 +203,7 @@ function toSummary(row: SummaryRow): ProfileDataSummaryDto {
     visibility: row.visibility,
     employeeAccess: row.employeeAccess,
     hasRevision: row.hasRevision,
+    isShared: row.isShared,
     name: row.name,
     label: row.label,
     imageUrl: row.hasPhoto ? photoPath(row.id, row.updatedAt) : row.imageLink,

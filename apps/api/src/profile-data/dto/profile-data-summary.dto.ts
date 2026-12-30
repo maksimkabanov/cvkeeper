@@ -108,6 +108,12 @@ export class ProfileDataSummaryDto {
   })
   hasRevision: boolean;
 
+  @ApiProperty({
+    description:
+      'It has links, of any manager in a company; always false for employees',
+  })
+  isShared: boolean;
+
   @ApiProperty({ type: String, nullable: true, description: 'basics.name' })
   name: string | null;
 

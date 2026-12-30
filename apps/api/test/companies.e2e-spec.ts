@@ -1380,6 +1380,129 @@ describe('companies (e2e)', () => {
       expect(hidden.sort()).toEqual(['email', 'photo']);
     });
 
+    it('are found by words of the title and the name, page by page', async () => {
+      const owner = await newOwner();
+      const add = async (title: string, fullName?: string) => {
+        const employeeId =
+          fullName &&
+          (
+            (await owner.send('post', EMPLOYEES, { fullName }).expect(201))
+              .body as { id: string }
+          ).id;
+        const { body } = await owner
+          .send('post', PROFILES, { title, content: {}, employeeId })
+          .expect(201);
+        const profileDataId = (body as { id: string }).id;
+        await owner
+          .send('post', LINKS, { profileDataId, templateId: 'classic' })
+          .expect(201);
+        return profileDataId;
+      };
+      const adas = await add('Backend 100%', 'Ada Lovelace');
+      const alans = await add('Backend', 'Alan Turing');
+      const nobodys = await add('Frontend');
+      const ask = async (query: Record<string, string>) =>
+        (
+          await owner
+            .send('get', `${LINKS}?${new URLSearchParams(query).toString()}`)
+            .expect(200)
+        ).body as {
+          items: { profileDataId: string }[];
+          nextCursor: string | null;
+        };
+      const found = async (query: Record<string, string>) =>
+        (await ask(query)).items.map(({ profileDataId }) => profileDataId);
+
+      expect(await found({})).toEqual([nobodys, alans, adas]);
+      expect(await found({ q: ' love  BACK ' })).toEqual([adas]);
+      expect(await found({ q: 'backend' })).toEqual([alans, adas]);
+      expect(await found({ q: '%' })).toEqual([adas]);
+      expect(await found({ q: 'ada front' })).toEqual([]);
+      expect(await found({ profileDataId: alans })).toEqual([alans]);
+      expect(await found({ profileDataId: alans, q: 'ada' })).toEqual([]);
+
+      const first = await ask({ q: 'backend', limit: '1' });
+      expect(first.items).toMatchObject([{ profileDataId: alans }]);
+      const cursor = first.nextCursor ?? '';
+      expect(await found({ q: 'backend', limit: '1', cursor })).toEqual([adas]);
+    });
+
+    it('tell what readers would see of a change', async () => {
+      const { owner, manager } = await newLink();
+      const add = async (...follows: boolean[]) => {
+        const { body } = await owner.addProfile().expect(201);
+        const profileDataId = (body as { id: string }).id;
+        for (const followsProfile of follows) {
+          await manager
+            .send('post', LINKS, {
+              profileDataId,
+              templateId: 'classic',
+              followsProfile,
+            })
+            .expect(201);
+        }
+        return profileDataId;
+      };
+      const none = await add();
+      const own = await add(false);
+      const both = await add(false, true);
+      const ask = async (person: Person) => {
+        const profileIds = [none, own, both];
+        const { body } = await person
+          .send('post', `${LINKS}/of-profiles`, { profileIds })
+          .expect(200);
+        const { profiles } = body as {
+          profiles: { profileDataId: string; opens: boolean }[];
+        };
+        return new Map(profiles.map((one) => [one.profileDataId, one]));
+      };
+      const answer = (profileDataId: string, opens: boolean, look: boolean) =>
+        [profileDataId, { profileDataId, opens, showsLook: look }] as const;
+
+      expect(await ask(owner)).toEqual(
+        new Map([answer(own, true, false), answer(both, true, true)]),
+      );
+      await users.setSharingBlocked(manager.userId, true);
+      expect(await ask(owner)).toEqual(
+        new Map([answer(own, false, false), answer(both, false, false)]),
+      );
+      expect(await ask(await newOwner())).toEqual(new Map());
+    });
+
+    it('mark their profiles in the list of managers, not of the employee', async () => {
+      const { owner, manager } = await newLink();
+      const ada = await newColleague(owner.organizationId, false);
+      const { id: employeeId } = await prisma.employee.create({
+        data: {
+          fullName: 'Ada Lovelace',
+          organizationId: owner.organizationId,
+          userId: ada.userId,
+        },
+      });
+      const { body } = await owner
+        .send('post', PROFILES, { title: 'Hers', content: {}, employeeId })
+        .expect(201);
+      const profileDataId = (body as { id: string }).id;
+      await prisma.profileData.update({
+        where: { id: profileDataId },
+        data: { visibility: 'SHARED_WITH_EMPLOYEE' },
+      });
+      const mark = async (person: Person) => {
+        const answer = await person.send('get', PROFILES).expect(200);
+        const { items } = answer.body as {
+          items: { id: string; isShared: boolean }[];
+        };
+        return items.find(({ id }) => id === profileDataId)?.isShared;
+      };
+
+      expect(await mark(owner)).toBe(false);
+      await manager
+        .send('post', LINKS, { profileDataId, templateId: 'classic' })
+        .expect(201);
+      expect(await mark(owner)).toBe(true);
+      expect(await mark(ada)).toBe(false);
+    });
+
     it('come in one answer, however many a plan allows', async () => {
       const most = Math.max(
         ...Object.values(COMPANY_PLANS).map(({ links }) => links),

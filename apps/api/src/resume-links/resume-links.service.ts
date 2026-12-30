@@ -7,6 +7,7 @@ import type { Account } from '@repo/common-auth';
 import { ProfileAccess } from '../access/profile-access';
 import { Entitlements } from '../entitlements/entitlements.service';
 import { LinkAccess, Prisma } from '../generated/client';
+import { escapeLike } from '../pagination/like-pattern';
 import {
   afterCursor,
   LIST_ORDER,
@@ -22,6 +23,8 @@ import {
   ResumeLinkDto,
   ResumeLinkPageDto,
   ResumeLinksQueryDto,
+  SharedProfileDto,
+  SharedProfilesDto,
   UpdateResumeLinkDto,
 } from './dto/resume-link.dto';
 import { HIDDEN_BY_DEFAULT, type HideablePart } from './hidden-parts';
@@ -127,7 +130,14 @@ export class ResumeLinksService {
     const { limit, take, after } = pageArgs(query);
     const { items, nextCursor } = toPage(
       await this.prisma.resumeLink.findMany({
-        where: { ...(await this.access.links(userId)), ...afterCursor(after) },
+        where: {
+          AND: [
+            await this.access.links(userId),
+            { profileDataId: query.profileDataId },
+            ...wordsFound(query.q),
+            afterCursor(after),
+          ],
+        },
         orderBy: LIST_ORDER,
         take,
         select: SHOWN,
@@ -139,6 +149,37 @@ export class ResumeLinksService {
       nextCursor,
       blocked: await this.users.isSharingBlocked(account),
     };
+  }
+
+  /** Which of the profiles have links, and what their readers would see of a change. */
+  async ofProfiles(
+    userId: string,
+    profileIds: string[],
+  ): Promise<SharedProfilesDto> {
+    const links = await this.prisma.resumeLink.findMany({
+      where: {
+        AND: [
+          await this.access.links(userId),
+          { profileDataId: { in: profileIds } },
+        ],
+      },
+      select: {
+        profileDataId: true,
+        followsProfile: true,
+        createdBy: { select: { sharingBlockedAt: true } },
+      },
+    });
+    const shared = new Map<string, SharedProfileDto>();
+    for (const { profileDataId, followsProfile, createdBy } of links) {
+      const known = shared.get(profileDataId);
+      const opens = createdBy.sharingBlockedAt === null;
+      shared.set(profileDataId, {
+        profileDataId,
+        opens: opens || known?.opens === true,
+        showsLook: (opens && followsProfile) || known?.showsLook === true,
+      });
+    }
+    return { profiles: [...shared.values()] };
   }
 
   /**
@@ -205,6 +246,23 @@ export class ResumeLinksService {
     if (count === 0) throw notFound(id);
   }
 }
+
+/** Every word is in the title of the profile or in the name of the employee. */
+const wordsFound = (search = ''): Prisma.ResumeLinkWhereInput[] =>
+  search
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((word) => {
+      const text = {
+        contains: escapeLike(word),
+        mode: Prisma.QueryMode.insensitive,
+      };
+      return {
+        profileData: {
+          OR: [{ title: text }, { employee: { fullName: text } }],
+        },
+      };
+    });
 
 /** The hidden parts after a change; undefined when it is not about them. */
 function hiddenAfter(
