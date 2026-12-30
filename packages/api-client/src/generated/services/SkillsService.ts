@@ -1,16 +1,17 @@
 /* Written by generate-client.mjs: do not edit */
 /* eslint-disable */
-import type { CancelablePromise } from '../../core/CancelablePromise';
-import { OpenAPI } from '../../core/OpenAPI';
 import { request as __request } from '../../core/request';
 export class SkillsService {
     /**
      * The skills of the user with their levels and groups
      * Skills the profiles and the history of the person name are added by themselves; those taken off the list are not.
+     * @param signal Stops the request
      * @returns any
      * @throws ApiError
      */
-    public static skillsControllerFind(): CancelablePromise<{
+    public static skillsControllerFind(
+        signal?: AbortSignal,
+    ): Promise<{
         skills: Array<{
             id: string;
             /**
@@ -36,17 +37,19 @@ export class SkillsService {
             skillIds: Array<string>;
         }>;
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'GET',
             url: '/api/skills',
             errors: {
                 403: `An account of a company`,
             },
+            signal,
         });
     }
     /**
      * Add skills, also to a group
      * @param requestBody
+     * @param signal Stops the request
      * @returns any
      * @throws ApiError
      */
@@ -61,7 +64,8 @@ export class SkillsService {
              */
             groupId?: string;
         },
-    ): CancelablePromise<{
+        signal?: AbortSignal,
+    ): Promise<{
         skills: Array<{
             id: string;
             /**
@@ -87,7 +91,7 @@ export class SkillsService {
             skillIds: Array<string>;
         }>;
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'POST',
             url: '/api/skills',
             body: requestBody,
@@ -95,11 +99,13 @@ export class SkillsService {
             errors: {
                 403: `An account of a company`,
             },
+            signal,
         });
     }
     /**
      * Add an empty group
      * @param requestBody
+     * @param signal Stops the request
      * @returns any
      * @throws ApiError
      */
@@ -107,7 +113,8 @@ export class SkillsService {
         requestBody: {
             name: string;
         },
-    ): CancelablePromise<{
+        signal?: AbortSignal,
+    ): Promise<{
         skills: Array<{
             id: string;
             /**
@@ -133,7 +140,7 @@ export class SkillsService {
             skillIds: Array<string>;
         }>;
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'POST',
             url: '/api/skills/groups',
             body: requestBody,
@@ -142,12 +149,14 @@ export class SkillsService {
                 403: `An account of a company`,
                 409: `SKILL_GROUP_EXISTS`,
             },
+            signal,
         });
     }
     /**
      * Rename a group or change what is in it
      * @param id
      * @param requestBody
+     * @param signal Stops the request
      * @returns any
      * @throws ApiError
      */
@@ -160,7 +169,8 @@ export class SkillsService {
              */
             skillIds?: Array<string>;
         },
-    ): CancelablePromise<{
+        signal?: AbortSignal,
+    ): Promise<{
         skills: Array<{
             id: string;
             /**
@@ -186,7 +196,7 @@ export class SkillsService {
             skillIds: Array<string>;
         }>;
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'PATCH',
             url: '/api/skills/groups/{id}',
             path: {
@@ -199,17 +209,20 @@ export class SkillsService {
                 404: `No such group`,
                 409: `SKILL_GROUP_EXISTS`,
             },
+            signal,
         });
     }
     /**
      * Delete a group; its skills stay in the list
      * @param id
+     * @param signal Stops the request
      * @returns any
      * @throws ApiError
      */
     public static skillsControllerRemoveGroup(
         id: string,
-    ): CancelablePromise<{
+        signal?: AbortSignal,
+    ): Promise<{
         skills: Array<{
             id: string;
             /**
@@ -235,7 +248,7 @@ export class SkillsService {
             skillIds: Array<string>;
         }>;
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'DELETE',
             url: '/api/skills/groups/{id}',
             path: {
@@ -245,12 +258,14 @@ export class SkillsService {
                 403: `An account of a company`,
                 404: `No such group`,
             },
+            signal,
         });
     }
     /**
      * Rename a skill or set its level
      * @param id
      * @param requestBody
+     * @param signal Stops the request
      * @returns any
      * @throws ApiError
      */
@@ -263,7 +278,8 @@ export class SkillsService {
              */
             level?: number | null;
         },
-    ): CancelablePromise<{
+        signal?: AbortSignal,
+    ): Promise<{
         skills: Array<{
             id: string;
             /**
@@ -289,7 +305,7 @@ export class SkillsService {
             skillIds: Array<string>;
         }>;
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'PATCH',
             url: '/api/skills/{id}',
             path: {
@@ -302,17 +318,20 @@ export class SkillsService {
                 404: `No such skill`,
                 409: `SKILL_EXISTS`,
             },
+            signal,
         });
     }
     /**
      * Take a skill off the list; resumes keep it
      * @param id
+     * @param signal Stops the request
      * @returns any
      * @throws ApiError
      */
     public static skillsControllerRemove(
         id: string,
-    ): CancelablePromise<{
+        signal?: AbortSignal,
+    ): Promise<{
         skills: Array<{
             id: string;
             /**
@@ -338,7 +357,7 @@ export class SkillsService {
             skillIds: Array<string>;
         }>;
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'DELETE',
             url: '/api/skills/{id}',
             path: {
@@ -348,6 +367,7 @@ export class SkillsService {
                 403: `An account of a company`,
                 404: `No such skill`,
             },
+            signal,
         });
     }
 }

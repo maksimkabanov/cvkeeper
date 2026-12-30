@@ -1,15 +1,16 @@
 /* Written by generate-client.mjs: do not edit */
 /* eslint-disable */
-import type { CancelablePromise } from '../../core/CancelablePromise';
-import { OpenAPI } from '../../core/OpenAPI';
 import { request as __request } from '../../core/request';
 export class ResumeUploadsService {
     /**
      * The uploaded resume files that wait for a decision
+     * @param signal Stops the request
      * @returns any
      * @throws ApiError
      */
-    public static uploadsControllerList(): CancelablePromise<{
+    public static uploadsControllerList(
+        signal?: AbortSignal,
+    ): Promise<{
         /**
          * False when reading PDF and DOCX files is switched off; JSON files still go
          */
@@ -89,18 +90,20 @@ export class ResumeUploadsService {
             label?: string;
         }>;
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'GET',
             url: '/api/company/uploads',
             errors: {
                 403: `The user manages no company`,
             },
+            signal,
         });
     }
     /**
      * Upload one of the resume files, a PDF, DOCX or JSON Resume document
      * Many files are many requests, so none stops the others.
      * @param formData
+     * @param signal Stops the request
      * @returns any Accepted: it is in the list now
      * @throws ApiError
      */
@@ -111,11 +114,12 @@ export class ResumeUploadsService {
              */
             file: Blob;
         },
-    ): CancelablePromise<any> {
-        return __request(OpenAPI, {
+        signal?: AbortSignal,
+    ): Promise<any> {
+        return __request({
             method: 'POST',
             url: '/api/company/uploads',
-            formData: formData,
+            body: formData,
             mediaType: 'multipart/form-data',
             errors: {
                 400: `Not one file in \`file\``,
@@ -125,17 +129,20 @@ export class ResumeUploadsService {
                 422: `Neither a PDF nor a DOCX or JSON document`,
                 503: `Switched off, no room, or the files of the day are read (\`SERVICE_LIMIT_REACHED\`)`,
             },
+            signal,
         });
     }
     /**
      * What was read from a file
      * @param id
+     * @param signal Stops the request
      * @returns any
      * @throws ApiError
      */
     public static uploadsControllerDraft(
         id: string,
-    ): CancelablePromise<{
+        signal?: AbortSignal,
+    ): Promise<{
         /**
          * Name of the uploaded file
          */
@@ -326,7 +333,7 @@ export class ResumeUploadsService {
             };
         };
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'GET',
             url: '/api/company/uploads/{id}',
             path: {
@@ -335,18 +342,21 @@ export class ResumeUploadsService {
             errors: {
                 404: `No file with this id is read`,
             },
+            signal,
         });
     }
     /**
      * Leave a file out, with what was read from it
      * @param id
+     * @param signal Stops the request
      * @returns void
      * @throws ApiError
      */
     public static uploadsControllerRemove(
         id: string,
-    ): CancelablePromise<void> {
-        return __request(OpenAPI, {
+        signal?: AbortSignal,
+    ): Promise<void> {
+        return __request({
             method: 'DELETE',
             url: '/api/company/uploads/{id}',
             path: {
@@ -356,12 +366,14 @@ export class ResumeUploadsService {
                 404: `No file with this id`,
                 409: `It is being read (\`BEING_READ\`)`,
             },
+            signal,
         });
     }
     /**
      * Make a profile of an employee from a file that is read
      * @param id
      * @param requestBody
+     * @param signal Stops the request
      * @returns any
      * @throws ApiError
      */
@@ -586,11 +598,12 @@ export class ResumeUploadsService {
                 updatedAt: string;
             };
         },
-    ): CancelablePromise<{
+        signal?: AbortSignal,
+    ): Promise<{
         profileId: string;
         employeeId: string;
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'POST',
             url: '/api/company/uploads/{id}/profile',
             path: {
@@ -603,6 +616,7 @@ export class ResumeUploadsService {
                 404: `No file with this id is read, or somebody has decided on it`,
                 409: `The profile to replace has changed (\`VERSION_CHANGED\`)`,
             },
+            signal,
         });
     }
 }

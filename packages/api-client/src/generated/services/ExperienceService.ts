@@ -1,15 +1,16 @@
 /* Written by generate-client.mjs: do not edit */
 /* eslint-disable */
-import type { CancelablePromise } from '../../core/CancelablePromise';
-import { OpenAPI } from '../../core/OpenAPI';
 import { request as __request } from '../../core/request';
 export class ExperienceService {
     /**
      * All the user has done, to pick resumes from
+     * @param signal Stops the request
      * @returns any
      * @throws ApiError
      */
-    public static experienceControllerFind(): CancelablePromise<{
+    public static experienceControllerFind(
+        signal?: AbortSignal,
+    ): Promise<{
         content: {
             work?: Array<{
                 /**
@@ -126,14 +127,16 @@ export class ExperienceService {
          */
         updatedAt: string | null;
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'GET',
             url: '/api/experience',
+            signal,
         });
     }
     /**
      * Save it as a whole; resumes stay as they are
      * @param requestBody
+     * @param signal Stops the request
      * @returns any
      * @throws ApiError
      */
@@ -258,7 +261,8 @@ export class ExperienceService {
              */
             updatedAt?: string;
         },
-    ): CancelablePromise<{
+        signal?: AbortSignal,
+    ): Promise<{
         content: {
             work?: Array<{
                 /**
@@ -375,7 +379,7 @@ export class ExperienceService {
          */
         updatedAt: string | null;
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'PUT',
             url: '/api/experience',
             body: requestBody,
@@ -384,6 +388,7 @@ export class ExperienceService {
                 403: `An account of a company`,
                 409: `Changed since it was loaded`,
             },
+            signal,
         });
     }
 }

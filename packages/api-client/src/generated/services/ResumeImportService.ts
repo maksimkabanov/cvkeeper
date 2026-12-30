@@ -1,15 +1,16 @@
 /* Written by generate-client.mjs: do not edit */
 /* eslint-disable */
-import type { CancelablePromise } from '../../core/CancelablePromise';
-import { OpenAPI } from '../../core/OpenAPI';
 import { request as __request } from '../../core/request';
 export class ResumeImportService {
     /**
      * Whether the user may read a file, and how the last one goes
+     * @param signal Stops the request
      * @returns any
      * @throws ApiError
      */
-    public static resumeImportControllerStatus(): CancelablePromise<{
+    public static resumeImportControllerStatus(
+        signal?: AbortSignal,
+    ): Promise<{
         /**
          * False when reading files is switched off
          */
@@ -76,14 +77,16 @@ export class ResumeImportService {
             problem?: 'WRONG_FORMAT' | 'OLD_WORD' | 'UNREADABLE' | 'TOO_LONG' | 'NOT_A_RESUME' | 'FAILED';
         };
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'GET',
             url: '/api/resume-import',
+            signal,
         });
     }
     /**
      * Put a PDF or DOCX file into the queue of files to read
      * @param formData
+     * @param signal Stops the request
      * @returns any Accepted: ask for the status until `job` is over
      * @throws ApiError
      */
@@ -94,7 +97,8 @@ export class ResumeImportService {
              */
             file: Blob;
         },
-    ): CancelablePromise<{
+        signal?: AbortSignal,
+    ): Promise<{
         /**
          * False when reading files is switched off
          */
@@ -161,10 +165,10 @@ export class ResumeImportService {
             problem?: 'WRONG_FORMAT' | 'OLD_WORD' | 'UNREADABLE' | 'TOO_LONG' | 'NOT_A_RESUME' | 'FAILED';
         };
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'POST',
             url: '/api/resume-import',
-            formData: formData,
+            body: formData,
             mediaType: 'multipart/form-data',
             errors: {
                 400: `Not one file in \`file\``,
@@ -174,17 +178,20 @@ export class ResumeImportService {
                 422: `The file is neither a PDF nor a DOCX document`,
                 503: `Switched off, or the files of the day are read (\`SERVICE_LIMIT_REACHED\`)`,
             },
+            signal,
         });
     }
     /**
      * The draft that was read from a file
      * @param id
+     * @param signal Stops the request
      * @returns any
      * @throws ApiError
      */
     public static resumeImportControllerResult(
         id: string,
-    ): CancelablePromise<{
+        signal?: AbortSignal,
+    ): Promise<{
         /**
          * Name of the uploaded file
          */
@@ -375,7 +382,7 @@ export class ResumeImportService {
             };
         };
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'GET',
             url: '/api/resume-import/{id}',
             path: {
@@ -384,18 +391,21 @@ export class ResumeImportService {
             errors: {
                 404: `No draft with this id`,
             },
+            signal,
         });
     }
     /**
      * Forget a reading that is over, with its draft
      * @param id
+     * @param signal Stops the request
      * @returns void
      * @throws ApiError
      */
     public static resumeImportControllerDismiss(
         id: string,
-    ): CancelablePromise<void> {
-        return __request(OpenAPI, {
+        signal?: AbortSignal,
+    ): Promise<void> {
+        return __request({
             method: 'DELETE',
             url: '/api/resume-import/{id}',
             path: {
@@ -404,6 +414,7 @@ export class ResumeImportService {
             errors: {
                 404: `No finished reading with this id`,
             },
+            signal,
         });
     }
 }

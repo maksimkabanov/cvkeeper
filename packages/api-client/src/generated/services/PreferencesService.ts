@@ -1,15 +1,16 @@
 /* Written by generate-client.mjs: do not edit */
 /* eslint-disable */
-import type { CancelablePromise } from '../../core/CancelablePromise';
-import { OpenAPI } from '../../core/OpenAPI';
 import { request as __request } from '../../core/request';
 export class PreferencesService {
     /**
      * How the user likes the workplace
+     * @param signal Stops the request
      * @returns any
      * @throws ApiError
      */
-    public static preferencesControllerFind(): CancelablePromise<{
+    public static preferencesControllerFind(
+        signal?: AbortSignal,
+    ): Promise<{
         /**
          * null until the user has chosen
          */
@@ -72,15 +73,17 @@ export class PreferencesService {
          */
         warnAboutReaders: boolean | null;
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'GET',
             url: '/api/preferences',
+            signal,
         });
     }
     /**
      * Change the preferences of the user
      * Each given part replaces the stored one as a whole; the others stay.
      * @param requestBody
+     * @param signal Stops the request
      * @returns void
      * @throws ApiError
      */
@@ -142,8 +145,9 @@ export class PreferencesService {
              */
             warnAboutReaders?: boolean;
         },
-    ): CancelablePromise<void> {
-        return __request(OpenAPI, {
+        signal?: AbortSignal,
+    ): Promise<void> {
+        return __request({
             method: 'PATCH',
             url: '/api/preferences',
             body: requestBody,
@@ -151,6 +155,7 @@ export class PreferencesService {
             errors: {
                 400: `An unknown field or value`,
             },
+            signal,
         });
     }
 }

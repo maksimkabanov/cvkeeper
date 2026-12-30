@@ -1,15 +1,16 @@
 /* Written by generate-client.mjs: do not edit */
 /* eslint-disable */
-import type { CancelablePromise } from '../../core/CancelablePromise';
-import { OpenAPI } from '../../core/OpenAPI';
 import { request as __request } from '../../core/request';
 export class PlanService {
     /**
      * The plan of the user and what is left of it
+     * @param signal Stops the request
      * @returns any
      * @throws ApiError
      */
-    public static planControllerPlan(): CancelablePromise<{
+    public static planControllerPlan(
+        signal?: AbortSignal,
+    ): Promise<{
         plan: 'FREE' | 'PLUS' | 'AI' | 'COMPANY_25' | 'COMPANY_100' | 'COMPANY_300';
         /**
          * When it ends; absent when it has no end
@@ -92,9 +93,10 @@ export class PlanService {
             };
         };
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'GET',
             url: '/api/plan',
+            signal,
         });
     }
 }

@@ -1,15 +1,16 @@
 /* Written by generate-client.mjs: do not edit */
 /* eslint-disable */
-import type { CancelablePromise } from '../../core/CancelablePromise';
-import { OpenAPI } from '../../core/OpenAPI';
 import { request as __request } from '../../core/request';
 export class EmployeesService {
     /**
      * The employees of the company, by name
+     * @param signal Stops the request
      * @returns any
      * @throws ApiError
      */
-    public static employeesControllerList(): CancelablePromise<{
+    public static employeesControllerList(
+        signal?: AbortSignal,
+    ): Promise<{
         /**
          * All employees by name: a plan keeps their number small
          */
@@ -36,17 +37,19 @@ export class EmployeesService {
          */
         limit: number;
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'GET',
             url: '/api/company/employees',
             errors: {
                 403: `The user manages no company`,
             },
+            signal,
         });
     }
     /**
      * Add an employee
      * @param requestBody
+     * @param signal Stops the request
      * @returns any
      * @throws ApiError
      */
@@ -58,7 +61,8 @@ export class EmployeesService {
              */
             email?: string | null;
         },
-    ): CancelablePromise<{
+        signal?: AbortSignal,
+    ): Promise<{
         id: string;
         fullName: string;
         email: string | null;
@@ -76,7 +80,7 @@ export class EmployeesService {
          */
         manages: boolean;
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'POST',
             url: '/api/company/employees',
             body: requestBody,
@@ -84,14 +88,18 @@ export class EmployeesService {
             errors: {
                 403: `The user manages no company, or it has as many employees as it may have`,
             },
+            signal,
         });
     }
     /**
      * How much employees may tailor, and have
+     * @param signal Stops the request
      * @returns any
      * @throws ApiError
      */
-    public static employeesControllerTailoring(): CancelablePromise<{
+    public static employeesControllerTailoring(
+        signal?: AbortSignal,
+    ): Promise<{
         /**
          * Whether the plan of the company includes it; the setting is kept without one
          */
@@ -119,18 +127,20 @@ export class EmployeesService {
             used: number;
         }>;
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'GET',
             url: '/api/company/employees/tailoring',
             errors: {
                 403: `The user manages no company`,
             },
+            signal,
         });
     }
     /**
      * Let employees tailor their profiles, or no longer
      * The company pays with its AI actions. It works while the company has a paid plan.
      * @param requestBody
+     * @param signal Stops the request
      * @returns any
      * @throws ApiError
      */
@@ -141,7 +151,8 @@ export class EmployeesService {
              */
             perEmployee: number;
         },
-    ): CancelablePromise<{
+        signal?: AbortSignal,
+    ): Promise<{
         /**
          * Whether the plan of the company includes it; the setting is kept without one
          */
@@ -169,7 +180,7 @@ export class EmployeesService {
             used: number;
         }>;
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'PUT',
             url: '/api/company/employees/tailoring',
             body: requestBody,
@@ -177,12 +188,14 @@ export class EmployeesService {
             errors: {
                 403: `The user is not the owner`,
             },
+            signal,
         });
     }
     /**
      * Add the employees of a list, all or none
      * Who has the email of an employee already is left out. People without an email are always added, as names may repeat. Nobody is changed, deleted or invited.
      * @param requestBody
+     * @param signal Stops the request
      * @returns any
      * @throws ApiError
      */
@@ -196,13 +209,14 @@ export class EmployeesService {
                 email?: string | null;
             }>;
         },
-    ): CancelablePromise<{
+        signal?: AbortSignal,
+    ): Promise<{
         /**
          * How many were added: the others have an email already known
          */
         added: number;
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'POST',
             url: '/api/company/employees/batch',
             body: requestBody,
@@ -210,14 +224,18 @@ export class EmployeesService {
             errors: {
                 403: `The user manages no company, or they are more than it may have: nobody is added`,
             },
+            signal,
         });
     }
     /**
      * The profiles of the company that have no employee, newest first
+     * @param signal Stops the request
      * @returns any
      * @throws ApiError
      */
-    public static employeesControllerProfilesWithout(): CancelablePromise<Array<{
+    public static employeesControllerProfilesWithout(
+        signal?: AbortSignal,
+    ): Promise<Array<{
         id: string;
         title: string;
         /**
@@ -229,18 +247,20 @@ export class EmployeesService {
          */
         email: string | null;
     }>> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'GET',
             url: '/api/company/employees/missing',
             errors: {
                 403: `The user manages no company`,
             },
+            signal,
         });
     }
     /**
      * Give profiles without an employee to new or known employees
      * All or none. A new one with the email of an employee is that employee. The employees do not see the profiles, and nobody is invited.
      * @param requestBody
+     * @param signal Stops the request
      * @returns any
      * @throws ApiError
      */
@@ -264,7 +284,8 @@ export class EmployeesService {
                 };
             }>;
         },
-    ): CancelablePromise<{
+        signal?: AbortSignal,
+    ): Promise<{
         /**
          * How many employees were added
          */
@@ -285,7 +306,7 @@ export class EmployeesService {
             before: string;
         }>;
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'POST',
             url: '/api/company/employees/from-profiles',
             body: requestBody,
@@ -295,12 +316,14 @@ export class EmployeesService {
                 403: `The user manages no company, or the new ones are more than it may have`,
                 404: `All of the profiles are gone or have an employee by now`,
             },
+            signal,
         });
     }
     /**
      * Change the name or the email of an employee
      * @param id
      * @param requestBody
+     * @param signal Stops the request
      * @returns any
      * @throws ApiError
      */
@@ -313,7 +336,8 @@ export class EmployeesService {
              */
             email?: string | null;
         },
-    ): CancelablePromise<{
+        signal?: AbortSignal,
+    ): Promise<{
         id: string;
         fullName: string;
         email: string | null;
@@ -331,7 +355,7 @@ export class EmployeesService {
          */
         manages: boolean;
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'PATCH',
             url: '/api/company/employees/{id}',
             path: {
@@ -342,19 +366,22 @@ export class EmployeesService {
             errors: {
                 404: `No such employee`,
             },
+            signal,
         });
     }
     /**
      * Delete an employee with all their profiles
      * It cannot be undone. Links to the profiles close.
      * @param id
+     * @param signal Stops the request
      * @returns void
      * @throws ApiError
      */
     public static employeesControllerRemove(
         id: string,
-    ): CancelablePromise<void> {
-        return __request(OpenAPI, {
+        signal?: AbortSignal,
+    ): Promise<void> {
+        return __request({
             method: 'DELETE',
             url: '/api/company/employees/{id}',
             path: {
@@ -364,19 +391,22 @@ export class EmployeesService {
                 404: `No such employee`,
                 409: `The employee has an account (\`EMPLOYEE_HAS_ACCOUNT\`): the owner deletes both together`,
             },
+            signal,
         });
     }
     /**
      * Let an employee work on the profiles of the company
      * Only the owner decides it. Safe to repeat.
      * @param id
+     * @param signal Stops the request
      * @returns void
      * @throws ApiError
      */
     public static employeesControllerAddManager(
         id: string,
-    ): CancelablePromise<void> {
-        return __request(OpenAPI, {
+        signal?: AbortSignal,
+    ): Promise<void> {
+        return __request({
             method: 'PUT',
             url: '/api/company/employees/{id}/manager',
             path: {
@@ -387,19 +417,22 @@ export class EmployeesService {
                 404: `No such employee`,
                 409: `The employee has no account, or it is stopped`,
             },
+            signal,
         });
     }
     /**
      * Take that permission back
      * The account stays, and so do the profiles and links they made.
      * @param id
+     * @param signal Stops the request
      * @returns void
      * @throws ApiError
      */
     public static employeesControllerRemoveManager(
         id: string,
-    ): CancelablePromise<void> {
-        return __request(OpenAPI, {
+        signal?: AbortSignal,
+    ): Promise<void> {
+        return __request({
             method: 'DELETE',
             url: '/api/company/employees/{id}/manager',
             path: {
@@ -409,6 +442,7 @@ export class EmployeesService {
                 403: `The user is not the owner`,
                 404: `No such employee`,
             },
+            signal,
         });
     }
 }

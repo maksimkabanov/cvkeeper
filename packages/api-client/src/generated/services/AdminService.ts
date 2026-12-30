@@ -1,19 +1,19 @@
 /* Written by generate-client.mjs: do not edit */
 /* eslint-disable */
-import type { CancelablePromise } from '../../core/CancelablePromise';
-import { OpenAPI } from '../../core/OpenAPI';
 import { request as __request } from '../../core/request';
 export class AdminService {
     /**
      * How far people get, by day or week
      * Visits of the site, then the accounts made in a period and how many of them took each step since. Only totals.
      * @param by
+     * @param signal Stops the request
      * @returns any
      * @throws ApiError
      */
     public static adminControllerStepsPage(
         by: 'day' | 'week',
-    ): CancelablePromise<{
+        signal?: AbortSignal,
+    ): Promise<{
         /**
          * Newest first
          */
@@ -63,7 +63,7 @@ export class AdminService {
             visits: number;
         }>;
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'GET',
             url: '/api/auth/admin/steps',
             query: {
@@ -72,6 +72,7 @@ export class AdminService {
             errors: {
                 403: `The account is not an admin`,
             },
+            signal,
         });
     }
     /**
@@ -79,6 +80,7 @@ export class AdminService {
      * @param limit Most items to return
      * @param cursor `nextCursor` of the previous page; omit for the first page
      * @param search Part of the name or the email, in any case
+     * @param signal Stops the request
      * @returns any
      * @throws ApiError
      */
@@ -86,7 +88,8 @@ export class AdminService {
         limit: number = 50,
         cursor?: string,
         search?: string,
-    ): CancelablePromise<{
+        signal?: AbortSignal,
+    ): Promise<{
         items: Array<{
             id: string;
             name: string;
@@ -125,7 +128,7 @@ export class AdminService {
          */
         total: number;
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'GET',
             url: '/api/auth/admin/users',
             query: {
@@ -136,19 +139,22 @@ export class AdminService {
             errors: {
                 403: `The account is not an admin`,
             },
+            signal,
         });
     }
     /**
      * Start the limits over time of an account anew
      * Prints and files read into a profile. Not the number of profiles, nor the limits of emails and feedback.
      * @param id
+     * @param signal Stops the request
      * @returns void
      * @throws ApiError
      */
     public static adminControllerResetLimits(
         id: string,
-    ): CancelablePromise<void> {
-        return __request(OpenAPI, {
+        signal?: AbortSignal,
+    ): Promise<void> {
+        return __request({
             method: 'POST',
             url: '/api/auth/admin/users/{id}/reset-limits',
             path: {
@@ -158,19 +164,22 @@ export class AdminService {
                 403: `The account is not an admin`,
                 404: `No such account`,
             },
+            signal,
         });
     }
     /**
      * Stop an account from sharing resumes
      * Its links open for nobody and it cannot make new ones.
      * @param id
+     * @param signal Stops the request
      * @returns void
      * @throws ApiError
      */
     public static adminControllerBlockSharing(
         id: string,
-    ): CancelablePromise<void> {
-        return __request(OpenAPI, {
+        signal?: AbortSignal,
+    ): Promise<void> {
+        return __request({
             method: 'PUT',
             url: '/api/auth/admin/users/{id}/sharing-block',
             path: {
@@ -180,19 +189,22 @@ export class AdminService {
                 403: `The account is not an admin`,
                 404: `No such account`,
             },
+            signal,
         });
     }
     /**
      * Allow an account to share resumes again
      * The links it had open again.
      * @param id
+     * @param signal Stops the request
      * @returns void
      * @throws ApiError
      */
     public static adminControllerAllowSharing(
         id: string,
-    ): CancelablePromise<void> {
-        return __request(OpenAPI, {
+        signal?: AbortSignal,
+    ): Promise<void> {
+        return __request({
             method: 'DELETE',
             url: '/api/auth/admin/users/{id}/sharing-block',
             path: {
@@ -202,6 +214,7 @@ export class AdminService {
                 403: `The account is not an admin`,
                 404: `No such account`,
             },
+            signal,
         });
     }
     /**
@@ -209,6 +222,7 @@ export class AdminService {
      * In place of those it had. An empty list takes all away.
      * @param id
      * @param requestBody
+     * @param signal Stops the request
      * @returns void
      * @throws ApiError
      */
@@ -217,8 +231,9 @@ export class AdminService {
         requestBody: {
             features: Array<'PROFILE_JSON'>;
         },
-    ): CancelablePromise<void> {
-        return __request(OpenAPI, {
+        signal?: AbortSignal,
+    ): Promise<void> {
+        return __request({
             method: 'PUT',
             url: '/api/auth/admin/users/{id}/features',
             path: {
@@ -230,6 +245,7 @@ export class AdminService {
                 403: `The account is not an admin`,
                 404: `No such account`,
             },
+            signal,
         });
     }
     /**
@@ -237,6 +253,7 @@ export class AdminService {
      * In place of any plan it had. Nothing is charged at its end. The owner of a company gets a plan for the company.
      * @param id
      * @param requestBody
+     * @param signal Stops the request
      * @returns any
      * @throws ApiError
      */
@@ -252,14 +269,15 @@ export class AdminService {
                 unit: 'DAY' | 'MONTH';
             };
         },
-    ): CancelablePromise<Array<{
+        signal?: AbortSignal,
+    ): Promise<Array<{
         plan: 'PLUS' | 'AI' | 'COMPANY_25' | 'COMPANY_100' | 'COMPANY_300';
         /**
          * null when it has no end
          */
         endsAt: string | null;
     }>> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'PUT',
             url: '/api/auth/admin/users/{id}/plan',
             path: {
@@ -272,6 +290,7 @@ export class AdminService {
                 404: `No such account`,
                 503: `Not given; try again`,
             },
+            signal,
         });
     }
     /**
@@ -279,14 +298,16 @@ export class AdminService {
      * It has Free then. Nothing is deleted: what is above the limits stays.
      * @param id
      * @param plan The plan the admin saw: tells one of a company from others
+     * @param signal Stops the request
      * @returns void
      * @throws ApiError
      */
     public static adminControllerTakePlanAway(
         id: string,
         plan: 'PLUS' | 'AI' | 'COMPANY_25' | 'COMPANY_100' | 'COMPANY_300',
-    ): CancelablePromise<void> {
-        return __request(OpenAPI, {
+        signal?: AbortSignal,
+    ): Promise<void> {
+        return __request({
             method: 'DELETE',
             url: '/api/auth/admin/users/{id}/plan',
             path: {
@@ -300,19 +321,22 @@ export class AdminService {
                 404: `No such account`,
                 503: `Not taken; try again`,
             },
+            signal,
         });
     }
     /**
      * Open requests for paid plans, newest first
      * @param limit Most items to return
      * @param cursor `nextCursor` of the previous page; omit for the first page
+     * @param signal Stops the request
      * @returns any
      * @throws ApiError
      */
     public static adminControllerPlanRequestsPage(
         limit: number = 50,
         cursor?: string,
-    ): CancelablePromise<{
+        signal?: AbortSignal,
+    ): Promise<{
         items: Array<{
             id: string;
             priceCents: number;
@@ -355,7 +379,7 @@ export class AdminService {
             count: number;
         }>;
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'GET',
             url: '/api/auth/admin/plan-requests',
             query: {
@@ -365,6 +389,7 @@ export class AdminService {
             errors: {
                 403: `The account is not an admin`,
             },
+            signal,
         });
     }
     /**
@@ -372,6 +397,7 @@ export class AdminService {
      * @param limit Most items to return
      * @param cursor `nextCursor` of the previous page; omit for the first page
      * @param state Omit for all of them
+     * @param signal Stops the request
      * @returns any
      * @throws ApiError
      */
@@ -379,7 +405,8 @@ export class AdminService {
         limit: number = 50,
         cursor?: string,
         state?: 'waiting' | 'answered',
-    ): CancelablePromise<{
+        signal?: AbortSignal,
+    ): Promise<{
         items: Array<{
             id: string;
             name: string;
@@ -416,7 +443,7 @@ export class AdminService {
          */
         waiting: number;
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'GET',
             url: '/api/auth/admin/business-requests',
             query: {
@@ -427,12 +454,14 @@ export class AdminService {
             errors: {
                 403: `The account is not an admin`,
             },
+            signal,
         });
     }
     /**
      * Mark a request as answered, or as waiting again
      * @param id
      * @param requestBody
+     * @param signal Stops the request
      * @returns void
      * @throws ApiError
      */
@@ -444,8 +473,9 @@ export class AdminService {
              */
             answered: boolean;
         },
-    ): CancelablePromise<void> {
-        return __request(OpenAPI, {
+        signal?: AbortSignal,
+    ): Promise<void> {
+        return __request({
             method: 'PATCH',
             url: '/api/auth/admin/business-requests/{id}',
             path: {
@@ -457,18 +487,21 @@ export class AdminService {
                 403: `The account is not an admin`,
                 404: `No such request`,
             },
+            signal,
         });
     }
     /**
      * Delete a request, as when the person asks for it
      * @param id
+     * @param signal Stops the request
      * @returns void
      * @throws ApiError
      */
     public static adminControllerDeleteBusinessRequest(
         id: string,
-    ): CancelablePromise<void> {
-        return __request(OpenAPI, {
+        signal?: AbortSignal,
+    ): Promise<void> {
+        return __request({
             method: 'DELETE',
             url: '/api/auth/admin/business-requests/{id}',
             path: {
@@ -477,11 +510,13 @@ export class AdminService {
             errors: {
                 403: `The account is not an admin`,
             },
+            signal,
         });
     }
     /**
      * Make a link that gives a plan for a time
      * @param requestBody
+     * @param signal Stops the request
      * @returns any
      * @throws ApiError
      */
@@ -504,7 +539,8 @@ export class AdminService {
                 unit: 'DAY' | 'MONTH';
             };
         },
-    ): CancelablePromise<{
+        signal?: AbortSignal,
+    ): Promise<{
         id: string;
         code: string;
         plan: 'PLUS' | 'AI' | 'COMPANY_25' | 'COMPANY_100' | 'COMPANY_300';
@@ -518,7 +554,7 @@ export class AdminService {
         };
         revokedAt: string | null;
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'POST',
             url: '/api/auth/admin/plan-invitations',
             body: requestBody,
@@ -527,19 +563,22 @@ export class AdminService {
                 403: `The account is not an admin`,
                 409: `A plan of a company while companies are off`,
             },
+            signal,
         });
     }
     /**
      * Links that give a plan, newest first
      * @param limit Most items to return
      * @param cursor `nextCursor` of the previous page; omit for the first page
+     * @param signal Stops the request
      * @returns any
      * @throws ApiError
      */
     public static adminControllerPlanInvitationsPage(
         limit: number = 50,
         cursor?: string,
-    ): CancelablePromise<{
+        signal?: AbortSignal,
+    ): Promise<{
         items: Array<{
             id: string;
             code: string;
@@ -559,7 +598,7 @@ export class AdminService {
          */
         nextCursor: string | null;
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'GET',
             url: '/api/auth/admin/plan-invitations',
             query: {
@@ -569,19 +608,22 @@ export class AdminService {
             errors: {
                 403: `The account is not an admin`,
             },
+            signal,
         });
     }
     /**
      * Stop a link that gives a plan
      * Who accepted it before keeps the plan.
      * @param id
+     * @param signal Stops the request
      * @returns void
      * @throws ApiError
      */
     public static adminControllerRevokePlanInvitation(
         id: string,
-    ): CancelablePromise<void> {
-        return __request(OpenAPI, {
+        signal?: AbortSignal,
+    ): Promise<void> {
+        return __request({
             method: 'DELETE',
             url: '/api/auth/admin/plan-invitations/{id}',
             path: {
@@ -591,6 +633,7 @@ export class AdminService {
                 403: `The account is not an admin`,
                 404: `No such invitation`,
             },
+            signal,
         });
     }
     /**
@@ -598,6 +641,7 @@ export class AdminService {
      * @param limit Most items to return
      * @param cursor `nextCursor` of the previous page; omit for the first page
      * @param state Omit for all of it
+     * @param signal Stops the request
      * @returns any
      * @throws ApiError
      */
@@ -605,7 +649,8 @@ export class AdminService {
         limit: number = 50,
         cursor?: string,
         state?: 'open' | 'fixed',
-    ): CancelablePromise<{
+        signal?: AbortSignal,
+    ): Promise<{
         items: Array<{
             id: string;
             type: 'SUGGESTION' | 'BUG' | 'OTHER';
@@ -635,7 +680,7 @@ export class AdminService {
          */
         open: number;
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'GET',
             url: '/api/auth/admin/feedback',
             query: {
@@ -646,12 +691,14 @@ export class AdminService {
             errors: {
                 403: `The account is not an admin`,
             },
+            signal,
         });
     }
     /**
      * Mark feedback as fixed, or open it again
      * @param id
      * @param requestBody
+     * @param signal Stops the request
      * @returns void
      * @throws ApiError
      */
@@ -663,8 +710,9 @@ export class AdminService {
              */
             fixed: boolean;
         },
-    ): CancelablePromise<void> {
-        return __request(OpenAPI, {
+        signal?: AbortSignal,
+    ): Promise<void> {
+        return __request({
             method: 'PATCH',
             url: '/api/auth/admin/feedback/{id}',
             path: {
@@ -676,6 +724,7 @@ export class AdminService {
                 403: `The account is not an admin`,
                 404: `No such feedback`,
             },
+            signal,
         });
     }
 }

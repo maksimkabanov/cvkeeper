@@ -1,16 +1,17 @@
 /* Written by generate-client.mjs: do not edit */
 /* eslint-disable */
-import type { CancelablePromise } from '../../core/CancelablePromise';
-import { OpenAPI } from '../../core/OpenAPI';
 import { request as __request } from '../../core/request';
 export class ProfileDraftsService {
     /**
      * New profiles offered to the company
      * An employee gets their own, a manager those that wait for a decision and any they started before they managed the company.
+     * @param signal Stops the request
      * @returns any
      * @throws ApiError
      */
-    public static profileDraftsControllerList(): CancelablePromise<{
+    public static profileDraftsControllerList(
+        signal?: AbortSignal,
+    ): Promise<{
         /**
          * Newest first: own ones, or for a manager those to decide on
          */
@@ -38,15 +39,17 @@ export class ProfileDraftsService {
          */
         limit: number;
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'GET',
             url: '/api/profile-drafts',
+            signal,
         });
     }
     /**
      * Start a profile to offer the company
      * Nobody else sees it until it is sent.
      * @param requestBody
+     * @param signal Stops the request
      * @returns any
      * @throws ApiError
      */
@@ -250,7 +253,8 @@ export class ProfileDraftsService {
              */
             basedOnId?: string;
         },
-    ): CancelablePromise<{
+        signal?: AbortSignal,
+    ): Promise<{
         id: string;
         title: string;
         project: string;
@@ -455,7 +459,7 @@ export class ProfileDraftsService {
          */
         basedOnId: string | null;
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'POST',
             url: '/api/profile-drafts',
             body: requestBody,
@@ -463,17 +467,20 @@ export class ProfileDraftsService {
             errors: {
                 403: `Not an employee, or a manager, who adds profiles at once`,
             },
+            signal,
         });
     }
     /**
      * A draft with its document
      * @param id
+     * @param signal Stops the request
      * @returns any
      * @throws ApiError
      */
     public static profileDraftsControllerFind(
         id: string,
-    ): CancelablePromise<{
+        signal?: AbortSignal,
+    ): Promise<{
         id: string;
         title: string;
         project: string;
@@ -678,7 +685,7 @@ export class ProfileDraftsService {
          */
         basedOnId: string | null;
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'GET',
             url: '/api/profile-drafts/{id}',
             path: {
@@ -687,6 +694,7 @@ export class ProfileDraftsService {
             errors: {
                 404: `No such draft for the user`,
             },
+            signal,
         });
     }
     /**
@@ -694,6 +702,7 @@ export class ProfileDraftsService {
      * One that is sent stays sent, with the new text.
      * @param id
      * @param requestBody
+     * @param signal Stops the request
      * @returns any
      * @throws ApiError
      */
@@ -898,7 +907,8 @@ export class ProfileDraftsService {
              */
             updatedAt: string;
         },
-    ): CancelablePromise<{
+        signal?: AbortSignal,
+    ): Promise<{
         id: string;
         title: string;
         project: string;
@@ -1103,7 +1113,7 @@ export class ProfileDraftsService {
          */
         basedOnId: string | null;
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'PATCH',
             url: '/api/profile-drafts/{id}',
             path: {
@@ -1115,18 +1125,21 @@ export class ProfileDraftsService {
                 403: `Not of a company`,
                 404: `No such draft for the user`,
             },
+            signal,
         });
     }
     /**
      * Delete a draft of the user, sent or not
      * @param id
+     * @param signal Stops the request
      * @returns void
      * @throws ApiError
      */
     public static profileDraftsControllerRemove(
         id: string,
-    ): CancelablePromise<void> {
-        return __request(OpenAPI, {
+        signal?: AbortSignal,
+    ): Promise<void> {
+        return __request({
             method: 'DELETE',
             url: '/api/profile-drafts/{id}',
             path: {
@@ -1136,6 +1149,7 @@ export class ProfileDraftsService {
                 403: `Not of a company`,
                 404: `No such draft for the user`,
             },
+            signal,
         });
     }
     /**
@@ -1143,6 +1157,7 @@ export class ProfileDraftsService {
      * One that is sent already stays as it is.
      * @param id
      * @param requestBody
+     * @param signal Stops the request
      * @returns any
      * @throws ApiError
      */
@@ -1154,7 +1169,8 @@ export class ProfileDraftsService {
              */
             updatedAt: string;
         },
-    ): CancelablePromise<{
+        signal?: AbortSignal,
+    ): Promise<{
         id: string;
         title: string;
         project: string;
@@ -1359,7 +1375,7 @@ export class ProfileDraftsService {
          */
         basedOnId: string | null;
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'POST',
             url: '/api/profile-drafts/{id}/send',
             path: {
@@ -1371,12 +1387,14 @@ export class ProfileDraftsService {
                 403: `Not of a company`,
                 404: `No such draft for the user`,
             },
+            signal,
         });
     }
     /**
      * Take back a draft nobody has decided on
      * @param id
      * @param requestBody
+     * @param signal Stops the request
      * @returns any
      * @throws ApiError
      */
@@ -1388,7 +1406,8 @@ export class ProfileDraftsService {
              */
             updatedAt: string;
         },
-    ): CancelablePromise<{
+        signal?: AbortSignal,
+    ): Promise<{
         id: string;
         title: string;
         project: string;
@@ -1593,7 +1612,7 @@ export class ProfileDraftsService {
          */
         basedOnId: string | null;
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'POST',
             url: '/api/profile-drafts/{id}/withdraw',
             path: {
@@ -1605,6 +1624,7 @@ export class ProfileDraftsService {
                 403: `Not of a company`,
                 404: `No such draft for the user`,
             },
+            signal,
         });
     }
     /**
@@ -1612,6 +1632,7 @@ export class ProfileDraftsService {
      * For a few minutes: ask again while it is on the screen.
      * @param id
      * @param requestBody
+     * @param signal Stops the request
      * @returns any
      * @throws ApiError
      */
@@ -1623,13 +1644,14 @@ export class ProfileDraftsService {
              */
             updatedAt: string;
         },
-    ): CancelablePromise<{
+        signal?: AbortSignal,
+    ): Promise<{
         /**
          * Until then the employee cannot change it. Ask again before, while it is read
          */
         reviewedUntil: string;
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'PUT',
             url: '/api/profile-drafts/{id}/review',
             path: {
@@ -1640,29 +1662,34 @@ export class ProfileDraftsService {
             errors: {
                 403: `Only managers review`,
             },
+            signal,
         });
     }
     /**
      * Let the employee change it again
      * @param id
+     * @param signal Stops the request
      * @returns void
      * @throws ApiError
      */
     public static profileDraftsControllerStopReview(
         id: string,
-    ): CancelablePromise<void> {
-        return __request(OpenAPI, {
+        signal?: AbortSignal,
+    ): Promise<void> {
+        return __request({
             method: 'DELETE',
             url: '/api/profile-drafts/{id}/review',
             path: {
                 'id': id,
             },
+            signal,
         });
     }
     /**
      * Make a profile of a draft, or refuse it
      * @param id
      * @param requestBody
+     * @param signal Stops the request
      * @returns any
      * @throws ApiError
      */
@@ -1682,13 +1709,14 @@ export class ProfileDraftsService {
              */
             comment?: string;
         },
-    ): CancelablePromise<{
+        signal?: AbortSignal,
+    ): Promise<{
         /**
          * The profile made of an accepted one
          */
         profileId?: string;
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'POST',
             url: '/api/profile-drafts/{id}/decision',
             path: {
@@ -1699,6 +1727,7 @@ export class ProfileDraftsService {
             errors: {
                 403: `Not a manager, or the company has no room for a profile`,
             },
+            signal,
         });
     }
 }

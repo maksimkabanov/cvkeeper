@@ -1,12 +1,11 @@
 /* Written by generate-client.mjs: do not edit */
 /* eslint-disable */
-import type { CancelablePromise } from '../../core/CancelablePromise';
-import { OpenAPI } from '../../core/OpenAPI';
 import { request as __request } from '../../core/request';
 export class AuthService {
     /**
      * User authentication
      * @param requestBody
+     * @param signal Stops the request
      * @returns any Successfully authenticated
      * @throws ApiError
      */
@@ -25,7 +24,8 @@ export class AuthService {
              */
             rememberMe?: boolean;
         },
-    ): CancelablePromise<{
+        signal?: AbortSignal,
+    ): Promise<{
         user: {
             id: string;
             name: string;
@@ -35,7 +35,7 @@ export class AuthService {
             updatedAt: string;
         };
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'POST',
             url: '/api/auth/login',
             body: requestBody,
@@ -48,44 +48,54 @@ export class AuthService {
                 500: `Internal Server Error`,
                 503: `Email is not verified and all email codes of the day are sent (\`SERVICE_LIMIT_REACHED\`)`,
             },
+            signal,
         });
     }
     /**
      * Public settings of the sign-up captcha
+     * @param signal Stops the request
      * @returns any
      * @throws ApiError
      */
-    public static authControllerCaptchaConfig(): CancelablePromise<{
+    public static authControllerCaptchaConfig(
+        signal?: AbortSignal,
+    ): Promise<{
         /**
          * Cloudflare Turnstile site key; null when the captcha is off
          */
         siteKey: string | null;
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'GET',
             url: '/api/auth/captcha',
+            signal,
         });
     }
     /**
      * Ways to sign in besides the email and password
+     * @param signal Stops the request
      * @returns any
      * @throws ApiError
      */
-    public static authControllerSignInOptions(): CancelablePromise<{
+    public static authControllerSignInOptions(
+        signal?: AbortSignal,
+    ): Promise<{
         /**
          * Whether the browser can open `/api/auth/google` to sign in, or sign up, with Google
          */
         google: boolean;
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'GET',
             url: '/api/auth/sign-in-options',
+            signal,
         });
     }
     /**
      * User registration
      * Creates an account and emails a verification code. Sign-in happens on verify-email.
      * @param requestBody
+     * @param signal Stops the request
      * @returns any User registered, verification code sent
      * @throws ApiError
      */
@@ -102,7 +112,8 @@ export class AuthService {
              */
             captchaToken?: string;
         },
-    ): CancelablePromise<{
+        signal?: AbortSignal,
+    ): Promise<{
         /**
          * Where the verification code was sent
          */
@@ -112,7 +123,7 @@ export class AuthService {
          */
         checkSpam: boolean;
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'POST',
             url: '/api/auth/register',
             body: requestBody,
@@ -123,11 +134,13 @@ export class AuthService {
                 429: `Too many requests from this IP; try again in a minute`,
                 503: `All email codes of the day are sent (\`SERVICE_LIMIT_REACHED\`)`,
             },
+            signal,
         });
     }
     /**
      * Confirm the email with a code and sign in
      * @param requestBody
+     * @param signal Stops the request
      * @returns any Signed in
      * @throws ApiError
      */
@@ -143,7 +156,8 @@ export class AuthService {
              */
             rememberMe?: boolean;
         },
-    ): CancelablePromise<{
+        signal?: AbortSignal,
+    ): Promise<{
         user: {
             id: string;
             name: string;
@@ -153,7 +167,7 @@ export class AuthService {
             updatedAt: string;
         };
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'POST',
             url: '/api/auth/verify-email',
             body: requestBody,
@@ -162,12 +176,14 @@ export class AuthService {
                 400: `Invalid or expired code`,
                 429: `Too many requests from this IP; try again in a minute`,
             },
+            signal,
         });
     }
     /**
      * Send a new email verification code
      * Always answers success, whether or not the account exists. At most one code a minute and ten a day.
      * @param requestBody
+     * @param signal Stops the request
      * @returns any
      * @throws ApiError
      */
@@ -175,14 +191,15 @@ export class AuthService {
         requestBody: {
             email: string;
         },
-    ): CancelablePromise<{
+        signal?: AbortSignal,
+    ): Promise<{
         success: boolean;
         /**
          * The code went, or may still go, through our own mail server: tell the user to look in the spam folder
          */
         checkSpam: boolean;
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'POST',
             url: '/api/auth/resend-verification',
             body: requestBody,
@@ -191,12 +208,14 @@ export class AuthService {
                 429: `Too many requests from this IP; try again in a minute`,
                 503: `All email codes of the day are sent (\`SERVICE_LIMIT_REACHED\`)`,
             },
+            signal,
         });
     }
     /**
      * Send a password reset code
      * Always answers success, whether or not the account exists. At most one code a minute and ten a day.
      * @param requestBody
+     * @param signal Stops the request
      * @returns any
      * @throws ApiError
      */
@@ -204,14 +223,15 @@ export class AuthService {
         requestBody: {
             email: string;
         },
-    ): CancelablePromise<{
+        signal?: AbortSignal,
+    ): Promise<{
         success: boolean;
         /**
          * The code went, or may still go, through our own mail server: tell the user to look in the spam folder
          */
         checkSpam: boolean;
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'POST',
             url: '/api/auth/forgot-password',
             body: requestBody,
@@ -220,12 +240,14 @@ export class AuthService {
                 429: `Too many requests from this IP; try again in a minute`,
                 503: `All email codes of the day are sent (\`SERVICE_LIMIT_REACHED\`)`,
             },
+            signal,
         });
     }
     /**
      * Set a new password with a reset code
      * Signs the user out on every device.
      * @param requestBody
+     * @param signal Stops the request
      * @returns any
      * @throws ApiError
      */
@@ -241,10 +263,11 @@ export class AuthService {
              */
             password: string;
         },
-    ): CancelablePromise<{
+        signal?: AbortSignal,
+    ): Promise<{
         success: boolean;
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'POST',
             url: '/api/auth/reset-password',
             body: requestBody,
@@ -253,23 +276,29 @@ export class AuthService {
                 400: `Invalid or expired code`,
                 429: `Too many requests from this IP; try again in a minute`,
             },
+            signal,
         });
     }
     /**
      * User logout
+     * @param signal Stops the request
      * @returns any
      * @throws ApiError
      */
-    public static authControllerLogout(): CancelablePromise<any> {
-        return __request(OpenAPI, {
+    public static authControllerLogout(
+        signal?: AbortSignal,
+    ): Promise<any> {
+        return __request({
             method: 'POST',
             url: '/api/auth/logout',
+            signal,
         });
     }
     /**
      * Set a new password, confirmed with the current one
      * Signs the user out on every other device and sets new cookies on this one.
      * @param requestBody
+     * @param signal Stops the request
      * @returns any Password changed, new cookies set
      * @throws ApiError
      */
@@ -284,7 +313,8 @@ export class AuthService {
              */
             newPassword: string;
         },
-    ): CancelablePromise<{
+        signal?: AbortSignal,
+    ): Promise<{
         user: {
             id: string;
             name: string;
@@ -294,7 +324,7 @@ export class AuthService {
             updatedAt: string;
         };
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'POST',
             url: '/api/auth/change-password',
             body: requestBody,
@@ -304,12 +334,14 @@ export class AuthService {
                 403: `Wrong current password`,
                 429: `Too many requests from this IP; try again in a minute`,
             },
+            signal,
         });
     }
     /**
      * Stop signing in to the account with Google
      * Signs the user out on every other device and sets new cookies on this one. An account without a password sets one first.
      * @param requestBody
+     * @param signal Stops the request
      * @returns any Disconnected, new cookies set
      * @throws ApiError
      */
@@ -320,7 +352,8 @@ export class AuthService {
              */
             currentPassword: string;
         },
-    ): CancelablePromise<{
+        signal?: AbortSignal,
+    ): Promise<{
         user: {
             id: string;
             name: string;
@@ -330,7 +363,7 @@ export class AuthService {
             updatedAt: string;
         };
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'POST',
             url: '/api/auth/disconnect-google',
             body: requestBody,
@@ -340,12 +373,14 @@ export class AuthService {
                 403: `Wrong current password`,
                 429: `Too many requests from this IP; try again in a minute`,
             },
+            signal,
         });
     }
     /**
      * Send a code to a new email of the account
      * The email changes only with confirm-email-change, at most once in 30 days. At most one code a minute and ten a day.
      * @param requestBody
+     * @param signal Stops the request
      * @returns any
      * @throws ApiError
      */
@@ -360,14 +395,15 @@ export class AuthService {
              */
             currentPassword: string;
         },
-    ): CancelablePromise<{
+        signal?: AbortSignal,
+    ): Promise<{
         success: boolean;
         /**
          * The code went, or may still go, through our own mail server: tell the user to look in the spam folder
          */
         checkSpam: boolean;
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'POST',
             url: '/api/auth/change-email',
             body: requestBody,
@@ -382,12 +418,14 @@ export class AuthService {
                 Too many requests from this IP; try again in a minute`,
                 503: `All email codes of the day are sent (\`SERVICE_LIMIT_REACHED\`)`,
             },
+            signal,
         });
     }
     /**
      * Change the email with the code sent to the new one
      * Signs the user out on every other device and sets new cookies on this one.
      * @param requestBody
+     * @param signal Stops the request
      * @returns any Email changed, new cookies set
      * @throws ApiError
      */
@@ -398,7 +436,8 @@ export class AuthService {
              */
             code: string;
         },
-    ): CancelablePromise<{
+        signal?: AbortSignal,
+    ): Promise<{
         user: {
             id: string;
             name: string;
@@ -408,7 +447,7 @@ export class AuthService {
             updatedAt: string;
         };
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'POST',
             url: '/api/auth/confirm-email-change',
             body: requestBody,
@@ -422,12 +461,14 @@ export class AuthService {
 
                 Too many requests from this IP; try again in a minute`,
             },
+            signal,
         });
     }
     /**
      * Delete the account and all data of the user
      * Takes effect at once and cannot be undone. Signs the user out on every device.
      * @param requestBody
+     * @param signal Stops the request
      * @returns any
      * @throws ApiError
      */
@@ -438,10 +479,11 @@ export class AuthService {
              */
             password: string;
         },
-    ): CancelablePromise<{
+        signal?: AbortSignal,
+    ): Promise<{
         success: boolean;
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'POST',
             url: '/api/auth/delete-account',
             body: requestBody,
@@ -451,14 +493,18 @@ export class AuthService {
                 403: `Wrong password, or the account belongs to a company (\`COMPANY_ACCOUNT\`), which alone may delete it`,
                 429: `Too many requests from this IP; try again in a minute`,
             },
+            signal,
         });
     }
     /**
      * Rotate the refresh token and issue a new access token
+     * @param signal Stops the request
      * @returns any New cookies set
      * @throws ApiError
      */
-    public static authControllerRefresh(): CancelablePromise<{
+    public static authControllerRefresh(
+        signal?: AbortSignal,
+    ): Promise<{
         user: {
             id: string;
             name: string;
@@ -468,20 +514,24 @@ export class AuthService {
             updatedAt: string;
         };
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'POST',
             url: '/api/auth/refresh',
             errors: {
                 401: `Invalid or expired refresh token`,
             },
+            signal,
         });
     }
     /**
      * The account of the session
+     * @param signal Stops the request
      * @returns any
      * @throws ApiError
      */
-    public static authControllerMe(): CancelablePromise<{
+    public static authControllerMe(
+        signal?: AbortSignal,
+    ): Promise<{
         id: string;
         name: string;
         emailVerified?: string;
@@ -519,18 +569,20 @@ export class AuthService {
             endsAt: string | null;
         }>;
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'GET',
             url: '/api/auth/me',
             errors: {
                 401: `Not signed in`,
             },
+            signal,
         });
     }
     /**
      * The person has read about a plan they were given
      * `newPlans` of the account names it no more.
      * @param requestBody
+     * @param signal Stops the request
      * @returns void
      * @throws ApiError
      */
@@ -542,8 +594,9 @@ export class AuthService {
              */
             endsAt: string | null;
         },
-    ): CancelablePromise<void> {
-        return __request(OpenAPI, {
+        signal?: AbortSignal,
+    ): Promise<void> {
+        return __request({
             method: 'POST',
             url: '/api/auth/seen-plan',
             body: requestBody,
@@ -552,14 +605,18 @@ export class AuthService {
                 401: `Not signed in`,
                 404: `The account is deleted`,
             },
+            signal,
         });
     }
     /**
      * The paid plans, and which of them the user has asked for
+     * @param signal Stops the request
      * @returns any
      * @throws ApiError
      */
-    public static authControllerPlanOffers(): CancelablePromise<{
+    public static authControllerPlanOffers(
+        signal?: AbortSignal,
+    ): Promise<{
         plans: Array<{
             plan: 'PLUS' | 'AI' | 'COMPANY_25' | 'COMPANY_100' | 'COMPANY_300';
             /**
@@ -594,18 +651,20 @@ export class AuthService {
             requestedAt: string | null;
         }>;
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'GET',
             url: '/api/auth/plan-requests',
             errors: {
                 401: `Not signed in`,
             },
+            signal,
         });
     }
     /**
      * Ask for a paid plan
      * No plan is on sale yet: this charges nothing and changes no limit. Asking for the same plan again changes nothing.
      * @param requestBody
+     * @param signal Stops the request
      * @returns any
      * @throws ApiError
      */
@@ -617,7 +676,8 @@ export class AuthService {
              */
             source: 'PROFILES' | 'PARSES' | 'PRINTS' | 'ACCOUNT' | 'EMPLOYEES' | 'MANAGERS';
         },
-    ): CancelablePromise<{
+        signal?: AbortSignal,
+    ): Promise<{
         plans: Array<{
             plan: 'PLUS' | 'AI' | 'COMPANY_25' | 'COMPANY_100' | 'COMPANY_300';
             /**
@@ -652,7 +712,7 @@ export class AuthService {
             requestedAt: string | null;
         }>;
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'POST',
             url: '/api/auth/plan-requests',
             body: requestBody,
@@ -662,12 +722,14 @@ export class AuthService {
                 409: `A plan of a company, and the account has none`,
                 503: `Not kept; try again`,
             },
+            signal,
         });
     }
     /**
      * Write to the people who make CVKeeper
      * Signed-in users only, a few times a day, so that bots cannot flood it.
      * @param requestBody
+     * @param signal Stops the request
      * @returns void
      * @throws ApiError
      */
@@ -682,8 +744,9 @@ export class AuthService {
             viewport: string;
             version: string;
         },
-    ): CancelablePromise<void> {
-        return __request(OpenAPI, {
+        signal?: AbortSignal,
+    ): Promise<void> {
+        return __request({
             method: 'POST',
             url: '/api/auth/feedback',
             body: requestBody,
@@ -692,18 +755,21 @@ export class AuthService {
                 401: `Not signed in`,
                 429: `The daily limit of the account is reached`,
             },
+            signal,
         });
     }
     /**
      * What an invitation to a plan offers
      * For anyone with its link, signed in or not.
      * @param code
+     * @param signal Stops the request
      * @returns any
      * @throws ApiError
      */
     public static planInvitationsControllerPlanInvitation(
         code: string,
-    ): CancelablePromise<{
+        signal?: AbortSignal,
+    ): Promise<{
         plan: 'PLUS' | 'AI' | 'COMPANY_25' | 'COMPANY_100' | 'COMPANY_300';
         duration: {
             count: number;
@@ -718,7 +784,7 @@ export class AuthService {
          */
         open: boolean;
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'GET',
             url: '/api/auth/plan-invitations/{code}',
             path: {
@@ -728,25 +794,28 @@ export class AuthService {
                 404: `No such invitation`,
                 429: `Too many requests from this IP; try again in a minute`,
             },
+            signal,
         });
     }
     /**
      * Accept an invitation to a plan
      * Once per person. Its time is added to what the account has: no plan gets shorter or lower. A plan of a company is accepted by its owner, or by a person without a company, who may make one then.
      * @param code
+     * @param signal Stops the request
      * @returns any The plans the account has now
      * @throws ApiError
      */
     public static planInvitationsControllerAcceptPlanInvitation(
         code: string,
-    ): CancelablePromise<Array<{
+        signal?: AbortSignal,
+    ): Promise<Array<{
         plan: 'PLUS' | 'AI' | 'COMPANY_25' | 'COMPANY_100' | 'COMPANY_300';
         /**
          * null when it has no end
          */
         endsAt: string | null;
     }>> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'POST',
             url: '/api/auth/plan-invitations/{code}/accept',
             path: {
@@ -758,12 +827,14 @@ export class AuthService {
                 410: `The invitation is closed`,
                 503: `Not accepted; try again`,
             },
+            signal,
         });
     }
     /**
      * Ask for a plan of a company
      * Without an account. It makes none and charges nothing: we answer by email.
      * @param requestBody
+     * @param signal Stops the request
      * @returns void
      * @throws ApiError
      */
@@ -791,8 +862,9 @@ export class AuthService {
              */
             captchaToken?: string;
         },
-    ): CancelablePromise<void> {
-        return __request(OpenAPI, {
+        signal?: AbortSignal,
+    ): Promise<void> {
+        return __request({
             method: 'POST',
             url: '/api/auth/business-requests',
             body: requestBody,
@@ -803,14 +875,18 @@ export class AuthService {
                 429: `Too many requests from this IP; try again in a minute`,
                 503: `All requests of the day are taken (\`SERVICE_LIMIT_REACHED\`)`,
             },
+            signal,
         });
     }
     /**
      * The accounts of the employees of the company the user owns, and open invitations
+     * @param signal Stops the request
      * @returns any
      * @throws ApiError
      */
-    public static companyAccountsControllerList(): CancelablePromise<{
+    public static companyAccountsControllerList(
+        signal?: AbortSignal,
+    ): Promise<{
         accounts: Array<{
             /**
              * The employee it is for, as in `api`
@@ -831,22 +907,25 @@ export class AuthService {
             expiresAt: string;
         }>;
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'GET',
             url: '/api/auth/company/accounts',
+            signal,
         });
     }
     /**
      * Stop the account of an employee
      * Signs the person out everywhere and lets nobody sign in. Their profiles stay. Safe to repeat.
      * @param employeeId
+     * @param signal Stops the request
      * @returns void
      * @throws ApiError
      */
     public static companyAccountsControllerDeactivate(
         employeeId: string,
-    ): CancelablePromise<void> {
-        return __request(OpenAPI, {
+        signal?: AbortSignal,
+    ): Promise<void> {
+        return __request({
             method: 'POST',
             url: '/api/auth/company/accounts/{employeeId}/deactivate',
             path: {
@@ -856,19 +935,22 @@ export class AuthService {
                 404: `No such account`,
                 503: `Not stopped; try again`,
             },
+            signal,
         });
     }
     /**
      * Delete the account of an employee, the employee and all profiles
      * It cannot be undone. The email is free again.
      * @param employeeId
+     * @param signal Stops the request
      * @returns void
      * @throws ApiError
      */
     public static companyAccountsControllerDelete(
         employeeId: string,
-    ): CancelablePromise<void> {
-        return __request(OpenAPI, {
+        signal?: AbortSignal,
+    ): Promise<void> {
+        return __request({
             method: 'DELETE',
             url: '/api/auth/company/accounts/{employeeId}',
             path: {
@@ -877,12 +959,14 @@ export class AuthService {
             errors: {
                 404: `No such account`,
             },
+            signal,
         });
     }
     /**
      * Invite an employee of the company the user owns, by email
      * The link works once and for 7 days; the last one of the employee stops working. It makes an account, or lets a stopped one in again.
      * @param requestBody
+     * @param signal Stops the request
      * @returns void
      * @throws ApiError
      */
@@ -894,8 +978,9 @@ export class AuthService {
             employeeId: string;
             email: string;
         },
-    ): CancelablePromise<void> {
-        return __request(OpenAPI, {
+        signal?: AbortSignal,
+    ): Promise<void> {
+        return __request({
             method: 'POST',
             url: '/api/auth/company/invitations',
             body: requestBody,
@@ -904,30 +989,35 @@ export class AuthService {
                 404: `No such employee`,
                 429: `Over a limit of the day; without \`code\`, the employee got one within a minute`,
             },
+            signal,
         });
     }
     /**
      * Cancel the invitation of an employee
      * Safe to repeat.
      * @param employeeId
+     * @param signal Stops the request
      * @returns void
      * @throws ApiError
      */
     public static companyInvitationsControllerCancel(
         employeeId: string,
-    ): CancelablePromise<void> {
-        return __request(OpenAPI, {
+        signal?: AbortSignal,
+    ): Promise<void> {
+        return __request({
             method: 'DELETE',
             url: '/api/auth/company/invitations/{employeeId}',
             path: {
                 'employeeId': employeeId,
             },
+            signal,
         });
     }
     /**
      * Which company invites, and whom
      * For the person who got the link, signed in or not.
      * @param requestBody
+     * @param signal Stops the request
      * @returns any
      * @throws ApiError
      */
@@ -938,7 +1028,8 @@ export class AuthService {
              */
             code: string;
         },
-    ): CancelablePromise<{
+        signal?: AbortSignal,
+    ): Promise<{
         companyName: string;
         /**
          * The name the company gave the person
@@ -954,7 +1045,7 @@ export class AuthService {
          */
         returning: boolean;
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'POST',
             url: '/api/auth/company-invitations/find',
             body: requestBody,
@@ -964,12 +1055,14 @@ export class AuthService {
                 410: `Used, cancelled or too old`,
                 429: `Too many requests from this IP; try again in a minute`,
             },
+            signal,
         });
     }
     /**
      * Accept an invitation to an account of a company
      * Makes the account, which belongs to the company, and signs in to it.
      * @param requestBody
+     * @param signal Stops the request
      * @returns any
      * @throws ApiError
      */
@@ -985,7 +1078,8 @@ export class AuthService {
             password: string;
             rememberMe?: boolean;
         },
-    ): CancelablePromise<{
+        signal?: AbortSignal,
+    ): Promise<{
         user: {
             id: string;
             name: string;
@@ -995,7 +1089,7 @@ export class AuthService {
             updatedAt: string;
         };
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'POST',
             url: '/api/auth/company-invitations/accept',
             body: requestBody,
@@ -1006,6 +1100,7 @@ export class AuthService {
                 429: `Too many requests from this IP; try again in a minute`,
                 503: `Not accepted; try again`,
             },
+            signal,
         });
     }
 }

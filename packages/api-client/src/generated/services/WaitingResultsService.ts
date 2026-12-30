@@ -1,15 +1,16 @@
 /* Written by generate-client.mjs: do not edit */
 /* eslint-disable */
-import type { CancelablePromise } from '../../core/CancelablePromise';
-import { OpenAPI } from '../../core/OpenAPI';
 import { request as __request } from '../../core/request';
 export class WaitingResultsService {
     /**
      * What is being done for the user, or is done and waits for them
+     * @param signal Stops the request
      * @returns any
      * @throws ApiError
      */
-    public static waitingResultsControllerFind(): CancelablePromise<{
+    public static waitingResultsControllerFind(
+        signal?: AbortSignal,
+    ): Promise<{
         /**
          * The file of the user that is read, or waits to be saved
          */
@@ -65,15 +66,17 @@ export class WaitingResultsService {
             failed: number;
         };
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'GET',
             url: '/api/waiting-results',
+            signal,
         });
     }
     /**
      * Tell no more about requests for edits or letters that are over
      * The results stay with their profiles. Unknown ids are ignored
      * @param requestBody
+     * @param signal Stops the request
      * @returns void
      * @throws ApiError
      */
@@ -81,12 +84,14 @@ export class WaitingResultsService {
         requestBody: {
             ids: Array<string>;
         },
-    ): CancelablePromise<void> {
-        return __request(OpenAPI, {
+        signal?: AbortSignal,
+    ): Promise<void> {
+        return __request({
             method: 'POST',
             url: '/api/waiting-results/seen',
             body: requestBody,
             mediaType: 'application/json',
+            signal,
         });
     }
 }

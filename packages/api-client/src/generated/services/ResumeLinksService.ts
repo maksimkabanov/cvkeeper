@@ -1,13 +1,12 @@
 /* Written by generate-client.mjs: do not edit */
 /* eslint-disable */
-import type { CancelablePromise } from '../../core/CancelablePromise';
-import { OpenAPI } from '../../core/OpenAPI';
 import { request as __request } from '../../core/request';
 export class ResumeLinksService {
     /**
      * Share a profile as a resume by a link
      * Readers see the profile as it was last saved, without the hidden parts.
      * @param requestBody
+     * @param signal Stops the request
      * @returns any
      * @throws ApiError
      */
@@ -76,7 +75,8 @@ export class ResumeLinksService {
              */
             followsProfile?: boolean;
         },
-    ): CancelablePromise<{
+        signal?: AbortSignal,
+    ): Promise<{
         id: string;
         /**
          * false for a link another manager of the company made
@@ -154,7 +154,7 @@ export class ResumeLinksService {
         createdAt: string;
         updatedAt: string;
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'POST',
             url: '/api/resume-links',
             body: requestBody,
@@ -163,6 +163,7 @@ export class ResumeLinksService {
                 400: `Invalid body, an unknown template, or profile data of another user`,
                 403: `The user has as many links as they may have, or is stopped from sharing (\`code\` is \`SHARING_BLOCKED\`)`,
             },
+            signal,
         });
     }
     /**
@@ -170,13 +171,15 @@ export class ResumeLinksService {
      * A manager of a company gets, changes and closes those of all its profiles.
      * @param cursor `nextCursor` of the previous page; omit for the first page
      * @param limit Most items to return
+     * @param signal Stops the request
      * @returns any
      * @throws ApiError
      */
     public static resumeLinksControllerFindPage(
         cursor?: string,
         limit: number = 50,
-    ): CancelablePromise<{
+        signal?: AbortSignal,
+    ): Promise<{
         items: Array<{
             id: string;
             /**
@@ -264,7 +267,7 @@ export class ResumeLinksService {
          */
         blocked: boolean;
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'GET',
             url: '/api/resume-links',
             query: {
@@ -274,12 +277,14 @@ export class ResumeLinksService {
             errors: {
                 400: `Invalid limit or cursor`,
             },
+            signal,
         });
     }
     /**
      * Change who may read a resume and how it looks
      * @param id
      * @param requestBody
+     * @param signal Stops the request
      * @returns any
      * @throws ApiError
      */
@@ -353,7 +358,8 @@ export class ResumeLinksService {
              */
             followsProfile?: boolean;
         },
-    ): CancelablePromise<{
+        signal?: AbortSignal,
+    ): Promise<{
         id: string;
         /**
          * false for a link another manager of the company made
@@ -431,7 +437,7 @@ export class ResumeLinksService {
         createdAt: string;
         updatedAt: string;
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'PATCH',
             url: '/api/resume-links/{id}',
             path: {
@@ -444,18 +450,21 @@ export class ResumeLinksService {
                 403: `The user is stopped from sharing (\`SHARING_BLOCKED\`), and a colleague made the link`,
                 404: `Link not found`,
             },
+            signal,
         });
     }
     /**
      * Close a link for good
      * @param id
+     * @param signal Stops the request
      * @returns void
      * @throws ApiError
      */
     public static resumeLinksControllerRemove(
         id: string,
-    ): CancelablePromise<void> {
-        return __request(OpenAPI, {
+        signal?: AbortSignal,
+    ): Promise<void> {
+        return __request({
             method: 'DELETE',
             url: '/api/resume-links/{id}',
             path: {
@@ -464,6 +473,7 @@ export class ResumeLinksService {
             errors: {
                 404: `Link not found`,
             },
+            signal,
         });
     }
 }

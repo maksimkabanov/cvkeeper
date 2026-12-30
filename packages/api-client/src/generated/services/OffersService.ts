@@ -1,20 +1,20 @@
 /* Written by generate-client.mjs: do not edit */
 /* eslint-disable */
-import type { CancelablePromise } from '../../core/CancelablePromise';
-import { OpenAPI } from '../../core/OpenAPI';
 import { request as __request } from '../../core/request';
 export class OffersService {
     /**
      * Offers of the company, the latest change first
      * @param limit Most items to return
      * @param cursor `nextCursor` of the previous page; omit for the first page
+     * @param signal Stops the request
      * @returns any
      * @throws ApiError
      */
     public static offersControllerFindPage(
         limit: number = 50,
         cursor?: string,
-    ): CancelablePromise<{
+        signal?: AbortSignal,
+    ): Promise<{
         items: Array<{
             id: string;
             /**
@@ -45,7 +45,7 @@ export class OffersService {
          */
         limit: number;
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'GET',
             url: '/api/company/offers',
             query: {
@@ -56,11 +56,13 @@ export class OffersService {
                 400: `Invalid limit or cursor`,
                 403: `The user manages no company`,
             },
+            signal,
         });
     }
     /**
      * Start an offer; clients do not see it yet
      * @param requestBody
+     * @param signal Stops the request
      * @returns any
      * @throws ApiError
      */
@@ -134,7 +136,8 @@ export class OffersService {
                 language?: 'en' | 'es' | 'ru';
             };
         },
-    ): CancelablePromise<{
+        signal?: AbortSignal,
+    ): Promise<{
         id: string;
         /**
          * The secret part of the address of the page
@@ -231,7 +234,7 @@ export class OffersService {
             profileChanged: boolean;
         }>;
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'POST',
             url: '/api/company/offers',
             body: requestBody,
@@ -240,17 +243,20 @@ export class OffersService {
                 400: `Invalid body or template`,
                 403: `The user manages no company or is stopped from sharing (\`SHARING_BLOCKED\`), or the company has as many offers as it may have`,
             },
+            signal,
         });
     }
     /**
      * An offer with its people
      * @param id
+     * @param signal Stops the request
      * @returns any
      * @throws ApiError
      */
     public static offersControllerFindOne(
         id: string,
-    ): CancelablePromise<{
+        signal?: AbortSignal,
+    ): Promise<{
         id: string;
         /**
          * The secret part of the address of the page
@@ -347,7 +353,7 @@ export class OffersService {
             profileChanged: boolean;
         }>;
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'GET',
             url: '/api/company/offers/{id}',
             path: {
@@ -356,12 +362,14 @@ export class OffersService {
             errors: {
                 404: `Offer not found`,
             },
+            signal,
         });
     }
     /**
      * Change, open or close an offer
      * @param id
      * @param requestBody
+     * @param signal Stops the request
      * @returns any
      * @throws ApiError
      */
@@ -444,7 +452,8 @@ export class OffersService {
              */
             order?: Array<string>;
         },
-    ): CancelablePromise<{
+        signal?: AbortSignal,
+    ): Promise<{
         id: string;
         /**
          * The secret part of the address of the page
@@ -541,7 +550,7 @@ export class OffersService {
             profileChanged: boolean;
         }>;
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'PATCH',
             url: '/api/company/offers/{id}',
             path: {
@@ -555,18 +564,21 @@ export class OffersService {
                 404: `Offer not found`,
                 409: `Opened without people (\`OFFER_EMPTY\`), or \`order\` does not name them all`,
             },
+            signal,
         });
     }
     /**
      * Delete an offer; its address never works again
      * @param id
+     * @param signal Stops the request
      * @returns void
      * @throws ApiError
      */
     public static offersControllerRemove(
         id: string,
-    ): CancelablePromise<void> {
-        return __request(OpenAPI, {
+        signal?: AbortSignal,
+    ): Promise<void> {
+        return __request({
             method: 'DELETE',
             url: '/api/company/offers/{id}',
             path: {
@@ -575,6 +587,7 @@ export class OffersService {
             errors: {
                 404: `Offer not found`,
             },
+            signal,
         });
     }
     /**
@@ -582,6 +595,7 @@ export class OffersService {
      * It keeps a copy of each profile as saved now: later changes of a profile do not reach the client by themselves.
      * @param id
      * @param requestBody
+     * @param signal Stops the request
      * @returns any
      * @throws ApiError
      */
@@ -593,7 +607,8 @@ export class OffersService {
              */
             profileDataIds: Array<string>;
         },
-    ): CancelablePromise<{
+        signal?: AbortSignal,
+    ): Promise<{
         id: string;
         /**
          * The secret part of the address of the page
@@ -690,7 +705,7 @@ export class OffersService {
             profileChanged: boolean;
         }>;
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'POST',
             url: '/api/company/offers/{id}/people',
             path: {
@@ -703,6 +718,7 @@ export class OffersService {
                 404: `Offer not found`,
                 409: `Too many people (\`OFFER_FULL\`), or no room for more resumes in all offers (\`OFFERS_TOO_LARGE\`)`,
             },
+            signal,
         });
     }
     /**
@@ -710,6 +726,7 @@ export class OffersService {
      * @param id
      * @param personId
      * @param requestBody
+     * @param signal Stops the request
      * @returns any
      * @throws ApiError
      */
@@ -744,7 +761,8 @@ export class OffersService {
              */
             renewResume?: boolean;
         },
-    ): CancelablePromise<{
+        signal?: AbortSignal,
+    ): Promise<{
         id: string;
         /**
          * The secret part of the address of the page
@@ -841,7 +859,7 @@ export class OffersService {
             profileChanged: boolean;
         }>;
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'PATCH',
             url: '/api/company/offers/{id}/people/{personId}',
             path: {
@@ -854,19 +872,22 @@ export class OffersService {
                 404: `Offer or person not found`,
                 409: `No room for more resumes in all offers (\`OFFERS_TOO_LARGE\`)`,
             },
+            signal,
         });
     }
     /**
      * Take a person out of an offer
      * @param id
      * @param personId
+     * @param signal Stops the request
      * @returns any
      * @throws ApiError
      */
     public static offersControllerRemovePerson(
         id: string,
         personId: string,
-    ): CancelablePromise<{
+        signal?: AbortSignal,
+    ): Promise<{
         id: string;
         /**
          * The secret part of the address of the page
@@ -963,7 +984,7 @@ export class OffersService {
             profileChanged: boolean;
         }>;
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'DELETE',
             url: '/api/company/offers/{id}/people/{personId}',
             path: {
@@ -974,6 +995,7 @@ export class OffersService {
                 404: `Offer or person not found`,
                 409: `The last person of an open offer (\`OFFER_EMPTY\`)`,
             },
+            signal,
         });
     }
 }

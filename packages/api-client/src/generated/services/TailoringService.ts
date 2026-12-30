@@ -1,18 +1,18 @@
 /* Written by generate-client.mjs: do not edit */
 /* eslint-disable */
-import type { CancelablePromise } from '../../core/CancelablePromise';
-import { OpenAPI } from '../../core/OpenAPI';
 import { request as __request } from '../../core/request';
 export class TailoringService {
     /**
      * Whether the user may tailor a profile, and how the last one goes
      * @param profileId
+     * @param signal Stops the request
      * @returns any
      * @throws ApiError
      */
     public static tailoringControllerStatus(
         profileId: string,
-    ): CancelablePromise<{
+        signal?: AbortSignal,
+    ): Promise<{
         /**
          * False when tailoring is switched off, or the company of an employee does not offer it
          */
@@ -71,17 +71,19 @@ export class TailoringService {
             problem?: 'NOT_A_VACANCY' | 'TOO_LONG' | 'REFUSED' | 'FAILED';
         };
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'GET',
             url: '/api/tailorings',
             query: {
                 'profileId': profileId,
             },
+            signal,
         });
     }
     /**
      * Ask for edits of a profile for a vacancy
      * @param requestBody
+     * @param signal Stops the request
      * @returns any Accepted: ask for the status until `job` is over. Earlier edits for this profile are gone
      * @throws ApiError
      */
@@ -105,7 +107,8 @@ export class TailoringService {
              */
             updatedAt: string;
         },
-    ): CancelablePromise<{
+        signal?: AbortSignal,
+    ): Promise<{
         /**
          * False when tailoring is switched off, or the company of an employee does not offer it
          */
@@ -164,7 +167,7 @@ export class TailoringService {
             problem?: 'NOT_A_VACANCY' | 'TOO_LONG' | 'REFUSED' | 'FAILED';
         };
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'POST',
             url: '/api/tailorings',
             body: requestBody,
@@ -175,17 +178,20 @@ export class TailoringService {
                 409: `The profile was saved since, or another vacancy of the user is being read`,
                 503: `Switched off, or the requests of the day are used up (\`SERVICE_LIMIT_REACHED\`)`,
             },
+            signal,
         });
     }
     /**
      * The suggested edits
      * @param id
+     * @param signal Stops the request
      * @returns any
      * @throws ApiError
      */
     public static tailoringControllerResult(
         id: string,
-    ): CancelablePromise<{
+        signal?: AbortSignal,
+    ): Promise<{
         /**
          * `updatedAt` of the profile the edits were made for
          */
@@ -275,7 +281,7 @@ export class TailoringService {
             profileUpdatedAt?: string;
         };
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'GET',
             url: '/api/tailorings/{id}',
             path: {
@@ -284,18 +290,21 @@ export class TailoringService {
             errors: {
                 404: `No edits with this id`,
             },
+            signal,
         });
     }
     /**
      * Forget a request that is over, with its edits
      * @param id
+     * @param signal Stops the request
      * @returns void
      * @throws ApiError
      */
     public static tailoringControllerDismiss(
         id: string,
-    ): CancelablePromise<void> {
-        return __request(OpenAPI, {
+        signal?: AbortSignal,
+    ): Promise<void> {
+        return __request({
             method: 'DELETE',
             url: '/api/tailorings/{id}',
             path: {
@@ -304,6 +313,7 @@ export class TailoringService {
             errors: {
                 404: `No finished request with this id`,
             },
+            signal,
         });
     }
     /**
@@ -311,6 +321,7 @@ export class TailoringService {
      * Once for each tailoring, without using a request of the plan. Ask for the edits until `wording` is over
      * @param id
      * @param requestBody
+     * @param signal Stops the request
      * @returns any
      * @throws ApiError
      */
@@ -333,7 +344,8 @@ export class TailoringService {
                 text: string;
             }>;
         },
-    ): CancelablePromise<{
+        signal?: AbortSignal,
+    ): Promise<{
         /**
          * `updatedAt` of the profile the edits were made for
          */
@@ -423,7 +435,7 @@ export class TailoringService {
             profileUpdatedAt?: string;
         };
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'POST',
             url: '/api/tailorings/{id}/wording',
             path: {
@@ -437,14 +449,18 @@ export class TailoringService {
                 409: `The profile was saved since, or it was asked for already`,
                 503: `Switched off, or the requests of the day are used up (\`SERVICE_LIMIT_REACHED\`)`,
             },
+            signal,
         });
     }
     /**
      * What a manager has asked for lately, for all profiles
+     * @param signal Stops the request
      * @returns any
      * @throws ApiError
      */
-    public static companyTailoringsControllerRecent(): CancelablePromise<{
+    public static companyTailoringsControllerRecent(
+        signal?: AbortSignal,
+    ): Promise<{
         /**
          * False when tailoring is switched off, or the company of an employee does not offer it
          */
@@ -528,18 +544,20 @@ export class TailoringService {
             edits?: number;
         }>;
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'GET',
             url: '/api/company/tailorings',
             errors: {
                 403: `The user manages no company`,
             },
+            signal,
         });
     }
     /**
      * Ask for edits of many profiles of a company for one vacancy
      * All of them or none. Earlier edits of the user for these profiles are gone
      * @param requestBody
+     * @param signal Stops the request
      * @returns any
      * @throws ApiError
      */
@@ -562,7 +580,8 @@ export class TailoringService {
              */
             profileIds: Array<string>;
         },
-    ): CancelablePromise<{
+        signal?: AbortSignal,
+    ): Promise<{
         /**
          * False when tailoring is switched off, or the company of an employee does not offer it
          */
@@ -646,7 +665,7 @@ export class TailoringService {
             edits?: number;
         }>;
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'POST',
             url: '/api/company/tailorings',
             body: requestBody,
@@ -657,6 +676,7 @@ export class TailoringService {
                 409: `Another vacancy of the user is being read`,
                 503: `Switched off, or the requests of the day are used up (\`SERVICE_LIMIT_REACHED\`)`,
             },
+            signal,
         });
     }
 }
