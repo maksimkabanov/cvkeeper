@@ -1,6 +1,7 @@
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
 import { Alert, Badge, Button, Card, Group, Stack, Text, TextInput, Title } from "@mantine/core";
 import { useMutation } from "@tanstack/react-query";
+import { useForm, useWatch } from "react-hook-form";
 import { Plus } from "lucide-react";
 import { Link, useNavigate } from "react-router";
 import { CompanyLookService, OffersService } from "@repo/api-client";
@@ -112,54 +113,53 @@ export function OfferList() {
   );
 }
 
+type NewOfferFields = Record<"offer-title" | "offer-client", string>;
+
 /** Asks only for the name; the rest is on the page of the offer. It looks as the user printed last. */
 export function NewOffer({ onCancel, onCreated }: { onCancel: () => void; onCreated: (id: string) => unknown }) {
   const { tr } = useProfileT();
   const { chosen, failed, retry } = useTemplateChoice();
-  const [title, setTitle] = useState("");
-  const [clientName, setClientName] = useState("");
+  const { register, handleSubmit, control } = useForm<NewOfferFields>({
+    defaultValues: { "offer-title": "", "offer-client": "" },
+  });
+  const title = useWatch({ control, name: "offer-title" });
 
   const { mutate: create, isPending: busy, error } = useMutation({
-    mutationFn: async (own: NonNullable<typeof chosen>["request"]) => {
+    mutationFn: async ({ own, fields }: { own: NonNullable<typeof chosen>["request"]; fields: NewOfferFields }) => {
       const { look } = await CompanyLookService.companyLookControllerFind();
       return OffersService.offersControllerCreate({
         ...(look ?? own),
-        title: title.trim(),
-        clientName: clientName.trim(),
+        title: fields["offer-title"].trim(),
+        clientName: fields["offer-client"].trim(),
       });
     },
     onSuccess: ({ id }) => onCreated(id),
   });
   const problem = error && offerProblemOf(error);
 
-  const submit = (event: FormEvent) => {
-    event.preventDefault();
-    if (chosen && !busy) create(chosen.request);
-  };
+  const submit = handleSubmit((fields) => {
+    if (chosen && !busy) create({ own: chosen.request, fields });
+  });
 
   return (
-    <form onSubmit={submit}>
+    <form onSubmit={(event) => void submit(event)}>
       <Stack gap="sm">
         <TextInput
           data-autofocus
           label={tr("company.offers.fields.title")}
           description={tr("company.offers.fields.titleHint")}
-          name="offer-title"
           autoComplete="off"
           maxLength={TITLE_MAX_LENGTH}
-          value={title}
-          onChange={(event) => setTitle(event.currentTarget.value)}
           readOnly={busy}
+          {...register("offer-title")}
         />
         <TextInput
           label={tr("company.offers.fields.client")}
           description={tr("company.offers.fields.clientHint")}
-          name="offer-client"
           autoComplete="off"
           maxLength={TITLE_MAX_LENGTH}
-          value={clientName}
-          onChange={(event) => setClientName(event.currentTarget.value)}
           readOnly={busy}
+          {...register("offer-client")}
         />
         {problem && <Alert color="yellow" role="alert">{tr(problem.key, problem.values)}</Alert>}
         {failed && (

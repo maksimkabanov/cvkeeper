@@ -1,7 +1,7 @@
-import { useState, type FormEvent } from "react";
 import { Alert, Button, Checkbox, Group, NativeSelect, Stack, Text } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { useMutation } from "@tanstack/react-query";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { AdminService } from "@repo/api-client";
 import { Modal } from "../../windows/windows";
 import { COMPANY_PLAN_CODES, isCompanyPlan } from "../../plans/model/company-plans";
@@ -12,7 +12,7 @@ import { DurationField, type Duration } from "./duration-field";
 
 type GivenPlan = Awaited<ReturnType<typeof AdminService.adminControllerGivePlan>>[number];
 type PlanCode = GivenPlan["plan"];
-
+type Fields = { plan: PlanCode; duration: Duration; endless: boolean };
 
 type Props = {
   user: { id: string; email?: string | null; plans: GivenPlan[]; company?: { name: string } | null };
@@ -35,57 +35,64 @@ export function PlanDialog({ user, wanted, onChanged, onClose }: Props) {
   const takeable = [held, waiting].filter((plan) => plan !== undefined);
   /** A change touches one kind of plans only. */
   const othersThan = (plan: PlanCode) => user.plans.filter((one) => isCompanyPlan(one.plan) !== isCompanyPlan(plan));
-  const [plan, setPlan] = useState<PlanCode>(
-    wanted && codes.includes(wanted) ? wanted : (held ?? codes[0]!),
-  );
-  const [duration, setDuration] = useState<Duration>({ count: 1, unit: "MONTH" });
-  const [endless, setEndless] = useState(false);
+  const { register, handleSubmit, control } = useForm<Fields>({
+    defaultValues: {
+      plan: wanted && codes.includes(wanted) ? wanted : (held ?? codes[0]!),
+      duration: { count: 1, unit: "MONTH" },
+      endless: false,
+    },
+  });
+  const [duration, endless] = useWatch({ control, name: ["duration", "endless"] });
   const email = user.email ?? "";
 
-  /** Gives the chosen plan, or takes away the one it is given. */
+  /** Gives the chosen plan, or takes away the one it is given by its code. */
   const { mutate, isPending, variables, error } = useMutation({
-    mutationFn: async (taken: PlanCode | undefined) => {
-      if (taken) {
-        await AdminService.adminControllerTakePlanAway(user.id, taken);
-        return othersThan(taken);
+    mutationFn: async (change: Fields | PlanCode) => {
+      if (typeof change === "string") {
+        await AdminService.adminControllerTakePlanAway(user.id, change);
+        return othersThan(change);
       }
+      const { plan, duration, endless } = change;
       const given = await AdminService.adminControllerGivePlan(user.id, { plan, ...(!endless && { duration }) });
       return [...given, ...othersThan(plan)];
     },
-    onSuccess: (plans, taken) => {
+    onSuccess: (plans, change) => {
+      const taken = typeof change === "string";
       onChanged(plans);
       notifications.show({ color: "green", message: tr(taken ? "admin.plans.taken" : "admin.plans.given", { email }) });
       onClose();
     },
   });
 
-  const give = (event: FormEvent) => {
-    event.preventDefault();
-    mutate(undefined);
-  };
-
   return (
     <Modal opened onClose={onClose} title={tr("admin.plans.title")} closeButtonProps={{ "aria-label": tr("common.close") }}>
-      <form onSubmit={give}>
+      <form onSubmit={(event) => void handleSubmit((fields) => mutate(fields))(event)}>
         <Stack gap="md">
           <Text size="sm" className="wrap-anywhere">{tr(company ? "admin.plans.companyText" : "admin.plans.text", { email, company: company?.name ?? "" })}</Text>
-          <NativeSelect
-            label={tr("admin.plans.plan")}
-            data-autofocus
-            value={plan}
-            data={codes.map((code) => ({ value: code, label: tr(`plans.${code}.name`) }))}
-            onChange={({ currentTarget }) => setPlan(currentTarget.value as PlanCode)}
+          <Controller
+            control={control}
+            name="plan"
+            render={({ field: { name, value, onChange } }) => (
+              <NativeSelect
+                label={tr("admin.plans.plan")}
+                data-autofocus
+                name={name}
+                value={value}
+                data={codes.map((code) => ({ value: code, label: tr(`plans.${code}.name`) }))}
+                onChange={onChange}
+              />
+            )}
           />
-          <DurationField
-            label={tr("admin.plans.duration")}
-            value={duration}
-            onChange={setDuration}
-            disabled={endless}
+          <Controller
+            control={control}
+            name="duration"
+            render={({ field: { value, onChange } }) => (
+              <DurationField label={tr("admin.plans.duration")} value={value} onChange={onChange} disabled={endless} />
+            )}
           />
           <Checkbox
             label={tr("admin.plans.endless")}
-            checked={endless}
-            onChange={({ currentTarget }) => setEndless(currentTarget.checked)}
+            {...register("endless")}
           />
           {error && (
             <Alert color="red">
@@ -111,7 +118,7 @@ export function PlanDialog({ user, wanted, onChanged, onClose }: Props) {
             </Group>
             <Button
               type="submit"
-              loading={isPending && variables === undefined}
+              loading={isPending && typeof variables === "object"}
               disabled={isPending || (!endless && duration.count < 1)}
             >
               {tr("admin.plans.give")}

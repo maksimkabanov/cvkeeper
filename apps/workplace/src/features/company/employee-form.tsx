@@ -1,6 +1,6 @@
-import { useState, type FormEvent } from "react";
 import { Alert, Button, Checkbox, Group, Stack, TextInput } from "@mantine/core";
 import { useMutation } from "@tanstack/react-query";
+import { useForm, useWatch } from "react-hook-form";
 import { EmployeesService } from "@repo/api-client";
 import { EMPLOYEE_CHANGE, EMPLOYEE_EMAIL_MAX_LENGTH, EMPLOYEE_NAME_MAX_LENGTH } from "./employees";
 import { usePlanOffer } from "../plans/offer-context";
@@ -17,13 +17,17 @@ type Props = {
   onSaved: (employee: Employee, invite: boolean) => void;
 };
 
+/** Named as the inputs in the page. */
+type Fields = { "employee-name": string; "employee-email": string; invite: boolean };
+
 /** Adds an employee or changes the name and the email of one. */
 export function EmployeeForm({ employee, onCancel, mayInvite, onSaved }: Props) {
   const { tr } = useProfileT();
   const { offerPlans } = usePlanOffer();
-  const [fullName, setFullName] = useState(employee?.fullName ?? "");
-  const [email, setEmail] = useState(employee?.email ?? "");
-  const [invite, setInvite] = useState(false);
+  const { register, handleSubmit, setValue, control } = useForm<Fields>({
+    defaultValues: { "employee-name": employee?.fullName ?? "", "employee-email": employee?.email ?? "", invite: false },
+  });
+  const [fullName, email, invite] = useWatch({ control, name: ["employee-name", "employee-email", "invite"] });
 
   const problemOf = (error: unknown) => {
     if (statusOf(error) === 404) return tr("company.employees.gone");
@@ -44,41 +48,36 @@ export function EmployeeForm({ employee, onCancel, mayInvite, onSaved }: Props) 
   });
   const problem = error && limitReachedOf(error, "employees") === undefined ? problemOf(error) : undefined;
 
-  const submit = (event: FormEvent) => {
-    event.preventDefault();
-    if (!busy) save({ fullName: fullName.trim(), email: email.trim() || null });
-  };
+  const submit = handleSubmit((fields) => {
+    if (!busy) save({ fullName: fields["employee-name"].trim(), email: fields["employee-email"].trim() || null });
+  });
 
   return (
-    <form onSubmit={submit}>
+    <form onSubmit={(event) => void submit(event)}>
       <Stack gap="sm">
         <TextInput
           data-autofocus
           label={tr("company.employees.name")}
-          name="employee-name"
           // Of somebody else, so the browser has nothing to offer
           autoComplete="off"
           maxLength={EMPLOYEE_NAME_MAX_LENGTH}
-          value={fullName}
-          onChange={(event) => setFullName(event.currentTarget.value)}
           readOnly={busy}
+          {...register("employee-name")}
         />
         <TextInput
           label={tr("company.employees.email")}
-          name="employee-email"
           type="email"
           autoComplete="off"
           maxLength={EMPLOYEE_EMAIL_MAX_LENGTH}
-          value={email}
-          onChange={(event) => setEmail(event.currentTarget.value)}
           readOnly={busy}
+          {...register("employee-email")}
         />
         {mayInvite && !employee && (
           <Checkbox
             label={tr("company.employees.inviteNow")}
             description={tr("company.employees.inviteNowHint")}
             checked={invite && email.trim() !== ""}
-            onChange={(event) => setInvite(event.currentTarget.checked)}
+            onChange={(event) => setValue("invite", event.currentTarget.checked)}
             disabled={busy || !email.trim()}
           />
         )}
