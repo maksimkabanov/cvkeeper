@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState } from "react";
 import { Alert, Button, Group, Stack, TextInput } from "@mantine/core";
+import { useMutation } from "@tanstack/react-query";
 import { EmployeeSelect } from "../../company/employee-select";
 import { useCompany } from "../../company/use-company";
 import { Modal } from "../../windows/windows";
@@ -35,8 +36,12 @@ type Pending = NameRequest & { resolve: (names: ProfileNames | null) => void };
 /** Asks for the names of a profile in a dialog; resolves to `null` when cancelled. */
 export function useNameDialog() {
   const [request, setRequest] = useState<Pending>();
-  const [busy, setBusy] = useState(false);
-  const [problem, setProblem] = useState<string>();
+  const { mutate: submit, isPending: busy, data: problem, reset } = useMutation({
+    mutationFn: async (names: ProfileNames) => request?.submit?.(names),
+    onSuccess: (refused, names) => {
+      if (refused === undefined) settle(names);
+    },
+  });
 
   const ask = useCallback(
     (asked: NameRequest) =>
@@ -47,24 +52,11 @@ export function useNameDialog() {
   const settle = (names: ProfileNames | null) => {
     request?.resolve(names);
     setRequest(undefined);
-    setProblem(undefined);
+    reset();
   };
 
   const cancel = () => {
     if (!busy) settle(null);
-  };
-
-  const submit = async (names: ProfileNames) => {
-    if (!request?.submit) return settle(names);
-    setBusy(true);
-    setProblem(undefined);
-    try {
-      const refused = await request.submit(names);
-      if (refused === undefined) settle(names);
-      else setProblem(refused);
-    } finally {
-      setBusy(false);
-    }
   };
 
   const dialog = (
@@ -78,7 +70,7 @@ export function useNameDialog() {
           request={request}
           busy={busy}
           problem={problem}
-          onSubmit={(names) => void submit(names)}
+          onSubmit={submit}
           onCancel={cancel}
         />
       )}

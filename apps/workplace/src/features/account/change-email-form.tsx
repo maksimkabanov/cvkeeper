@@ -9,6 +9,7 @@ import {
   TextInput,
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
+import { useMutation } from "@tanstack/react-query";
 import { AuthService } from "@repo/api-client";
 import { statusOf } from "../profile-data/api";
 import { useProfileT } from "../profile-data/i18n";
@@ -48,7 +49,6 @@ export function ChangeEmailForm({
   const [checkSpam, setCheckSpam] = useState(false);
   const [cooldown, setCooldown] = useState(0);
   const [problem, setProblem] = useState<EmailChangeProblem>();
-  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     if (cooldown <= 0) return;
@@ -56,54 +56,52 @@ export function ChangeEmailForm({
     return () => clearTimeout(timer);
   }, [cooldown]);
 
-  const sendCode = async () => {
-    setBusy(true);
-    setProblem(undefined);
-    try {
-      const sent = await AuthService.authControllerChangeEmail({
-        newEmail,
-        currentPassword: password,
-      });
+  const sending = useMutation({
+    mutationFn: () => AuthService.authControllerChangeEmail({ newEmail, currentPassword: password }),
+    onSuccess: (sent) => {
       if (sent.checkSpam) setCheckSpam(true);
       setCode("");
       setCodeSent(true);
       setCooldown(RESEND_COOLDOWN_S);
-    } catch (error) {
+    },
+    onError: (error) => {
       const failed = requestProblem(statusOf(error), limitRefusalOf(error));
       // The fields of the first step are not shown in the second one
       if (failed.field !== "form") setCodeSent(false);
       setProblem(failed);
-    } finally {
-      setBusy(false);
-    }
-  };
+    },
+  });
 
-  const confirm = async () => {
-    setBusy(true);
-    setProblem(undefined);
-    try {
-      const { user } = await AuthService.authControllerConfirmEmailChange({
-        code,
-      });
+  const confirming = useMutation({
+    mutationFn: () => AuthService.authControllerConfirmEmailChange({ code }),
+    onSuccess: ({ user }) => {
       onChanged(user.email ?? newEmail.trim());
       onClose();
       notifications.show({ color: "green", message: tr("account.email.done") });
-    } catch (error) {
+    },
+    onError: (error) => {
       const failed = confirmProblem(statusOf(error), limitRefusalOf(error));
       if (failed.field === "email") setCodeSent(false);
       setProblem(failed);
-    } finally {
-      setBusy(false);
-    }
+    },
+  });
+  const busy = sending.isPending || confirming.isPending;
+
+  const sendCode = () => {
+    setProblem(undefined);
+    sending.mutate();
   };
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    if (codeSent) return void confirm();
+    if (codeSent) {
+      setProblem(undefined);
+      return confirming.mutate();
+    }
     if (newEmail.trim().toLowerCase() === email) {
       return setProblem({ field: "email", message: "account.email.same" });
     }
-    void sendCode();
+    sendCode();
   };
   const problemText = ({ message, availableAt }: EmailChangeProblem) =>
     tr(message, {
@@ -189,7 +187,7 @@ export function ChangeEmailForm({
             <Button
               variant="default"
               disabled={busy || cooldown > 0}
-              onClick={() => void sendCode()}
+              onClick={sendCode}
             >
               {cooldown > 0
                 ? tr("account.email.resendIn", { seconds: cooldown })

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { notifications } from "@mantine/notifications";
+import { useMutation } from "@tanstack/react-query";
 import { ExperienceService } from "@repo/api-client";
 import { useAuth } from "../../components/auth-guard";
 import { statusOf, validationMessages } from "../profile-data/api";
@@ -37,7 +38,6 @@ export function useExperience() {
   const [base, setBase] = useState("");
   /** Changes when the document is replaced as a whole, to start the form over. */
   const [formVersion, setFormVersion] = useState(0);
-  const [saving, setSaving] = useState(false);
   /** What a refused save did not know about, while the person decides. */
   const [conflict, setConflict] = useState<Stored>();
 
@@ -86,31 +86,36 @@ export function useExperience() {
   useDraft(draft);
 
   /** What is typed while the request runs stays, as an unsaved change. */
-  const saveOver = async (version: string) => {
-    const sent = toStore(content);
-    setSaving(true);
-    const done = (next: Stored) => {
+  const { mutate: saveOver, isPending: saving } = useMutation({
+    /** Resolves to nothing when somebody else has saved another text: the person decides. */
+    mutationFn: async (version: string): Promise<Stored | undefined> => {
+      const sent = toStore(content);
+      try {
+        const { updatedAt } = await ExperienceService.experienceControllerSave({
+          content: sent,
+          updatedAt: version || undefined,
+        });
+        return { content: sent, version: updatedAt ?? "" };
+      } catch (error) {
+        const newer = statusOf(error) === 409 ? await load().catch(() => undefined) : undefined;
+        if (!newer) throw error;
+        // The stored text may be this very one: an earlier save whose answer got lost
+        if (sameJson(toStore(newer.content), sent)) return newer;
+        setConflict(newer);
+        return undefined;
+      }
+    },
+    onSuccess: (next) => {
+      if (!next) return;
       setStored(next);
       setBase(next.version);
       notifications.show({ color: "green", message: tr("profileEditor.saved") });
-    };
-    try {
-      const { updatedAt } = await ExperienceService.experienceControllerSave({
-        content: sent,
-        updatedAt: version || undefined,
-      });
-      done({ content: sent, version: updatedAt ?? "" });
-    } catch (error) {
-      const newer = statusOf(error) === 409 ? await load().catch(() => undefined) : undefined;
-      // The stored text may be this very one: an earlier save whose answer got lost
-      if (newer && sameJson(toStore(newer.content), sent)) return done(newer);
-      if (newer) return setConflict(newer);
+    },
+    onError: (error) => {
       const message = validationMessages(error).join("\n") || tr("profileEditor.saveFailed");
       notifications.show({ color: "red", message });
-    } finally {
-      setSaving(false);
-    }
-  };
+    },
+  });
 
   return {
     ready: stored !== undefined,
@@ -136,7 +141,7 @@ export function useExperience() {
       overwrite: () => {
         setConflict(undefined);
         // The version the dialog showed: one saved after it is a conflict again
-        void saveOver(conflict.version);
+        saveOver(conflict.version);
       },
       close: () => setConflict(undefined),
     },

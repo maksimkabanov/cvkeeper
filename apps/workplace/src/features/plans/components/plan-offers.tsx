@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Alert, Anchor, Button, Card, List, SimpleGrid, Stack, Text, Title } from "@mantine/core";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check } from "lucide-react";
 import { AuthService } from "@repo/api-client";
 import { LoadFailed } from "../../../components/load-failed";
@@ -27,8 +27,6 @@ export function PlanOffers({
   const { data: plans, isError: plansFailed } = useQuery(planOffersQuery);
   const { data: held, isError: heldFailed } = useQuery(heldPlanQuery);
   const [late, setLate] = useState(false);
-  const [sending, setSending] = useState<PlanCode>();
-  const [sendFailed, setSendFailed] = useState(false);
 
   const retry = () => {
     setLate(false);
@@ -44,17 +42,11 @@ export function PlanOffers({
     return () => clearTimeout(timer);
   }, [view]);
 
-  const ask = async (plan: PlanCode) => {
-    setSending(plan);
-    setSendFailed(false);
-    try {
-      putQueryData(client, planOffersQuery.queryKey, await AuthService.authControllerRequestPlan({ plan, source }));
-    } catch {
-      setSendFailed(true);
-    } finally {
-      setSending(undefined);
-    }
-  };
+  const { mutate: ask, isPending, variables, isError: sendFailed } = useMutation({
+    mutationFn: (plan: PlanCode) => AuthService.authControllerRequestPlan({ plan, source }),
+    onSuccess: (offers) => putQueryData(client, planOffersQuery.queryKey, offers),
+  });
+  const sending = isPending ? variables : undefined;
 
   return (
     <Stack gap="md">
@@ -96,7 +88,7 @@ export function PlanOffers({
                     mt="auto"
                     loading={sending === plan}
                     disabled={sending !== undefined && sending !== plan}
-                    onClick={() => void ask(plan)}
+                    onClick={() => ask(plan)}
                   >
                     {tr("plans.request")}
                   </Button>

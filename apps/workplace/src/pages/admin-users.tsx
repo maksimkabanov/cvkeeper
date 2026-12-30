@@ -5,6 +5,7 @@ import { useDebouncedValue } from "@mantine/hooks";
 import { modals } from "@mantine/modals";
 import { notifications } from "@mantine/notifications";
 import { Search } from "lucide-react";
+import { useMutation } from "@tanstack/react-query";
 import { AdminService } from "@repo/api-client";
 import { LoadFailed } from "../components/load-failed";
 import { PageLoader } from "../components/page-loader";
@@ -31,7 +32,6 @@ export default function AdminUsersPage() {
   const [total, setTotal] = useState<{ search: string; count: number }>();
   const [forbidden, setForbidden] = useState(false);
   /** The account an action runs for: one at a time. */
-  const [busy, setBusy] = useState<{ id: string; action: "limits" | "sharing" }>();
 
   /** Whose plan is being changed. */
   const [planOf, setPlanOf] = useState<AdminUser>();
@@ -54,41 +54,35 @@ export default function AdminUsersPage() {
   const list = useInfiniteList(["admin", "users", search], fetchPage);
   const users = list.items;
 
-  if (forbidden) return <Navigate to="/profiles" replace />;
-
   const date = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" });
 
   const day = new Intl.DateTimeFormat(locale, { dateStyle: "medium" });
 
-  const resetLimits = async ({ id, email }: AdminUser) => {
-    setBusy({ id, action: "limits" });
-    try {
-      await AdminService.adminControllerResetLimits(id);
-      notifications.show({ color: "green", message: tr("admin.users.resetDone", { email: email ?? "" }) });
-    } catch {
-      notifications.show({ color: "red", message: tr("admin.users.resetFailed") });
-    } finally {
-      setBusy(undefined);
-    }
-  };
+  const limits = useMutation({
+    mutationFn: ({ id }: AdminUser) => AdminService.adminControllerResetLimits(id),
+    onSuccess: (_, { email }) =>
+      notifications.show({ color: "green", message: tr("admin.users.resetDone", { email: email ?? "" }) }),
+    onError: () => notifications.show({ color: "red", message: tr("admin.users.resetFailed") }),
+  });
 
-  const setSharingBlocked = async ({ id, email }: AdminUser, blocked: boolean) => {
-    setBusy({ id, action: "sharing" });
-    try {
+  const sharing = useMutation({
+    mutationFn: async ({ user: { id }, blocked }: { user: AdminUser; blocked: boolean }) => {
       if (blocked) await AdminService.adminControllerBlockSharing(id);
       else await AdminService.adminControllerAllowSharing(id);
+    },
+    onSuccess: (_, { user: { id, email }, blocked }) => {
       const sharingBlockedAt = blocked ? new Date().toISOString() : undefined;
       list.update((shown) => shown.map((user) => (user.id === id ? { ...user, sharingBlockedAt } : user)));
       notifications.show({
         color: "green",
         message: tr(blocked ? "admin.users.blockDone" : "admin.users.allowDone", { email: email ?? "" }),
       });
-    } catch {
-      notifications.show({ color: "red", message: tr("admin.users.sharingFailed") });
-    } finally {
-      setBusy(undefined);
-    }
-  };
+    },
+    onError: () => notifications.show({ color: "red", message: tr("admin.users.sharingFailed") }),
+  });
+  const busy = limits.isPending || sharing.isPending;
+
+  if (forbidden) return <Navigate to="/profiles" replace />;
 
   const askToBlock = (user: AdminUser) =>
     modals.openConfirmModal({
@@ -100,7 +94,7 @@ export default function AdminUsersPage() {
       ),
       labels: { confirm: tr("admin.users.blockSharing"), cancel: tr("admin.users.resetCancel") },
       confirmProps: { color: "red" },
-      onConfirm: () => void setSharingBlocked(user, true),
+      onConfirm: () => sharing.mutate({ user, blocked: true }),
     });
 
   const askToReset = (user: AdminUser) =>
@@ -112,7 +106,7 @@ export default function AdminUsersPage() {
         </Text>
       ),
       labels: { confirm: tr("admin.users.resetConfirm"), cancel: tr("admin.users.resetCancel") },
-      onConfirm: () => void resetLimits(user),
+      onConfirm: () => limits.mutate(user),
     });
 
   return (
@@ -231,8 +225,8 @@ export default function AdminUsersPage() {
                     <Button
                       size="xs"
                       variant="default"
-                      loading={busy?.id === user.id && busy.action === "limits"}
-                      disabled={busy !== undefined}
+                      loading={limits.isPending && limits.variables.id === user.id}
+                      disabled={busy}
                       onClick={() => askToReset(user)}
                     >
                       {tr("admin.users.resetLimits")}
@@ -243,10 +237,10 @@ export default function AdminUsersPage() {
                       <Button
                         size="xs"
                         variant="default"
-                        loading={busy?.id === user.id && busy.action === "sharing"}
-                        disabled={busy !== undefined}
+                        loading={sharing.isPending && sharing.variables.user.id === user.id}
+                        disabled={busy}
                         onClick={() =>
-                          user.sharingBlockedAt ? void setSharingBlocked(user, false) : askToBlock(user)
+                          user.sharingBlockedAt ? sharing.mutate({ user, blocked: false }) : askToBlock(user)
                         }
                       >
                         {tr(user.sharingBlockedAt ? "admin.users.allowSharing" : "admin.users.blockSharing")}

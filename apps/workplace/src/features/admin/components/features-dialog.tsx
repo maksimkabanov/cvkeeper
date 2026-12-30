@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Alert, Button, Checkbox, Group, Stack, Text } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
+import { useMutation } from "@tanstack/react-query";
 import { AdminService } from "@repo/api-client";
 import { Modal } from "../../windows/windows";
 import { useAdminT } from "../i18n";
@@ -23,29 +24,25 @@ export function FeaturesDialog({ user, onChanged, onClose }: Props) {
   const { tr } = useAdminT();
   /** May hold one this version of the page does not know yet: saving keeps it. */
   const [chosen, setChosen] = useState<Feature[]>(user.features);
-  const [saving, setSaving] = useState(false);
-  const [failed, setFailed] = useState(false);
   const email = user.email ?? "";
 
-  const save = async (event: FormEvent) => {
+  const { mutate: save, isPending: saving, isError: failed } = useMutation({
+    mutationFn: (features: Feature[]) => AdminService.adminControllerSetFeatures(user.id, { features }),
+    onSuccess: (_, features) => {
+      onChanged(features);
+      notifications.show({ color: "green", message: tr("admin.features.saved", { email }) });
+      onClose();
+    },
+  });
+
+  const submit = (event: FormEvent) => {
     event.preventDefault();
-    setSaving(true);
-    setFailed(false);
-    try {
-      await AdminService.adminControllerSetFeatures(user.id, { features: chosen });
-    } catch {
-      setFailed(true);
-      setSaving(false);
-      return;
-    }
-    onChanged(chosen);
-    notifications.show({ color: "green", message: tr("admin.features.saved", { email }) });
-    onClose();
+    save(chosen);
   };
 
   return (
     <Modal opened onClose={onClose} title={tr("admin.features.title")} closeButtonProps={{ "aria-label": tr("common.close") }}>
-      <form onSubmit={(event) => void save(event)}>
+      <form onSubmit={submit}>
         <Stack gap="md">
           <Text size="sm" className="wrap-anywhere">{tr("admin.features.text", { email })}</Text>
           <Checkbox.Group value={chosen} onChange={(values) => setChosen(values as Feature[])} aria-label={tr("admin.features.title")}>

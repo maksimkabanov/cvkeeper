@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Alert, Button, Group, NativeSelect, NumberInput, Stack, Text } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
+import { useMutation } from "@tanstack/react-query";
 import { AdminService } from "@repo/api-client";
 import { Modal } from "../../windows/windows";
 import { COMPANY_PLAN_CODES, isCompanyPlan } from "../../plans/model/company-plans";
@@ -31,22 +32,19 @@ export function InvitationDialog({ initialPlan = "PLUS", onMade, onClose }: Prop
   const [duration, setDuration] = useState<Duration>({ count: 1, unit: "MONTH" });
   const [maxUses, setMaxUses] = useState(1);
   const [openFor, setOpenFor] = useState<Duration>({ count: 1, unit: "MONTH" });
-  const [busy, setBusy] = useState(false);
-  const [failed, setFailed] = useState<"makeFailed" | "companiesOff">();
 
-  const make = async (event: FormEvent) => {
+  const { mutate: make, isPending: busy, error } = useMutation({
+    mutationFn: () => AdminService.adminControllerAddPlanInvitation({ plan, duration, maxUses, openFor }),
+    onSuccess: (invitation) => {
+      onMade(invitation);
+      notifications.show({ color: "green", message: tr("admin.invitations.made") });
+      onClose();
+    },
+  });
+
+  const submit = (event: FormEvent) => {
     event.preventDefault();
-    setBusy(true);
-    setFailed(undefined);
-    try {
-      onMade(await AdminService.adminControllerAddPlanInvitation({ plan, duration, maxUses, openFor }));
-    } catch (error) {
-      setFailed(statusOf(error) === 409 ? "companiesOff" : "makeFailed");
-      setBusy(false);
-      return;
-    }
-    notifications.show({ color: "green", message: tr("admin.invitations.made") });
-    onClose();
+    make();
   };
 
   return (
@@ -56,7 +54,7 @@ export function InvitationDialog({ initialPlan = "PLUS", onMade, onClose }: Prop
       title={tr("admin.invitations.create")}
       closeButtonProps={{ "aria-label": tr("common.close") }}
     >
-      <form onSubmit={(event) => void make(event)}>
+      <form onSubmit={submit}>
         <Stack gap="md">
           <Text size="sm">{tr("admin.invitations.text")}</Text>
           <NativeSelect
@@ -78,7 +76,11 @@ export function InvitationDialog({ initialPlan = "PLUS", onMade, onClose }: Prop
             onChange={(count) => setMaxUses(Number(count))}
           />
           <DurationField label={tr("admin.invitations.openFor")} value={openFor} onChange={setOpenFor} />
-          {failed && <Alert color="red">{tr(`admin.invitations.${failed}`)}</Alert>}
+          {error && (
+            <Alert color="red">
+              {tr(statusOf(error) === 409 ? "admin.invitations.companiesOff" : "admin.invitations.makeFailed")}
+            </Alert>
+          )}
           <Group justify="flex-end">
             <Button
               type="submit"

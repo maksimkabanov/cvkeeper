@@ -17,6 +17,7 @@ import {
 import { modals } from "@mantine/modals";
 import { notifications } from "@mantine/notifications";
 import { ArrowLeft, Search } from "lucide-react";
+import { useMutation } from "@tanstack/react-query";
 import { ProfileDataService } from "@repo/api-client";
 import { usePageTitle } from "../features/page-title/use-page-title";
 import { useNameLimit } from "../features/name-limit/name-limit-context";
@@ -155,7 +156,6 @@ function ReplaceIn({ profileIds }: { profileIds: string[] }) {
   /** The matches with the query they were found with. */
   const [found, setFound] = useState<{ query: ReplaceQuery; preview: ReplacePreview }>();
   const [skipped, setSkipped] = useState<Skipped>(new Set());
-  const [busy, setBusy] = useState<"find" | "replace">();
 
   /** Another query makes the matches on the screen stale. */
   const change = (part: Partial<ReplaceQuery>) => {
@@ -169,65 +169,60 @@ function ReplaceIn({ profileIds }: { profileIds: string[] }) {
     notifications.show({ color: "red", message: tr("profiles.errorGeneric") });
 
   /** Shows the matches, or says why it cannot. */
-  const load = async (askedQuery: ReplaceQuery) => {
-    try {
-      const preview = await ProfileDataService.profileDataControllerPreviewReplace({
-        ...askedQuery,
-        profileIds,
-      });
+  const finding = useMutation({
+    mutationFn: (asked: ReplaceQuery) =>
+      ProfileDataService.profileDataControllerPreviewReplace({ ...asked, profileIds }),
+    onSuccess: (preview, asked) => {
       setSkipped(new Set());
-      setFound({ query: askedQuery, preview });
-    } catch {
+      setFound({ query: asked, preview });
+    },
+    onError: () => {
       setFound(undefined);
       fail();
-    }
-  };
-
-  const onFind = async (event: FormEvent) => {
-    event.preventDefault();
-    if (busy || !ready) return;
-    setBusy("find");
-    await load(query);
-    setBusy(undefined);
-  };
+    },
+  });
 
   const chosen = found ? chosenChanges(found.preview.profiles, skipped) : [];
   const count = chosen.reduce((sum, { paths }) => sum + paths.length, 0);
 
-  const replace = async () => {
-    if (!found || busy || count === 0) return;
-    setBusy("replace");
-    try {
-      const done = await ProfileDataService.profileDataControllerReplace({
-        ...found.query,
-        profiles: chosen,
-      });
+  const replacing = useMutation({
+    mutationFn: ({ asked, profiles }: { asked: ReplaceQuery; profiles: typeof chosen }) =>
+      ProfileDataService.profileDataControllerReplace({ ...asked, profiles }),
+    onSuccess: (done) => {
       setFound(undefined);
       notifications.show({
         color: "green",
         message: tr("profileReplace.done", { changes: done.changes, profiles: done.profiles }),
       });
-    } catch (error) {
+    },
+    onError: async (error, { asked }) => {
       const names = nameLimitOf(error);
       if (names !== undefined) {
         tellNameLimit(names, "save");
       } else if (statusOf(error) === 409) {
         notifications.show({ color: "yellow", message: tr("profileReplace.stale") });
-        await load(found.query);
+        await finding.mutateAsync(asked).catch(() => {});
       } else {
         fail();
       }
-    } finally {
-      setBusy(undefined);
-    }
+    },
+  });
+  const checking = useMutation({ mutationFn: latestLinks });
+  const busy = finding.isPending || replacing.isPending || checking.isPending;
+
+  const onFind = (event: FormEvent) => {
+    event.preventDefault();
+    if (!busy && ready) finding.mutate(query);
+  };
+
+  const replace = () => {
+    if (found && !busy && count > 0) replacing.mutate({ asked: found.query, profiles: chosen });
   };
 
   /** Asks first when readers of shared profiles would see the change at once. */
   const onReplace = async () => {
     if (busy || !preferenceOf("warnAboutReaders")) return replace();
-    setBusy("replace");
-    const links = await latestLinks();
-    setBusy(undefined);
+    const links = await checking.mutateAsync();
     const shared = (found?.preview.profiles ?? []).filter(
       ({ id }) => chosen.some((profile) => profile.id === id) && openLinksOf(links, id).length > 0,
     );
@@ -240,7 +235,7 @@ function ReplaceIn({ profileIds }: { profileIds: string[] }) {
         </Text>
       ),
       labels: { confirm: tr("profileReplace.replace"), cancel: tr("profiles.cancel") },
-      onConfirm: () => void replace(),
+      onConfirm: () => replace(),
     });
   };
 
@@ -274,8 +269,8 @@ function ReplaceIn({ profileIds }: { profileIds: string[] }) {
         </Text>
       </div>
 
-      <form onSubmit={(event) => void onFind(event)}>
-        <fieldset disabled={busy !== undefined} className="m-0 min-w-0 border-0 p-0">
+      <form onSubmit={onFind}>
+        <fieldset disabled={busy} className="m-0 min-w-0 border-0 p-0">
           <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
             <TextInput
               label={tr("profileReplace.find")}
@@ -314,7 +309,7 @@ function ReplaceIn({ profileIds }: { profileIds: string[] }) {
             <Button
               type="submit"
               leftSection={<Search size={16} />}
-              loading={busy === "find"}
+              loading={finding.isPending && !replacing.isPending}
               disabled={!ready}
             >
               {tr("profileReplace.search")}
@@ -342,7 +337,7 @@ function ReplaceIn({ profileIds }: { profileIds: string[] }) {
                 profile={profile}
                 replacement={found.query.replacement}
                 skipped={skipped}
-                disabled={busy !== undefined}
+                disabled={busy}
                 onChoose={(paths, isChosen) =>
                   setSkipped((current) => withChosen(current, profile.id, paths, isChosen))
                 }
@@ -356,7 +351,7 @@ function ReplaceIn({ profileIds }: { profileIds: string[] }) {
               </Text>
               <Button
                 onClick={() => void onReplace()}
-                loading={busy === "replace"}
+                loading={replacing.isPending || checking.isPending}
                 disabled={count === 0}
               >
                 {tr("profileReplace.replace")}

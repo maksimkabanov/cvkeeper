@@ -13,6 +13,7 @@ import {
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { MessageSquarePlus } from "lucide-react";
+import { useMutation } from "@tanstack/react-query";
 import { AuthService } from "@repo/api-client";
 import { Modal } from "../windows/windows";
 import { APP_VERSION } from "../../app-version";
@@ -38,30 +39,23 @@ export function FeedbackButton() {
   const [opened, setOpened] = useState(false);
   const [type, setType] = useState<FeedbackType>();
   const [text, setText] = useState("");
-  const [sending, setSending] = useState(false);
-  const [problem, setProblem] = useState<"failed" | "limit">();
 
-  const send = async () => {
-    setSending(true);
-    setProblem(undefined);
-    try {
-      await AuthService.authControllerAddFeedback({
+  const { mutate: send, isPending: sending, error } = useMutation({
+    mutationFn: () =>
+      AuthService.authControllerAddFeedback({
         type,
         text: text.trim(),
         page: feedbackPageOf(pathname, search),
         viewport: `${window.innerWidth}x${window.innerHeight}`,
         version: APP_VERSION,
-      });
+      }),
+    onSuccess: () => {
       setText("");
       setType(undefined);
       setOpened(false);
       notifications.show({ color: "green", message: tr("feedback.sent") });
-    } catch (error) {
-      setProblem(statusOf(error) === 429 ? "limit" : "failed");
-    } finally {
-      setSending(false);
-    }
-  };
+    },
+  });
 
   return (
     <>
@@ -107,7 +101,9 @@ export function FeedbackButton() {
             readOnly={sending}
             onChange={(event) => setText(event.currentTarget.value)}
           />
-          {problem && <Alert color="red">{tr(`feedback.${problem}`)}</Alert>}
+          {error && (
+            <Alert color="red">{tr(statusOf(error) === 429 ? "feedback.limit" : "feedback.failed")}</Alert>
+          )}
           <Text size="xs" c="dimmed">
             {tr("feedback.note")}{" "}
             <Anchor href={`/${locale}/privacy`} target="_blank" size="xs" underline="always">
@@ -115,7 +111,7 @@ export function FeedbackButton() {
             </Anchor>
           </Text>
           <Group justify="flex-end">
-            <Button onClick={() => void send()} loading={sending} disabled={!text.trim()}>
+            <Button onClick={() => send()} loading={sending} disabled={!text.trim()}>
               {tr("feedback.send")}
             </Button>
           </Group>

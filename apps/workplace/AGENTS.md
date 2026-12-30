@@ -58,6 +58,9 @@ holds only what is easy to break without noticing; how a feature works is in the
   on its way; `fetchAnew` asks again after a change. What starts a form or must not change under the user has `gcTime: 0`.
   Not for what the user is editing: the profile form, its drafts and its saving, and the edits for a vacancy (`profile-tailor.tsx`),
   keep a state of their own. What `modals` opens and the pages `AuthGuard` shows by itself (`join.tsx`, `invitation.tsx`) are outside the provider.
+- What a button or a form sends goes through `useMutation`, not through a `busy` flag with `try`/`finally`: `isPending` for the
+  button, `error` or `onError` for the text of a refusal, `onSuccess` for what follows. Two actions that must not run
+  together are two mutations. By hand only where there is no provider, and in the savings named above.
 - Lists of api records use `useInfiniteList` and `LoadMore`; its key names all that `fetchPage` depends on.
   What is asked while the user types passes the `signal` of the query on: every method of the API client takes one last. Their items are summaries: load the whole record by id where
   it is needed, and after a change update the shown items with `update` instead of loading the list again.

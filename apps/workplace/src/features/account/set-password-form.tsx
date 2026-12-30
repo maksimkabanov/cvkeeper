@@ -1,6 +1,7 @@
 import { useRef, useState, type FormEvent } from "react";
 import { Alert, Button, Checkbox, Group, PasswordInput, Stack, Text, TextInput } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
+import { useMutation } from "@tanstack/react-query";
 import { AuthService } from "@repo/api-client";
 import { PasswordHint } from "@repo/ui/components/password-hint";
 import { isPasswordTooLong, meetsPasswordRequirements } from "@repo/ui/lib/password";
@@ -31,7 +32,6 @@ export function SetPasswordForm({
   const [remember, setRemember] = useState(false);
   const [attempted, setAttempted] = useState(false);
   const [problem, setProblem] = useState<string>();
-  const [busy, setBusy] = useState(false);
   const passwordInput = useRef<HTMLInputElement>(null);
 
   const problemOf = (error: unknown) => {
@@ -43,41 +43,38 @@ export function SetPasswordForm({
     return tr(statusOf(error) === 429 ? "account.tooManyAttempts" : "account.password.failed");
   };
 
-  const run = async (action: () => Promise<void>) => {
-    setBusy(true);
-    setProblem(undefined);
-    try {
-      await action();
-    } catch (error) {
-      setProblem(problemOf(error));
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const sendCode = () =>
-    run(async () => {
-      await AuthService.authControllerForgotPassword({ email });
-      setCodeSent(true);
-    });
-
-  const save = () =>
-    run(async () => {
+  const onError = (error: unknown) => setProblem(problemOf(error));
+  const sending = useMutation({
+    mutationFn: () => AuthService.authControllerForgotPassword({ email }),
+    onSuccess: () => setCodeSent(true),
+    onError,
+  });
+  const saving = useMutation({
+    mutationFn: async () => {
       await AuthService.authControllerResetPassword({ email, code, password });
       // The password is set: should this fail, the page asks to sign in with it
       await AuthService.authControllerLogin({ email, password, rememberMe: remember }).catch(() => undefined);
+    },
+    onSuccess: () => {
       notifications.show({ color: "green", message: tr("account.setPassword.done") });
       onSet();
       onClose();
-    });
+    },
+    onError,
+  });
+  const busy = sending.isPending || saving.isPending;
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    if (!codeSent) return void sendCode();
+    if (!codeSent) {
+      setProblem(undefined);
+      return sending.mutate();
+    }
     setAttempted(true);
     if (!meetsPasswordRequirements(password)) return passwordInput.current?.focus();
     if (isPasswordTooLong(password)) return setProblem(tr("authCard.errorPasswordTooLong"));
-    void save();
+    setProblem(undefined);
+    saving.mutate();
   };
 
   return (

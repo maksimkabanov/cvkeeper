@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Button, Group, TagsInput, TextInput } from "@mantine/core";
+import { useMutation } from "@tanstack/react-query";
 import { useProfileT } from "../profile-data/i18n";
 import { Modal } from "../windows/windows";
 
@@ -25,25 +26,22 @@ export function NameWindow({ asked, opened, onClose }: { asked: Asked; opened: b
   const [names, setNames] = useState(asked.start ? [asked.start] : []);
   /** Typed, but not yet one of the names. */
   const [draft, setDraft] = useState("");
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<string>();
   const many = asked.kind === "skills";
   const all = [...names, ...(many ? draft.split(",") : [])].map((name) => name.trim()).filter(Boolean);
 
-  const save = async () => {
-    setSaving(true);
-    const problem = await asked.save([...new Set(all)]);
-    setSaving(false);
-    setError(problem);
-    if (!problem) onClose();
-  };
+  const { mutate: save, isPending: saving, data: error } = useMutation({
+    mutationFn: () => asked.save([...new Set(all)]),
+    onSuccess: (problem) => {
+      if (!problem) onClose();
+    },
+  });
 
   return (
     <Modal opened={opened} onClose={onClose} title={asked.title} closeButtonProps={{ "aria-label": tr("skills.close") }}>
       <form
         onSubmit={(event) => {
           event.preventDefault();
-          if (all.length > 0 && !saving) void save();
+          if (all.length > 0 && !saving) save();
         }}
       >
         {many ? (

@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Alert, Button, Checkbox, Group, NativeSelect, Stack, Text } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
+import { useMutation } from "@tanstack/react-query";
 import { AdminService } from "@repo/api-client";
 import { Modal } from "../../windows/windows";
 import { COMPANY_PLAN_CODES, isCompanyPlan } from "../../plans/model/company-plans";
@@ -39,39 +40,29 @@ export function PlanDialog({ user, wanted, onChanged, onClose }: Props) {
   );
   const [duration, setDuration] = useState<Duration>({ count: 1, unit: "MONTH" });
   const [endless, setEndless] = useState(false);
-  const [busy, setBusy] = useState<"give" | PlanCode>();
-  const [failed, setFailed] = useState<"failed" | "wrongKind">();
   const email = user.email ?? "";
 
-  const run = async (action: "give" | PlanCode, work: () => Promise<GivenPlan[]>) => {
-    setBusy(action);
-    setFailed(undefined);
-    try {
-      onChanged(await work());
-    } catch (error) {
-      setFailed(statusOf(error) === 409 ? "wrongKind" : "failed");
-      setBusy(undefined);
-      return;
-    }
-    notifications.show({
-      color: "green",
-      message: tr(action === "give" ? "admin.plans.given" : "admin.plans.taken", { email }),
-    });
-    onClose();
-  };
+  /** Gives the chosen plan, or takes away the one it is given. */
+  const { mutate, isPending, variables, error } = useMutation({
+    mutationFn: async (taken: PlanCode | undefined) => {
+      if (taken) {
+        await AdminService.adminControllerTakePlanAway(user.id, taken);
+        return othersThan(taken);
+      }
+      const given = await AdminService.adminControllerGivePlan(user.id, { plan, ...(!endless && { duration }) });
+      return [...given, ...othersThan(plan)];
+    },
+    onSuccess: (plans, taken) => {
+      onChanged(plans);
+      notifications.show({ color: "green", message: tr(taken ? "admin.plans.taken" : "admin.plans.given", { email }) });
+      onClose();
+    },
+  });
 
   const give = (event: FormEvent) => {
     event.preventDefault();
-    void run("give", async () => [
-      ...(await AdminService.adminControllerGivePlan(user.id, { plan, ...(!endless && { duration }) })),
-      ...othersThan(plan),
-    ]);
+    mutate(undefined);
   };
-  const take = (plan: PlanCode) =>
-    void run(plan, async () => {
-      await AdminService.adminControllerTakePlanAway(user.id, plan);
-      return othersThan(plan);
-    });
 
   return (
     <Modal opened onClose={onClose} title={tr("admin.plans.title")} closeButtonProps={{ "aria-label": tr("common.close") }}>
@@ -96,7 +87,11 @@ export function PlanDialog({ user, wanted, onChanged, onClose }: Props) {
             checked={endless}
             onChange={({ currentTarget }) => setEndless(currentTarget.checked)}
           />
-          {failed && <Alert color="red">{tr(`admin.plans.${failed}`)}</Alert>}
+          {error && (
+            <Alert color="red">
+              {tr(statusOf(error) === 409 ? "admin.plans.wrongKind" : "admin.plans.failed")}
+            </Alert>
+          )}
           <Group justify="space-between">
             <Group gap="xs">
               {takeable.map((code) => (
@@ -104,9 +99,9 @@ export function PlanDialog({ user, wanted, onChanged, onClose }: Props) {
                   key={code}
                   color="red"
                   variant="light"
-                  loading={busy === code}
-                  disabled={busy !== undefined}
-                  onClick={() => take(code)}
+                  loading={isPending && variables === code}
+                  disabled={isPending}
+                  onClick={() => mutate(code)}
                 >
                   {/* Named when it is not the plan of the text above */}
                   {tr("admin.plans.take")}
@@ -116,8 +111,8 @@ export function PlanDialog({ user, wanted, onChanged, onClose }: Props) {
             </Group>
             <Button
               type="submit"
-              loading={busy === "give"}
-              disabled={busy !== undefined || (!endless && duration.count < 1)}
+              loading={isPending && variables === undefined}
+              disabled={isPending || (!endless && duration.count < 1)}
             >
               {tr("admin.plans.give")}
             </Button>

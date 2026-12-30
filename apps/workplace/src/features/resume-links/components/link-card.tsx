@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Button, Group, Paper, Stack, Text } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { ExternalLink, Trash2 } from "lucide-react";
+import { useMutation } from "@tanstack/react-query";
 import { ResumeLinksService } from "@repo/api-client";
 import { AddressToCopy } from "../../../components/address-to-copy";
 import { statusOf } from "../../profile-data/api";
@@ -30,36 +31,29 @@ export function LinkCard({
   onStale: () => void;
 }) {
   const { tr } = useProfileT();
-  const [busy, setBusy] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const address = linkAddress(link.code);
 
-  const run = async (request: () => Promise<void>) => {
-    setBusy(true);
-    try {
-      await request();
-    } catch (error) {
-      // Deleted on another device
-      if (statusOf(error) === 404) onStale();
-      notifications.show({ color: "red", message: tr("share.changeFailed") });
-    } finally {
-      setBusy(false);
-    }
+  const onError = (error: unknown) => {
+    // Deleted on another device
+    if (statusOf(error) === 404) onStale();
+    notifications.show({ color: "red", message: tr("share.changeFailed") });
   };
-  const change = ({ hidden, ...values }: Partial<LinkOptions & Look & Pick<ResumeLink, "followsProfile">>) =>
-    void run(async () =>
-      onChange(
-        await ResumeLinksService.resumeLinksControllerUpdate(link.id, {
-          ...values,
-          ...(hidden && hiddenChange(link.hidden, hidden)),
-        }),
-      ),
-    );
-  const remove = () =>
-    void run(async () => {
-      await ResumeLinksService.resumeLinksControllerRemove(link.id);
-      onDeleted();
-    });
+  const { mutate: change, isPending: changing } = useMutation({
+    mutationFn: ({ hidden, ...values }: Partial<LinkOptions & Look & Pick<ResumeLink, "followsProfile">>) =>
+      ResumeLinksService.resumeLinksControllerUpdate(link.id, {
+        ...values,
+        ...(hidden && hiddenChange(link.hidden, hidden)),
+      }),
+    onSuccess: onChange,
+    onError,
+  });
+  const { mutate: remove, isPending: removing } = useMutation({
+    mutationFn: () => ResumeLinksService.resumeLinksControllerRemove(link.id),
+    onSuccess: onDeleted,
+    onError,
+  });
+  const busy = changing || removing;
 
   return (
     <Paper withBorder radius="lg" p="md">
@@ -130,7 +124,7 @@ export function LinkCard({
             <Text size="sm" className="flex-[1_1_14rem]">
               {tr("share.deleteText")}
             </Text>
-            <Button size="xs" color="red" loading={busy} onClick={remove}>
+            <Button size="xs" color="red" loading={busy} onClick={() => remove()}>
               {tr("share.delete")}
             </Button>
             <Button size="xs" variant="default" onClick={() => setDeleting(false)}>
