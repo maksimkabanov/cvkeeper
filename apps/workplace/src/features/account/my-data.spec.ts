@@ -1,4 +1,4 @@
-import { ApiError, ProfileDataService, ProfileDraftsService, SkillsService, VacanciesService } from "@repo/api-client";
+import { ApiError, ExperienceService, ProfileDataService, ProfileDraftsService, SkillsService, VacanciesService } from "@repo/api-client";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { collectMyData } from "./my-data";
 
@@ -10,6 +10,7 @@ const refusal = (status: number) =>
 /** An api with these pages of profiles; `failures` are the answers for some of them. */
 function serve(pages: string[][], failures: Record<string, number> = {}) {
   vi.spyOn(SkillsService, "skillsControllerFind").mockRejectedValue(refusal(failures.skills ?? 403));
+  vi.spyOn(ExperienceService, "experienceControllerFind").mockResolvedValue({ content: {}, updatedAt: null });
   vi.spyOn(ProfileDraftsService, "profileDraftsControllerList").mockRejectedValue(refusal(failures.offered ?? 404));
   vi.spyOn(VacanciesService, "vacanciesControllerPage").mockResolvedValue({ items: [], nextCursor: null });
   vi.spyOn(ProfileDataService, "profileDataControllerFindPage").mockImplementation(((_: unknown, cursor?: string) => {
@@ -65,6 +66,14 @@ describe("collectMyData", () => {
       ],
     });
     expect((await collectMyData(me)).skills).toEqual([{ name: "React", level: 5, groups: ["Web"] }]);
+  });
+
+  it("holds the history of the person, when there is one", async () => {
+    serve([["a"]]);
+    expect(await collectMyData(me)).not.toHaveProperty("experience");
+    const content = { work: [{ id: "acme", name: "Acme" }] };
+    vi.spyOn(ExperienceService, "experienceControllerFind").mockResolvedValue({ content, updatedAt: "2026-12-30T10:00:00.000Z" });
+    expect((await collectMyData(me)).experience).toEqual(content);
   });
 
   it("fails when the skills did not load", async () => {
