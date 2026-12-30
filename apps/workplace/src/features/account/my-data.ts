@@ -1,4 +1,4 @@
-import { ProfileDataService, ProfileDraftsService, SkillsService, VacanciesService } from "@repo/api-client";
+import { ExperienceService, ProfileDataService, ProfileDraftsService, SkillsService, VacanciesService } from "@repo/api-client";
 import { statusOf } from "../profile-data/api";
 import { cleanResume } from "../profile-data/model/document";
 
@@ -8,7 +8,7 @@ const PAUSE_MS = 400;
 
 const wait = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
 
-/** Everything the account keeps in its profiles and vacancies, as one document a program can read. */
+/** Everything the account keeps in its profiles, history and vacancies, as one document a program can read. */
 export async function collectMyData(account: { name: string; email: string }, now = new Date()) {
   let requests = 0;
   const paced = async <T>(request: () => PromiseLike<T>): Promise<T> => {
@@ -62,6 +62,8 @@ export async function collectMyData(account: { name: string; email: string }, no
     groups: list.groups.filter(({ skillIds }) => skillIds.includes(id)).map((group) => group.name),
   }));
 
+  const { content: experience } = await paced(() => ExperienceService.experienceControllerFind());
+
   const vacancyIds = new Set<string>();
   cursor = undefined;
   do {
@@ -80,6 +82,7 @@ export async function collectMyData(account: { name: string; email: string }, no
     account: { name: account.name, email: account.email },
     exportedAt: now.toISOString(),
     profiles,
+    ...(Object.keys(experience).length > 0 && { experience }),
     ...(skills && skills.length > 0 && { skills }),
     ...(offeredProfiles.length > 0 && { offeredProfiles }),
     ...(vacancies.length > 0 && { vacancies }),

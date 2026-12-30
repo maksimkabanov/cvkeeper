@@ -4831,7 +4831,7 @@
     },
     "/api/skills": {
       "get": {
-        "description": "Skills the profiles name are added by themselves; those taken off the list are not.",
+        "description": "Skills the profiles and the history of the person name are added by themselves; those taken off the list are not.",
         "operationId": "SkillsController_find",
         "parameters": [],
         "responses": {
@@ -5128,6 +5128,74 @@
         "summary": "Take a skill off the list; resumes keep it",
         "tags": [
           "skills"
+        ]
+      }
+    },
+    "/api/experience": {
+      "get": {
+        "operationId": "ExperienceController_find",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExperienceDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "All the user has done, to pick resumes from",
+        "tags": [
+          "experience"
+        ]
+      },
+      "put": {
+        "operationId": "ExperienceController_save",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveExperienceDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExperienceDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "An account of a company"
+          },
+          "409": {
+            "description": "Changed since it was loaded"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Save it as a whole; resumes stay as they are",
+        "tags": [
+          "experience"
         ]
       }
     },
@@ -10948,6 +11016,120 @@
             "description": "Null takes the level away"
           }
         }
+      },
+      "ExperienceContentDto": {
+        "type": "object",
+        "properties": {
+          "work": {
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JsonResumeWorkDto"
+            }
+          },
+          "volunteer": {
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JsonResumeVolunteerDto"
+            }
+          },
+          "education": {
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JsonResumeEducationDto"
+            }
+          },
+          "awards": {
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JsonResumeAwardDto"
+            }
+          },
+          "certificates": {
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JsonResumeCertificateDto"
+            }
+          },
+          "publications": {
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JsonResumePublicationDto"
+            }
+          },
+          "languages": {
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JsonResumeLanguageDto"
+            }
+          },
+          "interests": {
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JsonResumeInterestDto"
+            }
+          },
+          "references": {
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JsonResumeReferenceDto"
+            }
+          },
+          "projects": {
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JsonResumeProjectDto"
+            }
+          }
+        }
+      },
+      "ExperienceDto": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "$ref": "#/components/schemas/ExperienceContentDto"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "The version to send with a change; null until the first save"
+          }
+        },
+        "required": [
+          "content",
+          "updatedAt"
+        ]
+      },
+      "SaveExperienceDto": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "description": "Replaces the stored document as a whole",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ExperienceContentDto"
+              }
+            ]
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "`updatedAt` of the version the change started from, left out for the first save. Another stored version gets 409 and stays as it is"
+          }
+        },
+        "required": [
+          "content"
+        ]
       },
       "VacancyProfileDto": {
         "type": "object",

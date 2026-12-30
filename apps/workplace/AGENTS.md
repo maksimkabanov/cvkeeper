@@ -51,6 +51,11 @@ holds only what is easy to break without noticing; how a feature works is in the
   and tells there when it is over: `features/waiting-results`, `GET /api/waiting-results`. A new kind of such work goes
   there, and its text names the place where the result waits, never only "here". Edits are told about until a page has
   shown how they ended (`useSeen`).
+- What a page reads from the api goes through TanStack Query, not through `useEffect` with `useState`: a `queryOptions` beside
+  the feature, shared by all who read the same thing (`features/skills/skills-query.ts`). The defaults are in
+  `features/queries`. A change that answers with the new state puts it there with `setQueryData`. Not for what the user is
+  editing: the profile form, its drafts and its saving keep a state of their own. Older hooks move when they are changed anyway.
+  What `modals` opens is outside the provider, as it is outside `AuthGuard`.
 - Lists of api records use `useInfiniteList` and `LoadMore`. Their items are summaries: load the whole record by id where
   it is needed, and after a change update the shown items with `update` instead of loading the list again.
 
@@ -259,6 +264,13 @@ holds only what is easy to break without noticing; how a feature works is in the
   other tools give to a field go into `ALIASES` (`model/aliases.ts`).
 - `heic-to/csp` (never plain `heic-to`, which needs `unsafe-eval`) and `profile-json/json-editor.tsx` are large: import them only
   dynamically (types aside), or they land in the main bundle.
+
+## My experience
+
+`features/experience`, `pages/experience.tsx`, item 39 of `docs/roadmap.md`; the skills are its second tab.
+
+- The history is edited with the form of a profile (`ResumeFormProvider`, `SectionNav` with `sections`), but it is no profile: it has no
+  page, look, title or links. `EXPERIENCE_SECTIONS` (`model/sections.ts`) leaves out `basics` and `skills`, which the api refuses there.
 
 ## Tailoring to a vacancy
 

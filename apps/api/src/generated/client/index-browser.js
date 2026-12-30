@@ -188,6 +188,13 @@ exports.Prisma.PersonSkillScalarFieldEnum = {
   createdAt: 'createdAt'
 };
 
+exports.Prisma.ExperienceScalarFieldEnum = {
+  userId: 'userId',
+  content: 'content',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
 exports.Prisma.SkillGroupScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
@@ -674,6 +681,7 @@ exports.Prisma.ModelName = {
   OrganizationManager: 'OrganizationManager',
   UserPreferences: 'UserPreferences',
   PersonSkill: 'PersonSkill',
+  Experience: 'Experience',
   SkillGroup: 'SkillGroup',
   SkillInGroup: 'SkillInGroup',
   UsageCounter: 'UsageCounter',

@@ -5,6 +5,7 @@ import { SaveFileProvider } from "./features/downloads/components/save-file-prov
 import { NameLimitProvider } from "./features/name-limit/name-limit-provider";
 import { NewPlanProvider } from "./features/plans/components/new-plan-provider";
 import { PlanOfferProvider } from "./features/plans/components/plan-offer-provider";
+import { QueryProvider } from "./features/queries/query-provider";
 import { ResumeLinksProvider } from "./features/resume-links/components/resume-links-provider";
 import { PrintsProvider } from "./features/resumes/components/prints-provider";
 import { WorkplaceRoutes } from "./routes";
@@ -18,21 +19,23 @@ function Pages() {
 function App() {
   return (
     <AuthGuard>
-      <CompanyProvider>
-        <PlanOfferProvider>
-          <NameLimitProvider>
-            <SaveFileProvider>
-              <PrintsProvider>
-                <ResumeLinksProvider>
-                  <NewPlanProvider>
-                    <Pages />
-                  </NewPlanProvider>
-                </ResumeLinksProvider>
-              </PrintsProvider>
-            </SaveFileProvider>
-          </NameLimitProvider>
-        </PlanOfferProvider>
-      </CompanyProvider>
+      <QueryProvider>
+        <CompanyProvider>
+          <PlanOfferProvider>
+            <NameLimitProvider>
+              <SaveFileProvider>
+                <PrintsProvider>
+                  <ResumeLinksProvider>
+                    <NewPlanProvider>
+                      <Pages />
+                    </NewPlanProvider>
+                  </ResumeLinksProvider>
+                </PrintsProvider>
+              </SaveFileProvider>
+            </NameLimitProvider>
+          </PlanOfferProvider>
+        </CompanyProvider>
+      </QueryProvider>
     </AuthGuard>
   );
 }

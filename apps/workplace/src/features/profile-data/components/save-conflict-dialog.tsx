@@ -12,6 +12,7 @@ export function SaveConflictDialog({
   onOverwrite,
   onClose,
   proposes = false,
+  title,
 }: {
   /** When the stored version was saved; the dialog is open while it is set. */
   storedAt: string | undefined;
@@ -20,6 +21,8 @@ export function SaveConflictDialog({
   onClose: () => void;
   /** An employee sends changes: the company has decided or changed its version, or they went on in another tab. */
   proposes?: boolean;
+  /** When it is no profile that was changed. */
+  title?: string;
 }) {
   const { tr, locale } = useProfileT();
   const texts = proposes ? "company.propose.conflict" : "profileEditor.conflict";
@@ -33,7 +36,7 @@ export function SaveConflictDialog({
     <Modal
       opened={storedAt !== undefined}
       onClose={onClose}
-      title={tr("profileEditor.conflict.title")}
+      title={title ?? tr("profileEditor.conflict.title")}
       // Nothing to show while it fades out
       transitionProps={{ duration: 0 }}
     >

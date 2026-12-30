@@ -6,6 +6,7 @@ import { AuthModule, RateLimitModule } from './auth';
 import { ClientErrorsModule } from './client-errors/client-errors.module';
 import { DiskSpaceWatch } from './health/disk-space';
 import { CompaniesModule } from './companies/companies.module';
+import { ExperienceModule } from './experience/experience.module';
 import { HealthController } from './health/health.controller';
 import { NotificationsModule } from './notifications/notifications.module';
 import { OffersModule } from './offers/offers.module';
@@ -49,6 +50,7 @@ import { UsersModule } from './users/users.module';
     WaitingResultsModule,
     PreferencesModule,
     SkillsModule,
+    ExperienceModule,
     VacanciesModule,
     ClientErrorsModule,
     SiteCountsModule,

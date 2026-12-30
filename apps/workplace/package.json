@@ -30,6 +30,7 @@
     "@repo/api-client": "workspace:*",
     "@repo/i18n": "workspace:*",
     "@repo/ui": "workspace:*",
+    "@tanstack/react-query": "^5.109.0",
     "axios": "^1.22.0",
     "heic-to": "^1.6.7",
     "lucide-react": "^1.93.0",

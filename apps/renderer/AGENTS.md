@@ -59,7 +59,8 @@ What the owner hides (a phone, the references) must be cut from `data` by `api`:
 
 - `src/print/`: `PrintService` opens the preview document in headless Chromium (`playwright-core`), waits for the
   paginator's `cvkeeper:paginated` message and prints with the page's own `@page` rules, so the PDF has the pages the
-  preview shows. One browser (`PrintBrowser`) is shared, launched on the first print and again after a crash;
+  preview shows. One browser (`PrintBrowser`) is shared, launched by `main.ts` once the service listens (`warmUp`: a cold start
+  after a deploy takes longer than a card may) and again after a crash;
   `CHROMIUM_PATH` points at a system Chromium, otherwise Playwright's build is used (install command in
   `docs/development.md`). The renderer's tests print with the real browser, so they need it too.
 - The printed page has no network: it is opened at `http://print.invalid/` and every request is answered in-process

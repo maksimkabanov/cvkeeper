@@ -12,6 +12,7 @@ export { CompanyService } from './services/CompanyService';
 export { CompanyLookService } from './services/CompanyLookService';
 export { CompanyResumesService } from './services/CompanyResumesService';
 export { EmployeesService } from './services/EmployeesService';
+export { ExperienceService } from './services/ExperienceService';
 export { HealthService } from './services/HealthService';
 export { LettersService } from './services/LettersService';
 export { NotificationsService } from './services/NotificationsService';

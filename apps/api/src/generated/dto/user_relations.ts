@@ -11,6 +11,7 @@ import { Notification } from './notification';
 import { PersonSkill } from './person_skill';
 import { SkillGroup } from './skill_group';
 import { Vacancy } from './vacancy';
+import { Experience } from './experience';
 import { ApiPropertyOptional, ApiProperty } from '@nestjs/swagger';
 
 export class UserRelations {
@@ -52,4 +53,7 @@ export class UserRelations {
 
   @ApiProperty({ isArray: true, type: () => Vacancy })
   vacancies: Vacancy[];
+
+  @ApiPropertyOptional({ type: () => Experience })
+  experience?: Experience;
 }

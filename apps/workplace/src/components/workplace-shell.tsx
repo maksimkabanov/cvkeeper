@@ -2,7 +2,7 @@ import { type ComponentType, lazy, Suspense } from "react";
 import { cn } from "@repo/ui/lib/utils";
 import {
   Briefcase,
-  Gauge,
+  History,
   Handshake,
   User,
   Users,
@@ -37,7 +37,7 @@ const AdminSwitch = lazy<ComponentType<{ iconOnly?: boolean }>>(() =>
 const navIcons = {
   profiles: User,
   links: Link2,
-  skills: Gauge,
+  experience: History,
   employees: Users,
   offers: Handshake,
   vacancies: Briefcase,
@@ -97,7 +97,7 @@ export function WorkplaceShell() {
     // Who only reads profiles shares none
     ...(mayEdit ? [{ route: "/links", label: t("workplace.nav.links"), icon: navIcons.links }] : []),
     // Last, so nothing moves when they appear
-    ...(hasSkills ? [{ route: "/skills", label: t("workplace.nav.skills"), icon: navIcons.skills }] : []),
+    ...(hasSkills ? [{ route: "/experience", label: t("workplace.nav.experience"), icon: navIcons.experience }] : []),
     ...(manages
       ? [
           { route: "/employees", label: t("company.employees.title"), icon: navIcons.employees },

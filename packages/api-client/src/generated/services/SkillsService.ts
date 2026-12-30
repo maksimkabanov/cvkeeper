@@ -6,7 +6,7 @@ import { request as __request } from '../../core/request';
 export class SkillsService {
     /**
      * The skills of the user with their levels and groups
-     * Skills the profiles name are added by themselves; those taken off the list are not.
+     * Skills the profiles and the history of the person name are added by themselves; those taken off the list are not.
      * @returns any
      * @throws ApiError
      */

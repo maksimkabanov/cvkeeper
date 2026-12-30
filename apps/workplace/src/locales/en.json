@@ -93,7 +93,7 @@
       "profiles": "Profiles",
       "links": "Links",
       "account": "Account",
-      "skills": "Skills",
+      "experience": "Experience",
       "vacancies": "Vacancies"
     },
     "profiles": {
@@ -1637,8 +1637,25 @@
     "closed": "Opens for nobody",
     "created": "Colleague's link"
   },
+  "experience": {
+    "title": "My experience",
+    "tabs": {
+      "experience": "Experience",
+      "skills": "Skills"
+    },
+    "description": "Everything you have done, more than fits into one resume. It is no resume itself: nobody sees it but you, and you pick from it what a resume needs.",
+    "inHistory": "In my experience",
+    "loadFailed": "Could not load your experience",
+    "conflict": "Your experience was changed elsewhere",
+    "cancel": "Cancel",
+    "start": {
+      "text": "Start with the profile that tells the most about you. Its jobs, projects and education are copied here.",
+      "profile": "Start from a profile",
+      "blank": "Start with a blank page",
+      "choose": "Choose a profile to start from"
+    }
+  },
   "skills": {
-    "title": "My skills",
     "description": "Everything you know, once for all your resumes. Skills from your profiles come here by themselves; press one to set its level.",
     "add": "Add skills",
     "addTo": "Add to “{group}”",

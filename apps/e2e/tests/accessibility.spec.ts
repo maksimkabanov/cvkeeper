@@ -87,8 +87,12 @@ test("the workplace has no barriers and is used from the keyboard", async ({ pag
   await expect(page.getByRole("heading", { level: 1, name: "Links" })).toBeVisible();
   expect.soft(await barriersOf(page), "the links").toEqual([]);
 
-  await page.goto("/workplace/skills");
-  await expect(page.getByRole("heading", { level: 1, name: "My skills" })).toBeVisible();
+  await page.goto("/workplace/experience");
+  await page.getByRole("button", { name: "Start with a blank page" }).click();
+  await expect(page.getByRole("heading", { level: 2, name: "Work", exact: true })).toBeVisible();
+  expect.soft(await barriersOf(page), "the experience").toEqual([]);
+
+  await page.getByRole("link", { name: "Skills" }).click();
   await expect(page.getByRole("button", { name: "Add skills" })).toBeVisible();
   expect.soft(await barriersOf(page), "the skills").toEqual([]);
 

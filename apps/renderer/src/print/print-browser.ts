@@ -9,6 +9,8 @@ import {
 
 /** Longest start of Chromium; it usually takes well under a second. */
 const LAUNCH_TIMEOUT_MS = 15_000;
+/** Longest first page of a new container, whose files of Chromium are read from the disk. */
+const WARM_UP_TIMEOUT_MS = 30_000;
 /** Closing a page takes milliseconds: a Chromium that needs longer hangs. */
 const CLOSE_TIMEOUT_MS = 5_000;
 /**
@@ -19,9 +21,9 @@ const CLOSE_TIMEOUT_MS = 5_000;
 const GIVEN_UP_OPEN_MS = 25_000;
 
 /**
- * The one headless Chromium every print shares, launched on the first print
- * (the service starts and previews without it) and again after it crashed or
- * was given up. `CHROMIUM_PATH` points at a system Chromium (in a container
+ * The one headless Chromium every print shares, launched when the service has
+ * started (`warmUp`; it previews without it) and again by the first print after
+ * it crashed or was given up. `CHROMIUM_PATH` points at a system Chromium (in a container
  * image); without it Playwright's own build is used (`playwright-core install
  * chromium-headless-shell`).
  */
@@ -35,6 +37,24 @@ export class PrintBrowser implements OnApplicationShutdown {
   get(): Promise<Browser> {
     this.browser ??= this.launch();
     return this.browser;
+  }
+
+  /**
+   * Starts Chromium and draws a page nobody needs. In a new container this takes
+   * seconds, and the first card after a deploy has only a few. Never rejects:
+   * the next print tries to start it again.
+   */
+  async warmUp(): Promise<void> {
+    try {
+      await this.use({}, WARM_UP_TIMEOUT_MS, async (context) => {
+        const page = await context.newPage();
+        await page.setContent('cvkeeper');
+        await page.screenshot({ timeout: WARM_UP_TIMEOUT_MS });
+      });
+    } catch (error) {
+      this.logger.warn('Chromium did not start with the service');
+      reportError(error, { operation: 'warm-up' });
+    }
   }
 
   /**
