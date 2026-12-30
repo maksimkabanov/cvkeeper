@@ -158,6 +158,21 @@ export class AssignedProfilesDto {
   profiles: AssignedProfileDto[];
 }
 
+export class ProfilesToGiveDto {
+  @ApiProperty({
+    type: [String],
+    minItems: 1,
+    maxItems: CHOSEN_PROFILES_MAX,
+    description: 'Those that are gone, or have an employee, are left out',
+  })
+  @IsArray()
+  @ArrayNotEmpty()
+  @ArrayMaxSize(CHOSEN_PROFILES_MAX)
+  @IsString({ each: true })
+  @MaxLength(ID_MAX_LENGTH, { each: true })
+  profileIds: string[];
+}
+
 export class ProfileWithoutEmployeeDto {
   @ApiProperty()
   id: string;

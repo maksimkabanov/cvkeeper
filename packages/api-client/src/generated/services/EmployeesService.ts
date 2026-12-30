@@ -365,12 +365,20 @@ export class EmployeesService {
         });
     }
     /**
-     * The profiles of the company that have no employee, newest first
+     * Which of the profiles have no employee, newest first
+     * Nothing is stored or changed.
+     * @param requestBody
      * @param signal Stops the request
      * @returns any
      * @throws ApiError
      */
     public static employeesControllerProfilesWithout(
+        requestBody: {
+            /**
+             * Those that are gone, or have an employee, are left out
+             */
+            profileIds: Array<string>;
+        },
         signal?: AbortSignal,
     ): Promise<Array<{
         id: string;
@@ -385,8 +393,10 @@ export class EmployeesService {
         email: string | null;
     }>> {
         return __request({
-            method: 'GET',
+            method: 'POST',
             url: '/api/company/employees/missing',
+            body: requestBody,
+            mediaType: 'application/json',
             errors: {
                 403: `The user manages no company`,
             },
