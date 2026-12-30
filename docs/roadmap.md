@@ -23,8 +23,7 @@ the steps of new users on the admin pages. Then, in this order:
 | [15. Monitoring](roadmap/15-monitoring.md) | Readable errors of the workplace, errors of `web` |
 | [35. Skills of a person](roadmap/35-skills-of-a-person.md) | Built for individuals: a level for each technology, once for all profiles. Left: levels in companies and in tailoring |
 | [27. Tailoring to a vacancy](roadmap/27-tailoring-to-a-vacancy.md) | Built, cover letters included. Left: reaching its limit opens the plans |
-| [38. Order on the page](roadmap/38-order-on-the-page.md) | Sections, entries and bullets are put in order where they are edited |
-| [39. My experience](roadmap/39-my-experience.md) | All a person has done in one place, to pick resumes from. After item 38 |
+| [39. My experience](roadmap/39-my-experience.md) | All a person has done in one place, to pick resumes from |
 
 The steps of new users (admin pages) may change the order:
 

@@ -351,8 +351,9 @@ guide. An address with only a `section` opens the form too.
   were reordered since.
 - Entries are added, moved and removed through `useEntryActions` and `profile-data/model/entries.ts`, which keep the projects of a
   company among themselves. The buttons over the entry under the mouse are in its form too, as touch has no hover.
-- Dragging (`PageDrag`, `model/drop.ts`) is for the mouse only and moves nothing on the page: a line shows the place. Whatever can
-  be dragged needs arrows or a form too, for fingers and the keyboard.
+- Dragging (`PageDrag`, `model/drop.ts`) is for the mouse only and moves nothing on the page: a line shows the place. Bullets
+  and tags have no handle (`dragsByItself`): a press that moves drags them, one that does not is a click. Whatever can be
+  dragged needs arrows or a form too, for fingers and the keyboard.
 - Nothing may need a hover to be added: "+" on the edge of an entry and the button under a section are for the mouse; on
   phones the form has "add another", and "Add a section" stands below the resume (`missingParts`) on every screen.
 - The toolbar has two rows on phones: scroll clear of it with `toolbarHeight()`, not a number.

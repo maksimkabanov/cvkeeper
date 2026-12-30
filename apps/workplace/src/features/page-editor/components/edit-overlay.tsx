@@ -16,7 +16,7 @@ import {
   placeOf,
 } from "../../profile-data/model/entries";
 import { depthOf, type Editing } from "../model/editing";
-import { dropAt, dropItems, sectionKey, sectionOfKey, stepsOnto, type Drop } from "../model/drop";
+import { dragsByItself, dropAt, dropItems, lineOf, sectionKey, sectionOfKey, stepsOnto, type Drop } from "../model/drop";
 import { headingsOf, isInOrder, sectionOfMark, sectionsOf } from "../model/headings";
 import { markAt, markNear, sameMark, type Box, type Mark } from "../model/marks";
 import { entriesOf, samePlace, targetOf } from "../model/target";
@@ -24,7 +24,7 @@ import { toolbarHeight } from "../toolbar-height";
 import { DragHandle } from "./drag-handle";
 import { addLabelOf, EntryButtons } from "./entry-buttons";
 import { EntryStops, type Stop } from "./entry-stops";
-import { DropLine, PageDrag } from "./page-drag";
+import { DragSurface, DropLine, PageDrag } from "./page-drag";
 import { SectionButtons, type SectionArrangement } from "./section-buttons";
 import { SectionPanel } from "./section-panel";
 import { TargetForm } from "./target-form";
@@ -191,10 +191,15 @@ export function EditOverlay({
       return;
     }
     const path = parsePath(key);
-    const place = placeOf(content, path);
     // The page may have been laid out anew on the way
-    if (!place || ![page.data, data].every((shown) => samePlace(shown, content, path))) return;
-    actions.move(place.list, place.index, stepsOnto(content, key, found.onto));
+    if (![page.data, data].every((shown) => samePlace(shown, content, path))) return;
+    const [from, to] = [path, parsePath(found.onto)].map(lineOf);
+    if (from && to) {
+      actions.moveLine(from.list, from.index, to.index);
+      return;
+    }
+    const place = placeOf(content, path);
+    if (place) actions.move(place.list, place.index, stepsOnto(content, key, found.onto));
   };
 
   const target = editing && targetOf(editing, content);
@@ -361,6 +366,9 @@ export function EditOverlay({
       ? sectionKey(openSection)
       : editing && pathKey(entryPathOf(parsePath(editing.path)));
 
+  /** While something is dragged only its own buttons stay, with the handle. */
+  const showsButtonsOf = (key: string) => !dragged || dragged.key === key;
+
   // An empty resume has only its header, with nothing in it to click
   const [header] = page.marks;
   const empty = page.marks.every(({ path, fields }) => path === "basics" && fields.length === 0);
@@ -391,8 +399,10 @@ export function EditOverlay({
             />
           )}
           {/* For the mouse and fingers: the keyboard has EntryStops */}
-          <div
-            role="presentation"
+          <DragSurface
+            keyAt={(event) =>
+              at(event, (mark) => isCurrent(mark) && dragsByItself(page.marks, content, mark))?.path
+            }
             className={`absolute inset-0 ${outlined ? "cursor-pointer" : ""}`}
             onPointerDown={(event) => {
               byFinger.current = event.pointerType !== "mouse";
@@ -456,7 +466,7 @@ export function EditOverlay({
               </ActionIcon>
             </Tooltip>
           )}
-          {arrangement && headed && headedSection && (
+          {arrangement && headed && headedSection && showsButtonsOf(sectionKey(headedSection)) && (
             <ButtonsAbove box={headed} onClick={leave}>
               <DragHandle
                 itemKey={sectionKey(headedSection)}
@@ -469,7 +479,7 @@ export function EditOverlay({
               />
             </ButtonsAbove>
           )}
-          {whole && !isSection(whole) && (
+          {whole && !isSection(whole) && showsButtonsOf(whole.path) && (
             // The page is another one after most of them: nothing stays under the pointer
             <ButtonsAbove box={whole} onClick={leave}>
               {place && (
