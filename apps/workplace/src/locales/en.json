@@ -1654,6 +1654,10 @@
     "fromProfilesHint": "What your experience does not have yet. New entries are ticked. In those you have, look at the points yourself: they often say the same in other words.",
     "from": "From",
     "allProfiles": "All profiles",
+    "fromExperience": "From my experience",
+    "fromExperienceHint": "What your experience has and this resume lacks. Take a job whole, or open its points and pick some. The resume gets a copy: changing it leaves your experience as it is.",
+    "empty": "Your experience is empty so far. Fill it in once, and pick from it for every resume.",
+    "open": "Open my experience",
     "start": {
       "text": "Start with the profile that tells the most about you. Its jobs, projects and education are copied here, and what the other profiles have is added next.",
       "profile": "Start from a profile",

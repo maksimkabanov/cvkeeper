@@ -1654,6 +1654,10 @@
     "fromProfilesHint": "Lo que aún falta en tu experiencia. Las entradas nuevas ya están marcadas. En las que ya tienes, revisa los puntos: a menudo dicen lo mismo con otras palabras.",
     "from": "De",
     "allProfiles": "Todos los perfiles",
+    "fromExperience": "De mi experiencia",
+    "fromExperienceHint": "Lo que tiene tu experiencia y le falta a este currículum. Toma un empleo entero o abre sus puntos y elige algunos. El currículum recibe una copia: si la cambias, tu experiencia sigue igual.",
+    "empty": "Tu experiencia está vacía por ahora. Complétala una vez y elige de ella para cada currículum.",
+    "open": "Abrir mi experiencia",
     "start": {
       "text": "Empieza con el perfil que más cuenta de ti. Sus empleos, proyectos y formación se copiarán aquí, y después se añadirá lo que tengan los demás perfiles.",
       "profile": "Empezar con un perfil",
