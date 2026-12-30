@@ -31,7 +31,7 @@ export function useArrangedProfiles({
   const [asked, setAsked] = useState(arrangement);
 
   const fetchPage = useMemo<FetchPage<ProfileDataSummary> | undefined>(
-    () => waiting ? undefined : (cursor) =>
+    () => waiting ? undefined : (cursor, signal) =>
       ProfileDataService.profileDataControllerFindPage(
         undefined,
         cursor,
@@ -39,6 +39,7 @@ export function useArrangedProfiles({
         asked.sort,
         asked.group,
         employeeId,
+        signal,
       ),
     [asked, employeeId, search, waiting],
   );

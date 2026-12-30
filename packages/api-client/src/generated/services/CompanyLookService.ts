@@ -1,16 +1,17 @@
 /* Written by generate-client.mjs: do not edit */
 /* eslint-disable */
-import type { CancelablePromise } from '../../core/CancelablePromise';
-import { OpenAPI } from '../../core/OpenAPI';
 import { request as __request } from '../../core/request';
 export class CompanyLookService {
     /**
      * The look new profiles of the company start with
      * For its managers.
+     * @param signal Stops the request
      * @returns any
      * @throws ApiError
      */
-    public static companyLookControllerFind(): CancelablePromise<{
+    public static companyLookControllerFind(
+        signal?: AbortSignal,
+    ): Promise<{
         /**
          * What a new profile of the company starts with; null while nothing is chosen
          */
@@ -58,19 +59,21 @@ export class CompanyLookService {
             };
         } | null;
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'GET',
             url: '/api/company/look',
             errors: {
                 403: `The user may not do this`,
                 404: `Companies are off`,
             },
+            signal,
         });
     }
     /**
      * Choose the look of the company, or none
      * For its owner. Profiles there are stay as they are.
      * @param requestBody
+     * @param signal Stops the request
      * @returns void
      * @throws ApiError
      */
@@ -123,8 +126,9 @@ export class CompanyLookService {
                 };
             } | null;
         },
-    ): CancelablePromise<void> {
-        return __request(OpenAPI, {
+        signal?: AbortSignal,
+    ): Promise<void> {
+        return __request({
             method: 'PUT',
             url: '/api/company/look',
             body: requestBody,
@@ -134,21 +138,25 @@ export class CompanyLookService {
                 403: `The user may not do this`,
                 404: `Companies are off`,
             },
+            signal,
         });
     }
     /**
      * Give the look to all profiles of the company
      * For its owner. Each keeps its language. Readers of links that follow the profiles see it at once.
+     * @param signal Stops the request
      * @returns any
      * @throws ApiError
      */
-    public static companyLookControllerApply(): CancelablePromise<{
+    public static companyLookControllerApply(
+        signal?: AbortSignal,
+    ): Promise<{
         /**
          * Records that are as asked now, also those that were before
          */
         profiles: number;
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'POST',
             url: '/api/company/look/apply',
             errors: {
@@ -156,6 +164,7 @@ export class CompanyLookService {
                 403: `The user may not do this`,
                 404: `Companies are off`,
             },
+            signal,
         });
     }
 }

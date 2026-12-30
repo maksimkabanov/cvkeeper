@@ -39,9 +39,9 @@ export default function AdminUsersPage() {
   const [featuresOf, setFeaturesOf] = useState<AdminUser>();
 
   const fetchPage = useCallback<FetchPage<AdminUser>>(
-    async (cursor) => {
+    async (cursor, signal) => {
       try {
-        const page = await AdminService.adminControllerUsers(undefined, cursor, search || undefined);
+        const page = await AdminService.adminControllerUsers(undefined, cursor, search || undefined, signal);
         setTotal({ search, count: page.total });
         return page;
       } catch (error) {

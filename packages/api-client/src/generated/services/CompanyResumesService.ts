@@ -1,15 +1,16 @@
 /* Written by generate-client.mjs: do not edit */
 /* eslint-disable */
-import type { CancelablePromise } from '../../core/CancelablePromise';
-import { OpenAPI } from '../../core/OpenAPI';
 import { request as __request } from '../../core/request';
 export class CompanyResumesService {
     /**
      * The logo and the contacts of the company
+     * @param signal Stops the request
      * @returns any
      * @throws ApiError
      */
-    public static anonymousResumesControllerBrand(): CancelablePromise<{
+    public static anonymousResumesControllerBrand(
+        signal?: AbortSignal,
+    ): Promise<{
         /**
          * PNG or JPEG as a `data:` URL; without it the name is shown
          */
@@ -31,18 +32,20 @@ export class CompanyResumesService {
          */
         onNamedResumes?: boolean;
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'GET',
             url: '/api/company/brand',
             errors: {
                 403: `The user manages no company, where only managers are let in`,
                 404: `Companies are off`,
             },
+            signal,
         });
     }
     /**
      * Replace the logo and the contacts as a whole
      * @param requestBody
+     * @param signal Stops the request
      * @returns void
      * @throws ApiError
      */
@@ -69,8 +72,9 @@ export class CompanyResumesService {
              */
             onNamedResumes?: boolean;
         },
-    ): CancelablePromise<void> {
-        return __request(OpenAPI, {
+        signal?: AbortSignal,
+    ): Promise<void> {
+        return __request({
             method: 'PUT',
             url: '/api/company/brand',
             body: requestBody,
@@ -79,15 +83,19 @@ export class CompanyResumesService {
                 403: `The user manages no company, where only managers are let in`,
                 404: `Companies are off`,
             },
+            signal,
         });
     }
     /**
      * What stands above a resume that names the person
      * For everybody in the company, to preview and print; empty when nothing does.
+     * @param signal Stops the request
      * @returns any
      * @throws ApiError
      */
-    public static anonymousResumesControllerNamedBrand(): CancelablePromise<{
+    public static anonymousResumesControllerNamedBrand(
+        signal?: AbortSignal,
+    ): Promise<{
         /**
          * Goes to the renderer as it is
          */
@@ -99,19 +107,21 @@ export class CompanyResumesService {
             phone?: string;
         };
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'GET',
             url: '/api/company/named-resume-brand',
             errors: {
                 403: `The user manages no company, where only managers are let in`,
                 404: `Companies are off`,
             },
+            signal,
         });
     }
     /**
      * Decide what anonymous resumes say instead of names of clients
      * For all resumes of the company, those behind links too.
      * @param requestBody
+     * @param signal Stops the request
      * @returns void
      * @throws ApiError
      */
@@ -128,8 +138,9 @@ export class CompanyResumesService {
                 shownAs: string;
             }>;
         },
-    ): CancelablePromise<void> {
-        return __request(OpenAPI, {
+        signal?: AbortSignal,
+    ): Promise<void> {
+        return __request({
             method: 'PUT',
             url: '/api/company/client-names',
             body: requestBody,
@@ -138,12 +149,14 @@ export class CompanyResumesService {
                 403: `The user manages no company, where only managers are let in`,
                 404: `Companies are off`,
             },
+            signal,
         });
     }
     /**
      * A resume without what names the person, to preview and print
      * Names inside texts are found only when written as in their own fields: the user must look at the result.
      * @param requestBody
+     * @param signal Stops the request
      * @returns any
      * @throws ApiError
      */
@@ -159,7 +172,8 @@ export class CompanyResumesService {
             alias?: string;
             language?: 'en' | 'es' | 'ru';
         },
-    ): CancelablePromise<{
+        signal?: AbortSignal,
+    ): Promise<{
         data: Record<string, any>;
         brand: {
             name: string;
@@ -179,7 +193,7 @@ export class CompanyResumesService {
             shownAs: string;
         }>;
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'POST',
             url: '/api/company/anonymous-resume',
             body: requestBody,
@@ -188,6 +202,7 @@ export class CompanyResumesService {
                 403: `The user manages no company, where only managers are let in`,
                 404: `Companies are off`,
             },
+            signal,
         });
     }
 }

@@ -1,19 +1,19 @@
 /* Written by generate-client.mjs: do not edit */
 /* eslint-disable */
-import type { CancelablePromise } from '../../core/CancelablePromise';
-import { OpenAPI } from '../../core/OpenAPI';
 import { request as __request } from '../../core/request';
 export class RevisionsService {
     /**
      * What the employee proposes to change in a record
      * The employee gets their last revision, managers of the company only one that waits for a decision.
      * @param id
+     * @param signal Stops the request
      * @returns any
      * @throws ApiError
      */
     public static revisionsControllerFind(
         id: string,
-    ): CancelablePromise<{
+        signal?: AbortSignal,
+    ): Promise<{
         /**
          * Null when there is none for this user
          */
@@ -401,7 +401,7 @@ export class RevisionsService {
             reviewedUntil: string | null;
         } | null;
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'GET',
             url: '/api/profile-data/{id}/revision',
             path: {
@@ -410,6 +410,7 @@ export class RevisionsService {
             errors: {
                 404: `Profile data not found`,
             },
+            signal,
         });
     }
     /**
@@ -417,6 +418,7 @@ export class RevisionsService {
      * The record stays as it is until a manager accepts them.
      * @param id
      * @param requestBody
+     * @param signal Stops the request
      * @returns any
      * @throws ApiError
      */
@@ -613,7 +615,8 @@ export class RevisionsService {
              */
             updatedAt: string;
         },
-    ): CancelablePromise<{
+        signal?: AbortSignal,
+    ): Promise<{
         /**
          * Null when there is none for this user
          */
@@ -1001,7 +1004,7 @@ export class RevisionsService {
             reviewedUntil: string | null;
         } | null;
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'PUT',
             url: '/api/profile-data/{id}/revision',
             path: {
@@ -1014,18 +1017,21 @@ export class RevisionsService {
                 404: `Profile data not found`,
                 409: `Changed since it was loaded (\`VERSION_CHANGED\`), or nothing waits for a decision (\`NO_PENDING_REVISION\`)`,
             },
+            signal,
         });
     }
     /**
      * Take back a revision that is not accepted
      * @param id
+     * @param signal Stops the request
      * @returns void
      * @throws ApiError
      */
     public static revisionsControllerWithdraw(
         id: string,
-    ): CancelablePromise<void> {
-        return __request(OpenAPI, {
+        signal?: AbortSignal,
+    ): Promise<void> {
+        return __request({
             method: 'DELETE',
             url: '/api/profile-data/{id}/revision',
             path: {
@@ -1034,6 +1040,7 @@ export class RevisionsService {
             errors: {
                 409: `Changed since it was loaded (\`VERSION_CHANGED\`), or nothing waits for a decision (\`NO_PENDING_REVISION\`)`,
             },
+            signal,
         });
     }
     /**
@@ -1041,6 +1048,7 @@ export class RevisionsService {
      * For a few minutes: ask again while it is on the screen.
      * @param id
      * @param requestBody
+     * @param signal Stops the request
      * @returns any
      * @throws ApiError
      */
@@ -1052,13 +1060,14 @@ export class RevisionsService {
              */
             updatedAt: string;
         },
-    ): CancelablePromise<{
+        signal?: AbortSignal,
+    ): Promise<{
         /**
          * Until then the employee cannot change it. Ask again before, while it is read
          */
         reviewedUntil: string;
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'PUT',
             url: '/api/profile-data/{id}/revision/review',
             path: {
@@ -1071,29 +1080,34 @@ export class RevisionsService {
                 404: `Profile data not found`,
                 409: `Changed since it was loaded (\`VERSION_CHANGED\`), or nothing waits for a decision (\`NO_PENDING_REVISION\`)`,
             },
+            signal,
         });
     }
     /**
      * Let the employee change it again
      * @param id
+     * @param signal Stops the request
      * @returns void
      * @throws ApiError
      */
     public static revisionsControllerStopReview(
         id: string,
-    ): CancelablePromise<void> {
-        return __request(OpenAPI, {
+        signal?: AbortSignal,
+    ): Promise<void> {
+        return __request({
             method: 'DELETE',
             url: '/api/profile-data/{id}/revision/review',
             path: {
                 'id': id,
             },
+            signal,
         });
     }
     /**
      * Accept the whole revision or keep the record as it is
      * @param id
      * @param requestBody
+     * @param signal Stops the request
      * @returns void
      * @throws ApiError
      */
@@ -1113,8 +1127,9 @@ export class RevisionsService {
              */
             profileUpdatedAt: string;
         },
-    ): CancelablePromise<void> {
-        return __request(OpenAPI, {
+        signal?: AbortSignal,
+    ): Promise<void> {
+        return __request({
             method: 'POST',
             url: '/api/profile-data/{id}/revision/decision',
             path: {
@@ -1127,6 +1142,7 @@ export class RevisionsService {
                 404: `Profile data not found`,
                 409: `Changed since it was loaded (\`VERSION_CHANGED\`), or nothing waits for a decision (\`NO_PENDING_REVISION\`)`,
             },
+            signal,
         });
     }
 }

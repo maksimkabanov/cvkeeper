@@ -1,7 +1,5 @@
 /* Written by generate-client.mjs: do not edit */
 /* eslint-disable */
-import type { CancelablePromise } from '../../core/CancelablePromise';
-import { OpenAPI } from '../../core/OpenAPI';
 import { request as __request } from '../../core/request';
 export class VacanciesService {
     /**
@@ -9,13 +7,15 @@ export class VacanciesService {
      * The last used first, without their texts. Only the user sees them, also in a company.
      * @param limit Most items to return
      * @param cursor `nextCursor` of the previous page; omit for the first page
+     * @param signal Stops the request
      * @returns any
      * @throws ApiError
      */
     public static vacanciesControllerPage(
         limit: number = 50,
         cursor?: string,
-    ): CancelablePromise<{
+        signal?: AbortSignal,
+    ): Promise<{
         items: Array<{
             id: string;
             /**
@@ -69,24 +69,27 @@ export class VacanciesService {
          */
         nextCursor: string | null;
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'GET',
             url: '/api/vacancies',
             query: {
                 'limit': limit,
                 'cursor': cursor,
             },
+            signal,
         });
     }
     /**
      * A vacancy with its text
      * @param id
+     * @param signal Stops the request
      * @returns any
      * @throws ApiError
      */
     public static vacanciesControllerOne(
         id: string,
-    ): CancelablePromise<{
+        signal?: AbortSignal,
+    ): Promise<{
         id: string;
         /**
          * May be empty
@@ -135,7 +138,7 @@ export class VacanciesService {
         }>;
         text: string;
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'GET',
             url: '/api/vacancies/{id}',
             path: {
@@ -144,18 +147,21 @@ export class VacanciesService {
             errors: {
                 404: `No vacancy with this id`,
             },
+            signal,
         });
     }
     /**
      * Delete a vacancy; profiles and letters made for it stay
      * @param id
+     * @param signal Stops the request
      * @returns void
      * @throws ApiError
      */
     public static vacanciesControllerRemove(
         id: string,
-    ): CancelablePromise<void> {
-        return __request(OpenAPI, {
+        signal?: AbortSignal,
+    ): Promise<void> {
+        return __request({
             method: 'DELETE',
             url: '/api/vacancies/{id}',
             path: {
@@ -164,20 +170,23 @@ export class VacanciesService {
             errors: {
                 404: `No vacancy with this id`,
             },
+            signal,
         });
     }
     /**
      * Remember that its edits were saved into a profile
      * @param id
      * @param profileId
+     * @param signal Stops the request
      * @returns void
      * @throws ApiError
      */
     public static vacanciesControllerAddProfile(
         id: string,
         profileId: string,
-    ): CancelablePromise<void> {
-        return __request(OpenAPI, {
+        signal?: AbortSignal,
+    ): Promise<void> {
+        return __request({
             method: 'PUT',
             url: '/api/vacancies/{id}/profiles/{profileId}',
             path: {
@@ -187,6 +196,7 @@ export class VacanciesService {
             errors: {
                 404: `No vacancy or no profile with this id`,
             },
+            signal,
         });
     }
 }

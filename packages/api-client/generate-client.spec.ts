@@ -34,8 +34,6 @@ describe("clientOf", () => {
     expect(serviceWith({})).toMatchInlineSnapshot(`
       "/* Written by generate-client.mjs: do not edit */
       /* eslint-disable */
-      import type { CancelablePromise } from '../../core/CancelablePromise';
-      import { OpenAPI } from '../../core/OpenAPI';
       import { request as __request } from '../../core/request';
       export class UserNotesService {
           /**
@@ -44,6 +42,7 @@ describe("clientOf", () => {
            * @param requestBody
            * @param notify
            * @param limit
+           * @param signal Stops the request
            * @returns any Changed
            * @throws ApiError
            */
@@ -59,7 +58,8 @@ describe("clientOf", () => {
               },
               notify?: boolean,
               limit: number = 50,
-          ): CancelablePromise<{
+              signal?: AbortSignal,
+          ): Promise<{
               /**
                * What it says
                */
@@ -67,7 +67,7 @@ describe("clientOf", () => {
               kind?: 'own' | 'it\\'s' | null;
               tags?: Array<string>;
           }> {
-              return __request(OpenAPI, {
+              return __request({
                   method: 'PATCH',
                   url: '/api/notes/{note-id}',
                   path: {
@@ -82,6 +82,7 @@ describe("clientOf", () => {
                   errors: {
                       404: \`No such note\`,
                   },
+                  signal,
               });
           }
       }

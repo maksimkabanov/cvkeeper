@@ -1,12 +1,11 @@
 /* Written by generate-client.mjs: do not edit */
 /* eslint-disable */
-import type { CancelablePromise } from '../../core/CancelablePromise';
-import { OpenAPI } from '../../core/OpenAPI';
 import { request as __request } from '../../core/request';
 export class ProfileDataService {
     /**
      * Create new profile data record
      * @param requestBody
+     * @param signal Stops the request
      * @returns any Profile data successfully created
      * @throws ApiError
      */
@@ -264,7 +263,8 @@ export class ProfileDataService {
              */
             employeeAccess?: 'READ' | 'EDIT';
         },
-    ): CancelablePromise<{
+        signal?: AbortSignal,
+    ): Promise<{
         id: string;
         title: string;
         project: string;
@@ -324,7 +324,7 @@ export class ProfileDataService {
             };
         } | null;
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'POST',
             url: '/api/profile-data',
             body: requestBody,
@@ -332,6 +332,7 @@ export class ProfileDataService {
             errors: {
                 403: `The user has as many records, or different names in them, as they may have`,
             },
+            signal,
         });
     }
     /**
@@ -343,6 +344,7 @@ export class ProfileDataService {
      * @param sort The order of the list, or within each group; updated_desc when not given. A cursor belongs to the sort and the group it was made with
      * @param group Keeps records with the same project, basics.label, basics.name or name of the employee together, case and extra spaces ignored: groups by name, records without a value last. By project, the main records are a group of their own, before the others
      * @param employeeId Only records of this employee of the company
+     * @param signal Stops the request
      * @returns any A page of summaries
      * @throws ApiError
      */
@@ -353,7 +355,8 @@ export class ProfileDataService {
         sort?: 'updated_desc' | 'created_desc' | 'title_asc' | 'title_desc',
         group?: 'project' | 'label' | 'name' | 'employee',
         employeeId?: string,
-    ): CancelablePromise<{
+        signal?: AbortSignal,
+    ): Promise<{
         items: Array<{
             id: string;
             title: string;
@@ -416,7 +419,7 @@ export class ProfileDataService {
          */
         nextCursor: string | null;
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'GET',
             url: '/api/profile-data',
             query: {
@@ -430,6 +433,7 @@ export class ProfileDataService {
             errors: {
                 400: `Invalid limit, cursor, q, sort or group`,
             },
+            signal,
         });
     }
     /**
@@ -437,14 +441,16 @@ export class ProfileDataService {
      * Lists link here with ?v=<updatedAt>, so a changed record gets a new URL and the answer can be cached.
      * @param id
      * @param v
+     * @param signal Stops the request
      * @returns binary The photo
      * @throws ApiError
      */
     public static profileDataControllerFindPhoto(
         id: string,
         v?: string,
-    ): CancelablePromise<Blob> {
-        return __request(OpenAPI, {
+        signal?: AbortSignal,
+    ): Promise<Blob> {
+        return __request({
             method: 'GET',
             url: '/api/profile-data/{id}/photo',
             path: {
@@ -456,17 +462,20 @@ export class ProfileDataService {
             errors: {
                 404: `Profile data not found, or it has no uploaded photo`,
             },
+            signal,
         });
     }
     /**
      * Get profile data record by ID
      * @param id
+     * @param signal Stops the request
      * @returns any Profile data record found
      * @throws ApiError
      */
     public static profileDataControllerFindOne(
         id: string,
-    ): CancelablePromise<{
+        signal?: AbortSignal,
+    ): Promise<{
         id: string;
         title: string;
         project: string;
@@ -526,7 +535,7 @@ export class ProfileDataService {
             };
         } | null;
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'GET',
             url: '/api/profile-data/{id}',
             path: {
@@ -535,12 +544,14 @@ export class ProfileDataService {
             errors: {
                 404: `Profile data not found`,
             },
+            signal,
         });
     }
     /**
      * Update profile data record by ID
      * @param id
      * @param requestBody
+     * @param signal Stops the request
      * @returns any Profile data successfully updated
      * @throws ApiError
      */
@@ -807,7 +818,8 @@ export class ProfileDataService {
              */
             updatedAt?: string;
         },
-    ): CancelablePromise<{
+        signal?: AbortSignal,
+    ): Promise<{
         id: string;
         title: string;
         project: string;
@@ -867,7 +879,7 @@ export class ProfileDataService {
             };
         } | null;
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'PATCH',
             url: '/api/profile-data/{id}',
             path: {
@@ -880,18 +892,21 @@ export class ProfileDataService {
                 404: `Profile data not found`,
                 409: `The record was changed since the given \`updatedAt\``,
             },
+            signal,
         });
     }
     /**
      * Delete profile data record by ID
      * @param id
+     * @param signal Stops the request
      * @returns any Profile data successfully deleted
      * @throws ApiError
      */
     public static profileDataControllerRemove(
         id: string,
-    ): CancelablePromise<any> {
-        return __request(OpenAPI, {
+        signal?: AbortSignal,
+    ): Promise<any> {
+        return __request({
             method: 'DELETE',
             url: '/api/profile-data/{id}',
             path: {
@@ -900,12 +915,14 @@ export class ProfileDataService {
             errors: {
                 404: `Profile data not found`,
             },
+            signal,
         });
     }
     /**
      * Find a text in the chosen profile data of the user, or in all
      * Shows what POST .../replace would change; stores nothing. Only text is searched, not links, emails, phones, dates or ids.
      * @param requestBody
+     * @param signal Stops the request
      * @returns any The matches by record
      * @throws ApiError
      */
@@ -932,7 +949,8 @@ export class ProfileDataService {
              */
             profileIds?: Array<string>;
         },
-    ): CancelablePromise<{
+        signal?: AbortSignal,
+    ): Promise<{
         /**
          * Records with matches, newest first
          */
@@ -971,7 +989,7 @@ export class ProfileDataService {
          */
         truncated: boolean;
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'POST',
             url: '/api/profile-data/replace/preview',
             body: requestBody,
@@ -979,12 +997,14 @@ export class ProfileDataService {
             errors: {
                 400: `Invalid find or replacement`,
             },
+            signal,
         });
     }
     /**
      * Replace a text in the chosen values of profile data
      * Takes the same text and options as the preview and the values to change from its answer. Changes all of them or none.
      * @param requestBody
+     * @param signal Stops the request
      * @returns any How much was changed
      * @throws ApiError
      */
@@ -1018,7 +1038,8 @@ export class ProfileDataService {
                 paths: Array<string>;
             }>;
         },
-    ): CancelablePromise<{
+        signal?: AbortSignal,
+    ): Promise<{
         /**
          * Records changed
          */
@@ -1028,7 +1049,7 @@ export class ProfileDataService {
          */
         changes: number;
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'POST',
             url: '/api/profile-data/replace',
             body: requestBody,
@@ -1038,11 +1059,13 @@ export class ProfileDataService {
                 403: `The user would have too many different names in the records`,
                 409: `A record was changed or deleted since the preview`,
             },
+            signal,
         });
     }
     /**
      * Give the chosen profile data one look
      * @param requestBody
+     * @param signal Stops the request
      * @returns any
      * @throws ApiError
      */
@@ -1099,13 +1122,14 @@ export class ProfileDataService {
                 };
             };
         },
-    ): CancelablePromise<{
+        signal?: AbortSignal,
+    ): Promise<{
         /**
          * Records that are as asked now, also those that were before
          */
         profiles: number;
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'POST',
             url: '/api/profile-data/look',
             body: requestBody,
@@ -1114,12 +1138,14 @@ export class ProfileDataService {
                 400: `Invalid look, or there is no such template`,
                 404: `None of them is there`,
             },
+            signal,
         });
     }
     /**
      * Say what employees may do with the chosen profile data of them
      * Each names the employee it is for, so that nobody else gets it
      * @param requestBody
+     * @param signal Stops the request
      * @returns any
      * @throws ApiError
      */
@@ -1144,13 +1170,14 @@ export class ProfileDataService {
              */
             employeeAccess: 'READ' | 'EDIT';
         },
-    ): CancelablePromise<{
+        signal?: AbortSignal,
+    ): Promise<{
         /**
          * Records that are as asked now, also those that were before
          */
         profiles: number;
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'POST',
             url: '/api/profile-data/sharing',
             body: requestBody,
@@ -1159,12 +1186,14 @@ export class ProfileDataService {
                 403: `The user manages no company`,
                 404: `None of them is there, or all have another employee by now`,
             },
+            signal,
         });
     }
     /**
      * Copy the chosen profile data of a company for a client
      * Makes all copies or none. They keep the title, the look and the employee, who does not see them
      * @param requestBody
+     * @param signal Stops the request
      * @returns any
      * @throws ApiError
      */
@@ -1179,13 +1208,14 @@ export class ProfileDataService {
              */
             project: string;
         },
-    ): CancelablePromise<{
+        signal?: AbortSignal,
+    ): Promise<{
         /**
          * How many copies were made
          */
         profiles: number;
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'POST',
             url: '/api/profile-data/duplicate',
             body: requestBody,
@@ -1194,6 +1224,7 @@ export class ProfileDataService {
                 403: `The user manages no company, or it has no room for all`,
                 404: `None of them is there`,
             },
+            signal,
         });
     }
     /**
@@ -1201,6 +1232,7 @@ export class ProfileDataService {
      * Does not change `updatedAt`
      * @param id
      * @param requestBody
+     * @param signal Stops the request
      * @returns void
      * @throws ApiError
      */
@@ -1209,8 +1241,9 @@ export class ProfileDataService {
         requestBody: {
             isMain: boolean;
         },
-    ): CancelablePromise<void> {
-        return __request(OpenAPI, {
+        signal?: AbortSignal,
+    ): Promise<void> {
+        return __request({
             method: 'PUT',
             url: '/api/profile-data/{id}/main',
             path: {
@@ -1222,6 +1255,7 @@ export class ProfileDataService {
                 403: `The user manages no company`,
                 404: `Profile data not found`,
             },
+            signal,
         });
     }
     /**
@@ -1229,6 +1263,7 @@ export class ProfileDataService {
      * Creates a copy. Without a title it is "<title> (copy)"; the project of the source is not copied.
      * @param id
      * @param requestBody
+     * @param signal Stops the request
      * @returns any The new copy
      * @throws ApiError
      */
@@ -1244,7 +1279,8 @@ export class ProfileDataService {
              */
             project?: string;
         },
-    ): CancelablePromise<{
+        signal?: AbortSignal,
+    ): Promise<{
         id: string;
         title: string;
         project: string;
@@ -1304,7 +1340,7 @@ export class ProfileDataService {
             };
         } | null;
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'POST',
             url: '/api/profile-data/{id}/duplicate',
             path: {
@@ -1316,6 +1352,7 @@ export class ProfileDataService {
                 403: `The user has as many records, or different names in them, as they may have`,
                 404: `Profile data not found`,
             },
+            signal,
         });
     }
 }

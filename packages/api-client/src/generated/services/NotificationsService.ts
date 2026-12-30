@@ -1,15 +1,16 @@
 /* Written by generate-client.mjs: do not edit */
 /* eslint-disable */
-import type { CancelablePromise } from '../../core/CancelablePromise';
-import { OpenAPI } from '../../core/OpenAPI';
 import { request as __request } from '../../core/request';
 export class NotificationsService {
     /**
      * What the user of a company was told lately
+     * @param signal Stops the request
      * @returns any
      * @throws ApiError
      */
-    public static notificationsControllerList(): CancelablePromise<{
+    public static notificationsControllerList(
+        signal?: AbortSignal,
+    ): Promise<{
         /**
          * The latest 50, newest first
          */
@@ -28,14 +29,16 @@ export class NotificationsService {
             };
         }>;
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'GET',
             url: '/api/notifications',
+            signal,
         });
     }
     /**
      * Mark notifications of the user as read
      * @param requestBody
+     * @param signal Stops the request
      * @returns void
      * @throws ApiError
      */
@@ -43,12 +46,14 @@ export class NotificationsService {
         requestBody: {
             ids: Array<string>;
         },
-    ): CancelablePromise<void> {
-        return __request(OpenAPI, {
+        signal?: AbortSignal,
+    ): Promise<void> {
+        return __request({
             method: 'POST',
             url: '/api/notifications/read',
             body: requestBody,
             mediaType: 'application/json',
+            signal,
         });
     }
 }

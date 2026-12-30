@@ -1,13 +1,12 @@
 /* Written by generate-client.mjs: do not edit */
 /* eslint-disable */
-import type { CancelablePromise } from '../../core/CancelablePromise';
-import { OpenAPI } from '../../core/OpenAPI';
 import { request as __request } from '../../core/request';
 export class PeopleService {
     /**
      * Find people of the company by what their profiles say
      * At least one thing must be asked for. Usual spellings of a technology and its versions count as one.
      * @param requestBody
+     * @param signal Stops the request
      * @returns any
      * @throws ApiError
      */
@@ -39,7 +38,8 @@ export class PeopleService {
              */
             text?: string;
         },
-    ): CancelablePromise<{
+        signal?: AbortSignal,
+    ): Promise<{
         /**
          * Those with the most time in the technologies asked for first, then those with the latest profiles
          */
@@ -104,7 +104,7 @@ export class PeopleService {
          */
         total: number;
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'POST',
             url: '/api/company/people/search',
             body: requestBody,
@@ -113,6 +113,7 @@ export class PeopleService {
                 400: `Nothing is asked for`,
                 403: `The user manages no company`,
             },
+            signal,
         });
     }
 }

@@ -1,13 +1,12 @@
 /* Written by generate-client.mjs: do not edit */
 /* eslint-disable */
-import type { CancelablePromise } from '../../core/CancelablePromise';
-import { OpenAPI } from '../../core/OpenAPI';
 import { request as __request } from '../../core/request';
 export class RenderService {
     /**
      * Render resume data with a template as a paged HTML document
      * The document lays itself out on A4 pages in the browser and posts `{ type: "cvkeeper:paginated", pages, height }` to its parent window, with `editable` also `marks`: where each marked element is. Show it in a sandboxed iframe (`sandbox="allow-scripts"`, no `allow-same-origin`); printing it gives the same pages as the preview.
      * @param requestBody
+     * @param signal Stops the request
      * @returns string The HTML document
      * @throws ApiError
      */
@@ -80,8 +79,9 @@ export class RenderService {
              */
             editable?: boolean;
         },
-    ): CancelablePromise<string> {
-        return __request(OpenAPI, {
+        signal?: AbortSignal,
+    ): Promise<string> {
+        return __request({
             method: 'POST',
             url: '/api/render/preview',
             body: requestBody,
@@ -89,24 +89,30 @@ export class RenderService {
             errors: {
                 404: `No template with this id`,
             },
+            signal,
         });
     }
     /**
      * A made-up resume in English that fills every field
      * JSON Resume data to show templates with: send it as `data` to `POST /api/render/preview`.
+     * @param signal Stops the request
      * @returns any JSON Resume data
      * @throws ApiError
      */
-    public static renderControllerSample(): CancelablePromise<Record<string, any>> {
-        return __request(OpenAPI, {
+    public static renderControllerSample(
+        signal?: AbortSignal,
+    ): Promise<Record<string, any>> {
+        return __request({
             method: 'GET',
             url: '/api/render/sample',
+            signal,
         });
     }
     /**
      * Print resume data with a template to an A4 PDF
      * For the queue of `api` only, which comes with `RENDERER_KEY`. Takes the same body as `POST /api/render/preview` and gives the pages the preview shows. The page is printed without network access: a photo must be a `data:` URL, an https photo is left out.
      * @param requestBody
+     * @param signal Stops the request
      * @returns binary The PDF, as an attachment named after the person
      * @throws ApiError
      */
@@ -175,8 +181,9 @@ export class RenderService {
                 level: number;
             }>;
         },
-    ): CancelablePromise<Blob> {
-        return __request(OpenAPI, {
+        signal?: AbortSignal,
+    ): Promise<Blob> {
+        return __request({
             method: 'POST',
             url: '/api/render/pdf',
             body: requestBody,
@@ -185,6 +192,7 @@ export class RenderService {
                 404: `No template with this id`,
                 503: `Too many prints at once, or the print took too long`,
             },
+            signal,
         });
     }
 }
