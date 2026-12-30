@@ -1,4 +1,5 @@
-import { lazy, Suspense, useCallback, useEffect, useState } from "react";
+import { lazy, Suspense, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button, Group, Loader, Stack, Text, Title } from "@mantine/core";
 import { modals } from "@mantine/modals";
 import { notifications } from "@mantine/notifications";
@@ -6,6 +7,7 @@ import { CompanyLookService } from "@repo/api-client";
 import { LoadFailed } from "../../components/load-failed";
 import { preferenceOf } from "../preferences/preferences";
 import { useProfileT } from "../profile-data/i18n";
+import { putQueryData } from "../queries/query-changes";
 import { useLook } from "../resumes/components/use-template-choice";
 import { FONT_NAMES, LANGUAGE_NAMES, templateText } from "../resumes/model/settings";
 import { lookOfProfile, type ProfileLook } from "../resumes/model/profile-look";
@@ -14,20 +16,19 @@ const CompanyLookDialog = lazy(() =>
   import("./company-look-dialog").then((dialog) => ({ default: dialog.CompanyLookDialog })),
 );
 
+const KEY = ["company", "look"];
+
 /** The look new profiles of the company start with, for its owner. */
 export function CompanyLook() {
   const { tr, locale } = useProfileT();
-  /** Undefined until it loads. */
-  const [look, setLook] = useState<ProfileLook | null>();
-  const [failed, setFailed] = useState(false);
+  const client = useQueryClient();
+  /** Undefined until it loads; null when the owner has chosen none. */
+  const { data: look, isError: failed, refetch } = useQuery({
+    queryKey: KEY,
+    queryFn: async (): Promise<ProfileLook | null> => (await CompanyLookService.companyLookControllerFind()).look,
+  });
   const [choosing, setChoosing] = useState(false);
   const [busy, setBusy] = useState(false);
-  const load = useCallback(() => {
-    setFailed(false);
-    CompanyLookService.companyLookControllerFind().then((answer) => setLook(answer.look), () => setFailed(true));
-  }, []);
-  useEffect(load, [load]);
-
   const choice = (look && lookOfProfile({ look })) ?? preferenceOf("print");
   // Only for the names of what is chosen
   const { chosen } = useLook(choice, () => undefined);
@@ -48,7 +49,7 @@ export function CompanyLook() {
   const store = (next: ProfileLook | null) =>
     run(async () => {
       await CompanyLookService.companyLookControllerSet({ look: next });
-      setLook(next);
+      putQueryData<ProfileLook | null>(client, KEY, next);
       return tr("company.brand.saved");
     });
   const apply = () =>
@@ -68,7 +69,7 @@ export function CompanyLook() {
       <Title order={3} size="h5">{tr("company.look.title")}</Title>
       <Text size="sm">{tr("company.look.text")}</Text>
       {failed ? (
-        <LoadFailed title={tr("company.look.loadFailed")} onRetry={load} />
+        <LoadFailed title={tr("company.look.loadFailed")} onRetry={() => void refetch()} />
       ) : look === undefined ? (
         <Loader size="sm" />
       ) : (

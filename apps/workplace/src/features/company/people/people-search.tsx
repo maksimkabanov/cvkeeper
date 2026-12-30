@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
+import { skipToken, useQuery } from "@tanstack/react-query";
 import { Button, Stack, Text, Title } from "@mantine/core";
 import { ArrowLeft } from "lucide-react";
 import { Link, useSearchParams } from "react-router";
@@ -20,12 +21,10 @@ export function PeopleSearch() {
   const [params, setParams] = useSearchParams();
   const address = params.toString();
   const asked = useMemo(() => readSearch(new URLSearchParams(address)), [address]);
-  const [attempt, setAttempt] = useState(0);
-  const { found, failed, busy } = usePeople(asked, attempt);
+  const { found, failed, busy, again } = usePeople(asked);
   /** The profiles of those chosen for an offer. Another search adds to them. */
   const [chosen, setChosen] = useState<string[]>([]);
   const shown = found?.items.filter((person) => isChosen(person, chosen)).length ?? 0;
-  const again = () => setAttempt((count) => count + 1);
 
   return (
     <Stack gap="lg" maw={800}>
@@ -125,23 +124,12 @@ function FoundPeople({
   );
 }
 
-type Answer = { found?: PeopleFound; failed: boolean; busy: boolean };
-
-/** Asks again when the search or `attempt` changes. An answer to an earlier search is dropped. */
-function usePeople(asked: ReturnType<typeof readSearch>, attempt: number): Answer {
-  const [answer, setAnswer] = useState<Answer>({ failed: false, busy: false });
-  useEffect(() => {
-    const request = requestOf(asked);
-    if (!request) return setAnswer({ failed: false, busy: false });
-    let current = true;
-    setAnswer({ failed: false, busy: true });
-    PeopleService.peopleControllerSearch(request).then(
-      (found) => current && setAnswer({ found, failed: false, busy: false }),
-      () => current && setAnswer({ failed: true, busy: false }),
-    );
-    return () => {
-      current = false;
-    };
-  }, [asked, attempt]);
-  return answer;
+/** Asks when the search changes, or `again`. */
+function usePeople(asked: ReturnType<typeof readSearch>) {
+  const request = requestOf(asked);
+  const { data, isError, isFetching, refetch } = useQuery({
+    queryKey: ["company", "people", request],
+    queryFn: request ? (): Promise<PeopleFound> => PeopleService.peopleControllerSearch(request) : skipToken,
+  });
+  return { found: data, failed: isError && !isFetching, busy: isFetching, again: () => void refetch() };
 }

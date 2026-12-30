@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { type FormEvent, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Alert, Button, Group, Input, Loader, Stack, Switch, Text, TextInput, Title } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { ImageUp, Trash2 } from "lucide-react";
@@ -14,13 +15,12 @@ type Brand = Awaited<ReturnType<typeof CompanyResumesService.anonymousResumesCon
 /** The logo and the contacts above the resumes of the company. */
 export function BrandForm({ companyName }: { companyName: string }) {
   const { tr } = useProfileT();
-  const [brand, setBrand] = useState<Brand>();
-  const [failed, setFailed] = useState(false);
-  const load = useCallback(() => {
-    setFailed(false);
-    CompanyResumesService.anonymousResumesControllerBrand().then(setBrand, () => setFailed(true));
-  }, []);
-  useEffect(load, [load]);
+  const { data: brand, isError: failed, refetch } = useQuery({
+    queryKey: ["company", "brand-form"],
+    queryFn: (): Promise<Brand> => CompanyResumesService.anonymousResumesControllerBrand(),
+    // The form starts with what is there: never with that of an earlier visit
+    gcTime: 0,
+  });
 
   return (
     <Stack gap="sm" className="w-full">
@@ -29,7 +29,7 @@ export function BrandForm({ companyName }: { companyName: string }) {
       {brand ? (
         <Fields initial={brand} companyName={companyName} />
       ) : failed ? (
-        <LoadFailed title={tr("company.brand.loadFailed")} onRetry={load} />
+        <LoadFailed title={tr("company.brand.loadFailed")} onRetry={() => void refetch()} />
       ) : (
         <Loader size="sm" />
       )}

@@ -1,4 +1,5 @@
-import { memo, useCallback, useEffect, useMemo, useState } from "react";
+import { memo, useCallback, useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { flushSync } from "react-dom";
 import { Alert, Anchor, Button, Card, Checkbox, Group, Stack, Text, TextInput, Title } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
@@ -30,25 +31,17 @@ export function EmployeesFromProfiles() {
   const { employees, employeesFailed, loadEmployees } = useCompany();
   const { offerPlans } = usePlanOffer();
   const navigate = useNavigate();
-  const [found, setFound] = useState<Unassigned[]>();
-  const [failed, setFailed] = useState(false);
+  const { data: found, isError: failed, refetch } = useQuery({
+    queryKey: ["company", "profiles-without-employee"],
+    queryFn: (): Promise<Unassigned[]> => EmployeesService.employeesControllerProfilesWithout(),
+    // The rows are edited here: never those of an earlier visit
+    gcTime: 0,
+  });
   const [edits, setEdits] = useState<Edits>({});
   const [apart, setApart] = useState(NOBODY_APART);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string>();
   const [saved, setSaved] = useState(false);
-
-  const load = useCallback(async () => {
-    setFailed(false);
-    try {
-      setFound(await EmployeesService.employeesControllerProfilesWithout());
-    } catch {
-      setFailed(true);
-    }
-  }, []);
-  useEffect(() => {
-    void load();
-  }, [load]);
 
   useUnsavedChanges(!saved && (apart.size > 0 || Object.keys(edits).length > 0));
 
@@ -86,7 +79,7 @@ export function EmployeesFromProfiles() {
       if (limit !== undefined) offerPlans("EMPLOYEES", tr("company.employees.limitReached", { limit }));
       else setProblem(tr(statusOf(error) === 400 ? "company.fromProfiles.refused" : "company.fromProfiles.failed"));
       // Another manager may have changed them, or the answer got lost: the page shows what is left
-      await Promise.all([loadEmployees(), load()]);
+      await Promise.all([loadEmployees(), refetch()]);
       setBusy(false);
     }
   };
@@ -123,7 +116,7 @@ export function EmployeesFromProfiles() {
       )}
       {failed || (!employees && employeesFailed) ? (
         <LoadFailed title={tr("profiles.loadFailed")} onRetry={() => {
-              void load();
+              void refetch();
               if (!employees) void loadEmployees();
             }} />
       ) : !profiles || !employees ? (

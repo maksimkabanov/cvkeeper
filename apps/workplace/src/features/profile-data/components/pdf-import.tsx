@@ -13,8 +13,9 @@ import {
 import { notifications } from "@mantine/notifications";
 import { FileCheck, FileText, FileX } from "lucide-react";
 import { useLocation, useNavigate } from "react-router";
+import { queryOptions, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ResumeImportService } from "@repo/api-client";
-import { useAsking } from "../../waiting/use-asking";
+import { fetchAnew, putQueryData } from "../../queries/query-changes";
 import { asksForImport } from "../../waiting-results/model/results";
 import { useWaitingResults } from "../../waiting-results/waiting-results-context";
 import { isActive, useWaitNotice } from "../../waiting/use-wait-notice";
@@ -39,6 +40,13 @@ import type { JsonResume } from "../model/types";
 import { useImportReport } from "./resume-import";
 
 const POLL_MS = 2_000;
+
+const importQuery = queryOptions({
+  queryKey: ["profiles", "import"],
+  queryFn: (): Promise<PdfImportStatus> => ResumeImportService.resumeImportControllerStatus(),
+  // The notice about the wait counts the time from every answer, also from one that says the same
+  structuralSharing: false,
+});
 
 /** What opens the dialog: its look tells how the last reading goes. */
 export type PdfImportAction = {
@@ -79,8 +87,13 @@ export function usePdfImport({
   const { reload: reloadWaiting } = useWaitingResults();
   const { offerPlans } = usePlanOffer();
   const { tellNameLimit } = useNameLimit();
-  const [status, setStatus] = useState<PdfImportStatus>();
-  const [settled, setSettled] = useState(false);
+  const client = useQueryClient();
+  // Without an answer the button stays as it was
+  const { data: status, isFetched: settled } = useQuery({
+    ...importQuery,
+    refetchInterval: ({ state }) => (isActive(state.data?.job) ? POLL_MS : false),
+    refetchOnWindowFocus: ({ state }) => (isActive(state.data?.job) ? "always" : false),
+  });
   const [opened, setOpened] = useState(false);
   const [checking, setChecking] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -103,19 +116,7 @@ export function usePdfImport({
       ? titleForImport(job.fileName, tr("profiles.defaultTitle"))
       : suggestedTitle);
 
-  const loadStatus = useCallback(async () => {
-    try {
-      const loaded = await ResumeImportService.resumeImportControllerStatus();
-      setStatus(loaded);
-      return loaded;
-    } catch {
-      // Without an answer the button stays as it was
-    } finally {
-      setSettled(true);
-    }
-  }, []);
-
-  useEffect(() => void loadStatus(), [loadStatus]);
+  const loadStatus = useCallback(() => fetchAnew(client, importQuery).catch(() => undefined), [client]);
 
   // The menu and its notice lead to a reading, also from this page: it opens at once, and not again after a reload
   const led = asksForImport(useLocation().state);
@@ -125,8 +126,6 @@ export function usePdfImport({
     navigate(".", { replace: true, state: null });
     void loadStatus().then((loaded) => loaded?.job && setOpened(true));
   }, [led, loadStatus, navigate]);
-
-  useAsking(active, loadStatus, POLL_MS);
 
   const dismiss = async ({ id }: PdfJob) => {
     try {
@@ -230,7 +229,7 @@ export function usePdfImport({
       const queued = await ResumeImportService.resumeImportControllerAdd({ file });
       setTypedTitle(title);
       setFile(null);
-      setStatus(queued);
+      putQueryData<PdfImportStatus>(client, importQuery.queryKey, queued);
       setAwaited(queued.job?.id);
     } catch (error) {
       if (statusOf(error) === 409) {

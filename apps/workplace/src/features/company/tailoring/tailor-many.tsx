@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { queryOptions, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Anchor, Button, Card, Group, Input, Stack, Text, Title } from "@mantine/core";
 import { ArrowLeft } from "lucide-react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router";
@@ -7,13 +8,13 @@ import { LoadFailed } from "../../../components/load-failed";
 import { PageLoader } from "../../../components/page-loader";
 import { usePageTitle } from "../../page-title/use-page-title";
 import { useProfileT } from "../../profile-data/i18n";
+import { fetchAnew, putQueryData } from "../../queries/query-changes";
 import { statusOf } from "../../profile-data/api";
 import { choiceOf, choicePath, chosenOf } from "../../profile-data/model/choice";
 import { VacancyForm, type Asked } from "../../tailoring/components/vacancy-form";
 import { limitProblemOf, tailoringProblemOf } from "../../tailoring/model/tailoring-problem";
 import { useProblemText } from "../../tailoring/use-problem-text";
 import { useUnsavedChanges } from "../../unsaved/use-unsaved-changes";
-import { useAsking } from "../../waiting/use-asking";
 import { isActive, useWaitNotice } from "../../waiting/use-wait-notice";
 import { useSeen } from "../../waiting-results/waiting-results-context";
 import { ProfileChooser } from "../profile-chooser";
@@ -24,13 +25,27 @@ const POLL_MS = 2_000;
 const PROFILES_MAX = choiceOf("tailor").max ?? 1;
 const NOTHING_ASKED: Asked = { vacancy: "", wishes: "" };
 
+const recentQuery = queryOptions({
+  queryKey: ["company", "tailorings"],
+  queryFn: (): Promise<Tailorings> => TailoringService.companyTailoringsControllerRecent(),
+  // The notice about the wait counts the time from every answer, also from one that says the same
+  structuralSharing: false,
+  // An old list would open the form, or lead away from this page
+  gcTime: 0,
+});
+
 /** One vacancy for many profiles of a company, which are chosen in the list first. The edits of each are decided on its own page. */
 export function TailorMany() {
   const { tr, locale } = useProfileT();
   usePageTitle(tr("company.tailoring.title"));
   const problemText = useProblemText();
-  const [list, setList] = useState<Tailorings>();
-  const [failed, setFailed] = useState(false);
+  const client = useQueryClient();
+  const { data: list, isError: failed } = useQuery({
+    ...recentQuery,
+    refetchInterval: ({ state }) => (state.data?.items.some(isActive) ? POLL_MS : false),
+    refetchOnWindowFocus: ({ state }) => (state.data?.items.some(isActive) ? "always" : false),
+  });
+  const load = () => fetchAnew(client, recentQuery).catch(() => undefined);
   const navigate = useNavigate();
   const { state } = useLocation();
   const [chosen, setChosen] = useState(() => chosenOf(state).slice(0, PROFILES_MAX));
@@ -44,27 +59,9 @@ export function TailorMany() {
   const [sent, setSent] = useState(false);
   /** Grows when the chosen may be gone, so that they are loaded again. */
   const [chooser, setChooser] = useState(0);
-  const latest = useRef(0);
-  /** The newest request whose answer is shown: a slow one still counts, an older one after it does not. */
-  const shown = useRef(0);
-
-  const load = useCallback(async () => {
-    const request = ++latest.current;
-    try {
-      const loaded = await TailoringService.companyTailoringsControllerRecent();
-      if (request < shown.current) return;
-      shown.current = request;
-      setList(loaded);
-      setFailed(false);
-    } catch {
-      if (request > shown.current) setFailed(true);
-    }
-  }, []);
-  useEffect(() => void load(), [load]);
 
   const items = list?.items ?? [];
   const waiting = items.some(isActive);
-  useAsking(waiting, load, POLL_MS);
   // The newest is served last
   const notice = useWaitNotice(useMemo(() => list?.items.find(isActive), [list]));
 
@@ -92,9 +89,7 @@ export function TailorMany() {
         wishes: asked.wishes.trim(),
         language: locale,
       });
-      // An answer asked for before must not bring back the old list
-      shown.current = ++latest.current;
-      setList(answer);
+      putQueryData<Tailorings>(client, recentQuery.queryKey, answer);
       setSent(true);
       setFormOpen(false);
       setChoosing(false);

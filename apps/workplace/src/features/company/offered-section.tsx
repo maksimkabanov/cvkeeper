@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "react-router";
 import { ActionIcon, Alert, Anchor, Badge, Button, Card, Group, Select, SimpleGrid, Stack, Text, TextInput, Title } from "@mantine/core";
 import { modals } from "@mantine/modals";
@@ -26,15 +27,13 @@ function Offered({ profiles }: { profiles: ProfileDataSummary[] }) {
   const { tr } = useProfileT();
   const { status, onlyReads } = useCompany();
   const role = status?.company?.role;
-  const [list, setList] = useState<OfferedList>();
-  const [failed, setFailed] = useState(false);
+  const { data: list, isError: failed, refetch } = useQuery({
+    queryKey: ["company", "offered"],
+    queryFn: (): Promise<OfferedList> => ProfileDraftsService.profileDraftsControllerList(),
+  });
+  const load = () => void refetch();
   const [starting, setStarting] = useState(false);
 
-  const load = useCallback(() => {
-    setFailed(false);
-    ProfileDraftsService.profileDraftsControllerList().then(setList, () => setFailed(true));
-  }, []);
-  useEffect(load, [load]);
 
   const remove = (id: string, title: string) =>
     modals.openConfirmModal({
