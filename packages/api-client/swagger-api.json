@@ -1422,9 +1422,20 @@
       }
     },
     "/api/company/employees/missing": {
-      "get": {
+      "post": {
+        "description": "Nothing is stored or changed.",
         "operationId": "EmployeesController_profilesWithout",
         "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProfilesToGiveDto"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "",
@@ -1448,7 +1459,7 @@
             "bearer": []
           }
         ],
-        "summary": "The profiles of the company that have no employee, newest first",
+        "summary": "Which of the profiles have no employee, newest first",
         "tags": [
           "employees"
         ]
@@ -7970,6 +7981,23 @@
           "items",
           "total",
           "limit"
+        ]
+      },
+      "ProfilesToGiveDto": {
+        "type": "object",
+        "properties": {
+          "profileIds": {
+            "minItems": 1,
+            "maxItems": 2000,
+            "description": "Those that are gone, or have an employee, are left out",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "profileIds"
         ]
       },
       "ProfileWithoutEmployeeDto": {
