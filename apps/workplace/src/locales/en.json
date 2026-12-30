@@ -747,6 +747,7 @@
       "hint": "Click any text, date or tag to change it.",
       "template": "Template and settings",
       "edit": "Edit: {name}",
+      "moveSection": "Move the section: {name}",
       "back": "Back to {name}",
       "allFields": "All fields",
       "start": "Fill in the basics",

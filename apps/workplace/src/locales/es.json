@@ -747,6 +747,7 @@
       "hint": "Haz clic en lo que quieras cambiar.",
       "template": "Plantilla y ajustes",
       "edit": "Editar: {name}",
+      "moveSection": "Mover la sección: {name}",
       "back": "Volver a {name}",
       "allFields": "Todos los campos",
       "start": "Rellenar los datos básicos",

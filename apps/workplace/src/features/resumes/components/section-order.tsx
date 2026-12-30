@@ -19,13 +19,10 @@ import { ActionIcon, Badge, Button, Collapse, Group, Paper, Stack, Text } from "
 import { GripVertical } from "lucide-react";
 import { useProfileT } from "../../profile-data/i18n";
 import { useDragAccessibility } from "../../sortable/use-drag-accessibility";
-import { hasSection } from "../../profile-data/model/entries";
 import type { JsonResume } from "../../profile-data/model/types";
 import { isDefaultOrder, moveSection, type ResumeSection } from "../model/settings";
+import { shownSections } from "../model/shown-sections";
 import { FoldButton } from "./fold-button";
-
-const isShown = (content: JsonResume, section: ResumeSection): boolean =>
-  section === "summary" ? Boolean(content.basics?.summary?.trim()) : hasSection(content, section);
 
 /**
  * The sections the resume has, dragged into the order of the page. The order is
@@ -55,7 +52,7 @@ export function SectionOrder({
         : `profileEditor.sections.${section}.title`,
     );
   const accessibility = useDragAccessibility((id) => titleOf(id as ResumeSection));
-  const sections = order.filter((section) => isShown(content, section));
+  const sections = shownSections(order, content);
   if (sections.length < 2) return null;
 
   const onDragEnd = ({ active, over }: DragEndEvent) => {

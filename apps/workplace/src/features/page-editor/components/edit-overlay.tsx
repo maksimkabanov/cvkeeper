@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState, type PointerEvent } from "react";
-import { ActionIcon, Button, Paper, Popover, Tooltip } from "@mantine/core";
+import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
+import { ActionIcon, Button, Group, Paper, Popover, Tooltip } from "@mantine/core";
 import { useMediaQuery } from "@mantine/hooks";
 import { ArrowLeft, Plus } from "lucide-react";
 import { Drawer } from "../../windows/windows";
@@ -7,6 +7,7 @@ import { useResumeDocument } from "../../profile-data/components/resume-form";
 import { useProfileT } from "../../profile-data/i18n";
 import { parsePath, pathKey } from "../../profile-data/model/types";
 import type { LaidOutPage } from "../../resumes/components/resume-preview";
+import type { ResumeSection } from "../../resumes/model/settings";
 import {
   canAdd,
   entryPathOf,
@@ -15,11 +16,14 @@ import {
   placeOf,
 } from "../../profile-data/model/entries";
 import { depthOf, type Editing } from "../model/editing";
+import { headingsOf, isInOrder, sectionOfMark } from "../model/headings";
 import { markAt, markNear, sameMark, type Box, type Mark } from "../model/marks";
 import { entriesOf, samePlace, targetOf } from "../model/target";
 import { toolbarHeight } from "../toolbar-height";
 import { addLabelOf, EntryButtons } from "./entry-buttons";
-import { EntryStops } from "./entry-stops";
+import { EntryStops, type Stop } from "./entry-stops";
+import { SectionButtons, type SectionArrangement } from "./section-buttons";
+import { SectionPanel } from "./section-panel";
 import { TargetForm } from "./target-form";
 import { useBackSteps } from "./use-back-steps";
 import type { PageActions } from "./use-entry-actions";
@@ -48,6 +52,36 @@ function Outline({ mark, strong }: { mark: Mark; strong?: boolean }) {
   );
 }
 
+/** Buttons right above what they belong to, at its right edge. */
+function ButtonsAbove({
+  box: { left, top, width },
+  onClick,
+  children,
+}: {
+  box: Box;
+  onClick: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <Paper
+      withBorder
+      shadow="sm"
+      radius="md"
+      className="absolute z-10 flex items-center px-0.5"
+      style={{
+        height: BUTTONS_HEIGHT,
+        top: Math.max(0, top - BUTTONS_HEIGHT),
+        // From its right edge, but never out of the page on the left
+        left: `max(4px, ${left + width}px)`,
+        transform: `translateX(max(-100%, ${-(left + width)}px))`,
+      }}
+      onClick={onClick}
+    >
+      {children}
+    </Paper>
+  );
+}
+
 /**
  * Lies over the page and edits what is clicked. The page itself takes no
  * part: it only said once, when laid out, where its elements are.
@@ -56,11 +90,14 @@ export function EditOverlay({
   page,
   editing,
   actions,
+  arrangement,
   onFirstShown,
 }: {
   page: LaidOutPage;
   editing: Editing | undefined;
   actions: PageActions;
+  /** Undefined when the user may not choose the look: then sections stay where they are. */
+  arrangement: SectionArrangement | undefined;
   onFirstShown: () => void;
 }) {
   const { tr } = useProfileT();
@@ -73,6 +110,10 @@ export function EditOverlay({
   const [section, setSection] = useState<Mark>();
   /** The entry under the pointer that gets "+" on its lower edge. */
   const [insertion, setInsertion] = useState<Mark>();
+  /** The heading or the summary under the pointer, which gets the arrows of its section. */
+  const [heading, setHeading] = useState<Mark>();
+  /** The section whose panel with arrows is open, in place of a form. */
+  const [arranged, setArranged] = useState<ResumeSection>();
   const layer = useRef<HTMLDivElement>(null);
   /** A click says what made it only in some browsers. */
   const byFinger = useRef(false);
@@ -84,13 +125,18 @@ export function EditOverlay({
 
   const isCurrent = (mark: Mark) => samePlace(page.data, content, parsePath(mark.path));
   const canEdit = (mark: Mark) => isCurrent(mark) && targetOf(mark, content) !== undefined;
+  const headings = arrangement ? headingsOf(page.marks) : [];
+  const marks = [...page.marks, ...headings];
+  const isHeading = (mark: Mark) => headings.includes(mark);
+  const canOpen = (mark: Mark) => isHeading(mark) || canEdit(mark);
+  const canArrange = (mark: Mark) => arrangement !== undefined && sectionOfMark(mark) !== undefined;
   const at = (
     event: PointerEvent<HTMLElement> | React.MouseEvent<HTMLElement>,
     accepts: (mark: Mark) => boolean,
     find = markAt,
   ) => {
     const origin = event.currentTarget.getBoundingClientRect();
-    return find(page.marks, event.clientX - origin.left, event.clientY - origin.top, accepts);
+    return find(marks, event.clientX - origin.left, event.clientY - origin.top, accepts);
   };
   const isWhole = (mark: Mark) =>
     mark.fields.length === 0 &&
@@ -120,16 +166,37 @@ export function EditOverlay({
     setSection(undefined);
     setInsertion(undefined);
     setEntry(undefined);
+    setHeading(undefined);
   };
 
   const target = editing && targetOf(editing, content);
   // A cleared text is gone from the page: its form stays where it was
-  const shownAt = editing && sameMark(page.marks, editing);
+  const shownAt = editing
+    ? sameMark(page.marks, editing)
+    : headings.find((mark) => sectionOfMark(mark) === arranged);
   const anchor = shownAt ?? editing;
-  const { close } = actions;
+  // A form opened from anywhere takes the place of the panel
+  if (editing && arranged) setArranged(undefined);
+  const closePanel = () => setArranged(undefined);
+  const close = () => {
+    closePanel();
+    actions.close();
+  };
+  const open = (mark: Mark) => {
+    if (isHeading(mark)) {
+      actions.close();
+      setArranged(sectionOfMark(mark));
+    } else {
+      actions.edit(mark);
+    }
+  };
   const nameOf = useFormName();
   // On phones the form covers the page as a screen of its own, so "back" of the browser leaves it, not the profile
-  useBackSteps(depthOf(editing), actions.back, narrow === true);
+  useBackSteps(
+    editing ? depthOf(editing) : Number(arranged !== undefined),
+    (steps) => (editing ? actions.back(steps) : closePanel()),
+    narrow === true,
+  );
 
   // A new or moved entry may come up out of sight, and its form with it
   const [top, height] = [shownAt?.top, shownAt?.height];
@@ -141,7 +208,7 @@ export function EditOverlay({
       window.scrollBy({ top: from - toolbarHeight() - 2 * BUTTONS_HEIGHT, behavior: "smooth" });
     }
     // Only when the page is laid out anew or something else is edited: the user may scroll away
-  }, [page.version, editing?.path, top, height, narrow]);
+  }, [page.version, editing?.path, arranged, top, height, narrow]);
 
   const editedPlace = editing && placeOf(content, entryPathOf(parsePath(editing.path)));
   /** A blank one is for that already. */
@@ -173,13 +240,18 @@ export function EditOverlay({
       all={editing.all === true}
       onShowAll={actions.showAll}
       buttons={
-        <EntryButtons
-          path={entryPathOf(parsePath(editing.path))}
-          box={anchor ?? editing}
-          actions={actions.inForm}
-          adds={!narrow && !isBlank}
-          size={narrow ? "lg" : "md"}
-        />
+        <Group gap={0} wrap="nowrap">
+          {arrangement && sectionOfMark(editing) === "summary" && (
+            <SectionButtons section="summary" arrangement={arrangement} size={narrow ? "lg" : "md"} />
+          )}
+          <EntryButtons
+            path={entryPathOf(parsePath(editing.path))}
+            box={anchor ?? editing}
+            actions={actions.inForm}
+            adds={!narrow && !isBlank}
+            size={narrow ? "lg" : "md"}
+          />
+        </Group>
       }
       addAnother={
         canAddAnother && (
@@ -205,8 +277,19 @@ export function EditOverlay({
       onDone={close}
     />
   );
+  const titleOf = (section: ResumeSection) =>
+    tr(section === "summary" ? "profileEditor.fields.summary" : `profileEditor.sections.${section}.title`);
+  const panel = arrangement && arranged && !editing ? (
+    <SectionPanel
+      section={arranged}
+      title={titleOf(arranged)}
+      arrangement={arrangement}
+      large={narrow === true}
+      onDone={close}
+    />
+  ) : undefined;
   // The hovered one may be from before the last layout
-  const outlined = hovered && sameMark(page.marks, hovered);
+  const outlined = hovered && sameMark(marks, hovered);
   const whole = entry && sameMark(page.marks, entry);
   const below = ({ left, top, width, height }: Box): Box => ({
     left,
@@ -227,6 +310,29 @@ export function EditOverlay({
     (inserted?.path === whole?.path ||
       (isLast(place) && place.list.workId === undefined && place.list.path[0] !== "basics"));
 
+  const headed = heading && sameMark(marks, heading);
+  const headedSection = headed && sectionOfMark(headed);
+
+  /** The summary is a stop of its own only to be moved: its text is among the basics too. */
+  const sectionStops = [...headings, ...page.marks.filter(canArrange).slice(0, 1)].flatMap((mark): Stop[] => {
+    const section = sectionOfMark(mark);
+    if (!section) return [];
+    const label = section === "summary" ? "profileEditor.page.edit" : "profileEditor.page.moveSection";
+    return [{ key: `#${section}`, label: tr(label, { name: titleOf(section) }), mark }];
+  });
+  const stops = [
+    ...entriesOf(page.marks, content).map(
+      (mark): Stop => ({ key: mark.path, label: tr("profileEditor.page.edit", { name: nameOf(mark) }), mark }),
+    ),
+    ...sectionStops,
+    // Of a section and its first entry the section goes first, as it begins higher
+  ].sort((a, b) => a.mark.top - b.mark.top);
+  const openSection = editing ? sectionOfMark(editing) : arranged;
+  const openStop =
+    openSection && arrangement
+      ? `#${openSection}`
+      : editing && pathKey(entryPathOf(parsePath(editing.path)));
+
   // An empty resume has only its header, with nothing in it to click
   const [header] = page.marks;
   const empty = page.marks.every(({ path, fields }) => path === "basics" && fields.length === 0);
@@ -238,10 +344,10 @@ export function EditOverlay({
         {!empty && (
           <EntryStops
             page={page}
-            entries={entriesOf(page.marks, content)}
-            editing={editing}
-            onEdit={(mark) => {
-              if (canEdit(mark)) actions.edit(mark);
+            stops={stops}
+            open={openStop}
+            onOpen={({ mark }) => {
+              if (canOpen(mark)) open(mark);
             }}
           />
         )}
@@ -254,7 +360,8 @@ export function EditOverlay({
           }}
           onPointerMove={(event) => {
             if (event.pointerType !== "mouse") return;
-            setHovered(at(event, canEdit));
+            setHovered(at(event, canOpen));
+            setHeading(at(event, canArrange));
             setEntry(at(event, isWhole));
             const inEntry = at(event, (mark) => isWhole(mark) && !isSection(mark)) !== undefined;
             const y = event.clientY - event.currentTarget.getBoundingClientRect().top;
@@ -269,8 +376,8 @@ export function EditOverlay({
             setInsertion((last) => nextInsertion ?? kept(last));
           }}
           onClick={(event) => {
-            const mark = at(event, canEdit, byFinger.current ? markNear : markAt);
-            if (mark) actions.edit(mark);
+            const mark = at(event, canOpen, byFinger.current ? markNear : markAt);
+            if (mark) open(mark);
             else close();
           }}
         />
@@ -310,23 +417,18 @@ export function EditOverlay({
             </ActionIcon>
           </Tooltip>
         )}
-        {/* A section has only its button to add */}
+        {arrangement && headed && headedSection && (
+          <ButtonsAbove box={headed} onClick={leave}>
+            <SectionButtons
+              section={headedSection}
+              arrangement={arrangement}
+              disabled={!isInOrder(page.marks, arrangement.order)}
+            />
+          </ButtonsAbove>
+        )}
         {whole && !isSection(whole) && (
-          <Paper
-            withBorder
-            shadow="sm"
-            radius="md"
-            className="absolute z-10 flex items-center px-0.5"
-            style={{
-              height: BUTTONS_HEIGHT,
-              top: Math.max(0, whole.top - BUTTONS_HEIGHT),
-              // From its right edge, but never out of the page on the left
-              left: `max(4px, ${whole.left + whole.width}px)`,
-              transform: `translateX(max(-100%, ${-(whole.left + whole.width)}px))`,
-            }}
-            // The page is another one after most of them: nothing stays under the pointer
-            onClick={leave}
-          >
+          // The page is another one after most of them: nothing stays under the pointer
+          <ButtonsAbove box={whole} onClick={leave}>
             <EntryButtons
               path={parsePath(whole.path)}
               box={whole}
@@ -334,7 +436,7 @@ export function EditOverlay({
               disabled={!isCurrent(whole)}
               adds={!addsBeside}
             />
-          </Paper>
+          </ButtonsAbove>
         )}
       </div>
       {empty && header && !editing && (
@@ -345,29 +447,30 @@ export function EditOverlay({
         </div>
       )}
       {outlined && <Outline mark={outlined} />}
-      {anchor && target && <Outline mark={anchor} strong />}
+      {anchor && (target || panel) && <Outline mark={anchor} strong />}
       {narrow ? (
         <Drawer
-          opened={form !== undefined}
+          opened={(form ?? panel) !== undefined}
           onClose={close}
           position="bottom"
-          title={back}
+          title={back ?? (arranged && !editing ? titleOf(arranged) : undefined)}
           // As tall as the fields, so the page stays in sight above them
           styles={{ content: { height: "auto", maxHeight: "70dvh" } }}
           closeButtonProps={{ "aria-label": tr("profileEditor.page.done") }}
         >
-          {form}
+          {form ?? panel}
         </Drawer>
       ) : (
-        editing &&
-        anchor && (
+        anchor && (form || panel) && (
           <Popover
             // Another element gets a popover of its own, placed anew
-            key={`${editing.path} ${editing.fields.join()}`}
-            opened={target !== undefined}
+            key={editing ? `${editing.path} ${editing.fields.join()}` : arranged}
+            opened
             onChange={(opened) => !opened && close()}
             // Menus of the fields open outside of the popover: a click there is not one away from it
             closeOnClickOutside={false}
+            // A moved section may be out of sight for a moment: a hidden panel would lose the focus
+            hideDetached={editing !== undefined}
             position="bottom-start"
             // A tall form covers what it edits rather than leave the window or lie over the toolbar
             middlewares={{
@@ -386,11 +489,11 @@ export function EditOverlay({
             </Popover.Target>
             <Popover.Dropdown
               aria-labelledby={undefined}
-              aria-label={nameOf(editing, "title")}
+              aria-label={editing ? nameOf(editing, "title") : arranged && titleOf(arranged)}
               className="max-h-[60vh] overflow-y-auto overscroll-contain"
               onKeyDown={(event) => event.key === "Escape" && close()}
             >
-              {form}
+              {form ?? panel}
             </Popover.Dropdown>
           </Popover>
         )
