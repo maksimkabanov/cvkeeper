@@ -378,6 +378,9 @@ After changing a DTO or a controller run `pnpm api:generate`: the workplace read
 
 ## Tests
 
+A package that comes only as ES modules works in Node 22, but not in Jest: name it and those it imports in
+`transformIgnorePatterns` of `package.json` and `test/jest-e2e.json`.
+
 HTTP tests boot the real `AppModule` with an in-memory `PrismaService` (`src/profile-data/profile-data.http.spec.ts`), so
 they need no database. `test/*.e2e-spec.ts` need one, and delete every job in it.
 

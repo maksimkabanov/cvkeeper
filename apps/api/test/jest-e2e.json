@@ -8,6 +8,7 @@
   "testEnvironment": "node",
   "testRegex": ".e2e-spec.ts$",
   "transform": {
+    "/node_modules/.+\\.js$": "<rootDir>/../jest-esm-to-commonjs.js",
     "^.+\\.(t|j)s$": [
       "ts-jest",
       {
@@ -15,6 +16,9 @@
       }
     ]
   },
+  "transformIgnorePatterns": [
+    "/node_modules/(?!(\\.pnpm/)?(openid-client|oauth4webapi|jose)[@/])"
+  ],
   "setupFiles": [
     "<rootDir>/keys.ts"
   ]
