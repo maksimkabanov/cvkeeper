@@ -93,7 +93,7 @@ export function ProfileCard({
           )}
           <ProfileHeading profile={profile} size="lg" />
         </button>
-        <SharedMark profileId={profile.id} />
+        {profile.isShared && <SharedMark profileId={profile.id} />}
         {onMain && (
           <ActionIcon
             variant="subtle"

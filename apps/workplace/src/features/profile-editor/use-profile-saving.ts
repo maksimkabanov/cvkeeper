@@ -14,7 +14,7 @@ import { useProfileT } from "../profile-data/i18n";
 import { cleanResume, sameJson } from "../profile-data/model/document";
 import { freeTitle } from "../profile-data/model/names";
 import type { JsonResume, ProfileData } from "../profile-data/model/types";
-import { useResumeLinks } from "../resume-links/links-context";
+import { useLinkChanges } from "../resume-links/links-queries";
 import { sharedProfiles } from "../resume-links/shared-profiles";
 import { lookKey, lookOfProfile, type ProfileLook } from "../resumes/model/profile-look";
 import { snapshot, toStore } from "./snapshot";
@@ -46,7 +46,7 @@ export function useProfileSaving({
   const [searchParams] = useSearchParams();
   const { offerPlans } = usePlanOffer();
   const { tellNameLimit } = useNameLimit();
-  const { reload: reloadLinks } = useResumeLinks();
+  const { reload: reloadLinks } = useLinkChanges();
   const { ask: askNames, dialog: nameDialog } = useNameDialog();
   const { profile, setProfile, title, setTitle, project, setProject, employeeId, content, setContent } = form;
   const { ownLook, setOwnLook, setSaved, setDraftOf, setOffered, setRevision, accept, loadRecord, restartForm } = form;

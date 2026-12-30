@@ -349,15 +349,16 @@ holds only what is easy to break without noticing; how a feature works is in the
 
 ## Links to resumes
 
-- `useResumeLinks` (`features/resume-links`) holds the links of the user, in a company those of all managers, loaded once for the whole app. Call its `reload`
-  after anything that closes links on the server, such as deleting a profile.
+- Nothing here has all links of the user, and nothing may count on it: `links-queries.ts` (`features/resume-links`) reads pages of
+  those found or of one profile, the cards of the list have `isShared`, and a warning asks about the profiles concerned.
+  Show a change of a link with `useLinkChanges`; a page opened later asks anew by itself.
 - What a link does not hide is still not always shown: `photoProblem` (`features/resumes/model/photo-problem.ts`) tells when the look
   leaves the photo out or it is a link to another site. Say so wherever a switch or a preview promises a photo.
 - Neither a user stopped from sharing (403 with `SHARING_BLOCKED`) nor one at the limit of links is led to the offer of
   plans: no plan in it raises that limit.
 - Readers see the saved profile: where a form has unsaved changes, pass `unsaved` to `share`.
 - A link shows the look saved with its profile (`followsProfile`) unless one is chosen for it (`LinkLookDialog`), which changes neither
-  the profile nor the preference `print`. Links made before looks were saved have their own. The provider of the links is in the main bundle, so that dialog is imported only dynamically.
+  the profile nor the preference `print`. Links made before looks were saved have their own. The window of the links is in the main bundle, so that dialog is imported only dynamically.
 - The windows of links stand between the print dialog (200) and the lists that open from fields (300): above 300 a field
   would open its list behind the window.
 - Whatever changes the content of a saved profile asks first when the preference `warnAboutReaders` is on and

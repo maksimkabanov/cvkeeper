@@ -9,7 +9,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { testEmployee } from "../features/company/test-employee";
 import { CompanyContext, type CompanyContextValue, type Employee } from "../features/company/use-company";
 import { OfferContext } from "../features/plans/offer-context";
-import { LinksContext, type ResumeLinksContext } from "../features/resume-links/links-context";
 import { QueryProvider } from "../features/queries/query-provider";
 import en from "../locales/en.json";
 import { EmployeesPage } from "./employees";
@@ -62,13 +61,11 @@ const show = (company: Partial<CompanyContextValue>) => {
         <QueryProvider>
           <MemoryRouter>
             <CompanyContext.Provider value={value}>
-              <LinksContext.Provider value={{ reload: vi.fn() } as unknown as ResumeLinksContext}>
-                <OfferContext.Provider value={{ offerPlans: vi.fn() }}>
-                  <ModalsProvider>
-                    <EmployeesPage />
-                  </ModalsProvider>
-                </OfferContext.Provider>
-              </LinksContext.Provider>
+              <OfferContext.Provider value={{ offerPlans: vi.fn() }}>
+                <ModalsProvider>
+                  <EmployeesPage />
+                </ModalsProvider>
+              </OfferContext.Provider>
             </CompanyContext.Provider>
           </MemoryRouter>
         </QueryProvider>

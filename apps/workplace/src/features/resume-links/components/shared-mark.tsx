@@ -3,11 +3,10 @@ import { Link2 } from "lucide-react";
 import { useProfileT } from "../../profile-data/i18n";
 import { useResumeLinks, type ShareRequest } from "../links-context";
 
-/** The sign of a profile that others can read by a link; opens its links. Nothing for other profiles. */
+/** The sign of a profile that has links; opens them. */
 export function SharedMark(request: ShareRequest) {
   const { tr } = useProfileT();
-  const { linksOf, share } = useResumeLinks();
-  if (linksOf(request.profileId).length === 0) return null;
+  const { share } = useResumeLinks();
   return (
     <Tooltip label={tr("share.mark")}>
       <ActionIcon

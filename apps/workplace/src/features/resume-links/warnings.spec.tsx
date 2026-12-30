@@ -19,7 +19,6 @@ import { useProfileSaving } from "../profile-editor/use-profile-saving";
 import type { ProfileForm } from "../profile-editor/use-profile-form";
 import { useProfileActions } from "../profile-list/use-profile-actions";
 import { QueryProvider } from "../queries/query-provider";
-import { LinksContext, type ResumeLinksContext } from "./links-context";
 import type { SharedProfile } from "./shared-profiles";
 
 vi.mock("../../components/auth-guard", () => ({ useAuth: () => ({ features: [], accountId: "me" }) }));
@@ -76,13 +75,11 @@ const around = (children: ReactNode, state?: unknown) => (
       <QueryProvider>
         <MemoryRouter initialEntries={[{ pathname: "/", state }]}>
           <CompanyContext.Provider value={{ manages: false } as CompanyContextValue}>
-            <LinksContext.Provider value={{ reload: vi.fn() } as unknown as ResumeLinksContext}>
-              <OfferContext.Provider value={{ offerPlans: vi.fn() }}>
-                <LimitContext.Provider value={{ tellNameLimit: () => "" }}>
-                  <ModalsProvider>{children}</ModalsProvider>
-                </LimitContext.Provider>
-              </OfferContext.Provider>
-            </LinksContext.Provider>
+            <OfferContext.Provider value={{ offerPlans: vi.fn() }}>
+              <LimitContext.Provider value={{ tellNameLimit: () => "" }}>
+                <ModalsProvider>{children}</ModalsProvider>
+              </LimitContext.Provider>
+            </OfferContext.Provider>
           </CompanyContext.Provider>
         </MemoryRouter>
       </QueryProvider>

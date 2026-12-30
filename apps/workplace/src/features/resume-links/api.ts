@@ -1,18 +1,9 @@
-import { ApiError, ResumeLinksService } from "@repo/api-client";
+import { ApiError, type ResumeLinksService } from "@repo/api-client";
 import type { JsonResume } from "../profile-data/model/types";
-
-/** More than any plan allows, so all come in one answer: pages could miss a link that a colleague changes meanwhile. */
-const ALL = 500;
 
 export type ResumeLink = Awaited<
   ReturnType<typeof ResumeLinksService.resumeLinksControllerFindPage>
 >["items"][number];
-
-/** All links the user answers for: a few of a person, up to hundreds of a company. */
-export async function resumeLinks(): Promise<Links> {
-  const { items, blocked } = await ResumeLinksService.resumeLinksControllerFindPage(undefined, ALL);
-  return { items, blocked };
-}
 
 /** A change of the hidden parts that leaves alone what a colleague has just hidden or shown. */
 export const hiddenChange = (before: HideablePart[], after: HideablePart[]) => ({
@@ -20,8 +11,6 @@ export const hiddenChange = (before: HideablePart[], after: HideablePart[]) => (
   show: before.filter((part) => !after.includes(part)),
 });
 
-/** The links the user answers for; `blocked` when an admin stopped the user from sharing. */
-export type Links = { items: ResumeLink[]; blocked: boolean };
 export type HideablePart = ResumeLink["hidden"][number];
 
 /** Who may open a link and what they do not get. */
@@ -46,10 +35,6 @@ export function withoutHidden({ basics, references, ...rest }: JsonResume, hidde
     ...(!hidden.includes("references") && { references }),
   };
 }
-
-/** The links that show a profile to readers, also those of colleagues: not those of somebody stopped from sharing. */
-export const openLinksOf = ({ items }: Pick<Links, "items">, profileId: string) =>
-  items.filter((link) => link.opens && link.profileDataId === profileId);
 
 /** Why the api makes no link: an admin stopped the user from sharing, or they have as many as they may. */
 export function shareProblemOf(error: unknown): "blocked" | { limit: number } | undefined {
