@@ -1,6 +1,8 @@
 import { ApiProperty, ApiPropertyOptional, PickType } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import {
+  ArrayMaxSize,
+  ArrayMinSize,
   ArrayUnique,
   IsArray,
   IsBoolean,
@@ -24,6 +26,11 @@ import {
 } from '../../anonymous-resumes/anonymous-resumes.dto';
 import { LinkAccess } from '../../generated/client';
 import { PAGE_LIMIT_DEFAULT, PageQueryDto } from '../../pagination/pagination';
+import { CHOSEN_PROFILES_MAX } from '../../profile-data/dto/chosen-profiles.dto';
+import {
+  ID_MAX_LENGTH,
+  PROFILE_DATA_TITLE_MAX_LENGTH,
+} from '../../profile-data/dto/profile-data.dto';
 import {
   ResumeSettingsDto,
   TEMPLATE_ID,
@@ -206,6 +213,64 @@ export class ResumeLinksQueryDto extends PickType(PageQueryDto, ['cursor']) {
   @Min(1)
   @Max(LINKS_LIMIT_MAX)
   limit?: number;
+
+  @ApiPropertyOptional({
+    maxLength: PROFILE_DATA_TITLE_MAX_LENGTH,
+    description:
+      'Only links whose title of the profile or name of the employee has every word of this text, in any order, case ignored',
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(PROFILE_DATA_TITLE_MAX_LENGTH)
+  q?: string;
+
+  @ApiPropertyOptional({
+    maxLength: ID_MAX_LENGTH,
+    description: 'Only links to this profile',
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(ID_MAX_LENGTH)
+  profileDataId?: string;
+}
+
+export class SharedProfilesQueryDto {
+  @ApiProperty({
+    type: [String],
+    minItems: 1,
+    maxItems: CHOSEN_PROFILES_MAX,
+  })
+  @IsArray()
+  @ArrayMinSize(1)
+  @ArrayMaxSize(CHOSEN_PROFILES_MAX)
+  @IsString({ each: true })
+  @MaxLength(ID_MAX_LENGTH, { each: true })
+  profileIds: string[];
+}
+
+/** What a change of a profile that has links means for their readers. */
+export class SharedProfileDto {
+  @ApiProperty()
+  profileDataId: string;
+
+  @ApiProperty({
+    description:
+      'Readers see it now; false when whoever made its links is stopped from sharing',
+  })
+  opens: boolean;
+
+  @ApiProperty({
+    description: 'Readers also see the look saved with it',
+  })
+  showsLook: boolean;
+}
+
+export class SharedProfilesDto {
+  @ApiProperty({
+    type: () => [SharedProfileDto],
+    description: 'Only those of the given profiles that have links',
+  })
+  profiles: SharedProfileDto[];
 }
 
 /** A link as whoever answers for it sees it. */

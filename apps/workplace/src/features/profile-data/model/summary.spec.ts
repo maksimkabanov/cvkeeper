@@ -37,6 +37,7 @@ describe("summaryOf", () => {
       visibility: "INTERNAL",
       employeeAccess: "READ",
       hasRevision: false,
+      isShared: false,
       name: "Jane Doe",
       label: "Engineer",
       imageUrl: "data:image/png;base64,AAAA",

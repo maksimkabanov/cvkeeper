@@ -223,6 +223,8 @@ of emoji, but for fields named `...password`, which are only hashed. A text that
   links to all its profiles together: take the filter from `ProfileAccess.links`. The routes under
   `/api/shared-resumes/:code` and `/api/shared-offers/:code` work without an account, as only the counts of the site do besides
   them, so they are limited by IP address.
+- `isShared` of the profile list and `POST /api/resume-links/of-profiles` answer about links without a list of them. The list is
+  paged and searched here: no client may need all links at once.
 - What a link looks like is asked of `lookOf` only: a link with `followsProfile` has the look of its profile, others one of their
   own. A change of `templateId` or `settings` that says nothing of `followsProfile` makes it false, as a tab opened before that
   field existed sends.

@@ -84,7 +84,11 @@ export function useProfileActions({
           .map((item) =>
             item.id === updated.id
               ? // What the employee proposes stays while the profile is theirs
-                { ...renamed, hasRevision: item.hasRevision && item.employee?.id === renamed.employee?.id }
+                {
+                  ...renamed,
+                  hasRevision: item.hasRevision && item.employee?.id === renamed.employee?.id,
+                  isShared: item.isShared,
+                }
               : item,
           )
           // Given to another employee, it leaves the list of this one

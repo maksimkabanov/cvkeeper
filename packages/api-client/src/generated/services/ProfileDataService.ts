@@ -397,6 +397,10 @@ export class ProfileDataService {
              */
             hasRevision: boolean;
             /**
+             * It has links, of any manager in a company; always false for employees
+             */
+            isShared: boolean;
+            /**
              * basics.name
              */
             name: string | null;

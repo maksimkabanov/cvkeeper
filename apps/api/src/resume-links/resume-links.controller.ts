@@ -29,6 +29,8 @@ import {
   ResumeLinkDto,
   ResumeLinkPageDto,
   ResumeLinksQueryDto,
+  SharedProfilesDto,
+  SharedProfilesQueryDto,
   UpdateResumeLinkDto,
 } from './dto/resume-link.dto';
 import { ResumeLinksService } from './resume-links.service';
@@ -79,6 +81,23 @@ export class ResumeLinksController {
     @Query() query: ResumeLinksQueryDto,
   ): Promise<ResumeLinkPageDto> {
     return this.links.findPage(account, query);
+  }
+
+  /** A POST, as the ids of a large choice do not fit into an address. */
+  @Post('of-profiles')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Which of the profiles have links',
+    description:
+      'For a warning before a change that readers would see at once.',
+  })
+  @ApiResponse({ status: 200, type: SharedProfilesDto })
+  @ApiResponse({ status: 400, description: 'Invalid body' })
+  ofProfiles(
+    @CurrentUserId() userId: string,
+    @Body() dto: SharedProfilesQueryDto,
+  ): Promise<SharedProfilesDto> {
+    return this.links.ofProfiles(userId, dto.profileIds);
   }
 
   @Patch(':id')
