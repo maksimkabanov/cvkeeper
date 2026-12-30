@@ -21,6 +21,7 @@ import { configureApp } from '../src/configure-app';
 import { Entitlements } from '../src/entitlements/entitlements.service';
 import { COMPANY_PLANS } from '../src/entitlements/plans';
 import type { PlanDto } from '../src/entitlements/plan.dto';
+import { employeeCounter } from '../src/entitlements/usage-counters';
 import type { PlanCode, Prisma } from '../src/generated/client';
 import { PrismaService } from '../src/prisma.service';
 import { RendererClient } from '../src/prints/renderer-client';
@@ -480,8 +481,20 @@ describe('companies (e2e)', () => {
     };
 
     expect(await prints()).toBe(limit - 7);
+    // What its employees took of it is counted apart
+    const { id: employeeId } = await prisma.employee.create({
+      data: { organizationId: organization!.id, fullName: 'Ada' },
+    });
+    const share = employeeCounter(employeeId);
+    const others = [share, `${share}-of-another`];
+    await prisma.usageCounter.createMany({
+      data: others.map((id) => ({ ...used, userId: id, value: 1 })),
+    });
     await app.get(Entitlements).reset(manager.userId);
     expect(await prints()).toBe(limit);
+    expect(
+      await prisma.usageCounter.findMany({ where: { userId: { in: others } } }),
+    ).toMatchObject([{ userId: others[1] }]);
   });
 
   it('has the plan of the company, not the one its owner had alone', async () => {

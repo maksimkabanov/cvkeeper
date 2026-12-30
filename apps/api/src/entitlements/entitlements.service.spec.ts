@@ -41,8 +41,8 @@ function createCounterTable() {
       row = row ? { ...row, ...update } : { ...create };
       return Promise.resolve(row);
     },
-    deleteMany: ({ where }: { where: { userId: string } }) => {
-      const found = row?.userId === where.userId;
+    deleteMany: ({ where }: { where: { userId: { in: string[] } } }) => {
+      const found = row !== null && where.userId.in.includes(row.userId);
       if (found) row = null;
       return Promise.resolve({ count: found ? 1 : 0 });
     },
@@ -256,7 +256,7 @@ describe('Entitlements', () => {
 
     await service.reset(ACCOUNT.limitsId);
     const [[, ...values]] = $executeRaw.mock.calls as unknown[][];
-    expect(values).toEqual(['limits:user-1']);
+    expect(values).toEqual([expect.arrayContaining(['user-1'])]);
     await expect(service.allowance(ACCOUNT, 'parses')).resolves.toEqual({
       limit: 2,
       days: 7,

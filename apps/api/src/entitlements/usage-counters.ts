@@ -42,6 +42,15 @@ export const SERVICE_LIMITS_ID = 'service';
 export const lockCounters = (tx: Prisma.TransactionClient, limitsId: string) =>
   tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`limits:${limitsId}`}, 0))`;
 
+/** The same for many counters at once, in this order. */
+export const lockAllCounters = (
+  tx: Prisma.TransactionClient,
+  limitsIds: string[],
+) =>
+  tx.$executeRaw`
+    SELECT pg_advisory_xact_lock(hashtextextended('limits:' || id, 0))
+    FROM unnest(${limitsIds}::text[]) AS id`;
+
 type Period = { value: number; periodStart: Date; end: Date };
 
 export type Allowance = FlowLimit & {
