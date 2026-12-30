@@ -1,18 +1,22 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router";
 import { ActionIcon, Indicator, Popover, ScrollArea, Stack, Text } from "@mantine/core";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Bell } from "lucide-react";
 import { NotificationsService } from "@repo/api-client";
 import { cn } from "@repo/ui/lib/utils";
 import { useProfileT } from "../profile-data/i18n";
 import { offeredPath, offeredReviewPath } from "./offered-profiles";
 import { reviewPath } from "./revision-notice";
-import { useAsking } from "../waiting/use-asking";
+import { putQueryData, whileVisible } from "../queries/query-changes";
 import { useCompany } from "./use-company";
 
 type Told = Awaited<ReturnType<typeof NotificationsService.notificationsControllerList>>["items"][number];
 
 const POLL_MS = 60_000;
+const KEY = ["company", "notifications"];
+/** While nothing is known: always the same list. */
+const NONE: Told[] = [];
 
 /** The page where one goes on with it. */
 const targetOf = ({ type, profile }: Told) => {
@@ -24,25 +28,17 @@ const targetOf = ({ type, profile }: Told) => {
 
 /** What the user of a company was told: asked for now and then while the tab is in sight. */
 function useNotifications() {
-  const [items, setItems] = useState<Told[]>([]);
-  /** An answer from before a change made here is out of date. */
-  const latest = useRef(0);
-
-  const load = useCallback(async () => {
-    const request = ++latest.current;
-    // Without an answer the next one tells
-    const list = await NotificationsService.notificationsControllerList().catch(() => undefined);
-    if (list && request === latest.current) setItems(list.items);
-  }, []);
-
-  useEffect(() => void load(), [load]);
-  useAsking(true, load, POLL_MS);
+  const client = useQueryClient();
+  const { data: items = NONE } = useQuery({
+    queryKey: KEY,
+    queryFn: async (): Promise<Told[]> => (await NotificationsService.notificationsControllerList()).items,
+    ...whileVisible(POLL_MS),
+  });
 
   const markRead = () => {
     const ids = items.filter(({ read }) => !read).map(({ id }) => id);
     if (ids.length === 0) return;
-    latest.current++;
-    setItems((current) => current.map((item) => ({ ...item, read: true })));
+    putQueryData<Told[]>(client, KEY, (known) => known?.map((item) => ({ ...item, read: true })));
     NotificationsService.notificationsControllerMarkRead({ ids }).catch(() => {});
   };
 

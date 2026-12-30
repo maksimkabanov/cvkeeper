@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router";
 import { Alert, Button } from "@mantine/core";
 import { RevisionsService } from "@repo/api-client";
@@ -9,17 +9,10 @@ export const reviewPath = (profileId: string) => `/profiles/${encodeURIComponent
 /** Tells a manager who edits a profile that its employee proposes changes. Without an answer it says nothing. */
 export function RevisionNotice({ profileId }: { profileId: string }) {
   const { tr } = useProfileT();
-  const [waits, setWaits] = useState(false);
-  useEffect(() => {
-    let cancelled = false;
-    RevisionsService.revisionsControllerFind(profileId).then(
-      ({ revision }) => !cancelled && setWaits(revision !== null),
-      () => {},
-    );
-    return () => {
-      cancelled = true;
-    };
-  }, [profileId]);
+  const { data: waits } = useQuery({
+    queryKey: ["revision", "waits", profileId],
+    queryFn: async () => (await RevisionsService.revisionsControllerFind(profileId)).revision !== null,
+  });
   if (!waits) return null;
   return (
     <Alert color="blue" title={tr("company.revision.waits")}>

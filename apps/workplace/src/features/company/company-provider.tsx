@@ -1,6 +1,8 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useMemo, type ReactNode } from "react";
+import { keepPreviousData, queryOptions, useQuery, useQueryClient } from "@tanstack/react-query";
 import { CompanyResumesService, CompanyService, EmployeesService } from "@repo/api-client";
 import { useAuth } from "../../components/auth-guard";
+import { fetchAnew, putQueryData } from "../queries/query-changes";
 import { byName } from "./employees";
 import {
   accessOf,
@@ -13,84 +15,62 @@ import {
   type NamedBrand,
 } from "./use-company";
 
+const statusQuery = queryOptions({
+  queryKey: ["company", "status"],
+  queryFn: (): Promise<CompanyStatus> => CompanyService.companiesControllerStatus(),
+});
+
+const employeesQuery = queryOptions({
+  queryKey: ["company", "employees"],
+  queryFn: (): Promise<EmployeeList> => EmployeesService.employeesControllerList(),
+});
+
+/** Anew for another name of the company, as a resume without a logo shows it. A query has no undefined: null is no brand. */
+const brandQuery = (company: CompanyStatus["company"]) =>
+  queryOptions({
+    queryKey: ["company", "brand", company?.id, company?.name],
+    queryFn: async () => (await CompanyResumesService.anonymousResumesControllerNamedBrand()).brand ?? null,
+  });
+
 /** Asks whether the user has a company, and for its employees when they manage it. */
 export function CompanyProvider({ children }: { children: ReactNode }) {
-  const [status, setStatus] = useState<CompanyStatus>();
-  const [checking, setChecking] = useState<Checking>("loading");
-  /** An answer that comes after a newer request, or after a change made here, is out of date. */
-  const latest = useRef(0);
-
+  const client = useQueryClient();
+  const { data: status, isFetching, isError } = useQuery(statusQuery);
+  const checking: Checking = isFetching ? "loading" : isError ? "failed" : "done";
   const reload = useCallback(() => {
-    const request = ++latest.current;
-    setChecking("loading");
-    CompanyService.companiesControllerStatus().then(
-      (answer) => {
-        if (request !== latest.current) return;
-        setStatus(answer);
-        setChecking("done");
-      },
-      () => {
-        if (request === latest.current) setChecking("failed");
-      },
-    );
-  }, []);
-  useEffect(reload, [reload]);
-
-  const setCompany = useCallback((company: Company) => {
-    latest.current++;
-    setStatus({ enabled: true, company });
-    setChecking("done");
-  }, []);
+    // `checking` tells that it failed
+    fetchAnew(client, statusQuery).catch(() => undefined);
+  }, [client]);
+  const setCompany = useCallback(
+    (company: Company) => putQueryData<CompanyStatus>(client, statusQuery.queryKey, { enabled: true, company }),
+    [client],
+  );
 
   const manages = status?.enabled === true && Boolean(status.company?.role);
   const { ofCompany } = useAuth();
   const { mayEdit, onlyReads } = accessOf(ofCompany, status);
-  const [employees, setEmployees] = useState<EmployeeList>();
-  const [employeesFailed, setEmployeesFailed] = useState(false);
-  const latestList = useRef(0);
+  const { data: employees, isError: employeesFailed } = useQuery({ ...employeesQuery, enabled: manages });
+  const loadEmployees = useCallback(() => fetchAnew(client, employeesQuery).catch(() => undefined), [client]);
+  const changeEmployees = useCallback<CompanyContextValue["changeEmployees"]>(
+    (change) =>
+      putQueryData<EmployeeList>(client, employeesQuery.queryKey, (list) =>
+        list && { ...list, items: [...change(list.items)].sort(byName) },
+      ),
+    [client],
+  );
 
-  const loadEmployees = useCallback(async () => {
-    const request = ++latestList.current;
-    setEmployeesFailed(false);
-    try {
-      const list = await EmployeesService.employeesControllerList();
-      if (request === latestList.current) setEmployees(list);
-      return list;
-    } catch {
-      if (request === latestList.current) setEmployeesFailed(true);
-      return undefined;
-    }
-  }, []);
-  useEffect(() => {
-    if (manages) void loadEmployees();
-  }, [manages, loadEmployees]);
-
-  const changeEmployees = useCallback<CompanyContextValue["changeEmployees"]>((change) => {
-    latestList.current++;
-    setEmployees((list) => list && { ...list, items: change(list.items).sort(byName) });
-  }, []);
-
-  const [namedBrand, setNamedBrand] = useState<NamedBrand>();
-  const latestBrand = useRef(0);
-  // A resume without a logo shows the name
-  const companyKey = status?.company && `${status.company.id} ${status.company.name}`;
-  const loadNamedBrand = useCallback(async () => {
-    const request = ++latestBrand.current;
-    const { brand } = await CompanyResumesService.anonymousResumesControllerNamedBrand();
-    if (request === latestBrand.current) setNamedBrand(brand);
-    return brand;
-  }, []);
-  const reloadNamedBrand = useCallback(() => {
-    // A print asks again
-    loadNamedBrand().catch(() => undefined);
-  }, [loadNamedBrand]);
-  useEffect(() => {
-    if (companyKey) reloadNamedBrand();
-  }, [companyKey, reloadNamedBrand]);
-  const latestNamedBrand = useCallback(async () => {
-    const { company } = status ?? (await CompanyService.companiesControllerStatus());
-    return company ? loadNamedBrand() : undefined;
-  }, [status, loadNamedBrand]);
+  const { data: brand } = useQuery({
+    ...brandQuery(status?.company),
+    enabled: Boolean(status?.company),
+    placeholderData: keepPreviousData,
+  });
+  const namedBrand = brand ?? undefined;
+  const reloadNamedBrand = useCallback(() => void client.invalidateQueries({ queryKey: ["company", "brand"] }), [client]);
+  const latestNamedBrand = useCallback(async (): Promise<NamedBrand> => {
+    const { company } = status ?? (await client.fetchQuery(statusQuery));
+    // Several resumes printed together ask once
+    return company ? ((await client.fetchQuery(brandQuery(company))) ?? undefined) : undefined;
+  }, [client, status]);
 
   const value = useMemo(
     () => ({
