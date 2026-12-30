@@ -1,4 +1,9 @@
-import { ApiProperty, ApiPropertyOptional, PartialType } from '@nestjs/swagger';
+import {
+  ApiProperty,
+  ApiPropertyOptional,
+  OmitType,
+  PartialType,
+} from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
 import {
   ArrayMaxSize,
@@ -239,6 +244,54 @@ export class EmployeeListDto {
 }
 
 /** Tailoring for employees, which the company pays for. */
+/** Somebody a resume or a list names; either may be missing. */
+export class NamedPersonDto {
+  @ApiPropertyOptional({ maxLength: EMPLOYEE_NAME_MAX_LENGTH })
+  @IsOptional()
+  @IsString()
+  @MaxLength(EMPLOYEE_NAME_MAX_LENGTH)
+  name?: string;
+
+  @ApiPropertyOptional({
+    maxLength: EMPLOYEE_EMAIL_MAX_LENGTH,
+    description: 'As it stands there, so not always an address',
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(EMPLOYEE_EMAIL_MAX_LENGTH)
+  email?: string;
+}
+
+/** As many rows as an imported list may have. */
+export const COMPARED_AT_ONCE_MAX = 1000;
+
+export class ComparedPeopleDto {
+  @ApiProperty({
+    type: () => [NamedPersonDto],
+    maxItems: COMPARED_AT_ONCE_MAX,
+  })
+  @IsArray()
+  @ArrayMaxSize(COMPARED_AT_ONCE_MAX)
+  @ValidateNested({ each: true })
+  @Type(() => NamedPersonDto)
+  people: NamedPersonDto[];
+
+  @ApiProperty({
+    type: [String],
+    maxItems: COMPARED_AT_ONCE_MAX,
+    description: 'Employees who are answered too, while they are there',
+  })
+  @IsArray()
+  @ArrayMaxSize(COMPARED_AT_ONCE_MAX)
+  @IsString({ each: true })
+  @MaxLength(ID_MAX_LENGTH, { each: true })
+  ids: string[];
+}
+
+export class AlikeEmployeesDto extends OmitType(EmployeeListDto, [
+  'nextCursor',
+]) {}
+
 export class SetEmployeeTailoringDto {
   @ApiProperty({
     minimum: 0,

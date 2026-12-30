@@ -17,8 +17,9 @@ import { choicePath, chosenOf } from "../../profile-data/model/choice";
 import { useUnsavedChanges } from "../../unsaved/use-unsaved-changes";
 import { EmployeeSelect } from "../employee-select";
 import { EMPLOYEE_EMAIL_MAX_LENGTH, EMPLOYEE_NAME_MAX_LENGTH } from "../employees";
-import { useCompany } from "../use-company";
-import { byPerson, requestOf, rowsOf, type Edit, type Edits, type PersonRow, type Unassigned } from "./people";
+import { useEmployeesChanged } from "../employee-queries";
+import { useAlike } from "../use-alike";
+import { byPerson, comparedOf, requestOf, rowsOf, type Edit, type Edits, type PersonRow, type Unassigned } from "./people";
 
 const NOBODY_APART: ReadonlySet<string> = new Set();
 
@@ -28,7 +29,7 @@ export function EmployeesFromProfiles() {
   usePageTitle(tr("company.fromProfiles.title"));
   const { state } = useLocation();
   const [profileIds] = useState(() => chosenOf(state));
-  const { employees, employeesFailed, loadEmployees } = useCompany();
+  const employeesChanged = useEmployeesChanged();
   const { offerPlans } = usePlanOffer();
   const navigate = useNavigate();
   const { data: found, isError: failed, refetch } = useQuery({
@@ -48,9 +49,13 @@ export function EmployeesFromProfiles() {
     return found?.filter(({ id }) => chosen.has(id));
   }, [found, profileIds]);
   const people = useMemo(() => byPerson(profiles ?? [], apart), [profiles, apart]);
-  const rows = useMemo(() => rowsOf(people, edits, employees?.items ?? []), [people, edits, employees]);
+  const compared = useMemo(() => profiles && comparedOf(people, edits), [profiles, people, edits]);
+  const chosen = useMemo(() => Object.values(edits).flatMap((edit) => edit?.employeeId ?? []), [edits]);
+  const { employees, room, failed: notCompared, retry, isCompared } = useAlike(compared, chosen);
+  const rows = useMemo(() => rowsOf(people, edits, employees ?? []), [people, edits, employees]);
+  /** A new one with the email of an employee would be that employee without a word. */
+  const settled = compared?.every(isCompared) === true;
   const { added, profiles: linked, people: asked } = useMemo(() => requestOf(rows), [rows]);
-  const room = employees ? Math.max(0, employees.limit - employees.items.length) : 0;
   const over = Math.max(0, added - room);
 
   const onEdit = useCallback(
@@ -62,7 +67,7 @@ export function EmployeesFromProfiles() {
   const saving = useMutation({
     mutationFn: (sent: typeof asked) => EmployeesService.employeesControllerAssignProfiles({ people: sent }),
     onSuccess: async (done) => {
-      await loadEmployees();
+      await employeesChanged();
       const left = linked - done.profiles.length;
       const count = { added: done.added, profiles: done.profiles.length };
       notifications.show({ color: "green", message: tr("company.fromProfiles.done", count) });
@@ -74,7 +79,7 @@ export function EmployeesFromProfiles() {
       const limit = limitReachedOf(error, "employees");
       if (limit !== undefined) offerPlans("EMPLOYEES", tr("company.employees.limitReached", { limit }));
       // Another manager may have changed them, or the answer got lost: the page shows what is left
-      await Promise.all([loadEmployees(), refetch()]);
+      await Promise.all([employeesChanged(), refetch()]);
     },
   });
   const busy = saving.isPending || saving.isSuccess;
@@ -83,7 +88,7 @@ export function EmployeesFromProfiles() {
       ? tr(statusOf(saving.error) === 400 ? "company.fromProfiles.refused" : "company.fromProfiles.failed")
       : undefined;
   const save = () => {
-    if (!busy && asked.length > 0 && over === 0) saving.mutate(asked);
+    if (!busy && settled && asked.length > 0 && over === 0) saving.mutate(asked);
   };
 
   if (profileIds.length === 0) return <Navigate to={choicePath("employees")} replace />;
@@ -116,10 +121,10 @@ export function EmployeesFromProfiles() {
           {problem}
         </Alert>
       )}
-      {failed || (!employees && employeesFailed) ? (
+      {failed || (notCompared && !employees) ? (
         <LoadFailed title={tr("profiles.loadFailed")} onRetry={() => {
               void refetch();
-              if (!employees) void loadEmployees();
+              if (notCompared) retry();
             }} />
       ) : !profiles || !employees ? (
         <PageLoader />
@@ -127,6 +132,7 @@ export function EmployeesFromProfiles() {
         <Text role="status">{tr("company.fromProfiles.nobody")}</Text>
       ) : (
         <Stack gap="sm" component="section">
+          {notCompared && <LoadFailed title={tr("company.employees.loadFailed")} onRetry={retry} />}
           {profiles.length < profileIds.length && (
             <Alert color="yellow">{tr("company.fromProfiles.left", { count: profileIds.length - profiles.length })}</Alert>
           )}
@@ -139,7 +145,7 @@ export function EmployeesFromProfiles() {
             </div>
             <Button
               loading={busy}
-              disabled={asked.length === 0 || over > 0}
+              disabled={!settled || asked.length === 0 || over > 0}
               onClick={() => save()}
               className="max-md:w-full"
             >

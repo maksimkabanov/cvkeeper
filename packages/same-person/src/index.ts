@@ -1,5 +1,3 @@
-import type { Employee } from "../use-company";
-
 /** Who a resume says it is of; either may be missing. */
 export type Named = { name?: string; email?: string };
 
@@ -35,14 +33,9 @@ function wordOf(word: string): string {
   return SPELLINGS.reduce((text, [from, to]) => text.replace(from, to), latin);
 }
 
-/** A list of employees is compared with a whole file: each name is taken apart once. */
-const known = new Map<string, string[]>();
-
 /** The words of a name in one spelling, whatever the alphabet; initials are left out. */
-function wordsOf(name: string): string[] {
-  const before = known.get(name);
-  if (before) return before;
-  const words = name
+const wordsOf = (name: string): string[] =>
+  name
     .toLowerCase()
     .replace(/['’`ʼ]/g, "")
     .normalize("NFD")
@@ -50,13 +43,19 @@ function wordsOf(name: string): string[] {
     .split(/[^\p{L}\p{N}]+/u)
     .filter((word) => word.length > 1)
     .map(wordOf);
+
+/** The rows of a file are compared with each other in the browser: each name is taken apart once. */
+const known = new Map<string, string[]>();
+
+function knownWordsOf(name: string): string[] {
+  const words = known.get(name) ?? wordsOf(name);
   known.set(name, words);
   return words;
 }
 
 /** Equal, or one has words the other leaves out, such as a middle name. One word alone is not enough for that. */
-function sameName(a: string | undefined, b: string | undefined): boolean {
-  const [short, long] = [wordsOf(a ?? ""), wordsOf(b ?? "")].sort((x, y) => x.length - y.length) as [string[], string[]];
+function sameWords(a: string[], b: string[]): boolean {
+  const [short, long] = a.length <= b.length ? [a, b] : [b, a];
   if (short.length === 0 || (short.length === 1 && long.length > 1)) return false;
   const left = [...long];
   return short.every((word) => {
@@ -66,14 +65,34 @@ function sameName(a: string | undefined, b: string | undefined): boolean {
   });
 }
 
+const sameName = (a: string | undefined, b: string | undefined) =>
+  sameWords(knownWordsOf(a ?? ""), knownWordsOf(b ?? ""));
+
 const sameEmail = (a: string | null | undefined, b: string | null | undefined) =>
   Boolean(a?.trim()) && a?.trim().toLowerCase() === b?.trim().toLowerCase();
 
 /** Whether two resumes seem to be of one person. */
 export const samePerson = (a: Named, b: Named) => sameEmail(a.email, b.email) || sameName(a.name, b.name);
 
+/** Somebody of a company. */
+export type Known = { fullName: string; email: string | null };
+
 /** The employees a resume may be of: by the email, which is exact, else by the name. */
-export function employeesLike(employees: Employee[], resume: Named): Employee[] {
+export function employeesLike<T extends Known>(employees: T[], resume: Named): T[] {
   const byEmail = employees.filter(({ email }) => sameEmail(email, resume.email));
   return byEmail.length > 0 ? byEmail : employees.filter(({ fullName }) => sameName(fullName, resume.name));
+}
+
+/**
+ * All whom `employeesLike` may find for any of the people, by the email or by the name: with these alone it answers as
+ * with the whole company. For the api, so it keeps no name after the call.
+ */
+export function likeAnyOf<T extends Known>(employees: T[], people: Named[]): T[] {
+  const emails = new Set(people.flatMap(({ email }) => email?.trim().toLowerCase() || []));
+  const names = people.map(({ name }) => wordsOf(name ?? ""));
+  return employees.filter(({ fullName, email }) => {
+    if (email && emails.has(email.trim().toLowerCase())) return true;
+    const words = wordsOf(fullName);
+    return names.some((name) => sameWords(words, name));
+  });
 }

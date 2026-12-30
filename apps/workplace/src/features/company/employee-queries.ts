@@ -1,4 +1,5 @@
-import { queryOptions, useQuery } from "@tanstack/react-query";
+import { useCallback } from "react";
+import { queryOptions, useQuery, useQueryClient } from "@tanstack/react-query";
 import { EmployeesService } from "@repo/api-client";
 import { statusOf } from "../profile-data/api";
 import { useCompany, type Employee } from "./use-company";
@@ -38,4 +39,16 @@ export function useHasEmployees(): boolean | undefined {
   const { manages } = useCompany();
   const { data } = useQuery({ ...countQuery, enabled: manages });
   return manages ? data && data.total > 0 : false;
+}
+
+/** To call after a change of employees: whatever shows them asks again. Resolves when what is on the screen has come. */
+export function useEmployeesChanged(): () => Promise<void> {
+  const client = useQueryClient();
+  return useCallback(
+    () =>
+      client.invalidateQueries({
+        predicate: ({ queryKey: [area, part] }) => area === "company" && (part === "employee" || part === "employees"),
+      }),
+    [client],
+  );
 }

@@ -7,6 +7,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { likeAnyOf } from '@repo/same-person';
 import {
   lockCompany,
   lockManaged,
@@ -26,7 +27,9 @@ import {
 } from './employee-page';
 import {
   AddedEmployeesDto,
+  AlikeEmployeesDto,
   AssignedProfilesDto,
+  ComparedPeopleDto,
   CreateEmployeeDto,
   EmployeeDto,
   EmployeeListDto,
@@ -101,6 +104,28 @@ export class EmployeesService {
     });
     if (!employee) throw notFound(id);
     return toDto(employee);
+  }
+
+  /** The names are compared here: Postgres does not know one name in two alphabets. */
+  async alike(
+    userId: string,
+    { people, ids }: ComparedPeopleDto,
+  ): Promise<AlikeEmployeesDto> {
+    const organizationId = await managedBy(this.prisma, userId);
+    const [employees, { limit }] = await Promise.all([
+      this.prisma.employee.findMany({
+        where: { organizationId },
+        select: SHOWN,
+        orderBy: [{ fullName: 'asc' }, { id: 'asc' }],
+      }),
+      this.entitlements.employeesOf(organizationId),
+    ]);
+    const found = new Set([
+      ...ids,
+      ...likeAnyOf(employees, people).map(({ id }) => id),
+    ]);
+    const items = employees.filter(({ id }) => found.has(id)).map(toDto);
+    return { items, total: employees.length, limit };
   }
 
   create(userId: string, dto: CreateEmployeeDto): Promise<EmployeeDto> {

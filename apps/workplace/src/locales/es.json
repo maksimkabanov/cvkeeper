@@ -1234,7 +1234,7 @@
       "description": "Añade personas desde una tabla. Las ves a todas antes de guardar. No se cambia ni elimina a nadie, y solo se invita si tú lo eliges.",
       "choose": "Elegir un archivo",
       "another": "Elegir otro archivo",
-      "hint": "O suéltalo aquí: un archivo CSV con nombres y, si los tienes, correos de trabajo. Excel y la mayoría de los servicios de RR. HH. pueden guardarlo. El archivo se queda en tu ordenador: solo se envían las personas que añades.",
+      "hint": "O suéltalo aquí: un archivo CSV con nombres y, si los tienes, correos de trabajo. Excel y la mayoría de los servicios de RR. HH. pueden guardarlo. Sus nombres y correos se comparan con tus empleados y solo se guardan las personas que añades.",
       "workbook": "Es un libro de Excel. En Excel elige Archivo, luego Guardar como y el formato CSV.",
       "empty": "El archivo está vacío.",
       "tooLong": "El archivo es demasiado largo: se pueden leer hasta {max} filas. Divídelo en partes.",

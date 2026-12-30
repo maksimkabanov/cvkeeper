@@ -28,10 +28,11 @@ import { useProfileT } from "../../profile-data/i18n";
 import { useEmployeeAccounts } from "../employee-accounts";
 import { newInvitees } from "../invitations";
 import { InviteResult } from "../invite-result";
-import { useCompany } from "../use-company";
+import { useEmployeesChanged } from "../employee-queries";
+import { useAlike } from "../use-alike";
 import { useInviting } from "../use-inviting";
 import { decodeText, isWorkbook, parseCsv } from "./csv";
-import { canAdd, chosenOf, columnsOf, peopleOf, type Columns, type Person, type Ticks } from "./people";
+import { canAdd, chosenOf, columnsOf, isNamed, peopleOf, type Columns, type Person, type Ticks } from "./people";
 
 const FILE_MAX_BYTES = 1024 * 1024;
 /** More than any company may have, and few enough to show. */
@@ -39,12 +40,12 @@ const ROWS_MAX = 1000;
 
 type Table = { fileName: string; rows: string[][] };
 
-/** Adds employees from a CSV file. The file stays in the browser: only the chosen names and emails are sent. */
+/** Adds employees from a CSV file. The file is read in the browser; the server compares its names and emails and keeps only the chosen ones. */
 export function ImportEmployees() {
   const { tr } = useProfileT();
   usePageTitle(tr("company.import.title"));
-  const { employees, employeesFailed, loadEmployees } = useCompany();
-  const { of: accountOf, owns } = useEmployeeAccounts();
+  const { of: accountOf, idsOf, owns, loading: accountsLoading } = useEmployeeAccounts();
+  const employeesChanged = useEmployeesChanged();
   const { offerPlans } = usePlanOffer();
   const navigate = useNavigate();
   const [table, setTable] = useState<Table>();
@@ -55,14 +56,25 @@ export function ImportEmployees() {
   const { progress, report, invite } = useInviting();
   const [dragged, setDragged] = useState(false);
 
+  const named = useMemo(
+    () =>
+      table &&
+      peopleOf(table.rows, columns, [])
+        .filter(isNamed)
+        .map(({ fullName, email }) => ({ name: fullName, email })),
+    [table, columns],
+  );
+  // The email may be only in the invitation, which the comparison does not know
+  const invited = useMemo(() => idsOf(named?.map(({ email }) => email) ?? []), [idsOf, named]);
+  const { employees, room, failed, retry, isCompared, isAnswered, latest } = useAlike(named, invited);
   const people = useMemo(() => {
-    if (!table || !employees) return [];
-    // The email may be only in the invitation
-    const known = employees.items.map((one) => ({ ...one, email: one.email ?? accountOf(one)?.email ?? null }));
+    // Somebody not compared yet would look new
+    if (!table || !employees || accountsLoading) return undefined;
+    if (!named?.every(isCompared) || !invited.every(isAnswered)) return undefined;
+    const known = employees.map((one) => ({ ...one, email: one.email ?? accountOf(one)?.email ?? null }));
     return peopleOf(table.rows, columns, known);
-  }, [table, columns, employees, accountOf]);
-  const room = employees ? employees.limit - employees.items.length : 0;
-  const { chosen, over } = useMemo(() => chosenOf(people, ticks, room), [people, ticks, room]);
+  }, [table, columns, named, invited, employees, accountsLoading, isCompared, isAnswered, accountOf]);
+  const { chosen, over } = useMemo(() => chosenOf(people ?? [], ticks, room), [people, ticks, room]);
   const emails = chosen.flatMap(({ email }) => (email ? [email] : []));
   const chosenRows = new Set(chosen.map(({ row }) => row));
 
@@ -98,22 +110,24 @@ export function ImportEmployees() {
       }),
     onMutate: () => setProblem(undefined),
     onSuccess: async ({ added }) => {
-      const latest = await loadEmployees();
+      const before = employees ?? [];
+      const now = inviteToo && emails.length > 0 ? await latest() : undefined;
+      void employeesChanged();
       notifications.show({ color: "green", message: tr("company.import.done", { count: added }) });
       if (!inviteToo || emails.length === 0) return navigate("/employees");
       // Without the list nobody's id is known: the list has a button to invite them
-      if (!latest) {
+      if (!now) {
         notifications.show({ color: "yellow", message: tr("company.import.notInvited") });
         return navigate("/employees");
       }
-      await invite(newInvitees(employees?.items ?? [], latest.items, emails));
+      await invite(newInvitees(before, now.items, emails));
     },
     onError: async (error) => {
       const limit = limitReachedOf(error, "employees");
       if (limit !== undefined) offerPlans("EMPLOYEES", tr("company.employees.limitReached", { limit }));
       else setProblem(tr(statusOf(error) === 400 ? "company.import.refused" : "company.import.failed"));
       // Another manager may have added some of them, or the answer got lost: the list shows who is there now
-      await loadEmployees();
+      await employeesChanged();
     },
   });
   const busy = adding.isPending || adding.isSuccess;
@@ -170,12 +184,6 @@ export function ImportEmployees() {
             )}
           </Stack>
         </Card>
-      ) : !employees ? (
-        employeesFailed ? (
-          <LoadFailed title={tr("company.employees.loadFailed")} onRetry={() => void loadEmployees()} />
-        ) : (
-          <PageLoader />
-        )
       ) : (
         <>
           <Card withBorder radius="lg" padding="lg" className={dragged ? "border-dashed bg-muted" : "border-dashed"} {...drop}>
@@ -234,6 +242,11 @@ export function ImportEmployees() {
                 />
               </Stack>
 
+              {failed && !people ? (
+                <LoadFailed title={tr("company.employees.loadFailed")} onRetry={retry} />
+              ) : !people ? (
+                <PageLoader />
+              ) : (
               <Stack gap="sm" component="section">
                 <Group justify="space-between" align="flex-end">
                   <div>
@@ -241,7 +254,7 @@ export function ImportEmployees() {
                       {tr("company.import.found", { count: people.length })}
                     </Title>
                     <Text size="sm" c="dimmed">
-                      {tr("company.import.room", { count: Math.max(0, room) })}
+                      {tr("company.import.room", { count: room })}
                     </Text>
                   </div>
                   <Button loading={busy} disabled={chosen.length === 0} onClick={() => add()} className="max-md:w-full">
@@ -284,6 +297,7 @@ export function ImportEmployees() {
                   </Card>
                 )}
               </Stack>
+              )}
             </>
           )}
         </>

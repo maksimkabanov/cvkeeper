@@ -673,6 +673,43 @@ describe('companies (e2e)', () => {
       );
     });
 
+    describe('compared with a list', () => {
+      const compare = (person: Person, people: object[], ids: string[] = []) =>
+        person.send('post', `${EMPLOYEES}/alike`, { people, ids });
+
+      it('are found by the email, by the name in any alphabet and by the id', async () => {
+        const owner = await newOwner();
+        await add(owner, 'Юрий Соловьёв');
+        await owner
+          .send('post', EMPLOYEES, { fullName: 'Ada', email: 'ada@acme.co' })
+          .expect(201);
+        const zoe = await add(owner, 'Zoe Doe');
+        await add(owner, 'Bob Stone');
+        const strange = await add(await newOwner(), 'Bob Stone');
+
+        const { body } = await compare(
+          owner,
+          [{ name: 'Yuri Solovyev' }, { email: 'ADA@acme.co' }, {}],
+          [zoe, strange],
+        ).expect(200);
+        const { items, total } = body as EmployeeListDto;
+        expect(items.map(({ fullName }) => fullName)).toEqual([
+          'Ada',
+          'Zoe Doe',
+          'Юрий Соловьёв',
+        ]);
+        expect(total).toBe(4);
+      });
+
+      it('are told to managers of the company only', async () => {
+        const owner = await newOwner();
+        const colleague = await newColleague(owner.organizationId, false);
+        for (const person of [colleague, await newPerson()]) {
+          await compare(person, [{ name: 'Ada' }]).expect(403);
+        }
+      });
+    });
+
     it.each([
       ['no name', {}],
       ['a blank name', { fullName: ' ' }],

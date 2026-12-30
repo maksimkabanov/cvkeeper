@@ -5,6 +5,7 @@ import { ProfileDataService } from "@repo/api-client";
 import { useAuth } from "../../components/auth-guard";
 import { EmployeeSelect } from "../company/employee-select";
 import { namesakeOf } from "../company/employees";
+import { fetchAlike } from "../company/use-alike";
 import { employeeQuery, useHasEmployees } from "../company/employee-queries";
 import { useCompany } from "../company/use-company";
 import { useNameLimit } from "../name-limit/name-limit-context";
@@ -42,7 +43,7 @@ export function useAddingProfiles({
   const { person } = useAuth();
   const { offerPlans } = usePlanOffer();
   const { tellNameLimit } = useNameLimit();
-  const { manages, mayEdit, employees } = useCompany();
+  const { manages, mayEdit } = useCompany();
   const hasEmployees = useHasEmployees();
   const client = useQueryClient();
   const jsonTools = useJsonTools();
@@ -95,6 +96,13 @@ export function useAddingProfiles({
   const [chosenForPdf, setChosenForPdf] = useState<string | null>();
   const ofPdf = chosenForPdf === undefined ? chosen : chosenForPdf;
 
+  /** The only employee a resume names, if the user manages a company. Rejects when the api gives no answer. */
+  const namesakeIdOf = async (name: string | undefined) => {
+    if (!manages || !name?.trim()) return undefined;
+    const { items } = await fetchAlike({ people: [{ name }], ids: [] });
+    return namesakeOf(items, name)?.id;
+  };
+
   const pdf = usePdfImport({
     suggestedTitle: titleFor(ofPdf),
     employeeField: hasEmployees && (
@@ -105,12 +113,12 @@ export function useAddingProfiles({
         onChange={setChosenForPdf}
       />
     ),
-    onCreate: (title, content) =>
+    onCreate: async (title, content) =>
       store(
         {
           title,
           project: "",
-          employeeId: ofPdf ?? namesakeOf(employees?.items ?? [], content.basics?.name)?.id,
+          employeeId: ofPdf ?? (await namesakeIdOf(content.basics?.name)),
         },
         content,
       ),
@@ -159,12 +167,14 @@ export function useAddingProfiles({
   const onImport = async (file: File) => {
     const imported = await jsonTools?.readJsonFile(file, locale);
     if (!imported) return;
+    // The dialog lets one choose, so it opens without an answer too
+    const whose = chosen ?? (await namesakeIdOf(imported.content.basics?.name).catch(() => undefined));
     const names = await askNames({
       heading: tr("profiles.importTitle"),
       confirm: tr("profiles.importConfirm"),
       title: titleForImport(file.name, defaultTitle),
       project: "",
-      employeeId: chosen ?? namesakeOf(employees?.items ?? [], imported.content.basics?.name)?.id ?? null,
+      employeeId: whose ?? null,
       // In the open dialog, so that a refusal does not cost the user the names and the choice of the file
       submit: async (names) => {
         try {

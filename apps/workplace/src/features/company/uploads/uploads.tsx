@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent } from "react";
 import { ActionIcon, Alert, Anchor, Button, Card, Group, Loader, Stack, Text, Title } from "@mantine/core";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { modals } from "@mantine/modals";
 import { notifications } from "@mantine/notifications";
 import { ArrowLeft, Upload as UploadIcon, X } from "lucide-react";
@@ -22,8 +22,10 @@ import { importDocument, titleForImport, type ImportedDocument } from "../../pro
 import { openLinksOf } from "../../resume-links/api";
 import { useResumeLinks } from "../../resume-links/links-context";
 import { useUnsavedChanges } from "../../unsaved/use-unsaved-changes";
+import { fetchAnew } from "../../queries/query-changes";
 import { isActive } from "../../waiting/use-wait-notice";
-import { useCompany } from "../use-company";
+import { employeeQuery, useEmployeesChanged, useHasEmployees } from "../employee-queries";
+import { useAlike } from "../use-alike";
 import { decide, isReady, withAdded, type Choice, type Confirmed, type Decision, type Upload } from "./decisions";
 import { canRetry, fileKind, type SendProblem } from "./sender";
 import { UploadRow } from "./upload-row";
@@ -38,7 +40,9 @@ const changedByImport = ({ repairs, removed, linked }: ImportedDocument) => repa
 export function Uploads() {
   const { tr, locale } = useProfileT();
   usePageTitle(tr("company.uploads.title"));
-  const { employees, employeesFailed, loadEmployees, changeEmployees } = useCompany();
+  const client = useQueryClient();
+  const hasEmployees = useHasEmployees() !== false;
+  const employeesChanged = useEmployeesChanged();
   const jsonTools = useJsonTools();
   const { latestLinks } = useResumeLinks();
   const { offerPlans } = usePlanOffer();
@@ -56,9 +60,18 @@ export function Uploads() {
   const read = useMemo(() => items?.filter(({ status }) => status === "DONE") ?? [], [items]);
   const reading = items?.filter(isActive) ?? [];
   const unread = items?.filter(({ status }) => status === "FAILED") ?? [];
-  const people = employees?.items;
+  const chosen = useMemo(
+    () => [
+      ...made.map(({ employeeId }) => employeeId),
+      ...Object.values(choices).flatMap((choice) =>
+        choice?.person && "employeeId" in choice.person ? (choice.person.employeeId ?? []) : [],
+      ),
+    ],
+    [made, choices],
+  );
+  const { employees: people, failed: notCompared, retry, isCompared } = useAlike(items && read, chosen);
   const decisions = useMemo(() => decide(read, choices, people ?? [], made), [read, choices, people, made]);
-  const ready = read.filter(({ id }) => isReady(decisions.get(id) as Decision));
+  const ready = read.filter(({ id, name, email }) => isReady(decisions.get(id) as Decision) && isCompared({ name, email }));
 
   const dateText = (date: Date) =>
     new Intl.DateTimeFormat(locale, { dateStyle: "long", timeStyle: "short" }).format(date);
@@ -93,10 +106,12 @@ export function Uploads() {
     setProblems((all) => ({ ...all, [id]: undefined }));
   }, []);
 
-  /** Whether the employee was deleted since; the list shows it then. */
+  /** Whether the employee was deleted since; the rows show it then. */
   const isGone = async (employeeId: string | null) => {
-    const now = await loadEmployees();
-    return now !== undefined && !now.items.some(({ id }) => id === employeeId);
+    if (employeeId === null) return false;
+    const now = await fetchAnew(client, employeeQuery(employeeId)).catch(() => undefined);
+    if (now === null) await employeesChanged();
+    return now === null;
   };
 
   /** Makes the profile. "stop" when a limit would refuse the next ones too. */
@@ -121,22 +136,18 @@ export function Uploads() {
             // Added for a file just before, so not among the people yet
             before.find((one) => one.employeeId === employeeId)?.employee ??
             "");
-      changeEmployees((all) =>
-        all.some(({ id }) => id === employeeId)
-          ? all.map((one) => (one.id === employeeId && !replaces ? { ...one, profiles: one.profiles + 1 } : one))
-          : [
-              ...all,
-              {
-                id: employeeId,
-                fullName: employee,
-                email: null,
-                createdAt: new Date().toISOString(),
-                profiles: 1,
-                hasAccount: false,
-                manages: false,
-              },
-            ],
-      );
+      // Known at once, so that a later file of the same person does not ask for a new employee again
+      if (!people?.some(({ id }) => id === employeeId)) {
+        client.setQueryData(employeeQuery(employeeId).queryKey, {
+          id: employeeId,
+          fullName: employee,
+          email: null,
+          createdAt: new Date().toISOString(),
+          profiles: 1,
+          hasAccount: false,
+          manages: false,
+        });
+      }
       forget(upload.id);
       if (replaces) {
         // Another file for the same profile was chosen over what is no longer there
@@ -170,7 +181,7 @@ export function Uploads() {
         tell(tr("company.uploads.changed"));
       } else if (statusOf(error) === 404) {
         // Another manager has decided on the file, or the employee or the profile is gone: the lists show which
-        const [now] = await Promise.all([reload(), loadEmployees()]);
+        const [now] = await Promise.all([reload(), employeesChanged()]);
         if (now?.items.some(({ id }) => id === upload.id)) {
           setChoices((all) => ({ ...all, [upload.id]: { ...all[upload.id], replaces: undefined } }));
           tell(tr("company.uploads.gone"));
@@ -215,7 +226,7 @@ export function Uploads() {
     onSuccess: (count) => {
       if (count === 0) return;
       notifications.show({ color: "green", message: tr("company.uploads.done", { count }) });
-      void loadEmployees();
+      void employeesChanged();
     },
   });
   const checking = useMutation({ mutationFn: latestLinks });
@@ -323,8 +334,8 @@ export function Uploads() {
       </div>
 
       {!list || !people ? (
-        (failed && !list) || (employeesFailed && !people) ? (
-          <LoadFailed title={tr("profiles.errorGeneric")} onRetry={() => void Promise.all([reload(), loadEmployees()])} />
+        (failed && !list) || (notCompared && !people) ? (
+          <LoadFailed title={tr("profiles.errorGeneric")} onRetry={() => (notCompared ? retry() : void reload())} />
         ) : (
           <PageLoader />
         )
@@ -417,6 +428,7 @@ export function Uploads() {
 
           {read.length > 0 && (
             <Stack gap="sm" component="section">
+              {notCompared && <LoadFailed title={tr("company.employees.loadFailed")} onRetry={retry} />}
               <Group justify="space-between" align="flex-end">
                 <div>
                   <Title order={2} size="h4">
@@ -447,8 +459,8 @@ export function Uploads() {
                       upload={upload}
                       decision={decision}
                       employee={"employeeId" in person ? people.find(({ id }) => id === person.employeeId) : undefined}
-                      hasEmployees={people.length > 0}
-                      busy={busy}
+                      hasEmployees={hasEmployees}
+                      busy={busy || !isCompared(upload)}
                       problem={problems[upload.id]}
                       onChange={onChange}
                       onConfirm={confirmRow}
