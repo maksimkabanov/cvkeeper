@@ -1,13 +1,17 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { AuthService, PlanService } from "@repo/api-client";
+import { useQueryClient } from "@tanstack/react-query";
+import { AuthService } from "@repo/api-client";
 import { useAuth } from "../../../components/auth-guard";
 import { newPlanToShow, type NewPlans, type ShownPlan } from "../model/new-plan";
+import { fetchAnew } from "../../queries/query-changes";
+import { heldPlanQuery } from "../plan-queries";
 import { NewPlanContext } from "../new-plan-context";
 import { NewPlanWindow } from "./new-plan-window";
 
 /** Tells the person once about a plan they were given: when the app opens, or as soon as they accept an invitation. */
 export function NewPlanProvider({ children }: { children: ReactNode }) {
   const { newPlans } = useAuth();
+  const client = useQueryClient();
   const [opened, setOpened] = useState(false);
   /** Stays while the window closes, so its text does not change on the way. */
   const [shown, setShown] = useState<ShownPlan>();
@@ -17,12 +21,12 @@ export function NewPlanProvider({ children }: { children: ReactNode }) {
   const show = useCallback(async (plans: NewPlans | undefined) => {
     if (!plans?.length) return false;
     const request = ++latest.current;
-    const plan = newPlanToShow(await PlanService.planControllerPlan(), plans);
+    const plan = newPlanToShow(await fetchAnew(client, heldPlanQuery), plans);
     if (!plan || request !== latest.current) return false;
     setShown(plan);
     setOpened(true);
     return true;
-  }, []);
+  }, [client]);
 
   useEffect(() => {
     // Without an answer the window waits for the next time the app opens

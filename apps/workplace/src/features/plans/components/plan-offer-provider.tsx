@@ -12,7 +12,6 @@ const Z_INDEX = 300;
 export function PlanOfferProvider({ children }: { children: ReactNode }) {
   const { tr } = useProfileT();
   const [opened, setOpened] = useState(false);
-  const [asked, setAsked] = useState(0);
   /** Stays while the window closes, so its text does not change on the way. */
   const [offer, setOffer] = useState<{ source: PlanSource; reason?: string }>({
     source: "ACCOUNT",
@@ -22,7 +21,7 @@ export function PlanOfferProvider({ children }: { children: ReactNode }) {
     setOffer({ source, reason });
     setOpened(true);
   }, []);
-  const context = useMemo(() => ({ offerPlans, asked }), [offerPlans, asked]);
+  const context = useMemo(() => ({ offerPlans }), [offerPlans]);
 
   return (
     <OfferContext.Provider value={context}>
@@ -35,7 +34,7 @@ export function PlanOfferProvider({ children }: { children: ReactNode }) {
         zIndex={Z_INDEX}
         closeButtonProps={{ "aria-label": tr("plans.close") }}
       >
-        <PlanOffers source={offer.source} reason={offer.reason} onAsked={() => setAsked((count) => count + 1)} />
+        <PlanOffers source={offer.source} reason={offer.reason} />
       </Modal>
     </OfferContext.Provider>
   );

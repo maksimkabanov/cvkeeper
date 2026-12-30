@@ -1,5 +1,7 @@
-import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { useEffect } from "react";
+import { useQueries, useQueryClient } from "@tanstack/react-query";
 import { AdminService } from "@repo/api-client";
+import { putQueryData } from "../queries/query-changes";
 
 type Totals = Awaited<ReturnType<typeof AdminService.adminControllerPlanRequestsPage>>["totals"];
 
@@ -14,44 +16,30 @@ const LOAD = {
 };
 
 export type WaitingSection = keyof typeof LOAD;
-type Waiting = Partial<Record<WaitingSection, number>>;
-
-type Tell = (section: WaitingSection, count: number) => void;
-
-export const WaitingContext = createContext<Tell>(() => undefined);
+const SECTIONS = Object.keys(LOAD) as WaitingSection[];
+const KEY = ["admin", "waiting"];
 
 /**
  * The counts of the menu, loaded anew when another section opens. The open one is left out: its page tells its own
- * count, also after every answer.
+ * count, also after every answer. The menu works without a number; the page of the section says what is wrong.
  */
-export function useWaiting(open: string | undefined): { waiting: Waiting; tell: Tell } {
-  const [waiting, setWaiting] = useState<Waiting>({});
-  const tell = useCallback<Tell>((section, count) => setWaiting((all) => ({ ...all, [section]: count })), []);
-
-  useEffect(() => {
-    let current = true;
-    for (const section of Object.keys(LOAD) as WaitingSection[]) {
-      if (section === open) continue;
-      LOAD[section]().then(
-        (count) => {
-          if (current) tell(section, count);
-        },
-        // The menu works without a number; the page of the section says what is wrong
-        () => undefined,
-      );
-    }
-    return () => {
-      current = false;
-    };
-  }, [open, tell]);
-
-  return { waiting, tell };
+export function useWaiting(open: string | undefined): Partial<Record<WaitingSection, number>> {
+  const client = useQueryClient();
+  useEffect(() => void client.invalidateQueries({ queryKey: KEY }), [client, open]);
+  return useQueries({
+    queries: SECTIONS.map((section) => ({
+      queryKey: [...KEY, section],
+      queryFn: () => LOAD[section](),
+      enabled: section !== open,
+    })),
+    combine: (counts) => Object.fromEntries(counts.map(({ data }, index) => [SECTIONS[index], data])),
+  });
 }
 
 /** Called by the page of a section with its own count, once it is known. */
 export function useTellWaiting(section: WaitingSection, count: number | undefined) {
-  const tell = useContext(WaitingContext);
+  const client = useQueryClient();
   useEffect(() => {
-    if (count !== undefined) tell(section, count);
-  }, [tell, section, count]);
+    if (count !== undefined) putQueryData(client, [...KEY, section], count);
+  }, [client, section, count]);
 }

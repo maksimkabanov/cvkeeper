@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { LettersService, VacanciesService } from "@repo/api-client";
 
 /**
@@ -6,21 +6,14 @@ import { LettersService, VacanciesService } from "@repo/api-client";
  * last for edits or a letter. Asked for once `wanted`.
  */
 export function useLastVacancy(wanted: boolean, vacancyId?: string): string | undefined {
-  const [vacancy, setVacancy] = useState<string>();
-  useEffect(() => {
-    if (!wanted) return;
-    let cancelled = false;
-    // Without an answer it is pasted
-    const asked = vacancyId
-      ? VacanciesService.vacanciesControllerOne(vacancyId)
-      : LettersService.lettersControllerLastVacancy();
-    void asked.then(
-      ({ text }) => !cancelled && setVacancy(text || undefined),
-      () => {},
-    );
-    return () => {
-      cancelled = true;
-    };
-  }, [wanted, vacancyId]);
-  return vacancy;
+  // Without an answer it is pasted
+  const { data } = useQuery({
+    queryKey: ["vacancies", "start", vacancyId ?? "last"],
+    queryFn: async () =>
+      (await (vacancyId ? VacanciesService.vacanciesControllerOne(vacancyId) : LettersService.lettersControllerLastVacancy())).text ?? null,
+    enabled: wanted,
+    // The form takes the first text it gets: never the last one of an earlier visit
+    gcTime: 0,
+  });
+  return data || undefined;
 }

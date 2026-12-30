@@ -1,12 +1,22 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, type ReactNode } from "react";
+import { queryOptions, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocation } from "react-router";
 import { WaitingResultsService } from "@repo/api-client";
-import { useAsking } from "../waiting/use-asking";
+import { fetchAnew, putQueryData } from "../queries/query-changes";
 import { isActive } from "../waiting/use-wait-notice";
 import type { Results } from "./model/results";
 import { WaitingResultsContext } from "./waiting-results-context";
 
 const POLL_MS = 5_000;
+
+const resultsQuery = queryOptions({
+  queryKey: ["waiting-results"],
+  queryFn: (): Promise<Results> => WaitingResultsService.waitingResultsControllerFind(),
+});
+
+const goesOn = (results: Results | undefined) =>
+  results !== undefined &&
+  (isActive(results.import) || results.tailorings.some(isActive) || results.letters?.some(isActive) || (results.uploads?.reading ?? 0) > 0);
 
 /**
  * What the api does for the user, or has done and keeps for them. Asked for with every page, as what is sent from one
@@ -14,29 +24,25 @@ const POLL_MS = 5_000;
  */
 export function WaitingResultsProvider({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
-  const [results, setResults] = useState<Results>();
-  /** An answer from before a later request is out of date. */
-  const latest = useRef(0);
+  const client = useQueryClient();
+  const { data: results, refetch } = useQuery({
+    ...resultsQuery,
+    refetchInterval: ({ state }) => (goesOn(state.data) ? POLL_MS : false),
+    refetchOnWindowFocus: ({ state }) => (goesOn(state.data) ? "always" : false),
+  });
 
   const load = useCallback(async () => {
-    const request = ++latest.current;
     // Without an answer the next one tells
-    const loaded = await WaitingResultsService.waitingResultsControllerFind().catch(() => undefined);
-    if (loaded && request === latest.current) setResults(loaded);
-  }, []);
-
-  useEffect(() => void load(), [load, pathname]);
-
-  const goesOn =
-    results !== undefined &&
-    (isActive(results.import) || results.tailorings.some(isActive) || results.letters?.some(isActive) || (results.uploads?.reading ?? 0) > 0);
-  useAsking(goesOn, load, POLL_MS);
+    await fetchAnew(client, resultsQuery).catch(() => undefined);
+  }, [client]);
+  useEffect(() => void refetch(), [refetch, pathname]);
 
   const see = useCallback(
     (ids: string[]) => {
-      latest.current++;
       const unseen = ({ id }: { id: string }) => !ids.includes(id);
-      setResults(
+      putQueryData<Results>(
+        client,
+        resultsQuery.queryKey,
         (current) =>
           current && {
             ...current,
@@ -49,7 +55,7 @@ export function WaitingResultsProvider({ children }: { children: ReactNode }) {
         .catch(() => undefined)
         .then(load);
     },
-    [load],
+    [client, load],
   );
 
   const value = useMemo(() => ({ results, see, reload: load }), [results, see, load]);
