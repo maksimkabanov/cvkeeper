@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { Alert, Anchor, Button, Group, Stack, Text, Title } from "@mantine/core";
 import { modals } from "@mantine/modals";
 import { notifications } from "@mantine/notifications";
+import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft } from "lucide-react";
 import { ProfileDataService, RevisionsService } from "@repo/api-client";
 import { PageLoader } from "../components/page-loader";
@@ -35,13 +36,11 @@ function ProfileReview({ id }: { id: string }) {
   const navigate = useNavigate();
   const { employees } = useCompany();
   const { latestLinks } = useResumeLinks();
-  const [loaded, setLoaded] = useState<Loaded>();
-  const [loadError, setLoadError] = useState<"notFound" | "failed">();
   const [busy, setBusy] = useState<Decision>();
 
-  const load = useCallback(async () => {
-    setLoadError(undefined);
-    try {
+  const { data: loaded, error, refetch } = useQuery({
+    queryKey: ["company", "review", id],
+    queryFn: async (): Promise<Loaded> => {
       const [profile, { revision }] = await Promise.all([
         ProfileDataService.profileDataControllerFindOne(id),
         RevisionsService.revisionsControllerFind(id),
@@ -49,18 +48,19 @@ function ProfileReview({ id }: { id: string }) {
       const companyChanged = revision !== null && revision.baseUpdatedAt !== profile.updatedAt;
       const base = companyChanged ? (revision.base ?? undefined) : undefined;
       const sections = revision ? diffRevision(profile.content, revision.content, base) : [];
-      setLoaded({ profile, revision, sections, companyChanged });
-    } catch (error) {
-      setLoadError(statusOf(error) === 404 ? "notFound" : "failed");
-    }
-  }, [id]);
-  useEffect(() => void load(), [load]);
+      return { profile, revision, sections, companyChanged };
+    },
+    // The manager decides about the versions on the screen: they change only with a notice
+    gcTime: 0,
+    refetchOnReconnect: false,
+  });
+  const loadError = error && (statusOf(error) === 404 ? "notFound" : "failed");
 
   useReviewHold(loaded?.revision?.updatedAt, {
     start: (updatedAt) => RevisionsService.revisionsControllerStartReview(id, { updatedAt }),
     stop: () => RevisionsService.revisionsControllerStopReview(id),
     onOutdated: () => {
-      void load();
+      void refetch();
       notifications.show({ color: "yellow", message: tr("company.revision.changed") });
     },
   });
@@ -80,7 +80,7 @@ function ProfileReview({ id }: { id: string }) {
     } catch (error) {
       if (statusOf(error) === 409) {
         // Another manager was faster, or one of the versions is not the one on the screen
-        await load();
+        await refetch();
         notifications.show({ color: "yellow", message: tr("company.revision.changed") });
       } else {
         notifications.show({ color: "red", message: tr("profiles.errorGeneric") });
@@ -120,7 +120,7 @@ function ProfileReview({ id }: { id: string }) {
       return (
         <Alert color={loadError === "notFound" ? "yellow" : "red"} title={tr(`profileEditor.${loadError}`)}>
           {loadError === "failed" && (
-            <Button size="xs" variant="light" color="red" onClick={() => void load()}>
+            <Button size="xs" variant="light" color="red" onClick={() => void refetch()}>
               {tr("profiles.retry")}
             </Button>
           )}

@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { Alert, Anchor, Button, Group, Stack, Text, Textarea, Title } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
+import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft } from "lucide-react";
 import { ProfileDataService, ProfileDraftsService } from "@repo/api-client";
 import { LoadFailed } from "../components/load-failed";
@@ -20,6 +21,9 @@ import { Modal } from "../features/windows/windows";
 
 const COMMENT_MAX_LENGTH = 1000;
 
+/** With the profile it started as a copy of. */
+type Loaded = { offered: OfferedProfile; original?: ProfileData };
+
 /** Another one is another page. */
 export function OfferedReviewPage() {
   const { id = "" } = useParams();
@@ -33,29 +37,28 @@ function OfferedReview({ id }: { id: string }) {
   const navigate = useNavigate();
   const { offerPlans } = usePlanOffer();
   const { tellNameLimit } = useNameLimit();
-  const [offered, setOffered] = useState<OfferedProfile>();
-  /** The profile it started as a copy of. */
-  const [original, setOriginal] = useState<ProfileData>();
-  const [loadError, setLoadError] = useState<"decided" | "failed">();
   const [busy, setBusy] = useState<"ACCEPTED" | "REJECTED">();
   const [refusing, setRefusing] = useState(false);
   const [comment, setComment] = useState("");
 
-  const load = useCallback(async () => {
-    setLoadError(undefined);
-    try {
-      const found = await ProfileDraftsService.profileDraftsControllerFind(id);
-      const { basedOnId } = found;
+  const { data, error, refetch } = useQuery({
+    queryKey: ["company", "offered-review", id],
+    queryFn: async (): Promise<Loaded> => {
+      const offered = await ProfileDraftsService.profileDraftsControllerFind(id);
+      const { basedOnId } = offered;
       // Without it the resume is shown alone
-      setOriginal(
-        basedOnId ? await ProfileDataService.profileDataControllerFindOne(basedOnId).catch(() => undefined) : undefined,
-      );
-      setOffered(found);
-    } catch (error) {
-      setLoadError(statusOf(error) === 404 ? "decided" : "failed");
-    }
-  }, [id]);
-  useEffect(() => void load(), [load]);
+      const original = basedOnId
+        ? await ProfileDataService.profileDataControllerFindOne(basedOnId).catch(() => undefined)
+        : undefined;
+      return { offered, original };
+    },
+    // The manager decides about the version on the screen: it changes only with a notice
+    gcTime: 0,
+    refetchOnReconnect: false,
+  });
+  const offered = data?.offered;
+  const original = data?.original;
+  const loadError = error && (statusOf(error) === 404 ? "decided" : "failed");
 
   const sections = useMemo(
     () => (offered && original ? diffRevision(original.content, offered.content) : undefined),
@@ -67,7 +70,7 @@ function OfferedReview({ id }: { id: string }) {
     start: (updatedAt) => ProfileDraftsService.profileDraftsControllerStartReview(id, { updatedAt }),
     stop: () => ProfileDraftsService.profileDraftsControllerStopReview(id),
     onOutdated: () => {
-      void load();
+      void refetch();
       notifications.show({ color: "yellow", message: tr("company.offered.review.changed") });
     },
   });
@@ -92,7 +95,7 @@ function OfferedReview({ id }: { id: string }) {
       else if (names !== undefined) tellNameLimit(names, "save");
       else if (statusOf(error) === 409) {
         setRefusing(false);
-        await load();
+        await refetch();
         notifications.show({ color: "yellow", message: tr("company.offered.review.changed") });
       } else notifications.show({ color: "red", message: tr("profiles.errorGeneric") });
     }
@@ -103,7 +106,7 @@ function OfferedReview({ id }: { id: string }) {
     if (loadError === "decided") return <Alert color="gray" title={tr("company.offered.review.nothing")} />;
     if (loadError) {
       return (
-        <LoadFailed title={tr("company.offered.loadFailed")} onRetry={() => void load()} />
+        <LoadFailed title={tr("company.offered.loadFailed")} onRetry={() => void refetch()} />
       );
     }
     if (!offered) {

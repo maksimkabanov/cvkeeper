@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Alert, Button, Center, Group, Loader, Radio, Stack, TextInput } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
+import { useQuery } from "@tanstack/react-query";
 import { EmployeesService } from "@repo/api-client";
 import { usePlanOffer } from "../../plans/offer-context";
 import { limitReachedOf, statusOf } from "../../profile-data/api";
@@ -27,8 +28,15 @@ type Props = {
 /** Makes an employee of whom a profile without one names; mounted while it is open and the employees are known. */
 export function EmployeeFromProfile({ profileId, resume, onClose, onDone, onTaken }: Props) {
   const { tr } = useProfileT();
-  const [found, setFound] = useState(resume);
-  const [failed, setFailed] = useState(false);
+  const [shown] = useState(resume);
+  const { data, isError: failed, refetch } = useQuery({
+    queryKey: ["company", "profile-without-employee", profileId],
+    queryFn: async () =>
+      (await EmployeesService.employeesControllerProfilesWithout()).find(({ id }) => id === profileId) ?? null,
+    enabled: shown === undefined,
+    gcTime: 0,
+  });
+  const found = shown ?? data;
   const [busy, setBusy] = useState(false);
 
   const taken = () => {
@@ -41,22 +49,10 @@ export function EmployeeFromProfile({ profileId, resume, onClose, onDone, onTake
     latestTaken.current = taken;
   });
 
+  const gone = found === null;
   useEffect(() => {
-    if (found || failed) return;
-    let cancelled = false;
-    EmployeesService.employeesControllerProfilesWithout().then(
-      (profiles) => {
-        if (cancelled) return;
-        const profile = profiles.find(({ id }) => id === profileId);
-        if (profile) setFound(profile);
-        else latestTaken.current();
-      },
-      () => !cancelled && setFailed(true),
-    );
-    return () => {
-      cancelled = true;
-    };
-  }, [profileId, found, failed]);
+    if (gone) latestTaken.current();
+  }, [gone]);
 
   return (
     <Modal
@@ -82,7 +78,7 @@ export function EmployeeFromProfile({ profileId, resume, onClose, onDone, onTake
         <Alert color="red" role="alert">
           <Stack gap="xs" align="flex-start">
             {tr("profiles.errorGeneric")}
-            <Button size="xs" variant="light" color="red" onClick={() => setFailed(false)}>
+            <Button size="xs" variant="light" color="red" onClick={() => void refetch()}>
               {tr("profiles.retry")}
             </Button>
           </Stack>
