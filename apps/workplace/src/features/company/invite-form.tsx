@@ -4,13 +4,13 @@ import { useMutation } from "@tanstack/react-query";
 import { AuthService } from "@repo/api-client";
 import { availableAtText } from "../account/limit-refusal";
 import { useProfileT } from "../profile-data/i18n";
-import { inviteProblemOf, type EmployeeAccount, type InviteProblem } from "./employee-accounts";
 import { EMPLOYEE_CHANGE } from "./employees";
+import { inviteProblemOf, type InviteProblem } from "./invite-problem";
+import { emailToInvite } from "./selected-employees";
 import type { Employee } from "./use-company";
 
 type Props = {
   employee: Employee;
-  account: EmployeeAccount;
   /** Why the invitation sent before the form opened was refused. */
   refused?: InviteProblem;
   onCancel: () => void;
@@ -18,9 +18,9 @@ type Props = {
 };
 
 /** Sends the link with which an employee makes an account of the company, or gets back into a stopped one. */
-export function InviteForm({ employee, account, refused, onCancel, onSent }: Props) {
+export function InviteForm({ employee, refused, onCancel, onSent }: Props) {
   const { tr, locale } = useProfileT();
-  const [email, setEmail] = useState(account.fixedEmail ?? account.email ?? employee.email ?? "");
+  const [email, setEmail] = useState(emailToInvite(employee) ?? "");
   const [problem, setProblem] = useState(refused);
 
   const { mutate: send, isPending: busy } = useMutation({
@@ -41,21 +41,21 @@ export function InviteForm({ employee, account, refused, onCancel, onSent }: Pro
     <form onSubmit={submit}>
       <Stack gap="sm">
         <Text size="sm" className="wrap-anywhere">
-          {tr(account.fixedEmail ? "company.accounts.backText" : "company.accounts.inviteText", {
+          {tr(employee.fixedEmail ? "company.accounts.backText" : "company.accounts.inviteText", {
             name: employee.fullName,
           })}
         </Text>
         <TextInput
           data-autofocus
           label={tr("company.accounts.email")}
-          description={account.fixedEmail ? undefined : tr("company.accounts.emailHint")}
+          description={employee.fixedEmail ? undefined : tr("company.accounts.emailHint")}
           name="employee-email"
           type="email"
           autoComplete="off"
           maxLength={254}
           value={email}
           onChange={(event) => setEmail(event.currentTarget.value)}
-          readOnly={busy || account.fixedEmail !== undefined}
+          readOnly={busy || employee.fixedEmail !== null}
         />
         {problem && (
           <Alert color="yellow" role="alert">

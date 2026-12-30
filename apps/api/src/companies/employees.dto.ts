@@ -10,6 +10,7 @@ import {
   ArrayNotEmpty,
   IsArray,
   IsEmail,
+  IsIn,
   IsInt,
   IsNotEmpty,
   IsOptional,
@@ -20,6 +21,7 @@ import {
   ValidateIf,
   ValidateNested,
 } from 'class-validator';
+import { EMPLOYEE_STATUSES, type EmployeeStatus } from '../auth';
 import { CHOSEN_PROFILES_MAX } from '../profile-data/dto/chosen-profiles.dto';
 import { PageQueryDto } from '../pagination/pagination';
 import { ID_MAX_LENGTH } from '../profile-data/dto/profile-data.dto';
@@ -209,6 +211,38 @@ export class EmployeeDto {
     description: 'Whether they work on the profiles of the company',
   })
   manages: boolean;
+
+  @ApiProperty({
+    enum: EMPLOYEE_STATUSES,
+    description:
+      'Of their account. For who is not the owner only `active` and `noAccount`',
+  })
+  status: EmployeeStatus;
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description:
+      'The email of the open invitation or of the account. Only for the owner',
+  })
+  accountEmail: string | null;
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description:
+      'The email of a stopped account: only this one can be invited back. Only for the owner',
+  })
+  fixedEmail: string | null;
+
+  @ApiProperty({
+    type: 'string',
+    format: 'date-time',
+    nullable: true,
+    description:
+      'Until when the invitation can be accepted. Only for the owner',
+  })
+  invitedUntil: Date | null;
 }
 
 export class EmployeeQueryDto extends PageQueryDto {
@@ -221,6 +255,19 @@ export class EmployeeQueryDto extends PageQueryDto {
   @IsString()
   @MaxLength(EMPLOYEE_EMAIL_MAX_LENGTH)
   q?: string;
+
+  @ApiPropertyOptional({ enum: EMPLOYEE_STATUSES })
+  @IsOptional()
+  @IsIn(EMPLOYEE_STATUSES)
+  status?: EmployeeStatus;
+}
+
+export class StatusCountDto {
+  @ApiProperty({ enum: EMPLOYEE_STATUSES })
+  status: EmployeeStatus;
+
+  @ApiProperty()
+  count: number;
 }
 
 export class EmployeeListDto {
@@ -239,11 +286,17 @@ export class EmployeeListDto {
   })
   total: number;
 
+  @ApiProperty({
+    type: () => [StatusCountDto],
+    description:
+      'How many of all employees have each status, without the empty',
+  })
+  statuses: StatusCountDto[];
+
   @ApiProperty({ description: 'How many employees the company may have' })
   limit: number;
 }
 
-/** Tailoring for employees, which the company pays for. */
 /** Somebody a resume or a list names; either may be missing. */
 export class NamedPersonDto {
   @ApiPropertyOptional({ maxLength: EMPLOYEE_NAME_MAX_LENGTH })
@@ -290,8 +343,10 @@ export class ComparedPeopleDto {
 
 export class AlikeEmployeesDto extends OmitType(EmployeeListDto, [
   'nextCursor',
+  'statuses',
 ]) {}
 
+/** Tailoring for employees, which the company pays for. */
 export class SetEmployeeTailoringDto {
   @ApiProperty({
     minimum: 0,

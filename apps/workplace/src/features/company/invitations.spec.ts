@@ -1,17 +1,9 @@
 import { ApiError } from "@repo/api-client";
 import { describe, expect, it } from "vitest";
-import { inviteAll, newInvitees, statusOfEmployee, type Invitee } from "./invitations";
-import type { Employee } from "./use-company";
+import { inviteAll, newInvitees, type Invitee } from "./invitations";
+import { testEmployee } from "./test-employee";
 
-const employee = (id: string, email: string | null = `${id}@example.com`, hasAccount = false): Employee => ({
-  id,
-  fullName: id,
-  email,
-  createdAt: "2026-01-01T00:00:00.000Z",
-  profiles: 0,
-  hasAccount,
-  manages: false,
-});
+const employee = (id: string, email: string | null = `${id}@example.com`) => testEmployee(id, { email });
 
 const refusal = (status: number, body: object) =>
   new ApiError({ method: "POST", url: "" }, { url: "", ok: false, status, statusText: "", body }, "");
@@ -66,17 +58,5 @@ describe("newInvitees", () => {
     const now = [old, employee("Ada"), employee("bob", null), employee("colleague")];
     const invitees = newInvitees([old], now, ["old@example.com", "ada@example.com"]);
     expect(invitees.map(({ employee: { id } }) => id)).toEqual(["Ada"]);
-  });
-});
-
-describe("statusOfEmployee", () => {
-  it.each([
-    ["the owner before the accounts are known", true, undefined, false, undefined],
-    ["the owner of nobody invited", true, { state: "none" }, false, "none"],
-    ["the owner of an invited one", true, { state: "invited" }, false, "invited"],
-    ["a manager of an account", false, undefined, true, "active"],
-    ["a manager of the others", false, undefined, false, "noAccount"],
-  ] as const)("tells %s", (_, owns, account, hasAccount, status) => {
-    expect(statusOfEmployee(employee("ada", null, hasAccount), { owns, account })).toBe(status);
   });
 });

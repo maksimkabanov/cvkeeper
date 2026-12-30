@@ -25,11 +25,11 @@ import { usePageTitle } from "../../page-title/use-page-title";
 import { usePlanOffer } from "../../plans/offer-context";
 import { limitReachedOf, statusOf } from "../../profile-data/api";
 import { useProfileT } from "../../profile-data/i18n";
-import { useEmployeeAccounts } from "../employee-accounts";
 import { newInvitees } from "../invitations";
 import { InviteResult } from "../invite-result";
 import { useEmployeesChanged } from "../employee-queries";
 import { useAlike } from "../use-alike";
+import { useCompany } from "../use-company";
 import { useInviting } from "../use-inviting";
 import { decodeText, isWorkbook, parseCsv } from "./csv";
 import { canAdd, chosenOf, columnsOf, isNamed, peopleOf, type Columns, type Person, type Ticks } from "./people";
@@ -44,7 +44,7 @@ type Table = { fileName: string; rows: string[][] };
 export function ImportEmployees() {
   const { tr } = useProfileT();
   usePageTitle(tr("company.import.title"));
-  const { of: accountOf, idsOf, owns, loading: accountsLoading } = useEmployeeAccounts();
+  const owns = useCompany().status?.company?.role === "OWNER";
   const employeesChanged = useEmployeesChanged();
   const { offerPlans } = usePlanOffer();
   const navigate = useNavigate();
@@ -64,16 +64,14 @@ export function ImportEmployees() {
         .map(({ fullName, email }) => ({ name: fullName, email })),
     [table, columns],
   );
-  // The email may be only in the invitation, which the comparison does not know
-  const invited = useMemo(() => idsOf(named?.map(({ email }) => email) ?? []), [idsOf, named]);
-  const { employees, room, failed, retry, isCompared, isAnswered, latest } = useAlike(named, invited);
+  const { employees, room, failed, retry, isCompared, latest } = useAlike(named);
   const people = useMemo(() => {
     // Somebody not compared yet would look new
-    if (!table || !employees || accountsLoading) return undefined;
-    if (!named?.every(isCompared) || !invited.every(isAnswered)) return undefined;
-    const known = employees.map((one) => ({ ...one, email: one.email ?? accountOf(one)?.email ?? null }));
+    if (!table || !employees || !named?.every(isCompared)) return undefined;
+    // The email may be only in the invitation
+    const known = employees.map((one) => ({ ...one, email: one.email ?? one.accountEmail }));
     return peopleOf(table.rows, columns, known);
-  }, [table, columns, named, invited, employees, accountsLoading, isCompared, isAnswered, accountOf]);
+  }, [table, columns, named, employees, isCompared]);
   const { chosen, over } = useMemo(() => chosenOf(people ?? [], ticks, room), [people, ticks, room]);
   const emails = chosen.flatMap(({ email }) => (email ? [email] : []));
   const chosenRows = new Set(chosen.map(({ row }) => row));

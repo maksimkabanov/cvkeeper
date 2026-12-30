@@ -3,12 +3,14 @@ import type { CompanyResumesService, CompanyService, EmployeesService } from "@r
 
 export type CompanyStatus = Awaited<ReturnType<typeof CompanyService.companiesControllerStatus>>;
 export type Company = NonNullable<CompanyStatus["company"]>;
-export type EmployeeList = Awaited<ReturnType<typeof EmployeesService.employeesControllerFindPage>>;
+type EmployeeList = Awaited<ReturnType<typeof EmployeesService.employeesControllerFindPage>>;
 /** The company as it stands above a resume that names the person. */
 export type NamedBrand = Awaited<
   ReturnType<typeof CompanyResumesService.anonymousResumesControllerNamedBrand>
 >["brand"];
 export type Employee = EmployeeList["items"][number];
+/** Of the account of an employee; `noAccount` is all a manager who is not the owner is told of the others. */
+export type EmployeeStatus = Employee["status"];
 
 /**
  * What the user may do with profiles. `ofCompany` is an account a company made for its employee, who only reads unless
@@ -40,13 +42,6 @@ export type CompanyContextValue = {
   mayEdit: boolean;
   /** An employee who only reads what the company shares with them; false until it is known. */
   onlyReads: boolean;
-  /** The employees of the company by name, undefined until they load and for everybody who manages none. */
-  employees: EmployeeList | undefined;
-  employeesFailed: boolean;
-  /** The employees as they are now; undefined when the api gives no answer. */
-  loadEmployees: () => Promise<EmployeeList | undefined>;
-  /** Changes the known employees after a change the user made. */
-  changeEmployees: (change: (items: Employee[]) => Employee[]) => void;
   /** Undefined when nothing stands there, and until it is known. */
   namedBrand: NamedBrand;
   /** As it is now, for a print: a colleague may have changed it. Rejects when the api gives no answer. */
@@ -57,7 +52,7 @@ export type CompanyContextValue = {
 
 export const CompanyContext = createContext<CompanyContextValue | undefined>(undefined);
 
-/** The company of the user and its employees, loaded once for the whole app. */
+/** The company of the user, loaded once for the whole app. */
 export function useCompany(): CompanyContextValue {
   const context = useContext(CompanyContext);
   if (!context) throw new Error("useCompany needs a CompanyProvider");

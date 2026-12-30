@@ -108,8 +108,9 @@ holds only what is easy to break without noticing; how a feature works is in the
 - Whether companies are on, and the company of the user, comes from `useCompany`: until it answers `enabled`, nothing in the
   interface may mention them. What only an owner is told (such as that deleting the account deletes the company) depends
   on its `role`; the pages for employees and their profiles are for who `manages`. The status is loaded
-  once, by `CompanyProvider`, so read it with `useCompany`. One employee is asked for by id (`useEmployee`), whether there are any with
-  `useHasEmployees`; the whole list of `useCompany` is on its way out, nothing new may read it. Whom a file or a resume may be of is found
+  once, by `CompanyProvider`, so read it with `useCompany`. The app never has all employees: one is
+  asked for by id (`useEmployee`), whether there are any with `useHasEmployees`, their numbers with `useEmployeeCounts`. After a change call
+  `useEmployeesChanged`. Whom a file or a resume may be of is found
   with `useAlike`: while `isCompared` is false, nobody may be taken for a new employee. The answer may be
   missing or out of date: before what cannot be undone, `reload` it and wait for `done`.
 - An employee without the permission to manage reads the profiles the company shares with them: whatever adds or changes a profile,
@@ -130,11 +131,11 @@ holds only what is easy to break without noticing; how a feature works is in the
   `company.bell.types` and an address in `targetOf`.
 - Over the list of employees stand only "Find by skills", "Add employee" and `OtherWaysMenu`, where a new way to add goes, and one
   row with the search. A setting for all employees is a line beside their number that opens a window.
-- `/api/auth` has the accounts of employees and shows them only to the owner (`useEmployeeAccounts`); the employees and who manages come
-  from `api`. After an action on an account load both again. An employee with an account is deleted through `/api/auth`.
+- An employee comes with the `status` of their account; its emails and the invitation are told only to the owner. `/api/auth` makes, stops and
+  deletes accounts. An employee with an account is deleted through `/api/auth`.
 - Several employees are invited one request after another (`inviteAll`), which stops at a limit of the day; those left stay
   "Not invited", so the button of the list goes on with them. Nobody is invited by adding alone: the owner ticks it. A manager
-  who is not the owner sees only who has an account (`statusOfEmployee`).
+  who is not the owner sees only who has an account (`noAccount`).
 - An invitation of a company (`pages/join.tsx`) opens outside of the app also for who is signed in, and accepting it starts
   the app anew, as the account changes. Its code is after `#`: never put it into a request's address. What it warns
   of is promised by the privacy policy and the terms: change them together.

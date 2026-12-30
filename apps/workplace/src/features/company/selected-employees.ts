@@ -1,25 +1,22 @@
-import type { EmployeeAccount } from "./employee-accounts";
 import type { Invitee } from "./invitations";
 import type { Employee } from "./use-company";
 
-type EmployeeWithAccount = { employee: Employee; account: EmployeeAccount | undefined };
+/** The email an invitation starts with: only that of a stopped account can be invited back. */
+export const emailToInvite = ({ fixedEmail, accountEmail, email }: Employee) => fixedEmail ?? accountEmail ?? email;
 
-/** What can be done with each of the selected employees; one action rarely fits all of them. */
-export function sortSelected(selected: EmployeeWithAccount[]) {
+/** What the owner can do with each of the selected employees; one action rarely fits all of them. */
+export function sortSelected(selected: Employee[]) {
   const invitees: Invitee[] = [];
   const withoutEmail: string[] = [];
   const invited: Employee[] = [];
   const active: Employee[] = [];
-  for (const { employee, account } of selected) {
-    // Not known yet
-    if (!account) continue;
-    if (account.state === "active") {
+  for (const employee of selected) {
+    if (employee.status === "active") {
       active.push(employee);
       continue;
     }
-    if (account.state === "invited") invited.push(employee);
-    // The same address as the form for one employee starts with
-    const email = account.fixedEmail ?? account.email ?? employee.email;
+    if (employee.status === "invited") invited.push(employee);
+    const email = emailToInvite(employee);
     if (email) invitees.push({ employee, email });
     else withoutEmail.push(employee.fullName);
   }

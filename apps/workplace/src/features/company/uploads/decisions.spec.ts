@@ -1,16 +1,8 @@
 import { describe, expect, it } from "vitest";
-import type { Employee } from "../use-company";
 import { decide, isReady, withAdded, type Choice, type Upload } from "./decisions";
+import { testEmployee } from "../test-employee";
 
-const employee = (id: string, fullName: string, email: string | null = null): Employee => ({
-  id,
-  fullName,
-  email,
-  createdAt: "",
-  profiles: 0,
-  hasAccount: false,
-  manages: false,
-});
+const employee = (id: string, fullName: string, email: string | null = null) => testEmployee(fullName, { id, email });
 const file = (id: string, name?: string, email?: string): Upload => ({
   id,
   status: "DONE",

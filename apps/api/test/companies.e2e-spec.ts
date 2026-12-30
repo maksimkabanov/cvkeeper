@@ -141,6 +141,8 @@ describe('companies (e2e)', () => {
     await prisma.organizationManager.deleteMany({
       where: { userId: { startsWith } },
     });
+    await prisma.account.deleteMany({ where: { id: { startsWith } } });
+    await prisma.companyInvitation.deleteMany({ where: { limitsId: run } });
     await prisma.user.deleteMany({ where: { id: { startsWith } } });
     await app.close();
   });
@@ -607,7 +609,7 @@ describe('companies (e2e)', () => {
       const changed = { fullName: 'Zoe Doe', email: 'zoe@example.com' };
       const { body } = await manager.send('patch', path, changed).expect(200);
       expect(body).toMatchObject({ id, profiles: 0, ...changed });
-      expect((await owner.send('get', path).expect(200)).body).toEqual(body);
+      expect((await manager.send('get', path).expect(200)).body).toEqual(body);
       await owner.send('patch', path, { email: null }).expect(200);
       expect((await listOf(owner)).items.at(-1)).toMatchObject({
         fullName: 'Zoe Doe',
@@ -671,6 +673,142 @@ describe('companies (e2e)', () => {
           await owner.send('get', `${EMPLOYEES}?cursor=${cursor}`).expect(400);
         },
       );
+    });
+
+    describe('and their accounts', () => {
+      /** One employee for each state of an account. */
+      const withAccounts = async () => {
+        const owner = await newOwner();
+        const { organizationId: companyId } = owner;
+        const account = async (name: string, stopped: boolean) => {
+          const employeeId = await add(owner, name);
+          const { userId } = await newColleague(companyId, false);
+          const deactivatedAt = stopped ? new Date() : null;
+          await prisma.user.update({
+            where: { id: userId },
+            data: { deactivatedAt },
+          });
+          await prisma.employee.update({
+            where: { id: employeeId },
+            data: { userId },
+          });
+          await prisma.account.create({
+            data: {
+              id: userId,
+              name,
+              email: `${userId}@acme.co`,
+              companyId,
+              employeeId,
+              deactivatedAt,
+            },
+          });
+          return { employeeId, email: `${userId}@acme.co` };
+        };
+        const invite = (employeeId: string, email: string, rest = {}) =>
+          prisma.companyInvitation.create({
+            data: {
+              codeHash: `${run}-${++people}`,
+              companyId,
+              companyName: 'Acme',
+              employeeId,
+              name: 'x',
+              email,
+              limitsId: run,
+              emailHash: 'x',
+              expiresAt: new Date(Date.now() + 60_000),
+              ...rest,
+            },
+          });
+        const active = await account('Active', false);
+        const back = await account('Back', true);
+        await invite(back.employeeId, back.email);
+        await invite(await add(owner, 'Invited'), 'invited@acme.co');
+        const nobody = await add(owner, 'Nobody');
+        await invite(nobody, 'old@acme.co', { expiresAt: new Date(0) });
+        await invite(nobody, 'old@acme.co', { revokedAt: new Date() });
+        const stopped = await account('Stopped', true);
+        return { owner, active, back, stopped };
+      };
+      const shown = async (person: Person, query = '') => {
+        const { body } = await person
+          .send('get', `${EMPLOYEES}${query}`)
+          .expect(200);
+        return body as EmployeeListDto;
+      };
+      const byStatus = ({ statuses }: EmployeeListDto) =>
+        Object.fromEntries(
+          statuses.map(({ status, count }) => [status, count]),
+        );
+
+      it('are told to the owner', async () => {
+        const { owner, active, back, stopped } = await withAccounts();
+        const list = await shown(owner);
+        expect(
+          list.items.map((one) => [
+            one.fullName,
+            one.status,
+            one.accountEmail,
+            one.fixedEmail,
+            one.invitedUntil !== null,
+          ]),
+        ).toEqual([
+          ['Active', 'active', active.email, null, false],
+          ['Back', 'invited', back.email, back.email, true],
+          ['Invited', 'invited', 'invited@acme.co', null, true],
+          ['Nobody', 'none', null, null, false],
+          ['Stopped', 'stopped', stopped.email, stopped.email, false],
+        ]);
+        expect(byStatus(list)).toEqual({
+          active: 1,
+          invited: 2,
+          none: 1,
+          stopped: 1,
+        });
+
+        const invited = await shown(owner, '?status=invited&limit=1');
+        expect([invited.total, byStatus(invited).invited]).toEqual([5, 2]);
+        const rest = await shown(
+          owner,
+          `?status=invited&limit=1&cursor=${invited.nextCursor}`,
+        );
+        expect(rest.items.map(({ fullName }) => fullName)).toEqual(['Invited']);
+        await owner.send('get', `${EMPLOYEES}?status=other`).expect(400);
+
+        const { body } = await owner
+          .send('post', `${EMPLOYEES}/alike`, {
+            people: [{ email: 'INVITED@acme.co' }],
+            ids: [],
+          })
+          .expect(200);
+        expect((body as EmployeeListDto).items).toMatchObject([
+          { fullName: 'Invited' },
+        ]);
+      });
+
+      it('are told to another manager only as far as somebody has one', async () => {
+        const { owner, stopped } = await withAccounts();
+        const manager = await newColleague(owner.organizationId, true);
+        const list = await shown(manager);
+        expect(byStatus(list)).toEqual({ active: 3, noAccount: 2 });
+        const one = await manager
+          .send('get', `${EMPLOYEES}/${stopped.employeeId}`)
+          .expect(200);
+        const alike = await manager
+          .send('post', `${EMPLOYEES}/alike`, {
+            people: [{ email: 'invited@acme.co' }],
+            ids: [stopped.employeeId],
+          })
+          .expect(200);
+        expect((alike.body as EmployeeListDto).items).toHaveLength(1);
+        for (const employee of [...list.items, one.body as EmployeeDto]) {
+          expect(employee).toMatchObject({
+            accountEmail: null,
+            fixedEmail: null,
+            invitedUntil: null,
+          });
+        }
+        expect((await shown(manager, '?status=stopped')).items).toEqual([]);
+      });
     });
 
     describe('compared with a list', () => {
