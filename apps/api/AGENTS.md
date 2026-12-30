@@ -15,6 +15,8 @@ Follow `src/profile-data`.
 - Creating a record that needs no other record of the user starts its transaction with `UsersService.lockActive`: it refuses
   (401) a deleted user, whose access token stays valid for up to 15 minutes.
 - Add it to `UsersService.deleteUserData`, which runs in the transaction that deletes the account and must stay safe to repeat.
+- What the user wrote themselves also goes into the file "Download my data": whole records page by page in `src/my-data`, in the
+  order of their ids, so that an edit meanwhile neither hides nor repeats one.
 - Lists are paged with `src/pagination/pagination.ts` and return summaries: select only the fields a list shows.
 - `PrismaService` comes from the global `PrismaModule`: do not list it in `providers`.
 

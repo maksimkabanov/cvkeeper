@@ -8,6 +8,7 @@ import { DiskSpaceWatch } from './health/disk-space';
 import { CompaniesModule } from './companies/companies.module';
 import { ExperienceModule } from './experience/experience.module';
 import { HealthController } from './health/health.controller';
+import { MyDataModule } from './my-data/my-data.module';
 import { NotificationsModule } from './notifications/notifications.module';
 import { OffersModule } from './offers/offers.module';
 import { PeopleModule } from './people/people.module';
@@ -52,6 +53,7 @@ import { UsersModule } from './users/users.module';
     SkillsModule,
     ExperienceModule,
     VacanciesModule,
+    MyDataModule,
     ClientErrorsModule,
     SiteCountsModule,
     ProductStepsModule,
