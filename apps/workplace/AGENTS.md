@@ -361,7 +361,8 @@ holds only what is easy to break without noticing; how a feature works is in the
 - The windows of links stand between the print dialog (200) and the lists that open from fields (300): above 300 a field
   would open its list behind the window.
 - Whatever changes the content of a saved profile asks first when the preference `warnAboutReaders` is on and
-  `openLinksOf` finds links in `latestLinks()`, as the editor and find and replace do. A change of the look alone concerns only
+  `sharedProfiles` finds one that `opens`, as the editor and find and replace do. Without an answer of the api it gives `undefined`:
+  ask then too, with the texts of `share.unknown`, never go on as if nothing was shared. A change of the look alone concerns only
   links that follow the profile. The title and the `project` are not shown to readers,
   so changing only them asks nothing.
 

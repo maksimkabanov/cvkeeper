@@ -17,6 +17,7 @@ import { summaryOf } from "../profile-data/model/summary";
 import { useJsonTools } from "../profile-json/use-json-tools";
 import type { JsonResume, ProfileDataSummary } from "../profile-data/model/types";
 import { useResumeLinks } from "../resume-links/links-context";
+import { sharedProfiles } from "../resume-links/shared-profiles";
 
 type AskNames = ReturnType<typeof useNameDialog>["ask"];
 
@@ -43,7 +44,7 @@ export function useProfileActions({
   const { saveFile } = useSaveFile();
   const { manages } = useCompany();
   const jsonTools = useJsonTools();
-  const { latestLinks, reload: reloadLinks } = useResumeLinks();
+  const { reload: reloadLinks } = useResumeLinks();
 
   /**
    * Shows a changed or a new profile. One that goes to another group may belong
@@ -168,14 +169,14 @@ export function useProfileActions({
   };
 
   const onDelete = async (profile: ProfileDataSummary) => {
-    const { items: links } = await latestLinks();
+    const shared = await sharedProfiles([profile.id]);
     modals.openConfirmModal({
       title: tr("profiles.deleteTitle"),
       children: (
         <Stack gap="sm">
           <Text size="sm">{tr("profiles.deleteText", { title: nameOf(profile) })}</Text>
-          {links.some(({ profileDataId }) => profileDataId === profile.id) && (
-            <Alert color="yellow">{tr("share.deleteProfile")}</Alert>
+          {shared?.length !== 0 && (
+            <Alert color="yellow">{tr(shared ? "share.deleteProfile" : "share.unknown.delete")}</Alert>
           )}
         </Stack>
       ),

@@ -19,8 +19,7 @@ import { useProfileT } from "../../profile-data/i18n";
 import { jobProblemOf, limitProblemOf } from "../../profile-data/model/pdf-problem";
 import { RESUME_FILES } from "../../profile-data/model/resume-files";
 import { importDocument, titleForImport, type ImportedDocument } from "../../profile-data/model/transfer";
-import { openLinksOf } from "../../resume-links/api";
-import { useResumeLinks } from "../../resume-links/links-context";
+import { sharedProfiles } from "../../resume-links/shared-profiles";
 import { useUnsavedChanges } from "../../unsaved/use-unsaved-changes";
 import { fetchAnew } from "../../queries/query-changes";
 import { isActive } from "../../waiting/use-wait-notice";
@@ -44,7 +43,6 @@ export function Uploads() {
   const hasEmployees = useHasEmployees() !== false;
   const employeesChanged = useEmployeesChanged();
   const jsonTools = useJsonTools();
-  const { latestLinks } = useResumeLinks();
   const { offerPlans } = usePlanOffer();
   const showReport = useImportReport();
   const { list, failed, reload, forget, outgoing, sender, notice } = useUploads();
@@ -233,7 +231,7 @@ export function Uploads() {
       void employeesChanged();
     },
   });
-  const checking = useMutation({ mutationFn: latestLinks });
+  const checking = useMutation({ mutationFn: sharedProfiles });
   const busy = confirming || checking.isPending;
 
   /** Asks first when readers of the replaced profiles would see the change at once. */
@@ -241,14 +239,15 @@ export function Uploads() {
     if (busy) return;
     const targets = uploads.flatMap(({ id }) => decisions.get(id)?.replaces ?? []);
     if (targets.length === 0 || !preferenceOf("warnAboutReaders")) return confirmAll(uploads);
-    const links = await checking.mutateAsync();
-    const shared = targets.filter(({ id }) => openLinksOf(links, id).length > 0);
-    if (shared.length === 0) return confirmAll(uploads);
+    const links = await checking.mutateAsync([...new Set(targets.map(({ id }) => id))]);
+    const read = new Set(links?.filter(({ opens }) => opens).map(({ profileDataId }) => profileDataId));
+    if (links && read.size === 0) return confirmAll(uploads);
+    const titles = new Set(targets.filter(({ id }) => read.has(id)).map(({ title }) => title));
     modals.openConfirmModal({
-      title: tr("share.replace.title"),
+      title: tr(links ? "share.replace.title" : "share.unknown.title"),
       children: (
         <Text size="sm" className="wrap-anywhere">
-          {tr("share.replace.text", { titles: [...new Set(shared.map(({ title }) => title))].join(", ") })}
+          {links ? tr("share.replace.text", { titles: [...titles].join(", ") }) : tr("share.unknown.text")}
         </Text>
       ),
       labels: { confirm: tr("profileReplace.replace"), cancel: tr("company.cancel") },

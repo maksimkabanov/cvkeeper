@@ -7,8 +7,8 @@ import { ToOffer } from "../../company/people/chosen-people";
 import { CopiesForClient } from "../../company/copies-for-client";
 import { ShareWithEmployee, type Sharing } from "../../company/share-with-employee";
 import { preferenceOf } from "../../preferences/preferences";
-import { openLinksOf, type LinkOptions, type Look } from "../../resume-links/api";
-import { useResumeLinks } from "../../resume-links/links-context";
+import type { LinkOptions, Look } from "../../resume-links/api";
+import { sharedProfiles } from "../../resume-links/shared-profiles";
 import { useProfileT } from "../i18n";
 import type { ChoiceAction } from "../model/choice";
 import { keepChoice } from "./use-profile-choice";
@@ -41,7 +41,6 @@ export function ChoiceWindow({
   onSend: () => (changed: boolean) => void;
 }) {
   const { tr } = useProfileT();
-  const { latestLinks } = useResumeLinks();
 
   const change = async (run: () => Promise<{ profiles: number }>, notFound = tr("profiles.errorGeneric")) => {
     const finish = onSend();
@@ -71,12 +70,12 @@ export function ChoiceWindow({
 
   /** Asks first when readers of links that follow the profiles would see the change at once. */
   const onLook = async (look: Look) => {
-    const links = preferenceOf("warnAboutReaders") ? await latestLinks() : undefined;
-    const read = links && profileIds.some((id) => openLinksOf(links, id).some((link) => link.followsProfile));
-    if (!read) return giveLook(look);
+    if (!preferenceOf("warnAboutReaders")) return giveLook(look);
+    const shared = await sharedProfiles(profileIds);
+    if (shared && !shared.some(({ showsLook }) => showsLook)) return giveLook(look);
     modals.openConfirmModal({
-      title: tr("share.replace.title"),
-      children: <Text size="sm">{tr("profiles.choice.lookReaders")}</Text>,
+      title: tr(shared ? "share.replace.title" : "share.unknown.title"),
+      children: <Text size="sm">{tr(shared ? "profiles.choice.lookReaders" : "share.unknown.text")}</Text>,
       labels: { confirm: tr("share.useLook"), cancel: tr("profiles.cancel") },
       onConfirm: () => void giveLook(look),
     });

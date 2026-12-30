@@ -5,6 +5,8 @@ import { setPreference } from "../../preferences/preferences";
 import { useProfileT } from "../../profile-data/i18n";
 
 type Props = {
+  /** Nobody could tell whether the profile has links. */
+  unknown: boolean;
   onSave: () => void;
   onSaveAsNew: () => void;
   /** Deletes the links first, so nobody sees what is saved. */
@@ -16,14 +18,14 @@ type Props = {
 export function SaveSharedDialog({ opened, ...props }: Props & { opened: boolean }) {
   const { tr } = useProfileT();
   return (
-    <Modal opened={opened} onClose={props.onClose} title={tr("share.save.title")}>
+    <Modal opened={opened} onClose={props.onClose} title={tr(props.unknown ? "share.unknown.title" : "share.save.title")}>
       {/* Mounted only while open, so the checkbox starts empty */}
       <Choices {...props} />
     </Modal>
   );
 }
 
-function Choices({ onSave, onSaveAsNew, onStopSharing, onClose }: Props) {
+function Choices({ unknown, onSave, onSaveAsNew, onStopSharing, onClose }: Props) {
   const { tr } = useProfileT();
   const [never, setNever] = useState(false);
   const choose = (action: () => void) => () => {
@@ -33,7 +35,7 @@ function Choices({ onSave, onSaveAsNew, onStopSharing, onClose }: Props) {
   };
   return (
     <Stack gap="md">
-      <Text size="sm">{tr("share.save.text")}</Text>
+      <Text size="sm">{tr(unknown ? "share.unknown.text" : "share.save.text")}</Text>
       <Stack gap="xs">
         <Button onClick={choose(onSave)} data-autofocus>
           {tr("share.save.save")}

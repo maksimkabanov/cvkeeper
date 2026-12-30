@@ -42,8 +42,7 @@ import {
 } from "../features/profile-data/model/replace";
 import { replaceTextSchema } from "../features/profile-data/model/schema";
 import { preferenceOf } from "../features/preferences/preferences";
-import { openLinksOf } from "../features/resume-links/api";
-import { useResumeLinks } from "../features/resume-links/links-context";
+import { sharedProfiles } from "../features/resume-links/shared-profiles";
 
 /** The text of one change: what goes is struck through, what comes follows it. */
 function ChangeText({ change, replacement }: { change: TextChange; replacement: string }) {
@@ -151,7 +150,6 @@ function ReplaceIn({ profileIds }: { profileIds: string[] }) {
     matchCase: false,
     wholeWords: true,
   });
-  const { latestLinks } = useResumeLinks();
   const { tellNameLimit } = useNameLimit();
   /** The matches with the query they were found with. */
   const [found, setFound] = useState<{ query: ReplaceQuery; preview: ReplacePreview }>();
@@ -207,7 +205,7 @@ function ReplaceIn({ profileIds }: { profileIds: string[] }) {
       }
     },
   });
-  const checking = useMutation({ mutationFn: latestLinks });
+  const checking = useMutation({ mutationFn: sharedProfiles });
   const busy = finding.isPending || replacing.isPending || checking.isPending;
 
   const onFind = (event: FormEvent) => {
@@ -222,16 +220,15 @@ function ReplaceIn({ profileIds }: { profileIds: string[] }) {
   /** Asks first when readers of shared profiles would see the change at once. */
   const onReplace = async () => {
     if (busy || !preferenceOf("warnAboutReaders")) return replace();
-    const links = await checking.mutateAsync();
-    const shared = (found?.preview.profiles ?? []).filter(
-      ({ id }) => chosen.some((profile) => profile.id === id) && openLinksOf(links, id).length > 0,
-    );
-    if (shared.length === 0) return replace();
+    const links = await checking.mutateAsync(chosen.map(({ id }) => id));
+    const read = new Set(links?.filter(({ opens }) => opens).map(({ profileDataId }) => profileDataId));
+    if (links && read.size === 0) return replace();
+    const titles = (found?.preview.profiles ?? []).filter(({ id }) => read.has(id)).map(({ title }) => title);
     modals.openConfirmModal({
-      title: tr("share.replace.title"),
+      title: tr(links ? "share.replace.title" : "share.unknown.title"),
       children: (
         <Text size="sm" className="[overflow-wrap:anywhere]">
-          {tr("share.replace.text", { titles: shared.map(({ title }) => title).join(", ") })}
+          {links ? tr("share.replace.text", { titles: titles.join(", ") }) : tr("share.unknown.text")}
         </Text>
       ),
       labels: { confirm: tr("profileReplace.replace"), cancel: tr("profiles.cancel") },
