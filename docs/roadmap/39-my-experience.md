@@ -7,8 +7,16 @@ for a vacancy. A chat with an AI does not keep this history ready for the next v
 
 Agreed on 2026-12-29. Each step below still needs a plan of its own before it is built.
 
-- **It is one special profile in the same editor, but no resume:** it has no template, PDF or links.
+- **It is edited as a profile, but it is no resume:** it has no template, PDF or links, and only the form, no page.
+- **It is a table of its own in `api`** (`src/experience`), not a marked profile: every list, limit, link, print and search of
+  profiles would have to leave it out, and one forgotten filter would show it to others. So it does not count against the
+  limit of profiles.
+- **It has no name, contacts, photo or summary of the person,** and no skills: these are in their own list, which reads the
+  technologies of the history too.
+- **Its entries have the limits of a profile** (50 in a section, 30 bullets), so whatever it holds fits into a resume.
 - **It does not start empty.** It begins as a copy of a profile the person chooses; what is missing is added from the others.
+- **The same job in several profiles is known by its company and dates.** Whole entries the history lacks are ticked for the
+  person; bullets missing in a job it has are shown but not ticked, as most of them say the same in other words or in another language.
 - **Resumes take copies.** "From my experience" in the editor of a resume adds entries, as "From my skills" does with skills.
   A later change of the history does not change a resume that was already sent.
 - **It is kept apart from the skills** ([item 35](35-skills-of-a-person.md)): a skill has a level, experience has a
@@ -35,15 +43,12 @@ nothing is added before the person confirms it.
 
 Each is useful without the next one.
 
-1. The profile of the history, its place in the menu, and "From my experience" in the editor.
+1. The history, its place in the menu, and "From my experience" in the editor. The api is ready; the pages are next.
 2. Picking a resume for a vacancy.
 3. Telling it freely.
 
 ## Open questions
 
-- Whether it counts against the limit of profiles.
-- Whether a section needs more than the 50 entries, and a job more than the 30 bullets, that the api takes today.
 - What happens to a history longer than tailoring sends to the model (`INPUT_TOKENS_MAX`).
-- How the same job in several profiles is recognized while the gaps are filled.
 - Whether the free text is kept after it was split.
 - Which of the requests to the model use the limit of AI actions.

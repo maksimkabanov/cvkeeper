@@ -21,6 +21,9 @@ The rules behind [`apps/api`](../apps/api/README.md), one by one. Accounts, sign
 - **Skills of a person.** One list for all profiles: a skill has a level from 1 to 5, if the person sets one, and may stand in
   several groups. Reading the list first adds what the profiles name and it has never had, each spelling of a technology once
   and with the groups of the resume; what the person took off does not come back. A profile holds no level.
+- **My experience.** All a person has done, more than fits into a resume: one document per user in a table of its own, so it counts
+  against no limit and no link, print or search can reach it. It has no name or contacts. `PUT` takes the `updatedAt` it started
+  from, as `PATCH` of a profile does.
 - **Deleted accounts.** The data goes in the transaction that deletes the account. The id of the deleted user is kept,
   because their access token stays valid for up to 15 minutes and must not create the data again. Usage counters are kept
   too: they are counted under the `limitsId` of the token, which a new account of the same email shares with the deleted one.

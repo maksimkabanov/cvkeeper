@@ -306,6 +306,7 @@ export function createFakePrisma() {
         'vacancy',
         'skillGroup',
         'personSkill',
+        'experience',
         'profileRevision',
         'notification',
       ].map((name) => [name, table((data) => ({ id: id(name), ...data }))]),

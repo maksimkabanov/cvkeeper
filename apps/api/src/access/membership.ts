@@ -34,6 +34,16 @@ export async function membershipOf(
   };
 }
 
+/** Refuses (403) an account of a company what so far only individuals have. */
+export async function assertIndividual(
+  db: Pick<Prisma.TransactionClient, 'user'>,
+  userId: string,
+): Promise<void> {
+  if (await membershipOf(db, userId)) {
+    throw new ForbiddenException('Accounts of companies do not have this yet');
+  }
+}
+
 /**
  * Makes adding a record to a company and deleting the company wait for each
  * other until the transaction ends. Take it after the lock of the user, and read

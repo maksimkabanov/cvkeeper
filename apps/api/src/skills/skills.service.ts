@@ -1,12 +1,11 @@
 import {
   BadRequestException,
   ConflictException,
-  ForbiddenException,
   HttpStatus,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { membershipOf } from '../access/membership';
+import { assertIndividual } from '../access/membership';
 import { scopeSql } from '../access/profile-access';
 import { Prisma } from '../generated/client';
 import { skillKey, spellingsOf } from '../people/patterns';
@@ -55,9 +54,9 @@ export class SkillsService {
     private readonly users: UsersService,
   ) {}
 
-  /** The list with what the profiles have named since it was last read. */
+  /** The list with what the profiles and the history have named since it was last read. */
   async find(userId: string): Promise<SkillListDto> {
-    await this.assertIndividual(this.prisma, userId);
+    await assertIndividual(this.prisma, userId);
     const { fresh } = await this.unlisted(this.prisma, userId);
     return fresh.length === 0
       ? this.list(this.prisma, userId)
@@ -211,19 +210,10 @@ export class SkillsService {
   ): Promise<SkillListDto> {
     return this.prisma.$transaction(async (tx) => {
       await this.users.lockActive(tx, userId);
-      await this.assertIndividual(tx, userId);
+      await assertIndividual(tx, userId);
       await run(tx);
       return this.list(tx, userId);
     });
-  }
-
-  private async assertIndividual(
-    db: Pick<Prisma.TransactionClient, 'user'>,
-    userId: string,
-  ): Promise<void> {
-    if (await membershipOf(db, userId)) {
-      throw new ForbiddenException('Accounts of companies have no list yet');
-    }
   }
 
   private async list(
@@ -263,13 +253,20 @@ export class SkillsService {
     db: Prisma.TransactionClient,
     userId: string,
   ): Promise<NamedSkill[]> {
+    // The history comes last: resumes have the groups and the spelling
     const profiles = await db.$queryRaw<NamingProfile[]>`
       SELECT content -> 'skills' AS skills,
         jsonb_path_query_array(content,
           'lax $.work[*].keywords[*]') || jsonb_path_query_array(content,
           'lax $.projects[*].keywords[*]') AS keywords
-      FROM "ProfileData" WHERE ${scopeSql({ createdById: userId })}
-      ORDER BY "createdAt", id`;
+      FROM (
+        SELECT content, 0 AS part, "createdAt", id
+        FROM "ProfileData" WHERE ${scopeSql({ createdById: userId })}
+        UNION ALL
+        SELECT content, 1, "createdAt", "userId"
+        FROM "Experience" WHERE "userId" = ${userId}
+      ) AS named
+      ORDER BY part, "createdAt", id`;
     // A name of an entry may be longer than a keyword: a sentence is no skill
     return namedSkills(profiles).filter(
       ({ name }) => name.length <= SKILL_NAME_MAX,
