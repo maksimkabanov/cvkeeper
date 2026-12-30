@@ -1,10 +1,8 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { ArrayMaxSize, IsArray, IsString, MaxLength } from 'class-validator';
 import { NotificationType } from '../generated/client';
+import { PAGE_LIMIT_MAX } from '../pagination/pagination';
 import { ID_MAX_LENGTH } from '../profile-data/dto/profile-data.dto';
-
-/** The latest ones the bell shows; older ones are of no use any more. */
-export const NOTIFICATIONS_SHOWN = 50;
 
 export class NotificationProfileDto {
   @ApiProperty() id: string;
@@ -38,15 +36,25 @@ export class NotificationDto {
 export class NotificationListDto {
   @ApiProperty({
     type: () => [NotificationDto],
-    description: `The latest ${NOTIFICATIONS_SHOWN}, newest first`,
+    description: 'Newest first',
   })
   items: NotificationDto[];
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description: 'Pass as `cursor` for the next page; null on the last one',
+  })
+  nextCursor: string | null;
+
+  @ApiProperty({ description: 'New ones, on all pages together' })
+  unread: number;
 }
 
 export class ReadNotificationsDto {
-  @ApiProperty({ type: [String], maxItems: NOTIFICATIONS_SHOWN })
+  @ApiProperty({ type: [String], maxItems: PAGE_LIMIT_MAX })
   @IsArray()
-  @ArrayMaxSize(NOTIFICATIONS_SHOWN)
+  @ArrayMaxSize(PAGE_LIMIT_MAX)
   @IsString({ each: true })
   @MaxLength(ID_MAX_LENGTH, { each: true })
   ids: string[];

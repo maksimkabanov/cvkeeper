@@ -616,6 +616,47 @@ describe('revisions of employees (e2e)', () => {
     });
   });
 
+  it('are told page by page, with the number of new ones on all pages', async () => {
+    const { owner, organizationId } = await newTeam();
+    const { userId } = owner;
+    // Told in one moment, as when many profiles are changed at once
+    const createdAt = new Date();
+    for (const title of ['a', 'b', 'c', 'd', 'e']) {
+      const { id: profileDataId } = await prisma.profileData.create({
+        data: { title, content: {}, createdById: userId, organizationId },
+      });
+      const type = 'REVISION_PROPOSED';
+      const data = { userId, type, profileDataId, createdAt } as const;
+      await prisma.notification.create({ data });
+    }
+
+    const page = async (cursor?: string) =>
+      (
+        await owner
+          .send(
+            'get',
+            `/api/notifications?limit=2${cursor ? `&cursor=${cursor}` : ''}`,
+          )
+          .expect(200)
+      ).body as NotificationListDto;
+    const first = await page();
+    expect(first).toMatchObject({ unread: 5 });
+    await owner
+      .send('post', '/api/notifications/read', {
+        ids: first.items.map(({ id }) => id),
+      })
+      .expect(204);
+    const second = await page(first.nextCursor!);
+    expect(second).toMatchObject({ unread: 3 });
+    const third = await page(second.nextCursor!);
+    expect(third.nextCursor).toBeNull();
+    const titles = [first, second, third].flatMap(({ items }) =>
+      items.map(({ profile }) => profile.title),
+    );
+    expect(titles.sort()).toEqual(['a', 'b', 'c', 'd', 'e']);
+    await owner.send('get', '/api/notifications?cursor=nonsense').expect(400);
+  });
+
   it('are off with the companies', async () => {
     const { ada, path } = await newTeam();
     process.env.COMPANIES_ENABLED = 'false';
