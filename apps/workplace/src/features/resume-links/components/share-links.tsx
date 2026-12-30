@@ -1,16 +1,20 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Alert, Button, Group, Paper, Stack, Text } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { Link2, Plus } from "lucide-react";
 import { useMutation } from "@tanstack/react-query";
 import { ResumeLinksService } from "@repo/api-client";
+import { LoadFailed } from "../../../components/load-failed";
+import { PageLoader } from "../../../components/page-loader";
 import { CheckNames } from "../../company/client-names";
-import type { Anonymous } from "../../company/use-anonymous-resume";
 import { useCompany } from "../../company/use-company";
+import { LoadMore } from "../../lists/load-more";
 import { useProfileT } from "../../profile-data/i18n";
 import { useTemplateChoice } from "../../resumes/components/use-template-choice";
 import { photoProblem } from "../../resumes/model/photo-problem";
 import { shareProblemOf, type LinkOptions, type Look, type ResumeLink } from "../api";
+import type { ShareRequest } from "../links-context";
+import { useLinkChanges, useLinksOf } from "../links-queries";
 import { ChangeLookButton } from "./change-look-button";
 import { LinkCard } from "./link-card";
 import { LinkOptionsFields } from "./link-options";
@@ -20,25 +24,33 @@ import { useSavedProfile } from "./use-saved-profile";
 const NEW_LINK: LinkOptions = { access: "ANYONE", hidden: ["phone", "references"], anonymous: false, alias: "" };
 
 /** The links of one profile and the form of a new one. It looks as the page of the profile, unless they choose otherwise. */
-export function ShareLinks({
+export function ShareLinks(request: ShareRequest) {
+  const { profileId } = request;
+  const { tr } = useProfileT();
+  const list = useLinksOf(profileId);
+  const { mark } = useLinkChanges();
+  const { items, loading } = list;
+  const shared = items && !loading ? items.length > 0 : undefined;
+  useEffect(() => {
+    if (shared !== undefined) mark(profileId, shared);
+  }, [shared, mark, profileId]);
+
+  if (!items) {
+    return list.failed ? <LoadFailed title={tr("share.loadFailed")} onRetry={list.reload} /> : <PageLoader />;
+  }
+  return <LoadedLinks {...request} list={list} links={items} />;
+}
+
+function LoadedLinks({
   profileId,
   unsaved = false,
   anonymous,
+  list,
   links,
-  blocked,
-  onChange,
-  onStale,
-}: {
-  profileId: string;
-  unsaved?: boolean;
-  anonymous?: Anonymous;
-  links: ResumeLink[];
-  blocked: boolean;
-  onChange: (change: (items: ResumeLink[]) => ResumeLink[]) => void;
-  /** What is shown is not what the server has. */
-  onStale: () => void;
-}) {
+}: ShareRequest & { list: ReturnType<typeof useLinksOf>; links: ResumeLink[] }) {
   const { tr, locale } = useProfileT();
+  const { blocked, hasMore, loading, loadMore } = list;
+  const { added, changed, removed, reload } = useLinkChanges();
   const { chosen, failed, retry } = useTemplateChoice();
   const [options, setOptions] = useState<LinkOptions>(() =>
     anonymous ? { ...NEW_LINK, ...anonymous, anonymous: true } : NEW_LINK,
@@ -65,14 +77,14 @@ export function ShareLinks({
       }),
     onMutate: () => setLimit(undefined),
     onSuccess: (link) => {
-      onChange((items) => [link, ...items]);
+      added(link);
       setAdding(false);
       setOptions(NEW_LINK);
       setPicked(undefined);
     },
     onError: (error) => {
       const problem = shareProblemOf(error);
-      if (problem === "blocked") onStale();
+      if (problem === "blocked") reload();
       else if (problem) setLimit(problem.limit);
       else notifications.show({ color: "red", message: tr("share.createFailed") });
     },
@@ -95,13 +107,12 @@ export function ShareLinks({
           mayAnonymize={mayAnonymize}
           photo={photoIn(link)}
           templateName={nameOf(link.templateId)}
-          onChange={(changed) =>
-            onChange((items) => items.map((item) => (item.id === changed.id ? changed : item)))
-          }
-          onDeleted={() => onChange((items) => items.filter(({ id }) => id !== link.id))}
-          onStale={onStale}
+          onChange={changed}
+          onDeleted={() => removed(link.id)}
+          onStale={reload}
         />
       ))}
+      <LoadMore hasMore={hasMore} loading={loading} failed={list.failed} onLoadMore={loadMore} />
 
       {blocked ? null : links.length > 0 && !adding ? (
         <Button

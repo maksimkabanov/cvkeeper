@@ -46,7 +46,6 @@ import { limitReachedOf, profileLimitOf, statusOf } from "../profile-data/api";
 import { useProfileT } from "../profile-data/i18n";
 import { freeTitle } from "../profile-data/model/names";
 import { fetchAnew } from "../queries/query-changes";
-import { useResumeLinks } from "../resume-links/links-context";
 import { Modal } from "../windows/windows";
 import { EmployeeForm } from "./employee-form";
 import { EmployeeTailoringSetting, useEmployeeTailoring } from "./employee-tailoring";
@@ -71,7 +70,6 @@ export function EmployeeList() {
   const client = useQueryClient();
   const employeesChanged = useEmployeesChanged();
   const { data: counts, isError: countsFailed, refetch: countAgain } = useEmployeeCounts();
-  const { reload: reloadLinks } = useResumeLinks();
   const { offerPlans } = usePlanOffer();
   const navigate = useNavigate();
   /** A profile is being made: a second press must not make another one. */
@@ -314,7 +312,6 @@ export function EmployeeList() {
       if (statusOf(error) !== 404) return fail();
     }
     void employeesChanged();
-    reloadLinks();
     notifications.show({ color: "green", message: tr("company.employees.deleted", { name: fullName }) });
   };
 

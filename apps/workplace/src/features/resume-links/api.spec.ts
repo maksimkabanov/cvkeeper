@@ -2,11 +2,9 @@ import { describe, expect, it } from "vitest";
 import { ApiError } from "@repo/api-client";
 import {
   hiddenChange,
-  openLinksOf,
   shareProblemOf,
   withoutHidden,
   type HideablePart,
-  type ResumeLink,
 } from "./api";
 
 const failure = (status: number, body: unknown) =>
@@ -28,19 +26,6 @@ describe("shareProblemOf", () => {
     ["no connection", new Error("offline"), undefined],
   ])("tells %s", (_what, error, problem) => {
     expect(shareProblemOf(error)).toEqual(problem);
-  });
-});
-
-describe("openLinksOf", () => {
-  const items = [
-    { id: "a", profileDataId: "one", mine: true, opens: true },
-    { id: "b", profileDataId: "two", mine: true, opens: true },
-    { id: "c", profileDataId: "one", mine: false, opens: true },
-    { id: "d", profileDataId: "one", mine: true, opens: false },
-  ] as ResumeLink[];
-
-  it("are those of the profile that readers can open, also of a colleague", () => {
-    expect(openLinksOf({ items }, "one").map(({ id }) => id)).toEqual(["a", "c"]);
   });
 });
 

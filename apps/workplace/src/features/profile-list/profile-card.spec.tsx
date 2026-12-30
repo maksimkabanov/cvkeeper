@@ -13,7 +13,7 @@ import { ProfileCard } from "./profile-card";
 const profile = { id: "p1", title: "Frontend", updatedAt: "2026-12-29T00:00:00.000Z" } as ProfileDataSummary;
 const account = { features: [] as string[] } as AuthContextValue;
 const company = {} as CompanyContextValue;
-const links = { linksOf: () => [] } as unknown as ResumeLinksContext;
+const links: ResumeLinksContext = { share: () => {}, sharing: false };
 
 const card = (props: Partial<Parameters<typeof ProfileCard>[0]>) =>
   renderToString(
@@ -33,6 +33,10 @@ const card = (props: Partial<Parameters<typeof ProfileCard>[0]>) =>
   );
 
 describe("ProfileCard", () => {
+  it.each([true, false])("marks a profile that has links: %s", (isShared) => {
+    expect(card({ profile: { ...profile, isShared } }).includes(`aria-label="${en.share.mark}"`)).toBe(isShared);
+  });
+
   const pdf = { onDownload: () => {}, loading: false, disabled: false };
   it.each([
     ["to who has the editor", { pdf }, en.resumeEditor.downloadPdf],

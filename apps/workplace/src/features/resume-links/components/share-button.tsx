@@ -2,12 +2,13 @@ import { ActionIcon, Tooltip } from "@mantine/core";
 import { Link2, Share2 } from "lucide-react";
 import { useProfileT } from "../../profile-data/i18n";
 import { useResumeLinks, type ShareRequest } from "../links-context";
+import { useLinksOf } from "../links-queries";
 
 /** Opens the links of a profile, and shows whether it has any. */
 export function ShareButton({ disabled, ...request }: ShareRequest & { disabled?: boolean }) {
   const { tr } = useProfileT();
-  const { linksOf, share } = useResumeLinks();
-  const shared = linksOf(request.profileId).length > 0;
+  const { share } = useResumeLinks();
+  const shared = (useLinksOf(request.profileId).items ?? []).length > 0;
   const label = tr(shared ? "share.mark" : "share.action");
   return (
     <Tooltip label={label}>
