@@ -62,10 +62,7 @@ export function ProfilesPage() {
   const savedPdf = useSavedPdf();
   const { share } = useResumeLinks();
   const profiles = list.items;
-  const tailoring = useTailoringEnabled(
-    // An employee only where they may propose changes
-    profiles?.find(({ employeeAccess }) => mayEdit || employeeAccess === "EDIT")?.id,
-  );
+  const tailoring = useTailoringEnabled();
   /** The search field stays once it is there: what it finds may be few, and it must keep the focus. */
   const [searchable, setSearchable] = useState(false);
   if (!searchable && profiles && (list.hasMore || profiles.length > SEARCH_FROM)) setSearchable(true);

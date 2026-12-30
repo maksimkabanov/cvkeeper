@@ -25,7 +25,7 @@ export function VacanciesPage() {
   usePageTitle(tr("vacancies.title"));
   const navigate = useNavigate();
   const { mayEdit } = useCompany();
-  const enabled = useTailoringEnabled("any");
+  const enabled = useTailoringEnabled();
   const fetchPage = useCallback(
     (cursor: string | undefined) => VacanciesService.vacanciesControllerPage(undefined, cursor),
     [],
