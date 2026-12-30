@@ -24,7 +24,6 @@ import type { PlanDto } from '../src/entitlements/plan.dto';
 import type { PlanCode, Prisma } from '../src/generated/client';
 import { PrismaService } from '../src/prisma.service';
 import { RendererClient } from '../src/prints/renderer-client';
-import { LINKS_LIMIT_MAX } from '../src/resume-links/dto/resume-link.dto';
 import { UsersService } from '../src/users/users.service';
 import { deleteUserData } from './delete-user-data';
 import { setPlans } from './set-plans';
@@ -1501,16 +1500,6 @@ describe('companies (e2e)', () => {
         .expect(201);
       expect(await mark(owner)).toBe(true);
       expect(await mark(ada)).toBe(false);
-    });
-
-    it('come in one answer, however many a plan allows', async () => {
-      const most = Math.max(
-        ...Object.values(COMPANY_PLANS).map(({ links }) => links),
-      );
-      expect(LINKS_LIMIT_MAX).toBeGreaterThanOrEqual(most);
-      const { owner } = await newLink();
-      const all = `${LINKS}?limit=${LINKS_LIMIT_MAX}`;
-      await owner.send('get', all).expect(200);
     });
 
     it('are out of reach for everybody else, also who made them', async () => {

@@ -52,7 +52,7 @@ const linkTo = (profile: string, number = 1) =>
 beforeEach(() => {
   blocked = false;
   // The cursor is the number of those before the page
-  find.mockReset().mockImplementation((async (cursor = "0", _limit?: number, q = "", profileId?: string) => {
+  find.mockReset().mockImplementation((async (_limit?: number, cursor = "0", q = "", profileId?: string) => {
     const found = stored.filter(
       (link) => link.profileDataTitle.toLowerCase().includes(q.toLowerCase()) && (!profileId || link.profileDataId === profileId),
     );
