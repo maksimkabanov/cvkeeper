@@ -157,6 +157,7 @@ export class UsersService {
     // With what is in the groups
     await tx.skillGroup.deleteMany({ where: { userId: gone } });
     await tx.personSkill.deleteMany({ where: { userId: gone } });
+    await tx.experience.deleteMany({ where: { userId: gone } });
     // What is left after the profiles took theirs; last, as those who delete
     // a profile lock it first
     await tx.profileRevision.deleteMany({ where: { authorUserId: gone } });
