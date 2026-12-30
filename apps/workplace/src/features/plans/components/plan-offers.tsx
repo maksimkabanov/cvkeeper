@@ -1,46 +1,46 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Alert, Anchor, Button, Card, List, SimpleGrid, Stack, Text, Title } from "@mantine/core";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check } from "lucide-react";
-import { AuthService, PlanService } from "@repo/api-client";
+import { AuthService } from "@repo/api-client";
 import { LoadFailed } from "../../../components/load-failed";
 import { PageLoader } from "../../../components/page-loader";
 import { useProfileT } from "../../profile-data/i18n";
-import { hasPlan, offerView, type HeldPlan } from "../model/held-plan";
-import { planFeatures, priceText, type Offers, type PlanCode, type PlanSource } from "../model/offer";
+import { hasPlan, offerView } from "../model/held-plan";
+import { planFeatures, priceText, type PlanCode, type PlanSource } from "../model/offer";
+import { fetchAnew, putQueryData } from "../../queries/query-changes";
+import { heldPlanQuery, planOffersQuery } from "../plan-queries";
 
-/** How long to wait for an answer before offering another try; a late answer is still shown. */
+/** How long to wait for an answer before offering another try; a late answer is still shown until then. */
 const PATIENCE_MS = 10_000;
 
 /** The paid plans for the account, or for its company, none on sale yet: one may only ask to be told when one is. */
 export function PlanOffers({
   source,
   reason,
-  onAsked,
 }: {
   source: PlanSource;
   reason?: string;
-  onAsked: () => void;
 }) {
   const { tr, locale } = useProfileT();
-  const [plans, setPlans] = useState<Offers>();
-  const [held, setHeld] = useState<Pick<HeldPlan, "plan" | "company">>();
-  const [failed, setFailed] = useState(false);
+  const client = useQueryClient();
+  const { data: plans, isError: plansFailed } = useQuery(planOffersQuery);
+  const { data: held, isError: heldFailed } = useQuery(heldPlanQuery);
+  const [late, setLate] = useState(false);
   const [sending, setSending] = useState<PlanCode>();
   const [sendFailed, setSendFailed] = useState(false);
 
-  const load = useCallback(() => {
-    const fail = () => setFailed(true);
-    setFailed(false);
-    // The first answer stays: that of a slow earlier try must not undo a request for a plan
-    AuthService.authControllerPlanOffers().then((offers) => setPlans((known) => known ?? offers), fail);
-    PlanService.planControllerPlan().then((plan) => setHeld((known) => known ?? plan), fail);
-  }, []);
-  useEffect(load, [load]);
+  const retry = () => {
+    setLate(false);
+    // Not the same requests: they may hang
+    if (!plans) fetchAnew(client, planOffersQuery).catch(() => undefined);
+    if (!held) fetchAnew(client, heldPlanQuery).catch(() => undefined);
+  };
 
-  const view = offerView({ held, plans, failed });
+  const view = offerView({ held, plans, failed: late || plansFailed || heldFailed });
   useEffect(() => {
     if (view !== "loading") return;
-    const timer = setTimeout(() => setFailed(true), PATIENCE_MS);
+    const timer = setTimeout(() => setLate(true), PATIENCE_MS);
     return () => clearTimeout(timer);
   }, [view]);
 
@@ -48,8 +48,7 @@ export function PlanOffers({
     setSending(plan);
     setSendFailed(false);
     try {
-      setPlans(await AuthService.authControllerRequestPlan({ plan, source }));
-      onAsked();
+      putQueryData(client, planOffersQuery.queryKey, await AuthService.authControllerRequestPlan({ plan, source }));
     } catch {
       setSendFailed(true);
     } finally {
@@ -62,7 +61,7 @@ export function PlanOffers({
       {reason && <Alert color="yellow">{reason}</Alert>}
       {view === "plans" && <Text size="sm">{tr("plans.intro")}</Text>}
       {view === "failed" ? (
-        <LoadFailed title={tr("plans.loadFailed")} onRetry={load} />
+        <LoadFailed title={tr("plans.loadFailed")} onRetry={retry} />
       ) : !plans || !held ? (
         <PageLoader />
       ) : (

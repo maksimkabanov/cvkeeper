@@ -8,14 +8,14 @@ import { ShellFrame } from "../../components/shell-frame";
 import { ADMIN_SECTIONS } from "./admin-sections";
 import AdminSwitch from "./admin-switch";
 import { useAdminT } from "./i18n";
-import { useWaiting, WaitingContext } from "./waiting";
+import { useWaiting } from "./waiting";
 
 /** The interface of the admin: its sections in place of the menu of the user. */
 export function AdminShell() {
   const { tr } = useAdminT();
   const { pathname } = useLocation();
   const open = ADMIN_SECTIONS.find(({ path }) => pathname === `/admin/${path}`);
-  const { waiting, tell } = useWaiting(open?.path);
+  const waiting = useWaiting(open?.path);
 
   const badgeOf = (count = 0) =>
     count > 0 && (
@@ -30,7 +30,7 @@ export function AdminShell() {
     label: tr(title),
     badge: badgeOf(section && waiting[section]),
   }));
-  const allWaiting = Object.values(waiting).reduce((sum, count) => sum + count, 0);
+  const allWaiting = Object.values(waiting).reduce<number>((sum, count) => sum + (count ?? 0), 0);
   const OpenIcon = open?.icon;
 
   return (
@@ -89,11 +89,9 @@ export function AdminShell() {
       }
       bottom={<AdminSwitch on />}
     >
-      <WaitingContext.Provider value={tell}>
-        <Suspense fallback={<PageLoader />}>
-          <Outlet />
-        </Suspense>
-      </WaitingContext.Provider>
+      <Suspense fallback={<PageLoader />}>
+        <Outlet />
+      </Suspense>
     </ShellFrame>
   );
 }

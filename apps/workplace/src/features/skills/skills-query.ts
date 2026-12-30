@@ -1,5 +1,6 @@
 import { mutationOptions, type QueryClient, queryOptions } from "@tanstack/react-query";
 import { SkillsService } from "@repo/api-client";
+import { putQueryData } from "../queries/query-changes";
 import type { SkillList } from "./model";
 
 /** The skills of the user. */
@@ -14,9 +15,5 @@ export const skillsChange = (client: QueryClient) =>
     mutationFn: async (request: () => PromiseLike<SkillList>) => await request(),
     // One after another, so the last answer is the latest list
     scope: { id: "skills" },
-    onSuccess: async (list) => {
-      // A list asked for before the change would come without it
-      await client.cancelQueries({ queryKey: skillsQuery.queryKey });
-      client.setQueryData(skillsQuery.queryKey, list);
-    },
+    onSuccess: (list) => putQueryData(client, skillsQuery.queryKey, list),
   });

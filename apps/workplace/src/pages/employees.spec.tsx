@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 import { CompanyContext, type CompanyContextValue } from "../features/company/use-company";
 import { OfferContext } from "../features/plans/offer-context";
 import { LinksContext, type ResumeLinksContext } from "../features/resume-links/links-context";
+import { QueryProvider } from "../features/queries/query-provider";
 import en from "../locales/en.json";
 import { EmployeesPage } from "./employees";
 
@@ -32,15 +33,17 @@ const render = (company: Partial<CompanyContextValue>) => {
   return renderToString(
     <MantineProvider>
       <I18nProvider initialDictionary={en} loadDictionary={async () => en} initialLocale="en">
-        <MemoryRouter>
-          <CompanyContext.Provider value={value}>
-            <LinksContext.Provider value={{ reload: vi.fn() } as unknown as ResumeLinksContext}>
-              <OfferContext.Provider value={{ offerPlans: vi.fn(), asked: 0 }}>
-                <EmployeesPage />
-              </OfferContext.Provider>
-            </LinksContext.Provider>
-          </CompanyContext.Provider>
-        </MemoryRouter>
+        <QueryProvider>
+          <MemoryRouter>
+            <CompanyContext.Provider value={value}>
+              <LinksContext.Provider value={{ reload: vi.fn() } as unknown as ResumeLinksContext}>
+                <OfferContext.Provider value={{ offerPlans: vi.fn() }}>
+                  <EmployeesPage />
+                </OfferContext.Provider>
+              </LinksContext.Provider>
+            </CompanyContext.Provider>
+          </MemoryRouter>
+        </QueryProvider>
       </I18nProvider>
     </MantineProvider>,
   ).replace(/<!-- -->/g, "");

@@ -9,6 +9,7 @@ import { AuthContext, type AuthContextValue } from "./components/auth-guard";
 import AdminRoutes from "./features/admin/admin-routes";
 import { ADMIN_SECTIONS } from "./features/admin/admin-sections";
 import adminTexts from "./features/admin/locales/en.json";
+import { QueryProvider } from "./features/queries/query-provider";
 import en from "./locales/en.json";
 import { WorkplaceRoutes } from "./routes";
 
@@ -18,7 +19,9 @@ const page = (address: string, routes: ReactElement) => (
   <MantineProvider>
     <I18nProvider initialDictionary={en} loadDictionary={async () => en} initialLocale="en">
       <AuthContext.Provider value={admin}>
-        <MemoryRouter initialEntries={[address]}>{routes}</MemoryRouter>
+        <QueryProvider>
+          <MemoryRouter initialEntries={[address]}>{routes}</MemoryRouter>
+        </QueryProvider>
       </AuthContext.Provider>
     </I18nProvider>
   </MantineProvider>
