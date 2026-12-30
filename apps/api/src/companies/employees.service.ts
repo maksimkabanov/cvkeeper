@@ -194,14 +194,18 @@ export class EmployeesService {
     });
   }
 
-  /** The profiles of the company that nobody is chosen for, newest first. */
-  async profilesWithout(userId: string): Promise<ProfileWithoutEmployeeDto[]> {
+  /** Those of the profiles that nobody is chosen for, newest first. */
+  async profilesWithout(
+    userId: string,
+    profileIds: string[],
+  ): Promise<ProfileWithoutEmployeeDto[]> {
     const organizationId = await managedBy(this.prisma, userId);
     return this.prisma.$queryRaw<ProfileWithoutEmployeeDto[]>`
       SELECT id, title, content #>> '{basics,name}' AS name,
         content #>> '{basics,email}' AS email
       FROM "ProfileData"
       WHERE "organizationId" = ${organizationId} AND "employeeId" IS NULL
+        AND id = ANY(${profileIds}::text[])
       ORDER BY "updatedAt" DESC, id DESC`;
   }
 

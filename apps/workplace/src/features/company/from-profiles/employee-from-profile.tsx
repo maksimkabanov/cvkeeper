@@ -35,7 +35,7 @@ export function EmployeeFromProfile({ profileId, resume, onClose, onDone, onTake
   const { data, isError: failed, refetch } = useQuery({
     queryKey: ["company", "profile-without-employee", profileId],
     queryFn: async () =>
-      (await EmployeesService.employeesControllerProfilesWithout()).find(({ id }) => id === profileId) ?? null,
+      (await EmployeesService.employeesControllerProfilesWithout({ profileIds: [profileId] }))[0] ?? null,
     enabled: shown === undefined,
     gcTime: 0,
   });

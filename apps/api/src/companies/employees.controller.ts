@@ -33,6 +33,7 @@ import {
   EmployeeQueryDto,
   EmployeeTailoringDto,
   PeopleOfProfilesDto,
+  ProfilesToGiveDto,
   ProfileWithoutEmployeeDto,
   SetEmployeeTailoringDto,
   UpdateEmployeeDto,
@@ -134,16 +135,19 @@ export class EmployeesController {
     return this.employees.alike(userId, dto);
   }
 
-  @Get('missing')
+  @Post('missing')
+  @HttpCode(HttpStatus.OK)
   @ApiOperation({
-    summary: 'The profiles of the company that have no employee, newest first',
+    summary: 'Which of the profiles have no employee, newest first',
+    description: 'Nothing is stored or changed.',
   })
   @ApiResponse({ status: 200, type: [ProfileWithoutEmployeeDto] })
   @ApiResponse({ status: 403, description: 'The user manages no company' })
   profilesWithout(
     @CurrentUserId() userId: string,
+    @Body() { profileIds }: ProfilesToGiveDto,
   ): Promise<ProfileWithoutEmployeeDto[]> {
-    return this.employees.profilesWithout(userId);
+    return this.employees.profilesWithout(userId, profileIds);
   }
 
   @Post('from-profiles')

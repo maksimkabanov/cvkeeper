@@ -1016,15 +1016,22 @@ describe('companies (e2e)', () => {
       it('are suggested by the names of the resumes that have none', async () => {
         const owner = await newOwner();
         const known = await add(owner, 'Bob');
-        await newProfile(owner, { name: 'Bob' }, { employeeId: known });
+        const ofBob = await newProfile(
+          owner,
+          { name: 'Bob' },
+          { employeeId: known },
+        );
+        await newProfile(owner, { name: 'Not asked about' });
         const id = await newProfile(owner, { name: 'Ada', email: 'a@b.co' });
         const stranger = await newOwner();
 
+        const profileIds = [ofBob, id];
+
         const { body } = await owner
-          .send('get', `${EMPLOYEES}/missing`)
+          .send('post', `${EMPLOYEES}/missing`, { profileIds })
           .expect(200);
         const others = await stranger
-          .send('get', `${EMPLOYEES}/missing`)
+          .send('post', `${EMPLOYEES}/missing`, { profileIds })
           .expect(200);
 
         expect(body).toEqual([

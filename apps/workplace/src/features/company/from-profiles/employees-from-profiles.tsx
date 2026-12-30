@@ -32,9 +32,10 @@ export function EmployeesFromProfiles() {
   const employeesChanged = useEmployeesChanged();
   const { offerPlans } = usePlanOffer();
   const navigate = useNavigate();
-  const { data: found, isError: failed, refetch } = useQuery({
-    queryKey: ["company", "profiles-without-employee"],
-    queryFn: (): Promise<Unassigned[]> => EmployeesService.employeesControllerProfilesWithout(),
+  const { data: profiles, isError: failed, refetch } = useQuery({
+    queryKey: ["company", "profiles-without-employee", profileIds],
+    queryFn: (): Promise<Unassigned[]> => EmployeesService.employeesControllerProfilesWithout({ profileIds }),
+    enabled: profileIds.length > 0,
     // The rows are edited here: never those of an earlier visit
     gcTime: 0,
   });
@@ -44,10 +45,6 @@ export function EmployeesFromProfiles() {
 
   useUnsavedChanges(!saved && (apart.size > 0 || Object.keys(edits).length > 0));
 
-  const profiles = useMemo(() => {
-    const chosen = new Set(profileIds);
-    return found?.filter(({ id }) => chosen.has(id));
-  }, [found, profileIds]);
   const people = useMemo(() => byPerson(profiles ?? [], apart), [profiles, apart]);
   const compared = useMemo(() => profiles && comparedOf(people, edits), [profiles, people, edits]);
   const chosen = useMemo(() => Object.values(edits).flatMap((edit) => edit?.employeeId ?? []), [edits]);
