@@ -7995,12 +7995,6 @@
             "type": "string",
             "example": "Go",
             "maxLength": 100
-          },
-          "years": {
-            "type": "number",
-            "minimum": 1,
-            "maximum": 50,
-            "description": "At least so many years in jobs and projects that name it"
           }
         },
         "required": [
