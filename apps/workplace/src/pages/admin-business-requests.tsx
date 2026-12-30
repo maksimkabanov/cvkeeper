@@ -55,7 +55,7 @@ export default function AdminBusinessRequestsPage() {
     },
     [state],
   );
-  const list = useInfiniteList(fetchPage);
+  const list = useInfiniteList(["admin", "business-requests", state], fetchPage);
   const items = list.items;
 
   if (forbidden) return <Navigate to="/profiles" replace />;

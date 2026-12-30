@@ -1,4 +1,4 @@
-import { useCallback, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { Alert, Badge, Button, Card, Group, Stack, Text, TextInput, Title } from "@mantine/core";
 import { Plus } from "lucide-react";
 import { Link, useNavigate } from "react-router";
@@ -38,11 +38,9 @@ export function StateBadge({ offer }: { offer: Pick<OfferSummary, "status" | "ex
 export function OfferList() {
   const { tr, locale } = useProfileT();
   usePageTitle(tr("company.offers.title"));
-  const fetchPage = useCallback(
-    (cursor: string | undefined) => OffersService.offersControllerFindPage(undefined, cursor),
-    [],
+  const { items, hasMore, loading, failed, loadMore, reload } = useInfiniteList(["company", "offers"], (cursor) =>
+    OffersService.offersControllerFindPage(undefined, cursor),
   );
-  const { items, hasMore, loading, failed, loadMore, reload } = useInfiniteList(fetchPage);
   const navigate = useNavigate();
   const [opened, setOpened] = useState(false);
   const day = new Intl.DateTimeFormat(locale, { dateStyle: "medium" });

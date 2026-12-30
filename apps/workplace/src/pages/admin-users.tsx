@@ -51,7 +51,7 @@ export default function AdminUsersPage() {
     },
     [search],
   );
-  const list = useInfiniteList(fetchPage);
+  const list = useInfiniteList(["admin", "users", search], fetchPage);
   const users = list.items;
 
   if (forbidden) return <Navigate to="/profiles" replace />;

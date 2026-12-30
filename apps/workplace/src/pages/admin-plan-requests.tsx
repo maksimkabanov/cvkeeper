@@ -37,7 +37,7 @@ export default function AdminPlanRequestsPage() {
       throw error;
     }
   }, []);
-  const list = useInfiniteList(fetchPage);
+  const list = useInfiniteList(["admin", "plan-requests"], fetchPage);
   const requests = list.items;
 
   if (forbidden) return <Navigate to="/profiles" replace />;
