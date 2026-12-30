@@ -7,6 +7,7 @@ export class EmployeesService {
      * @param limit Most items to return
      * @param cursor `nextCursor` of the previous page; omit for the first page
      * @param q Only those whose name or email has every word of this text, in any order, case and accents ignored
+     * @param status
      * @param signal Stops the request
      * @returns any
      * @throws ApiError
@@ -15,6 +16,7 @@ export class EmployeesService {
         limit: number = 50,
         cursor?: string,
         q?: string,
+        status?: 'none' | 'noAccount' | 'invited' | 'active' | 'stopped',
         signal?: AbortSignal,
     ): Promise<{
         items: Array<{
@@ -34,6 +36,22 @@ export class EmployeesService {
              * Whether they work on the profiles of the company
              */
             manages: boolean;
+            /**
+             * Of their account. For who is not the owner only `active` and `noAccount`
+             */
+            status: 'none' | 'noAccount' | 'invited' | 'active' | 'stopped';
+            /**
+             * The email of the open invitation or of the account. Only for the owner
+             */
+            accountEmail: string | null;
+            /**
+             * The email of a stopped account: only this one can be invited back. Only for the owner
+             */
+            fixedEmail: string | null;
+            /**
+             * Until when the invitation can be accepted. Only for the owner
+             */
+            invitedUntil: string | null;
         }>;
         /**
          * The cursor of the next page; null on the last one
@@ -43,6 +61,13 @@ export class EmployeesService {
          * How many employees the company has, whatever is searched for
          */
         total: number;
+        /**
+         * How many of all employees have each status, without the empty
+         */
+        statuses: Array<{
+            status: 'none' | 'noAccount' | 'invited' | 'active' | 'stopped';
+            count: number;
+        }>;
         /**
          * How many employees the company may have
          */
@@ -55,6 +80,7 @@ export class EmployeesService {
                 'limit': limit,
                 'cursor': cursor,
                 'q': q,
+                'status': status,
             },
             errors: {
                 400: `Invalid page parameters`,
@@ -96,6 +122,22 @@ export class EmployeesService {
          * Whether they work on the profiles of the company
          */
         manages: boolean;
+        /**
+         * Of their account. For who is not the owner only `active` and `noAccount`
+         */
+        status: 'none' | 'noAccount' | 'invited' | 'active' | 'stopped';
+        /**
+         * The email of the open invitation or of the account. Only for the owner
+         */
+        accountEmail: string | null;
+        /**
+         * The email of a stopped account: only this one can be invited back. Only for the owner
+         */
+        fixedEmail: string | null;
+        /**
+         * Until when the invitation can be accepted. Only for the owner
+         */
+        invitedUntil: string | null;
     }> {
         return __request({
             method: 'POST',
@@ -285,6 +327,22 @@ export class EmployeesService {
              * Whether they work on the profiles of the company
              */
             manages: boolean;
+            /**
+             * Of their account. For who is not the owner only `active` and `noAccount`
+             */
+            status: 'none' | 'noAccount' | 'invited' | 'active' | 'stopped';
+            /**
+             * The email of the open invitation or of the account. Only for the owner
+             */
+            accountEmail: string | null;
+            /**
+             * The email of a stopped account: only this one can be invited back. Only for the owner
+             */
+            fixedEmail: string | null;
+            /**
+             * Until when the invitation can be accepted. Only for the owner
+             */
+            invitedUntil: string | null;
         }>;
         /**
          * How many employees the company has, whatever is searched for
@@ -425,6 +483,22 @@ export class EmployeesService {
          * Whether they work on the profiles of the company
          */
         manages: boolean;
+        /**
+         * Of their account. For who is not the owner only `active` and `noAccount`
+         */
+        status: 'none' | 'noAccount' | 'invited' | 'active' | 'stopped';
+        /**
+         * The email of the open invitation or of the account. Only for the owner
+         */
+        accountEmail: string | null;
+        /**
+         * The email of a stopped account: only this one can be invited back. Only for the owner
+         */
+        fixedEmail: string | null;
+        /**
+         * Until when the invitation can be accepted. Only for the owner
+         */
+        invitedUntil: string | null;
     }> {
         return __request({
             method: 'GET',
@@ -474,6 +548,22 @@ export class EmployeesService {
          * Whether they work on the profiles of the company
          */
         manages: boolean;
+        /**
+         * Of their account. For who is not the owner only `active` and `noAccount`
+         */
+        status: 'none' | 'noAccount' | 'invited' | 'active' | 'stopped';
+        /**
+         * The email of the open invitation or of the account. Only for the owner
+         */
+        accountEmail: string | null;
+        /**
+         * The email of a stopped account: only this one can be invited back. Only for the owner
+         */
+        fixedEmail: string | null;
+        /**
+         * Until when the invitation can be accepted. Only for the owner
+         */
+        invitedUntil: string | null;
     }> {
         return __request({
             method: 'PATCH',

@@ -18,12 +18,12 @@ export const employeeQuery = (id: string) =>
     },
   });
 
-/** How many employees the company has and may have. */
+/** How many employees the company has, with each status, and may have. */
 const countQuery = queryOptions({
   queryKey: ["company", "employees", "count"],
   queryFn: async ({ signal }) => {
-    const { total, limit } = await EmployeesService.employeesControllerFindPage(1, undefined, undefined, signal);
-    return { total, limit };
+    const { total, limit, statuses } = await EmployeesService.employeesControllerFindPage(1, undefined, undefined, undefined, signal);
+    return { total, limit, statuses };
   },
 });
 
@@ -33,6 +33,9 @@ export function useEmployee(id: string | null | undefined): Employee | null | un
   const { data } = useQuery({ ...employeeQuery(id ?? ""), enabled: manages && Boolean(id) });
   return data;
 }
+
+/** The numbers of employees; for pages of who manages the company. */
+export const useEmployeeCounts = () => useQuery(countQuery);
 
 /** Whether there is somebody to choose; undefined until it is known, false for who manages no company. */
 export function useHasEmployees(): boolean | undefined {

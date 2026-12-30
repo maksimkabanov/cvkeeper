@@ -1,4 +1,5 @@
 import { BadRequestException } from '@nestjs/common';
+import { employeeAccounts, type EmployeeStatus } from '../auth';
 import { Prisma } from '../generated/client';
 
 /** The position after the last employee of a page. */
@@ -44,28 +45,55 @@ const TEXT = Prisma.sql`lower(regexp_replace(
   normalize(e."fullName" || ' ' || coalesce(e.email, ''), NFD), ${Prisma.raw(`'${MARKS}'`)}, '', 'g')
   COLLATE "natural_order")`;
 
-/**
- * Employees of a company by name, after `after`: those whose name or email has
- * every word of `search`, in any order. The rows are `EmployeeDto`.
- */
+/** Which employees a query is of; without a part, whatever it is. */
+export type Wanted = {
+  /** Every word is in the name or the email, in any order. */
+  search?: string;
+  status?: EmployeeStatus;
+  id?: string;
+  after?: Position;
+  take?: number;
+};
+
+/** Employees of a company by name. The rows are `EmployeeDto`; `owns` as in `employeeAccounts`. */
 export function employeesQuery(
   organizationId: string,
-  search: string,
-  after: Position | undefined,
-  take: number,
+  owns: boolean,
+  { search = '', status, id, after, take }: Wanted = {},
 ): Prisma.Sql {
-  const words = wordsOf(search).map(
-    (word) => Prisma.sql`AND position(${word} IN ${TEXT}) > 0`,
-  );
+  const account = employeeAccounts(owns);
+  const conditions = [
+    Prisma.sql`e."organizationId" = ${organizationId}`,
+    ...wordsOf(search).map(
+      (word) => Prisma.sql`position(${word} IN ${TEXT}) > 0`,
+    ),
+    ...(status ? [Prisma.sql`${account.status} = ${status}`] : []),
+    ...(id === undefined ? [] : [Prisma.sql`e.id = ${id}`]),
+    ...(after
+      ? [Prisma.sql`(${NAME}, e.id) > (${after.fullName}, ${after.id})`]
+      : []),
+  ];
   return Prisma.sql`
     SELECT e.id, e."fullName", e.email, e."createdAt",
       (SELECT count(*)::int FROM "ProfileData" p WHERE p."employeeId" = e.id) AS profiles,
       e."userId" IS NOT NULL AS "hasAccount",
-      EXISTS (SELECT 1 FROM "OrganizationManager" m WHERE m."userId" = e."userId") AS manages
-    FROM "Employee" e
-    WHERE e."organizationId" = ${organizationId}
-      ${words.length > 0 ? Prisma.join(words, ' ') : Prisma.empty}
-      ${after ? Prisma.sql`AND (${NAME}, e.id) > (${after.fullName}, ${after.id})` : Prisma.empty}
+      EXISTS (SELECT 1 FROM "OrganizationManager" m WHERE m."userId" = e."userId") AS manages,
+      ${account.status} AS status, ${account.columns}
+    FROM "Employee" e ${account.join}
+    WHERE ${Prisma.join(conditions, ' AND ')}
     ORDER BY ${NAME}, e.id
-    LIMIT ${take}`;
+    ${take === undefined ? Prisma.empty : Prisma.sql`LIMIT ${take}`}`;
+}
+
+/** How many employees of the company have each status. The rows are `StatusCountDto`. */
+export function statusesQuery(
+  organizationId: string,
+  owns: boolean,
+): Prisma.Sql {
+  const { join, status } = employeeAccounts(owns);
+  return Prisma.sql`
+    SELECT ${status} AS status, count(*)::int AS count
+    FROM "Employee" e ${join}
+    WHERE e."organizationId" = ${organizationId}
+    GROUP BY 1`;
 }

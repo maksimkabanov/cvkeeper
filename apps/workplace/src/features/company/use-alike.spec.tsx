@@ -7,17 +7,9 @@ import { EmployeesService } from "@repo/api-client";
 import { createQueryClient } from "../queries/query-client";
 import { employeeQuery } from "./employee-queries";
 import { fetchAlike, useAlike } from "./use-alike";
-import type { Employee } from "./use-company";
+import { testEmployee } from "./test-employee";
 
-const employee = (id: string, fullName: string): Employee => ({
-  id,
-  fullName,
-  email: null,
-  createdAt: "",
-  profiles: 0,
-  hasAccount: false,
-  manages: false,
-});
+const employee = (id: string, fullName: string) => testEmployee(fullName, { id });
 const ada = employee("ada", "Ada Lee");
 const bob = employee("bob", "Bob Ray");
 const alike = vi.spyOn(EmployeesService, "employeesControllerAlike");

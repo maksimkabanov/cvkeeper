@@ -12,6 +12,7 @@ import {
   lockCompany,
   lockManaged,
   managedBy,
+  managerOf,
   membershipOf,
 } from '../access/membership';
 import { Entitlements } from '../entitlements/entitlements.service';
@@ -24,6 +25,8 @@ import {
   decodePosition,
   employeesQuery,
   encodePosition,
+  statusesQuery,
+  type Wanted,
 } from './employee-page';
 import {
   AddedEmployeesDto,
@@ -38,26 +41,9 @@ import {
   PersonOfProfilesDto,
   ProfileWithoutEmployeeDto,
   SetEmployeeTailoringDto,
+  StatusCountDto,
   UpdateEmployeeDto,
 } from './employees.dto';
-
-const SHOWN = {
-  id: true,
-  fullName: true,
-  email: true,
-  createdAt: true,
-  _count: { select: { profileData: true } },
-  user: { select: { manager: { select: { role: true } } } },
-} satisfies Prisma.EmployeeSelect;
-
-type ShownEmployee = Prisma.EmployeeGetPayload<{ select: typeof SHOWN }>;
-
-const toDto = ({ _count, user, ...employee }: ShownEmployee): EmployeeDto => ({
-  ...employee,
-  profiles: _count.profileData,
-  hasAccount: user !== null,
-  manages: Boolean(user?.manager),
-});
 
 const notFound = (id: string) =>
   new NotFoundException(`Employee with ID ${id} not found`);
@@ -73,16 +59,17 @@ export class EmployeesService {
 
   async findPage(
     userId: string,
-    { limit: size = PAGE_LIMIT_DEFAULT, cursor, q = '' }: EmployeeQueryDto,
+    { limit: size = PAGE_LIMIT_DEFAULT, cursor, q, status }: EmployeeQueryDto,
   ): Promise<EmployeeListDto> {
     const after = cursor === undefined ? undefined : decodePosition(cursor);
-    const organizationId = await managedBy(this.prisma, userId);
-    const [rows, total, { limit }] = await Promise.all([
-      this.prisma.$queryRaw<EmployeeDto[]>(
-        // One row more tells whether there is a next page
-        employeesQuery(organizationId, q, after, size + 1),
+    const { organizationId, owns } = await managerOf(this.prisma, userId);
+    // One row more tells whether there is a next page
+    const wanted = { search: q, status, after, take: size + 1 };
+    const [rows, statuses, { limit }] = await Promise.all([
+      this.shown(this.prisma, organizationId, owns, wanted),
+      this.prisma.$queryRaw<StatusCountDto[]>(
+        statusesQuery(organizationId, owns),
       ),
-      this.prisma.employee.count({ where: { organizationId } }),
       this.entitlements.employeesOf(organizationId),
     ]);
     const items = rows.slice(0, size);
@@ -91,19 +78,15 @@ export class EmployeesService {
       items,
       nextCursor:
         rows.length > items.length && last ? encodePosition(last) : null,
-      total,
+      total: statuses.reduce((sum, { count }) => sum + count, 0),
+      statuses,
       limit,
     };
   }
 
   async findOne(id: string, userId: string): Promise<EmployeeDto> {
-    const organizationId = await managedBy(this.prisma, userId);
-    const employee = await this.prisma.employee.findFirst({
-      where: { id, organizationId },
-      select: SHOWN,
-    });
-    if (!employee) throw notFound(id);
-    return toDto(employee);
+    const { organizationId, owns } = await managerOf(this.prisma, userId);
+    return this.one(this.prisma, organizationId, owns, id);
   }
 
   /** The names are compared here: Postgres does not know one name in two alphabets. */
@@ -111,27 +94,33 @@ export class EmployeesService {
     userId: string,
     { people, ids }: ComparedPeopleDto,
   ): Promise<AlikeEmployeesDto> {
-    const organizationId = await managedBy(this.prisma, userId);
+    const { organizationId, owns } = await managerOf(this.prisma, userId);
     const [employees, { limit }] = await Promise.all([
-      this.prisma.employee.findMany({
-        where: { organizationId },
-        select: SHOWN,
-        orderBy: [{ fullName: 'asc' }, { id: 'asc' }],
-      }),
+      this.shown(this.prisma, organizationId, owns),
       this.entitlements.employeesOf(organizationId),
     ]);
+    // The email may be only in the invitation
+    const known = employees.map(({ id, fullName, email, accountEmail }) => ({
+      id,
+      fullName,
+      email: email ?? accountEmail,
+    }));
     const found = new Set([
       ...ids,
-      ...likeAnyOf(employees, people).map(({ id }) => id),
+      ...likeAnyOf(known, people).map(({ id }) => id),
     ]);
-    const items = employees.filter(({ id }) => found.has(id)).map(toDto);
+    const items = employees.filter(({ id }) => found.has(id));
     return { items, total: employees.length, limit };
   }
 
   create(userId: string, dto: CreateEmployeeDto): Promise<EmployeeDto> {
     return this.prisma.$transaction(async (tx) => {
       await this.users.lockActive(tx, userId);
-      return this.add(tx, await lockManaged(tx, userId), dto);
+      await lockManaged(tx, userId);
+      // The role may have changed during the wait
+      const { organizationId, owns } = await managerOf(tx, userId);
+      const { id } = await this.add(tx, organizationId, dto);
+      return this.one(tx, organizationId, owns, id);
     });
   }
 
@@ -140,14 +129,34 @@ export class EmployeesService {
     tx: Prisma.TransactionClient,
     organizationId: string,
     { fullName, email }: CreateEmployeeDto,
-  ): Promise<EmployeeDto> {
+  ): Promise<{ id: string }> {
     await this.entitlements.assertEmployeeRoom(tx, organizationId);
-    return toDto(
-      await tx.employee.create({
-        data: { fullName, email, organizationId },
-        select: SHOWN,
-      }),
+    return tx.employee.create({
+      data: { fullName, email, organizationId },
+      select: { id: true },
+    });
+  }
+
+  private shown(
+    db: Pick<Prisma.TransactionClient, '$queryRaw'>,
+    organizationId: string,
+    owns: boolean,
+    wanted?: Wanted,
+  ): Promise<EmployeeDto[]> {
+    return db.$queryRaw<EmployeeDto[]>(
+      employeesQuery(organizationId, owns, wanted),
     );
+  }
+
+  private async one(
+    db: Pick<Prisma.TransactionClient, '$queryRaw'>,
+    organizationId: string,
+    owns: boolean,
+    id: string,
+  ): Promise<EmployeeDto> {
+    const [employee] = await this.shown(db, organizationId, owns, { id });
+    if (!employee) throw notFound(id);
+    return employee;
   }
 
   /**
@@ -290,20 +299,13 @@ export class EmployeesService {
     userId: string,
     { fullName, email }: UpdateEmployeeDto,
   ): Promise<EmployeeDto> {
-    const organizationId = await managedBy(this.prisma, userId);
-    const [employee] = await this.prisma.employee.updateManyAndReturn({
+    const { organizationId, owns } = await managerOf(this.prisma, userId);
+    const { count } = await this.prisma.employee.updateMany({
       where: { id, organizationId },
       data: { fullName, email },
-      select: { id: true },
     });
-    if (!employee) throw notFound(id);
-    const shown = await this.prisma.employee.findUnique({
-      where: { id },
-      select: SHOWN,
-    });
-    // Deleted in the meantime
-    if (!shown) throw notFound(id);
-    return toDto(shown);
+    if (count === 0) throw notFound(id);
+    return this.one(this.prisma, organizationId, owns, id);
   }
 
   /**

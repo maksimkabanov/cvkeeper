@@ -1,18 +1,48 @@
+// @vitest-environment happy-dom
 import { MantineProvider } from "@mantine/core";
+import { ModalsProvider } from "@mantine/modals";
 import { I18nProvider } from "@repo/i18n";
-import { renderToString } from "react-dom/server";
+import { ApiError, AuthService, EmployeesService, ResumeUploadsService } from "@repo/api-client";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
-import { describe, expect, it, vi } from "vitest";
-import { CompanyContext, type CompanyContextValue } from "../features/company/use-company";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { testEmployee } from "../features/company/test-employee";
+import { CompanyContext, type CompanyContextValue, type Employee } from "../features/company/use-company";
 import { OfferContext } from "../features/plans/offer-context";
 import { LinksContext, type ResumeLinksContext } from "../features/resume-links/links-context";
 import { QueryProvider } from "../features/queries/query-provider";
 import en from "../locales/en.json";
 import { EmployeesPage } from "./employees";
 
-const ada = { id: "1", fullName: "Ada Lovelace", email: "ada@example.com", createdAt: "", profiles: 3, hasAccount: false, manages: false };
+const PAGE = 2;
+let employees: Employee[];
+const findPage = vi.spyOn(EmployeesService, "employeesControllerFindPage");
+const tailoring = vi.spyOn(EmployeesService, "employeesControllerTailoring");
+const send = vi.spyOn(AuthService, "companyInvitationsControllerSend");
+const cancel = vi.spyOn(AuthService, "companyInvitationsControllerCancel");
+const findOne = vi.spyOn(EmployeesService, "employeesControllerFindOne");
+const uploads = vi.spyOn(ResumeUploadsService, "uploadsControllerList");
 
-const render = (company: Partial<CompanyContextValue>) => {
+beforeEach(() => {
+  employees = [];
+  tailoring.mockReset().mockRejectedValue(new Error("off"));
+  uploads.mockReset().mockRejectedValue(new Error("off"));
+  send.mockReset().mockResolvedValue(undefined as never);
+  // The cursor is the number of those before the page
+  findPage.mockReset().mockImplementation((async (limit = PAGE, cursor = "0", q = "", status?: string) => {
+    const found = employees.filter((one) => one.fullName.toLowerCase().includes(q.toLowerCase()) && (!status || one.status === status));
+    const end = Number(cursor) + limit;
+    const statuses = [...new Set(employees.map((one) => one.status))].map((status) => ({
+      status,
+      count: employees.filter((one) => one.status === status).length,
+    }));
+    const nextCursor = end < found.length ? String(end) : null;
+    return { items: found.slice(Number(cursor), end), nextCursor, total: employees.length, limit: 25, statuses };
+  }) as never);
+});
+afterEach(cleanup);
+
+const show = (company: Partial<CompanyContextValue>) => {
   const value: CompanyContextValue = {
     status: undefined,
     checking: "done",
@@ -21,24 +51,22 @@ const render = (company: Partial<CompanyContextValue>) => {
     manages: false,
     mayEdit: true,
     onlyReads: false,
-    employees: undefined,
-    employeesFailed: false,
-    loadEmployees: vi.fn(),
-    changeEmployees: vi.fn(),
     namedBrand: undefined,
     latestNamedBrand: vi.fn(),
     reloadNamedBrand: vi.fn(),
     ...company,
   };
-  return renderToString(
-    <MantineProvider>
+  return render(
+    <MantineProvider env="test">
       <I18nProvider initialDictionary={en} loadDictionary={async () => en} initialLocale="en">
         <QueryProvider>
           <MemoryRouter>
             <CompanyContext.Provider value={value}>
               <LinksContext.Provider value={{ reload: vi.fn() } as unknown as ResumeLinksContext}>
                 <OfferContext.Provider value={{ offerPlans: vi.fn() }}>
-                  <EmployeesPage />
+                  <ModalsProvider>
+                    <EmployeesPage />
+                  </ModalsProvider>
                 </OfferContext.Provider>
               </LinksContext.Provider>
             </CompanyContext.Provider>
@@ -46,36 +74,103 @@ const render = (company: Partial<CompanyContextValue>) => {
         </QueryProvider>
       </I18nProvider>
     </MantineProvider>,
-  ).replace(/<!-- -->/g, "");
+  ).container;
 };
+const owner: Partial<CompanyContextValue> = {
+  manages: true,
+  status: { enabled: true, company: { id: "c", name: "Acme", role: "OWNER" } },
+};
+const linksTo = (page: HTMLElement, path: string) => page.querySelector(`a[href="${path}"]`);
 
 describe("EmployeesPage", () => {
   it.each(["loading", "failed", "done"] as const)(
     "says nothing of employees to who manages no company, with the check %s",
     (checking) => {
-      expect(render({ checking })).not.toMatch(/employee|company/i);
+      expect(show({ checking }).innerHTML).not.toMatch(/employee|company/i);
+      expect(findPage).not.toHaveBeenCalled();
     },
   );
 
-  it("shows a manager the employees and how many of the limit they are", () => {
-    const html = render({ manages: true, employees: { items: [ada], nextCursor: null, total: 1, limit: 25 } });
-    for (const text of ["Added: 1 of 25", "Ada Lovelace", "Profiles: 3 · ada@example.com"]) {
-      expect(html).toContain(text);
+  it("shows a manager the employees, how many of the limit they are and every way to add", async () => {
+    employees = [testEmployee("Ada Lovelace", { email: "ada@example.com", profiles: 3, status: "noAccount" })];
+    const page = show({ manages: true });
+    await screen.findByText("Ada Lovelace");
+    for (const text of ["Added: 1 of 25", "Profiles: 3 · ada@example.com", en.company.employees.add]) {
+      expect(page.textContent).toContain(text);
     }
+    expect(linksTo(page, "/employees/search")).toBeTruthy();
+    expect(screen.getByRole("button", { name: en.company.employees.addMore })).toBeTruthy();
   });
 
-  it("offers to add the first one", () => {
-    const html = render({ manages: true, employees: { items: [], nextCursor: null, total: 1, limit: 25 } });
-    expect(html).toContain(en.company.employees.empty);
-    for (const text of [en.company.employees.add, 'href="/employees/upload"', 'href="/employees/import"']) {
-      expect(html).toContain(text);
-    }
+  it("offers to add the first one", async () => {
+    const page = show({ manages: true });
+    await screen.findByText(en.company.employees.empty);
+    for (const path of ["/employees/upload", "/employees/import"]) expect(linksTo(page, path)).toBeTruthy();
   });
 
-  it("has the search by skills and every way to add over the list", () => {
-    const html = render({ manages: true, employees: { items: [ada], nextCursor: null, total: 1, limit: 25 } });
-    for (const text of ['href="/employees/search"', en.company.employees.add, en.company.employees.addMore]) {
-      expect(html).toContain(text);
-    }
+  it("finds somebody whose page is not loaded", async () => {
+    employees = ["Ada", "Bob", "Zoe"].map((name) => testEmployee(name));
+    show(owner);
+    await screen.findByText("Ada");
+    expect(screen.queryByText("Zoe")).toBeNull();
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "zo" } });
+    expect(await screen.findByText("Zoe")).toBeTruthy();
+    expect(screen.queryByText("Ada")).toBeNull();
+  });
+
+  it("invites all who were not, also those whose page is not loaded", async () => {
+    const withEmail = (name: string, status: Employee["status"] = "none") => testEmployee(name, { email: `${name}@a.co`, status });
+    employees = [withEmail("Ada"), withEmail("Bob", "active"), withEmail("Cat"), withEmail("Dan"), withEmail("Eve")];
+    show(owner);
+    fireEvent.click(await screen.findByRole("button", { name: /4/ }));
+    await screen.findByText("Eve");
+    await waitFor(() => expect(screen.getAllByRole<HTMLInputElement>("checkbox").every(({ checked }) => checked)).toBe(true));
+    expect(screen.queryByText("Bob")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: new RegExp(en.company.selected.invite) }));
+    const dialog = await screen.findByRole("dialog");
+    fireEvent.click([...dialog.querySelectorAll("button")].at(-1)!);
+    await waitFor(() => expect(send).toHaveBeenCalledTimes(4));
+  });
+
+  it("lets nobody be unticked while the others are still being selected", async () => {
+    employees = ["Ada", "Bob", "Cat"].map((name) => testEmployee(name));
+    show(owner);
+    await screen.findByText("Ada");
+    let late!: () => void;
+    const answer = findPage.getMockImplementation()!;
+    findPage.mockImplementationOnce(((...query: Parameters<typeof answer>) =>
+      new Promise((resolve) => (late = () => resolve(answer(...query) as never)))) as never);
+    fireEvent.click(screen.getByRole("button", { name: /3/ }));
+    const boxes = () => screen.getAllByRole<HTMLInputElement>("checkbox");
+    await waitFor(() => expect(late).toBeDefined());
+    expect(boxes().every(({ disabled }) => disabled)).toBe(true);
+    late();
+    await waitFor(() => expect(boxes().map(({ checked, disabled }) => checked && !disabled)).toEqual([true, true, true, true]));
+  });
+
+  it("leaves selected those an action failed for, as they are now and without the gone", async () => {
+    employees = ["Ada", "Bob"].map((name) => testEmployee(name, { status: "invited", accountEmail: `${name}@a.co` }));
+    show(owner);
+    await screen.findByText("Bob");
+    fireEvent.click(screen.getByRole("button", { name: en.lists.select }));
+    fireEvent.click(screen.getAllByRole("checkbox")[0]!);
+    const action = (text: string) => screen.findByRole<HTMLButtonElement>("button", { name: new RegExp(`^${text}`) });
+    findOne.mockImplementation((async (id: string) => {
+      const one = employees.find((employee) => employee.id === id);
+      if (one) return one;
+      throw new ApiError({ method: "GET", url: "" }, { url: "", ok: false, status: 404, statusText: "", body: {} }, "");
+    }) as never);
+    cancel.mockImplementation((async () => {
+      employees = [testEmployee("Ada", { status: "active", accountEmail: "Ada@a.co" })];
+      throw new Error("away");
+    }) as never);
+    await waitFor(async () => expect((await action(en.company.selected.cancel)).disabled).toBe(false));
+    fireEvent.click(await action(en.company.selected.cancel));
+    const dialog = await screen.findByRole("dialog");
+    fireEvent.click([...dialog.querySelectorAll("button")].at(-1)!);
+    // Without "1 of 2": it fits everybody who is left
+    await waitFor(async () => expect((await action(en.company.selected.stop)).textContent).toBe(en.company.selected.stop));
+    expect((await action(en.company.selected.stop)).disabled).toBe(false);
+    expect((await action(en.company.selected.cancel)).disabled).toBe(true);
   });
 });

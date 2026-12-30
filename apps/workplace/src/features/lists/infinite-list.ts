@@ -36,7 +36,7 @@ export function useInfiniteList<T extends { id: string }>(
   { keepsShown = false } = {},
 ) {
   const client = useQueryClient();
-  const { data, hasNextPage, isFetching, isError, fetchNextPage, refetch } = useInfiniteQuery({
+  const { data, hasNextPage, isFetching, isError, isRefetchError, fetchNextPage, refetch } = useInfiniteQuery({
     queryKey,
     queryFn: ({ pageParam, signal }) => fetchPage!(pageParam, signal),
     enabled: fetchPage !== undefined,
@@ -57,8 +57,11 @@ export function useInfiniteList<T extends { id: string }>(
   });
 
   const loadMore = useCallback(() => {
-    if (hasNextPage && !isFetching) void fetchNextPage();
-  }, [hasNextPage, isFetching, fetchNextPage]);
+    if (isFetching) return;
+    // What is shown could not be brought up to date: trying again is about that, also with no page to come
+    if (isRefetchError) void refetch();
+    else if (hasNextPage) void fetchNextPage();
+  }, [hasNextPage, isFetching, isRefetchError, fetchNextPage, refetch]);
 
   /**
    * Loads pages one after another until the items are enough or the list ends.

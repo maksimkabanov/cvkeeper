@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { useQueryClient } from "@tanstack/react-query";
 import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { QueryProvider } from "../queries/query-provider";
@@ -43,6 +44,20 @@ it("keeps what is shown when a later page fails, and loads it on another try", a
   expect(ids(result.current.items)).toEqual(["a"]);
   act(() => result.current.loadMore());
   await waitFor(() => expect(ids(result.current.items)).toEqual(["a", "b"]));
+});
+
+it("tries again to bring a list with no page to come up to date", async () => {
+  const fetchPage = vi.fn<FetchPage<Item>>().mockResolvedValue(pages.c as Page<Item>);
+  const { result } = renderHook(() => ({ list: useInfiniteList<Item>(["whole"], fetchPage), client: useQueryClient() }), {
+    wrapper: QueryProvider,
+  });
+  await waitFor(() => expect(ids(result.current.list.items)).toEqual(["c"]));
+  fetchPage.mockRejectedValueOnce(new Error("away")).mockRejectedValueOnce(new Error("away"));
+  void act(() => void result.current.client.invalidateQueries());
+  await waitFor(() => expect(result.current.list.failed).toBe(true), { timeout: 3_000 });
+  fetchPage.mockResolvedValue({ items: [], nextCursor: null });
+  act(() => result.current.list.loadMore());
+  await waitFor(() => expect(result.current.list.items).toEqual([]));
 });
 
 it("keeps a change made while the next page is on its way, and still gets that page", async () => {

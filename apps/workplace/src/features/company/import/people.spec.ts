@@ -1,16 +1,8 @@
 import { describe, expect, it } from "vitest";
-import type { Employee } from "../use-company";
 import { chosenOf, columnsOf, peopleOf } from "./people";
+import { testEmployee } from "../test-employee";
 
-const employee = (fullName: string, email: string | null = null): Employee => ({
-  id: fullName,
-  fullName,
-  email,
-  createdAt: "",
-  profiles: 0,
-  hasAccount: false,
-  manages: false,
-});
+const employee = (fullName: string, email: string | null = null) => testEmployee(fullName, { email });
 
 describe("columnsOf", () => {
   it.each([

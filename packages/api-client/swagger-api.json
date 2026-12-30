@@ -1160,6 +1160,21 @@
               "maxLength": 254,
               "type": "string"
             }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "none",
+                "noAccount",
+                "invited",
+                "active",
+                "stopped"
+              ]
+            }
           }
         ],
         "responses": {
@@ -7403,6 +7418,33 @@
           "manages": {
             "type": "boolean",
             "description": "Whether they work on the profiles of the company"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "none",
+              "noAccount",
+              "invited",
+              "active",
+              "stopped"
+            ],
+            "description": "Of their account. For who is not the owner only `active` and `noAccount`"
+          },
+          "accountEmail": {
+            "type": "string",
+            "nullable": true,
+            "description": "The email of the open invitation or of the account. Only for the owner"
+          },
+          "fixedEmail": {
+            "type": "string",
+            "nullable": true,
+            "description": "The email of a stopped account: only this one can be invited back. Only for the owner"
+          },
+          "invitedUntil": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "Until when the invitation can be accepted. Only for the owner"
           }
         },
         "required": [
@@ -7412,7 +7454,33 @@
           "createdAt",
           "profiles",
           "hasAccount",
-          "manages"
+          "manages",
+          "status",
+          "accountEmail",
+          "fixedEmail",
+          "invitedUntil"
+        ]
+      },
+      "StatusCountDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "none",
+              "noAccount",
+              "invited",
+              "active",
+              "stopped"
+            ]
+          },
+          "count": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "status",
+          "count"
         ]
       },
       "EmployeeListDto": {
@@ -7433,6 +7501,13 @@
             "type": "number",
             "description": "How many employees the company has, whatever is searched for"
           },
+          "statuses": {
+            "description": "How many of all employees have each status, without the empty",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StatusCountDto"
+            }
+          },
           "limit": {
             "type": "number",
             "description": "How many employees the company may have"
@@ -7442,6 +7517,7 @@
           "items",
           "nextCursor",
           "total",
+          "statuses",
           "limit"
         ]
       },

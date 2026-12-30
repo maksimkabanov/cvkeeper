@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import {
   ActionIcon,
   Badge,
@@ -13,7 +14,8 @@ import {
   TextInput,
   Title,
 } from "@mantine/core";
-import { useIsMutating, useMutation } from "@tanstack/react-query";
+import { useDebouncedValue } from "@mantine/hooks";
+import { useIsMutating, useMutation, useQueryClient } from "@tanstack/react-query";
 import { modals } from "@mantine/modals";
 import { notifications } from "@mantine/notifications";
 import {
@@ -34,34 +36,41 @@ import { AuthService, EmployeesService, ProfileDataService } from "@repo/api-cli
 import { LoadFailed } from "../../components/load-failed";
 import { PageLoader } from "../../components/page-loader";
 import { SelectButton } from "../lists/select-button";
-import { boxOver, hiddenOf, NONE_SELECTED, withItems, type Selected } from "../lists/selection";
+import { useInfiniteList } from "../lists/infinite-list";
+import { LoadMore } from "../lists/load-more";
+import { boxOver, hiddenOf } from "../lists/selection";
 import { SelectionBar } from "../lists/selection-bar";
 import { usePageTitle } from "../page-title/use-page-title";
 import { usePlanOffer } from "../plans/offer-context";
 import { limitReachedOf, profileLimitOf, statusOf } from "../profile-data/api";
 import { useProfileT } from "../profile-data/i18n";
 import { freeTitle } from "../profile-data/model/names";
+import { fetchAnew } from "../queries/query-changes";
 import { useResumeLinks } from "../resume-links/links-context";
 import { Modal } from "../windows/windows";
-import { inviteProblemOf, useEmployeeAccounts, type EmployeeAccount, type InviteProblem } from "./employee-accounts";
 import { EmployeeForm } from "./employee-form";
 import { EmployeeTailoringSetting, useEmployeeTailoring } from "./employee-tailoring";
-import { EMPLOYEE_CHANGE, findEmployees } from "./employees";
-import { statusOfEmployee, type EmployeeStatus } from "./invitations";
+import { employeeQuery, useEmployeeCounts, useEmployeesChanged } from "./employee-queries";
+import { EMPLOYEE_CHANGE } from "./employees";
 import { InviteForm } from "./invite-form";
 import { InviteMany } from "./invite-many";
+import { inviteProblemOf, type InviteProblem } from "./invite-problem";
 import { OtherWaysButtons, OtherWaysMenu } from "./other-ways-to-add";
 import { doWithEach, sortSelected } from "./selected-employees";
-import { useCompany, type Employee } from "./use-company";
+import { useCompany, type Employee, type EmployeeStatus } from "./use-company";
 import { profilesOf } from "./use-employee-filter";
 
+/** In the order of the choice. */
 const STATUSES: EmployeeStatus[] = ["none", "noAccount", "invited", "active", "stopped"];
 
 /** The people the company keeps profiles of. */
 export function EmployeeList() {
   const { tr } = useProfileT();
   usePageTitle(tr("company.employees.title"));
-  const { employees: list, employeesFailed, loadEmployees, changeEmployees, status: company } = useCompany();
+  const owns = useCompany().status?.company?.role === "OWNER";
+  const client = useQueryClient();
+  const employeesChanged = useEmployeesChanged();
+  const { data: counts, isError: countsFailed, refetch: countAgain } = useEmployeeCounts();
   const { reload: reloadLinks } = useResumeLinks();
   const { offerPlans } = usePlanOffer();
   const navigate = useNavigate();
@@ -74,20 +83,37 @@ export function EmployeeList() {
   /** Changes with every opening: the window still holds the last form while it closes. */
   const [visit, setVisit] = useState(0);
   const busy = useIsMutating({ mutationKey: EMPLOYEE_CHANGE }) > 0;
-  const accounts = useEmployeeAccounts();
   const { tailoring, setTailoring } = useEmployeeTailoring();
-  const [invited, setInvited] = useState<{ employee: Employee; account: EmployeeAccount; refused?: InviteProblem }>();
+  const [invited, setInvited] = useState<{ employee: Employee; refused?: InviteProblem }>();
   const [inviting, setInviting] = useState(false);
   const [invitingMany, setInvitingMany] = useState(false);
   const [status, setStatus] = useState<EmployeeStatus | null>(null);
-  /** Undefined while nobody is being selected. A search or the status only hides those selected before it. */
-  const [selected, setSelected] = useState<Selected>();
+  /**
+   * As they were when they were selected, by the id; undefined while nobody is being selected. A search or the status
+   * only hides those selected before it.
+   */
+  const [selected, setSelected] = useState<ReadonlyMap<string, Employee>>();
+  /** Pages of the list are loaded to select all. */
+  const [filling, setFilling] = useState(false);
+  /** Counts the selections: pages that come for one that is over select nothing in the next. */
+  const current = useRef(0);
+  const select = (next: ReadonlyMap<string, Employee> | undefined) => {
+    current.current++;
+    setFilling(false);
+    setSelected(next);
+  };
 
-  // The provider asks for them once; the numbers of profiles may have changed since
-  const known = useRef(list !== undefined);
-  useEffect(() => {
-    if (known.current) void loadEmployees();
-  }, [loadEmployees]);
+  // The last one with it may have changed
+  const shownStatus = !counts || counts.statuses.some((one) => one.status === status) ? status : null;
+  const [typed] = useDebouncedValue(search.trim(), 300);
+  // An emptied field shows everybody at once
+  const query = search.trim() && typed;
+  const list = useInfiniteList<Employee>(
+    ["company", "employees", "list", query, shownStatus],
+    (cursor, signal) =>
+      EmployeesService.employeesControllerFindPage(undefined, cursor, query || undefined, shownStatus ?? undefined, signal),
+    { keepsShown: true },
+  );
 
   const openForm = (employee: Employee | null) => {
     setEdited(employee);
@@ -97,7 +123,7 @@ export function EmployeeList() {
 
   const onSaved = (saved: Employee, invite: boolean) => {
     setOpened(false);
-    changeEmployees((items) => [...items.filter(({ id }) => id !== saved.id), saved]);
+    void employeesChanged();
     // Or the search would hide the new one
     if (!edited) {
       setSearch("");
@@ -111,7 +137,6 @@ export function EmployeeList() {
   };
 
   const fail = () => notifications.show({ color: "red", message: tr("profiles.errorGeneric") });
-  const forget = (id: string) => changeEmployees((items) => items.filter((item) => item.id !== id));
 
   /** Starts a profile with what is known of the person, without asking for its names: the editor has them. */
   const startProfile = async ({ id: employeeId, fullName }: Employee) => {
@@ -145,14 +170,14 @@ export function EmployeeList() {
   };
 
   const openInvite = (employee: Employee, refused?: InviteProblem) => {
-    setInvited({ employee, account: accounts.of(employee) ?? { state: "none" }, refused });
+    setInvited({ employee, refused });
     setVisit((count) => count + 1);
     setInviting(true);
   };
 
   const onInvited = (email: string) => {
     setInviting(false);
-    void accounts.reload();
+    void employeesChanged();
     notifications.show({ color: "green", message: tr("company.accounts.sent", { email }) });
   };
 
@@ -184,8 +209,11 @@ export function EmployeeList() {
         notifications.show({ color: "red", message: tr("company.selected.failed", { names }) });
       }
       // Somebody else may have changed them, also when it failed
-      await Promise.all([accounts.reload(), loadEmployees()]);
-      setSelected(failed.length > 0 ? new Set(failed.map(({ id }) => id)) : undefined);
+      await employeesChanged();
+      // As they are now: one who is gone cannot be left selected, as the list may not show them
+      const left = await Promise.all(failed.map((one) => fetchAnew(client, employeeQuery(one.id)).catch(() => one)));
+      const found = left.flatMap((one) => (one ? [[one.id, one] as const] : []));
+      select(found.length > 0 ? new Map(found) : undefined);
     },
   });
 
@@ -213,7 +241,7 @@ export function EmployeeList() {
       else offerPlans("MANAGERS", tr("company.accounts.managersLimit", { limit }));
     }
     // Somebody else may have changed them, also when it failed
-    await Promise.all([accounts.reload(), loadEmployees()]);
+    await employeesChanged();
   };
 
   const ask = (employee: Employee, texts: "stop" | "manager", confirm: string, onConfirm: () => void) =>
@@ -272,8 +300,8 @@ export function EmployeeList() {
   const remove = async (employee: Employee) => {
     const { id, fullName, hasAccount } = employee;
     try {
-      // `api` knows nothing of the invitation, which holds the name and the email
-      if (accounts.of(employee)?.state === "invited") {
+      // The invitation holds the name and the email
+      if (employee.status === "invited") {
         await AuthService.companyInvitationsControllerCancel(id);
       }
       // `auth` deletes the account, and with it the employee
@@ -281,26 +309,25 @@ export function EmployeeList() {
       else await EmployeesService.employeesControllerRemove(id);
     } catch (error) {
       // They have accepted an invitation meanwhile
-      if (statusOf(error) === 409) {
-        void loadEmployees();
-        void accounts.reload();
-      }
+      if (statusOf(error) === 409) void employeesChanged();
       // Somebody else has deleted them
       if (statusOf(error) !== 404) return fail();
     }
-    forget(id);
+    void employeesChanged();
     reloadLinks();
     notifications.show({ color: "green", message: tr("company.employees.deleted", { name: fullName }) });
   };
 
   const onDelete = async ({ id }: Employee) => {
     // The warning names the number of profiles as it is now
-    const latest = await loadEmployees();
-    if (!latest) return fail();
-    const employee = latest.items.find((item) => item.id === id);
-    if (!employee) return notifications.show({ color: "yellow", message: tr("company.employees.gone") });
+    const employee = await fetchAnew(client, employeeQuery(id)).catch(() => undefined);
+    if (employee === undefined) return fail();
+    if (!employee) {
+      void employeesChanged();
+      return notifications.show({ color: "yellow", message: tr("company.employees.gone") });
+    }
     const { fullName: name, profiles, hasAccount } = employee;
-    if (hasAccount && !accounts.owns) {
+    if (hasAccount && !owns) {
       return notifications.show({ color: "yellow", message: tr("company.accounts.askOwner") });
     }
     modals.openConfirmModal({
@@ -321,25 +348,36 @@ export function EmployeeList() {
     });
   };
 
-  const items = list?.items;
-  const statusIn = (employee: Employee) =>
-    statusOfEmployee(employee, { owns: accounts.owns, account: accounts.of(employee) });
-  const uninvited = items?.filter((employee) => statusIn(employee) === "none") ?? [];
-  const statuses = STATUSES.map((value) => ({
-    value,
-    count: items?.filter((employee) => statusIn(employee) === value).length ?? 0,
-  })).filter(({ count }) => count > 0);
-  // The last one with it may have changed
-  const shownStatus = statuses.some(({ value }) => value === status) ? status : null;
-  const found =
-    items && findEmployees(items, search).filter((employee) => !shownStatus || statusIn(employee) === shownStatus);
+  const statuses = STATUSES.flatMap((value) => counts?.statuses.filter((one) => one.status === value) ?? []);
+  const uninvited = statuses.find((one) => one.status === "none")?.count ?? 0;
+  const shown = list.items ?? [];
+  const shownIds = shown.map(({ id }) => id);
+  const complete = !list.hasMore && !list.loading;
   const selecting = selected !== undefined;
-  const ticked = items?.filter(({ id }) => selected?.has(id)) ?? [];
-  const foundIds = found?.map(({ id }) => id) ?? [];
-  const { invitees, withoutEmail, invited: withInvitation, active } = sortSelected(
-    ticked.map((employee) => ({ employee, account: accounts.of(employee) })),
-  );
-  const tick = (ids: string[], on: boolean) => setSelected((current) => withItems(current ?? NONE_SELECTED, ids, on));
+  const latest = new Map(shown.map((employee) => [employee.id, employee]));
+  const ticked = [...(selected?.values() ?? [])].map((employee) => latest.get(employee.id) ?? employee);
+  const selectedIds = new Set(ticked.map(({ id }) => id));
+  const { invitees, withoutEmail, invited: withInvitation, active } = sortSelected(ticked);
+  const tick = (employees: Employee[], on: boolean) =>
+    setSelected((before) => {
+      const next = new Map(before);
+      for (const employee of employees) {
+        if (on) next.set(employee.id, employee);
+        else next.delete(employee.id);
+      }
+      return next;
+    });
+  /** Selects everybody the search and the status find, also those whose page is not loaded yet. */
+  const selectAll = async () => {
+    const number = current.current;
+    setFilling(true);
+    const loaded = await list.loadUntil(() => false);
+    if (number !== current.current) return;
+    setFilling(false);
+    if (loaded === "failed") return fail();
+    // Another search or status was chosen meanwhile
+    if (loaded !== "reset") tick(loaded, true);
+  };
   const addButton = (
     <Button leftSection={<Plus size={16} />} onClick={() => openForm(null)} className="max-md:grow">
       {tr("company.employees.add")}
@@ -358,7 +396,7 @@ export function EmployeeList() {
           key={visit}
           employee={edited ?? undefined}
           onCancel={() => setOpened(false)}
-          mayInvite={accounts.owns}
+          mayInvite={owns}
           onSaved={onSaved}
         />
       </Modal>
@@ -389,8 +427,8 @@ export function EmployeeList() {
           withoutEmail={withoutEmail}
           onClose={() => setInvitingMany(false)}
           onDone={() => {
-            void accounts.reload();
-            setSelected(undefined);
+            void employeesChanged();
+            select(undefined);
           }}
         />
       </Modal>
@@ -399,16 +437,16 @@ export function EmployeeList() {
           <Title order={1} size="h2">
             {tr("company.employees.title")}
           </Title>
-          {list && (
+          {counts && (
             <Group gap={0} mt={4} className="gap-x-4 text-muted-foreground">
-              <span>{tr("company.employees.used", { count: list.items.length, limit: list.limit })}</span>
-              {tailoring && list.items.length > 0 && company?.company?.role === "OWNER" && (
+              <span>{tr("company.employees.used", { count: counts.total, limit: counts.limit })}</span>
+              {tailoring && counts.total > 0 && owns && (
                 <EmployeeTailoringSetting tailoring={tailoring} onChanged={setTailoring} />
               )}
             </Group>
           )}
         </div>
-        {items && items.length > 0 && (
+        {counts && counts.total > 0 && (
           <Group gap="xs" className="shrink-0">
             <Button
               component={Link}
@@ -427,13 +465,13 @@ export function EmployeeList() {
         )}
       </div>
 
-      {!items ? (
-        employeesFailed ? (
-          <LoadFailed title={tr("company.employees.loadFailed")} onRetry={() => void loadEmployees()} />
+      {!counts ? (
+        countsFailed ? (
+          <LoadFailed title={tr("company.employees.loadFailed")} onRetry={() => void countAgain()} />
         ) : (
           <PageLoader />
         )
-      ) : items.length === 0 ? (
+      ) : counts.total === 0 ? (
         <Card withBorder radius="lg" padding="xl">
           <Stack align="center" gap="md">
             <Text ta="center" maw={440}>
@@ -458,17 +496,17 @@ export function EmployeeList() {
               className="min-w-52 flex-1"
             />
             {/* All that can be done with several of them concerns their accounts, which only the owner has */}
-            {accounts.owns && (
+            {owns && (
               <SelectButton
                 selecting={selecting}
-                onClick={() => !working && setSelected(selecting ? undefined : NONE_SELECTED)}
+                onClick={() => !working && select(selecting ? undefined : new Map())}
               />
             )}
             {statuses.length > 1 && (
               <Select
                 aria-label={tr("company.employees.status")}
                 placeholder={tr("company.employees.anyStatus")}
-                data={statuses.map(({ value, count }) => ({
+                data={statuses.map(({ status: value, count }) => ({
                   value,
                   label: `${tr(`company.employees.statuses.${value}`)} (${count})`,
                 }))}
@@ -478,25 +516,32 @@ export function EmployeeList() {
                 className="max-md:min-w-36 max-md:flex-1 md:w-48"
               />
             )}
-            {uninvited.length > 0 && !selecting && (
+            {uninvited > 0 && !selecting && (
               <Button
                 variant="default"
                 leftSection={<Mails size={16} />}
                 onClick={() => {
-                  setSearch("");
-                  setStatus("none");
-                  setSelected(new Set(uninvited.map(({ id }) => id)));
+                  // The list has to be the one of the uninvited before all of it is loaded
+                  flushSync(() => {
+                    setSearch("");
+                    setStatus("none");
+                    select(new Map());
+                  });
+                  void selectAll();
                 }}
                 className="h-10.5 max-md:grow"
               >
-                {tr("company.inviteMany.open", { count: uninvited.length })}
+                {tr("company.inviteMany.open", { count: uninvited })}
               </Button>
             )}
           </Group>
-          {accounts.failed && (
-            <LoadFailed title={tr("company.accounts.loadFailed")} onRetry={() => void accounts.reload()} />
-          )}
-          {found?.length === 0 ? (
+          {!list.items ? (
+            list.failed ? (
+              <LoadFailed title={tr("company.employees.loadFailed")} onRetry={list.reload} />
+            ) : (
+              <PageLoader />
+            )
+          ) : list.items.length === 0 && !list.loading ? (
             <Text c="dimmed" role="status">
               {tr("company.employees.notFound")}
             </Text>
@@ -505,26 +550,25 @@ export function EmployeeList() {
               {selecting && (
                 <li className="px-4 py-3">
                   <Checkbox
-                    label={tr("lists.selectAll", { count: foundIds.length })}
-                    {...boxOver(selected, foundIds)}
-                    disabled={working}
-                    onChange={(event) => tick(foundIds, event.currentTarget.checked)}
+                    label={complete ? tr("lists.selectAll", { count: shownIds.length }) : tr("profiles.choice.all")}
+                    {...boxOver(selectedIds, shownIds, complete)}
+                    disabled={working || filling}
+                    onChange={(event) => (event.currentTarget.checked ? void selectAll() : tick(shown, false))}
                   />
                 </li>
               )}
-              {found?.map((employee) => (
+              {shown.map((employee) => (
                 <EmployeeRow
                   key={employee.id}
                   selection={
                     selected && {
                       checked: selected.has(employee.id),
-                      disabled: working,
-                      onChange: (on) => tick([employee.id], on),
+                      disabled: working || filling,
+                      onChange: (on) => tick([employee], on),
                     }
                   }
                   employee={employee}
-                  account={accounts.of(employee)}
-                  status={statusIn(employee)}
+                  owns={owns}
                   tailored={tailoring?.employees.find(({ id }) => id === employee.id)?.used}
                   accountActions={accountActions(employee)}
                   onNewProfile={() => void startProfile(employee)}
@@ -534,13 +578,16 @@ export function EmployeeList() {
               ))}
             </Card>
           )}
+          {list.items && (
+            <LoadMore hasMore={list.hasMore} loading={list.loading} failed={list.failed} onLoadMore={list.loadMore} />
+          )}
           {selecting && (
             <SelectionBar
               count={ticked.length}
-              hidden={hiddenOf(new Set(ticked.map(({ id }) => id)), foundIds)}
-              busy={working}
-              onClear={() => setSelected(NONE_SELECTED)}
-              onCancel={() => setSelected(undefined)}
+              hidden={hiddenOf(selectedIds, shownIds)}
+              busy={working || filling}
+              onClear={() => select(new Map())}
+              onCancel={() => select(undefined)}
               actions={[
                 {
                   key: "invite",
@@ -595,8 +642,7 @@ const STATUS_LOOKS: Record<EmployeeStatus, { variant: string; color: string }> =
 function EmployeeRow({
   employee,
   selection,
-  account,
-  status,
+  owns,
   tailored,
   accountActions: { onInvite, onCancelInvitation, onStop, onManager },
   onNewProfile,
@@ -606,10 +652,8 @@ function EmployeeRow({
   employee: Employee;
   /** While employees are being selected: all of the row is the box then. */
   selection?: { checked: boolean; disabled: boolean; onChange: (checked: boolean) => void };
-  /** Only the owner sees it. */
-  account: EmployeeAccount | undefined;
-  /** Undefined until it is known. */
-  status: EmployeeStatus | undefined;
+  /** Only the owner makes, stops and deletes accounts. */
+  owns: boolean;
   /** How often they have tailored at the cost of the company in their running period. */
   tailored: number | undefined;
   accountActions: AccountActions;
@@ -618,31 +662,24 @@ function EmployeeRow({
   onDelete: () => void;
 }) {
   const { tr, locale } = useProfileT();
-  const { fullName, email, profiles, manages } = employee;
-  const state = account?.state ?? "none";
-  const until =
-    account?.invitedUntil &&
-    new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(new Date(account.invitedUntil));
+  const { fullName, email, profiles, manages, status, invitedUntil } = employee;
+  const until = invitedUntil && new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(new Date(invitedUntil));
   // On wide screens the status stands beside the name, on phones below everything
   const person = (
     <span className="flex flex-wrap items-center gap-x-2.5">
       <Text component="span" display="block" fw={600} className="wrap-anywhere">
         {fullName}
       </Text>
-      {(manages || status) && (
-        <Group component="span" gap={6} className="max-md:order-last max-md:mt-1.5 max-md:w-full">
-          {manages && (
-            <Badge component="span" variant="light" tt="none">
-              {tr("company.accounts.manager")}
-            </Badge>
-          )}
-          {status && (
-            <Badge component="span" {...STATUS_LOOKS[status]} tt="none" className="text-foreground">
-              {tr(`company.accounts.state.${status}`, { date: until ?? "" })}
-            </Badge>
-          )}
-        </Group>
-      )}
+      <Group component="span" gap={6} className="max-md:order-last max-md:mt-1.5 max-md:w-full">
+        {manages && (
+          <Badge component="span" variant="light" tt="none">
+            {tr("company.accounts.manager")}
+          </Badge>
+        )}
+        <Badge component="span" {...STATUS_LOOKS[status]} tt="none" className="text-foreground">
+          {tr(`company.accounts.state.${status}`, { date: until ?? "" })}
+        </Badge>
+      </Group>
       <Text component="span" display="block" size="sm" c="dimmed" className="w-full wrap-anywhere">
         {[
           tr("company.employees.profiles", { count: profiles }),
@@ -695,10 +732,10 @@ function EmployeeRow({
           <Menu.Item leftSection={<Pencil size={14} />} onClick={onEdit}>
             {tr("company.employees.edit")}
           </Menu.Item>
-          {account && (
+          {owns && (
             <>
               <Menu.Divider />
-              {state === "active" ? (
+              {status === "active" ? (
                 <>
                   <Menu.Item
                     leftSection={manages ? <UserMinus size={14} /> : <UserCheck size={14} />}
@@ -712,10 +749,10 @@ function EmployeeRow({
                 </>
               ) : (
                 <Menu.Item leftSection={<MailPlus size={14} />} onClick={onInvite}>
-                  {tr(state === "invited" ? "company.accounts.inviteAgain" : "company.accounts.invite")}
+                  {tr(status === "invited" ? "company.accounts.inviteAgain" : "company.accounts.invite")}
                 </Menu.Item>
               )}
-              {state === "invited" && (
+              {status === "invited" && (
                 <Menu.Item leftSection={<MailX size={14} />} onClick={onCancelInvitation}>
                   {tr("company.accounts.cancelInvitation")}
                 </Menu.Item>

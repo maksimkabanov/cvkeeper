@@ -1,17 +1,5 @@
-import { inviteProblemOf, type EmployeeAccount, type InviteProblem } from "./employee-accounts";
+import { inviteProblemOf, type InviteProblem } from "./invite-problem";
 import type { Employee } from "./use-company";
-
-/** The account of an employee; `noAccount` is all a manager who is not the owner can tell of the others. */
-export type EmployeeStatus = EmployeeAccount["state"] | "noAccount";
-
-/** Undefined while the owner waits for the accounts: `api` alone knows nothing of invitations. */
-export function statusOfEmployee(
-  { hasAccount }: Employee,
-  { owns, account }: { owns: boolean; account: EmployeeAccount | undefined },
-): EmployeeStatus | undefined {
-  if (owns) return account?.state;
-  return hasAccount ? "active" : "noAccount";
-}
 
 export type Invitee = { employee: Pick<Employee, "id" | "fullName">; email: string };
 

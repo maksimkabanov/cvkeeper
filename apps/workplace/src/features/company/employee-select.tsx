@@ -54,7 +54,7 @@ export function EmployeeSelect({ value, onChange, placeholder, known, ...props }
         </div>
       )}
       keyOf={(search) => ["company", "employees", "found", { search }]}
-      fetchPage={(search, cursor, signal) => EmployeesService.employeesControllerFindPage(PAGE, cursor, search, signal)}
+      fetchPage={(search, cursor, signal) => EmployeesService.employeesControllerFindPage(PAGE, cursor, search, undefined, signal)}
       openOnFocus={false}
       notFound={tr("company.employees.notFound")}
     />

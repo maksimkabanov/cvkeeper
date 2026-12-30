@@ -146,6 +146,10 @@ export function Uploads() {
           profiles: 1,
           hasAccount: false,
           manages: false,
+          status: "none",
+          accountEmail: null,
+          fixedEmail: null,
+          invitedUntil: null,
         });
       }
       forget(upload.id);

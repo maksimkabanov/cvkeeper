@@ -1,7 +1,7 @@
 import { Alert, Stack, Text } from "@mantine/core";
 import { availableAtText } from "../account/limit-refusal";
 import { useProfileT } from "../profile-data/i18n";
-import type { InviteProblem } from "./employee-accounts";
+import type { InviteProblem } from "./invite-problem";
 import type { useInviting } from "./use-inviting";
 
 /** How far the sending of invitations is, and then what became of them. */

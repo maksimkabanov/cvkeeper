@@ -81,8 +81,6 @@ export function useAlike(people: Named[] | undefined, ids: string[] = []) {
     },
     [data],
   );
-  /** Whether the answer is about the employee with this id. */
-  const isAnswered = useCallback((id: string) => data?.ids.has(id) === true, [data]);
   /** As they are now; undefined when the api gives no answer. */
   const latest = useCallback(
     async () => (asked === undefined ? undefined : fetchAnew(client, alikeQuery(asked)).catch(() => undefined)),
@@ -96,7 +94,6 @@ export function useAlike(people: Named[] | undefined, ids: string[] = []) {
     failed: query.isError && !query.data,
     retry: () => void refetch(),
     isCompared,
-    isAnswered,
     latest,
   };
 }
