@@ -107,8 +107,9 @@ holds only what is easy to break without noticing; how a feature works is in the
   stays outside of both. They do not import each other: ESLint checks it (`AUDIENCES` of `eslint.config.js`).
 - Whether companies are on, and the company of the user, comes from `useCompany`: until it answers `enabled`, nothing in the
   interface may mention them. What only an owner is told (such as that deleting the account deletes the company) depends
-  on its `role`; the pages for employees and their profiles are for who `manages`. The status and the employees are loaded
-  once, by `CompanyProvider`, so read them with `useCompany` and change them there after an action. The answer may be
+  on its `role`; the pages for employees and their profiles are for who `manages`. The status is loaded
+  once, by `CompanyProvider`, so read it with `useCompany`. One employee is asked for by id (`useEmployee`), whether there are any with
+  `useHasEmployees`; the whole list of `useCompany` is on its way out, nothing new may read it. The answer may be
   missing or out of date: before what cannot be undone, `reload` it and wait for `done`.
 - An employee without the permission to manage reads the profiles the company shares with them: whatever adds or changes a profile,
   or opens a link to one, is offered only with `mayEdit` of `useCompany`, and its pages go under `EditorRoutes`.
@@ -137,7 +138,7 @@ holds only what is easy to break without noticing; how a feature works is in the
   the app anew, as the account changes. Its code is after `#`: never put it into a request's address. What it warns
   of is promised by the privacy policy and the terms: change them together.
 - Whose resume a profile of a company is (`employee`) leads its name in every list, before the title: name a profile with
-  `ProfileHeading` or `profileHeading`. A record has only the id of the employee: give `summaryOf` the known employees. Whatever
+  `ProfileHeading` or `profileHeading`. Whatever
   copies a profile keeps its `employeeId`.
 - The search of people (`features/company/people`) keeps what was asked in the address of its page, so "back" from a profile leads to the
   same people. A new part of the search goes through `readSearch` and `writeSearch`, which drop what the api would refuse.

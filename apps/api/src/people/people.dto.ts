@@ -14,7 +14,7 @@ import {
   Min,
   ValidateNested,
 } from 'class-validator';
-import { ProfileEmployeeDto } from '../profile-data/dto/profile-data-summary.dto';
+import { ProfileEmployeeDto } from '../profile-data/dto/profile-data.dto';
 import { LANGUAGE_LEVELS, type LanguageLevel } from './spoken-languages';
 
 export const SKILLS_MAX = 10;

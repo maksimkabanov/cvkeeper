@@ -12,7 +12,7 @@ import { EmployeeSelect } from "./employee-select";
 const person = (id: string, fullName: string) => ({ id, fullName, email: `${id}@acme.co` });
 const zoe = person("zoe", "Zoe");
 
-vi.mock("./use-company", () => ({ useCompany: () => ({ employees: { items: [{ id: "zoe", fullName: "Zoe" }] } }) }));
+vi.mock("./use-company", () => ({ useCompany: () => ({ manages: true }) }));
 
 const chosen = vi.fn();
 function Field({ initial = null }: { initial?: string | null }) {
@@ -41,8 +41,10 @@ const type = (value: string) => {
 };
 const options = () => screen.queryAllByRole("option").map(({ textContent }) => textContent);
 
+const findOne = vi.spyOn(EmployeesService, "employeesControllerFindOne");
 const find = vi.spyOn(EmployeesService, "employeesControllerFindPage");
 beforeEach(() => {
+  findOne.mockReset().mockResolvedValue(zoe as never);
   // Two employees on the first page; Zoe is not among them
   find.mockImplementation((async (_limit?: number, _cursor?: string, q?: string) => {
     const all = [person("ada", "Ada"), person("ann", "Ann")];
@@ -53,15 +55,16 @@ beforeEach(() => {
 });
 afterEach(() => {
   cleanup();
-  vi.clearAllMocks();
+  chosen.mockClear();
+  find.mockClear();
 });
 
 it("asks for nobody before it opens", async () => {
   show("zoe");
-  expect(field().value).toBe("Zoe");
+  await waitFor(() => expect(field().value).toBe("Zoe"));
   expect(find).not.toHaveBeenCalled();
   fireEvent.click(field());
-  await waitFor(() => expect(options()).toEqual([en.company.employees.nobody, "Zoe", "Adaada@acme.co", "Annann@acme.co"]));
+  await waitFor(() => expect(options()).toEqual([en.company.employees.nobody, "Zoezoe@acme.co", "Adaada@acme.co", "Annann@acme.co"]));
 });
 
 it("finds and chooses somebody who is on no loaded page", async () => {
@@ -77,6 +80,7 @@ it("finds and chooses somebody who is on no loaded page", async () => {
 
 it("keeps the chosen one when a search is left", async () => {
   show("zoe");
+  await waitFor(() => expect(field().value).toBe("Zoe"));
   fireEvent.click(field());
   type("ad");
   await waitFor(() => expect(options()).toEqual(["Adaada@acme.co"]));
@@ -94,4 +98,13 @@ it("does not take a failure for an empty list, and tries again in place", async 
   fireEvent.click(retry);
   await waitFor(() => expect(options()).toEqual(["Adaada@acme.co", "Annann@acme.co"]));
   expect(chosen).not.toHaveBeenCalled();
+});
+
+it("does not say that nobody is chosen when the name does not come, and lets the choice be taken back", async () => {
+  findOne.mockRejectedValue(new Error("away"));
+  show("zoe");
+  expect(field().value).toBe("…");
+  fireEvent.click(field());
+  fireEvent.click(await screen.findByRole("option", { name: en.company.employees.nobody }));
+  expect(chosen).toHaveBeenLastCalledWith(null);
 });

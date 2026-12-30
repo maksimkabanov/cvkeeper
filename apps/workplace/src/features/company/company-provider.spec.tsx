@@ -15,6 +15,7 @@ const company = { id: "c", name: "Acme", role: "OWNER" as const };
 const listOf = (...names: string[]): EmployeeList => ({
   items: names.map((fullName) => ({ id: fullName, fullName }) as Employee),
   nextCursor: null,
+  total: 1,
   limit: 25,
 });
 const as = <T,>(answer: unknown) => answer as T;

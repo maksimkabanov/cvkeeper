@@ -1441,6 +1441,46 @@
       }
     },
     "/api/company/employees/{id}": {
+      "get": {
+        "operationId": "EmployeesController_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmployeeDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The user manages no company"
+          },
+          "404": {
+            "description": "No such employee"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "An employee of the company",
+        "tags": [
+          "employees"
+        ]
+      },
       "patch": {
         "operationId": "EmployeesController_update",
         "parameters": [
@@ -6242,6 +6282,21 @@
           "content"
         ]
       },
+      "ProfileEmployeeDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "fullName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "fullName"
+        ]
+      },
       "ProfileDataDto": {
         "type": "object",
         "properties": {
@@ -6300,6 +6355,16 @@
                 "$ref": "#/components/schemas/ResumeLookDto"
               }
             ]
+          },
+          "employee": {
+            "nullable": true,
+            "description": "Whose resume it is, in a company; null when nobody is chosen",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProfileEmployeeDto"
+              }
+            ]
           }
         },
         "required": [
@@ -6313,7 +6378,8 @@
           "employeeAccess",
           "createdAt",
           "updatedAt",
-          "look"
+          "look",
+          "employee"
         ]
       },
       "LimitReachedDto": {
@@ -6369,21 +6435,6 @@
           "code",
           "metric",
           "limit"
-        ]
-      },
-      "ProfileEmployeeDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "fullName": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "fullName"
         ]
       },
       "ProfileDataSummaryDto": {
@@ -7337,6 +7388,10 @@
             "nullable": true,
             "description": "The cursor of the next page; null on the last one"
           },
+          "total": {
+            "type": "number",
+            "description": "How many employees the company has, whatever is searched for"
+          },
           "limit": {
             "type": "number",
             "description": "How many employees the company may have"
@@ -7345,6 +7400,7 @@
         "required": [
           "items",
           "nextCursor",
+          "total",
           "limit"
         ]
       },

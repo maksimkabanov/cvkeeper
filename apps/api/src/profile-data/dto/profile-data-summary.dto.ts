@@ -11,6 +11,7 @@ import {
 import {
   ID_MAX_LENGTH,
   PROFILE_DATA_TITLE_MAX_LENGTH,
+  ProfileEmployeeDto,
 } from './profile-data.dto';
 
 /** Characters of `basics.summary` a list shows: enough for two lines. */
@@ -54,15 +55,6 @@ export class ProfileDataQueryDto extends PageQueryDto {
   @IsString()
   @MaxLength(ID_MAX_LENGTH)
   employeeId?: string;
-}
-
-/** Whose resume a record of a company is. */
-export class ProfileEmployeeDto {
-  @ApiProperty()
-  id: string;
-
-  @ApiProperty()
-  fullName: string;
 }
 
 /** What a list shows of a profile data record, without its document. */

@@ -145,7 +145,7 @@ export function useProfileForm({ id, offers, proposes }: { id: string; offers: b
   const onAssigned = ({ employee, before, updatedAt }: Assigned) => {
     setEmployeeId(employee.id);
     if (before !== profile?.updatedAt) return;
-    setProfile({ ...profile, employeeId: employee.id, updatedAt });
+    setProfile({ ...profile, employeeId: employee.id, employee, updatedAt });
     // Changes brought back that were made to an older version stay so
     setDraftOf((current) => (current === before ? updatedAt : current));
     setSaved((current) => JSON.stringify({ ...(JSON.parse(current) as object), employeeId: employee.id }));

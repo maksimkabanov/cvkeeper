@@ -58,14 +58,14 @@ describe("EmployeesPage", () => {
   );
 
   it("shows a manager the employees and how many of the limit they are", () => {
-    const html = render({ manages: true, employees: { items: [ada], nextCursor: null, limit: 25 } });
+    const html = render({ manages: true, employees: { items: [ada], nextCursor: null, total: 1, limit: 25 } });
     for (const text of ["Added: 1 of 25", "Ada Lovelace", "Profiles: 3 · ada@example.com"]) {
       expect(html).toContain(text);
     }
   });
 
   it("offers to add the first one", () => {
-    const html = render({ manages: true, employees: { items: [], nextCursor: null, limit: 25 } });
+    const html = render({ manages: true, employees: { items: [], nextCursor: null, total: 1, limit: 25 } });
     expect(html).toContain(en.company.employees.empty);
     for (const text of [en.company.employees.add, 'href="/employees/upload"', 'href="/employees/import"']) {
       expect(html).toContain(text);
@@ -73,7 +73,7 @@ describe("EmployeesPage", () => {
   });
 
   it("has the search by skills and every way to add over the list", () => {
-    const html = render({ manages: true, employees: { items: [ada], nextCursor: null, limit: 25 } });
+    const html = render({ manages: true, employees: { items: [ada], nextCursor: null, total: 1, limit: 25 } });
     for (const text of ['href="/employees/search"', en.company.employees.add, en.company.employees.addMore]) {
       expect(html).toContain(text);
     }

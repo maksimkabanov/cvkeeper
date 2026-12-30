@@ -8,7 +8,6 @@ import { ProfileDataService, RevisionsService } from "@repo/api-client";
 import { PageLoader } from "../components/page-loader";
 import { ReviewPanes } from "../features/company/review-panes";
 import { diffRevision, type SectionDiff } from "../features/company/revision-diff";
-import { useCompany } from "../features/company/use-company";
 import { useReviewHold } from "../features/company/use-review-hold";
 import { usePageTitle } from "../features/page-title/use-page-title";
 import { preferenceOf } from "../features/preferences/preferences";
@@ -33,7 +32,6 @@ function ProfileReview({ id }: { id: string }) {
   const { tr } = useProfileT();
   usePageTitle(tr("company.revision.title"));
   const navigate = useNavigate();
-  const { employees } = useCompany();
   const { latestLinks } = useResumeLinks();
 
   const { data: loaded, error, refetch } = useQuery({
@@ -117,7 +115,7 @@ function ProfileReview({ id }: { id: string }) {
     });
   };
 
-  const employee = employees?.items.find((item) => item.id === loaded?.profile.employeeId)?.fullName;
+  const employee = loaded?.profile.employee?.fullName;
 
   const body = () => {
     if (loadError) {

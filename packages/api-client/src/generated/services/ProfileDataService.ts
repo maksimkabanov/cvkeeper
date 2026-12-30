@@ -323,6 +323,13 @@ export class ProfileDataService {
                 language?: 'en' | 'es' | 'ru';
             };
         } | null;
+        /**
+         * Whose resume it is, in a company; null when nobody is chosen
+         */
+        employee: {
+            id: string;
+            fullName: string;
+        } | null;
     }> {
         return __request({
             method: 'POST',
@@ -533,6 +540,13 @@ export class ProfileDataService {
                  */
                 language?: 'en' | 'es' | 'ru';
             };
+        } | null;
+        /**
+         * Whose resume it is, in a company; null when nobody is chosen
+         */
+        employee: {
+            id: string;
+            fullName: string;
         } | null;
     }> {
         return __request({
@@ -877,6 +891,13 @@ export class ProfileDataService {
                  */
                 language?: 'en' | 'es' | 'ru';
             };
+        } | null;
+        /**
+         * Whose resume it is, in a company; null when nobody is chosen
+         */
+        employee: {
+            id: string;
+            fullName: string;
         } | null;
     }> {
         return __request({
@@ -1338,6 +1359,13 @@ export class ProfileDataService {
                  */
                 language?: 'en' | 'es' | 'ru';
             };
+        } | null;
+        /**
+         * Whose resume it is, in a company; null when nobody is chosen
+         */
+        employee: {
+            id: string;
+            fullName: string;
         } | null;
     }> {
         return __request({

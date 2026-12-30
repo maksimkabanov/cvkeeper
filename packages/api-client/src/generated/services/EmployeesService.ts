@@ -40,6 +40,10 @@ export class EmployeesService {
          */
         nextCursor: string | null;
         /**
+         * How many employees the company has, whatever is searched for
+         */
+        total: number;
+        /**
          * How many employees the company may have
          */
         limit: number;
@@ -328,6 +332,47 @@ export class EmployeesService {
                 400: `A profile is named twice, or an employee is not there`,
                 403: `The user manages no company, or the new ones are more than it may have`,
                 404: `All of the profiles are gone or have an employee by now`,
+            },
+            signal,
+        });
+    }
+    /**
+     * An employee of the company
+     * @param id
+     * @param signal Stops the request
+     * @returns any
+     * @throws ApiError
+     */
+    public static employeesControllerFindOne(
+        id: string,
+        signal?: AbortSignal,
+    ): Promise<{
+        id: string;
+        fullName: string;
+        email: string | null;
+        createdAt: string;
+        /**
+         * How many profiles the company has of them
+         */
+        profiles: number;
+        /**
+         * Whether the company made an account for them
+         */
+        hasAccount: boolean;
+        /**
+         * Whether they work on the profiles of the company
+         */
+        manages: boolean;
+    }> {
+        return __request({
+            method: 'GET',
+            url: '/api/company/employees/{id}',
+            path: {
+                'id': id,
+            },
+            errors: {
+                403: `The user manages no company`,
+                404: `No such employee`,
             },
             signal,
         });

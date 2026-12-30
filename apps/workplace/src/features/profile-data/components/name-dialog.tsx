@@ -2,6 +2,7 @@ import { useCallback, useRef, useState } from "react";
 import { Alert, Button, Group, Stack, TextInput } from "@mantine/core";
 import { useMutation } from "@tanstack/react-query";
 import { EmployeeSelect } from "../../company/employee-select";
+import { useHasEmployees } from "../../company/employee-queries";
 import { useCompany } from "../../company/use-company";
 import { Modal } from "../../windows/windows";
 import { useProfileT } from "../i18n";
@@ -36,6 +37,8 @@ type Pending = NameRequest & { resolve: (names: ProfileNames | null) => void };
 /** Asks for the names of a profile in a dialog; resolves to `null` when cancelled. */
 export function useNameDialog() {
   const [request, setRequest] = useState<Pending>();
+  // Known before the dialog opens, or the field would come late
+  useHasEmployees();
   const { mutate: submit, isPending: busy, data: problem, reset } = useMutation({
     mutationFn: async (names: ProfileNames) => request?.submit?.(names),
     onSuccess: (refused, names) => {
@@ -94,13 +97,14 @@ function NameForm({
   onCancel: () => void;
 }) {
   const { tr } = useProfileT();
-  const { employees, manages } = useCompany();
+  const { manages } = useCompany();
+  const hasEmployees = useHasEmployees();
   const [employeeId, setEmployeeId] = useState(request.employeeId ?? null);
   const [typed, setTyped] = useState<string>();
   const title = typed ?? request.titleFor?.(employeeId) ?? request.title;
   const [project, setProject] = useState(request.project ?? "");
   const selected = useRef(false);
-  const asksEmployee = request.employeeId !== undefined && Boolean(employees?.items.length);
+  const asksEmployee = request.employeeId !== undefined && hasEmployees !== false;
   // Of a new profile the person comes first; the title is there already
   const startsWithEmployee = asksEmployee && employeeId === null && request.titleFor !== undefined;
   const [focusEmployee] = useState(startsWithEmployee);

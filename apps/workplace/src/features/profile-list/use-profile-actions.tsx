@@ -41,7 +41,7 @@ export function useProfileActions({
 }) {
   const { tr } = useProfileT();
   const { saveFile } = useSaveFile();
-  const { manages, employees } = useCompany();
+  const { manages } = useCompany();
   const jsonTools = useJsonTools();
   const { latestLinks, reload: reloadLinks } = useResumeLinks();
 
@@ -78,7 +78,7 @@ export function useProfileActions({
     }
     try {
       const updated = await ProfileDataService.profileDataControllerUpdate(profile.id, names);
-      const renamed = summaryOf(updated, employees?.items);
+      const renamed = summaryOf(updated);
       updateList(profile, renamed, (items) =>
         items
           .map((item) =>
@@ -106,7 +106,7 @@ export function useProfileActions({
     if (!names) return;
     try {
       const copy = await ProfileDataService.profileDataControllerDuplicate(profile.id, names);
-      const added = summaryOf(copy, employees?.items);
+      const added = summaryOf(copy);
       updateList(undefined, added, (items) => [added, ...items]);
       notifications.show({ color: "green", message: tr("profiles.duplicated", { title: copy.title }) });
     } catch (error) {
