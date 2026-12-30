@@ -4,9 +4,9 @@ The page of the profile editor is where people add and edit; the order of things
 the form or to the settings of the template.
 
 **Today** a section has arrows at its heading, and a panel with them for phones and the keyboard; an entry (a job, a project, a
-school) has arrows in `EntryButtons`. The order of bullets and tags changes only in their form.
+school) has arrows in `EntryButtons`. Both are dragged by a handle too. The order of bullets and tags changes only in their form.
 
-**Left:** dragging, in two PRs: entries and sections by a handle, then bullets and tags.
+**Left:** dragging bullets and tags.
 
 ## Decided
 
