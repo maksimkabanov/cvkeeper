@@ -44,7 +44,14 @@ describe('sign-in with Google over HTTP', () => {
   };
 
   const answerOf = (claims: object) =>
-    Response.json({ id_token: new JwtService().sign(claims, { secret: 'x' }) });
+    Response.json({
+      access_token: 'not-kept',
+      token_type: 'Bearer',
+      id_token: new JwtService().sign(claims, {
+        algorithm: 'RS256',
+        privateKey: process.env.JWT_PRIVATE_KEY,
+      }),
+    });
 
   /** The whole way through Google, which says `claims` of the person. */
   const signIn = async (claims: object, query = '') => {
@@ -108,11 +115,19 @@ describe('sign-in with Google over HTTP', () => {
       google: true,
       noPassword: true,
     });
-    const [, { body }] = fetchMock.mock.calls[0] as [
+    const [address, { body }] = fetchMock.mock.calls[0] as [
       string,
       { body: URLSearchParams },
     ];
-    expect(body.get('redirect_uri')).toBe(CALLBACK);
+    expect(address).toBe('https://oauth2.googleapis.com/token');
+    expect(Object.fromEntries(body)).toMatchObject({
+      grant_type: 'authorization_code',
+      code: 'the-code',
+      redirect_uri: CALLBACK,
+      client_id: CLIENT_ID,
+      client_secret: 'client-secret',
+      code_verifier: expect.any(String) as string,
+    });
 
     // Google gives an address another name, or the person takes another one
     const again = await signIn({ sub: 'new', email: 'renamed@gmail.com' });
@@ -304,6 +319,14 @@ describe('sign-in with Google over HTTP', () => {
     );
     const used = await open(`google/callback?code=c&state=${state}`, cookies);
     expect(used.headers.location).toBe(`${BACK}failed`);
+  });
+
+  it('comes back to the form when Google does not answer', async () => {
+    const { sent, cookies } = await start();
+    fetchMock.mockRejectedValueOnce(new TypeError('fetch failed'));
+    const path = `google/callback?code=c&state=${sent.get('state')}`;
+    const answer = await open(path, cookies).expect(302);
+    expect(answer.headers.location).toBe(`${BACK}failed`);
   });
 
   it('comes back to the form over the rate limit too', async () => {

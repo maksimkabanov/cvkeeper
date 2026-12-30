@@ -74,6 +74,7 @@ rest directly, in its own transaction where both change something.
 - A changed email or password leaves Google connected, as the person is known by `sub`; `disconnect-google` ends it, with the password.
 - Every way to make an account spreads `inheritedByEmail` into it.
 - No token of Google is stored, and nothing but `sub`, the email and the name is read.
+- The protocol (`state`, `nonce`, PKCE, what an ID token must say) is up to `openid-client`: write no check of it by hand.
 
 ## Accounts of companies
 

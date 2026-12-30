@@ -73,9 +73,9 @@ export class GoogleController {
   @Get()
   @CredentialRateLimit()
   @Header('Cache-Control', 'no-store')
-  start(@Res() res: Response, @Query('remember') remember?: string) {
+  async start(@Res() res: Response, @Query('remember') remember?: string) {
     const attempt = this.google.newAttempt();
-    const url = this.google.authorizationUrl(attempt);
+    const url = await this.google.authorizationUrl(attempt);
     const { state, nonce, verifier } = attempt;
     const kept = [state, nonce, verifier, remember === 'true' ? '1' : '0'];
     res.cookie(COOKIE, kept.join('.'), {
