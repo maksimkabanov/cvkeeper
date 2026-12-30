@@ -129,7 +129,7 @@ function usePeople(asked: ReturnType<typeof readSearch>) {
   const request = requestOf(asked);
   const { data, isError, isFetching, refetch } = useQuery({
     queryKey: ["company", "people", request],
-    queryFn: request ? (): Promise<PeopleFound> => PeopleService.peopleControllerSearch(request) : skipToken,
+    queryFn: request ? ({ signal }): Promise<PeopleFound> => PeopleService.peopleControllerSearch(request, signal) : skipToken,
   });
   return { found: data, failed: isError && !isFetching, busy: isFetching, again: () => void refetch() };
 }

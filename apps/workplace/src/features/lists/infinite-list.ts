@@ -5,8 +5,8 @@ import { putQueryData } from "../queries/query-changes";
 /** A page of a paged list endpoint of the api. */
 export type Page<T> = { items: T[]; nextCursor: string | null };
 
-/** Loads the page after `cursor`, the first one without it. */
-export type FetchPage<T> = (cursor: string | undefined) => Promise<Page<T>>;
+/** Loads the page after `cursor`, the first one without it. `signal` stops it when the list asks for something else. */
+export type FetchPage<T> = (cursor: string | undefined, signal: AbortSignal) => Promise<Page<T>>;
 
 /**
  * Appends a page to the items already shown. A record changed while the user
@@ -33,7 +33,7 @@ export function useInfiniteList<T extends { id: string }>(queryKey: QueryKey, fe
   const client = useQueryClient();
   const { data, hasNextPage, isFetching, isError, fetchNextPage, refetch } = useInfiniteQuery({
     queryKey,
-    queryFn: ({ pageParam }) => fetchPage!(pageParam),
+    queryFn: ({ pageParam, signal }) => fetchPage!(pageParam, signal),
     enabled: fetchPage !== undefined,
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (last) => last.nextCursor ?? undefined,

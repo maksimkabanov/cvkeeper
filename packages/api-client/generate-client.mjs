@@ -45,18 +45,13 @@ export function clientOf(documents) {
   const names = [...services.keys()].sort();
   const files = names.map((name) => [
     `services/${name}Service.ts`,
-    `${HEADER}import type { CancelablePromise } from '../../core/CancelablePromise';
-import { OpenAPI } from '../../core/OpenAPI';
-import { request as __request } from '../../core/request';
+    `${HEADER}import { request as __request } from '../../core/request';
 export class ${name}Service {
 ${services.get(name).map((text) => indented(text)).join("\n")}
 }
 `,
   ]);
   const index = `${HEADER}export { ApiError } from '../core/ApiError';
-export { CancelablePromise, CancelError } from '../core/CancelablePromise';
-export { OpenAPI } from '../core/OpenAPI';
-export type { OpenAPIConfig } from '../core/OpenAPI';
 
 ${names.map((name) => `export { ${name}Service } from './services/${name}Service';`).join("\n")}
 `;
@@ -125,11 +120,14 @@ function methodOf(url, method, operation, typeOf) {
   const content = Object.values(answer.content ?? {})[0];
   const result = content ? typeOf(content.schema) : status === "204" ? "void" : "any";
 
+  // Named last, so that no parameter of the api takes its place
+  if (named.some(({ name }) => name === "signal")) throw new Error(`${url}: a parameter named signal is not supported`);
   const literal = (value) => (typeof value === "string" ? quoted(value) : JSON.stringify(value));
   const signature = ordered.map(
     ({ name, required, type, value }) =>
       `${name}${required || value !== undefined ? "" : "?"}: ${type}${value === undefined ? "" : ` = ${literal(value)}`},\n`,
   );
+  signature.push("signal?: AbortSignal,\n");
   const pairs = (place) =>
     indented(
       named
@@ -144,9 +142,10 @@ function methodOf(url, method, operation, typeOf) {
     `url: ${quoted(url)},\n`,
     block("path", pairs("path")),
     block("query", pairs("query")),
-    body ? (bodyName === "formData" ? "formData: formData,\n" : "body: requestBody,\n") : "",
+    body ? `body: ${bodyName},\n` : "",
     body ? `mediaType: ${quoted(mediaType)},\n` : "",
     block("errors", indented(errors.map(([code, { description: about }]) => `${code}: \`${inTemplate(about)}\`,\n`).join(""))),
+    "signal,\n",
   ].join("");
 
   const returned = result === "Blob" ? "binary" : (PRIMITIVES[result] ?? "any");
@@ -154,11 +153,12 @@ function methodOf(url, method, operation, typeOf) {
     summary,
     description,
     ...ordered.map(({ name, about: text }) => `@param ${name}${text ? ` ${text}` : ""}`),
+    "@param signal Stops the request",
     result === "void" ? "@returns void" : `@returns ${returned} ${answer.description}`.trimEnd(),
     "@throws ApiError",
   ]);
-  return `${about}public static ${camelCase(operationId)}(${signature.length ? `\n${indented(signature.join(""))}` : ""}): CancelablePromise<${result}> {
-    return __request(OpenAPI, {
+  return `${about}public static ${camelCase(operationId)}(\n${indented(signature.join(""))}): Promise<${result}> {
+    return __request({
 ${indented(options, 2)}    });
 }`;
 }
