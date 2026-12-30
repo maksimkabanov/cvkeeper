@@ -468,12 +468,18 @@ importers:
       axios:
         specifier: ^1.22.0
         version: 1.22.0
+      fflate:
+        specifier: ^0.8.4
+        version: 0.8.4
       heic-to:
         specifier: ^1.6.7
         version: 1.6.7
       lucide-react:
         specifier: ^1.93.0
         version: 1.93.0(@types/react@19.3.4)(react@19.3.1)
+      papaparse:
+        specifier: ^5.7.2
+        version: 5.7.2
       react:
         specifier: ^19.0.0
         version: 19.3.1
@@ -499,6 +505,9 @@ importers:
       '@types/node':
         specifier: ^22.12.0
         version: 22.20.8
+      '@types/papaparse':
+        specifier: ^5.5.3
+        version: 5.5.3
       '@types/react':
         specifier: ^19.0.0
         version: 19.3.4
@@ -538,9 +547,6 @@ importers:
       axios:
         specifier: ^1.22.0
         version: 1.22.0
-      form-data:
-        specifier: ^4.0.7
-        version: 4.0.7
     devDependencies:
       vitest:
         specifier: ^5.1.2
@@ -3097,6 +3103,9 @@ packages:
   '@types/nodemailer@8.0.2':
     resolution: {integrity: sha512-c7M5ox8p0nEOfbJ2E9Qcmt8/QCu/VzsiAhzBiZbvky2PhKZDHpKB3sQHBM5MEZNkCfBOaS6S9//AGPRTNB7IaA==}
 
+  '@types/papaparse@5.5.3':
+    resolution: {integrity: sha512-sIPjMQNgLRk4ZaZHRDv89N9h3017DEVqSLqwjbkvh5Jdv+hgotdaT2U/wRSDbNCqWKOFm8pPWYPBJe3UaxV2mQ==}
+
   '@types/passport-jwt@4.0.2':
     resolution: {integrity: sha512-TD4HbUm1Z3+VN7Atlnd8kLMrXAk6qO1MKLfQ8YSV5bMWwrZ1Sk45TD02wyL3BMcpjTw2Kriuu3KmPZ2e6W/AGQ==}
 
@@ -5619,6 +5628,9 @@ packages:
 
   package-json-from-dist@1.0.1:
     resolution: {integrity: sha512-UEZIS3/by4OC8vL3P2dTXRETpebLI2NiI5vIrjaD/5UtrkFX/tNbwjTSRAGC/+7CAo2pIcBaRgWmcBBHcsaCIw==}
+
+  papaparse@5.7.2:
+    resolution: {integrity: sha512-yRPSoKeuvndaxIyK7YYBQ0ZA9OvF7DkDIH4PYB5Ro7lUi3nB8hQhqELHlJ1DwyrTa25jORyhyiG0OsN1RbBdhA==}
 
   param-case@3.0.4:
     resolution: {integrity: sha512-RXlj7zCYokReqWpOPH9oYivUzLYZ5vAPIfEmCTNViosC78F8F0H9y7T7gG2M39ymgutxF5gcFEsyZQSph9Bp3A==}
@@ -9173,6 +9185,10 @@ snapshots:
     dependencies:
       '@types/node': 22.20.8
 
+  '@types/papaparse@5.5.3':
+    dependencies:
+      '@types/node': 22.20.8
+
   '@types/passport-jwt@4.0.2':
     dependencies:
       '@types/jsonwebtoken': 9.0.10
@@ -12129,6 +12145,8 @@ snapshots:
   p-try@2.2.0: {}
 
   package-json-from-dist@1.0.1: {}
+
+  papaparse@5.7.2: {}
 
   param-case@3.0.4:
     dependencies:

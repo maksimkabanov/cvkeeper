@@ -30,12 +30,13 @@ export default function AdminFeedbackPage() {
   const [forbidden, setForbidden] = useState(false);
 
   const fetchPage = useCallback<FetchPage<Feedback>>(
-    async (cursor) => {
+    async (cursor, signal) => {
       try {
         const page = await AdminService.adminControllerFeedbackPage(
           undefined,
           cursor,
           state === "all" ? undefined : state,
+          signal,
         );
         setOpen(page.open);
         return page;

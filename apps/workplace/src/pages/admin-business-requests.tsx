@@ -39,12 +39,13 @@ export default function AdminBusinessRequestsPage() {
   const [links, setLinks] = useState<Record<string, AdminInvitation>>({});
 
   const fetchPage = useCallback<FetchPage<BusinessRequest>>(
-    async (cursor) => {
+    async (cursor, signal) => {
       try {
         const page = await AdminService.adminControllerBusinessRequestsPage(
           undefined,
           cursor,
           state === "all" ? undefined : state,
+          signal,
         );
         setWaiting(page.waiting);
         return page;

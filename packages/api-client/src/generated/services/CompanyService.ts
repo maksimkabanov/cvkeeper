@@ -1,15 +1,16 @@
 /* Written by generate-client.mjs: do not edit */
 /* eslint-disable */
-import type { CancelablePromise } from '../../core/CancelablePromise';
-import { OpenAPI } from '../../core/OpenAPI';
 import { request as __request } from '../../core/request';
 export class CompanyService {
     /**
      * The company of the user, if any
+     * @param signal Stops the request
      * @returns any
      * @throws ApiError
      */
-    public static companiesControllerStatus(): CancelablePromise<{
+    public static companiesControllerStatus(
+        signal?: AbortSignal,
+    ): Promise<{
         /**
          * Whether the account has a company or may make one
          */
@@ -26,15 +27,17 @@ export class CompanyService {
             role?: 'OWNER' | 'MANAGER';
         };
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'GET',
             url: '/api/company',
+            signal,
         });
     }
     /**
      * Turn the account into one of a new company
      * The user becomes its owner, and all their profiles belong to it. It cannot be undone.
      * @param requestBody
+     * @param signal Stops the request
      * @returns any
      * @throws ApiError
      */
@@ -46,7 +49,8 @@ export class CompanyService {
              */
             accepted: boolean;
         },
-    ): CancelablePromise<{
+        signal?: AbortSignal,
+    ): Promise<{
         id: string;
         name: string;
         /**
@@ -54,7 +58,7 @@ export class CompanyService {
          */
         role?: 'OWNER' | 'MANAGER';
     }> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'POST',
             url: '/api/company',
             body: requestBody,
@@ -63,11 +67,13 @@ export class CompanyService {
                 404: `Companies are off, or not open to this account`,
                 409: `The account has a company`,
             },
+            signal,
         });
     }
     /**
      * Rename the company
      * @param requestBody
+     * @param signal Stops the request
      * @returns void
      * @throws ApiError
      */
@@ -75,8 +81,9 @@ export class CompanyService {
         requestBody: {
             name: string;
         },
-    ): CancelablePromise<void> {
-        return __request(OpenAPI, {
+        signal?: AbortSignal,
+    ): Promise<void> {
+        return __request({
             method: 'PATCH',
             url: '/api/company',
             body: requestBody,
@@ -85,6 +92,7 @@ export class CompanyService {
                 403: `The user is not its owner`,
                 404: `Companies are off`,
             },
+            signal,
         });
     }
 }

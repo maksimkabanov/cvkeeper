@@ -1,15 +1,16 @@
 /* Written by generate-client.mjs: do not edit */
 /* eslint-disable */
-import type { CancelablePromise } from '../../core/CancelablePromise';
-import { OpenAPI } from '../../core/OpenAPI';
 import { request as __request } from '../../core/request';
 export class RenderTemplatesService {
     /**
      * List the built-in resume templates
+     * @param signal Stops the request
      * @returns any
      * @throws ApiError
      */
-    public static templatesControllerList(): CancelablePromise<Array<{
+    public static templatesControllerList(
+        signal?: AbortSignal,
+    ): Promise<Array<{
         id: string;
         /**
          * Name and description per language
@@ -49,9 +50,10 @@ export class RenderTemplatesService {
             smartPageBreaks?: boolean;
         };
     }>> {
-        return __request(OpenAPI, {
+        return __request({
             method: 'GET',
             url: '/api/render/templates',
+            signal,
         });
     }
 }
