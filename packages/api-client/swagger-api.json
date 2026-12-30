@@ -2000,6 +2000,26 @@
               "default": 50,
               "type": "number"
             }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "Only links whose title of the profile or name of the employee has every word of this text, in any order, case ignored",
+            "schema": {
+              "maxLength": 200,
+              "type": "string"
+            }
+          },
+          {
+            "name": "profileDataId",
+            "required": false,
+            "in": "query",
+            "description": "Only links to this profile",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -2023,6 +2043,47 @@
           }
         ],
         "summary": "List links of the user, the latest change first",
+        "tags": [
+          "resume-links"
+        ]
+      }
+    },
+    "/api/resume-links/of-profiles": {
+      "post": {
+        "description": "For a warning before a change that readers would see at once.",
+        "operationId": "ResumeLinksController_ofProfiles",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SharedProfilesQueryDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SharedProfilesDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid body"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Which of the profiles have links",
         "tags": [
           "resume-links"
         ]
@@ -6548,6 +6609,10 @@
             "type": "boolean",
             "description": "The employee proposes changes that wait for a decision"
           },
+          "isShared": {
+            "type": "boolean",
+            "description": "It has links, of any manager in a company; always false for employees"
+          },
           "name": {
             "type": "string",
             "nullable": true,
@@ -6590,6 +6655,7 @@
           "visibility",
           "employeeAccess",
           "hasRevision",
+          "isShared",
           "name",
           "label",
           "imageUrl",
@@ -8430,6 +8496,58 @@
           "items",
           "nextCursor",
           "blocked"
+        ]
+      },
+      "SharedProfilesQueryDto": {
+        "type": "object",
+        "properties": {
+          "profileIds": {
+            "minItems": 1,
+            "maxItems": 2000,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "profileIds"
+        ]
+      },
+      "SharedProfileDto": {
+        "type": "object",
+        "properties": {
+          "profileDataId": {
+            "type": "string"
+          },
+          "opens": {
+            "type": "boolean",
+            "description": "Readers see it now; false when whoever made its links is stopped from sharing"
+          },
+          "showsLook": {
+            "type": "boolean",
+            "description": "Readers also see the look saved with it"
+          }
+        },
+        "required": [
+          "profileDataId",
+          "opens",
+          "showsLook"
+        ]
+      },
+      "SharedProfilesDto": {
+        "type": "object",
+        "properties": {
+          "profiles": {
+            "description": "Only those of the given profiles that have links",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SharedProfileDto"
+            }
+          }
+        },
+        "required": [
+          "profiles"
         ]
       },
       "UpdateResumeLinkDto": {

@@ -171,6 +171,8 @@ export class ResumeLinksService {
      * A manager of a company gets, changes and closes those of all its profiles.
      * @param cursor `nextCursor` of the previous page; omit for the first page
      * @param limit Most items to return
+     * @param q Only links whose title of the profile or name of the employee has every word of this text, in any order, case ignored
+     * @param profileDataId Only links to this profile
      * @param signal Stops the request
      * @returns any
      * @throws ApiError
@@ -178,6 +180,8 @@ export class ResumeLinksService {
     public static resumeLinksControllerFindPage(
         cursor?: string,
         limit: number = 50,
+        q?: string,
+        profileDataId?: string,
         signal?: AbortSignal,
     ): Promise<{
         items: Array<{
@@ -273,9 +277,51 @@ export class ResumeLinksService {
             query: {
                 'cursor': cursor,
                 'limit': limit,
+                'q': q,
+                'profileDataId': profileDataId,
             },
             errors: {
                 400: `Invalid limit or cursor`,
+            },
+            signal,
+        });
+    }
+    /**
+     * Which of the profiles have links
+     * For a warning before a change that readers would see at once.
+     * @param requestBody
+     * @param signal Stops the request
+     * @returns any
+     * @throws ApiError
+     */
+    public static resumeLinksControllerOfProfiles(
+        requestBody: {
+            profileIds: Array<string>;
+        },
+        signal?: AbortSignal,
+    ): Promise<{
+        /**
+         * Only those of the given profiles that have links
+         */
+        profiles: Array<{
+            profileDataId: string;
+            /**
+             * Readers see it now; false when whoever made its links is stopped from sharing
+             */
+            opens: boolean;
+            /**
+             * Readers also see the look saved with it
+             */
+            showsLook: boolean;
+        }>;
+    }> {
+        return __request({
+            method: 'POST',
+            url: '/api/resume-links/of-profiles',
+            body: requestBody,
+            mediaType: 'application/json',
+            errors: {
+                400: `Invalid body`,
             },
             signal,
         });
