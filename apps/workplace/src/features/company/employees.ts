@@ -6,6 +6,9 @@ const { compare } = new Intl.Collator("en", { numeric: true });
 export const EMPLOYEE_NAME_MAX_LENGTH = 200;
 export const EMPLOYEE_EMAIL_MAX_LENGTH = 254;
 
+/** The key of mutations that a window with a form about employees waits for: it does not close while one runs. */
+export const EMPLOYEE_CHANGE = ["company", "employee-change"];
+
 /** The order the api lists employees in. */
 export const byName = (a: Employee, b: Employee) =>
   compare(a.fullName, b.fullName) || (a.id < b.id ? -1 : 1);

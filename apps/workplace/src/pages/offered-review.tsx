@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { Alert, Anchor, Button, Group, Stack, Text, Textarea, Title } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { ArrowLeft } from "lucide-react";
 import { ProfileDataService, ProfileDraftsService } from "@repo/api-client";
 import { LoadFailed } from "../components/load-failed";
@@ -37,7 +37,6 @@ function OfferedReview({ id }: { id: string }) {
   const navigate = useNavigate();
   const { offerPlans } = usePlanOffer();
   const { tellNameLimit } = useNameLimit();
-  const [busy, setBusy] = useState<"ACCEPTED" | "REJECTED">();
   const [refusing, setRefusing] = useState(false);
   const [comment, setComment] = useState("");
 
@@ -75,20 +74,19 @@ function OfferedReview({ id }: { id: string }) {
     },
   });
 
-  const decide = async (decision: "ACCEPTED" | "REJECTED") => {
-    if (!offered) return;
-    setBusy(decision);
-    try {
-      const { profileId } = await ProfileDraftsService.profileDraftsControllerDecide(id, {
+  const deciding = useMutation({
+    mutationFn: ({ decision, updatedAt }: { decision: "ACCEPTED" | "REJECTED"; updatedAt: string }) =>
+      ProfileDraftsService.profileDraftsControllerDecide(id, {
         decision,
-        updatedAt: offered.updatedAt,
+        updatedAt,
         ...(decision === "REJECTED" && { comment: comment.trim() }),
-      });
+      }),
+    onSuccess: ({ profileId }, { decision }) => {
       const done = decision === "ACCEPTED" ? "accepted" : "refused";
       notifications.show({ color: "green", message: tr(`company.offered.review.${done}`) });
       navigate(profileId ? `/profiles/${profileId}` : "/profiles");
-      return;
-    } catch (error) {
+    },
+    onError: async (error) => {
       const profiles = profileLimitOf(error);
       const names = nameLimitOf(error);
       if (profiles !== undefined) offerPlans("PROFILES", tr("profiles.limitReached", { limit: profiles }));
@@ -98,9 +96,12 @@ function OfferedReview({ id }: { id: string }) {
         await refetch();
         notifications.show({ color: "yellow", message: tr("company.offered.review.changed") });
       } else notifications.show({ color: "red", message: tr("profiles.errorGeneric") });
-    }
-    setBusy(undefined);
-  };
+    },
+  });
+  // Until another page opens
+  const busy = deciding.isPending || deciding.isSuccess ? deciding.variables.decision : undefined;
+  const decide = (decision: "ACCEPTED" | "REJECTED") =>
+    offered && deciding.mutate({ decision, updatedAt: offered.updatedAt });
 
   const body = () => {
     if (loadError === "decided") return <Alert color="gray" title={tr("company.offered.review.nothing")} />;
@@ -125,7 +126,7 @@ function OfferedReview({ id }: { id: string }) {
         {/* Room on the right for the feedback button */}
         <div className="sticky bottom-0 border-t border-border/60 bg-background py-3 pr-12">
           <Group gap="xs">
-            <Button onClick={() => void decide("ACCEPTED")} loading={busy === "ACCEPTED"} disabled={busy !== undefined}>
+            <Button onClick={() => decide("ACCEPTED")} loading={busy === "ACCEPTED"} disabled={busy !== undefined}>
               {tr("company.offered.review.accept")}
             </Button>
             <Button variant="default" onClick={() => setRefusing(true)} disabled={busy !== undefined}>
@@ -156,7 +157,7 @@ function OfferedReview({ id }: { id: string }) {
             <Button variant="default" onClick={() => setRefusing(false)} disabled={busy !== undefined}>
               {tr("company.cancel")}
             </Button>
-            <Button onClick={() => void decide("REJECTED")} loading={busy === "REJECTED"}>
+            <Button onClick={() => decide("REJECTED")} loading={busy === "REJECTED"}>
               {tr("company.offered.review.refuse")}
             </Button>
           </Group>

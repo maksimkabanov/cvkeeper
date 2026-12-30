@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Alert, Button, Group, Stack } from "@mantine/core";
+import { useMutation } from "@tanstack/react-query";
 import { OffersService } from "@repo/api-client";
 import { useProfileT } from "../../profile-data/i18n";
 import { ProfileChooser } from "../profile-chooser";
@@ -18,20 +19,14 @@ export function AddPeople({
 }) {
   const { tr } = useProfileT();
   const [chosen, setChosen] = useState<string[]>([]);
-  const [busy, setBusy] = useState(false);
-  const [problem, setProblem] = useState<string>();
   const added = new Set(offer.people.map(({ profileDataId }) => profileDataId));
 
-  const add = async () => {
-    setBusy(true);
-    setProblem(undefined);
-    const refused = await change(() =>
-      OffersService.offersControllerAddPeople(offer.id, { profileDataIds: chosen }),
-    );
-    setBusy(false);
-    if (refused) setProblem(refused);
-    else onDone();
-  };
+  const { mutate: add, isPending: busy, data: problem } = useMutation({
+    mutationFn: () => change(() => OffersService.offersControllerAddPeople(offer.id, { profileDataIds: chosen })),
+    onSuccess: (refused) => {
+      if (!refused) onDone();
+    },
+  });
 
   return (
     <Stack gap="md">
@@ -41,7 +36,7 @@ export function AddPeople({
         <Button variant="default" onClick={onDone} disabled={busy}>
           {tr("company.cancel")}
         </Button>
-        <Button loading={busy} disabled={chosen.length === 0} onClick={() => void add()}>
+        <Button loading={busy} disabled={chosen.length === 0} onClick={() => add()}>
           {tr("company.offers.addChosen", { count: chosen.length })}
         </Button>
       </Group>

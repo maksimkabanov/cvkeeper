@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Alert, Button, Stack, Text, TextInput } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
+import { useMutation } from "@tanstack/react-query";
 import { CompanyResumesService } from "@repo/api-client";
 import { useProfileT } from "../profile-data/i18n";
 import type { ClientName } from "./use-anonymous-resume";
@@ -26,28 +27,25 @@ export function ClientNames({ names, onSaved }: { names: ClientName[]; onSaved: 
   const [added, setAdded] = useState<ClientName[]>([]);
   const [word, setWord] = useState("");
   const [shownAs, setShownAs] = useState("");
-  const [busy, setBusy] = useState(false);
 
-  const save = async (change: ClientName): Promise<boolean> => {
-    setBusy(true);
-    try {
-      await CompanyResumesService.anonymousResumesControllerSetClientNames({ names: [change] });
-      onSaved();
-      return true;
-    } catch {
-      notifications.show({ color: "red", message: tr("company.names.failed") });
-      return false;
-    } finally {
-      setBusy(false);
-    }
+  const saving = {
+    mutationFn: (change: ClientName) =>
+      CompanyResumesService.anonymousResumesControllerSetClientNames({ names: [change] }),
+    onError: () => notifications.show({ color: "red", message: tr("company.names.failed") }),
   };
-  const add = async (event: FormEvent) => {
+  const { mutate: save, isPending: changing } = useMutation({ ...saving, onSuccess: onSaved });
+  const { mutate: add, isPending: adding } = useMutation({
+    ...saving,
+    onSuccess: (_, change) => {
+      onSaved();
+      setAdded((current) => [...current.filter(({ name }) => name !== change.name), change]);
+      setWord("");
+      setShownAs("");
+    },
+  });
+  const submit = (event: FormEvent) => {
     event.preventDefault();
-    const change = { name: word.trim(), shownAs: shownAs.trim() };
-    if (!(await save(change))) return;
-    setAdded((current) => [...current.filter(({ name }) => name !== change.name), change]);
-    setWord("");
-    setShownAs("");
+    add({ name: word.trim(), shownAs: shownAs.trim() });
   };
   const known = new Set(names.map(({ name }) => name.toLowerCase()));
   const shown = [...names, ...added.filter(({ name }) => !known.has(name.toLowerCase()))];
@@ -65,7 +63,7 @@ export function ClientNames({ names, onSaved }: { names: ClientName[]; onSaved: 
       {shown.map((name) => (
         <NameField key={`${name.name} ${name.shownAs}`} value={name} onSave={save} />
       ))}
-      <form onSubmit={(event) => void add(event)}>
+      <form onSubmit={submit}>
         <Stack gap="xs">
           <Text fw={500} size="sm">
             {tr("company.names.another")}
@@ -87,7 +85,7 @@ export function ClientNames({ names, onSaved }: { names: ClientName[]; onSaved: 
           <Button
             type="submit"
             variant="default"
-            loading={busy}
+            loading={changing || adding}
             disabled={!word.trim() || !shownAs.trim()}
             className="self-start"
           >
@@ -104,13 +102,13 @@ function NameField({
   onSave,
 }: {
   value: ClientName;
-  onSave: (change: ClientName) => Promise<boolean>;
+  onSave: (change: ClientName) => void;
 }) {
   const { tr } = useProfileT();
   const [typed, setTyped] = useState(value.shownAs);
   const save = () => {
     const shownAs = typed.trim();
-    if (shownAs !== value.shownAs) void onSave({ name: value.name, shownAs });
+    if (shownAs !== value.shownAs) onSave({ name: value.name, shownAs });
   };
   return (
     <TextInput

@@ -1,6 +1,6 @@
-import { useState } from "react";
 import { Alert, Button, Text } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
+import { useMutation } from "@tanstack/react-query";
 import { ProfileDraftsService } from "@repo/api-client";
 import { statusOf } from "../profile-data/api";
 import { useProfileT } from "../profile-data/i18n";
@@ -24,28 +24,27 @@ export function OfferedNotice({
   onOutdated: () => void;
 }) {
   const { tr } = useProfileT();
-  const [busy, setBusy] = useState(false);
   const { id, status, comment, updatedAt } = offered;
   const sent = status === "PENDING";
 
-  const act = async () => {
-    setBusy(true);
-    try {
-      const request = sent
+  const { mutate: act, isPending: busy } = useMutation({
+    mutationFn: (withdraws: boolean) =>
+      withdraws
         ? ProfileDraftsService.profileDraftsControllerWithdraw(id, { updatedAt })
-        : ProfileDraftsService.profileDraftsControllerSend(id, { updatedAt });
-      onChanged(await request);
-      notifications.show({ color: "green", message: tr(`company.offered.${sent ? "withdrawn" : "sent"}`) });
-    } catch (error) {
+        : ProfileDraftsService.profileDraftsControllerSend(id, { updatedAt }),
+    onSuccess: (changed, withdraws) => {
+      onChanged(changed);
+      notifications.show({ color: "green", message: tr(`company.offered.${withdraws ? "withdrawn" : "sent"}`) });
+    },
+    onError: (error) => {
       const outdated = statusOf(error) === 409 || statusOf(error) === 404;
       notifications.show({
         color: outdated ? "yellow" : "red",
         message: tr(outdated ? "company.offered.changed" : "profiles.errorGeneric"),
       });
       if (outdated) onOutdated();
-    }
-    setBusy(false);
-  };
+    },
+  });
 
   return (
     <Alert color={COLORS[status]} title={tr(`company.offered.states.${status}`)}>
@@ -61,7 +60,7 @@ export function OfferedNotice({
         variant={sent ? "light" : "filled"}
         loading={busy}
         disabled={disabled || unsaved}
-        onClick={() => void act()}
+        onClick={() => act(sent)}
       >
         {tr(`company.offered.${sent ? "withdraw" : "send"}`)}
       </Button>

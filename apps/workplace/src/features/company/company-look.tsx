@@ -1,5 +1,5 @@
 import { lazy, Suspense, useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button, Group, Loader, Stack, Text, Title } from "@mantine/core";
 import { modals } from "@mantine/modals";
 import { notifications } from "@mantine/notifications";
@@ -28,40 +28,33 @@ export function CompanyLook() {
     queryFn: async (): Promise<ProfileLook | null> => (await CompanyLookService.companyLookControllerFind()).look,
   });
   const [choosing, setChoosing] = useState(false);
-  const [busy, setBusy] = useState(false);
   const choice = (look && lookOfProfile({ look })) ?? preferenceOf("print");
   // Only for the names of what is chosen
   const { chosen } = useLook(choice, () => undefined);
 
-  /** Whether it went well; tells the user in both cases. */
-  const run = async (work: () => Promise<string>) => {
-    setBusy(true);
-    try {
-      notifications.show({ color: "green", message: await work() });
-      return true;
-    } catch {
-      notifications.show({ color: "red", message: tr("company.look.failed") });
-      return false;
-    } finally {
-      setBusy(false);
-    }
-  };
-  const store = (next: ProfileLook | null) =>
-    run(async () => {
-      await CompanyLookService.companyLookControllerSet({ look: next });
+  const onError = () => notifications.show({ color: "red", message: tr("company.look.failed") });
+  const storing = useMutation({
+    mutationFn: (next: ProfileLook | null) => CompanyLookService.companyLookControllerSet({ look: next }),
+    onSuccess: (_, next) => {
       putQueryData<ProfileLook | null>(client, KEY, next);
-      return tr("company.brand.saved");
-    });
+      notifications.show({ color: "green", message: tr("company.brand.saved") });
+    },
+    onError,
+  });
+  const applying = useMutation({
+    mutationFn: () => CompanyLookService.companyLookControllerApply(),
+    onSuccess: ({ profiles }) =>
+      notifications.show({ color: "green", message: tr("profiles.choice.done", { count: profiles }) }),
+    onError,
+  });
+  const busy = storing.isPending || applying.isPending;
+
   const apply = () =>
     modals.openConfirmModal({
       title: tr("company.look.apply"),
       children: <Text size="sm">{tr("company.look.applyText")}</Text>,
       labels: { confirm: tr("company.look.apply"), cancel: tr("company.cancel") },
-      onConfirm: () =>
-        void run(async () => {
-          const { profiles } = await CompanyLookService.companyLookControllerApply();
-          return tr("profiles.choice.done", { count: profiles });
-        }),
+      onConfirm: () => applying.mutate(),
     });
 
   return (
@@ -95,7 +88,7 @@ export function CompanyLook() {
                 <Button variant="default" disabled={busy} onClick={apply}>
                   {tr("company.look.apply")}
                 </Button>
-                <Button variant="subtle" color="red" disabled={busy} onClick={() => void store(null)}>
+                <Button variant="subtle" color="red" disabled={busy} onClick={() => storing.mutate(null)}>
                   {tr("company.look.remove")}
                 </Button>
               </>
@@ -105,7 +98,12 @@ export function CompanyLook() {
       )}
       {choosing && (
         <Suspense>
-          <CompanyLookDialog look={choice} onChoose={store} onClose={() => setChoosing(false)} />
+          <CompanyLookDialog
+            look={choice}
+            busy={storing.isPending}
+            onChoose={(next) => storing.mutate(next, { onSuccess: () => setChoosing(false) })}
+            onClose={() => setChoosing(false)}
+          />
         </Suspense>
       )}
     </Stack>

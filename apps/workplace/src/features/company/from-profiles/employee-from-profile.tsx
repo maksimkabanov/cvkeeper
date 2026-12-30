@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Alert, Button, Center, Group, Loader, Radio, Stack, TextInput } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
-import { useQuery } from "@tanstack/react-query";
+import { useIsMutating, useMutation, useQuery } from "@tanstack/react-query";
 import { EmployeesService } from "@repo/api-client";
 import { usePlanOffer } from "../../plans/offer-context";
 import { limitReachedOf, statusOf } from "../../profile-data/api";
 import { useProfileT } from "../../profile-data/i18n";
 import { Modal } from "../../windows/windows";
-import { EMPLOYEE_EMAIL_MAX_LENGTH, EMPLOYEE_NAME_MAX_LENGTH } from "../employees";
+import { EMPLOYEE_CHANGE, EMPLOYEE_EMAIL_MAX_LENGTH, EMPLOYEE_NAME_MAX_LENGTH } from "../employees";
 import { employeesLike } from "../uploads/same-person";
 import { useCompany, type Employee } from "../use-company";
 import { newEmployeeOf, type InResume } from "./resume-person";
@@ -37,7 +37,7 @@ export function EmployeeFromProfile({ profileId, resume, onClose, onDone, onTake
     gcTime: 0,
   });
   const found = shown ?? data;
-  const [busy, setBusy] = useState(false);
+  const busy = useIsMutating({ mutationKey: EMPLOYEE_CHANGE }) > 0;
 
   const taken = () => {
     notifications.show({ color: "yellow", message: tr("company.fromProfile.taken") });
@@ -65,8 +65,6 @@ export function EmployeeFromProfile({ profileId, resume, onClose, onDone, onTake
         <PersonForm
           profileId={profileId}
           resume={found}
-          busy={busy}
-          onBusy={setBusy}
           onCancel={onClose}
           onTaken={taken}
           onDone={(assigned) => {
@@ -97,16 +95,12 @@ const NEW = "new";
 function PersonForm({
   profileId,
   resume,
-  busy,
-  onBusy,
   onCancel,
   onTaken,
   onDone,
 }: {
   profileId: string;
   resume: InResume;
-  busy: boolean;
-  onBusy: (busy: boolean) => void;
   onCancel: () => void;
   onTaken: () => void;
   onDone: (assigned: Assigned) => void;
@@ -127,48 +121,50 @@ function PersonForm({
   const similar = like(person);
   const fullName = person.fullName.trim();
 
-  const submit = async (event: FormEvent) => {
-    event.preventDefault();
-    if (busy || !chosen) return;
-    onBusy(true);
-    setProblem(undefined);
-    try {
-      const { profiles, updatedAt } = await EmployeesService.employeesControllerAssignProfiles({
+  const { mutate: assign, isPending: busy } = useMutation({
+    mutationKey: EMPLOYEE_CHANGE,
+    mutationFn: (whose: string) =>
+      EmployeesService.employeesControllerAssignProfiles({
         people: [
           {
             profileIds: [profileId],
-            ...(chosen === NEW
+            ...(whose === NEW
               ? { newEmployee: { fullName, email: person.email.trim() || null } }
-              : { employeeId: chosen }),
+              : { employeeId: whose }),
           },
         ],
-      });
-      const [profile] = profiles;
+      }),
+    onMutate: () => setProblem(undefined),
+    onSuccess: async ({ profiles: [profile], updatedAt }) => {
       if (!profile) return onTaken();
       const { employeeId: id, before } = profile;
       const known = (await loadEmployees())?.items ?? employees?.items;
       const employee = { id, fullName: known?.find((one) => one.id === id)?.fullName ?? fullName };
       notifications.show({ color: "green", message: tr("company.fromProfile.done", { name: employee.fullName }) });
       onDone({ employee, before, updatedAt });
-    } catch (error) {
+    },
+    onError: (error, whose) => {
       if (statusOf(error) === 404) return onTaken();
       const limit = limitReachedOf(error, "employees");
       if (limit !== undefined) offerPlans("EMPLOYEES", tr("company.employees.limitReached", { limit }));
       else if (statusOf(error) !== 400) setProblem(tr("profiles.errorGeneric"));
-      else if (chosen === NEW) setProblem(tr("company.employees.invalid"));
+      else if (whose === NEW) setProblem(tr("company.employees.invalid"));
       else {
         // Deleted in the meantime
         void loadEmployees();
         setChosen(NEW);
         setProblem(tr("company.employees.gone"));
       }
-    } finally {
-      onBusy(false);
-    }
+    },
+  });
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    if (!busy && chosen) assign(chosen);
   };
 
   return (
-    <form onSubmit={(event) => void submit(event)}>
+    <form onSubmit={submit}>
       <Stack gap="sm">
         {similar.length > 0 && (
           <Radio.Group

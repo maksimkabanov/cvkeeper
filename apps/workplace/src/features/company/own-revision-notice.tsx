@@ -1,7 +1,7 @@
-import { useState } from "react";
 import { Alert, Button, Group, Text } from "@mantine/core";
 import { modals } from "@mantine/modals";
 import { notifications } from "@mantine/notifications";
+import { useMutation } from "@tanstack/react-query";
 import { RevisionsService } from "@repo/api-client";
 import { useProfileT } from "../profile-data/i18n";
 import type { JsonResume } from "../profile-data/model/types";
@@ -24,19 +24,13 @@ export function OwnRevisionNotice({
   onContinue: (content: JsonResume) => void;
 }) {
   const { tr } = useProfileT();
-  const [busy, setBusy] = useState(false);
 
-  const withdraw = async () => {
-    setBusy(true);
-    try {
-      await RevisionsService.revisionsControllerWithdraw(profileId);
-    } catch {
-      // Decided meanwhile, or no answer: what is there now tells
-      notifications.show({ color: "yellow", message: tr("company.propose.withdrawFailed") });
-    }
-    setBusy(false);
-    onWithdrawn();
-  };
+  const { mutate: withdraw, isPending: busy } = useMutation({
+    mutationFn: () => RevisionsService.revisionsControllerWithdraw(profileId),
+    // Decided meanwhile, or no answer: what is there now tells
+    onError: () => notifications.show({ color: "yellow", message: tr("company.propose.withdrawFailed") }),
+    onSettled: onWithdrawn,
+  });
 
   if (revision?.status === "PENDING") {
     return (
@@ -54,7 +48,7 @@ export function OwnRevisionNotice({
               children: <Text size="sm">{tr("company.propose.withdrawText")}</Text>,
               labels: { confirm: tr("company.propose.withdraw"), cancel: tr("company.cancel") },
               confirmProps: { color: "red" },
-              onConfirm: () => void withdraw(),
+              onConfirm: () => withdraw(),
             })
           }
         >
@@ -72,7 +66,7 @@ export function OwnRevisionNotice({
           <Button size="xs" variant="light" disabled={disabled || busy} onClick={() => onContinue(refused)}>
             {tr("company.propose.continue")}
           </Button>
-          <Button size="xs" variant="default" loading={busy} disabled={disabled} onClick={() => void withdraw()}>
+          <Button size="xs" variant="default" loading={busy} disabled={disabled} onClick={() => withdraw()}>
             {tr("company.propose.forget")}
           </Button>
         </Group>

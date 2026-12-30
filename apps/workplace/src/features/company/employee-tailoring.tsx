@@ -1,11 +1,12 @@
 import { useState } from "react";
 import { Button, Group, NumberInput, Stack, Text } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useIsMutating, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { EmployeesService } from "@repo/api-client";
 import { useProfileT } from "../profile-data/i18n";
 import { putQueryData } from "../queries/query-changes";
 import { Modal } from "../windows/windows";
+import { EMPLOYEE_CHANGE } from "./employees";
 
 type EmployeeTailoring = Awaited<ReturnType<typeof EmployeesService.employeesControllerTailoring>>;
 
@@ -30,7 +31,7 @@ export function EmployeeTailoringSetting(props: {
 }) {
   const { tr } = useProfileT();
   const [opened, setOpened] = useState(false);
-  const [busy, setBusy] = useState(false);
+  const busy = useIsMutating({ mutationKey: EMPLOYEE_CHANGE }) > 0;
   const { available, perEmployee, together } = props.tailoring;
   const summary = perEmployee === 0 ? "off" : available ? "on" : "sleeps";
   return (
@@ -41,7 +42,7 @@ export function EmployeeTailoringSetting(props: {
         withCloseButton={!busy}
         title={tr("company.employeeTailoring.title")}
       >
-        <TailoringForm {...props} busy={busy} onBusy={setBusy} onClose={() => setOpened(false)} />
+        <TailoringForm {...props} onClose={() => setOpened(false)} />
       </Modal>
       <button
         type="button"
@@ -59,36 +60,31 @@ export function EmployeeTailoringSetting(props: {
 function TailoringForm({
   tailoring: { available, perEmployee, together },
   onChanged,
-  busy,
-  onBusy,
   onClose,
 }: {
   tailoring: EmployeeTailoring;
   onChanged: (tailoring: EmployeeTailoring) => void;
-  busy: boolean;
-  onBusy: (busy: boolean) => void;
   onClose: () => void;
 }) {
   const { tr } = useProfileT();
   const [value, setValue] = useState<number | string>(perEmployee);
 
-  const save = async () => {
-    onBusy(true);
-    try {
-      onChanged(await EmployeesService.employeesControllerSetTailoring({ perEmployee: Number(value) }));
+  const { mutate: save, isPending: busy } = useMutation({
+    mutationKey: EMPLOYEE_CHANGE,
+    mutationFn: () => EmployeesService.employeesControllerSetTailoring({ perEmployee: Number(value) }),
+    onSuccess: (changed) => {
+      onChanged(changed);
       notifications.show({ color: "green", message: tr("company.employeeTailoring.settingSaved") });
       onClose();
-    } catch {
-      notifications.show({ color: "red", message: tr("profiles.errorGeneric") });
-    }
-    onBusy(false);
-  };
+    },
+    onError: () => notifications.show({ color: "red", message: tr("profiles.errorGeneric") }),
+  });
 
   return (
     <form
       onSubmit={(event) => {
         event.preventDefault();
-        if (value !== "" && !busy) void save();
+        if (value !== "" && !busy) save();
       }}
     >
       <Stack gap="md">

@@ -1,5 +1,5 @@
 import { type FormEvent, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { Alert, Button, Group, Input, Loader, Stack, Switch, Text, TextInput, Title } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { ImageUp, Trash2 } from "lucide-react";
@@ -42,37 +42,34 @@ function Fields({ initial, companyName }: { initial: Brand; companyName: string 
   const { reloadNamedBrand } = useCompany();
   const [saved, setSaved] = useState(initial);
   const [brand, setBrand] = useState(initial);
-  const [busy, setBusy] = useState(false);
-  const [problem, setProblem] = useState<"logoFailed" | "saveFailed">();
   const change = (values: Partial<Brand>) => setBrand((current) => ({ ...current, ...values }));
   const dirty = JSON.stringify(brand) !== JSON.stringify(saved);
 
-  const pick = async (file: File) => {
-    setProblem(undefined);
-    try {
-      change({ logo: await logoToDataUrl(file) });
-    } catch {
-      setProblem("logoFailed");
-    }
-  };
-  const submit = async (event: FormEvent) => {
-    event.preventDefault();
-    setBusy(true);
-    setProblem(undefined);
-    try {
-      await CompanyResumesService.anonymousResumesControllerSetBrand(brand);
-      setSaved(brand);
+  const [problem, setProblem] = useState<"logoFailed" | "saveFailed">();
+  const { mutate: pick } = useMutation({
+    mutationFn: logoToDataUrl,
+    onMutate: () => setProblem(undefined),
+    onSuccess: (logo) => change({ logo }),
+    onError: () => setProblem("logoFailed"),
+  });
+  const { mutate: save, isPending: busy } = useMutation({
+    mutationFn: (sent: Brand) => CompanyResumesService.anonymousResumesControllerSetBrand(sent),
+    onMutate: () => setProblem(undefined),
+    onSuccess: (_, sent) => {
+      setSaved(sent);
       reloadNamedBrand();
       notifications.show({ color: "green", message: tr("company.brand.saved") });
-    } catch {
-      setProblem("saveFailed");
-    } finally {
-      setBusy(false);
-    }
+    },
+    onError: () => setProblem("saveFailed"),
+  });
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    save(brand);
   };
 
   return (
-    <form onSubmit={(event) => void submit(event)}>
+    <form onSubmit={submit}>
       <Stack gap="sm">
         <Input.Wrapper label={tr("company.brand.logo")} labelElement="div">
           <Group gap="sm" mt={4}>
@@ -82,7 +79,7 @@ function Fields({ initial, companyName }: { initial: Brand; companyName: string 
                 <img src={brand.logo} alt={companyName} className="block max-h-14 max-w-60" />
               </div>
             )}
-            <PickFile accept={LOGO_ACCEPT} onPick={(file) => void pick(file)}>
+            <PickFile accept={LOGO_ACCEPT} onPick={(file) => pick(file)}>
               {(props) => (
                 <Button {...props} variant="default" leftSection={<ImageUp size={16} />}>
                   {tr(brand.logo ? "company.brand.replace" : "company.brand.upload")}

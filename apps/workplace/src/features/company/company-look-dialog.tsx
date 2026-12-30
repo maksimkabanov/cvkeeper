@@ -15,8 +15,10 @@ import { ModalRoot } from "../windows/windows";
 type Props = {
   /** What the choice starts from. */
   look: PrintChoice;
-  /** Whether it was stored: else the dialog stays open with what was chosen. */
-  onChoose: (look: ProfileLook) => Promise<boolean>;
+  /** The choice is being stored. */
+  busy: boolean;
+  /** Stores it and closes the dialog, which stays open with what was chosen when that fails. */
+  onChoose: (look: ProfileLook) => void;
   onClose: () => void;
 };
 
@@ -31,7 +33,7 @@ export function CompanyLookDialog(props: Props) {
   );
 }
 
-function LookForm({ look: initial, onChoose, onClose }: Props) {
+function LookForm({ look: initial, busy, onChoose }: Props) {
   const { tr } = useProfileT();
   const [choice, setChoice] = useState(initial);
   const look = useLook(choice, setChoice);
@@ -40,15 +42,7 @@ function LookForm({ look: initial, onChoose, onClose }: Props) {
   useEffect(() => {
     if (!failed) sampleResume().then((resume) => setSample(resume as JsonResume), () => setFailed(true));
   }, [failed]);
-  const [busy, setBusy] = useState(false);
   const { chosen } = look;
-
-  const choose = async () => {
-    if (!chosen) return;
-    setBusy(true);
-    if (await onChoose(chosen.request)) onClose();
-    else setBusy(false);
-  };
 
   return (
     // See `LookPanes` for what scrolls
@@ -58,7 +52,7 @@ function LookForm({ look: initial, onChoose, onClose }: Props) {
           {tr("company.look.title")}
         </ModalTitle>
         <Group gap="xs" wrap="nowrap" className="shrink-0">
-          <Button disabled={!chosen} loading={busy} onClick={() => void choose()}>
+          <Button disabled={!chosen} loading={busy} onClick={() => chosen && onChoose(chosen.request)}>
             {tr("share.useLook")}
           </Button>
           <ModalCloseButton aria-label={tr("share.close")} />
