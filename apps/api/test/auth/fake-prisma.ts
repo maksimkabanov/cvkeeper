@@ -213,6 +213,14 @@ export function createFakePrisma() {
   /** At most one for a person: `groupBy` adds nothing up. */
   const profiles = table((data) => ({ id: id('profile'), ...data }));
 
+  const refreshTokens = table((data) => ({
+    id: id('token'),
+    revokedAt: null,
+    persistent: false,
+    createdAt: now(),
+    ...data,
+  }));
+
   const fake = {
     account: table(
       (data) => ({
@@ -254,13 +262,20 @@ export function createFakePrisma() {
       createdAt: now(),
       ...data,
     })),
-    refreshToken: table((data) => ({
-      id: id('token'),
-      revokedAt: null,
-      persistent: false,
-      createdAt: now(),
-      ...data,
-    })),
+    refreshToken: {
+      ...refreshTokens,
+      /** The last token of each user. */
+      groupBy: async ({ where }: { where: Record<string, unknown> }) => {
+        const last = new Map<unknown, unknown>();
+        const orderBy = { createdAt: 'asc' as const };
+        const found = await refreshTokens.findMany({ where, orderBy });
+        for (const row of found) last.set(row.userId, row.createdAt);
+        return [...last].map(([userId, createdAt]) => ({
+          userId,
+          _max: { createdAt },
+        }));
+      },
+    },
     unconfirmedAccounts: table(
       (data) => ({ id: id('day'), count: 0, ...data }),
       ['day'],

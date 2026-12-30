@@ -126,17 +126,16 @@ export class StepsService {
           emailVerified: true,
         },
       }),
-      // Every use of a session makes a new token
-      this.prisma.refreshToken.findMany({
+      // Every use of a session makes a new token, so there are many of one user
+      this.prisma.refreshToken.groupBy({
+        by: ['userId'],
         where: { createdAt: { gte: new Date(start.getTime() + WEEK_MS) } },
-        select: { userId: true, createdAt: true },
+        _max: { createdAt: true },
       }),
     ]);
-    const lastSeen = new Map<string, number>();
-    for (const { userId, createdAt } of sessions) {
-      const seen = lastSeen.get(userId) ?? 0;
-      lastSeen.set(userId, Math.max(seen, createdAt.getTime()));
-    }
+    const lastSeen = new Map(
+      sessions.map(({ userId, _max }) => [userId, _max.createdAt?.getTime()]),
+    );
     return accounts.map((account) => ({
       ...account,
       returned:

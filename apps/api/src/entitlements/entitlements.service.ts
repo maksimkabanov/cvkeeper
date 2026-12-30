@@ -25,6 +25,7 @@ import {
   employeesCounter,
   endOf,
   giveBackUse,
+  lockAllCounters,
   lockCounters,
   periodsOf,
   refusalBy,
@@ -591,15 +592,16 @@ export class Entitlements {
         where: { organization: { limitsId: membership?.limitsId ?? limitsId } },
         select: { id: true },
       });
-      const ids = new Set([limitsId, membership?.limitsId ?? limitsId]);
-      for (const id of [
+      const ids = [...new Set([limitsId, membership?.limitsId ?? limitsId])];
+      const counters = [
         ...ids,
-        ...[...ids].map(employeesCounter),
-        ...employees.map((employee) => employeeCounter(employee.id)),
-      ]) {
-        await lockCounters(tx, id);
-        await tx.usageCounter.deleteMany({ where: { userId: id } });
-      }
+        ...ids.map(employeesCounter),
+        ...employees.map(({ id }) => employeeCounter(id)),
+      ];
+      await lockAllCounters(tx, counters);
+      await tx.usageCounter.deleteMany({
+        where: { userId: { in: counters } },
+      });
     });
   }
 
