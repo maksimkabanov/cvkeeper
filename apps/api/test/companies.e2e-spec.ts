@@ -614,6 +614,59 @@ describe('companies (e2e)', () => {
       });
     });
 
+    describe('in pages', () => {
+      const page = async (owner: Person, query: Record<string, string>) => {
+        const path = `${EMPLOYEES}?${new URLSearchParams(query).toString()}`;
+        const { body } = await owner.send('get', path).expect(200);
+        const { items, nextCursor } = body as EmployeeListDto;
+        return { names: items.map(({ fullName }) => fullName), nextCursor };
+      };
+
+      it('give everybody once, namesakes too, in the order of names', async () => {
+        const owner = await newOwner();
+        const all = ['Ada 9', 'ada 10', 'Ann', 'Ann', 'Ann', 'Émile', 'Zoe'];
+        for (const name of [...all].reverse()) await add(owner, name);
+
+        const seen: string[] = [];
+        let cursor: string | null = null;
+        do {
+          const next: Awaited<ReturnType<typeof page>> = await page(owner, {
+            limit: '2',
+            ...(cursor && { cursor }),
+          });
+          expect(next.names.length).toBeLessThanOrEqual(2);
+          seen.push(...next.names);
+          cursor = next.nextCursor;
+        } while (cursor);
+        expect(seen).toEqual(all);
+      });
+
+      it.each([
+        ['accents and case', 'jose', ['José Pérez']],
+        ['words in any order', 'perez jos', ['José Pérez']],
+        ['composed letters', 'йОж', ['Сергей Йожиков']],
+        ['the email', 'zoe@acme', ['Zoe']],
+        ['signs of a pattern', '%', []],
+        ['nothing', ' ', ['José Pérez', 'Zoe', 'Сергей Йожиков']],
+      ])('are searched by %s', async (_case, q, names) => {
+        const owner = await newOwner();
+        await add(owner, 'José Pérez');
+        await add(owner, 'Сергей Йожиков');
+        await owner
+          .send('post', EMPLOYEES, { fullName: 'Zoe', email: 'zoe@acme.co' })
+          .expect(201);
+        expect((await page(owner, { q, limit: '10' })).names).toEqual(names);
+      });
+
+      it.each(['x', Buffer.from('["a"]').toString('base64url')])(
+        'refuse the cursor %s',
+        async (cursor) => {
+          const owner = await newOwner();
+          await owner.send('get', `${EMPLOYEES}?cursor=${cursor}`).expect(400);
+        },
+      );
+    });
+
     it.each([
       ['no name', {}],
       ['a blank name', { fullName: ' ' }],

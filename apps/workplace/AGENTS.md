@@ -69,6 +69,8 @@ holds only what is easy to break without noticing; how a feature works is in the
 - Lists of api records use `useInfiniteList` and `LoadMore`; its key names all that `fetchPage` depends on.
   What is asked while the user types passes the `signal` of the query on: every method of the API client takes one last. Their items are summaries: load the whole record by id where
   it is needed, and after a change update the shown items with `update` instead of loading the list again.
+- A record is chosen in a dropdown with `PagedSelect` (`features/lists`), which asks the server for pages and lets it search.
+  Nothing new may count on having a whole list: names, counts and matches of records come from the api.
 
 - Ordinary users must not notice that admin pages exist, and nothing they download may name an address or a text of them.
   All of it is in lazy chunks only an admin downloads (`useAuth().isAdmin`): the switch in the shell

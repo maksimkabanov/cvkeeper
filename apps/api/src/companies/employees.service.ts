@@ -15,15 +15,22 @@ import {
 } from '../access/membership';
 import { Entitlements } from '../entitlements/entitlements.service';
 import { ManagerRole, type Prisma } from '../generated/client';
+import { PAGE_LIMIT_DEFAULT } from '../pagination/pagination';
 import { lockProfiles, SAVE_WAIT } from '../profile-data/lock-profiles';
 import { PrismaService } from '../prisma.service';
 import { lockUser, UsersService } from '../users/users.service';
+import {
+  decodePosition,
+  employeesQuery,
+  encodePosition,
+} from './employee-page';
 import {
   AddedEmployeesDto,
   AssignedProfilesDto,
   CreateEmployeeDto,
   EmployeeDto,
   EmployeeListDto,
+  EmployeeQueryDto,
   EmployeeTailoringDto,
   PersonOfProfilesDto,
   ProfileWithoutEmployeeDto,
@@ -52,9 +59,6 @@ const toDto = ({ _count, user, ...employee }: ShownEmployee): EmployeeDto => ({
 const notFound = (id: string) =>
   new NotFoundException(`Employee with ID ${id} not found`);
 
-/** The order of names everywhere, see the collation `natural_order`. */
-const byName = new Intl.Collator('en', { numeric: true });
-
 /** The people a company keeps profiles of. Only its managers come here. */
 @Injectable()
 export class EmployeesService {
@@ -64,22 +68,25 @@ export class EmployeesService {
     private readonly entitlements: Entitlements,
   ) {}
 
-  async list(userId: string): Promise<EmployeeListDto> {
+  async findPage(
+    userId: string,
+    { limit: size = PAGE_LIMIT_DEFAULT, cursor, q = '' }: EmployeeQueryDto,
+  ): Promise<EmployeeListDto> {
+    const after = cursor === undefined ? undefined : decodePosition(cursor);
     const organizationId = await managedBy(this.prisma, userId);
-    const [employees, { limit }] = await Promise.all([
-      this.prisma.employee.findMany({
-        where: { organizationId },
-        select: SHOWN,
-      }),
+    const [rows, { limit }] = await Promise.all([
+      this.prisma.$queryRaw<EmployeeDto[]>(
+        // One row more tells whether there is a next page
+        employeesQuery(organizationId, q, after, size + 1),
+      ),
       this.entitlements.employeesOf(organizationId),
     ]);
+    const items = rows.slice(0, size);
+    const last = items.at(-1);
     return {
-      items: employees
-        .map(toDto)
-        .sort(
-          (a, b) =>
-            byName.compare(a.fullName, b.fullName) || (a.id < b.id ? -1 : 1),
-        ),
+      items,
+      nextCursor:
+        rows.length > items.length && last ? encodePosition(last) : null,
       limit,
     };
   }

@@ -3,7 +3,7 @@ import type { CompanyResumesService, CompanyService, EmployeesService } from "@r
 
 export type CompanyStatus = Awaited<ReturnType<typeof CompanyService.companiesControllerStatus>>;
 export type Company = NonNullable<CompanyStatus["company"]>;
-export type EmployeeList = Awaited<ReturnType<typeof EmployeesService.employeesControllerList>>;
+export type EmployeeList = Awaited<ReturnType<typeof EmployeesService.employeesControllerFindPage>>;
 /** The company as it stands above a resume that names the person. */
 export type NamedBrand = Awaited<
   ReturnType<typeof CompanyResumesService.anonymousResumesControllerNamedBrand>

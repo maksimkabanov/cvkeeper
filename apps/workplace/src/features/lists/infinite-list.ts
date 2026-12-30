@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef } from "react";
-import { type InfiniteData, type QueryKey, useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
+import { type InfiniteData, keepPreviousData, type QueryKey, useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import { putQueryData } from "../queries/query-changes";
 
 /** A page of a paged list endpoint of the api. */
@@ -27,9 +27,14 @@ const itemsOf = <T extends { id: string }>(data: InfiniteData<Page<T>> | undefin
  * A list read page by page from the api, for infinite scroll: the first page
  * loads at once and again whenever `queryKey` changes, the next ones on
  * `loadMore`. The key names all that `fetchPage` depends on; without
- * `fetchPage` nothing is asked for.
+ * `fetchPage` nothing is asked for. With `keepsShown` the items of the last key
+ * stay until those of the new one come.
  */
-export function useInfiniteList<T extends { id: string }>(queryKey: QueryKey, fetchPage: FetchPage<T> | undefined) {
+export function useInfiniteList<T extends { id: string }>(
+  queryKey: QueryKey,
+  fetchPage: FetchPage<T> | undefined,
+  { keepsShown = false } = {},
+) {
   const client = useQueryClient();
   const { data, hasNextPage, isFetching, isError, fetchNextPage, refetch } = useInfiniteQuery({
     queryKey,
@@ -39,6 +44,7 @@ export function useInfiniteList<T extends { id: string }>(queryKey: QueryKey, fe
     getNextPageParam: (last) => last.nextCursor ?? undefined,
     // Another visit starts with the first page: all of the pages would be loaded again, and what is shown would jump
     gcTime: 0,
+    ...(keepsShown && { placeholderData: keepPreviousData<InfiniteData<Page<T>, string | undefined>> }),
   });
   const items = useMemo(() => itemsOf(data), [data]);
 

@@ -8,12 +8,13 @@ import { CompanyProvider } from "./company-provider";
 import { type Employee, type EmployeeList, useCompany } from "./use-company";
 
 const status = vi.spyOn(CompanyService, "companiesControllerStatus");
-const employees = vi.spyOn(EmployeesService, "employeesControllerList");
+const employees = vi.spyOn(EmployeesService, "employeesControllerFindPage");
 const brand = vi.spyOn(CompanyResumesService, "anonymousResumesControllerNamedBrand");
 
 const company = { id: "c", name: "Acme", role: "OWNER" as const };
 const listOf = (...names: string[]): EmployeeList => ({
   items: names.map((fullName) => ({ id: fullName, fullName }) as Employee),
+  nextCursor: null,
   limit: 25,
 });
 const as = <T,>(answer: unknown) => answer as T;

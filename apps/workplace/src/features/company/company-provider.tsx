@@ -3,6 +3,7 @@ import { keepPreviousData, queryOptions, useQuery, useQueryClient } from "@tanst
 import { CompanyResumesService, CompanyService, EmployeesService } from "@repo/api-client";
 import { useAuth } from "../../components/auth-guard";
 import { fetchAnew, putQueryData } from "../queries/query-changes";
+import { mergePage } from "../lists/infinite-list";
 import { byName } from "./employees";
 import {
   accessOf,
@@ -22,7 +23,14 @@ const statusQuery = queryOptions({
 
 const employeesQuery = queryOptions({
   queryKey: ["company", "employees"],
-  queryFn: (): Promise<EmployeeList> => EmployeesService.employeesControllerList(),
+  queryFn: async ({ signal }): Promise<EmployeeList> => {
+    let list = await EmployeesService.employeesControllerFindPage(100, undefined, undefined, signal);
+    while (list.nextCursor) {
+      const next = await EmployeesService.employeesControllerFindPage(100, list.nextCursor, undefined, signal);
+      list = { ...next, items: mergePage(list.items, next.items) };
+    }
+    return list;
+  },
 });
 
 /** Anew for another name of the company, as a resume without a logo shows it. A query has no undefined: null is no brand. */
