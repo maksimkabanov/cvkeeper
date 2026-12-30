@@ -5630,6 +5630,121 @@
         ]
       }
     },
+    "/api/my-data/profiles": {
+      "get": {
+        "operationId": "MyDataController_profiles",
+        "parameters": [
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "`nextCursor` of the previous page; omit for the first page",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyProfilesDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "A page of the profiles the user sees, whole",
+        "tags": [
+          "my-data"
+        ]
+      }
+    },
+    "/api/my-data/offered-profiles": {
+      "get": {
+        "description": "Those the user sees in `/api/profile-drafts`.",
+        "operationId": "MyDataController_offeredProfiles",
+        "parameters": [
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "`nextCursor` of the previous page; omit for the first page",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyOfferedProfilesDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "A page of the new profiles offered to the company, whole",
+        "tags": [
+          "my-data"
+        ]
+      }
+    },
+    "/api/my-data/vacancies": {
+      "get": {
+        "operationId": "MyDataController_vacancies",
+        "parameters": [
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "`nextCursor` of the previous page; omit for the first page",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyVacanciesDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "A page of the vacancies of the user, with texts",
+        "tags": [
+          "my-data"
+        ]
+      }
+    },
     "/api/client-errors": {
       "post": {
         "description": "Sent on only when error reports are on. The message is passed on only when it is known to hold no data of a user.",
@@ -11814,6 +11929,148 @@
           "letters",
           "more",
           "text"
+        ]
+      },
+      "MyProfileDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "project": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "content": {
+            "$ref": "#/components/schemas/JsonResumeDto"
+          }
+        },
+        "required": [
+          "title",
+          "project",
+          "createdAt",
+          "updatedAt",
+          "content"
+        ]
+      },
+      "MyProfilesDto": {
+        "type": "object",
+        "properties": {
+          "nextCursor": {
+            "type": "string",
+            "nullable": true,
+            "description": "Pass as `cursor` for the next page; null on the last one"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MyProfileDto"
+            }
+          }
+        },
+        "required": [
+          "nextCursor",
+          "items"
+        ]
+      },
+      "MyOfferedProfileDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "project": {
+            "type": "string"
+          },
+          "comment": {
+            "type": "string",
+            "description": "Why the company refused it; may be empty"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "content": {
+            "$ref": "#/components/schemas/JsonResumeDto"
+          }
+        },
+        "required": [
+          "title",
+          "project",
+          "comment",
+          "updatedAt",
+          "content"
+        ]
+      },
+      "MyOfferedProfilesDto": {
+        "type": "object",
+        "properties": {
+          "nextCursor": {
+            "type": "string",
+            "nullable": true,
+            "description": "Pass as `cursor` for the next page; null on the last one"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MyOfferedProfileDto"
+            }
+          }
+        },
+        "required": [
+          "nextCursor",
+          "items"
+        ]
+      },
+      "MyVacancyDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "company": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "title",
+          "company",
+          "text",
+          "createdAt"
+        ]
+      },
+      "MyVacanciesDto": {
+        "type": "object",
+        "properties": {
+          "nextCursor": {
+            "type": "string",
+            "nullable": true,
+            "description": "Pass as `cursor` for the next page; null on the last one"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MyVacancyDto"
+            }
+          }
+        },
+        "required": [
+          "nextCursor",
+          "items"
         ]
       },
       "ClientStackFrameDto": {

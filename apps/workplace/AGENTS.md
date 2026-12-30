@@ -86,7 +86,8 @@ holds only what is easy to break without noticing; how a feature works is in the
 - JSON of a profile (import, export, the editor behind `</>`, files of a company) is such a tool, as most people do not know the
   format: `features/profile-json`, reached only through `useJsonTools`, which is undefined for the others. Do not name JSON in
   what they see. Everybody has "Download my data" on the account page (`features/account/my-data.ts`), which the privacy
-  policy and the terms promise.
+  policy and the terms promise. It reads whole records page by page from `src/my-data` of `api`, never one by one: a manager
+  gets every profile of the company.
 - Chunks are named by their hash alone (`vite.config.ts`): the main bundle lists them, and a name would tell what is inside.
 - The feedback button (`features/feedback`) sits over the bottom right corner of every page: keep controls out of it (the
   sticky bar of `profile-replace.tsx` leaves it room). `feedbackPageOf` sends the page without ids and without anything
