@@ -274,6 +274,8 @@ holds only what is easy to break without noticing; how a feature works is in the
 - Entries go from one document into another only through `model/pick.ts`: `offersOf` tells what is missing, `addPicked` copies what was
   chosen, keeps projects at their job and says what found no room. The same entry is known by its name and date (`IDENTITY`): a new
   section needs a line there.
+- "From my experience" of the editor (`from-experience.tsx`) copies into the resume and never back, and ticks nothing. It is for resumes
+  of one's own (`owns`) in personal accounts (`useHasSkills`).
 - New entries may be ticked beforehand. What is missing in an entry that is there never is: it often says the same in other words.
 
 ## Tailoring to a vacancy

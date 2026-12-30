@@ -5,7 +5,7 @@ for a vacancy. A chat with an AI does not keep this history ready for the next v
 
 ## Decided
 
-Agreed on 2026-12-29. Each step below still needs a plan of its own before it is built.
+Agreed on 2026-12-29. Steps 2 and 3 below still need a plan of their own before they are built.
 
 - **It is edited as a profile, but it is no resume:** it has no template, PDF or links, and only the form, no page.
 - **It is a table of its own in `api`** (`src/experience`), not a marked profile: every list, limit, link, print and search of
@@ -43,8 +43,7 @@ nothing is added before the person confirms it.
 
 Each is useful without the next one.
 
-1. The history, its place in the menu, and "From my experience" in the editor. The history and its place in the
-   menu are ready; the button in the editor is next.
+1. The history, its place in the menu, and "From my experience" in the editor. **Built** (2026-12-30).
 2. Picking a resume for a vacancy.
 3. Telling it freely.
 
