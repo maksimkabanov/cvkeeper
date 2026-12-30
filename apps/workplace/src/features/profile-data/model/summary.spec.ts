@@ -10,6 +10,7 @@ const record = (content: object): ProfileData =>
     content,
     visibility: "INTERNAL",
     employeeAccess: "READ",
+    employee: { id: "e-1", fullName: "Ada Lovelace" },
     createdById: "user-1",
     createdAt: "2026-01-01T00:00:00.000Z",
     updatedAt: "2026-01-02T00:00:00.000Z",
@@ -32,7 +33,7 @@ describe("summaryOf", () => {
       project: "Acme",
       createdAt: "2026-01-01T00:00:00.000Z",
       updatedAt: "2026-01-02T00:00:00.000Z",
-      employee: null,
+      employee: { id: "e-1", fullName: "Ada Lovelace" },
       visibility: "INTERNAL",
       employeeAccess: "READ",
       hasRevision: false,
@@ -44,13 +45,6 @@ describe("summaryOf", () => {
       workName: "Acme",
     });
     expect(summary).not.toHaveProperty("content");
-  });
-
-  it("names the employee of the record", () => {
-    const ada = { id: "e-1", fullName: "Ada Lovelace" };
-    const known = [{ id: "e-2", fullName: "Zoe" }, ada];
-    expect(summaryOf({ ...record({}), employeeId: "e-1" }, known).employee).toEqual(ada);
-    expect(summaryOf({ ...record({}), employeeId: "e-3" }, known).employee).toBeNull();
   });
 
   it("has nulls for an empty document", () => {

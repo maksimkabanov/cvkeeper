@@ -205,6 +205,15 @@ export class DuplicateProfileDataDto extends PickType(UpdateProfileDataDto, [
   'project',
 ] as const) {}
 
+/** Whose resume a record of a company is. */
+export class ProfileEmployeeDto {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  fullName: string;
+}
+
 /** A record as its user gets it. */
 export class ProfileDataDto extends OmitType(ProfileData, ['look'] as const) {
   @ApiProperty({
@@ -213,4 +222,11 @@ export class ProfileDataDto extends OmitType(ProfileData, ['look'] as const) {
     description: 'What the resume looks like; null until a look is saved',
   })
   look: ResumeLookDto | null;
+
+  @ApiProperty({
+    type: () => ProfileEmployeeDto,
+    nullable: true,
+    description: 'Whose resume it is, in a company; null when nobody is chosen',
+  })
+  employee: ProfileEmployeeDto | null;
 }

@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
+import { useQueryClient } from "@tanstack/react-query";
 import { ProfileDataService } from "@repo/api-client";
 import { useAuth } from "../../components/auth-guard";
 import { EmployeeSelect } from "../company/employee-select";
 import { namesakeOf } from "../company/employees";
+import { employeeQuery, useHasEmployees } from "../company/employee-queries";
 import { useCompany } from "../company/use-company";
 import { useNameLimit } from "../name-limit/name-limit-context";
 import { nameLimitOf, profileLimitOf } from "../profile-data/api";
@@ -41,6 +43,8 @@ export function useAddingProfiles({
   const { offerPlans } = usePlanOffer();
   const { tellNameLimit } = useNameLimit();
   const { manages, mayEdit, employees } = useCompany();
+  const hasEmployees = useHasEmployees();
+  const client = useQueryClient();
   const jsonTools = useJsonTools();
   const showReport = useImportReport();
 
@@ -93,7 +97,7 @@ export function useAddingProfiles({
 
   const pdf = usePdfImport({
     suggestedTitle: titleFor(ofPdf),
-    employeeField: employees && employees.items.length > 0 && (
+    employeeField: hasEmployees && (
       <EmployeeSelect
         label={tr("company.employee")}
         description={tr("company.employees.fromResume")}
@@ -144,8 +148,12 @@ export function useAddingProfiles({
       employeeId: chosen,
     });
     if (!names) return;
-    const employee = employees?.items.find(({ id }) => id === names.employeeId);
-    await create(names, employee && { basics: { name: employee.fullName } });
+    // The dialog knows them already when they were chosen there
+    const employee = names.employeeId
+      ? await client.ensureQueryData(employeeQuery(names.employeeId)).catch(() => "failed" as const)
+      : undefined;
+    if (employee === "failed") return fail();
+    await create(names, employee ? { basics: { name: employee.fullName } } : undefined);
   };
 
   const onImport = async (file: File) => {

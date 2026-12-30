@@ -229,6 +229,11 @@ export class EmployeeListDto {
   })
   nextCursor: string | null;
 
+  @ApiProperty({
+    description: 'How many employees the company has, whatever is searched for',
+  })
+  total: number;
+
   @ApiProperty({ description: 'How many employees the company may have' })
   limit: number;
 }

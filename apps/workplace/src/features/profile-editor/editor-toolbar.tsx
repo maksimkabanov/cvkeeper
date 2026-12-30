@@ -14,7 +14,6 @@ import {
 } from "lucide-react";
 import { PickFile } from "../../components/pick-file";
 import { EmployeeSelect } from "../company/employee-select";
-import type { useCompany } from "../company/use-company";
 import { useProfileT } from "../profile-data/i18n";
 import { projectSchema, titleSchema } from "../profile-data/model/schema";
 import { useJsonTools } from "../profile-json/use-json-tools";
@@ -28,7 +27,7 @@ export function EditorNames({
   fixed,
   hidesNoProject,
   ofCompany,
-  employees,
+  hasEmployees,
   onMakeEmployee,
   saving,
 }: {
@@ -40,7 +39,8 @@ export function EditorNames({
   hidesNoProject: boolean;
   /** A manager sees it: the project is a client. */
   ofCompany: boolean;
-  employees: ReturnType<typeof useCompany>["employees"] | undefined;
+  /** There is somebody to choose. */
+  hasEmployees: boolean;
   /** Opens the window that makes an employee of whom the resume names. */
   onMakeEmployee: (() => void) | undefined;
   saving: boolean;
@@ -84,9 +84,10 @@ export function EditorNames({
             input: { height: 26, minHeight: 26, textOverflow: "ellipsis", color: "var(--mantine-color-dimmed)" },
           }}
         />
-        {Boolean(employees?.items.length) && (
+        {hasEmployees && (
           <EmployeeSelect
             value={employeeId}
+            known={form.profile?.employee ? [form.profile.employee] : undefined}
             onChange={setEmployeeId}
             variant="unstyled"
             aria-label={tr("company.employee")}
@@ -99,7 +100,7 @@ export function EditorNames({
             }}
           />
         )}
-        {onMakeEmployee && employees && employeeId === null && (
+        {onMakeEmployee && employeeId === null && (
           <ActionIcon
             variant="subtle"
             color="gray"

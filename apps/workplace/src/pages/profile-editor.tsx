@@ -22,6 +22,7 @@ import { recordOf } from "../features/company/offered-profiles";
 import { OwnRevisionNotice } from "../features/company/own-revision-notice";
 import { loadWorkingCopy } from "../features/company/working-copy";
 import { useAsking } from "../features/waiting/use-asking";
+import { useHasEmployees } from "../features/company/employee-queries";
 import { useCompany } from "../features/company/use-company";
 import { FromExperience } from "../features/experience/from-experience";
 import { usePageTitle } from "../features/page-title/use-page-title";
@@ -85,7 +86,7 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
   const { mayEdit } = company;
   // One who offers a profile decides on nothing of the company in it
   const manages = company.manages && !offers;
-  const employees = offers ? undefined : company.employees;
+  const hasEmployees = useHasEmployees() === true && !offers;
   /** An employee edits a copy: what they save waits for the company, and the profile stays as it is. */
   const proposes = !mayEdit && !offers;
   /** It is the user's own to print, share and copy. */
@@ -486,8 +487,8 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
               fixed={proposes || underReview}
               hidesNoProject={proposes}
               ofCompany={manages}
-              employees={employees}
-              onMakeEmployee={manages && owns && !profile.employeeId ? () => setMakingEmployee(true) : undefined}
+              hasEmployees={hasEmployees}
+              onMakeEmployee={manages && owns && company.employees && !profile.employeeId ? () => setMakingEmployee(true) : undefined}
               saving={saving}
             />
             {/* An employee prints and shares only what the company has accepted */}

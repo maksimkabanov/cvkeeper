@@ -607,6 +607,7 @@ describe('companies (e2e)', () => {
       const changed = { fullName: 'Zoe Doe', email: 'zoe@example.com' };
       const { body } = await manager.send('patch', path, changed).expect(200);
       expect(body).toMatchObject({ id, profiles: 0, ...changed });
+      expect((await owner.send('get', path).expect(200)).body).toEqual(body);
       await owner.send('patch', path, { email: null }).expect(200);
       expect((await listOf(owner)).items.at(-1)).toMatchObject({
         fullName: 'Zoe Doe',
@@ -618,8 +619,12 @@ describe('companies (e2e)', () => {
       const page = async (owner: Person, query: Record<string, string>) => {
         const path = `${EMPLOYEES}?${new URLSearchParams(query).toString()}`;
         const { body } = await owner.send('get', path).expect(200);
-        const { items, nextCursor } = body as EmployeeListDto;
-        return { names: items.map(({ fullName }) => fullName), nextCursor };
+        const { items, nextCursor, total } = body as EmployeeListDto;
+        return {
+          total,
+          names: items.map(({ fullName }) => fullName),
+          nextCursor,
+        };
       };
 
       it('give everybody once, namesakes too, in the order of names', async () => {
@@ -639,6 +644,7 @@ describe('companies (e2e)', () => {
           cursor = next.nextCursor;
         } while (cursor);
         expect(seen).toEqual(all);
+        expect((await page(owner, { q: 'Zoe', limit: '1' })).total).toBe(7);
       });
 
       it.each([
@@ -690,11 +696,13 @@ describe('companies (e2e)', () => {
 
       for (const person of [colleague, await newPerson()]) {
         await person.send('get', EMPLOYEES).expect(403);
+        await person.send('get', path).expect(403);
         await person.send('post', EMPLOYEES, mine).expect(403);
         await person.send('patch', path, mine).expect(403);
         await person.send('delete', path).expect(403);
       }
       const other = await newOwner();
+      await other.send('get', path).expect(404);
       expect((await listOf(other)).items).toEqual([]);
       await other.send('patch', path, mine).expect(404);
       await other.send('delete', path).expect(404);
@@ -974,7 +982,10 @@ describe('companies (e2e)', () => {
       expect(await shown({ employeeId: ada })).toEqual(ofAda);
       expect(await shown({ q: 'lovel' })).toEqual(ofAda);
 
-      await owner.send('patch', path, { employeeId: zoe }).expect(200);
+      const { body: given } = await owner
+        .send('patch', path, { employeeId: zoe })
+        .expect(200);
+      expect(given).toMatchObject({ employee: { id: zoe, fullName: 'Zoe' } });
       const byEmployee = { group: 'employee', sort: 'title_asc' };
       const grouped = await shown(byEmployee);
       expect(grouped.map(([title]) => title)).toEqual([

@@ -60,6 +60,11 @@ import {
 const notFound = (id: string) =>
   new NotFoundException(`ProfileData with ID ${id} not found`);
 
+/** A whole record names its employee, as the summaries do. */
+const WITH_EMPLOYEE = {
+  employee: { select: { id: true, fullName: true } },
+} satisfies Prisma.ProfileDataInclude;
+
 const COPY_SUFFIX = ' (copy)';
 
 /** Title of a duplicate: `<title> (copy)`, cut to fit the title limit. */
@@ -297,6 +302,7 @@ export class ProfileDataService {
           createdById,
           ...(membership && { organizationId: membership.organizationId }),
         },
+        include: WITH_EMPLOYEE,
       }),
     );
     if (membership) {
@@ -420,6 +426,7 @@ export class ProfileDataService {
     const scope = await this.access.readable(userId);
     const profileData = await this.prisma.profileData.findFirst({
       where: { ...scope, id },
+      include: WITH_EMPLOYEE,
     });
 
     if (!profileData) throw notFound(id);
@@ -587,6 +594,7 @@ export class ProfileDataService {
         visibility: dto.visibility,
         employeeAccess: dto.employeeAccess,
       },
+      include: WITH_EMPLOYEE,
     });
   }
 

@@ -213,6 +213,7 @@ const Row = memo(
           />
           <div className="grid gap-3 pl-8 max-md:pl-0 md:grid-cols-3">
             <EmployeeSelect
+              known={similar}
               label={tr("company.employee")}
               placeholder={tr("company.fromProfile.new")}
               value={employeeId}

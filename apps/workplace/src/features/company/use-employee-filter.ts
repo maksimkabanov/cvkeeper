@@ -1,5 +1,6 @@
 import { useCallback } from "react";
 import { useSearchParams } from "react-router";
+import { useEmployee } from "./employee-queries";
 import { useCompany } from "./use-company";
 
 const PARAMETER = "employee";
@@ -9,12 +10,12 @@ export const profilesOf = (employeeId: string) => `/profiles?${new URLSearchPara
 
 /** The employee whose profiles the list shows, kept in the address. Only managers of a company have it. */
 export function useEmployeeFilter() {
-  const { manages, checking, employees } = useCompany();
+  const { manages, checking } = useCompany();
   const [search, setSearch] = useSearchParams();
   const asked = search.get(PARAMETER) ?? undefined;
-  const employee = employees?.items.find(({ id }) => id === asked);
+  const employee = useEmployee(asked);
   // One who is not among the employees was deleted: the whole list is shown then
-  const employeeId = manages && (employees === undefined || employee) ? asked : undefined;
+  const employeeId = manages && employee !== null ? asked : undefined;
 
   const choose = useCallback(
     (id: string | null) =>
@@ -32,8 +33,8 @@ export function useEmployeeFilter() {
 
   return {
     employeeId,
-    /** Known once the employees are loaded. */
-    employee,
+    /** Undefined until they are known. */
+    employee: employee ?? undefined,
     /** The address names somebody, and it is not known yet whether the user has a company. */
     waiting: asked !== undefined && !manages && checking === "loading",
     choose,

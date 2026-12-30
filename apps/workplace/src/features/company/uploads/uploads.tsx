@@ -446,9 +446,7 @@ export function Uploads() {
                       key={upload.id}
                       upload={upload}
                       decision={decision}
-                      profiles={
-                        "employeeId" in person ? (people.find(({ id }) => id === person.employeeId)?.profiles ?? 0) : 0
-                      }
+                      employee={"employeeId" in person ? people.find(({ id }) => id === person.employeeId) : undefined}
                       hasEmployees={people.length > 0}
                       busy={busy}
                       problem={problems[upload.id]}

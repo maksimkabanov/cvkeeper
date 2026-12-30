@@ -5,6 +5,7 @@ import { useProfileT } from "../../profile-data/i18n";
 import type { ProfileDataSummary } from "../../profile-data/model/types";
 import { EmployeeSelect } from "../employee-select";
 import { EMPLOYEE_NAME_MAX_LENGTH } from "../employees";
+import type { Employee } from "../use-company";
 import { isReady, newPerson, type Choice, type Decision, type Upload } from "./decisions";
 
 /** The option that replaces nothing. */
@@ -13,8 +14,8 @@ const ADD = "";
 type Props = {
   upload: Upload;
   decision: Decision;
-  /** How many profiles the chosen employee has. */
-  profiles: number;
+  /** The chosen one, once they are known. */
+  employee: Employee | undefined;
   /** There is somebody to choose. */
   hasEmployees: boolean;
   busy: boolean;
@@ -28,7 +29,7 @@ type Props = {
 export const UploadRow = memo(function UploadRow({
   upload,
   decision,
-  profiles,
+  employee,
   hasEmployees,
   busy,
   problem,
@@ -78,6 +79,7 @@ export const UploadRow = memo(function UploadRow({
             />
           ) : (
             <EmployeeSelect
+              known={employee && [employee]}
               label={tr("company.employee")}
               description={several ? tr("company.uploads.several") : undefined}
               value={person.employeeId}
@@ -100,11 +102,11 @@ export const UploadRow = memo(function UploadRow({
               </Button>
             </Group>
           )}
-          {!isNew && person.employeeId !== null && profiles > 0 && (
+          {!isNew && person.employeeId !== null && employee && employee.profiles > 0 && (
             <ReplaceSelect
               key={person.employeeId}
               employeeId={person.employeeId}
-              count={profiles}
+              count={employee.profiles}
               value={replaces}
               busy={busy}
               onChange={(chosen) => onChange(id, { replaces: chosen })}

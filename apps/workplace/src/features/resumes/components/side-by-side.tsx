@@ -39,7 +39,7 @@ export function SideBySide({
 
 function Resumes({ profileIds, onOpen }: { profileIds: string[]; onOpen: () => void }) {
   const { tr } = useProfileT();
-  const { mayEdit, manages, employees } = useCompany();
+  const { mayEdit, manages } = useCompany();
   const savedPdf = useSavedPdf();
   const { data: records, isError: failed, refetch } = useQuery({
     queryKey: ["profiles", "side-by-side", profileIds],
@@ -61,7 +61,7 @@ function Resumes({ profileIds, onOpen }: { profileIds: string[]; onOpen: () => v
     <ResumeStrip
       label={tr("profiles.sideBySide.names")}
       items={records.map((record) => {
-        const profile = summaryOf(record, employees?.items);
+        const profile = summaryOf(record);
         return {
           id: record.id,
           name: profileHeading(profile, manages ? "COMPANY" : "PERSONAL").main,

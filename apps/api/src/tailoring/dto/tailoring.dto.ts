@@ -17,7 +17,7 @@ import {
 import { LimitReachedDto } from '../../entitlements/limit-reached';
 import { JobStatus } from '../../generated/client';
 import { JSON_RESUME_LIMITS } from '../../profile-data/dto/json-resume.dto';
-import { ProfileEmployeeDto } from '../../profile-data/dto/profile-data-summary.dto';
+import { ProfileEmployeeDto } from '../../profile-data/dto/profile-data.dto';
 import {
   RESUME_LANGUAGES,
   type ResumeLanguage,

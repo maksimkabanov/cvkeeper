@@ -25,7 +25,7 @@ import { useLook } from "./use-template-choice";
 export function useProfilePrint() {
   const { tr } = useProfileT();
   const { share } = useResumeLinks();
-  const { employees, mayEdit } = useCompany();
+  const { mayEdit } = useCompany();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const id = searchParams.get("print");
@@ -96,10 +96,10 @@ export function useProfilePrint() {
     close();
   }, [failed, tr, close]);
 
-  // Of the record once it is there; its employee is known by name when the employees are
+  // Of the record once it is there
   const named = useMemo(
-    () => (loaded?.record.id === id ? loaded && summaryOf(loaded.record, employees?.items) : undefined),
-    [loaded, id, employees],
+    () => (loaded?.record.id === id ? loaded && summaryOf(loaded.record) : undefined),
+    [loaded, id],
   );
 
   const dialog = (

@@ -74,11 +74,12 @@ export class EmployeesService {
   ): Promise<EmployeeListDto> {
     const after = cursor === undefined ? undefined : decodePosition(cursor);
     const organizationId = await managedBy(this.prisma, userId);
-    const [rows, { limit }] = await Promise.all([
+    const [rows, total, { limit }] = await Promise.all([
       this.prisma.$queryRaw<EmployeeDto[]>(
         // One row more tells whether there is a next page
         employeesQuery(organizationId, q, after, size + 1),
       ),
+      this.prisma.employee.count({ where: { organizationId } }),
       this.entitlements.employeesOf(organizationId),
     ]);
     const items = rows.slice(0, size);
@@ -87,8 +88,19 @@ export class EmployeesService {
       items,
       nextCursor:
         rows.length > items.length && last ? encodePosition(last) : null,
+      total,
       limit,
     };
+  }
+
+  async findOne(id: string, userId: string): Promise<EmployeeDto> {
+    const organizationId = await managedBy(this.prisma, userId);
+    const employee = await this.prisma.employee.findFirst({
+      where: { id, organizationId },
+      select: SHOWN,
+    });
+    if (!employee) throw notFound(id);
+    return toDto(employee);
   }
 
   create(userId: string, dto: CreateEmployeeDto): Promise<EmployeeDto> {

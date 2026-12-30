@@ -7,14 +7,9 @@ const TEXT_LENGTH = 200;
  * The list summary of a whole record the api returned after a change
  * (rename, duplicate), so the list updates without loading again. The api
  * links an uploaded photo to its endpoint; here the record's own data URL,
- * already loaded, does the same. The record has only the id of its employee, so
- * the name comes from the known `employees` of the company.
+ * already loaded, does the same.
  */
-export function summaryOf(
-  record: ProfileData,
-  employees: { id: string; fullName: string }[] = [],
-): ProfileDataSummary {
-  const employee = employees.find(({ id }) => id === record.employeeId);
+export function summaryOf(record: ProfileData): ProfileDataSummary {
   const content = (record.content ?? {}) as JsonResume;
   const work = content.work?.[0];
   return {
@@ -24,7 +19,7 @@ export function summaryOf(
     isMain: record.isMain,
     createdAt: record.createdAt,
     updatedAt: record.updatedAt,
-    employee: employee ? { id: employee.id, fullName: employee.fullName } : null,
+    employee: record.employee,
     visibility: record.visibility,
     employeeAccess: record.employeeAccess,
     hasRevision: false,

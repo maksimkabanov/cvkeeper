@@ -157,6 +157,19 @@ export class EmployeesController {
     return this.employees.assignProfiles(userId, people);
   }
 
+  // After the routes with a name of their own
+  @Get(':id')
+  @ApiOperation({ summary: 'An employee of the company' })
+  @ApiResponse({ status: 200, type: EmployeeDto })
+  @ApiResponse({ status: 403, description: 'The user manages no company' })
+  @ApiResponse({ status: 404, description: 'No such employee' })
+  findOne(
+    @CurrentUserId() userId: string,
+    @Param('id') id: string,
+  ): Promise<EmployeeDto> {
+    return this.employees.findOne(id, userId);
+  }
+
   @Patch(':id')
   @ApiOperation({ summary: 'Change the name or the email of an employee' })
   @ApiResponse({ status: 200, type: EmployeeDto })

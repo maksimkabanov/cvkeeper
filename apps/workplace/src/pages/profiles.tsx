@@ -11,6 +11,7 @@ import { EmployeeFromProfile } from "../features/company/from-profiles/employee-
 import { ShareWithEmployee } from "../features/company/share-with-employee";
 import { TAILOR_MANY_ROUTE } from "../features/company/tailoring/route";
 import { UPLOADS_ROUTE } from "../features/company/uploads/route";
+import { useEmployee, useHasEmployees } from "../features/company/employee-queries";
 import { useCompany } from "../features/company/use-company";
 import { useEmployeeFilter } from "../features/company/use-employee-filter";
 import { ProfileCard } from "../features/profile-list/profile-card";
@@ -54,6 +55,7 @@ export function ProfilesPage() {
   const { ask: askNames, dialog: nameDialog } = useNameDialog();
   const jsonTools = useJsonTools();
   const { manages, mayEdit, onlyReads, employees } = useCompany();
+  const hasEmployees = useHasEmployees();
   const filter = useEmployeeFilter();
   const [typed, setTyped] = useState("");
   const [query] = useDebouncedValue(typed.trim(), 300);
@@ -148,6 +150,7 @@ export function ProfilesPage() {
     setWithoutEmployee,
     onAssigned,
   } = useProfileActions({ list, group, employeeId: filter.employeeId, askNames, titlesOf, failToAdd, onFail: fail });
+  const sharedWith = useEmployee(sharingOf?.employee?.id);
 
   const card = (profile: ProfileDataSummary) => (
     <ProfileCard
@@ -229,9 +232,7 @@ export function ProfilesPage() {
           title={tr("company.sharing.title", { name: sharingOf.employee.fullName })}
           sharing={sharingOf}
           note={
-            employees?.items.find(({ id }) => id === sharingOf.employee?.id)?.hasAccount
-              ? undefined
-              : tr("company.sharing.noAccount")
+            sharedWith?.hasAccount === false ? tr("company.sharing.noAccount") : undefined
           }
           onSave={(sharing) => void setSharing(sharingOf, sharing)}
           onClose={() => setSharingOf(undefined)}
@@ -284,7 +285,7 @@ export function ProfilesPage() {
         )}
       </Group>
 
-      {(searchable || (employees && employees.items.length > 0)) && (
+      {(searchable || hasEmployees) && (
         <Group gap="xs">
           {searchable && (
             <TextInput
@@ -298,7 +299,7 @@ export function ProfilesPage() {
               className="w-full md:w-80"
             />
           )}
-          {employees && employees.items.length > 0 && (
+          {hasEmployees && (
             <EmployeeSelect
               value={chosen}
               onChange={filter.choose}

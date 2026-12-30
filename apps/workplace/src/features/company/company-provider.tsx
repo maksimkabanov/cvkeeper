@@ -58,13 +58,27 @@ export function CompanyProvider({ children }: { children: ReactNode }) {
   const { ofCompany } = useAuth();
   const { mayEdit, onlyReads } = accessOf(ofCompany, status);
   const { data: employees, isError: employeesFailed } = useQuery({ ...employeesQuery, enabled: manages });
-  const loadEmployees = useCallback(() => fetchAnew(client, employeesQuery).catch(() => undefined), [client]);
+  /** What is known of single employees, their number and the pages of dropdowns, after a change of them. */
+  const forgetParts = useCallback(
+    () =>
+      void client.invalidateQueries({
+        predicate: ({ queryKey: [area, part, ...rest] }) =>
+          area === "company" && (part === "employee" || (part === "employees" && rest.length > 0)),
+      }),
+    [client],
+  );
+  const loadEmployees = useCallback(() => {
+    forgetParts();
+    return fetchAnew(client, employeesQuery).catch(() => undefined);
+  }, [client, forgetParts]);
   const changeEmployees = useCallback<CompanyContextValue["changeEmployees"]>(
-    (change) =>
+    (change) => {
       putQueryData<EmployeeList>(client, employeesQuery.queryKey, (list) =>
         list && { ...list, items: [...change(list.items)].sort(byName) },
-      ),
-    [client],
+      );
+      forgetParts();
+    },
+    [client, forgetParts],
   );
 
   const { data: brand } = useQuery({
