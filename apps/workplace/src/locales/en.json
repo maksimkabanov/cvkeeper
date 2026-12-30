@@ -1234,7 +1234,7 @@
       "description": "Adds people from a table. You see everyone before anything is saved. Nobody is changed or deleted, and people are invited only if you choose it.",
       "choose": "Choose a file",
       "another": "Choose another file",
-      "hint": "Or drop it here: a CSV file with names and, if you have them, work emails. Most HR services and Excel can save one. The file stays on your computer: only the people you add are sent.",
+      "hint": "Or drop it here: a CSV file with names and, if you have them, work emails. Most HR services and Excel can save one. Its names and emails are compared with your employees, and only the people you add are saved.",
       "workbook": "This is an Excel workbook. In Excel choose File, then Save As, and the CSV format.",
       "empty": "The file is empty.",
       "tooLong": "The file is too long: up to {max} rows can be read. Split it into parts.",
