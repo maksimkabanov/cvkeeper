@@ -20,8 +20,7 @@ import { cleanResume } from "../features/profile-data/model/document";
 import { freeTitle } from "../features/profile-data/model/names";
 import { projectSchema } from "../features/profile-data/model/schema";
 import type { JsonResume, ProfileData } from "../features/profile-data/model/types";
-import { openLinksOf } from "../features/resume-links/api";
-import { useResumeLinks } from "../features/resume-links/links-context";
+import { sharedProfiles } from "../features/resume-links/shared-profiles";
 import { Suggestions } from "../features/tailoring/components/suggestions";
 import { WordAnswers } from "../features/tailoring/components/word-answers";
 import { VacancyForm, type Asked } from "../features/tailoring/components/vacancy-form";
@@ -70,7 +69,6 @@ function ProfileTailor({ id }: { id: string }) {
   const { offerPlans } = usePlanOffer();
   const problemText = useProblemText();
   const { tellNameLimit } = useNameLimit();
-  const { latestLinks } = useResumeLinks();
   const { ask: askNames, dialog: nameDialog } = useNameDialog();
   const { mayEdit } = useCompany();
   const [profile, setProfile] = useState<ProfileData>();
@@ -335,20 +333,31 @@ function ProfileTailor({ id }: { id: string }) {
   const onSaveOver = async () => {
     if (!profile || busy) return;
     const seenByEmployee = Boolean(profile.employeeId) && profile.visibility === "SHARED_WITH_EMPLOYEE";
-    let readers = false;
+    let readers: "yes" | "no" | "unknown" = "no";
     if (preferenceOf("warnAboutReaders")) {
       setBusy("save");
-      const links = await latestLinks();
+      const shared = await sharedProfiles([profile.id]);
       setBusy(undefined);
-      readers = openLinksOf(links, profile.id).length > 0;
+      if (shared === "signedOut") return;
+      readers = !shared ? "unknown" : shared.some(({ opens }) => opens) ? "yes" : "no";
     }
-    if (!seenByEmployee && !readers) return saveOver();
+    if (!seenByEmployee && readers === "no") return saveOver();
     modals.openConfirmModal({
-      title: tr(seenByEmployee ? "company.sharing.tailorTitle" : "share.replace.title"),
+      title: tr(
+        seenByEmployee
+          ? "company.sharing.tailorTitle"
+          : readers === "yes"
+            ? "share.replace.title"
+            : "share.unknown.title",
+      ),
       children: (
         <Stack gap="sm" className="[overflow-wrap:anywhere]">
           {seenByEmployee && <Text size="sm">{tr("company.sharing.tailorText")}</Text>}
-          {readers && <Text size="sm">{tr("share.replace.text", { titles: profile.title })}</Text>}
+          {readers !== "no" && (
+            <Text size="sm">
+              {readers === "yes" ? tr("share.replace.text", { titles: profile.title }) : tr("share.unknown.text")}
+            </Text>
+          )}
         </Stack>
       ),
       labels: { confirm: tr("tailor.saveOver"), cancel: tr("profiles.cancel") },

@@ -1748,6 +1748,11 @@
     "delete": "Delete the link",
     "deleteText": "The address will stop working for good. A new link will have another one.",
     "deleteProfile": "This profile is shared by a link. Its links will stop working for good.",
+    "unknown": {
+      "title": "Readers may see this change",
+      "text": "Could not check for links to it. If it is shared by a link, everyone who opens the link will see the change at once.",
+      "delete": "Could not check for links to this profile. If it has any, they will stop working for good."
+    },
     "save": {
       "title": "Readers will see this change",
       "text": "This profile is shared by a link. Once you save it, everyone who opens the link sees the new version.",

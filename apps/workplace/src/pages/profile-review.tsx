@@ -14,8 +14,7 @@ import { preferenceOf } from "../features/preferences/preferences";
 import { statusOf } from "../features/profile-data/api";
 import { useProfileT } from "../features/profile-data/i18n";
 import type { ProfileData } from "../features/profile-data/model/types";
-import { openLinksOf } from "../features/resume-links/api";
-import { useResumeLinks } from "../features/resume-links/links-context";
+import { sharedProfiles } from "../features/resume-links/shared-profiles";
 
 type Revision = NonNullable<Awaited<ReturnType<typeof RevisionsService.revisionsControllerFind>>["revision"]>;
 type Decision = Parameters<typeof RevisionsService.revisionsControllerDecide>[1]["decision"];
@@ -32,7 +31,6 @@ function ProfileReview({ id }: { id: string }) {
   const { tr } = useProfileT();
   usePageTitle(tr("company.revision.title"));
   const navigate = useNavigate();
-  const { latestLinks } = useResumeLinks();
 
   const { data: loaded, error, refetch } = useQuery({
     queryKey: ["company", "review", id],
@@ -83,7 +81,7 @@ function ProfileReview({ id }: { id: string }) {
       }
     },
   });
-  const checking = useMutation({ mutationFn: latestLinks });
+  const checking = useMutation({ mutationFn: sharedProfiles });
   // Also after a decision, until another page opens
   const busy = checking.isPending
     ? "ACCEPTED"
@@ -97,17 +95,21 @@ function ProfileReview({ id }: { id: string }) {
   const accept = async () => {
     if (!loaded || busy) return;
     const undoes = loaded.sections.some(({ entries }) => entries.some((entry) => entry.undoes));
-    let read = false;
+    let read: "yes" | "no" | "unknown" = "no";
     if (preferenceOf("warnAboutReaders")) {
-      read = openLinksOf(await checking.mutateAsync(), id).length > 0;
+      const shared = await checking.mutateAsync([id]);
+      if (shared === "signedOut") return;
+      read = !shared ? "unknown" : shared.some(({ opens }) => opens) ? "yes" : "no";
     }
-    if (!undoes && !read) return send("ACCEPTED");
+    if (!undoes && read === "no") return send("ACCEPTED");
     modals.openConfirmModal({
       title: tr("company.revision.acceptTitle"),
       children: (
         <Stack gap="sm">
           {undoes && <Text size="sm">{tr("company.revision.acceptUndoes")}</Text>}
-          {read && <Text size="sm">{tr("company.revision.acceptReaders")}</Text>}
+          {read !== "no" && (
+            <Text size="sm">{tr(read === "yes" ? "company.revision.acceptReaders" : "share.unknown.text")}</Text>
+          )}
         </Stack>
       ),
       labels: { confirm: tr("company.revision.accept"), cancel: tr("company.cancel") },

@@ -14,8 +14,8 @@ import { useProfileT } from "../profile-data/i18n";
 import { cleanResume, sameJson } from "../profile-data/model/document";
 import { freeTitle } from "../profile-data/model/names";
 import type { JsonResume, ProfileData } from "../profile-data/model/types";
-import { openLinksOf } from "../resume-links/api";
 import { useResumeLinks } from "../resume-links/links-context";
+import { sharedProfiles } from "../resume-links/shared-profiles";
 import { lookKey, lookOfProfile, type ProfileLook } from "../resumes/model/profile-look";
 import { snapshot, toStore } from "./snapshot";
 import type { ProfileForm } from "./use-profile-form";
@@ -46,15 +46,17 @@ export function useProfileSaving({
   const [searchParams] = useSearchParams();
   const { offerPlans } = usePlanOffer();
   const { tellNameLimit } = useNameLimit();
-  const { latestLinks, reload: reloadLinks } = useResumeLinks();
+  const { reload: reloadLinks } = useResumeLinks();
   const { ask: askNames, dialog: nameDialog } = useNameDialog();
   const { profile, setProfile, title, setTitle, project, setProject, employeeId, content, setContent } = form;
   const { ownLook, setOwnLook, setSaved, setDraftOf, setOffered, setRevision, accept, loadRecord, restartForm } = form;
   const [saving, setSaving] = useState(false);
   /** The dialog of "save as new" is open: the shortcut must not save over this profile. */
   const [savingAsNew, setSavingAsNew] = useState(false);
-  /** The stored version to save over, while the user decides about the readers of a shared profile. */
+  /** The stored version to save over, while the user decides about the readers of a profile that is shared, or may be. */
   const [shared, setShared] = useState<ProfileData>();
+  /** Nobody could tell whether `shared` is. Stays while the question closes, so its text does not change on the way. */
+  const [linksUnknown, setLinksUnknown] = useState(false);
   /** The stored record a refused save did not know about, while the user decides. */
   const [conflict, setConflict] = useState<ProfileData>();
   const [serverErrors, setServerErrors] = useState<string[]>([]);
@@ -169,10 +171,15 @@ export function useProfileSaving({
     const restyled = lookKey(lookOfProfile(base)) !== lookKey(lookToSave());
     if ((changed || restyled) && owns && preferenceOf("warnAboutReaders")) {
       setSaving(true);
-      const links = openLinksOf(await latestLinks(), base.id);
+      const found = await sharedProfiles([base.id]);
       setSaving(false);
+      if (found === "signedOut") return;
       // A link with a look of its own keeps it
-      if (links.some(({ followsProfile }) => changed || followsProfile)) return setShared(base);
+      const seen = found?.some(({ opens, showsLook }) => (changed ? opens : showsLook)) ?? true;
+      if (seen) {
+        setLinksUnknown(found === undefined);
+        return setShared(base);
+      }
     }
     await store(base.updatedAt, { quiet });
   };
@@ -241,6 +248,7 @@ export function useProfileSaving({
     savingAsNew,
     shared,
     setShared,
+    linksUnknown,
     conflict,
     setConflict,
     serverErrors,

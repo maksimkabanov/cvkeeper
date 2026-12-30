@@ -175,6 +175,7 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
     savingAsNew,
     shared,
     setShared,
+    linksUnknown,
     conflict,
     setConflict,
     serverErrors,
@@ -451,6 +452,7 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
       />
       <SaveSharedDialog
         opened={shared !== undefined}
+        unknown={linksUnknown}
         onSave={() => shared && void store(shared.updatedAt)}
         onSaveAsNew={() => canStore && void saveAsNew()}
         onStopSharing={() => shared && void stopSharingAndSave(shared.updatedAt)}

@@ -1748,6 +1748,11 @@
     "delete": "Eliminar el enlace",
     "deleteText": "La dirección dejará de funcionar para siempre. Un enlace nuevo tendrá otra.",
     "deleteProfile": "Este perfil está compartido por enlace. Sus enlaces dejarán de funcionar para siempre.",
+    "unknown": {
+      "title": "Los lectores podrían ver este cambio",
+      "text": "No se pudo comprobar si hay enlaces. Si está compartido por enlace, quien lo abra verá el cambio al instante.",
+      "delete": "No se pudo comprobar si este perfil tiene enlaces. Si los tiene, dejarán de funcionar para siempre."
+    },
     "save": {
       "title": "Los lectores verán este cambio",
       "text": "Este perfil está compartido por enlace. Cuando lo guardes, quien abra el enlace verá la nueva versión.",
