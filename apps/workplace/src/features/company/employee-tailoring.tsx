@@ -1,27 +1,25 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Button, Group, NumberInput, Stack, Text } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { EmployeesService } from "@repo/api-client";
 import { useProfileT } from "../profile-data/i18n";
+import { putQueryData } from "../queries/query-changes";
 import { Modal } from "../windows/windows";
 
 type EmployeeTailoring = Awaited<ReturnType<typeof EmployeesService.employeesControllerTailoring>>;
 
 const PER_EMPLOYEE_MAX = 20;
+const KEY = ["company", "employee-tailoring"];
 
 /** How much employees may tailor and have; undefined until it is known, and without an answer it stays out of sight. */
 export function useEmployeeTailoring() {
-  const [tailoring, setTailoring] = useState<EmployeeTailoring>();
-  useEffect(() => {
-    let current = true;
-    EmployeesService.employeesControllerTailoring().then(
-      (loaded) => current && setTailoring(loaded),
-      () => undefined,
-    );
-    return () => {
-      current = false;
-    };
-  }, []);
+  const client = useQueryClient();
+  const { data: tailoring } = useQuery({
+    queryKey: KEY,
+    queryFn: (): Promise<EmployeeTailoring> => EmployeesService.employeesControllerTailoring(),
+  });
+  const setTailoring = (changed: EmployeeTailoring) => putQueryData(client, KEY, changed);
   return { tailoring, setTailoring };
 }
 

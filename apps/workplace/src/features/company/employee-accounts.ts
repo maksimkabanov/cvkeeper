@@ -1,7 +1,9 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback } from "react";
+import { queryOptions, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ApiError, AuthService } from "@repo/api-client";
 import { limitRefusalOf } from "../account/limit-refusal";
 import { statusOf } from "../profile-data/api";
+import { fetchAnew } from "../queries/query-changes";
 import { useCompany, type Employee } from "./use-company";
 
 type CompanyAccounts = Awaited<ReturnType<typeof AuthService.companyAccountsControllerList>>;
@@ -59,27 +61,21 @@ export function inviteProblemOf(error: unknown): InviteProblem {
   }
 }
 
+const accountsQuery = queryOptions({
+  queryKey: ["company", "accounts"],
+  queryFn: (): Promise<CompanyAccounts> => AuthService.companyAccountsControllerList(),
+});
+
 /** The accounts of the employees, which only the owner makes, stops and deletes. */
 export function useEmployeeAccounts() {
   const { status } = useCompany();
   const owns = status?.company?.role === "OWNER";
-  const [accounts, setAccounts] = useState<CompanyAccounts>();
-  const [failed, setFailed] = useState(false);
-  const latest = useRef(0);
-
+  const client = useQueryClient();
+  const { data: accounts, isError: failed } = useQuery({ ...accountsQuery, enabled: owns });
   const reload = useCallback(async () => {
-    const request = ++latest.current;
-    setFailed(false);
-    try {
-      const answer = await AuthService.companyAccountsControllerList();
-      if (request === latest.current) setAccounts(answer);
-    } catch {
-      if (request === latest.current) setFailed(true);
-    }
-  }, []);
-  useEffect(() => {
-    if (owns) void reload();
-  }, [owns, reload]);
+    // The list says that it failed
+    await fetchAnew(client, accountsQuery).catch(() => undefined);
+  }, [client]);
 
   /** Undefined until it is known, and for managers who are not the owner. */
   const of = useCallback(({ id }: Employee) => (accounts ? accountOf(id, accounts) : undefined), [accounts]);
