@@ -1273,6 +1273,8 @@
       "toList": "To the employees"
     },
     "offers": {
+      "search": "Search by title or client",
+      "nothing": "No offer matches the search.",
       "title": "Offers",
       "add": "New offer",
       "create": "Create the offer",
@@ -1605,6 +1607,9 @@
     "close": "Close"
   },
   "vacancies": {
+    "search": "Search by title or company",
+    "nothing": "No vacancy matches the search.",
+    "more": "Only the latest are shown here. The rest is in the profiles.",
     "title": "Vacancies",
     "description": "Every vacancy you tailored a resume to or asked a letter for, with what was made for it. Only you see them.",
     "empty": "Nothing here yet. Press \"Tailor\" in a profile and paste a vacancy: it will stay here.",

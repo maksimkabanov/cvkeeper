@@ -7,6 +7,7 @@ export class VacanciesService {
      * The last used first, without their texts. Only the user sees them, also in a company.
      * @param limit Most items to return
      * @param cursor `nextCursor` of the previous page; omit for the first page
+     * @param q Only records with every word of it, in any case
      * @param signal Stops the request
      * @returns any
      * @throws ApiError
@@ -14,6 +15,7 @@ export class VacanciesService {
     public static vacanciesControllerPage(
         limit: number = 50,
         cursor?: string,
+        q?: string,
         signal?: AbortSignal,
     ): Promise<{
         items: Array<{
@@ -63,6 +65,10 @@ export class VacanciesService {
                  */
                 id: string;
             }>;
+            /**
+             * There are more of them than are named here
+             */
+            more: boolean;
         }>;
         /**
          * Cursor of the next page; null on the last page
@@ -75,6 +81,7 @@ export class VacanciesService {
             query: {
                 'limit': limit,
                 'cursor': cursor,
+                'q': q,
             },
             signal,
         });
@@ -136,6 +143,10 @@ export class VacanciesService {
              */
             id: string;
         }>;
+        /**
+         * There are more of them than are named here
+         */
+        more: boolean;
         text: string;
     }> {
         return __request({

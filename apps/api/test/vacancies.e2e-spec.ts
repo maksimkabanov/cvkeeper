@@ -229,6 +229,60 @@ describe('vacancies (e2e)', () => {
     expect(next.nextCursor).toBeNull();
   });
 
+  it('finds them by every word of the title and the company, page by page', async () => {
+    const { userId, page } = await newPerson();
+    const usedAt = new Date();
+    await prisma.vacancy.createMany({
+      data: [
+        ['Go developer', 'Acme'],
+        ['Senior Go developer', 'ACME Bank'],
+        ['Go developer', 'Other'],
+        ['100% remote', ''],
+      ].map(([title, company], index) => {
+        const hash = String(index);
+        return { userId, hash, text: '', title, company, usedAt };
+      }),
+    });
+    const first = await page('?q=acme%20go&limit=1');
+    const next = await page(`?q=acme%20go&limit=1&cursor=${first.nextCursor}`);
+    expect(next.nextCursor).toBeNull();
+    const found = [...first.items, ...next.items];
+    expect(found.map(({ company }) => company).sort()).toEqual([
+      'ACME Bank',
+      'Acme',
+    ]);
+    // Signs of a pattern are only themselves
+    expect((await page('?q=%25')).items).toMatchObject([
+      { title: '100% remote' },
+    ]);
+  });
+
+  it('names a few of the profiles and tells that there are more', async () => {
+    const { userId, newProfile, page } = await newPerson();
+    const { id: vacancyId } = await prisma.vacancy.create({
+      data: {
+        userId,
+        hash: 'x',
+        text: '',
+        title: 'x',
+        company: '',
+        usedAt: new Date(),
+      },
+    });
+    const add = async () => {
+      const { id: profileDataId } = await newProfile('CV');
+      await prisma.vacancyProfile.create({
+        data: { vacancyId, profileDataId },
+      });
+    };
+    for (let count = 0; count < 20; count++) await add();
+    expect((await page()).items[0].more).toBe(false);
+    await add();
+    const [vacancy] = (await page()).items;
+    expect(vacancy.more).toBe(true);
+    expect(vacancy.profiles).toHaveLength(20);
+  });
+
   it('keeps one vacancy when edits for many profiles end at once', async () => {
     const person = await newPerson();
     const queue = app.get(TailorQueue);

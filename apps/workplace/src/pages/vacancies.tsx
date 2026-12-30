@@ -8,6 +8,7 @@ import { LoadFailed } from "../components/load-failed";
 import { PageLoader } from "../components/page-loader";
 import { useCompany } from "../features/company/use-company";
 import { useInfiniteList } from "../features/lists/infinite-list";
+import { ListSearch, useListSearch } from "../features/lists/list-search";
 import { LoadMore } from "../features/lists/load-more";
 import { usePageTitle } from "../features/page-title/use-page-title";
 import { statusOf } from "../features/profile-data/api";
@@ -26,8 +27,12 @@ export function VacanciesPage() {
   const navigate = useNavigate();
   const { mayEdit } = useCompany();
   const enabled = useTailoringEnabled();
-  const { items, hasMore, loading, failed, loadMore, reload, update } = useInfiniteList<Vacancy>(["vacancies", "list"], (cursor) =>
-    VacanciesService.vacanciesControllerPage(undefined, cursor),
+  const search = useListSearch();
+  const { query } = search;
+  const { items, hasMore, loading, failed, loadMore, reload, update } = useInfiniteList<Vacancy>(
+    ["vacancies", "list", query],
+    (cursor, signal) => VacanciesService.vacanciesControllerPage(undefined, cursor, query || undefined, signal),
+    { keepsShown: true },
   );
   /** What the user is choosing a profile for; it stays while the window closes. */
   const [asked, setAsked] = useState<{ vacancyId: string; action: Action }>();
@@ -69,8 +74,13 @@ export function VacanciesPage() {
           {tr("vacancies.description")}
         </Text>
       </div>
+      <ListSearch label={tr("vacancies.search")} search={search} list={{ items, hasMore }} />
       {!items ? (
         failed ? <LoadFailed title={tr("vacancies.loadFailed")} onRetry={reload} /> : <PageLoader />
+      ) : items.length === 0 && query ? (
+        <Text c="dimmed" role="status">
+          {tr("vacancies.nothing")}
+        </Text>
       ) : items.length === 0 && !hasMore ? (
         <Paper withBorder radius="lg" p="xl">
           <Stack align="center" gap="md">

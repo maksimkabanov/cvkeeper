@@ -1,11 +1,12 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { ProfileAccess } from '../access/profile-access';
 import { JobStatus, JobType, Prisma } from '../generated/client';
+import { everyWord } from '../pagination/like-pattern';
 import {
   decodePosition,
   encodePosition,
   PAGE_LIMIT_DEFAULT,
-  type PageQueryDto,
+  type SearchPageQueryDto,
 } from '../pagination/pagination';
 import { isReferenceGone } from '../prisma-errors';
 import { PrismaService } from '../prisma.service';
@@ -18,6 +19,8 @@ import type {
 
 /** Of one vacancy a list names so many profiles and so many jobs. */
 const NAMED_MAX = 20;
+/** One more tells whether these are all. */
+const TAKE = NAMED_MAX + 1;
 
 /** The vacancies of a user. `keepVacancy` adds them; nobody else sees them, also in a company. */
 @Injectable()
@@ -28,7 +31,10 @@ export class VacanciesService {
     private readonly access: ProfileAccess,
   ) {}
 
-  async page(userId: string, query: PageQueryDto): Promise<VacancyPageDto> {
+  async page(
+    userId: string,
+    query: SearchPageQueryDto,
+  ): Promise<VacancyPageDto> {
     const limit = query.limit ?? PAGE_LIMIT_DEFAULT;
     const after =
       query.cursor === undefined ? undefined : decodePosition(query.cursor);
@@ -41,6 +47,9 @@ export class VacanciesService {
             { usedAt: after.time, id: { lt: after.id } },
           ],
         }),
+        AND: everyWord(query.q, (word) => ({
+          OR: [{ title: word }, { company: word }],
+        })),
       },
       orderBy: [{ usedAt: 'desc' }, { id: 'desc' }],
       take: limit + 1,
@@ -125,7 +134,7 @@ export class VacanciesService {
       profiles: {
         where: { profile: editable },
         orderBy: { savedAt: 'desc' },
-        take: NAMED_MAX,
+        take: TAKE,
         select: {
           profile: { select: { id: true, title: true, project: true } },
         },
@@ -139,7 +148,7 @@ export class VacanciesService {
           ],
         },
         orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
-        take: NAMED_MAX,
+        take: TAKE,
         select: {
           id: true,
           type: true,
@@ -155,7 +164,9 @@ type SummaryRow = Prisma.VacancyGetPayload<{
 }>;
 
 function toSummary(row: SummaryRow): VacancySummaryDto {
-  const { id, title, company, createdAt, usedAt, profiles, jobs } = row;
+  const { id, title, company, createdAt, usedAt } = row;
+  const profiles = row.profiles.slice(0, NAMED_MAX);
+  const jobs = row.jobs.slice(0, NAMED_MAX);
   const of = (type: JobType) =>
     jobs.flatMap((job) =>
       job.type === type && job.profile
@@ -180,5 +191,6 @@ function toSummary(row: SummaryRow): VacancySummaryDto {
       profileTitle,
     })),
     letters: of(JobType.LETTER),
+    more: row.profiles.length > NAMED_MAX || row.jobs.length > NAMED_MAX,
   };
 }

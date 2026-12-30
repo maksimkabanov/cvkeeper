@@ -16,6 +16,7 @@ const vacancy: Vacancy = {
   profiles: [],
   tailorings: [],
   letters: [],
+  more: false,
 };
 
 const row = (props: Partial<Parameters<typeof VacancyRow>[0]>) =>
@@ -42,6 +43,11 @@ describe("VacancyRow", () => {
     for (const address of ["/profiles/p1", "/profiles/p2/tailor", "/profiles/p3/letter"]) {
       expect(html).toContain(`href="${address}"`);
     }
+  });
+
+  it("tells when not all of it is named", () => {
+    expect(row({ vacancy: { ...vacancy, more: true } })).toContain(en.vacancies.more);
+    expect(row({})).not.toContain(en.vacancies.more);
   });
 
   it("names no kind of result there is none of", () => {

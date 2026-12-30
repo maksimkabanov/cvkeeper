@@ -88,6 +88,11 @@ export function VacancyRow({ vacancy, onTailor, onLetter, onDelete }: Props) {
           </Anchor>
         ))}
       </Made>
+      {vacancy.more && (
+        <Text size="sm" c="dimmed">
+          {tr("vacancies.more")}
+        </Text>
+      )}
       <div>
         <Group gap={6}>
           {onTailor && (

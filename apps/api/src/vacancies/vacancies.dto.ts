@@ -64,6 +64,9 @@ export class VacancySummaryDto {
     description: 'Letters for it, as long as they are kept',
   })
   letters: VacancyLetterDto[];
+
+  @ApiProperty({ description: 'There are more of them than are named here' })
+  more: boolean;
 }
 
 export class KeptVacancyDto extends VacancySummaryDto {

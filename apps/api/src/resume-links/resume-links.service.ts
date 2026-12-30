@@ -7,7 +7,7 @@ import type { Account } from '@repo/common-auth';
 import { ProfileAccess } from '../access/profile-access';
 import { Entitlements } from '../entitlements/entitlements.service';
 import { LinkAccess, Prisma } from '../generated/client';
-import { escapeLike } from '../pagination/like-pattern';
+import { everyWord } from '../pagination/like-pattern';
 import {
   afterCursor,
   LIST_ORDER,
@@ -134,7 +134,11 @@ export class ResumeLinksService {
           AND: [
             await this.access.links(userId),
             { profileDataId: query.profileDataId },
-            ...wordsFound(query.q),
+            ...everyWord(query.q, (word) => ({
+              profileData: {
+                OR: [{ title: word }, { employee: { fullName: word } }],
+              },
+            })),
             afterCursor(after),
           ],
         },
@@ -246,23 +250,6 @@ export class ResumeLinksService {
     if (count === 0) throw notFound(id);
   }
 }
-
-/** Every word is in the title of the profile or in the name of the employee. */
-const wordsFound = (search = ''): Prisma.ResumeLinkWhereInput[] =>
-  search
-    .split(/\s+/)
-    .filter(Boolean)
-    .map((word) => {
-      const text = {
-        contains: escapeLike(word),
-        mode: Prisma.QueryMode.insensitive,
-      };
-      return {
-        profileData: {
-          OR: [{ title: text }, { employee: { fullName: text } }],
-        },
-      };
-    });
 
 /** The hidden parts after a change; undefined when it is not about them. */
 function hiddenAfter(

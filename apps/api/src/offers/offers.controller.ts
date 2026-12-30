@@ -25,7 +25,7 @@ import {
 } from '@repo/common-auth';
 import { CompaniesGuard } from '../companies/companies.guard';
 import { LimitReachedDto } from '../entitlements/limit-reached';
-import { PageQueryDto } from '../pagination/pagination';
+import { SearchPageQueryDto } from '../pagination/pagination';
 import {
   AddOfferPeopleDto,
   CreateOfferDto,
@@ -50,7 +50,7 @@ export class OffersController {
   @ApiResponse({ status: 403, description: 'The user manages no company' })
   findPage(
     @CurrentUserId() userId: string,
-    @Query() query: PageQueryDto,
+    @Query() query: SearchPageQueryDto,
   ): Promise<OfferPageDto> {
     return this.offers.findPage(userId, query);
   }

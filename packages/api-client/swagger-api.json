@@ -2443,6 +2443,16 @@
               "maxLength": 4000,
               "type": "string"
             }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "Only records with every word of it, in any case",
+            "schema": {
+              "maxLength": 200,
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -5474,6 +5484,16 @@
             "description": "`nextCursor` of the previous page; omit for the first page",
             "schema": {
               "maxLength": 4000,
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "Only records with every word of it, in any case",
+            "schema": {
+              "maxLength": 200,
               "type": "string"
             }
           }
@@ -11699,6 +11719,10 @@
             "items": {
               "$ref": "#/components/schemas/VacancyLetterDto"
             }
+          },
+          "more": {
+            "type": "boolean",
+            "description": "There are more of them than are named here"
           }
         },
         "required": [
@@ -11709,7 +11733,8 @@
           "usedAt",
           "profiles",
           "tailorings",
-          "letters"
+          "letters",
+          "more"
         ]
       },
       "VacancyPageDto": {
@@ -11776,6 +11801,10 @@
               "$ref": "#/components/schemas/VacancyLetterDto"
             }
           },
+          "more": {
+            "type": "boolean",
+            "description": "There are more of them than are named here"
+          },
           "text": {
             "type": "string"
           }
@@ -11789,6 +11818,7 @@
           "profiles",
           "tailorings",
           "letters",
+          "more",
           "text"
         ]
       },
