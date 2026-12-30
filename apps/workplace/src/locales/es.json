@@ -1351,6 +1351,8 @@
       }
     },
     "revision": {
+      "listTitle": "Cambios propuestos por empleados",
+      "loadFailed": "No se pudieron cargar los cambios propuestos",
       "title": "Cambios propuestos",
       "description": "Acéptalos todos o conserva tu versión. Hasta entonces, el PDF, los enlaces y las ofertas muestran tu versión.",
       "mark": "Revisar los cambios propuestos",

@@ -8,6 +8,9 @@ export type Page<T> = { items: T[]; nextCursor: string | null };
 /** Loads the page after `cursor`, the first one without it. `signal` stops it when the list asks for something else. */
 export type FetchPage<T> = (cursor: string | undefined, signal: AbortSignal) => Promise<Page<T>>;
 
+/** The limit of pages for a list above another one: it takes little room until the user asks for more of it. */
+export const firstFew = (cursor: string | undefined) => (cursor === undefined ? 4 : 20);
+
 /**
  * Appends a page to the items already shown. A record changed while the user
  * scrolled may come again on a later page: the copy already shown stays.

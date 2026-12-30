@@ -44,8 +44,13 @@ export async function collectMyData(account: { name: string; email: string }, no
       if (statusOf(error) !== 404) throw error;
       return undefined;
     });
-  const offered = await known(() => ProfileDraftsService.profileDraftsControllerList());
-  for (const { id } of offered?.items ?? []) {
+  const offeredIds = new Set<string>();
+  do {
+    const page = await known(() => ProfileDraftsService.profileDraftsControllerList(undefined, cursor));
+    for (const { id } of page?.items ?? []) offeredIds.add(id);
+    cursor = page?.nextCursor ?? undefined;
+  } while (cursor);
+  for (const id of offeredIds) {
     const record = await known(() => ProfileDraftsService.profileDraftsControllerFind(id));
     if (!record) continue;
     const { title, project, comment, updatedAt, content } = record;

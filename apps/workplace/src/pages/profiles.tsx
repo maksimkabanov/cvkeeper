@@ -33,6 +33,7 @@ import { NewProfileMenu } from "../features/profile-data/components/new-profile-
 import { useArrangedProfiles } from "../features/profile-data/components/use-arranged-profiles";
 import { useProfileT } from "../features/profile-data/i18n";
 import { OfferedSection } from "../features/company/offered-section";
+import { RevisedSection } from "../features/company/revised-section";
 import { groupKeyOf, groupsOf, MAIN_KEY } from "../features/profile-data/model/arrange";
 import { choiceOf, fitting, hasWholeGroup, type ChoiceAction, type Employees } from "../features/profile-data/model/choice";
 import { useJsonTools } from "../features/profile-json/use-json-tools";
@@ -312,7 +313,12 @@ export function ProfilesPage() {
       )}
 
       {/* What waits for a decision comes first; what an employee offers, after what they have */}
-      {!onlyReads && !choosing && !filter.employeeId && !query && <OfferedSection profiles={[]} />}
+      {!onlyReads && !choosing && !filter.employeeId && !query && (
+        <>
+          {manages && <RevisedSection />}
+          <OfferedSection profiles={[]} />
+        </>
+      )}
 
       {failed ? (
         <LoadFailed title={tr("profiles.loadFailed")} onRetry={list.reload} />

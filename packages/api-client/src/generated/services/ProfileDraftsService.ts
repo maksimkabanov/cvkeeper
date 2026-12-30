@@ -5,11 +5,15 @@ export class ProfileDraftsService {
     /**
      * New profiles offered to the company
      * An employee gets their own, a manager those that wait for a decision and any they started before they managed the company.
+     * @param limit Most items to return
+     * @param cursor `nextCursor` of the previous page; omit for the first page
      * @param signal Stops the request
      * @returns any
      * @throws ApiError
      */
     public static profileDraftsControllerList(
+        limit: number = 50,
+        cursor?: string,
         signal?: AbortSignal,
     ): Promise<{
         /**
@@ -35,6 +39,10 @@ export class ProfileDraftsService {
             };
         }>;
         /**
+         * Pass as `cursor` for the next page; null on the last one
+         */
+        nextCursor: string | null;
+        /**
          * How many an employee may have at a time
          */
         limit: number;
@@ -42,6 +50,10 @@ export class ProfileDraftsService {
         return __request({
             method: 'GET',
             url: '/api/profile-drafts',
+            query: {
+                'limit': limit,
+                'cursor': cursor,
+            },
             signal,
         });
     }

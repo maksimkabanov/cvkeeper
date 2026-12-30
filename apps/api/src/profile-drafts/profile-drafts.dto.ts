@@ -122,6 +122,13 @@ export class DraftListDto {
   })
   items: DraftSummaryDto[];
 
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description: 'Pass as `cursor` for the next page; null on the last one',
+  })
+  nextCursor: string | null;
+
   @ApiProperty({ description: 'How many an employee may have at a time' })
   limit: number;
 }

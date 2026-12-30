@@ -143,6 +143,34 @@ describe('profiles employees offer (e2e)', () => {
     await app.close();
   });
 
+  it('are listed page by page, only those the manager decides on', async () => {
+    const { organizationId, owner, ada, bob } = await newTeam();
+    // Sent in one moment; the one of `newTeam` is not sent
+    const updatedAt = new Date();
+    await prisma.profileDraft.createMany({
+      data: ['a', 'b', 'c'].map((title) => ({
+        title,
+        content: {},
+        status: 'PENDING' as const,
+        sentAt: updatedAt,
+        updatedAt,
+        organizationId,
+        employeeId: title === 'b' ? bob.employeeId : ada.employeeId,
+      })),
+    });
+    const page = async (query: string) =>
+      (await owner.send('get', `${DRAFTS}?limit=2${query}`).expect(200))
+        .body as DraftListDto;
+    const first = await page('');
+    const last = await page(`&cursor=${first.nextCursor}`);
+    expect(last.nextCursor).toBeNull();
+    const titles = [first, last].map(({ items }) =>
+      items.map(({ title }) => title),
+    );
+    expect(titles.map(({ length }) => length)).toEqual([2, 1]);
+    expect(titles.flat().sort()).toEqual(['a', 'b', 'c']);
+  });
+
   it('are nobody else’s until they are sent', async () => {
     const { ada, bob, owner, path, offer, organizationId } = await newTeam();
     const seen = () =>

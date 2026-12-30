@@ -9,6 +9,7 @@ import {
   Patch,
   Post,
   Put,
+  Query,
   UseGuards,
 } from '@nestjs/common';
 import {
@@ -25,6 +26,7 @@ import {
 } from '@repo/common-auth';
 import { CompaniesGuard } from '../companies/companies.guard';
 import { LimitReachedDto } from '../entitlements/limit-reached';
+import { PageQueryDto } from '../pagination/pagination';
 import { ReviewLeaseDto, StartReviewDto } from '../reviews/review-lease';
 import {
   CreateDraftDto,
@@ -56,8 +58,11 @@ export class ProfileDraftsController {
       'An employee gets their own, a manager those that wait for a decision and any they started before they managed the company.',
   })
   @ApiResponse({ status: 200, type: DraftListDto })
-  list(@CurrentUserId() userId: string): Promise<DraftListDto> {
-    return this.drafts.list(userId);
+  list(
+    @CurrentUserId() userId: string,
+    @Query() query: PageQueryDto,
+  ): Promise<DraftListDto> {
+    return this.drafts.list(userId, query);
   }
 
   @Post()

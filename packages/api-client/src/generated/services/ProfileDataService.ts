@@ -351,6 +351,7 @@ export class ProfileDataService {
      * @param sort The order of the list, or within each group; updated_desc when not given. A cursor belongs to the sort and the group it was made with
      * @param group Keeps records with the same project, basics.label, basics.name or name of the employee together, case and extra spaces ignored: groups by name, records without a value last. By project, the main records are a group of their own, before the others
      * @param employeeId Only records of this employee of the company
+     * @param hasRevision Only records with changes that wait for a decision
      * @param signal Stops the request
      * @returns any A page of summaries
      * @throws ApiError
@@ -362,6 +363,7 @@ export class ProfileDataService {
         sort?: 'updated_desc' | 'created_desc' | 'title_asc' | 'title_desc',
         group?: 'project' | 'label' | 'name' | 'employee',
         employeeId?: string,
+        hasRevision?: 'true',
         signal?: AbortSignal,
     ): Promise<{
         items: Array<{
@@ -440,6 +442,7 @@ export class ProfileDataService {
                 'sort': sort,
                 'group': group,
                 'employeeId': employeeId,
+                'hasRevision': hasRevision,
             },
             errors: {
                 400: `Invalid limit, cursor, q, sort or group`,

@@ -1351,6 +1351,8 @@
       }
     },
     "revision": {
+      "listTitle": "Changes proposed by employees",
+      "loadFailed": "Proposed changes could not be loaded",
       "title": "Proposed changes",
       "description": "Accept all of them or keep your version. Until then the PDF, links and offers show your version.",
       "mark": "Review proposed changes",

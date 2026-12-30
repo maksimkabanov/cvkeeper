@@ -12,15 +12,18 @@ export function LoadMore({
   loading,
   failed,
   onLoadMore,
+  byHand = false,
 }: {
   hasMore: boolean;
   loading: boolean;
   failed: boolean;
   onLoadMore: () => void;
+  /** Only the button loads more: something else goes on below the list. */
+  byHand?: boolean;
 }) {
   const { tr } = useProfileT();
   const marker = useRef<HTMLDivElement>(null);
-  const automatic = hasMore && !loading && !failed;
+  const automatic = !byHand && hasMore && !loading && !failed;
 
   useEffect(() => {
     const node = marker.current;
