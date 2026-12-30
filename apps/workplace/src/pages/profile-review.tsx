@@ -1,9 +1,8 @@
-import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { Alert, Anchor, Button, Group, Stack, Text, Title } from "@mantine/core";
 import { modals } from "@mantine/modals";
 import { notifications } from "@mantine/notifications";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { ArrowLeft } from "lucide-react";
 import { ProfileDataService, RevisionsService } from "@repo/api-client";
 import { PageLoader } from "../components/page-loader";
@@ -36,7 +35,6 @@ function ProfileReview({ id }: { id: string }) {
   const navigate = useNavigate();
   const { employees } = useCompany();
   const { latestLinks } = useResumeLinks();
-  const [busy, setBusy] = useState<Decision>();
 
   const { data: loaded, error, refetch } = useQuery({
     queryKey: ["company", "review", id],
@@ -65,19 +63,19 @@ function ProfileReview({ id }: { id: string }) {
     },
   });
 
-  const send = async (decision: Decision) => {
-    if (!loaded?.revision) return;
-    setBusy(decision);
-    try {
-      await RevisionsService.revisionsControllerDecide(id, {
+  const deciding = useMutation({
+    mutationFn: ({ decision, revision, profile }: { decision: Decision; revision: Revision; profile: ProfileData }) =>
+      RevisionsService.revisionsControllerDecide(id, {
         decision,
-        revisionUpdatedAt: loaded.revision.updatedAt,
-        profileUpdatedAt: loaded.profile.updatedAt,
-      });
+        revisionUpdatedAt: revision.updatedAt,
+        profileUpdatedAt: profile.updatedAt,
+      }),
+    onSuccess: (_, { decision }) => {
       const done = decision === "ACCEPTED" ? "accepted" : "kept";
       notifications.show({ color: "green", message: tr(`company.revision.${done}`) });
       navigate("/profiles");
-    } catch (error) {
+    },
+    onError: async (error) => {
       if (statusOf(error) === 409) {
         // Another manager was faster, or one of the versions is not the one on the screen
         await refetch();
@@ -85,9 +83,17 @@ function ProfileReview({ id }: { id: string }) {
       } else {
         notifications.show({ color: "red", message: tr("profiles.errorGeneric") });
       }
-      setBusy(undefined);
-    }
-  };
+    },
+  });
+  const checking = useMutation({ mutationFn: latestLinks });
+  // Also after a decision, until another page opens
+  const busy = checking.isPending
+    ? "ACCEPTED"
+    : deciding.isPending || deciding.isSuccess
+      ? deciding.variables.decision
+      : undefined;
+  const send = (decision: Decision) =>
+    loaded?.revision && deciding.mutate({ decision, revision: loaded.revision, profile: loaded.profile });
 
   /** Asks first when readers of a shared resume would see the change, or when changes of the company would be lost. */
   const accept = async () => {
@@ -95,9 +101,7 @@ function ProfileReview({ id }: { id: string }) {
     const undoes = loaded.sections.some(({ entries }) => entries.some((entry) => entry.undoes));
     let read = false;
     if (preferenceOf("warnAboutReaders")) {
-      setBusy("ACCEPTED");
-      read = openLinksOf(await latestLinks(), id).length > 0;
-      setBusy(undefined);
+      read = openLinksOf(await checking.mutateAsync(), id).length > 0;
     }
     if (!undoes && !read) return send("ACCEPTED");
     modals.openConfirmModal({
@@ -109,7 +113,7 @@ function ProfileReview({ id }: { id: string }) {
         </Stack>
       ),
       labels: { confirm: tr("company.revision.accept"), cancel: tr("company.cancel") },
-      onConfirm: () => void send("ACCEPTED"),
+      onConfirm: () => send("ACCEPTED"),
     });
   };
 
@@ -153,7 +157,7 @@ function ProfileReview({ id }: { id: string }) {
             </Button>
             <Button
               variant="default"
-              onClick={() => void send("REJECTED")}
+              onClick={() => send("REJECTED")}
               loading={busy === "REJECTED"}
               disabled={busy !== undefined}
             >

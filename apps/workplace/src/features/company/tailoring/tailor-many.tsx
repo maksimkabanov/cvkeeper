@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { queryOptions, useQuery, useQueryClient } from "@tanstack/react-query";
+import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Anchor, Button, Card, Group, Input, Stack, Text, Title } from "@mantine/core";
 import { ArrowLeft } from "lucide-react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router";
@@ -54,7 +54,6 @@ export function TailorMany() {
   const [asked, setAsked] = useState(NOTHING_ASKED);
   const [formOpen, setFormOpen] = useState(chosen.length > 0);
   const [problem, setProblem] = useState<string>();
-  const [sending, setSending] = useState(false);
   /** The texts and the choice stay until the edits are there, for another try with what failed. */
   const [sent, setSent] = useState(false);
   /** Grows when the chosen may be gone, so that they are loaded again. */
@@ -74,28 +73,24 @@ export function TailorMany() {
     if (left.length === 0) setAsked(NOTHING_ASKED);
   }, [sent, waiting, list, chosen]);
 
-  const asking = formOpen && !waiting;
-  // The form stands in place of the list
-  useSeen(asking ? [] : items.flatMap((item) => (isActive(item) ? [] : [item.id])));
-  useUnsavedChanges(asking && !sending && (asked.vacancy.trim() !== "" || asked.wishes.trim() !== ""));
-
-  const send = async () => {
-    setSending(true);
-    setProblem(undefined);
-    try {
-      const answer = await TailoringService.companyTailoringsControllerAdd({
+  const { mutate: send, isPending: sending } = useMutation({
+    mutationFn: () =>
+      TailoringService.companyTailoringsControllerAdd({
         profileIds: chosen,
         vacancy: asked.vacancy.trim(),
         wishes: asked.wishes.trim(),
         language: locale,
-      });
+      }),
+    onMutate: () => setProblem(undefined),
+    onSuccess: (answer) => {
       putQueryData<Tailorings>(client, recentQuery.queryKey, answer);
       setSent(true);
       setFormOpen(false);
       setChoosing(false);
       // A reload must not open the form for them again
       navigate(TAILOR_MANY_ROUTE, { replace: true, state: null });
-    } catch (error) {
+    },
+    onError: async (error) => {
       if (statusOf(error) === 404) {
         setChosen([]);
         setChooser((count) => count + 1);
@@ -105,10 +100,13 @@ export function TailorMany() {
         setProblem(problemText(tailoringProblemOf(error)));
       }
       await load();
-    } finally {
-      setSending(false);
-    }
-  };
+    },
+  });
+
+  const asking = formOpen && !waiting;
+  // The form stands in place of the list
+  useSeen(asking ? [] : items.flatMap((item) => (isActive(item) ? [] : [item.id])));
+  useUnsavedChanges(asking && !sending && (asked.vacancy.trim() !== "" || asked.wishes.trim() !== ""));
 
   const replaced = items
     .filter(({ status, profile }) => status === "DONE" && chosen.includes(profile.id))
@@ -136,7 +134,7 @@ export function TailorMany() {
           problem={problem}
           refusal={list.refusal && problemText(limitProblemOf(list.refusal))}
           sending={sending}
-          onSend={() => void send()}
+          onSend={() => send()}
           onCancel={items.length > 0 ? () => setFormOpen(false) : undefined}
           replaces={
             replaced.length > 0 ? tr("company.tailoring.replaces", { names: replaced.join(", ") }) : undefined

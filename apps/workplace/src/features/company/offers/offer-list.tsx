@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Alert, Badge, Button, Card, Group, Stack, Text, TextInput, Title } from "@mantine/core";
+import { useMutation } from "@tanstack/react-query";
 import { Plus } from "lucide-react";
 import { Link, useNavigate } from "react-router";
 import { CompanyLookService, OffersService } from "@repo/api-client";
@@ -117,31 +118,27 @@ export function NewOffer({ onCancel, onCreated }: { onCancel: () => void; onCrea
   const { chosen, failed, retry } = useTemplateChoice();
   const [title, setTitle] = useState("");
   const [clientName, setClientName] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [problem, setProblem] = useState<string>();
 
-  const submit = async (event: FormEvent) => {
-    event.preventDefault();
-    if (!chosen || busy) return;
-    setBusy(true);
-    setProblem(undefined);
-    try {
+  const { mutate: create, isPending: busy, error } = useMutation({
+    mutationFn: async (own: NonNullable<typeof chosen>["request"]) => {
       const { look } = await CompanyLookService.companyLookControllerFind();
-      const { id } = await OffersService.offersControllerCreate({
-        ...(look ?? chosen.request),
+      return OffersService.offersControllerCreate({
+        ...(look ?? own),
         title: title.trim(),
         clientName: clientName.trim(),
       });
-      await onCreated(id);
-    } catch (error) {
-      const { key, values } = offerProblemOf(error);
-      setProblem(tr(key, values));
-      setBusy(false);
-    }
+    },
+    onSuccess: ({ id }) => onCreated(id),
+  });
+  const problem = error && offerProblemOf(error);
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    if (chosen && !busy) create(chosen.request);
   };
 
   return (
-    <form onSubmit={(event) => void submit(event)}>
+    <form onSubmit={submit}>
       <Stack gap="sm">
         <TextInput
           data-autofocus
@@ -164,7 +161,7 @@ export function NewOffer({ onCancel, onCreated }: { onCancel: () => void; onCrea
           onChange={(event) => setClientName(event.currentTarget.value)}
           readOnly={busy}
         />
-        {problem && <Alert color="yellow" role="alert">{problem}</Alert>}
+        {problem && <Alert color="yellow" role="alert">{tr(problem.key, problem.values)}</Alert>}
         {failed && (
           <Alert color="red" title={tr("templates.loadFailed")}>
             <Button size="xs" variant="light" color="red" onClick={retry}>

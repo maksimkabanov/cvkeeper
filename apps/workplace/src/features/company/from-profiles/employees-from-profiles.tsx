@@ -1,5 +1,5 @@
 import { memo, useCallback, useMemo, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { flushSync } from "react-dom";
 import { Alert, Anchor, Button, Card, Checkbox, Group, Stack, Text, TextInput, Title } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
@@ -39,8 +39,6 @@ export function EmployeesFromProfiles() {
   });
   const [edits, setEdits] = useState<Edits>({});
   const [apart, setApart] = useState(NOBODY_APART);
-  const [busy, setBusy] = useState(false);
-  const [problem, setProblem] = useState<string>();
   const [saved, setSaved] = useState(false);
 
   useUnsavedChanges(!saved && (apart.size > 0 || Object.keys(edits).length > 0));
@@ -61,12 +59,9 @@ export function EmployeesFromProfiles() {
   );
   const onApart = useCallback((ids: string[]) => setApart((all) => new Set([...all, ...ids])), []);
 
-  const save = async () => {
-    if (busy || asked.length === 0 || over > 0) return;
-    setBusy(true);
-    setProblem(undefined);
-    try {
-      const done = await EmployeesService.employeesControllerAssignProfiles({ people: asked });
+  const saving = useMutation({
+    mutationFn: (sent: typeof asked) => EmployeesService.employeesControllerAssignProfiles({ people: sent }),
+    onSuccess: async (done) => {
       await loadEmployees();
       const left = linked - done.profiles.length;
       const count = { added: done.added, profiles: done.profiles.length };
@@ -74,14 +69,21 @@ export function EmployeesFromProfiles() {
       if (left > 0) notifications.show({ color: "yellow", message: tr("company.fromProfiles.left", { count: left }) });
       flushSync(() => setSaved(true));
       navigate("/employees");
-    } catch (error) {
+    },
+    onError: async (error) => {
       const limit = limitReachedOf(error, "employees");
       if (limit !== undefined) offerPlans("EMPLOYEES", tr("company.employees.limitReached", { limit }));
-      else setProblem(tr(statusOf(error) === 400 ? "company.fromProfiles.refused" : "company.fromProfiles.failed"));
       // Another manager may have changed them, or the answer got lost: the page shows what is left
       await Promise.all([loadEmployees(), refetch()]);
-      setBusy(false);
-    }
+    },
+  });
+  const busy = saving.isPending || saving.isSuccess;
+  const problem =
+    saving.error && limitReachedOf(saving.error, "employees") === undefined
+      ? tr(statusOf(saving.error) === 400 ? "company.fromProfiles.refused" : "company.fromProfiles.failed")
+      : undefined;
+  const save = () => {
+    if (!busy && asked.length > 0 && over === 0) saving.mutate(asked);
   };
 
   if (profileIds.length === 0) return <Navigate to={choicePath("employees")} replace />;
@@ -138,7 +140,7 @@ export function EmployeesFromProfiles() {
             <Button
               loading={busy}
               disabled={asked.length === 0 || over > 0}
-              onClick={() => void save()}
+              onClick={() => save()}
               className="max-md:w-full"
             >
               {tr(added > 0 ? "company.fromProfiles.create" : "company.fromProfiles.link")}

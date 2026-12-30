@@ -13,6 +13,7 @@ import {
   TextInput,
   Title,
 } from "@mantine/core";
+import { useIsMutating, useMutation } from "@tanstack/react-query";
 import { modals } from "@mantine/modals";
 import { notifications } from "@mantine/notifications";
 import {
@@ -45,7 +46,7 @@ import { Modal } from "../windows/windows";
 import { inviteProblemOf, useEmployeeAccounts, type EmployeeAccount, type InviteProblem } from "./employee-accounts";
 import { EmployeeForm } from "./employee-form";
 import { EmployeeTailoringSetting, useEmployeeTailoring } from "./employee-tailoring";
-import { findEmployees } from "./employees";
+import { EMPLOYEE_CHANGE, findEmployees } from "./employees";
 import { statusOfEmployee, type EmployeeStatus } from "./invitations";
 import { InviteForm } from "./invite-form";
 import { InviteMany } from "./invite-many";
@@ -72,7 +73,7 @@ export function EmployeeList() {
   const [opened, setOpened] = useState(false);
   /** Changes with every opening: the window still holds the last form while it closes. */
   const [visit, setVisit] = useState(0);
-  const [busy, setBusy] = useState(false);
+  const busy = useIsMutating({ mutationKey: EMPLOYEE_CHANGE }) > 0;
   const accounts = useEmployeeAccounts();
   const { tailoring, setTailoring } = useEmployeeTailoring();
   const [invited, setInvited] = useState<{ employee: Employee; account: EmployeeAccount; refused?: InviteProblem }>();
@@ -81,8 +82,6 @@ export function EmployeeList() {
   const [status, setStatus] = useState<EmployeeStatus | null>(null);
   /** Undefined while nobody is being selected. A search or the status only hides those selected before it. */
   const [selected, setSelected] = useState<Selected>();
-  /** Something is being done with the selected ones. */
-  const [working, setWorking] = useState(false);
 
   // The provider asks for them once; the numbers of profiles may have changed since
   const known = useRef(list !== undefined);
@@ -173,21 +172,22 @@ export function EmployeeList() {
   };
 
   /** Does what concerns the accounts of several employees. Those it failed for stay selected. */
-  const actOnMany = async (people: Employee[], action: (employee: Employee) => Promise<unknown>, done: string) => {
-    setWorking(true);
-    const failed = await doWithEach(people, action);
-    if (people.length > failed.length) {
-      notifications.show({ color: "green", message: tr(done, { count: people.length - failed.length }) });
-    }
-    if (failed.length > 0) {
-      const names = failed.map(({ fullName }) => fullName).join(", ");
-      notifications.show({ color: "red", message: tr("company.selected.failed", { names }) });
-    }
-    // Somebody else may have changed them, also when it failed
-    await Promise.all([accounts.reload(), loadEmployees()]);
-    setSelected(failed.length > 0 ? new Set(failed.map(({ id }) => id)) : undefined);
-    setWorking(false);
-  };
+  const { mutate: actOnMany, isPending: working } = useMutation({
+    mutationFn: ({ people, action }: { people: Employee[]; action: (employee: Employee) => Promise<unknown>; done: string }) =>
+      doWithEach(people, action),
+    onSuccess: async (failed, { people, done }) => {
+      if (people.length > failed.length) {
+        notifications.show({ color: "green", message: tr(done, { count: people.length - failed.length }) });
+      }
+      if (failed.length > 0) {
+        const names = failed.map(({ fullName }) => fullName).join(", ");
+        notifications.show({ color: "red", message: tr("company.selected.failed", { names }) });
+      }
+      // Somebody else may have changed them, also when it failed
+      await Promise.all([accounts.reload(), loadEmployees()]);
+      setSelected(failed.length > 0 ? new Set(failed.map(({ id }) => id)) : undefined);
+    },
+  });
 
   const askForMany = (
     texts: "stop" | "cancel",
@@ -199,7 +199,7 @@ export function EmployeeList() {
       children: <Text size="sm">{tr(`company.selected.${texts}Text`)}</Text>,
       labels: { confirm: tr(`company.selected.${texts}`), cancel: tr("company.cancel") },
       confirmProps: { color: "red" },
-      onConfirm: () => void actOnMany(people, action, `company.selected.${texts}Done`),
+      onConfirm: () => actOnMany({ people, action, done: `company.selected.${texts}Done` }),
     });
 
   /** Does what concerns the account of an employee, and shows how things are after it. */
@@ -357,8 +357,6 @@ export function EmployeeList() {
         <EmployeeForm
           key={visit}
           employee={edited ?? undefined}
-          busy={busy}
-          onBusy={setBusy}
           onCancel={() => setOpened(false)}
           mayInvite={accounts.owns}
           onSaved={onSaved}
@@ -374,8 +372,6 @@ export function EmployeeList() {
           <InviteForm
             key={visit}
             {...invited}
-            busy={busy}
-            onBusy={setBusy}
             onCancel={() => setInviting(false)}
             onSent={onInvited}
           />
@@ -391,8 +387,6 @@ export function EmployeeList() {
           key={visit}
           people={invitees}
           withoutEmail={withoutEmail}
-          busy={busy}
-          onBusy={setBusy}
           onClose={() => setInvitingMany(false)}
           onDone={() => {
             void accounts.reload();

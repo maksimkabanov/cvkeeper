@@ -1,9 +1,11 @@
 import { useState, type FormEvent } from "react";
 import { Alert, Button, Group, Stack, Text, TextInput } from "@mantine/core";
+import { useMutation } from "@tanstack/react-query";
 import { AuthService } from "@repo/api-client";
 import { availableAtText } from "../account/limit-refusal";
 import { useProfileT } from "../profile-data/i18n";
 import { inviteProblemOf, type EmployeeAccount, type InviteProblem } from "./employee-accounts";
+import { EMPLOYEE_CHANGE } from "./employees";
 import type { Employee } from "./use-company";
 
 type Props = {
@@ -11,36 +13,32 @@ type Props = {
   account: EmployeeAccount;
   /** Why the invitation sent before the form opened was refused. */
   refused?: InviteProblem;
-  busy: boolean;
-  onBusy: (busy: boolean) => void;
   onCancel: () => void;
   onSent: (email: string) => void;
 };
 
 /** Sends the link with which an employee makes an account of the company, or gets back into a stopped one. */
-export function InviteForm({ employee, account, refused, busy, onBusy, onCancel, onSent }: Props) {
+export function InviteForm({ employee, account, refused, onCancel, onSent }: Props) {
   const { tr, locale } = useProfileT();
   const [email, setEmail] = useState(account.fixedEmail ?? account.email ?? employee.email ?? "");
   const [problem, setProblem] = useState(refused);
 
-  const submit = async (event: FormEvent) => {
+  const { mutate: send, isPending: busy } = useMutation({
+    mutationKey: EMPLOYEE_CHANGE,
+    mutationFn: (sent: string) =>
+      AuthService.companyInvitationsControllerSend({ employeeId: employee.id, email: sent }),
+    onMutate: () => setProblem(undefined),
+    onSuccess: (_, sent) => onSent(sent),
+    onError: (error) => setProblem(inviteProblemOf(error)),
+  });
+
+  const submit = (event: FormEvent) => {
     event.preventDefault();
-    if (busy) return;
-    onBusy(true);
-    setProblem(undefined);
-    const sent = email.trim();
-    try {
-      await AuthService.companyInvitationsControllerSend({ employeeId: employee.id, email: sent });
-      onSent(sent);
-    } catch (error) {
-      setProblem(inviteProblemOf(error));
-    } finally {
-      onBusy(false);
-    }
+    if (!busy) send(email.trim());
   };
 
   return (
-    <form onSubmit={(event) => void submit(event)}>
+    <form onSubmit={submit}>
       <Stack gap="sm">
         <Text size="sm" className="wrap-anywhere">
           {tr(account.fixedEmail ? "company.accounts.backText" : "company.accounts.inviteText", {

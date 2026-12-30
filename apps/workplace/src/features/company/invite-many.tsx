@@ -1,5 +1,7 @@
 import { Alert, Button, Group, Stack, Text } from "@mantine/core";
+import { useMutation } from "@tanstack/react-query";
 import { useProfileT } from "../profile-data/i18n";
+import { EMPLOYEE_CHANGE } from "./employees";
 import type { Invitee } from "./invitations";
 import { InviteResult } from "./invite-result";
 import { useInviting } from "./use-inviting";
@@ -8,25 +10,21 @@ type Props = {
   people: Invitee[];
   /** The names of those who were selected too, but have no email. */
   withoutEmail: string[];
-  busy: boolean;
-  onBusy: (busy: boolean) => void;
   onClose: () => void;
   /** After the last invitation, however it went. */
   onDone: () => void;
 };
 
 /** Tells what an invitation to an account of the company means, and invites those selected in the list. */
-export function InviteMany({ people, withoutEmail, busy, onBusy, onClose, onDone }: Props) {
+export function InviteMany({ people, withoutEmail, onClose, onDone }: Props) {
   const { tr } = useProfileT();
   const { progress, report, invite } = useInviting();
 
-  const submit = async () => {
-    if (busy) return;
-    onBusy(true);
-    await invite(people);
-    onBusy(false);
-    onDone();
-  };
+  const { mutate: send, isPending: busy } = useMutation({
+    mutationKey: EMPLOYEE_CHANGE,
+    mutationFn: () => invite(people),
+    onSuccess: onDone,
+  });
 
   if (progress || report) {
     return (
@@ -55,7 +53,7 @@ export function InviteMany({ people, withoutEmail, busy, onBusy, onClose, onDone
         <Button variant="default" onClick={onClose}>
           {tr("company.cancel")}
         </Button>
-        <Button onClick={() => void submit()}>{tr("company.inviteMany.send", { count: people.length })}</Button>
+        <Button loading={busy} onClick={() => send()}>{tr("company.inviteMany.send", { count: people.length })}</Button>
       </Group>
     </Stack>
   );

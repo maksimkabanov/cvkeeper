@@ -16,6 +16,7 @@ import {
 import { notifications } from "@mantine/notifications";
 import { ArrowLeft, Upload } from "lucide-react";
 import { Link, useNavigate } from "react-router";
+import { useMutation } from "@tanstack/react-query";
 import { EmployeesService } from "@repo/api-client";
 import { LoadFailed } from "../../../components/load-failed";
 import { PageLoader } from "../../../components/page-loader";
@@ -50,7 +51,6 @@ export function ImportEmployees() {
   const [columns, setColumns] = useState<Columns>({ name: [], email: undefined, header: false });
   const [ticks, setTicks] = useState<Ticks>({});
   const [problem, setProblem] = useState<string>();
-  const [busy, setBusy] = useState(false);
   const [inviteToo, setInviteToo] = useState(false);
   const { progress, report, invite } = useInviting();
   const [dragged, setDragged] = useState(false);
@@ -91,14 +91,13 @@ export function ImportEmployees() {
   };
   const onTick = useCallback((row: number, ticked: boolean) => setTicks((all) => ({ ...all, [row]: ticked })), []);
 
-  const add = async () => {
-    if (busy || chosen.length === 0) return;
-    setBusy(true);
-    setProblem(undefined);
-    try {
-      const { added } = await EmployeesService.employeesControllerAddMany({
+  const adding = useMutation({
+    mutationFn: () =>
+      EmployeesService.employeesControllerAddMany({
         employees: chosen.map(({ fullName, email }) => ({ fullName, email: email || null })),
-      });
+      }),
+    onMutate: () => setProblem(undefined),
+    onSuccess: async ({ added }) => {
       const latest = await loadEmployees();
       notifications.show({ color: "green", message: tr("company.import.done", { count: added }) });
       if (!inviteToo || emails.length === 0) return navigate("/employees");
@@ -108,14 +107,18 @@ export function ImportEmployees() {
         return navigate("/employees");
       }
       await invite(newInvitees(employees?.items ?? [], latest.items, emails));
-    } catch (error) {
+    },
+    onError: async (error) => {
       const limit = limitReachedOf(error, "employees");
       if (limit !== undefined) offerPlans("EMPLOYEES", tr("company.employees.limitReached", { limit }));
       else setProblem(tr(statusOf(error) === 400 ? "company.import.refused" : "company.import.failed"));
       // Another manager may have added some of them, or the answer got lost: the list shows who is there now
       await loadEmployees();
-      setBusy(false);
-    }
+    },
+  });
+  const busy = adding.isPending || adding.isSuccess;
+  const add = () => {
+    if (!busy && chosen.length > 0) adding.mutate();
   };
 
   const drop = {
@@ -241,7 +244,7 @@ export function ImportEmployees() {
                       {tr("company.import.room", { count: Math.max(0, room) })}
                     </Text>
                   </div>
-                  <Button loading={busy} disabled={chosen.length === 0} onClick={() => void add()} className="max-md:w-full">
+                  <Button loading={busy} disabled={chosen.length === 0} onClick={() => add()} className="max-md:w-full">
                     {tr("company.import.add", { count: chosen.length })}
                   </Button>
                 </Group>

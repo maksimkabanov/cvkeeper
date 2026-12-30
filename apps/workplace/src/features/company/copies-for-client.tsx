@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Alert, Button, Group, Stack, Text, TextInput } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
+import { useMutation } from "@tanstack/react-query";
 import { ProfileDataService } from "@repo/api-client";
 import { usePlanOffer } from "../plans/offer-context";
 import { profileLimitOf, statusOf } from "../profile-data/api";
@@ -22,42 +23,46 @@ export function CopiesForClient({
   const { tr } = useProfileT();
   const { offerPlans } = usePlanOffer();
   const [client, setClient] = useState("");
-  const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string>();
   const project = client.trim();
 
-  const copy = async () => {
-    setBusy(true);
-    setProblem(undefined);
-    const finish = onSend();
-    try {
-      const { profiles } = await ProfileDataService.profileDataControllerDuplicateMany({ profileIds, project });
-      notifications.show({ color: "green", message: tr("company.copies.done", { count: profiles, client: project }) });
+  const { mutate: copy, isPending: busy } = useMutation({
+    mutationFn: async (named: string) => {
+      const finish = onSend();
+      try {
+        const { profiles } = await ProfileDataService.profileDataControllerDuplicateMany({ profileIds, project: named });
+        finish(true);
+        return profiles;
+      } catch (error) {
+        // When some are gone the list still shows them
+        finish(statusOf(error) === 404);
+        throw error;
+      }
+    },
+    onMutate: () => setProblem(undefined),
+    onSuccess: (profiles, named) => {
+      notifications.show({ color: "green", message: tr("company.copies.done", { count: profiles, client: named }) });
       onClose();
-      finish(true);
-    } catch (error) {
+    },
+    onError: (error) => {
       if (statusOf(error) === 404) {
         notifications.show({ color: "red", message: tr("company.copies.gone") });
-        onClose();
-        // The list still shows them
-        return finish(true);
+        return onClose();
       }
-      finish(false);
-      setBusy(false);
       const limit = profileLimitOf(error);
       if (limit === undefined) return setProblem(tr("profiles.errorGeneric"));
       const reason = tr("company.copies.limit", { count: profileIds.length, limit });
       setProblem(reason);
       offerPlans("PROFILES", reason);
-    }
-  };
+    },
+  });
 
   return (
     <Modal opened onClose={() => !busy && onClose()} title={tr("company.copies.title")} transitionProps={{ duration: 0 }}>
       <form
         onSubmit={(event) => {
           event.preventDefault();
-          if (project && !busy) void copy();
+          if (project && !busy) copy(project);
         }}
       >
         <Stack gap="md">

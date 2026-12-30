@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Alert, Button, Group, NumberInput, Stack, Textarea, TextInput } from "@mantine/core";
+import { useMutation } from "@tanstack/react-query";
 import { OffersService } from "@repo/api-client";
 import { useProfileT } from "../../profile-data/i18n";
 import { AnonymousFields } from "../anonymous-fields";
@@ -28,31 +29,32 @@ export function PersonForm({
   const [anonymous, setAnonymous] = useState<Anonymous | undefined>(
     person.anonymous ? { alias: person.alias } : undefined,
   );
-  const [busy, setBusy] = useState(false);
-  const [problem, setProblem] = useState<string>();
 
-  const save = async (event: FormEvent) => {
+  const { mutate: save, isPending: busy, data: problem } = useMutation({
+    mutationFn: () =>
+      change(() =>
+        OffersService.offersControllerUpdatePerson(offer.id, person.id, {
+          role,
+          summary,
+          availableFrom: availableFrom || null,
+          allocation: typeof allocation === "number" ? allocation : null,
+          rate,
+          anonymous: anonymous !== undefined,
+          ...anonymous,
+        }),
+      ),
+    onSuccess: (refused) => {
+      if (!refused) onDone();
+    },
+  });
+
+  const submit = (event: FormEvent) => {
     event.preventDefault();
-    setBusy(true);
-    setProblem(undefined);
-    const refused = await change(() =>
-      OffersService.offersControllerUpdatePerson(offer.id, person.id, {
-        role,
-        summary,
-        availableFrom: availableFrom || null,
-        allocation: typeof allocation === "number" ? allocation : null,
-        rate,
-        anonymous: anonymous !== undefined,
-        ...anonymous,
-      }),
-    );
-    setBusy(false);
-    if (refused) setProblem(refused);
-    else onDone();
+    save();
   };
 
   return (
-    <form onSubmit={(event) => void save(event)}>
+    <form onSubmit={submit}>
       <Stack gap="sm">
         <TextInput
           data-autofocus

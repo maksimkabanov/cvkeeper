@@ -60,7 +60,7 @@ holds only what is easy to break without noticing; how a feature works is in the
   keep a state of their own. What `modals` opens and the pages `AuthGuard` shows by itself (`join.tsx`, `invitation.tsx`) are outside the provider.
 - What a button or a form sends goes through `useMutation`, not through a `busy` flag with `try`/`finally`: `isPending` for the
   button, `error` or `onError` for the text of a refusal, `onSuccess` for what follows. Two actions that must not run
-  together are two mutations. By hand only where there is no provider, and in the savings named above.
+  together are two mutations; a window that must stay open finds them by a `mutationKey` (`EMPLOYEE_CHANGE`). By hand only where there is no provider, and in the savings named above.
 - Lists of api records use `useInfiniteList` and `LoadMore`; its key names all that `fetchPage` depends on.
   What is asked while the user types passes the `signal` of the query on: every method of the API client takes one last. Their items are summaries: load the whole record by id where
   it is needed, and after a change update the shown items with `update` instead of loading the list again.

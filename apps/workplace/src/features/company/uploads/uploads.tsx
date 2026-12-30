@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent } from "react";
 import { ActionIcon, Alert, Anchor, Button, Card, Group, Loader, Stack, Text, Title } from "@mantine/core";
+import { useMutation } from "@tanstack/react-query";
 import { modals } from "@mantine/modals";
 import { notifications } from "@mantine/notifications";
 import { ArrowLeft, Upload as UploadIcon, X } from "lucide-react";
@@ -46,7 +47,6 @@ export function Uploads() {
   const [choices, setChoices] = useState<Record<string, Choice | undefined>>({});
   const [problems, setProblems] = useState<Record<string, string | undefined>>({});
   const [made, setMade] = useState<Made[]>([]);
-  const [busy, setBusy] = useState(false);
   const [dragged, setDragged] = useState(false);
 
   const sending = outgoing.filter(({ state }) => state !== "refused").length;
@@ -189,42 +189,44 @@ export function Uploads() {
   };
 
   /** One after another: an employee added for one file gets the later files of the same person. */
-  const confirmAll = async (uploads: Upload[]) => {
-    setBusy(true);
-    const done = [...made];
-    const added: Made[] = [];
-    const replaced = new Set<string>();
-    let count = 0;
-    for (const upload of uploads) {
-      const shown = decisions.get(upload.id) as Decision;
-      const decision = withAdded(shown, upload, added);
-      if (decision.replaces && replaced.has(decision.replaces.id)) {
-        setProblems((all) => ({ ...all, [upload.id]: tr("company.uploads.changed") }));
-        continue;
+  const { mutate: confirmAll, isPending: confirming } = useMutation({
+    mutationFn: async (uploads: Upload[]) => {
+      const done = [...made];
+      const added: Made[] = [];
+      const replaced = new Set<string>();
+      let count = 0;
+      for (const upload of uploads) {
+        const shown = decisions.get(upload.id) as Decision;
+        const decision = withAdded(shown, upload, added);
+        if (decision.replaces && replaced.has(decision.replaces.id)) {
+          setProblems((all) => ({ ...all, [upload.id]: tr("company.uploads.changed") }));
+          continue;
+        }
+        const result = await confirm(upload, decision, done);
+        if (result === "stop") break;
+        if (result === "failed") continue;
+        if (decision.replaces) replaced.add(decision.replaces.id);
+        done.unshift(result);
+        if ("newName" in shown.person) added.push(result);
+        count += 1;
       }
-      const result = await confirm(upload, decision, done);
-      if (result === "stop") break;
-      if (result === "failed") continue;
-      if (decision.replaces) replaced.add(decision.replaces.id);
-      done.unshift(result);
-      if ("newName" in shown.person) added.push(result);
-      count += 1;
-    }
-    setBusy(false);
-    if (count > 0) {
+      return count;
+    },
+    onSuccess: (count) => {
+      if (count === 0) return;
       notifications.show({ color: "green", message: tr("company.uploads.done", { count }) });
       void loadEmployees();
-    }
-  };
+    },
+  });
+  const checking = useMutation({ mutationFn: latestLinks });
+  const busy = confirming || checking.isPending;
 
   /** Asks first when readers of the replaced profiles would see the change at once. */
   const onConfirm = async (uploads: Upload[]) => {
     if (busy) return;
     const targets = uploads.flatMap(({ id }) => decisions.get(id)?.replaces ?? []);
     if (targets.length === 0 || !preferenceOf("warnAboutReaders")) return confirmAll(uploads);
-    setBusy(true);
-    const links = await latestLinks();
-    setBusy(false);
+    const links = await checking.mutateAsync();
     const shared = targets.filter(({ id }) => openLinksOf(links, id).length > 0);
     if (shared.length === 0) return confirmAll(uploads);
     modals.openConfirmModal({
@@ -235,7 +237,7 @@ export function Uploads() {
         </Text>
       ),
       labels: { confirm: tr("profileReplace.replace"), cancel: tr("company.cancel") },
-      onConfirm: () => void confirmAll(uploads),
+      onConfirm: () => confirmAll(uploads),
     });
   };
 

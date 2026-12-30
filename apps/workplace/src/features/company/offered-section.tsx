@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "react-router";
 import { ActionIcon, Alert, Anchor, Badge, Button, Card, Group, Select, SimpleGrid, Stack, Text, TextInput, Title } from "@mantine/core";
 import { modals } from "@mantine/modals";
@@ -137,33 +137,31 @@ function StartForm({
   const navigate = useNavigate();
   const [title, setTitle] = useState("");
   const [from, setFrom] = useState(profiles[0]?.id ?? "");
-  const [busy, setBusy] = useState(false);
-  const [problem, setProblem] = useState<string>();
 
-  const start = async () => {
-    setBusy(true);
-    setProblem(undefined);
-    try {
+  const starting = useMutation({
+    mutationFn: async () => {
       const content = from ? (await ProfileDataService.profileDataControllerFindOne(from)).content : {};
-      const { id } = await ProfileDraftsService.profileDraftsControllerCreate({
+      return ProfileDraftsService.profileDraftsControllerCreate({
         ...(from && { basedOnId: from }),
         title: title.trim(),
         content: content as JsonResume,
       });
-      navigate(offeredPath(id));
-    } catch (error) {
-      const full = statusOf(error) === 409;
-      setProblem(tr(full ? "company.offered.tooMany" : "profiles.errorGeneric"));
-      if (full) onOutdated();
-      setBusy(false);
-    }
-  };
+    },
+    onSuccess: ({ id }) => navigate(offeredPath(id)),
+    onError: (error) => {
+      if (statusOf(error) === 409) onOutdated();
+    },
+  });
+  // Until the new one opens
+  const busy = starting.isPending || starting.isSuccess;
+  const problem =
+    starting.error && tr(statusOf(starting.error) === 409 ? "company.offered.tooMany" : "profiles.errorGeneric");
 
   return (
     <form
       onSubmit={(event) => {
         event.preventDefault();
-        if (title.trim() && !busy) void start();
+        if (title.trim() && !busy) starting.mutate();
       }}
     >
       <Stack gap="sm">

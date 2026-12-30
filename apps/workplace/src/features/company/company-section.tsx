@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Alert, Button, Checkbox, Group, List, Paper, Stack, Text, TextInput, Title } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
+import { useMutation } from "@tanstack/react-query";
 import { CompanyService } from "@repo/api-client";
 import { statusOf } from "../profile-data/api";
 import { useProfileT } from "../profile-data/i18n";
@@ -22,7 +23,24 @@ type Props = {
 export function CompanySection({ status, onChanged, onOutdated, startsCreating = false }: Props) {
   const { tr } = useProfileT();
   const [creating, setCreating] = useState(startsCreating);
-  const [busy, setBusy] = useState(false);
+  const { mutate: create, isPending: busy, isError: failed, reset } = useMutation({
+    mutationFn: (name: string) => CompanyService.companiesControllerCreate({ name, accepted: true }),
+    onSuccess: (created) => {
+      setCreating(false);
+      onChanged(created);
+      notifications.show({ color: "green", message: tr("company.created", { name: created.name }) });
+    },
+    onError: (error) => {
+      if (statusOf(error) !== 409) return;
+      setCreating(false);
+      onOutdated();
+      notifications.show({ color: "yellow", message: tr("company.exists") });
+    },
+  });
+  const close = () => {
+    setCreating(false);
+    reset();
+  };
   if (!status?.enabled) return null;
   const { company } = status;
 
@@ -51,25 +69,11 @@ export function CompanySection({ status, onChanged, onOutdated, startsCreating =
       <Modal
         opened={creating && !company}
         // It cannot be undone, so nobody leaves without learning how it ended
-        onClose={() => !busy && setCreating(false)}
+        onClose={() => !busy && close()}
         withCloseButton={!busy}
         title={tr("company.createTitle")}
       >
-        <CreateForm
-          busy={busy}
-          onBusy={setBusy}
-          onCancel={() => setCreating(false)}
-          onCreated={(created) => {
-            setCreating(false);
-            onChanged(created);
-            notifications.show({ color: "green", message: tr("company.created", { name: created.name }) });
-          }}
-          onOutdated={() => {
-            setCreating(false);
-            onOutdated();
-            notifications.show({ color: "yellow", message: tr("company.exists") });
-          }}
-        />
+        <CreateForm busy={busy} failed={failed} onCancel={close} onCreate={create} />
       </Modal>
     </Paper>
   );
@@ -80,38 +84,26 @@ const NAME_MAX_LENGTH = 100;
 
 function CreateForm({
   busy,
-  onBusy,
+  failed,
   onCancel,
-  onCreated,
-  onOutdated,
+  onCreate,
 }: {
   busy: boolean;
-  onBusy: (busy: boolean) => void;
+  failed: boolean;
   onCancel: () => void;
-  onCreated: (company: Company) => void;
-  onOutdated: () => void;
+  onCreate: (name: string) => void;
 }) {
   const { tr } = useProfileT();
   const [name, setName] = useState("");
   const [accepted, setAccepted] = useState(false);
-  const [failed, setFailed] = useState(false);
 
-  const submit = async (event: FormEvent) => {
+  const submit = (event: FormEvent) => {
     event.preventDefault();
-    onBusy(true);
-    setFailed(false);
-    try {
-      onCreated(await CompanyService.companiesControllerCreate({ name: name.trim(), accepted: true }));
-    } catch (error) {
-      if (statusOf(error) === 409) return onOutdated();
-      setFailed(true);
-    } finally {
-      onBusy(false);
-    }
+    onCreate(name.trim());
   };
 
   return (
-    <form onSubmit={(event) => void submit(event)}>
+    <form onSubmit={submit}>
       <Stack gap="md">
         <TextInput
           label={tr("company.name")}
@@ -151,27 +143,23 @@ function CreateForm({
 function RenameForm({ company, onRenamed }: { company: Company; onRenamed: (company: Company) => void }) {
   const { tr } = useProfileT();
   const [name, setName] = useState(company.name);
-  const [busy, setBusy] = useState(false);
-  const [failed, setFailed] = useState(false);
   const next = name.trim();
 
-  const submit = async (event: FormEvent) => {
-    event.preventDefault();
-    setBusy(true);
-    setFailed(false);
-    try {
-      await CompanyService.companiesControllerRename({ name: next });
-      onRenamed({ ...company, name: next });
+  const { mutate: rename, isPending: busy, isError: failed } = useMutation({
+    mutationFn: (sent: string) => CompanyService.companiesControllerRename({ name: sent }),
+    onSuccess: (_, sent) => {
+      onRenamed({ ...company, name: sent });
       notifications.show({ color: "green", message: tr("company.renamed") });
-    } catch {
-      setFailed(true);
-    } finally {
-      setBusy(false);
-    }
+    },
+  });
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    rename(next);
   };
 
   return (
-    <form onSubmit={(event) => void submit(event)} className="w-full">
+    <form onSubmit={submit} className="w-full">
       <Stack gap="sm">
         <Text size="sm">{tr("company.owner")}</Text>
         <TextInput

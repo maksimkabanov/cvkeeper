@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from "react";
 import { Alert, Button, Checkbox, Group, Stack, TextInput } from "@mantine/core";
+import { useMutation } from "@tanstack/react-query";
 import { EmployeesService } from "@repo/api-client";
-import { EMPLOYEE_EMAIL_MAX_LENGTH, EMPLOYEE_NAME_MAX_LENGTH } from "./employees";
+import { EMPLOYEE_CHANGE, EMPLOYEE_EMAIL_MAX_LENGTH, EMPLOYEE_NAME_MAX_LENGTH } from "./employees";
 import { usePlanOffer } from "../plans/offer-context";
 import { limitReachedOf, statusOf } from "../profile-data/api";
 import { useProfileT } from "../profile-data/i18n";
@@ -10,8 +11,6 @@ import type { Employee } from "./use-company";
 type Props = {
   /** Left out for a new one. */
   employee: Employee | undefined;
-  busy: boolean;
-  onBusy: (busy: boolean) => void;
   onCancel: () => void;
   /** Whether a new one can be invited to an account at once: only the owner invites. */
   mayInvite: boolean;
@@ -19,43 +18,39 @@ type Props = {
 };
 
 /** Adds an employee or changes the name and the email of one. */
-export function EmployeeForm({ employee, busy, onBusy, onCancel, mayInvite, onSaved }: Props) {
+export function EmployeeForm({ employee, onCancel, mayInvite, onSaved }: Props) {
   const { tr } = useProfileT();
   const { offerPlans } = usePlanOffer();
   const [fullName, setFullName] = useState(employee?.fullName ?? "");
   const [email, setEmail] = useState(employee?.email ?? "");
   const [invite, setInvite] = useState(false);
-  const [problem, setProblem] = useState<string>();
 
   const problemOf = (error: unknown) => {
     if (statusOf(error) === 404) return tr("company.employees.gone");
     return tr(statusOf(error) === 400 ? "company.employees.invalid" : "profiles.errorGeneric");
   };
 
-  const submit = async (event: FormEvent) => {
-    event.preventDefault();
-    if (busy) return;
-    onBusy(true);
-    setProblem(undefined);
-    const sent = { fullName: fullName.trim(), email: email.trim() || null };
-    try {
-      onSaved(
-        employee
-          ? await EmployeesService.employeesControllerUpdate(employee.id, sent)
-          : await EmployeesService.employeesControllerCreate(sent),
-        invite && sent.email !== null,
-      );
-    } catch (error) {
+  const { mutate: save, isPending: busy, error } = useMutation({
+    mutationKey: EMPLOYEE_CHANGE,
+    mutationFn: (sent: { fullName: string; email: string | null }) =>
+      employee
+        ? EmployeesService.employeesControllerUpdate(employee.id, sent)
+        : EmployeesService.employeesControllerCreate(sent),
+    onSuccess: (saved, { email }) => onSaved(saved, invite && email !== null),
+    onError: (error) => {
       const limit = limitReachedOf(error, "employees");
-      if (limit === undefined) setProblem(problemOf(error));
-      else offerPlans("EMPLOYEES", tr("company.employees.limitReached", { limit }));
-    } finally {
-      onBusy(false);
-    }
+      if (limit !== undefined) offerPlans("EMPLOYEES", tr("company.employees.limitReached", { limit }));
+    },
+  });
+  const problem = error && limitReachedOf(error, "employees") === undefined ? problemOf(error) : undefined;
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    if (!busy) save({ fullName: fullName.trim(), email: email.trim() || null });
   };
 
   return (
-    <form onSubmit={(event) => void submit(event)}>
+    <form onSubmit={submit}>
       <Stack gap="sm">
         <TextInput
           data-autofocus
