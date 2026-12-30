@@ -93,7 +93,7 @@
       "profiles": "Perfiles",
       "links": "Enlaces",
       "account": "Cuenta",
-      "skills": "Habilidades",
+      "experience": "Experiencia",
       "vacancies": "Vacantes"
     },
     "profiles": {
@@ -1637,8 +1637,25 @@
     "closed": "No se abre para nadie",
     "created": "Enlace de un colega"
   },
+  "experience": {
+    "title": "Mi experiencia",
+    "tabs": {
+      "experience": "Experiencia",
+      "skills": "Habilidades"
+    },
+    "description": "Todo lo que has hecho, más de lo que cabe en un currículum. No es un currículum: solo lo ves tú, y de aquí eliges lo que cada currículum necesita.",
+    "inHistory": "En mi experiencia",
+    "loadFailed": "No se pudo cargar tu experiencia",
+    "conflict": "Tu experiencia se modificó en otro lugar",
+    "cancel": "Cancelar",
+    "start": {
+      "text": "Empieza con el perfil que más cuenta de ti. Sus empleos, proyectos y formación se copiarán aquí.",
+      "profile": "Empezar con un perfil",
+      "blank": "Empezar desde cero",
+      "choose": "Elige un perfil para empezar"
+    }
+  },
   "skills": {
-    "title": "Mis habilidades",
     "description": "Todo lo que sabes, una sola vez para todos tus currículums. Las habilidades de tus perfiles aparecen aquí solas; pulsa una para indicar su nivel.",
     "add": "Añadir habilidades",
     "addTo": "Añadir a «{group}»",
