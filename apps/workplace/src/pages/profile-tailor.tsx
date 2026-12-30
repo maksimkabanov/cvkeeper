@@ -338,6 +338,7 @@ function ProfileTailor({ id }: { id: string }) {
       setBusy("save");
       const shared = await sharedProfiles([profile.id]);
       setBusy(undefined);
+      if (shared === "signedOut") return;
       readers = !shared ? "unknown" : shared.some(({ opens }) => opens) ? "yes" : "no";
     }
     if (!seenByEmployee && readers === "no") return saveOver();

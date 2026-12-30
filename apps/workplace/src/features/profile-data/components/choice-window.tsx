@@ -72,6 +72,7 @@ export function ChoiceWindow({
   const onLook = async (look: Look) => {
     if (!preferenceOf("warnAboutReaders")) return giveLook(look);
     const shared = await sharedProfiles(profileIds);
+    if (shared === "signedOut") return;
     if (shared && !shared.some(({ showsLook }) => showsLook)) return giveLook(look);
     modals.openConfirmModal({
       title: tr(shared ? "share.replace.title" : "share.unknown.title"),

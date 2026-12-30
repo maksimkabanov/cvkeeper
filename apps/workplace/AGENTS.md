@@ -362,7 +362,8 @@ holds only what is easy to break without noticing; how a feature works is in the
   would open its list behind the window.
 - Whatever changes the content of a saved profile asks first when the preference `warnAboutReaders` is on and
   `sharedProfiles` finds one that `opens`, as the editor and find and replace do. Without an answer of the api it gives `undefined`:
-  ask then too, with the texts of `share.unknown`, never go on as if nothing was shared. A change of the look alone concerns only
+  ask then too, with the texts of `share.unknown`, never go on as if nothing was shared. With "signedOut" just stop: the
+  sign-in is over the page. A change of the look alone concerns only
   links that follow the profile. The title and the `project` are not shown to readers,
   so changing only them asks nothing.
 

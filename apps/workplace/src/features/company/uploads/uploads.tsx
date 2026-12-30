@@ -240,6 +240,7 @@ export function Uploads() {
     const targets = uploads.flatMap(({ id }) => decisions.get(id)?.replaces ?? []);
     if (targets.length === 0 || !preferenceOf("warnAboutReaders")) return confirmAll(uploads);
     const links = await checking.mutateAsync([...new Set(targets.map(({ id }) => id))]);
+    if (links === "signedOut") return;
     const read = new Set(links?.filter(({ opens }) => opens).map(({ profileDataId }) => profileDataId));
     if (links && read.size === 0) return confirmAll(uploads);
     const titles = new Set(targets.filter(({ id }) => read.has(id)).map(({ title }) => title));

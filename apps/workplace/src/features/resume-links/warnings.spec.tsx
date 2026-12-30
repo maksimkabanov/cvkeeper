@@ -24,6 +24,13 @@ import type { SharedProfile } from "./shared-profiles";
 
 vi.mock("../../components/auth-guard", () => ({ useAuth: () => ({ features: [], accountId: "me" }) }));
 vi.mock("../downloads/save-file-context", () => ({ useSaveFile: () => ({ saveFile: vi.fn() }) }));
+const sessionLost = vi.hoisted(() => new Set<() => void>());
+vi.mock("@repo/api-client/refresh-on-unauthorized", () => ({
+  onSessionLost: (listener: () => void) => {
+    sessionLost.add(listener);
+    return () => sessionLost.delete(listener);
+  },
+}));
 // Its preview is a frame with a printed resume, which is not what is tested here
 vi.mock("./components/link-look-dialog", () => ({
   LinkLookDialog: ({ onApply }: { onApply: (look: object) => void }) => (
@@ -135,6 +142,16 @@ describe("a save in the editor", () => {
     answer(kind);
     expect((await save(change)).shared).toBeUndefined();
     expect(update).toHaveBeenCalledOnce();
+  });
+
+  it("neither asks nor saves once the session has ended, as the sign-in is shown", async () => {
+    asked.mockImplementation(async () => {
+      sessionLost.forEach((listener) => listener());
+      throw new Error("401");
+    });
+    const { shared, saving } = await save({ newText: true, newLook: true });
+    expect({ shared, saving }).toEqual({ shared: undefined, saving: false });
+    expect(update).not.toHaveBeenCalled();
   });
 
   it("asks nothing when the user does not want it", async () => {

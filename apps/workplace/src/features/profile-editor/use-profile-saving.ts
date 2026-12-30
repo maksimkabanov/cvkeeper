@@ -173,6 +173,7 @@ export function useProfileSaving({
       setSaving(true);
       const found = await sharedProfiles([base.id]);
       setSaving(false);
+      if (found === "signedOut") return;
       // A link with a look of its own keeps it
       const seen = found?.some(({ opens, showsLook }) => (changed ? opens : showsLook)) ?? true;
       if (seen) {

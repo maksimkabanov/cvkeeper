@@ -170,6 +170,7 @@ export function useProfileActions({
 
   const onDelete = async (profile: ProfileDataSummary) => {
     const shared = await sharedProfiles([profile.id]);
+    if (shared === "signedOut") return;
     modals.openConfirmModal({
       title: tr("profiles.deleteTitle"),
       children: (

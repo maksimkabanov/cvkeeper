@@ -221,6 +221,7 @@ function ReplaceIn({ profileIds }: { profileIds: string[] }) {
   const onReplace = async () => {
     if (busy || !preferenceOf("warnAboutReaders")) return replace();
     const links = await checking.mutateAsync(chosen.map(({ id }) => id));
+    if (links === "signedOut") return;
     const read = new Set(links?.filter(({ opens }) => opens).map(({ profileDataId }) => profileDataId));
     if (links && read.size === 0) return replace();
     const titles = (found?.preview.profiles ?? []).filter(({ id }) => read.has(id)).map(({ title }) => title);

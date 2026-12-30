@@ -98,6 +98,7 @@ function ProfileReview({ id }: { id: string }) {
     let read: "yes" | "no" | "unknown" = "no";
     if (preferenceOf("warnAboutReaders")) {
       const shared = await checking.mutateAsync([id]);
+      if (shared === "signedOut") return;
       read = !shared ? "unknown" : shared.some(({ opens }) => opens) ? "yes" : "no";
     }
     if (!undoes && read === "no") return send("ACCEPTED");
