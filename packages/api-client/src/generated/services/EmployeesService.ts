@@ -3,17 +3,20 @@
 import { request as __request } from '../../core/request';
 export class EmployeesService {
     /**
-     * The employees of the company, by name
+     * A page of the employees of the company, by name
+     * @param limit Most items to return
+     * @param cursor `nextCursor` of the previous page; omit for the first page
+     * @param q Only those whose name or email has every word of this text, in any order, case and accents ignored
      * @param signal Stops the request
      * @returns any
      * @throws ApiError
      */
-    public static employeesControllerList(
+    public static employeesControllerFindPage(
+        limit: number = 50,
+        cursor?: string,
+        q?: string,
         signal?: AbortSignal,
     ): Promise<{
-        /**
-         * All employees by name: a plan keeps their number small
-         */
         items: Array<{
             id: string;
             fullName: string;
@@ -33,6 +36,10 @@ export class EmployeesService {
             manages: boolean;
         }>;
         /**
+         * The cursor of the next page; null on the last one
+         */
+        nextCursor: string | null;
+        /**
          * How many employees the company may have
          */
         limit: number;
@@ -40,7 +47,13 @@ export class EmployeesService {
         return __request({
             method: 'GET',
             url: '/api/company/employees',
+            query: {
+                'limit': limit,
+                'cursor': cursor,
+                'q': q,
+            },
             errors: {
+                400: `Invalid page parameters`,
                 403: `The user manages no company`,
             },
             signal,

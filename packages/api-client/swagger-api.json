@@ -1127,8 +1127,41 @@
     },
     "/api/company/employees": {
       "get": {
-        "operationId": "EmployeesController_list",
-        "parameters": [],
+        "operationId": "EmployeesController_findPage",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Most items to return",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50,
+              "type": "number"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "`nextCursor` of the previous page; omit for the first page",
+            "schema": {
+              "maxLength": 4000,
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "Only those whose name or email has every word of this text, in any order, case and accents ignored",
+            "schema": {
+              "maxLength": 254,
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "",
@@ -1140,6 +1173,9 @@
               }
             }
           },
+          "400": {
+            "description": "Invalid page parameters"
+          },
           "403": {
             "description": "The user manages no company"
           }
@@ -1149,7 +1185,7 @@
             "bearer": []
           }
         ],
-        "summary": "The employees of the company, by name",
+        "summary": "A page of the employees of the company, by name",
         "tags": [
           "employees"
         ]
@@ -7291,11 +7327,15 @@
         "type": "object",
         "properties": {
           "items": {
-            "description": "All employees by name: a plan keeps their number small",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/EmployeeDto"
             }
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true,
+            "description": "The cursor of the next page; null on the last one"
           },
           "limit": {
             "type": "number",
@@ -7304,6 +7344,7 @@
         },
         "required": [
           "items",
+          "nextCursor",
           "limit"
         ]
       },
