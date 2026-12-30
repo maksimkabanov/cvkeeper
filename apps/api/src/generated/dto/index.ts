@@ -6,6 +6,7 @@ import { EmployeeRelations as _EmployeeRelations } from './employee_relations';
 import { OrganizationManagerRelations as _OrganizationManagerRelations } from './organization_manager_relations';
 import { UserPreferencesRelations as _UserPreferencesRelations } from './user_preferences_relations';
 import { PersonSkillRelations as _PersonSkillRelations } from './person_skill_relations';
+import { ExperienceRelations as _ExperienceRelations } from './experience_relations';
 import { SkillGroupRelations as _SkillGroupRelations } from './skill_group_relations';
 import { SkillInGroupRelations as _SkillInGroupRelations } from './skill_in_group_relations';
 import { UsageCounterRelations as _UsageCounterRelations } from './usage_counter_relations';
@@ -41,6 +42,7 @@ import { Employee as _Employee } from './employee';
 import { OrganizationManager as _OrganizationManager } from './organization_manager';
 import { UserPreferences as _UserPreferences } from './user_preferences';
 import { PersonSkill as _PersonSkill } from './person_skill';
+import { Experience as _Experience } from './experience';
 import { SkillGroup as _SkillGroup } from './skill_group';
 import { SkillInGroup as _SkillInGroup } from './skill_in_group';
 import { UsageCounter as _UsageCounter } from './usage_counter';
@@ -78,6 +80,7 @@ export namespace PrismaModel {
   export class OrganizationManagerRelations extends _OrganizationManagerRelations {}
   export class UserPreferencesRelations extends _UserPreferencesRelations {}
   export class PersonSkillRelations extends _PersonSkillRelations {}
+  export class ExperienceRelations extends _ExperienceRelations {}
   export class SkillGroupRelations extends _SkillGroupRelations {}
   export class SkillInGroupRelations extends _SkillInGroupRelations {}
   export class UsageCounterRelations extends _UsageCounterRelations {}
@@ -113,6 +116,7 @@ export namespace PrismaModel {
   export class OrganizationManager extends _OrganizationManager {}
   export class UserPreferences extends _UserPreferences {}
   export class PersonSkill extends _PersonSkill {}
+  export class Experience extends _Experience {}
   export class SkillGroup extends _SkillGroup {}
   export class SkillInGroup extends _SkillInGroup {}
   export class UsageCounter extends _UsageCounter {}
@@ -150,6 +154,7 @@ export namespace PrismaModel {
     OrganizationManagerRelations,
     UserPreferencesRelations,
     PersonSkillRelations,
+    ExperienceRelations,
     SkillGroupRelations,
     SkillInGroupRelations,
     UsageCounterRelations,
@@ -185,6 +190,7 @@ export namespace PrismaModel {
     OrganizationManager,
     UserPreferences,
     PersonSkill,
+    Experience,
     SkillGroup,
     SkillInGroup,
     UsageCounter,

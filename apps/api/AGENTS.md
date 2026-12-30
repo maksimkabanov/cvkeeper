@@ -84,6 +84,15 @@ of emoji, but for fields named `...password`, which are only hashed. A text that
   `updatedAt` when one changes, as pages and PDFs of links are kept by it. The user's own previews and prints get them from the workplace.
 - Only for individuals: in a company the list will belong to the `Employee` (`docs/roadmap/35-skills-of-a-person.md`).
 
+## My experience
+
+- `src/experience`: all a person has done, one `Experience` for each individual. It is no `ProfileData` on purpose, so no list, limit,
+  link, print or search of profiles can meet it. Resumes take copies of its entries, made in the workplace.
+- Its document (`ExperienceContentDto`) is JSON Resume without `basics` and `skills`: whose history it is, is known, and
+  skills are in the list, which also reads the `keywords` of the history. Never add a name or contacts: it is to be sent to a model.
+- Its entries have the limits of a profile, so whatever it holds fits into a resume.
+- Only an individual changes it. Who has joined a company still reads it, or they could not take their data out.
+
 ## Companies
 
 - `src/companies`, off unless `COMPANIES_ENABLED` is `true` (staging) or `invited`. `invited` lets only

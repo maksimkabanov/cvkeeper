@@ -37,7 +37,7 @@ export class SkillsController {
   @ApiOperation({
     summary: 'The skills of the user with their levels and groups',
     description:
-      'Skills the profiles name are added by themselves; those taken off the list are not.',
+      'Skills the profiles and the history of the person name are added by themselves; those taken off the list are not.',
   })
   @ApiResponse({ status: 200, type: SkillListDto })
   find(@CurrentUserId() userId: string): Promise<SkillListDto> {

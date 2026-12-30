@@ -48,6 +48,7 @@ model User {
   skills        PersonSkill[]
   skillGroups   SkillGroup[]
   vacancies     Vacancy[]
+  experience    Experience?
 }
 
 /// A company. An individual has none.
@@ -179,6 +180,18 @@ model PersonSkill {
   groups SkillInGroup[]
 
   @@unique([userId, key])
+}
+
+/// All a person has done, which resumes are picked from. Not a `ProfileData`, so that no
+/// list, limit, link, print or search of profiles can meet it.
+model Experience {
+  userId    String   @id
+  /// JSON Resume without what is not experience, see ExperienceContentDto.
+  content   Json     @db.JsonB
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
 }
 
 /// A group of the list of skills. Those of a resume are its own.
