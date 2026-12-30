@@ -245,6 +245,68 @@ export class EmployeesService {
         });
     }
     /**
+     * The employees who may be among the people of a list, by name
+     * By the email or by the name, in any alphabet. Nothing is stored or changed.
+     * @param requestBody
+     * @param signal Stops the request
+     * @returns any
+     * @throws ApiError
+     */
+    public static employeesControllerAlike(
+        requestBody: {
+            people: Array<{
+                name?: string;
+                /**
+                 * As it stands there, so not always an address
+                 */
+                email?: string;
+            }>;
+            /**
+             * Employees who are answered too, while they are there
+             */
+            ids: Array<string>;
+        },
+        signal?: AbortSignal,
+    ): Promise<{
+        items: Array<{
+            id: string;
+            fullName: string;
+            email: string | null;
+            createdAt: string;
+            /**
+             * How many profiles the company has of them
+             */
+            profiles: number;
+            /**
+             * Whether the company made an account for them
+             */
+            hasAccount: boolean;
+            /**
+             * Whether they work on the profiles of the company
+             */
+            manages: boolean;
+        }>;
+        /**
+         * How many employees the company has, whatever is searched for
+         */
+        total: number;
+        /**
+         * How many employees the company may have
+         */
+        limit: number;
+    }> {
+        return __request({
+            method: 'POST',
+            url: '/api/company/employees/alike',
+            body: requestBody,
+            mediaType: 'application/json',
+            errors: {
+                403: `The user manages no company`,
+            },
+            signal,
+        });
+    }
+    /**
      * The profiles of the company that have no employee, newest first
      * @param signal Stops the request
      * @returns any

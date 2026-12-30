@@ -1353,6 +1353,47 @@
         ]
       }
     },
+    "/api/company/employees/alike": {
+      "post": {
+        "description": "By the email or by the name, in any alphabet. Nothing is stored or changed.",
+        "operationId": "EmployeesController_alike",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ComparedPeopleDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlikeEmployeesDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The user manages no company"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The employees who may be among the people of a list, by name",
+        "tags": [
+          "employees"
+        ]
+      }
+    },
     "/api/company/employees/missing": {
       "get": {
         "operationId": "EmployeesController_profilesWithout",
@@ -7532,6 +7573,68 @@
         },
         "required": [
           "added"
+        ]
+      },
+      "NamedPersonDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "description": "As it stands there, so not always an address"
+          }
+        }
+      },
+      "ComparedPeopleDto": {
+        "type": "object",
+        "properties": {
+          "people": {
+            "maxItems": 1000,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NamedPersonDto"
+            }
+          },
+          "ids": {
+            "maxItems": 1000,
+            "description": "Employees who are answered too, while they are there",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "people",
+          "ids"
+        ]
+      },
+      "AlikeEmployeesDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EmployeeDto"
+            }
+          },
+          "total": {
+            "type": "number",
+            "description": "How many employees the company has, whatever is searched for"
+          },
+          "limit": {
+            "type": "number",
+            "description": "How many employees the company may have"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "limit"
         ]
       },
       "ProfileWithoutEmployeeDto": {
