@@ -45,18 +45,20 @@ holds only what is easy to break without noticing; how a feature works is in the
   and shown. It is only for profiles of one's own (`owns`), and "Show all sections" leaves it for the form.
 - The menu of sections (`section-nav.tsx`) lists the sections the resume has, then those to add. Blank entries do not make
   a section (`hasSection`). It has the same rows on phones, in a panel from the bottom, with "+" always in sight there.
-- What a page asks the api for again and again goes through `useAsking` (`features/waiting`), which rests while the tab is
-  hidden. Only a print and a shared page must be asked for all the time, or they lose their place.
+- What a page asks the api for again and again rests while the tab is hidden: `refetchInterval` of a query with
+  `refetchOnWindowFocus: "always"` (`whileVisible`), or `useAsking` (`features/waiting`) where the state is no query. Only a print and a shared
+  page must be asked for all the time, or they lose their place.
 - Whatever goes on after its page is closed (the reading of files, edits for a vacancy) is a line of the menu on every other page,
   and tells there when it is over: `features/waiting-results`, `GET /api/waiting-results`. A new kind of such work goes
   there, and its text names the place where the result waits, never only "here". Edits are told about until a page has
   shown how they ended (`useSeen`).
 - What a page reads from the api goes through TanStack Query, not through `useEffect` with `useState`: a `queryOptions` beside
   the feature, shared by all who read the same thing (`features/skills/skills-query.ts`). The defaults are in
-  `features/queries`. A change that answers with the new state puts it there with `setQueryData`. Not for what the user is
-  editing: the profile form, its drafts and its saving keep a state of their own. Older hooks move when they are changed anyway.
-  What `modals` opens is outside the provider, as it is outside `AuthGuard`.
-- Lists of api records use `useInfiniteList` and `LoadMore`. Their items are summaries: load the whole record by id where
+  `features/queries`. A change that answers with the new state puts it there with `putQueryData`, which drops an older answer
+  on its way; `fetchAnew` asks again after a change. What starts a form or must not change under the user has `gcTime: 0`.
+  Not for what the user is editing: the profile form, its drafts and its saving, and the edits for a vacancy (`profile-tailor.tsx`),
+  keep a state of their own. What `modals` opens and the pages `AuthGuard` shows by itself (`join.tsx`, `invitation.tsx`) are outside the provider.
+- Lists of api records use `useInfiniteList` and `LoadMore`; its key names all that `fetchPage` depends on. Their items are summaries: load the whole record by id where
   it is needed, and after a change update the shown items with `update` instead of loading the list again.
 
 - Ordinary users must not notice that admin pages exist, and nothing they download may name an address or a text of them.

@@ -1,14 +1,16 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, Navigate, useLocation, useNavigate, useParams } from "react-router";
 import { Alert, Anchor, Button, Loader, Paper, Stack, Text, Title } from "@mantine/core";
 import { modals } from "@mantine/modals";
 import { notifications } from "@mantine/notifications";
+import { queryOptions, skipToken, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft } from "lucide-react";
 import { LettersService, ProfileDataService } from "@repo/api-client";
 import { PageLoader } from "../components/page-loader";
 import { usePageTitle } from "../features/page-title/use-page-title";
 import { statusOf } from "../features/profile-data/api";
 import { useProfileT } from "../features/profile-data/i18n";
+import { fetchAnew, putQueryData } from "../features/queries/query-changes";
 import { LetterEditor } from "../features/tailoring/components/letter-editor";
 import { VacancyForm, type Asked } from "../features/tailoring/components/vacancy-form";
 import { projectOf } from "../features/tailoring/model/edits";
@@ -23,11 +25,20 @@ import { useLastVacancy } from "../features/tailoring/use-last-vacancy";
 import { useProblemText } from "../features/tailoring/use-problem-text";
 import { useUnsavedChanges } from "../features/unsaved/use-unsaved-changes";
 import { vacancyOf } from "../features/vacancies/model";
-import { useAsking } from "../features/waiting/use-asking";
-import { useWaitNotice } from "../features/waiting/use-wait-notice";
+import { isActive, useWaitNotice } from "../features/waiting/use-wait-notice";
 import { useSeen } from "../features/waiting-results/waiting-results-context";
 
 const POLL_MS = 2_000;
+const lettersQuery = (profileId: string) =>
+  queryOptions({
+    queryKey: ["letters", "of", profileId],
+    queryFn: (): Promise<Letters> => LettersService.lettersControllerOf(profileId),
+    // The notice about the wait counts the time from every answer, also from one that says the same
+    structuralSharing: false,
+    // The page opens with what the list says: never with an old one
+    gcTime: 0,
+  });
+const letterKey = (letterId: string | undefined) => ["letters", "text", letterId];
 const NOTHING_ASKED: Asked = { vacancy: "", wishes: "" };
 
 /** Another profile is another page. */
@@ -43,13 +54,20 @@ function ProfileLetter({ id }: { id: string }) {
   const { state } = useLocation();
   const navigate = useNavigate();
   const problemText = useProblemText("letter");
-  const [title, setTitle] = useState<string>();
-  const [letters, setLetters] = useState<Letters>();
-  const [loadError, setLoadError] = useState<"notFound" | "failed">();
+  const client = useQueryClient();
+  const profile = useQuery({
+    queryKey: ["profiles", "title", id],
+    queryFn: async () => (await ProfileDataService.profileDataControllerFindOne(id)).title,
+  });
+  const query = lettersQuery(id);
+  const { data: letters, error: lettersError } = useQuery({
+    ...query,
+    refetchInterval: ({ state }) => (state.data?.items.some(isActive) ? POLL_MS : false),
+    refetchOnWindowFocus: ({ state }) => (state.data?.items.some(isActive) ? "always" : false),
+  });
   const [opened, setOpened] = useState<Opened>(() => openedBy(state));
-  const [texts, setTexts] = useState<Record<string, Letter>>({});
-  /** What was typed into letters and is not saved. */
-  const [drafts, setDrafts] = useState<Record<string, string>>({});
+  /** What was typed into letters, with the text it was saved with last. */
+  const [drafts, setDrafts] = useState<Record<string, { text: string; saved: string }>>({});
   const [asked, setAsked] = useState(NOTHING_ASKED);
   /** The one of the list of vacancies the form was opened for, until it is sent. */
   const [vacancyId, setVacancyId] = useState(() => vacancyOf(state));
@@ -59,39 +77,23 @@ function ProfileLetter({ id }: { id: string }) {
   const shown = letters && shownOf(letters.items, opened);
   const waiting = shown?.step === "waiting" ? shown.job : undefined;
   const letterId = shown?.step === "letter" ? shown.id : undefined;
-  const letter = letterId === undefined ? undefined : texts[letterId];
+  const { data: letter, isLoadingError: letterFailed } = useQuery({
+    queryKey: letterKey(letterId),
+    queryFn: letterId === undefined ? skipToken : (): Promise<Letter> => LettersService.lettersControllerLetter(letterId),
+  });
+  // One that fails later, while the page waits, is asked for again
+  const loadError = profile.error ?? (letters ? undefined : lettersError);
+  const failedAs = loadError ? (statusOf(loadError) === 404 ? "notFound" : "failed") : letterFailed ? "failed" : undefined;
   const notice = useWaitNotice(waiting);
   const last = letters?.items[0];
   useSeen(last && !waiting ? [last.id] : []);
-
-  const loadLetters = useCallback(async () => setLetters(await LettersService.lettersControllerOf(id)), [id]);
-  useAsking(waiting !== undefined, loadLetters, POLL_MS);
-
-  useEffect(() => {
-    void (async () => {
-      try {
-        const [profile] = await Promise.all([ProfileDataService.profileDataControllerFindOne(id), loadLetters()]);
-        setTitle(profile.title);
-      } catch (error) {
-        setLoadError(statusOf(error) === 404 ? "notFound" : "failed");
-      }
-    })();
-  }, [id, loadLetters]);
-
-  useEffect(() => {
-    if (letterId === undefined || letter) return;
-    LettersService.lettersControllerLetter(letterId).then(
-      (loaded) => setTexts((current) => ({ ...current, [loaded.id]: loaded })),
-      () => setLoadError("failed"),
-    );
-  }, [letterId, letter]);
 
   const lastVacancy = useLastVacancy(shown?.step === "form", vacancyId);
   useEffect(() => {
     if (lastVacancy) setAsked((current) => (current.vacancy ? current : { ...current, vacancy: lastVacancy }));
   }, [lastVacancy]);
 
-  const unsaved = Object.entries(drafts).some(([draftId, text]) => texts[draftId]?.text !== text);
+  const unsaved = Object.values(drafts).some(({ text, saved }) => text !== saved);
   const typed = asked.wishes.trim() !== "" || (asked.vacancy.trim() !== "" && asked.vacancy !== lastVacancy);
   useUnsavedChanges(unsaved || (shown?.step === "form" && typed));
 
@@ -107,7 +109,7 @@ function ProfileLetter({ id }: { id: string }) {
     try {
       const vacancy = asked.vacancy.trim();
       const wishes = asked.wishes.trim();
-      setLetters(await LettersService.lettersControllerAdd({ profileId: id, vacancy, wishes }));
+      putQueryData<Letters>(client, query.queryKey, await LettersService.lettersControllerAdd({ profileId: id, vacancy, wishes }));
       setOpened(undefined);
       // The vacancy stays for another try or another letter
       setAsked({ vacancy, wishes });
@@ -116,7 +118,7 @@ function ProfileLetter({ id }: { id: string }) {
       navigate(`/profiles/${id}/letter`, { replace: true, state: null });
     } catch (error) {
       setProblem(tailoringProblemOf(error));
-      await loadLetters().catch(() => {});
+      await fetchAnew(client, query).catch(() => {});
     } finally {
       setBusy(undefined);
     }
@@ -124,12 +126,16 @@ function ProfileLetter({ id }: { id: string }) {
 
   const save = async () => {
     if (letterId === undefined) return;
-    const text = drafts[letterId];
+    const text = drafts[letterId]?.text;
     if (text === undefined) return;
     setBusy("save");
     try {
       const saved = await LettersService.lettersControllerChange(letterId, { text });
-      setTexts((current) => ({ ...current, [saved.id]: saved }));
+      putQueryData<Letter>(client, letterKey(saved.id), saved);
+      setDrafts((current) => {
+        const draft = current[saved.id];
+        return draft ? { ...current, [saved.id]: { ...draft, saved: saved.text } } : current;
+      });
       notifications.show({ color: "green", message: tr("letter.saved") });
     } catch {
       notifications.show({ color: "red", message: tr("letter.saveFailed") });
@@ -150,7 +156,11 @@ function ProfileLetter({ id }: { id: string }) {
     }
     setDrafts((current) => Object.fromEntries(Object.entries(current).filter(([draftId]) => draftId !== removedId)));
     setOpened(undefined);
-    setLetters((current) => current && { ...current, items: current.items.filter((item) => item.id !== removedId) });
+    putQueryData<Letters>(
+      client,
+      query.queryKey,
+      (known) => known && { ...known, items: known.items.filter((item) => item.id !== removedId) },
+    );
   };
 
   const onDelete = (removedId: string) =>
@@ -163,10 +173,10 @@ function ProfileLetter({ id }: { id: string }) {
     });
 
   const step = () => {
-    if (loadError) {
+    if (failedAs) {
       return (
-        <Alert color={loadError === "notFound" ? "yellow" : "red"} title={tr(`profileEditor.${loadError}`)}>
-          {loadError === "failed" && (
+        <Alert color={failedAs === "notFound" ? "yellow" : "red"} title={tr(`profileEditor.${failedAs}`)}>
+          {failedAs === "failed" && (
             <Button size="xs" variant="light" color="red" onClick={() => window.location.reload()}>
               {tr("profiles.retry")}
             </Button>
@@ -203,8 +213,8 @@ function ProfileLetter({ id }: { id: string }) {
           <LetterEditor
             key={letter.id}
             letter={letter}
-            text={drafts[letter.id] ?? letter.text}
-            onText={(text) => setDrafts((current) => ({ ...current, [letter.id]: text }))}
+            text={drafts[letter.id]?.text ?? letter.text}
+            onText={(text) => setDrafts((current) => ({ ...current, [letter.id]: { text, saved: letter.text } }))}
             saving={busy === "save"}
             onSave={() => void save()}
             onAnother={() => open("form")}
@@ -245,7 +255,7 @@ function ProfileLetter({ id }: { id: string }) {
         <Anchor component={Link} to={`/profiles/${id}`} size="sm" c="dimmed">
           <span className="inline-flex items-center gap-1">
             <ArrowLeft className="size-4" />
-            {title ?? tr("profileEditor.back")}
+            {profile.data ?? tr("profileEditor.back")}
           </span>
         </Anchor>
         <Title order={1} size="h2" mt="xs">
@@ -256,7 +266,7 @@ function ProfileLetter({ id }: { id: string }) {
         </Text>
       </div>
       {step()}
-      {!loadError && !waiting && others.length > 0 && (
+      {!failedAs && !waiting && others.length > 0 && (
         <section>
           <Title order={2} size="h5">
             {tr("letter.others")}

@@ -2,17 +2,17 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { Alert, Button, Paper, Text } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
+import { skipToken, useQuery } from "@tanstack/react-query";
 import { ProfileDataService } from "@repo/api-client";
 import { useCompany } from "../../company/use-company";
 import type { NamedProfile } from "../../profile-data/components/profile-heading";
 import { useProfileT } from "../../profile-data/i18n";
 import { summaryOf } from "../../profile-data/model/summary";
-import type { ProfileData } from "../../profile-data/model/types";
 import { useResumeLinks } from "../../resume-links/links-context";
 import { preferenceOf } from "../../preferences/preferences";
 import type { PrintChoice } from "../model/print-choice";
 import { lookOfProfile } from "../model/profile-look";
-import { PrintDialog, type PrintSource } from "./print-dialog";
+import { PrintDialog } from "./print-dialog";
 import { ProfilePicker } from "./profile-picker";
 import { useLook } from "./use-template-choice";
 
@@ -32,15 +32,32 @@ export function useProfilePrint() {
   /** Names the profile in the picker while its document loads. */
   const [picked, setPicked] = useState<NamedProfile>();
   /** The lists have no documents: the profile to print is loaded whole. */
-  const [loaded, setLoaded] = useState<{ record: ProfileData; source: PrintSource }>();
+  const { data: loaded, isError: profileFailed } = useQuery({
+    queryKey: ["profiles", "print", id],
+    queryFn: id
+      ? async () => {
+          const record = await ProfileDataService.profileDataControllerFindOne(id);
+          return { record, source: { title: record.title, content: record.content } };
+        }
+      : skipToken,
+    // As it is saved now, and the same while the dialog is open: it is what gets printed
+    gcTime: 0,
+    refetchOnReconnect: false,
+  });
   /** What was chosen here for the open profile; nothing is saved. */
   const [chosenLook, setChosenLook] = useState<PrintChoice>();
   const look = useLook(
     chosenLook ?? (loaded && lookOfProfile(loaded.record)) ?? preferenceOf("print"),
     setChosenLook,
   );
-  const [empty, setEmpty] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const { data: first, isError: listFailed } = useQuery({
+    queryKey: ["profiles", "print-first"],
+    queryFn: async () => (await ProfileDataService.profileDataControllerFindPage(1)).items[0]?.id ?? null,
+    enabled: id === "",
+    gcTime: 0,
+  });
+  const empty = first === null;
+  const failed = id === "" ? listFailed : profileFailed;
 
   const show = useCallback(
     (profileId: string, replace: boolean) =>
@@ -68,42 +85,13 @@ export function useProfilePrint() {
   );
 
   useEffect(() => {
-    if (id !== "") return;
-    let current = true;
-    setEmpty(false);
-    ProfileDataService.profileDataControllerFindPage(1).then(
-      ({ items: [first] }) => {
-        if (!current) return;
-        if (first) show(first.id, true);
-        else setEmpty(true);
-      },
-      () => current && setFailed(true),
-    );
-    return () => {
-      current = false;
-    };
-  }, [id, show]);
+    if (id === "" && first) show(first, true);
+  }, [id, first, show]);
 
-  useEffect(() => {
-    if (!id) return;
-    let current = true;
-    setLoaded(undefined);
-    setChosenLook(undefined);
-    ProfileDataService.profileDataControllerFindOne(id).then(
-      (record) => {
-        if (!current) return;
-        setLoaded({ record, source: { title: record.title, content: record.content } });
-      },
-      () => current && setFailed(true),
-    );
-    return () => {
-      current = false;
-    };
-  }, [id]);
+  useEffect(() => setChosenLook(undefined), [id]);
 
   useEffect(() => {
     if (!failed) return;
-    setFailed(false);
     notifications.show({ color: "red", message: tr("resumeEditor.profileFailed") });
     close();
   }, [failed, tr, close]);
