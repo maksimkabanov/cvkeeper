@@ -390,7 +390,7 @@
       },
       "company-offers": {
         "note": "Personas, fechas y currículums en una página",
-        "text": "Encuentra quién encaja por tecnología y años de experiencia y envíalos a todos con un enlace."
+        "text": "Encuentra quién encaja por tecnología, primero los de más experiencia, y envíalos a todos con un enlace."
       },
       "company-approvals": {
         "note": "Nada cambia sin un gestor",
@@ -682,10 +682,10 @@
           "id": "search",
           "title": "Búsqueda por habilidades",
           "text": [
-            "¿Quién tiene al menos tres años de Go y habla inglés? Pide varias tecnologías con sus años, un puesto, un idioma con su nivel o cualquier palabra."
+            "¿Quién conoce Go y habla inglés? Pide varias tecnologías, un puesto, un idioma con su nivel o cualquier palabra."
           ],
           "points": [
-            "Los años se cuentan a partir de los empleos y proyectos que nombran la tecnología",
+            "Primero aparece quien más tiempo ha trabajado con la tecnología: los años se cuentan a partir de empleos y proyectos",
             "Marca a quienes encajan y añádelos a una oferta"
           ]
         },
@@ -876,7 +876,7 @@
         "title": "cvkeeper para una empresa",
         "paragraphs": [
           "Una empresa que ofrece a sus profesionales a clientes recibe currículums con estilos distintos, con nombres y contactos, y tiene que enviarlos con un mismo estilo y a menudo sin nombres. En una cuenta de empresa se pueden subir muchos archivos PDF y Word a la vez. Todos los currículums toman la misma plantilla con el logotipo de la empresa, y un interruptor pone un código en lugar del nombre, oculta la foto y los contactos y sustituye a los clientes anteriores por descripciones.",
-          "Para cada petición la empresa hace copias: la IA sugiere cambios para hasta 10 currículums a la vez, buscar y reemplazar cambia una palabra en muchos de ellos, y los originales se quedan como estaban. Se puede buscar a las personas por tecnología y años de experiencia, y el cliente recibe un enlace con las elegidas. Los empleados ven los currículums que se comparten con ellos y proponen cambios; un gestor decide sobre cada propuesta.",
+          "Para cada petición la empresa hace copias: la IA sugiere cambios para hasta 10 currículums a la vez, buscar y reemplazar cambia una palabra en muchos de ellos, y los originales se quedan como estaban. Se puede buscar a las personas por tecnología, primero las de más experiencia, y el cliente recibe un enlace con las elegidas. Los empleados ven los currículums que se comparten con ellos y proponen cambios; un gestor decide sobre cada propuesta.",
           "Por ahora las empresas entran por solicitud, en la página «Para empresas». Sin plan, una empresa puede tener hasta 5 empleados. Hay planes previstos para hasta 25, 100 y 300 empleados, por 29, 89 y 219 € al mes sin IVA."
         ]
       },
