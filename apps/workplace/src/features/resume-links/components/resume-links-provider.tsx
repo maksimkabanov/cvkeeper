@@ -1,8 +1,10 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useMemo, useState, type ReactNode } from "react";
+import { queryOptions, useQuery, useQueryClient } from "@tanstack/react-query";
 import { LoadFailed } from "../../../components/load-failed";
 import { PageLoader } from "../../../components/page-loader";
 import { Modal } from "../../windows/windows";
 import { useProfileT } from "../../profile-data/i18n";
+import { fetchAnew, putQueryData } from "../../queries/query-changes";
 import { resumeLinks, type Links, type ResumeLink } from "../api";
 import { LinksContext, type ShareRequest } from "../links-context";
 import { ShareLinks } from "./share-links";
@@ -16,33 +18,26 @@ const Z_INDEX = 250;
 /** A save that asks for the links first must not hang on them. */
 const LATEST_TIMEOUT_MS = 3_000;
 
+const linksQuery = queryOptions({
+  queryKey: ["links"],
+  queryFn: async (): Promise<Links> => {
+    const { items, blocked } = await resumeLinks();
+    return { items, blocked };
+  },
+});
+
 /** Holds the user's links and the window that makes and changes them, which any page opens with `useResumeLinks`. */
 export function ResumeLinksProvider({ children }: { children: ReactNode }) {
   const { tr } = useProfileT();
-  const [loaded, setLoaded] = useState<Links>();
-  const [failed, setFailed] = useState(false);
+  const client = useQueryClient();
+  const { data: loaded, isError: failed } = useQuery(linksQuery);
   const [opened, setOpened] = useState(false);
   /** Stays while the window closes, so its content does not change on the way. */
   const [request, setRequest] = useState<ShareRequest>();
 
-  /** Grows with every request and change: an answer asked for before the last one is out of date. */
-  const version = useRef(0);
-
   /** The answer of the api, or `undefined` when it fails. */
-  const load = useCallback(async (): Promise<Links | undefined> => {
-    const asked = ++version.current;
-    setFailed(false);
-    try {
-      const { items, blocked } = await resumeLinks();
-      if (asked === version.current) setLoaded({ items, blocked });
-      return { items, blocked };
-    } catch {
-      if (asked === version.current) setFailed(true);
-      return undefined;
-    }
-  }, []);
+  const load = useCallback(() => fetchAnew(client, linksQuery).catch(() => undefined), [client]);
   const reload = useCallback(() => void load(), [load]);
-  useEffect(reload, [reload]);
 
   const share = useCallback(
     (next: ShareRequest) => {
@@ -58,10 +53,11 @@ export function ResumeLinksProvider({ children }: { children: ReactNode }) {
     (profileId: string) => loaded?.items.filter((link) => link.profileDataId === profileId) ?? [],
     [loaded],
   );
-  const update = useCallback((change: (items: ResumeLink[]) => ResumeLink[]) => {
-    version.current++;
-    setLoaded((current) => current && { ...current, items: change(current.items) });
-  }, []);
+  const update = useCallback(
+    (change: (items: ResumeLink[]) => ResumeLink[]) =>
+      putQueryData<Links>(client, linksQuery.queryKey, (known) => known && { ...known, items: change(known.items) }),
+    [client],
+  );
   const latestLinks = useCallback(async () => {
     const late = new Promise<undefined>((resolve) => {
       setTimeout(() => resolve(undefined), LATEST_TIMEOUT_MS);

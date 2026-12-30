@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Navigate } from "react-router";
 import { SegmentedControl, Stack, Table, Text, Title } from "@mantine/core";
 import { AdminService } from "@repo/api-client";
@@ -34,35 +35,13 @@ export default function AdminStepsPage() {
   const { tr, locale } = useAdminT();
   usePageTitle(tr("admin.steps.title"));
   const [by, setBy] = useState<Period>("week");
-  /** With the period it is for: an older request may answer late. */
-  const [loaded, setLoaded] = useState<{ by: Period; steps: Steps }>();
-  const [failure, setFailure] = useState<"forbidden" | "failed">();
+  const { data: steps, error, refetch } = useQuery({
+    queryKey: ["admin", "steps", by],
+    queryFn: (): Promise<Steps> => AdminService.adminControllerStepsPage(by),
+  });
 
-  const load = useCallback(
-    (isCurrent: () => boolean) => {
-      setFailure(undefined);
-      AdminService.adminControllerStepsPage(by).then(
-        (steps) => {
-          if (isCurrent()) setLoaded({ by, steps });
-        },
-        (error: unknown) => {
-          if (isCurrent()) setFailure(statusOf(error) === 403 ? "forbidden" : "failed");
-        },
-      );
-    },
-    [by],
-  );
-  useEffect(() => {
-    let current = true;
-    load(() => current);
-    return () => {
-      current = false;
-    };
-  }, [load]);
+  if (statusOf(error) === 403) return <Navigate to="/profiles" replace />;
 
-  if (failure === "forbidden") return <Navigate to="/profiles" replace />;
-
-  const steps = loaded?.by === by ? loaded.steps : undefined;
   const numbers = new Intl.NumberFormat(locale);
   const percent = new Intl.NumberFormat(locale, { style: "percent" });
   const date = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" });
@@ -89,8 +68,8 @@ export default function AdminStepsPage() {
         w="fit-content"
       />
 
-      {failure ? (
-        <LoadFailed title={tr("admin.steps.loadFailed")} onRetry={() => load(() => true)} />
+      {error ? (
+        <LoadFailed title={tr("admin.steps.loadFailed")} onRetry={() => void refetch()} />
       ) : !steps ? (
         <PageLoader />
       ) : (

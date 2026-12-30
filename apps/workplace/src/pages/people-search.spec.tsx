@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import { PersonCard } from "../features/company/people/person-card";
 import type { FoundPerson } from "../features/company/people/search";
 import { CompanyContext, type CompanyContextValue } from "../features/company/use-company";
+import { QueryProvider } from "../features/queries/query-provider";
 import en from "../locales/en.json";
 import { PeopleSearchPage } from "./people-search";
 
@@ -17,9 +18,11 @@ const render = (
   renderToString(
     <MantineProvider>
       <I18nProvider initialDictionary={en} loadDictionary={async () => en} initialLocale="en">
-        <MemoryRouter initialEntries={[address]}>
-          <CompanyContext.Provider value={company as CompanyContextValue}>{page}</CompanyContext.Provider>
-        </MemoryRouter>
+        <QueryProvider>
+          <MemoryRouter initialEntries={[address]}>
+            <CompanyContext.Provider value={company as CompanyContextValue}>{page}</CompanyContext.Provider>
+          </MemoryRouter>
+        </QueryProvider>
       </I18nProvider>
     </MantineProvider>,
   ).replace(/<!-- -->/g, "");

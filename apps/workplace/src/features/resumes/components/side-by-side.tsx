@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router";
 import { Button, Group } from "@mantine/core";
 import { FileDown, Pencil } from "lucide-react";
@@ -41,27 +41,17 @@ function Resumes({ profileIds, onOpen }: { profileIds: string[]; onOpen: () => v
   const { tr } = useProfileT();
   const { mayEdit, manages, employees } = useCompany();
   const savedPdf = useSavedPdf();
-  const [records, setRecords] = useState<ProfileData[]>();
-  const [failed, setFailed] = useState(false);
-  const ids = JSON.stringify(profileIds);
-
-  const load = useCallback(() => {
-    let current = true;
-    setFailed(false);
-    Promise.all((JSON.parse(ids) as string[]).map(recordOf)).then(
-      (loaded) => current && setRecords(loaded.filter((record) => record !== undefined)),
-      () => current && setFailed(true),
-    );
-    return () => {
-      current = false;
-    };
-  }, [ids]);
-  useEffect(load, [load]);
+  const { data: records, isError: failed, refetch } = useQuery({
+    queryKey: ["profiles", "side-by-side", profileIds],
+    queryFn: async () => (await Promise.all(profileIds.map(recordOf))).filter((record) => record !== undefined),
+    // As they are saved now: one may have been edited since the last look
+    gcTime: 0,
+  });
 
   if (failed) {
     return (
       <div className="p-4">
-        <LoadFailed title={tr("profiles.loadFailed")} onRetry={() => void load()} />
+        <LoadFailed title={tr("profiles.loadFailed")} onRetry={() => void refetch()} />
       </div>
     );
   }

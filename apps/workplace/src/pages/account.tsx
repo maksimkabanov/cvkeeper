@@ -11,6 +11,7 @@ import {
   Title,
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { LogOut } from "lucide-react";
 import { AuthService } from "@repo/api-client";
 import { PasswordHint } from "@repo/ui/components/password-hint";
@@ -35,8 +36,10 @@ import { useNewPlan } from "../features/plans/new-plan-context";
 import { usePageTitle } from "../features/page-title/use-page-title";
 import { preferenceOf, setPreference } from "../features/preferences/preferences";
 import { useProfileT } from "../features/profile-data/i18n";
+import { putQueryData } from "../features/queries/query-changes";
 
 type Me = { name: string; email: string };
+const ME = ["account", "me"];
 
 /** How often, and how many times, to ask whether an accepted plan has reached the api. */
 const PLAN_ASK_MS = 5_000;
@@ -48,7 +51,17 @@ export function AccountPage() {
   usePageTitle(tr("account.title"));
   const signOut = useSignOut();
   const { ofCompany, person, google, noPassword, setSignIn } = useAuth();
-  const [me, setMe] = useState<Me>();
+  const client = useQueryClient();
+  // Without it the page still works; it only does not name the account
+  const { data: me } = useQuery({
+    queryKey: ME,
+    queryFn: async (): Promise<Me> => {
+      const user = await AuthService.authControllerMe();
+      // Another tab or device may have changed it since the app opened
+      setSignIn(user);
+      return user;
+    },
+  });
   const [confirming, setConfirming] = useState(false);
   const { status, checking, setCompany, reload, onlyReads } = useCompany();
   // Another tab may have made a company since the app opened
@@ -68,17 +81,6 @@ export function AccountPage() {
     return () => clearTimeout(timer);
   }, [startsCreating, checking, status, reload]);
   const [warns, setWarns] = useState(() => preferenceOf("warnAboutReaders"));
-
-  useEffect(() => {
-    // Without it the page still works; it only does not name the account
-    AuthService.authControllerMe()
-      .then((user) => {
-        setMe(user);
-        // Another tab or device may have changed it since the app opened
-        setSignIn(user);
-      })
-      .catch(() => undefined);
-  }, [setSignIn]);
 
   return (
     <Stack gap="lg" maw={640}>
@@ -159,7 +161,7 @@ export function AccountPage() {
             form={(close) => (
               <ChangeEmailForm
                 email={me?.email}
-                onChanged={(email) => setMe((known) => ({ name: known?.name ?? person.name, email }))}
+                onChanged={(email) => putQueryData<Me>(client, ME, (known) => ({ name: known?.name ?? person.name, email }))}
                 onClose={close}
               />
             )}
