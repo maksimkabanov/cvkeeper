@@ -7,7 +7,7 @@ import { useResumeDocument } from "../../profile-data/components/resume-form";
 import { useProfileT } from "../../profile-data/i18n";
 import { parsePath, pathKey } from "../../profile-data/model/types";
 import type { LaidOutPage } from "../../resumes/components/resume-preview";
-import type { ResumeSection } from "../../resumes/model/settings";
+import { moveSection, type ResumeSection } from "../../resumes/model/settings";
 import {
   canAdd,
   entryPathOf,
@@ -16,12 +16,15 @@ import {
   placeOf,
 } from "../../profile-data/model/entries";
 import { depthOf, type Editing } from "../model/editing";
-import { headingsOf, isInOrder, sectionOfMark } from "../model/headings";
+import { dropAt, dropItems, sectionKey, sectionOfKey, stepsOnto, type Drop } from "../model/drop";
+import { headingsOf, isInOrder, sectionOfMark, sectionsOf } from "../model/headings";
 import { markAt, markNear, sameMark, type Box, type Mark } from "../model/marks";
 import { entriesOf, samePlace, targetOf } from "../model/target";
 import { toolbarHeight } from "../toolbar-height";
+import { DragHandle } from "./drag-handle";
 import { addLabelOf, EntryButtons } from "./entry-buttons";
 import { EntryStops, type Stop } from "./entry-stops";
+import { DropLine, PageDrag } from "./page-drag";
 import { SectionButtons, type SectionArrangement } from "./section-buttons";
 import { SectionPanel } from "./section-panel";
 import { TargetForm } from "./target-form";
@@ -114,6 +117,8 @@ export function EditOverlay({
   const [heading, setHeading] = useState<Mark>();
   /** The section whose panel with arrows is open, in place of a form. */
   const [arranged, setArranged] = useState<ResumeSection>();
+  /** What is dragged, with the document of the page it was taken from, and where it would go now. */
+  const [dragged, setDragged] = useState<{ key: string; data: object; drop?: Drop }>();
   const layer = useRef<HTMLDivElement>(null);
   /** A click says what made it only in some browsers. */
   const byFinger = useRef(false);
@@ -162,11 +167,34 @@ export function EditOverlay({
     return place !== undefined && !isLast(place) && canAdd(content, place.list);
   };
   const leave = () => {
+    // The handle must stay while it is dragged
+    if (dragged) return;
+    clear();
+  };
+  const clear = () => {
     setHovered(undefined);
     setSection(undefined);
     setInsertion(undefined);
     setEntry(undefined);
     setHeading(undefined);
+  };
+
+  const drop = (key: string, found: Drop | undefined) => {
+    const { data } = dragged ?? {};
+    setDragged(undefined);
+    clear();
+    if (!found) return;
+    const [section, onto] = [key, found.onto].map(sectionOfKey);
+    if (section && onto) {
+      if (!arrangement || !isInOrder(page.marks, arrangement.order)) return;
+      arrangement.onChange(moveSection(arrangement.order, sectionsOf(page.marks), section, onto));
+      return;
+    }
+    const path = parsePath(key);
+    const place = placeOf(content, path);
+    // The page may have been laid out anew on the way
+    if (!place || ![page.data, data].every((shown) => samePlace(shown, content, path))) return;
+    actions.move(place.list, place.index, stepsOnto(content, key, found.onto));
   };
 
   const target = editing && targetOf(editing, content);
@@ -318,7 +346,7 @@ export function EditOverlay({
     const section = sectionOfMark(mark);
     if (!section) return [];
     const label = section === "summary" ? "profileEditor.page.edit" : "profileEditor.page.moveSection";
-    return [{ key: `#${section}`, label: tr(label, { name: titleOf(section) }), mark }];
+    return [{ key: sectionKey(section), label: tr(label, { name: titleOf(section) }), mark }];
   });
   const stops = [
     ...entriesOf(page.marks, content).map(
@@ -330,7 +358,7 @@ export function EditOverlay({
   const openSection = editing ? sectionOfMark(editing) : arranged;
   const openStop =
     openSection && arrangement
-      ? `#${openSection}`
+      ? sectionKey(openSection)
       : editing && pathKey(entryPathOf(parsePath(editing.path)));
 
   // An empty resume has only its header, with nothing in it to click
@@ -340,105 +368,134 @@ export function EditOverlay({
   return (
     <>
       {/* The buttons are inside, so the pointer on its way to them does not leave */}
-      <div className="absolute inset-0" ref={layer} onPointerLeave={leave}>
-        {!empty && (
-          <EntryStops
-            page={page}
-            stops={stops}
-            open={openStop}
-            onOpen={({ mark }) => {
-              if (canOpen(mark)) open(mark);
+      <PageDrag
+        layer={layer}
+        findDrop={(key, x, y) => dropAt(dropItems(page.marks, content, key), key, x, y)}
+        onStart={(key) => setDragged({ key, data: page.data })}
+        onMove={(found) => setDragged((last) => last && { ...last, drop: found })}
+        onEnd={drop}
+      >
+        <div
+          className={`absolute inset-0 ${dragged ? "[&_*]:!cursor-grabbing" : ""}`}
+          ref={layer}
+          onPointerLeave={leave}
+        >
+          {!empty && (
+            <EntryStops
+              page={page}
+              stops={stops}
+              open={openStop}
+              onOpen={({ mark }) => {
+                if (canOpen(mark)) open(mark);
+              }}
+            />
+          )}
+          {/* For the mouse and fingers: the keyboard has EntryStops */}
+          <div
+            role="presentation"
+            className={`absolute inset-0 ${outlined ? "cursor-pointer" : ""}`}
+            onPointerDown={(event) => {
+              byFinger.current = event.pointerType !== "mouse";
+            }}
+            onPointerMove={(event) => {
+              if (event.pointerType !== "mouse" || dragged) return;
+              setHovered(at(event, canOpen));
+              setHeading(at(event, canArrange));
+              setEntry(at(event, isWhole));
+              const inEntry = at(event, (mark) => isWhole(mark) && !isSection(mark)) !== undefined;
+              const y = event.clientY - event.currentTarget.getBoundingClientRect().top;
+              // On its way to a button the pointer crosses the gap below, where there is nothing else
+              const kept = (mark: Mark | undefined) =>
+                mark && !inEntry && Math.abs(y - mark.top - mark.height) < BUTTONS_HEIGHT
+                  ? mark
+                  : undefined;
+              const [nextSection, nextInsertion] = [at(event, isSection), at(event, canInsert)];
+              // The heading of the next section begins behind the button of this one
+              setSection((last) => kept(last) ?? nextSection);
+              setInsertion((last) => nextInsertion ?? kept(last));
+            }}
+            onClick={(event) => {
+              const mark = at(event, canOpen, byFinger.current ? markNear : markAt);
+              if (mark) open(mark);
+              else close();
             }}
           />
-        )}
-        {/* For the mouse and fingers: the keyboard has EntryStops */}
-        <div
-          role="presentation"
-          className={`absolute inset-0 ${outlined ? "cursor-pointer" : ""}`}
-          onPointerDown={(event) => {
-            byFinger.current = event.pointerType !== "mouse";
-          }}
-          onPointerMove={(event) => {
-            if (event.pointerType !== "mouse") return;
-            setHovered(at(event, canOpen));
-            setHeading(at(event, canArrange));
-            setEntry(at(event, isWhole));
-            const inEntry = at(event, (mark) => isWhole(mark) && !isSection(mark)) !== undefined;
-            const y = event.clientY - event.currentTarget.getBoundingClientRect().top;
-            // On its way to a button the pointer crosses the gap below, where there is nothing else
-            const kept = (mark: Mark | undefined) =>
-              mark && !inEntry && Math.abs(y - mark.top - mark.height) < BUTTONS_HEIGHT
-                ? mark
-                : undefined;
-            const [nextSection, nextInsertion] = [at(event, isSection), at(event, canInsert)];
-            // The heading of the next section begins behind the button of this one
-            setSection((last) => kept(last) ?? nextSection);
-            setInsertion((last) => nextInsertion ?? kept(last));
-          }}
-          onClick={(event) => {
-            const mark = at(event, canOpen, byFinger.current ? markNear : markAt);
-            if (mark) open(mark);
-            else close();
-          }}
-        />
-        {sectionEnd && sectionList && canAdd(content, sectionList) && (
-          <Button
-            variant="default"
-            size="compact-sm"
-            leftSection={<Plus size={14} />}
-            className="!absolute z-10 shadow-sm"
-            style={{ left: sectionEnd.left, top: sectionEnd.top + sectionEnd.height - OVERLAP }}
-            onClick={() => {
-              actions.add(sectionList, below(sectionEnd));
-              leave();
-            }}
-          >
-            {tr(addLabelOf(sectionList))}
-          </Button>
-        )}
-        {inserted && insertedPlace && (
-          <Tooltip label={tr(addLabelOf(insertedPlace.list))} openDelay={300} withArrow>
-            <ActionIcon
+          {!dragged && sectionEnd && sectionList && canAdd(content, sectionList) && (
+            <Button
               variant="default"
-              size={24}
-              radius="xl"
-              aria-label={tr(addLabelOf(insertedPlace.list))}
-              className="!absolute z-10 -translate-x-1/2 shadow-sm"
-              style={{
-                left: inserted.left + inserted.width / 2,
-                top: inserted.top + inserted.height - OVERLAP,
-              }}
+              size="compact-sm"
+              leftSection={<Plus size={14} />}
+              className="!absolute z-10 shadow-sm"
+              style={{ left: sectionEnd.left, top: sectionEnd.top + sectionEnd.height - OVERLAP }}
               onClick={() => {
-                actions.add(insertedPlace.list, below(inserted), insertedPlace.index);
+                actions.add(sectionList, below(sectionEnd));
                 leave();
               }}
             >
-              <Plus size={14} />
-            </ActionIcon>
-          </Tooltip>
-        )}
-        {arrangement && headed && headedSection && (
-          <ButtonsAbove box={headed} onClick={leave}>
-            <SectionButtons
-              section={headedSection}
-              arrangement={arrangement}
-              disabled={!isInOrder(page.marks, arrangement.order)}
-            />
-          </ButtonsAbove>
-        )}
-        {whole && !isSection(whole) && (
-          // The page is another one after most of them: nothing stays under the pointer
-          <ButtonsAbove box={whole} onClick={leave}>
-            <EntryButtons
-              path={parsePath(whole.path)}
-              box={whole}
-              actions={actions}
-              disabled={!isCurrent(whole)}
-              adds={!addsBeside}
-            />
-          </ButtonsAbove>
-        )}
-      </div>
+              {tr(addLabelOf(sectionList))}
+            </Button>
+          )}
+          {!dragged && inserted && insertedPlace && (
+            <Tooltip label={tr(addLabelOf(insertedPlace.list))} openDelay={300} withArrow>
+              <ActionIcon
+                variant="default"
+                size={24}
+                radius="xl"
+                aria-label={tr(addLabelOf(insertedPlace.list))}
+                className="!absolute z-10 -translate-x-1/2 shadow-sm"
+                style={{
+                  left: inserted.left + inserted.width / 2,
+                  top: inserted.top + inserted.height - OVERLAP,
+                }}
+                onClick={() => {
+                  actions.add(insertedPlace.list, below(inserted), insertedPlace.index);
+                  leave();
+                }}
+              >
+                <Plus size={14} />
+              </ActionIcon>
+            </Tooltip>
+          )}
+          {arrangement && headed && headedSection && (
+            <ButtonsAbove box={headed} onClick={leave}>
+              <DragHandle
+                itemKey={sectionKey(headedSection)}
+                disabled={!isInOrder(page.marks, arrangement.order) || sectionsOf(page.marks).length < 2}
+              />
+              <SectionButtons
+                section={headedSection}
+                arrangement={arrangement}
+                disabled={!isInOrder(page.marks, arrangement.order)}
+              />
+            </ButtonsAbove>
+          )}
+          {whole && !isSection(whole) && (
+            // The page is another one after most of them: nothing stays under the pointer
+            <ButtonsAbove box={whole} onClick={leave}>
+              {place && (
+                <DragHandle
+                  itemKey={whole.path}
+                  disabled={!isCurrent(whole) || dropItems(page.marks, content, whole.path).length < 2}
+                />
+              )}
+              <EntryButtons
+                path={parsePath(whole.path)}
+                box={whole}
+                actions={actions}
+                disabled={!isCurrent(whole)}
+                adds={!addsBeside}
+              />
+            </ButtonsAbove>
+          )}
+        </div>
+      </PageDrag>
+      {dragged &&
+        dropItems(page.marks, content, dragged.key)
+          .find(({ key }) => key === dragged.key)
+          ?.parts.map((part, index) => (
+            <div key={index} className="pointer-events-none absolute rounded-sm bg-white/60" style={boxStyle(part)} />
+          ))}
+      {dragged?.drop && <DropLine line={dragged.drop.line} />}
       {empty && header && !editing && (
         <div className="pointer-events-none absolute inset-x-0 top-60 flex justify-center">
           <Button className="pointer-events-auto" onClick={() => actions.edit(header)}>
