@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { Link, useNavigate } from "react-router";
 import { ActionIcon, Alert, Anchor, Badge, Button, Card, Group, Select, SimpleGrid, Stack, Text, TextInput, Title } from "@mantine/core";
 import { modals } from "@mantine/modals";
@@ -7,12 +7,14 @@ import { notifications } from "@mantine/notifications";
 import { Plus, Trash2 } from "lucide-react";
 import { ProfileDataService, ProfileDraftsService } from "@repo/api-client";
 import { LoadFailed } from "../../components/load-failed";
+import { firstFew, useInfiniteList } from "../lists/infinite-list";
+import { LoadMore } from "../lists/load-more";
 import { statusOf } from "../profile-data/api";
 import { useProfileT } from "../profile-data/i18n";
 import { titleSchema } from "../profile-data/model/schema";
 import type { JsonResume, ProfileDataSummary } from "../profile-data/model/types";
 import { Modal } from "../windows/windows";
-import { type OfferedList, offeredPath, pathOfOffered } from "./offered-profiles";
+import { offeredPath, pathOfOffered } from "./offered-profiles";
 import { useCompany } from "./use-company";
 
 const COLORS = { DRAFT: "gray", PENDING: "blue", REJECTED: "yellow" } as const;
@@ -27,13 +29,14 @@ function Offered({ profiles }: { profiles: ProfileDataSummary[] }) {
   const { tr } = useProfileT();
   const { status, onlyReads } = useCompany();
   const role = status?.company?.role;
-  const { data: list, isError: failed, refetch } = useQuery({
-    queryKey: ["company", "offered"],
-    queryFn: (): Promise<OfferedList> => ProfileDraftsService.profileDraftsControllerList(),
+  /** How many an employee may have at a time; they are all on the first page. */
+  const [limit, setLimit] = useState(0);
+  const { items, hasMore, loading, failed, loadMore, reload } = useInfiniteList(["company", "offered"], async (cursor, signal) => {
+    const page = await ProfileDraftsService.profileDraftsControllerList(firstFew(cursor), cursor, signal);
+    setLimit(page.limit);
+    return page;
   });
-  const load = () => void refetch();
   const [starting, setStarting] = useState(false);
-
 
   const remove = (id: string, title: string) =>
     modals.openConfirmModal({
@@ -51,17 +54,17 @@ function Offered({ profiles }: { profiles: ProfileDataSummary[] }) {
             // Decided on or deleted already: the list tells
             if (statusOf(error) !== 404) notifications.show({ color: "red", message: tr("profiles.errorGeneric") });
           })
-          .then(load),
+          .then(reload),
     });
 
-  if (failed) {
+  if (failed && !items) {
     return (
-      <LoadFailed title={tr("company.offered.loadFailed")} onRetry={load} />
+      <LoadFailed title={tr("company.offered.loadFailed")} onRetry={reload} />
     );
   }
   // A manager hears of it only when there is something to decide
-  if (!list || (!onlyReads && list.items.length === 0)) return null;
-  const full = list.items.length >= list.limit;
+  if (!items || (!onlyReads && items.length === 0)) return null;
+  const full = items.length >= limit;
 
   return (
     <section>
@@ -72,7 +75,7 @@ function Offered({ profiles }: { profiles: ProfileDataSummary[] }) {
           </Title>
           {onlyReads && (
             <Text size="sm" c="dimmed">
-              {tr(full ? "company.offered.full" : "company.offered.description", { limit: list.limit })}
+              {tr(full ? "company.offered.full" : "company.offered.description", { limit })}
             </Text>
           )}
         </div>
@@ -83,7 +86,7 @@ function Offered({ profiles }: { profiles: ProfileDataSummary[] }) {
         )}
       </Group>
       <SimpleGrid cols={{ base: 1, md: 2 }} spacing="md">
-        {list.items.map((item) => (
+        {items.map((item) => (
           <Card key={item.id} withBorder radius="lg" padding="md">
             <Group justify="space-between" align="flex-start" wrap="nowrap" gap="sm">
               <div className="min-w-0 wrap-anywhere">
@@ -116,8 +119,9 @@ function Offered({ profiles }: { profiles: ProfileDataSummary[] }) {
           </Card>
         ))}
       </SimpleGrid>
+      <LoadMore hasMore={hasMore} loading={loading} failed={failed} onLoadMore={loadMore} byHand />
       <Modal opened={starting} onClose={() => setStarting(false)} title={tr("company.offered.start")}>
-        <StartForm profiles={profiles} onCancel={() => setStarting(false)} onOutdated={load} />
+        <StartForm profiles={profiles} onCancel={() => setStarting(false)} onOutdated={reload} />
       </Modal>
     </section>
   );

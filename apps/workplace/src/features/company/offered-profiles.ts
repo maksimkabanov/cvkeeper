@@ -2,7 +2,6 @@ import { type CompanyService, ProfileDraftsService } from "@repo/api-client";
 import type { JsonResume, ProfileData } from "../profile-data/model/types";
 
 export type OfferedProfile = Awaited<ReturnType<typeof ProfileDraftsService.profileDraftsControllerFind>>;
-export type OfferedList = Awaited<ReturnType<typeof ProfileDraftsService.profileDraftsControllerList>>;
 type Role = NonNullable<Awaited<ReturnType<typeof CompanyService.companiesControllerStatus>>["company"]>["role"];
 
 export const offeredPath = (id: string) => `/profiles/offered/${encodeURIComponent(id)}`;

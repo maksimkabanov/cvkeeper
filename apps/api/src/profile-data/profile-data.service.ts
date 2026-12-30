@@ -154,6 +154,7 @@ export function summaryQuery(
   arrangement: Arrangement,
   employeeId?: string,
   hideProject = false,
+  onlyRevised = false,
 ): Prisma.Sql {
   // Worked out once per row (OFFSET 0), though the order and the cursor use it
   const groups = arrangement.group
@@ -183,6 +184,7 @@ export function summaryQuery(
           : Prisma.empty
       }
       ${employeeId ? Prisma.sql`AND "employeeId" = ${employeeId}` : Prisma.empty}
+      ${onlyRevised ? Prisma.sql`AND ${HAS_REVISION}` : Prisma.empty}
       ${after ? Prisma.sql`AND ${afterSql(arrangement, after)}` : Prisma.empty}
     ORDER BY ${orderSql(arrangement)}
     LIMIT ${take}`;
@@ -395,6 +397,7 @@ export class ProfileDataService {
         arrangement,
         query.employeeId,
         hideProject,
+        query.hasRevision === 'true',
       ),
     );
     const shown = rows.slice(0, limit);

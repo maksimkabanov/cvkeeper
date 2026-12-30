@@ -137,6 +137,18 @@
               "maxLength": 100,
               "type": "string"
             }
+          },
+          {
+            "name": "hasRevision",
+            "required": false,
+            "in": "query",
+            "description": "Only records with changes that wait for a decision",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true"
+              ]
+            }
           }
         ],
         "responses": {
@@ -3363,7 +3375,30 @@
       "get": {
         "description": "An employee gets their own, a manager those that wait for a decision and any they started before they managed the company.",
         "operationId": "ProfileDraftsController_list",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Most items to return",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50,
+              "type": "number"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "`nextCursor` of the previous page; omit for the first page",
+            "schema": {
+              "maxLength": 4000,
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "",
@@ -9532,6 +9567,11 @@
               "$ref": "#/components/schemas/DraftSummaryDto"
             }
           },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true,
+            "description": "Pass as `cursor` for the next page; null on the last one"
+          },
           "limit": {
             "type": "number",
             "description": "How many an employee may have at a time"
@@ -9539,6 +9579,7 @@
         },
         "required": [
           "items",
+          "nextCursor",
           "limit"
         ]
       },

@@ -21,6 +21,13 @@ import {
   ProfileVisibility,
 } from '../generated/client';
 import { notify, notifyOfDraft } from '../notifications/notify';
+import {
+  afterCursor,
+  LIST_ORDER,
+  pageArgs,
+  PageQueryDto,
+  toPage,
+} from '../pagination/pagination';
 import { PrismaService } from '../prisma.service';
 import type { JsonResumeDto } from '../profile-data/dto/json-resume.dto';
 import {
@@ -98,16 +105,21 @@ export class ProfileDraftsService {
     private readonly access: ProfileAccess,
   ) {}
 
-  async list(userId: string): Promise<DraftListDto> {
+  async list(userId: string, query: PageQueryDto): Promise<DraftListDto> {
+    const { limit, take, after } = pageArgs(query);
     const membership = await membershipOf(this.prisma, userId);
-    const items = membership
+    const rows = membership
       ? await this.prisma.profileDraft.findMany({
-          where: visibleDrafts(userId, membership),
-          orderBy: [{ updatedAt: 'desc' }, { id: 'desc' }],
+          where: {
+            AND: [visibleDrafts(userId, membership), afterCursor(after)],
+          },
+          orderBy: LIST_ORDER,
+          take,
           select: SUMMARY,
         })
       : [];
-    return { items: items.map(shown), limit: DRAFTS_MAX };
+    const { items, nextCursor } = toPage(rows, limit);
+    return { items: items.map(shown), nextCursor, limit: DRAFTS_MAX };
   }
 
   async find(id: string, userId: string): Promise<DraftDto> {

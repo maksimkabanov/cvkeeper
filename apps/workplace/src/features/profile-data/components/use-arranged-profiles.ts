@@ -39,6 +39,7 @@ export function useArrangedProfiles({
         asked.sort,
         asked.group,
         employeeId,
+        undefined,
         signal,
       ),
     [asked, employeeId, search, waiting],

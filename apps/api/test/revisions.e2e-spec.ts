@@ -247,6 +247,25 @@ describe('revisions of employees (e2e)', () => {
     ).toBe(1);
   });
 
+  it('are found by who decides on them, until the decision', async () => {
+    const { owner, organizationId, propose, decide, id } = await newTeam();
+    const data = { title: 'Other', content: {}, organizationId };
+    await prisma.profileData.create({
+      data: { ...data, createdById: owner.userId },
+    });
+    const waiting = async () => {
+      const { body } = await owner
+        .send('get', '/api/profile-data?hasRevision=true')
+        .expect(200);
+      return (body as { items: { id: string }[] }).items.map(({ id }) => id);
+    };
+    expect(await waiting()).toEqual([]);
+    await propose();
+    expect(await waiting()).toEqual([id]);
+    await decide(owner, 'REJECTED');
+    expect(await waiting()).toEqual([]);
+  });
+
   it('stay as they are while a manager reviews them', async () => {
     const { ada, owner, manager, path, propose, revision, id } =
       await newTeam();

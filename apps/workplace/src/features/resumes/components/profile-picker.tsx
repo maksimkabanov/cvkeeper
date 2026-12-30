@@ -38,7 +38,7 @@ export function ProfilePicker({
         renderItem={(profile) => <ProfileHeading profile={profile} size="sm" />}
         keyOf={(search) => ["profiles", { search }]}
         fetchPage={(search, cursor, signal) =>
-          ProfileDataService.profileDataControllerFindPage(undefined, cursor, search, undefined, undefined, undefined, signal)
+          ProfileDataService.profileDataControllerFindPage(undefined, cursor, search, undefined, undefined, undefined, undefined, signal)
         }
         notFound={tr("resumeEditor.noProfileMatch")}
       />

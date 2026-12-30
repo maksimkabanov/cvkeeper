@@ -55,6 +55,14 @@ export class ProfileDataQueryDto extends PageQueryDto {
   @IsString()
   @MaxLength(ID_MAX_LENGTH)
   employeeId?: string;
+
+  @ApiPropertyOptional({
+    enum: ['true'],
+    description: 'Only records with changes that wait for a decision',
+  })
+  @IsOptional()
+  @IsIn(['true'])
+  hasRevision?: 'true';
 }
 
 /** What a list shows of a profile data record, without its document. */
