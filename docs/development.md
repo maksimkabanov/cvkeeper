@@ -79,6 +79,7 @@ The commands used every day are in [`AGENTS.md`](../AGENTS.md).
   for docker, git, wget, rclone and age; also part of `pnpm test`)
 - Unit tests of the per-user rate limit: `pnpm --filter @repo/common-auth test` (Vitest)
 - Unit tests of the error reports: `pnpm --filter @repo/error-reporting test` (Vitest, with a stand-in for Sentry)
+- Unit tests of comparing people: `pnpm --filter @repo/same-person test` (Vitest)
 
 ## Merging pull requests
 

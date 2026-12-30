@@ -29,6 +29,7 @@
     "@mantine/notifications": "^9.9.1",
     "@repo/api-client": "workspace:*",
     "@repo/i18n": "workspace:*",
+    "@repo/same-person": "workspace:*",
     "@repo/ui": "workspace:*",
     "@tanstack/react-query": "^5.109.0",
     "axios": "^1.22.0",

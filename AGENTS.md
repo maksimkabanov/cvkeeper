@@ -52,6 +52,8 @@ This repository (`cvkeeper`) is a Turborepo monorepo managed with `pnpm`.
     `src/site-counts.ts`, which counts visits (`apps/api/AGENTS.md`, Counts of the site).
   - `@repo/resume-paginator`: Lays a rendered resume out on A4 pages in the browser (pure algorithm in `paginate.ts`,
     DOM side in `dom-host.ts`), bundled via `tsup` into `dist/browser.global.js`, which `renderer` inlines into its pages.
+  - `@repo/same-person`: Whether two names and emails are of one person, in any alphabet; bundled via `tsup` into `dist/`.
+    `api` picks with it the employees who may be alike, the workplace compares these and the rows of a file.
   - `@repo/i18n`: Internationalization helpers and dictionaries.
   - `@repo/ui`: Shared UI component library.
   - `@repo/typescript-config`: Shared `tsconfig.json` bases.

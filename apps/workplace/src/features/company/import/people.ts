@@ -1,5 +1,5 @@
 import { EMPLOYEE_EMAIL_MAX_LENGTH, EMPLOYEE_NAME_MAX_LENGTH } from "../employees";
-import { employeesLike, samePerson } from "../uploads/same-person";
+import { employeesLike, samePerson } from "@repo/same-person";
 import type { Employee } from "../use-company";
 
 /** Which cells of a row are the name and the email. A name may be in several columns, joined in this order. */
@@ -41,6 +41,9 @@ export function columnsOf(rows: string[][]): Columns {
   return { name: header && named.length > 0 ? named : wordy === undefined ? [] : [wordy], email, header };
 }
 
+/** Whether the row names somebody who can be compared with others. */
+export const isNamed = ({ state }: Person) => state !== "noName" && state !== "wrongEmail";
+
 export type Person = {
   /** The number of the row in the file, without the empty ones. */
   row: number;
@@ -75,7 +78,7 @@ function stateOf(fullName: string, email: string, employees: Employee[], before:
   const like = employeesLike(employees, { name: fullName, email });
   const exact = like.find((employee) => sameEmail(employee.email));
   if (exact) return { state: "known", like: exact.fullName };
-  const valid = before.filter(({ state }) => state !== "noName" && state !== "wrongEmail");
+  const valid = before.filter(isNamed);
   const repeated = valid.find((person) => sameEmail(person.email));
   if (repeated) return { state: "known", like: repeated.fullName };
   if (like[0]) return { state: "similar", like: like[0].fullName };

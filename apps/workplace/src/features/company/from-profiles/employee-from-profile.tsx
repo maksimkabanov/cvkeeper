@@ -1,15 +1,18 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Alert, Button, Center, Group, Loader, Radio, Stack, TextInput } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
-import { useIsMutating, useMutation, useQuery } from "@tanstack/react-query";
+import { useIsMutating, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { EmployeesService } from "@repo/api-client";
+import { LoadFailed } from "../../../components/load-failed";
 import { usePlanOffer } from "../../plans/offer-context";
 import { limitReachedOf, statusOf } from "../../profile-data/api";
 import { useProfileT } from "../../profile-data/i18n";
 import { Modal } from "../../windows/windows";
 import { EMPLOYEE_CHANGE, EMPLOYEE_EMAIL_MAX_LENGTH, EMPLOYEE_NAME_MAX_LENGTH } from "../employees";
-import { employeesLike } from "../uploads/same-person";
-import { useCompany, type Employee } from "../use-company";
+import { employeesLike } from "@repo/same-person";
+import { employeeQuery, useEmployeesChanged } from "../employee-queries";
+import { useAlike } from "../use-alike";
+import type { Employee } from "../use-company";
 import { newEmployeeOf, type InResume } from "./resume-person";
 
 /** Whose the profile is now, and its versions before and after that. */
@@ -25,7 +28,7 @@ type Props = {
   onTaken: () => void;
 };
 
-/** Makes an employee of whom a profile without one names; mounted while it is open and the employees are known. */
+/** Makes an employee of whom a profile without one names; mounted while it is open. */
 export function EmployeeFromProfile({ profileId, resume, onClose, onDone, onTaken }: Props) {
   const { tr } = useProfileT();
   const [shown] = useState(resume);
@@ -37,6 +40,9 @@ export function EmployeeFromProfile({ profileId, resume, onClose, onDone, onTake
     gcTime: 0,
   });
   const found = shown ?? data;
+  // The form suggests an employee once, so it waits for the comparison
+  const person = found && newEmployeeOf(found);
+  const alike = useAlike(person ? [{ name: person.fullName, email: person.email }] : undefined);
   const busy = useIsMutating({ mutationKey: EMPLOYEE_CHANGE }) > 0;
 
   const taken = () => {
@@ -61,10 +67,11 @@ export function EmployeeFromProfile({ profileId, resume, onClose, onDone, onTake
       title={tr("company.fromProfile.title")}
       transitionProps={{ duration: 0 }}
     >
-      {found ? (
+      {found && alike.employees ? (
         <PersonForm
           profileId={profileId}
           resume={found}
+          known={alike.employees}
           onCancel={onClose}
           onTaken={taken}
           onDone={(assigned) => {
@@ -72,11 +79,11 @@ export function EmployeeFromProfile({ profileId, resume, onClose, onDone, onTake
             onDone(assigned);
           }}
         />
-      ) : failed ? (
+      ) : failed || (found && alike.failed) ? (
         <Alert color="red" role="alert">
           <Stack gap="xs" align="flex-start">
             {tr("profiles.errorGeneric")}
-            <Button size="xs" variant="light" color="red" onClick={() => void refetch()}>
+            <Button size="xs" variant="light" color="red" onClick={() => (alike.failed ? alike.retry() : void refetch())}>
               {tr("profiles.retry")}
             </Button>
           </Stack>
@@ -95,30 +102,36 @@ const NEW = "new";
 function PersonForm({
   profileId,
   resume,
+  known,
   onCancel,
   onTaken,
   onDone,
 }: {
   profileId: string;
   resume: InResume;
+  /** The employees whom the resume may be of. */
+  known: Employee[];
   onCancel: () => void;
   onTaken: () => void;
   onDone: (assigned: Assigned) => void;
 }) {
   const { tr } = useProfileT();
   const { offerPlans } = usePlanOffer();
-  const { employees, loadEmployees } = useCompany();
+  const client = useQueryClient();
+  const employeesChanged = useEmployeesChanged();
   const [suggested] = useState(() => newEmployeeOf(resume));
   const [person, setPerson] = useState(suggested);
-  const like = (named: typeof person) =>
-    employeesLike(employees?.items ?? [], { name: named.fullName, email: named.email });
+  const named = { name: person.fullName, email: person.email };
+  const { employees = known, failed, retry, isCompared } = useAlike([named]);
+  const similar = employeesLike(employees, named);
   /** An employee who is alike is suggested once: while a name is typed, the fields must not go away. */
   const [chosen, setChosen] = useState<string | undefined>(() => {
-    const [first, ...others] = like(person);
+    const [first, ...others] = similar;
     return !first ? NEW : others.length > 0 ? undefined : first.id;
   });
+  /** The api gives the profile to whoever has the email of a new one: the manager has to see them first. */
+  const settled = chosen !== NEW || isCompared(named);
   const [problem, setProblem] = useState<string>();
-  const similar = like(person);
   const fullName = person.fullName.trim();
 
   const { mutate: assign, isPending: busy } = useMutation({
@@ -138,8 +151,10 @@ function PersonForm({
     onSuccess: async ({ profiles: [profile], updatedAt }) => {
       if (!profile) return onTaken();
       const { employeeId: id, before } = profile;
-      const known = (await loadEmployees())?.items ?? employees?.items;
-      const employee = { id, fullName: known?.find((one) => one.id === id)?.fullName ?? fullName };
+      void employeesChanged();
+      // By the email it may be somebody with another name
+      const whose = await client.fetchQuery(employeeQuery(id)).catch(() => undefined);
+      const employee = { id, fullName: whose?.fullName ?? fullName };
       notifications.show({ color: "green", message: tr("company.fromProfile.done", { name: employee.fullName }) });
       onDone({ employee, before, updatedAt });
     },
@@ -151,7 +166,7 @@ function PersonForm({
       else if (whose === NEW) setProblem(tr("company.employees.invalid"));
       else {
         // Deleted in the meantime
-        void loadEmployees();
+        void employeesChanged();
         setChosen(NEW);
         setProblem(tr("company.employees.gone"));
       }
@@ -160,7 +175,7 @@ function PersonForm({
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    if (!busy && chosen) assign(chosen);
+    if (!busy && settled && chosen) assign(chosen);
   };
 
   return (
@@ -207,6 +222,7 @@ function PersonForm({
             />
           </>
         )}
+        {chosen === NEW && failed && <LoadFailed title={tr("company.employees.loadFailed")} onRetry={retry} />}
         {problem && (
           <Alert color="yellow" role="alert">
             {problem}
@@ -217,7 +233,7 @@ function PersonForm({
         <Button variant="default" onClick={onCancel} disabled={busy}>
           {tr("company.cancel")}
         </Button>
-        <Button type="submit" loading={busy} disabled={!chosen || (chosen === NEW && !fullName)}>
+        <Button type="submit" loading={busy} disabled={!settled || !chosen || (chosen === NEW && !fullName)}>
           {tr(chosen === NEW || !chosen ? "company.fromProfile.create" : "company.fromProfile.link")}
         </Button>
       </Group>

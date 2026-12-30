@@ -54,7 +54,7 @@ export function ProfilesPage() {
   const navigate = useNavigate();
   const { ask: askNames, dialog: nameDialog } = useNameDialog();
   const jsonTools = useJsonTools();
-  const { manages, mayEdit, onlyReads, employees } = useCompany();
+  const { manages, mayEdit, onlyReads } = useCompany();
   const hasEmployees = useHasEmployees();
   const filter = useEmployeeFilter();
   const [typed, setTyped] = useState("");
@@ -186,7 +186,7 @@ export function ProfilesPage() {
               onRename: () => void onRename(profile),
               onDuplicate: () => void onDuplicate(profile),
               onDelete: () => void onDelete(profile),
-              onEmployee: manages && employees && !profile.employee ? () => setWithoutEmployee(profile) : undefined,
+              onEmployee: manages && !profile.employee ? () => setWithoutEmployee(profile) : undefined,
               onSharing: manages && profile.employee ? () => setSharingOf(profile) : undefined,
             }
           : undefined

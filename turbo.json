@@ -16,7 +16,8 @@
         "^generate-swagger",
         "@repo/common-auth#build",
         "@repo/error-reporting#build",
-        "@repo/resume-paginator#build"
+        "@repo/resume-paginator#build",
+        "@repo/same-person#build"
       ],
       "inputs": [
         "generate-client.mjs",
@@ -41,6 +42,10 @@
       "outputs": ["dist/**"]
     },
     "@repo/resume-paginator#build": {
+      "dependsOn": [],
+      "outputs": ["dist/**"]
+    },
+    "@repo/same-person#build": {
       "dependsOn": [],
       "outputs": ["dist/**"]
     },

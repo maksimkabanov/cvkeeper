@@ -67,6 +67,9 @@ importers:
       '@repo/error-reporting':
         specifier: workspace:*
         version: link:../../packages/error-reporting
+      '@repo/same-person':
+        specifier: workspace:*
+        version: link:../../packages/same-person
       bcrypt:
         specifier: ^6.0.0
         version: 6.0.0
@@ -462,6 +465,9 @@ importers:
       '@repo/i18n':
         specifier: workspace:*
         version: link:../../packages/i18n
+      '@repo/same-person':
+        specifier: workspace:*
+        version: link:../../packages/same-person
       '@repo/ui':
         specifier: workspace:*
         version: link:../../packages/ui
@@ -682,6 +688,18 @@ importers:
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@22.20.8)(happy-dom@21.0.4)(vite@8.4.6(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.12))
 
   packages/resume-paginator:
+    devDependencies:
+      tsup:
+        specifier: ^8.5.1
+        version: 8.5.1(@swc/core@1.15.47(@swc/helpers@0.5.24))(jiti@2.7.0)(postcss@8.5.35)(tsx@4.23.12)(typescript@6.0.3)
+      typescript:
+        specifier: ^6.0.3
+        version: 6.0.3
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@22.20.8)(happy-dom@21.0.4)(vite@8.4.6(@types/node@22.20.8)(esbuild@0.27.7)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.12))
+
+  packages/same-person:
     devDependencies:
       tsup:
         specifier: ^8.5.1

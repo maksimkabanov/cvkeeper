@@ -85,6 +85,7 @@ flowchart LR
 | [`resume-paginator`](packages/resume-paginator/README.md) | Splits a resume into A4 pages |
 | [`common-auth`](packages/common-auth/README.md) | Token verification and rate limits of the two services |
 | [`error-reporting`](packages/error-reporting/README.md) | Error reports without personal data |
+| [`same-person`](packages/same-person/README.md) | Whether two names are of one person, in any alphabet |
 | [`api-client`](packages/api-client/README.md) | Typed client generated from OpenAPI |
 | [`ui`](packages/ui/README.md) | Shared React components |
 | [`i18n`](packages/i18n/README.md) | Translations for React and the server |

@@ -109,7 +109,8 @@ holds only what is easy to break without noticing; how a feature works is in the
   interface may mention them. What only an owner is told (such as that deleting the account deletes the company) depends
   on its `role`; the pages for employees and their profiles are for who `manages`. The status is loaded
   once, by `CompanyProvider`, so read it with `useCompany`. One employee is asked for by id (`useEmployee`), whether there are any with
-  `useHasEmployees`; the whole list of `useCompany` is on its way out, nothing new may read it. The answer may be
+  `useHasEmployees`; the whole list of `useCompany` is on its way out, nothing new may read it. Whom a file or a resume may be of is found
+  with `useAlike`: while `isCompared` is false, nobody may be taken for a new employee. The answer may be
   missing or out of date: before what cannot be undone, `reload` it and wait for `done`.
 - An employee without the permission to manage reads the profiles the company shares with them: whatever adds or changes a profile,
   or opens a link to one, is offered only with `mayEdit` of `useCompany`, and its pages go under `EditorRoutes`.
@@ -145,7 +146,7 @@ holds only what is easy to break without noticing; how a feature works is in the
   Only the profile that fits best of each person can be chosen for an offer.
 - Many resumes of a company (`features/company/uploads`) are one list for all its managers, kept by the api: another manager
   may decide on a file at any time (404: load the list again). Files go one request each, so a refused one stops no other
-  (`sender.ts`). Whose resume it is, is only suggested (`same-person.ts`, names in Latin and Cyrillic letters): with
+  (`sender.ts`). Whose resume it is, is only suggested (`@repo/same-person`, names in Latin and Cyrillic letters): with
   several candidates nobody is, and nothing is saved before the manager confirms. The email of a resume never becomes the
   work email of an employee.
 - An employee is made of a profile that has none in `features/company/from-profiles`. There the email of the resume is put into the

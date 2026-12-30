@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Employee } from "../use-company";
 import { decide, isReady, withAdded, type Choice, type Upload } from "./decisions";
-import { employeesLike, samePerson } from "./same-person";
 
 const employee = (id: string, fullName: string, email: string | null = null): Employee => ({
   id,
@@ -19,51 +18,6 @@ const file = (id: string, name?: string, email?: string): Upload => ({
   createdAt: "",
   name,
   email,
-});
-
-describe("samePerson", () => {
-  it.each([
-    ["Иван Петров", "Petrov Ivan"],
-    ["Иванов Иван Петрович", "Ivan Ivanov"],
-    ["Дмитрий Щукин", "Dmitry Shchukin"],
-    ["Дмитрий Щукин", "Dmitriy Schukin"],
-    ["Алексей Кузнецов", "Alexey Kuznetsov"],
-    ["Александр Жуков", "Alexander Zhukov"],
-    ["Юлия Чернышёва", "Yuliya Chernysheva"],
-    ["Татьяна Соловьёва", "Tatyana Solovyeva"],
-    ["Евгений Хохлов", "Yevgeny Khokhlov"],
-    ["Олексій Шевченко", "Oleksii Shevchenko"],
-    ["José García López", "Jose Garcia"],
-    ["John Q. Smith", "john  SMITH"],
-    ["Cher", "cher"],
-  ])("takes %s for %s", (a, b) => {
-    expect(samePerson({ name: a }, { name: b })).toBe(true);
-    expect(samePerson({ name: b }, { name: a })).toBe(true);
-  });
-
-  it.each([
-    ["Ivan Petrov", "Ivan Ivanov"],
-    ["Ivan Petrovich Ivanov", "Ivan Sergeevich Ivanov"],
-    ["Ivan", "Ivan Petrov"],
-    ["Ivan Ivan", "Ivan Petrov"],
-    ["", ""],
-    ["", "Ivan Petrov"],
-    ["1", "2"],
-  ])("does not take %s for %s", (a, b) => {
-    expect(samePerson({ name: a }, { name: b })).toBe(false);
-  });
-
-  it("knows a person by the email, whatever the name", () => {
-    expect(samePerson({ name: "A B", email: "Ada@x.io " }, { name: "C D", email: "ada@x.io" })).toBe(true);
-    expect(samePerson({ email: "" }, { email: "" })).toBe(false);
-  });
-});
-
-describe("employeesLike", () => {
-  it("prefers the email to a namesake", () => {
-    const list = [employee("1", "Ivan Petrov"), employee("2", "I. Petrov", "ivan@x.io")];
-    expect(employeesLike(list, { name: "Ivan Petrov", email: "ivan@x.io" }).map(({ id }) => id)).toEqual(["2"]);
-  });
 });
 
 describe("decide", () => {

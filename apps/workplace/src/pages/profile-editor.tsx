@@ -488,7 +488,7 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
               hidesNoProject={proposes}
               ofCompany={manages}
               hasEmployees={hasEmployees}
-              onMakeEmployee={manages && owns && company.employees && !profile.employeeId ? () => setMakingEmployee(true) : undefined}
+              onMakeEmployee={manages && owns && !profile.employeeId ? () => setMakingEmployee(true) : undefined}
               saving={saving}
             />
             {/* An employee prints and shares only what the company has accepted */}

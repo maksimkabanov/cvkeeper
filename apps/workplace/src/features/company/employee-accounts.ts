@@ -80,5 +80,15 @@ export function useEmployeeAccounts() {
   /** Undefined until it is known, and for managers who are not the owner. */
   const of = useCallback(({ id }: Employee) => (accounts ? accountOf(id, accounts) : undefined), [accounts]);
 
-  return { owns, failed, reload, of };
+  /** The employees who have or are offered an account with one of the emails; nobody for managers who are not the owner. */
+  const idsOf = useCallback(
+    (emails: string[]) => {
+      const wanted = new Set(emails.map((email) => email.trim().toLowerCase()));
+      const all = accounts ? [...accounts.accounts, ...accounts.invitations] : [];
+      return all.filter(({ email }) => wanted.has(email.toLowerCase())).map(({ employeeId }) => employeeId);
+    },
+    [accounts],
+  );
+
+  return { owns, failed, reload, of, idsOf, loading: owns && !accounts && !failed };
 }

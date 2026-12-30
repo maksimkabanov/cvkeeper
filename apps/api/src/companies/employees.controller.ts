@@ -23,7 +23,9 @@ import { LimitReachedDto } from '../entitlements/limit-reached';
 import { CompaniesGuard } from './companies.guard';
 import {
   AddedEmployeesDto,
+  AlikeEmployeesDto,
   AssignedProfilesDto,
+  ComparedPeopleDto,
   CreateEmployeeDto,
   CreateEmployeesDto,
   EmployeeDto,
@@ -114,6 +116,22 @@ export class EmployeesController {
     @Body() { employees }: CreateEmployeesDto,
   ): Promise<AddedEmployeesDto> {
     return this.employees.addMany(userId, employees);
+  }
+
+  @Post('alike')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'The employees who may be among the people of a list, by name',
+    description:
+      'By the email or by the name, in any alphabet. Nothing is stored or changed.',
+  })
+  @ApiResponse({ status: 200, type: AlikeEmployeesDto })
+  @ApiResponse({ status: 403, description: 'The user manages no company' })
+  alike(
+    @CurrentUserId() userId: string,
+    @Body() dto: ComparedPeopleDto,
+  ): Promise<AlikeEmployeesDto> {
+    return this.employees.alike(userId, dto);
   }
 
   @Get('missing')

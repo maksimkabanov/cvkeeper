@@ -1,6 +1,6 @@
 import type { EmployeesService } from "@repo/api-client";
 import { EMAIL } from "../import/people";
-import { employeesLike, samePerson } from "../uploads/same-person";
+import { employeesLike, samePerson, type Named } from "@repo/same-person";
 import type { Employee } from "../use-company";
 import { newEmployeeOf, type NewEmployee } from "./resume-person";
 
@@ -58,6 +58,14 @@ function named(profiles: Unassigned[]): NewEmployee {
     email: all.find(({ email }) => email)?.email ?? "",
   };
 }
+
+/** Whom the server compares with the employees for the rows: the people of the resumes and the emails typed in place of theirs. */
+export const comparedOf = (people: Unassigned[][], edits: Edits): Named[] =>
+  people.flatMap((profiles) => {
+    const { fullName, email } = named(profiles);
+    const typed = edits[profiles[0]?.id ?? ""]?.email;
+    return [{ name: fullName, email }, ...(typed === undefined ? [] : [{ email: typed }])];
+  });
 
 /**
  * The rows as they stand. The only employee who is alike is suggested; of several the manager chooses, so such a row is

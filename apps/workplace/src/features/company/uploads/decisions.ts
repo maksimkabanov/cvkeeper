@@ -1,7 +1,7 @@
 import type { ResumeUploadsService } from "@repo/api-client";
 import { EMPLOYEE_NAME_MAX_LENGTH } from "../employees";
 import type { Employee } from "../use-company";
-import { employeesLike, samePerson, type Named } from "./same-person";
+import { employeesLike, samePerson, type Named } from "@repo/same-person";
 
 export type UploadList = Awaited<ReturnType<typeof ResumeUploadsService.uploadsControllerList>>;
 export type Upload = UploadList["items"][number];
