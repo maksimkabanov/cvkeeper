@@ -3,16 +3,20 @@
 import { request as __request } from '../../core/request';
 export class NotificationsService {
     /**
-     * What the user of a company was told lately
+     * What the user of a company was told
+     * @param limit Most items to return
+     * @param cursor `nextCursor` of the previous page; omit for the first page
      * @param signal Stops the request
      * @returns any
      * @throws ApiError
      */
     public static notificationsControllerList(
+        limit: number = 50,
+        cursor?: string,
         signal?: AbortSignal,
     ): Promise<{
         /**
-         * The latest 50, newest first
+         * Newest first
          */
         items: Array<{
             id: string;
@@ -28,10 +32,22 @@ export class NotificationsService {
                 employeeName: string | null;
             };
         }>;
+        /**
+         * Pass as `cursor` for the next page; null on the last one
+         */
+        nextCursor: string | null;
+        /**
+         * New ones, on all pages together
+         */
+        unread: number;
     }> {
         return __request({
             method: 'GET',
             url: '/api/notifications',
+            query: {
+                'limit': limit,
+                'cursor': cursor,
+            },
             signal,
         });
     }

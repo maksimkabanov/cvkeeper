@@ -1,4 +1,4 @@
-import { ApiProperty, ApiPropertyOptional, PickType } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import {
   ArrayMaxSize,
@@ -7,16 +7,13 @@ import {
   IsArray,
   IsBoolean,
   IsIn,
-  IsInt,
   IsNotEmpty,
   IsObject,
   IsOptional,
   IsString,
   IsUUID,
   Matches,
-  Max,
   MaxLength,
-  Min,
   ValidateIf,
   ValidateNested,
 } from 'class-validator';
@@ -25,7 +22,7 @@ import {
   Trimmed,
 } from '../../anonymous-resumes/anonymous-resumes.dto';
 import { LinkAccess } from '../../generated/client';
-import { PAGE_LIMIT_DEFAULT, PageQueryDto } from '../../pagination/pagination';
+import { PageQueryDto } from '../../pagination/pagination';
 import { CHOSEN_PROFILES_MAX } from '../../profile-data/dto/chosen-profiles.dto';
 import {
   ID_MAX_LENGTH,
@@ -197,23 +194,7 @@ export class UpdateResumeLinkDto {
   followsProfile?: boolean;
 }
 
-/** At least the links of the largest plan: one answer cannot miss a link that moves meanwhile. */
-export const LINKS_LIMIT_MAX = 500;
-
-export class ResumeLinksQueryDto extends PickType(PageQueryDto, ['cursor']) {
-  @ApiPropertyOptional({
-    minimum: 1,
-    maximum: LINKS_LIMIT_MAX,
-    default: PAGE_LIMIT_DEFAULT,
-    description: 'Most items to return',
-  })
-  @IsOptional()
-  @Type(() => Number)
-  @IsInt()
-  @Min(1)
-  @Max(LINKS_LIMIT_MAX)
-  limit?: number;
-
+export class ResumeLinksQueryDto extends PageQueryDto {
   @ApiPropertyOptional({
     maxLength: PROFILE_DATA_TITLE_MAX_LENGTH,
     description:

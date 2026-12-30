@@ -55,7 +55,7 @@ beforeEach(() => {
   blocked = false;
   deleted = new Set();
   // The cursor is the place where the next page starts
-  find.mockReset().mockImplementation((async (cursor = "0", _limit?: number, q = "", profileId?: string) => {
+  find.mockReset().mockImplementation((async (_limit?: number, cursor = "0", q = "", profileId?: string) => {
     const found = stored.slice(Number(cursor)).filter(
       (link) => !deleted.has(link.id) && link.profileDataTitle.toLowerCase().includes(q.toLowerCase()) && (!profileId || link.profileDataId === profileId),
     );

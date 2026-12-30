@@ -169,8 +169,8 @@ export class ResumeLinksService {
     /**
      * List links of the user, the latest change first
      * A manager of a company gets, changes and closes those of all its profiles.
-     * @param cursor `nextCursor` of the previous page; omit for the first page
      * @param limit Most items to return
+     * @param cursor `nextCursor` of the previous page; omit for the first page
      * @param q Only links whose title of the profile or name of the employee has every word of this text, in any order, case ignored
      * @param profileDataId Only links to this profile
      * @param signal Stops the request
@@ -178,8 +178,8 @@ export class ResumeLinksService {
      * @throws ApiError
      */
     public static resumeLinksControllerFindPage(
-        cursor?: string,
         limit: number = 50,
+        cursor?: string,
         q?: string,
         profileDataId?: string,
         signal?: AbortSignal,
@@ -275,8 +275,8 @@ export class ResumeLinksService {
             method: 'GET',
             url: '/api/resume-links',
             query: {
-                'cursor': cursor,
                 'limit': limit,
+                'cursor': cursor,
                 'q': q,
                 'profileDataId': profileDataId,
             },
