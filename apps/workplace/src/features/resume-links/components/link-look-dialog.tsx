@@ -1,19 +1,17 @@
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 import { Button, Group, ModalCloseButton, ModalContent, ModalHeader, ModalTitle, Text } from "@mantine/core";
-import { ProfileDataService } from "@repo/api-client";
 import { LoadFailed } from "../../../components/load-failed";
 import { PageLoader } from "../../../components/page-loader";
 import { CheckNames, ClientNames } from "../../company/client-names";
 import { useAnonymousResume } from "../../company/use-anonymous-resume";
 import { useProfileT } from "../../profile-data/i18n";
-import type { JsonResume } from "../../profile-data/model/types";
 import { LookPanes } from "../../resumes/components/look-panes";
 import { ResumePreview } from "../../resumes/components/resume-preview";
 import { useLook } from "../../resumes/components/use-template-choice";
 import type { PrintChoice } from "../../resumes/model/print-choice";
-import { lookOfProfile } from "../../resumes/model/profile-look";
 import { ModalRoot } from "../../windows/windows";
 import { withoutHidden, type LinkOptions, type Look } from "../api";
+import { useSavedProfile } from "./use-saved-profile";
 
 /** Above the window with the links, below the lists that open from fields (300). */
 const Z_INDEX = 270;
@@ -91,6 +89,7 @@ function LookForm({ profileId, options, look: initial, follows, onApply, onClose
         look={{ ...look, chosen: chosen || undefined }}
         content={shown && content}
         anonymous={options.anonymous}
+        withoutPhoto={options.hidden.includes("photo")}
         drawerZIndex={DRAWER_Z_INDEX}
         options={resume && <ClientNames names={resume.names} onSaved={anonymizing.again} />}
       >
@@ -122,23 +121,4 @@ function LookForm({ profileId, options, look: initial, follows, onApply, onClose
       </LookPanes>
     </div>
   );
-}
-
-/** Readers see the profile as it was saved, whatever is on the screen of the editor. */
-function useSavedProfile(id: string) {
-  const [saved, setSaved] = useState<{ content: JsonResume; look: PrintChoice | undefined }>();
-  const [failed, setFailed] = useState(false);
-  const load = useCallback(() => {
-    let current = true;
-    setFailed(false);
-    ProfileDataService.profileDataControllerFindOne(id).then(
-      (record) => current && setSaved({ content: record.content, look: lookOfProfile(record) }),
-      () => current && setFailed(true),
-    );
-    return () => {
-      current = false;
-    };
-  }, [id]);
-  useEffect(load, [load]);
-  return { ...saved, failed, retry: () => void load() };
 }

@@ -1761,7 +1761,7 @@
       "label": "Quién puede abrirlo",
       "ANYONE": {
         "label": "Cualquiera que tenga el enlace",
-        "hint": "No hace falta una cuenta. Las aplicaciones de mensajería muestran el nombre, el puesto y la foto en la vista previa del enlace",
+        "hint": "No hace falta una cuenta. Las aplicaciones de mensajería muestran en la vista previa del enlace el nombre, el puesto y, si el currículum la muestra, la foto",
         "anonymousHint": "No hace falta una cuenta. Las aplicaciones de mensajería muestran el código o las iniciales y el puesto en la vista previa del enlace"
       },
       "SIGNED_IN": {
@@ -1774,6 +1774,7 @@
       "email": "Correo electrónico",
       "phone": "Teléfono",
       "photo": "Foto",
+      "photoNotInLook": "Este aspecto no muestra la foto. Cambia el aspecto: elige otra plantilla o activa la foto en sus ajustes.",
       "references": "Referencias"
     }
   },

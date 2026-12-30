@@ -333,6 +333,8 @@ holds only what is easy to break without noticing; how a feature works is in the
 
 - `useResumeLinks` (`features/resume-links`) holds the links of the user, in a company those of all managers, loaded once for the whole app. Call its `reload`
   after anything that closes links on the server, such as deleting a profile.
+- What a link does not hide is still not always shown: `photoProblem` (`features/resumes/model/photo-problem.ts`) tells when the look
+  leaves the photo out or it is a link to another site. Say so wherever a switch or a preview promises a photo.
 - Neither a user stopped from sharing (403 with `SHARING_BLOCKED`) nor one at the limit of links is led to the offer of
   plans: no plan in it raises that limit.
 - Readers see the saved profile: where a form has unsaved changes, pass `unsaved` to `share`.

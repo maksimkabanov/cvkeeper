@@ -3,6 +3,7 @@ import { Alert, Button, ModalBody, Paper, Stack, Text } from "@mantine/core";
 import { PageLoader } from "../../../components/page-loader";
 import { useProfileT } from "../../profile-data/i18n";
 import type { JsonResume } from "../../profile-data/model/types";
+import { photoProblem } from "../model/photo-problem";
 import { LookButton, LookDrawer } from "./look-drawer";
 import { FoldedTemplatePicker } from "./template-picker";
 import { TemplateSettings } from "./template-settings";
@@ -16,7 +17,8 @@ import type { useLook } from "./use-template-choice";
 export function LookPanes({
   look: { failed, retry, chosen, chooseTemplate, chooseSettings },
   content,
-  anonymous,
+  anonymous = false,
+  withoutPhoto = false,
   picker,
   options,
   drawerZIndex,
@@ -27,6 +29,8 @@ export function LookPanes({
   content: JsonResume | undefined;
   /** Shown without what names the person. */
   anonymous?: boolean;
+  /** The photo is cut from what is shown, as it is from every anonymous resume. */
+  withoutPhoto?: boolean;
   picker?: ReactNode;
   /** More about what the pages show, above the template; on narrow screens in the panel with the look. */
   options?: ReactNode;
@@ -37,6 +41,13 @@ export function LookPanes({
   const pages = useRef<HTMLDivElement>(null);
   /** The look is open over the pages, on a narrow screen. */
   const [choosing, setChoosing] = useState(false);
+
+  // The preview shows it, but neither the PDF nor the readers of a link get it
+  const photoIsLink =
+    chosen &&
+    !anonymous &&
+    !withoutPhoto &&
+    photoProblem(chosen.templates, chosen.request, content?.basics?.image) === "link";
 
   const templatePicker = chosen && (
     <FoldedTemplatePicker
@@ -52,6 +63,7 @@ export function LookPanes({
       shown={chosen.shown}
       content={content}
       anonymous={anonymous}
+      withoutPhoto={anonymous || withoutPhoto}
       onChange={chooseSettings}
     />
   );
@@ -94,6 +106,11 @@ export function LookPanes({
               tabIndex={0}
               className="scroll-mt-20 lg:min-h-0 lg:overflow-y-auto lg:overscroll-contain"
             >
+              {photoIsLink && (
+                <Alert color="yellow" mb="md">
+                  {tr("profileEditor.page.photoLink")}
+                </Alert>
+              )}
               {children}
             </div>
           </div>

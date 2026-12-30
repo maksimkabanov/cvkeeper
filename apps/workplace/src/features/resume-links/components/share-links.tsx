@@ -8,10 +8,12 @@ import type { Anonymous } from "../../company/use-anonymous-resume";
 import { useCompany } from "../../company/use-company";
 import { useProfileT } from "../../profile-data/i18n";
 import { useTemplateChoice } from "../../resumes/components/use-template-choice";
+import { photoProblem } from "../../resumes/model/photo-problem";
 import { shareProblemOf, type LinkOptions, type Look, type ResumeLink } from "../api";
 import { ChangeLookButton } from "./change-look-button";
 import { LinkCard } from "./link-card";
 import { LinkOptionsFields } from "./link-options";
+import { useSavedProfile } from "./use-saved-profile";
 
 /** As the api has it for a link made without them. */
 const NEW_LINK: LinkOptions = { access: "ANYONE", hidden: ["phone", "references"], anonymous: false, alias: "" };
@@ -43,6 +45,9 @@ export function ShareLinks({
   const { manages: mayAnonymize } = useCompany();
   const [picked, setPicked] = useState<Look>();
   const look = picked ?? chosen?.request;
+  const saved = useSavedProfile(profileId);
+  const photoIn = (shown: Look | undefined) =>
+    chosen && shown && photoProblem(chosen.templates, shown, saved.content?.basics?.image);
   const [adding, setAdding] = useState(anonymous !== undefined);
   const [creating, setCreating] = useState(false);
   const [limit, setLimit] = useState<number>();
@@ -90,6 +95,7 @@ export function ShareLinks({
           key={link.id}
           link={link}
           mayAnonymize={mayAnonymize}
+          photo={photoIn(link)}
           templateName={nameOf(link.templateId)}
           onChange={(changed) =>
             onChange((items) => items.map((item) => (item.id === changed.id ? changed : item)))
@@ -121,6 +127,8 @@ export function ShareLinks({
               value={options}
               disabled={creating}
               mayAnonymize={mayAnonymize}
+              // The preference `print` is only what the link falls back on: it follows the look of the profile
+              photo={photoIn(picked ?? (saved.look ? { templateId: "", ...saved.look } : look))}
               onChange={(change) => setOptions((current) => ({ ...current, ...change }))}
             />
             {look && (
