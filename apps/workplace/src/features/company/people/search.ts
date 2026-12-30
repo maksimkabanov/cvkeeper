@@ -1,5 +1,5 @@
 import type { PeopleService } from "@repo/api-client";
-import { splitTags } from "../../profile-data/model/tags";
+import { insertTags, splitTags } from "../../profile-data/model/tags";
 
 type Request = Parameters<typeof PeopleService.peopleControllerSearch>[0];
 export type PeopleFound = Awaited<ReturnType<typeof PeopleService.peopleControllerSearch>>;
@@ -12,35 +12,31 @@ export const LEVELS: LanguageLevel[] = ["A1", "A2", "B1", "B2", "C1", "C2", "NAT
 
 /** As the api allows. */
 export const SKILLS_MAX = 10;
-export const YEARS_MAX = 50;
 export const SKILL_MAX_LENGTH = 100;
 export const TEXT_MAX_LENGTH = 200;
 
 /** What is in the form; an empty part is not asked for. */
 export type Asked = {
-  skills: { name: string; years?: number }[];
+  skills: string[];
   title: string;
   language: string;
   level?: LanguageLevel;
   text: string;
 };
 
-const yearsOf = (value: string | undefined) => {
-  const years = Number(value);
-  return Number.isInteger(years) && years >= 1 && years <= YEARS_MAX ? years : undefined;
-};
-
 /** A skill the api takes: one with a letter or a digit. */
-const isSkill = ({ name }: { name: string }) => /[\p{L}\p{N}]/u.test(name);
+const isSkill = (name: string) => /[\p{L}\p{N}]/u.test(name);
+
+/** "Go, Kubernetes" are two skills; one named twice counts once. */
+export const skillsOf = (typed: string): string[] => insertTags([], splitTags(typed).filter(isSkill), 0, {}).tags;
 
 /** The search in an address, so that "back" from a profile leads to the same people. Whatever does not fit is left out. */
 export function readSearch(params: URLSearchParams): Asked {
-  const years = params.getAll("years");
   const text = (name: string) => (params.get(name) ?? "").trim().slice(0, TEXT_MAX_LENGTH);
   return {
     skills: params
       .getAll("skill")
-      .map((name, index) => ({ name: name.trim().slice(0, SKILL_MAX_LENGTH), years: yearsOf(years[index]) }))
+      .map((name) => name.trim().slice(0, SKILL_MAX_LENGTH))
       .filter(isSkill)
       .slice(0, SKILLS_MAX),
     title: text("title"),
@@ -52,14 +48,7 @@ export function readSearch(params: URLSearchParams): Asked {
 
 export function writeSearch({ skills, title, language, level, text }: Asked): URLSearchParams {
   const params = new URLSearchParams();
-  // "Go, Kubernetes" in one field are two skills
-  for (const { name, years } of skills.flatMap((skill) =>
-    splitTags(skill.name).map((part) => ({ ...skill, name: part })),
-  )) {
-    if (!isSkill({ name })) continue;
-    params.append("skill", name);
-    params.append("years", years ? String(years) : "");
-  }
+  for (const name of skills) params.append("skill", name);
   if (title.trim()) params.set("title", title.trim());
   if (language.trim()) {
     params.set("language", language.trim());
@@ -73,7 +62,7 @@ export function writeSearch({ skills, title, language, level, text }: Asked): UR
 export function requestOf({ skills, title, language, level, text }: Asked): Request | undefined {
   if (skills.length === 0 && !title && !language && !text) return undefined;
   return {
-    ...(skills.length > 0 && { skills }),
+    ...(skills.length > 0 && { skills: skills.map((name) => ({ name })) }),
     ...(title && { title }),
     ...(language && { language: { name: language, ...(level && { level }) } }),
     ...(text && { text }),

@@ -4,21 +4,17 @@ import {
   ArrayMaxSize,
   IsArray,
   IsIn,
-  IsInt,
   IsNotEmpty,
   IsOptional,
   IsString,
   Matches,
-  Max,
   MaxLength,
-  Min,
   ValidateNested,
 } from 'class-validator';
 import { ProfileEmployeeDto } from '../profile-data/dto/profile-data.dto';
 import { LANGUAGE_LEVELS, type LanguageLevel } from './spoken-languages';
 
 export const SKILLS_MAX = 10;
-export const YEARS_MAX = 50;
 const SKILL_MAX_LENGTH = 100;
 const TEXT_MAX_LENGTH = 200;
 /** People in one answer: more are not compared by eye. */
@@ -34,17 +30,6 @@ export class AskedSkillDto {
   @MaxLength(SKILL_MAX_LENGTH)
   @Matches(/[\p{L}\p{N}]/u, { message: 'name must hold a letter or a digit' })
   name: string;
-
-  @ApiPropertyOptional({
-    minimum: 1,
-    maximum: YEARS_MAX,
-    description: 'At least so many years in jobs and projects that name it',
-  })
-  @IsOptional()
-  @IsInt()
-  @Min(1)
-  @Max(YEARS_MAX)
-  years?: number;
 }
 
 export class AskedLanguageDto {

@@ -167,12 +167,6 @@ describe('search of people (e2e)', () => {
       'Listed',
       'Undated',
     ]);
-    expect(await company.names({ skills: [{ name: 'Go', years: 1 }] })).toEqual(
-      ['Long', 'Short'],
-    );
-    expect(await company.names({ skills: [{ name: 'Go', years: 2 }] })).toEqual(
-      ['Long'],
-    );
     expect(
       await company.names({ skills: [{ name: 'Go' }, { name: 'redis' }] }),
     ).toEqual(['Long']);
