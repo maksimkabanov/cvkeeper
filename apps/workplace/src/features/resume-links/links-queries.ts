@@ -19,8 +19,8 @@ function useLinks(queryKey: QueryKey, { query, profileId }: Asked, options?: { k
     queryKey,
     async (cursor, signal) => {
       const { blocked, ...page } = await ResumeLinksService.resumeLinksControllerFindPage(
-        cursor,
         undefined,
+        cursor,
         query || undefined,
         profileId,
         signal,
