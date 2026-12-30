@@ -19,6 +19,10 @@ import type { JsonResume } from "../model/types";
 import { SECTION_ICONS, SECTION_IDS, type SectionId } from "./sections";
 
 type SectionMenuProps = {
+  /** Those there are, in the order of the menu: all of a resume when not given. */
+  sections?: readonly SectionId[];
+  /** Over the sections that have entries. */
+  heading?: string;
   content: JsonResume;
   section: SectionId;
   hasIssues: (id: SectionId) => boolean;
@@ -30,6 +34,8 @@ type SectionMenuProps = {
 
 /** The sections the resume has, then those that can be added to it. */
 function SectionMenu({
+  sections = SECTION_IDS,
+  heading: title,
   content,
   section,
   hasIssues,
@@ -43,8 +49,8 @@ function SectionMenu({
   const { tr } = useProfileT();
   const isPresent = (id: SectionId) =>
     id === "basics" || hasIssues(id) || hasSection(content, id, id === section);
-  const present = SECTION_IDS.filter(isPresent);
-  const absent = SECTION_IDS.filter((id) => !isPresent(id));
+  const present = sections.filter(isPresent);
+  const absent = sections.filter((id) => !isPresent(id));
   const height = touch ? 48 : 38;
 
   const heading = (text: string) => (
@@ -55,7 +61,7 @@ function SectionMenu({
 
   return (
     <div className="flex flex-col gap-1">
-      {heading(tr("profileEditor.sectionNav.inResume"))}
+      {present.length > 0 && heading(title ?? tr("profileEditor.sectionNav.inResume"))}
       {present.map((id) => {
         const Icon = SECTION_ICONS[id];
         const count = id === "basics" ? 0 : sectionItemCount(content, id);

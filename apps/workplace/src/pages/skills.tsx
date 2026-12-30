@@ -6,6 +6,7 @@ import { EllipsisVertical, FolderPlus, Pencil, Plus, Trash2 } from "lucide-react
 import { SkillsService } from "@repo/api-client";
 import { LoadFailed } from "../components/load-failed";
 import { PageLoader } from "../components/page-loader";
+import { ExperienceHeading } from "../features/experience/experience-heading";
 import { usePageTitle } from "../features/page-title/use-page-title";
 import { codeOf } from "../features/profile-data/api";
 import { useProfileT } from "../features/profile-data/i18n";
@@ -17,7 +18,7 @@ import { useSkills } from "../features/skills/use-skills";
 /** What a person knows, once for all their resumes, with a level for each skill. */
 export function SkillsPage() {
   const { tr } = useProfileT();
-  usePageTitle(tr("skills.title"));
+  usePageTitle(tr("experience.tabs.skills"));
   const { list, failed, reload, change } = useSkills();
   /** Stays while its window closes; `id` starts each question anew. */
   const [asked, setAsked] = useState<Asked & { id: number }>();
@@ -97,10 +98,7 @@ export function SkillsPage() {
 
   return (
     <Stack gap="lg" maw={900}>
-      <div>
-        <Title order={1} size="h2">{tr("skills.title")}</Title>
-        <Text c="dimmed" mt={4}>{tr("skills.description")}</Text>
-      </div>
+      <ExperienceHeading tab="skills" />
       {!list ? (
         failed ? <LoadFailed title={tr("skills.loadFailed")} onRetry={reload} /> : <PageLoader />
       ) : (
