@@ -75,6 +75,15 @@ it("keeps a change made while the next page is on its way, and still gets that p
   await waitFor(() => expect(result.current.items).toEqual([{ id: "a", title: "new" }, { id: "b" }]));
 });
 
+it("goes on to the next page when all that was loaded is gone, and is not empty meanwhile", async () => {
+  const { result } = open(answer);
+  await waitFor(() => expect(ids(result.current.items)).toEqual(["a"]));
+  act(() => result.current.update(() => []));
+  await waitFor(() => expect(ids(result.current.items)).not.toEqual(["a"]));
+  expect(result.current.items).not.toEqual([]);
+  await waitFor(() => expect(ids(result.current.items)).toEqual(["b"]));
+});
+
 it("starts again with the first page alone", async () => {
   const { result } = open(answer);
   await waitFor(() => expect(result.current.hasMore).toBe(true));

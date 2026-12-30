@@ -25,6 +25,8 @@ vi.mock("../features/resumes/model/photo-problem", () => ({ photoProblem: () => 
 
 const PAGE = 2;
 let stored: ResumeLink[];
+/** They keep their place, as the api goes on after a position, not after a number of links. */
+let deleted: Set<string>;
 let blocked: boolean;
 const find = vi.spyOn(ResumeLinksService, "resumeLinksControllerFindPage");
 const create = vi.spyOn(ResumeLinksService, "resumeLinksControllerCreate");
@@ -51,13 +53,14 @@ const linkTo = (profile: string, number = 1) =>
 
 beforeEach(() => {
   blocked = false;
-  // The cursor is the number of those before the page
+  deleted = new Set();
+  // The cursor is the place where the next page starts
   find.mockReset().mockImplementation((async (cursor = "0", _limit?: number, q = "", profileId?: string) => {
-    const found = stored.filter(
-      (link) => link.profileDataTitle.toLowerCase().includes(q.toLowerCase()) && (!profileId || link.profileDataId === profileId),
+    const found = stored.slice(Number(cursor)).filter(
+      (link) => !deleted.has(link.id) && link.profileDataTitle.toLowerCase().includes(q.toLowerCase()) && (!profileId || link.profileDataId === profileId),
     );
-    const end = Number(cursor) + PAGE;
-    return { items: found.slice(Number(cursor), end), nextCursor: end < found.length ? String(end) : null, blocked };
+    const next = found[PAGE];
+    return { items: found.slice(0, PAGE), nextCursor: next ? String(stored.indexOf(next)) : null, blocked };
   }) as never);
   create.mockReset().mockImplementation((async ({ profileDataId }: { profileDataId: string }) => {
     const link = linkTo(profileDataId, 9);
@@ -65,7 +68,7 @@ beforeEach(() => {
     return link;
   }) as never);
   remove.mockReset().mockImplementation((async (id: string) => {
-    stored = stored.filter((link) => link.id !== id);
+    deleted.add(id);
   }) as never);
 });
 afterEach(cleanup);
@@ -124,8 +127,7 @@ it("goes on with the next page when all shown links are deleted", async () => {
     fireEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: en.share.delete }));
     await waitFor(() => expect(shownTitles()).not.toContain(`CV ${profile}`));
   }
-  expect(screen.queryByText(en.links.empty)).toBeNull();
-  expect(screen.getByRole("button", { name: en.lists.loadMore })).toBeTruthy();
+  await waitFor(() => expect(shownTitles()).toEqual(["CV c"]));
 });
 
 it("says that there are no links, and that sharing is blocked", async () => {
