@@ -43,6 +43,20 @@ export class PageQueryDto {
   cursor?: string;
 }
 
+const SEARCH_MAX_LENGTH = 200;
+
+/** `?limit=&cursor=&q=` of a list endpoint that is searched, see `everyWord`. */
+export class SearchPageQueryDto extends PageQueryDto {
+  @ApiPropertyOptional({
+    maxLength: SEARCH_MAX_LENGTH,
+    description: 'Only records with every word of it, in any case',
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(SEARCH_MAX_LENGTH)
+  q?: string;
+}
+
 /**
  * Position after the last item of a page, in the order every list uses:
  * newest `updatedAt` first, ties broken by `id` descending.

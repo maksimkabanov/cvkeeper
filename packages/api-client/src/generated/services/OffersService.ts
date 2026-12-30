@@ -6,6 +6,7 @@ export class OffersService {
      * Offers of the company, the latest change first
      * @param limit Most items to return
      * @param cursor `nextCursor` of the previous page; omit for the first page
+     * @param q Only records with every word of it, in any case
      * @param signal Stops the request
      * @returns any
      * @throws ApiError
@@ -13,6 +14,7 @@ export class OffersService {
     public static offersControllerFindPage(
         limit: number = 50,
         cursor?: string,
+        q?: string,
         signal?: AbortSignal,
     ): Promise<{
         items: Array<{
@@ -51,6 +53,7 @@ export class OffersService {
             query: {
                 'limit': limit,
                 'cursor': cursor,
+                'q': q,
             },
             errors: {
                 400: `Invalid limit or cursor`,

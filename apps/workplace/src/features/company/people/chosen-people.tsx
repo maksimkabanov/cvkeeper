@@ -4,12 +4,12 @@ import { notifications } from "@mantine/notifications";
 import { Handshake, Plus } from "lucide-react";
 import { useNavigate } from "react-router";
 import { OffersService } from "@repo/api-client";
-import { useInfiniteList } from "../../lists/infinite-list";
+import { ListSearch, useListSearch } from "../../lists/list-search";
 import { LoadMore } from "../../lists/load-more";
 import { SelectionBar } from "../../lists/selection-bar";
 import { useProfileT } from "../../profile-data/i18n";
 import { Modal } from "../../windows/windows";
-import { NewOffer, StateBadge } from "../offers/offer-list";
+import { NewOffer, StateBadge, useFoundOffers } from "../offers/offer-list";
 import { offerProblemOf } from "../offers/offers";
 
 /** The bar with those chosen and the way to put them into an offer, always in sight. */
@@ -69,9 +69,8 @@ export function ToOffer({
 function OfferChoice({ profileDataIds }: { profileDataIds: string[] }) {
   const { tr } = useProfileT();
   const navigate = useNavigate();
-  const { items, hasMore, loading, failed, loadMore, reload } = useInfiniteList(["company", "offers"], (cursor) =>
-    OffersService.offersControllerFindPage(undefined, cursor),
-  );
+  const search = useListSearch();
+  const { items, hasMore, loading, failed, loadMore, reload } = useFoundOffers(search.query);
   const [creating, setCreating] = useState(false);
   /** The offer the people are going into. */
   const [target, setTarget] = useState<string>();
@@ -116,9 +115,10 @@ function OfferChoice({ profileDataIds }: { profileDataIds: string[] }) {
         {tr("company.offers.add")}
       </Button>
       {problem && <Alert color="yellow" role="alert">{problem}</Alert>}
+      <ListSearch label={tr("company.offers.search")} search={search} list={{ items, hasMore }} />
       {items?.length === 0 && (
-        <Text size="sm" c="dimmed">
-          {tr("company.search.offerEmpty")}
+        <Text size="sm" c="dimmed" role="status">
+          {tr(search.query ? "company.offers.nothing" : "company.search.offerEmpty")}
         </Text>
       )}
       <div className="max-h-[45dvh] overflow-y-auto">

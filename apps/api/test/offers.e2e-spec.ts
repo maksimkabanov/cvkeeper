@@ -161,6 +161,24 @@ describe('offers of a company (e2e)', () => {
     expect((await owner.offers()).items).toEqual([]);
   });
 
+  it('is found by the words of its title and client', async () => {
+    const owner = await newOwner();
+    await owner.newOffer({ title: 'Payments', clientName: 'Acme Bank' });
+    await owner.newOffer({ title: 'Payments', clientName: 'Other' });
+    const other = await newOwner();
+    await other.newOffer({ title: 'Payments', clientName: 'Acme' });
+    const found = async (q: string) => {
+      const { body } = await owner
+        .send('get', `${OFFERS}?q=${encodeURIComponent(q)}`)
+        .expect(200);
+      return (body as OfferPageDto).items.map(({ clientName }) => clientName);
+    };
+    expect(await found('acme pay')).toEqual(['Acme Bank']);
+    expect(await found('nobody')).toEqual([]);
+    expect(await found(' ')).toHaveLength(2);
+    await owner.send('get', `${OFFERS}?q=${'x'.repeat(201)}`).expect(400);
+  });
+
   it('does not exist while companies are off', async () => {
     const { send } = await newOwner();
     process.env.COMPANIES_ENABLED = 'false';

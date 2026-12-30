@@ -15,7 +15,7 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { CommonJwtAuthGuard, CurrentUserId } from '@repo/common-auth';
-import { PageQueryDto } from '../pagination/pagination';
+import { SearchPageQueryDto } from '../pagination/pagination';
 import { KeptVacancyDto, VacancyPageDto } from './vacancies.dto';
 import { VacanciesService } from './vacancies.service';
 
@@ -35,7 +35,7 @@ export class VacanciesController {
   @ApiResponse({ status: 200, type: VacancyPageDto })
   page(
     @CurrentUserId() userId: string,
-    @Query() query: PageQueryDto,
+    @Query() query: SearchPageQueryDto,
   ): Promise<VacancyPageDto> {
     return this.vacancies.page(userId, query);
   }

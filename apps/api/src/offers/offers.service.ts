@@ -10,11 +10,12 @@ import { lockManaged, managedBy } from '../access/membership';
 import { ProfileAccess } from '../access/profile-access';
 import { Entitlements } from '../entitlements/entitlements.service';
 import { OfferStatus, Prisma } from '../generated/client';
+import { everyWord } from '../pagination/like-pattern';
 import {
   afterCursor,
   LIST_ORDER,
   pageArgs,
-  PageQueryDto,
+  SearchPageQueryDto,
   toPage,
 } from '../pagination/pagination';
 import { RendererClient } from '../prints/renderer-client';
@@ -79,12 +80,21 @@ export class OffersService {
     private readonly renderer: RendererClient,
   ) {}
 
-  async findPage(userId: string, query: PageQueryDto): Promise<OfferPageDto> {
+  async findPage(
+    userId: string,
+    query: SearchPageQueryDto,
+  ): Promise<OfferPageDto> {
     const organizationId = await managedBy(this.prisma, userId);
     const { limit, take, after } = pageArgs(query);
     const { items, nextCursor } = toPage(
       await this.prisma.offer.findMany({
-        where: { organizationId, ...afterCursor(after) },
+        where: {
+          organizationId,
+          ...afterCursor(after),
+          AND: everyWord(query.q, (word) => ({
+            OR: [{ title: word }, { clientName: word }],
+          })),
+        },
         orderBy: LIST_ORDER,
         take,
         select: SUMMARY,

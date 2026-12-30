@@ -1273,6 +1273,8 @@
       "toList": "Ir a los empleados"
     },
     "offers": {
+      "search": "Buscar por título o cliente",
+      "nothing": "Ninguna oferta coincide con la búsqueda.",
       "title": "Ofertas",
       "add": "Nueva oferta",
       "create": "Crear la oferta",
@@ -1605,6 +1607,9 @@
     "close": "Cerrar"
   },
   "vacancies": {
+    "search": "Buscar por título o empresa",
+    "nothing": "Ninguna vacante coincide con la búsqueda.",
+    "more": "Aquí solo se muestra lo más reciente. El resto está en los perfiles.",
     "title": "Vacantes",
     "description": "Todas las vacantes a las que adaptaste un currículum o para las que pediste una carta, con lo que se hizo para cada una. Solo las ves tú.",
     "empty": "Aquí todavía no hay nada. Pulsa «Adaptar» en un perfil y pega una vacante: se quedará aquí.",

@@ -8,6 +8,7 @@ import { CompanyLookService, OffersService } from "@repo/api-client";
 import { LoadFailed } from "../../../components/load-failed";
 import { PageLoader } from "../../../components/page-loader";
 import { useInfiniteList } from "../../lists/infinite-list";
+import { ListSearch, useListSearch } from "../../lists/list-search";
 import { LoadMore } from "../../lists/load-more";
 import { usePageTitle } from "../../page-title/use-page-title";
 import { useProfileT } from "../../profile-data/i18n";
@@ -36,13 +37,21 @@ export function StateBadge({ offer }: { offer: Pick<OfferSummary, "status" | "ex
   );
 }
 
-/** The offers the company made to its clients, the latest change first. */
+/** The offers of the company, the latest change first, found by the words of `query` on the server. */
+export const useFoundOffers = (query: string) =>
+  useInfiniteList<OfferSummary>(
+    ["company", "offers", query],
+    (cursor, signal) => OffersService.offersControllerFindPage(undefined, cursor, query || undefined, signal),
+    { keepsShown: true },
+  );
+
+/** The offers the company made to its clients. */
 export function OfferList() {
   const { tr, locale } = useProfileT();
   usePageTitle(tr("company.offers.title"));
-  const { items, hasMore, loading, failed, loadMore, reload } = useInfiniteList(["company", "offers"], (cursor) =>
-    OffersService.offersControllerFindPage(undefined, cursor),
-  );
+  const search = useListSearch();
+  const { query } = search;
+  const { items, hasMore, loading, failed, loadMore, reload } = useFoundOffers(query);
   const navigate = useNavigate();
   const [opened, setOpened] = useState(false);
   const day = new Intl.DateTimeFormat(locale, { dateStyle: "medium" });
@@ -61,14 +70,19 @@ export function OfferList() {
         <Title order={1} size="h2">
           {tr("company.offers.title")}
         </Title>
-        {items && items.length > 0 && addButton}
+        {items && (items.length > 0 || query) && addButton}
       </Group>
+      <ListSearch label={tr("company.offers.search")} search={search} list={{ items, hasMore }} />
       {!items ? (
         failed ? (
           <LoadFailed title={tr("company.offers.loadFailed")} onRetry={reload} />
         ) : (
           <PageLoader />
         )
+      ) : items.length === 0 && query ? (
+        <Text c="dimmed" role="status">
+          {tr("company.offers.nothing")}
+        </Text>
       ) : items.length === 0 ? (
         <Card withBorder radius="lg" padding="xl">
           <Stack align="center" gap="md">
