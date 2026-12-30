@@ -27,6 +27,7 @@ export function TemplateSettings({
   shown,
   content,
   anonymous = false,
+  withoutPhoto = false,
   onChange,
 }: {
   template: CatalogTemplate;
@@ -35,6 +36,8 @@ export function TemplateSettings({
   content: JsonResume | undefined;
   /** The company stands above it in any case. */
   anonymous?: boolean;
+  /** The photo is cut from the resume, so no setting brings it back. */
+  withoutPhoto?: boolean;
   onChange: (values: ResumeSettings) => void;
 }) {
   const { tr } = useProfileT();
@@ -83,7 +86,7 @@ export function TemplateSettings({
           />
         </div>
       )}
-      {offers(template, "showPhoto") && (
+      {offers(template, "showPhoto") && !withoutPhoto && (
         <Switch
           label={tr("resumeEditor.showPhoto")}
           checked={shown.showPhoto}

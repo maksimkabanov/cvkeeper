@@ -1,6 +1,7 @@
 import { Radio, Stack, Switch, Text } from "@mantine/core";
 import { AnonymousFields } from "../../company/anonymous-fields";
 import { useProfileT } from "../../profile-data/i18n";
+import type { photoProblem } from "../../resumes/model/photo-problem";
 import type { HideablePart, LinkOptions } from "../api";
 
 const ACCESS = ["ANYONE", "SIGNED_IN"] as const satisfies LinkOptions["access"][];
@@ -11,6 +12,7 @@ export function LinkOptionsFields({
   value,
   disabled = false,
   mayAnonymize = false,
+  photo,
   whenLeft,
   onChange,
 }: {
@@ -18,6 +20,8 @@ export function LinkOptionsFields({
   disabled?: boolean;
   /** The user manages a company, and only its resumes can be anonymous. */
   mayAnonymize?: boolean;
+  /** Why readers get no photo even when it is not hidden. */
+  photo?: ReturnType<typeof photoProblem>;
   /** Tells of a typed text when its field is left. */
   whenLeft?: boolean;
   onChange: (change: Partial<LinkOptions>) => void;
@@ -55,6 +59,12 @@ export function LinkOptionsFields({
             <Switch
               key={part}
               label={tr(`share.parts.${part}`)}
+              description={
+                part === "photo" &&
+                photo &&
+                !value.hidden.includes(part) &&
+                tr(photo === "look" ? "share.parts.photoNotInLook" : "profileEditor.page.photoLink")
+              }
               disabled={disabled}
               checked={!value.hidden.includes(part)}
               onChange={({ currentTarget: { checked } }) =>

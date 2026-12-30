@@ -1729,7 +1729,7 @@
       "label": "Who can open it",
       "ANYONE": {
         "label": "Anyone with the link",
-        "hint": "No account needed. Messengers show the name, job title and photo in the link preview",
+        "hint": "No account needed. Messengers show the name, the job title and, when the resume shows it, the photo in the link preview",
         "anonymousHint": "No account needed. Messengers show the code or the initials and the job title in the link preview"
       },
       "SIGNED_IN": {
@@ -1742,6 +1742,7 @@
       "email": "Email",
       "phone": "Phone",
       "photo": "Photo",
+      "photoNotInLook": "This look does not show the photo. Change the look: choose another template or turn the photo on in its settings.",
       "references": "References"
     }
   },

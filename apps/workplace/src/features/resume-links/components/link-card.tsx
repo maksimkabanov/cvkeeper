@@ -15,6 +15,7 @@ import { LinkOptionsFields } from "./link-options";
 export function LinkCard({
   link,
   mayAnonymize,
+  photo,
   templateName,
   onChange,
   onDeleted,
@@ -22,6 +23,7 @@ export function LinkCard({
 }: {
   link: ResumeLink;
   mayAnonymize: boolean;
+  photo: Parameters<typeof LinkOptionsFields>[0]["photo"];
   templateName: string;
   onChange: (link: ResumeLink) => void;
   onDeleted: () => void;
@@ -81,6 +83,7 @@ export function LinkCard({
           value={link}
           disabled={busy}
           mayAnonymize={mayAnonymize}
+          photo={photo}
           whenLeft
           onChange={change}
         />
