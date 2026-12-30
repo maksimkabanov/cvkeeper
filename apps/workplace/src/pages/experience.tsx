@@ -4,11 +4,12 @@ import { Badge, Button, Group, Paper, Stack, Text } from "@mantine/core";
 import { useHotkeys } from "@mantine/hooks";
 import { modals } from "@mantine/modals";
 import { notifications } from "@mantine/notifications";
-import { FileUser, Save } from "lucide-react";
+import { FileUser, ListPlus, Save } from "lucide-react";
 import { ProfileDataService } from "@repo/api-client";
 import { LoadFailed } from "../components/load-failed";
 import { PageLoader } from "../components/page-loader";
 import { useCompany } from "../features/company/use-company";
+import { AddFromProfiles } from "../features/experience/add-from-profiles";
 import { ExperienceHeading } from "../features/experience/experience-heading";
 import { EXPERIENCE_SECTIONS, type ExperienceSection, experienceOf } from "../features/experience/model/sections";
 import { useExperience } from "../features/experience/use-experience";
@@ -37,8 +38,10 @@ export function ExperiencePage() {
   usePageTitle(tr("experience.title"));
   const { status } = useCompany();
   const experience = useExperience();
+  const { content } = experience;
   /** The person begins with an empty form. */
   const [blank, setBlank] = useState(false);
+  const [adding, setAdding] = useState<"asked" | "start">();
 
   // For individuals: in a company it would belong to the employee
   if (status?.company) return <Navigate to="/profiles" replace />;
@@ -60,11 +63,19 @@ export function ExperiencePage() {
             experience.replace(experienceOf(chosen));
             // Also when the profile had nothing to take
             setBlank(true);
+            setAdding("start");
           }}
         />
       ) : (
-        <Editor experience={experience} />
+        <Editor experience={experience} onAddFromProfiles={() => setAdding("asked")} />
       )}
+      <AddFromProfiles
+        opened={adding !== undefined}
+        skipsEmpty={adding === "start"}
+        into={content}
+        onAdd={experience.replace}
+        onClose={() => setAdding(undefined)}
+      />
     </Stack>
   );
 }
@@ -108,7 +119,13 @@ function Start({ onBlank, onProfile }: { onBlank: () => void; onProfile: (conten
   );
 }
 
-function Editor({ experience }: { experience: ReturnType<typeof useExperience> }) {
+function Editor({
+  experience,
+  onAddFromProfiles,
+}: {
+  experience: ReturnType<typeof useExperience>;
+  onAddFromProfiles: () => void;
+}) {
   const { tr, locale } = useProfileT();
   const jsonText = useJsonTools()?.jsonTexts(locale);
   const { content, update, saving, conflict } = experience;
@@ -196,6 +213,9 @@ function Editor({ experience }: { experience: ReturnType<typeof useExperience> }
       />
       <Paper id={TOOLBAR_ID} withBorder radius="lg" p="sm" className="sticky top-0 z-20 bg-background/95 backdrop-blur">
         <Group gap="xs">
+          <Button variant="default" leftSection={<ListPlus size={16} />} onClick={onAddFromProfiles} disabled={jsonDirty}>
+            {tr("experience.fromProfiles")}
+          </Button>
           <Group gap="xs" ml="auto">
             <Badge color={dirty ? "orange" : "green"} variant="light" visibleFrom="xs">
               {tr(dirty ? "profileEditor.unsaved" : "profileEditor.allSaved")}
