@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { Alert, Button, Checkbox, Group, List, Paper, Stack, Text, TextInput, Title } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { useMutation } from "@tanstack/react-query";
+import { useForm, useWatch } from "react-hook-form";
 import { CompanyService } from "@repo/api-client";
 import { statusOf } from "../profile-data/api";
 import { useProfileT } from "../profile-data/i18n";
@@ -94,25 +95,18 @@ function CreateForm({
   onCreate: (name: string) => void;
 }) {
   const { tr } = useProfileT();
-  const [name, setName] = useState("");
-  const [accepted, setAccepted] = useState(false);
-
-  const submit = (event: FormEvent) => {
-    event.preventDefault();
-    onCreate(name.trim());
-  };
+  const { register, handleSubmit, control } = useForm({ defaultValues: { organization: "", accepted: false } });
+  const [name, accepted] = useWatch({ control, name: ["organization", "accepted"] });
 
   return (
-    <form onSubmit={submit}>
+    <form onSubmit={(event) => void handleSubmit(({ organization }) => onCreate(organization.trim()))(event)}>
       <Stack gap="md">
         <TextInput
           label={tr("company.name")}
-          name="organization"
           autoComplete="organization"
           maxLength={NAME_MAX_LENGTH}
           data-autofocus
-          value={name}
-          onChange={(event) => setName(event.currentTarget.value)}
+          {...register("organization")}
         />
         <Alert color="yellow" title={tr("company.warning.title")}>
           <List size="sm" spacing={6} listStyleType="disc">
@@ -122,9 +116,8 @@ function CreateForm({
           </List>
         </Alert>
         <Checkbox
-          checked={accepted}
-          onChange={(event) => setAccepted(event.currentTarget.checked)}
           label={tr("company.accept")}
+          {...register("accepted")}
         />
         {failed && <Alert color="red">{tr("company.createFailed")}</Alert>}
         <Group justify="flex-end">

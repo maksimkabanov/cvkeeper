@@ -1,5 +1,6 @@
-import { type FormEvent, useState } from "react";
+import { useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
+import { useForm, useWatch } from "react-hook-form";
 import { Alert, Button, Group, Input, Loader, Stack, Switch, Text, TextInput, Title } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { ImageUp, Trash2 } from "lucide-react";
@@ -11,6 +12,15 @@ import { useCompany } from "./use-company";
 import { LOGO_ACCEPT, logoToDataUrl } from "./logo";
 
 type Brand = Awaited<ReturnType<typeof CompanyResumesService.anonymousResumesControllerBrand>>;
+
+/** Named as the inputs in the page: a browser would offer the user's own email for a plain `email`. */
+type BrandFields = {
+  logo: string | null;
+  "company-website": string;
+  "company-email": string;
+  "company-phone": string;
+  "company-on-named": boolean;
+};
 
 /** The logo and the contacts above the resumes of the company. */
 export function BrandForm({ companyName }: { companyName: string }) {
@@ -40,58 +50,68 @@ export function BrandForm({ companyName }: { companyName: string }) {
 function Fields({ initial, companyName }: { initial: Brand; companyName: string }) {
   const { tr } = useProfileT();
   const { reloadNamedBrand } = useCompany();
-  const [saved, setSaved] = useState(initial);
-  const [brand, setBrand] = useState(initial);
-  const change = (values: Partial<Brand>) => setBrand((current) => ({ ...current, ...values }));
-  const dirty = JSON.stringify(brand) !== JSON.stringify(saved);
+  const { register, handleSubmit, reset, setValue, control, formState } = useForm<BrandFields>({
+    defaultValues: {
+      logo: initial.logo ?? null,
+      "company-website": initial.website,
+      "company-email": initial.email,
+      "company-phone": initial.phone,
+      "company-on-named": initial.onNamedResumes ?? false,
+    },
+  });
+  const logo = useWatch({ control, name: "logo" });
+  const changeLogo = (next: string | null) => setValue("logo", next, { shouldDirty: true });
 
   const [problem, setProblem] = useState<"logoFailed" | "saveFailed">();
-  const { mutate: pick } = useMutation({
+  const { mutate: pick, isPending: picking } = useMutation({
     mutationFn: logoToDataUrl,
     onMutate: () => setProblem(undefined),
-    onSuccess: (logo) => change({ logo }),
+    onSuccess: changeLogo,
     onError: () => setProblem("logoFailed"),
   });
   const { mutate: save, isPending: busy } = useMutation({
-    mutationFn: (sent: Brand) => CompanyResumesService.anonymousResumesControllerSetBrand(sent),
+    mutationFn: (sent: BrandFields) =>
+      CompanyResumesService.anonymousResumesControllerSetBrand({
+        logo: sent.logo ?? undefined,
+        website: sent["company-website"],
+        email: sent["company-email"],
+        phone: sent["company-phone"],
+        onNamedResumes: sent["company-on-named"],
+      }),
     onMutate: () => setProblem(undefined),
     onSuccess: (_, sent) => {
-      setSaved(sent);
+      reset(sent);
       reloadNamedBrand();
       notifications.show({ color: "green", message: tr("company.brand.saved") });
     },
     onError: () => setProblem("saveFailed"),
   });
 
-  const submit = (event: FormEvent) => {
-    event.preventDefault();
-    save(brand);
-  };
-
   return (
-    <form onSubmit={submit}>
+    <form onSubmit={(event) => void handleSubmit((fields) => save(fields))(event)}>
       <Stack gap="sm">
         <Input.Wrapper label={tr("company.brand.logo")} labelElement="div">
           <Group gap="sm" mt={4}>
-            {brand.logo && (
+            {logo && (
               // White, as the page it will be on
               <div className="rounded border border-border/60 bg-white p-2">
-                <img src={brand.logo} alt={companyName} className="block max-h-14 max-w-60" />
+                <img src={logo} alt={companyName} className="block max-h-14 max-w-60" />
               </div>
             )}
             <PickFile accept={LOGO_ACCEPT} onPick={(file) => pick(file)}>
               {(props) => (
-                <Button {...props} variant="default" leftSection={<ImageUp size={16} />}>
-                  {tr(brand.logo ? "company.brand.replace" : "company.brand.upload")}
+                <Button {...props} variant="default" disabled={busy} leftSection={<ImageUp size={16} />}>
+                  {tr(logo ? "company.brand.replace" : "company.brand.upload")}
                 </Button>
               )}
             </PickFile>
-            {brand.logo && (
+            {logo && (
               <Button
                 variant="subtle"
                 color="red"
                 leftSection={<Trash2 size={16} />}
-                onClick={() => change({ logo: undefined })}
+                disabled={busy}
+                onClick={() => changeLogo(null)}
               >
                 {tr("company.brand.remove")}
               </Button>
@@ -100,38 +120,33 @@ function Fields({ initial, companyName }: { initial: Brand; companyName: string 
         </Input.Wrapper>
         <TextInput
           label={tr("company.brand.website")}
-          name="company-website"
           inputMode="url"
           maxLength={200}
-          value={brand.website}
-          onChange={(event) => change({ website: event.currentTarget.value })}
+          readOnly={busy}
+          {...register("company-website")}
         />
         <TextInput
           label={tr("company.brand.email")}
-          name="company-email"
           inputMode="email"
           maxLength={254}
-          value={brand.email}
-          onChange={(event) => change({ email: event.currentTarget.value })}
+          readOnly={busy}
+          {...register("company-email")}
         />
         <TextInput
           label={tr("company.brand.phone")}
-          name="company-phone"
           inputMode="tel"
           maxLength={50}
-          value={brand.phone}
-          onChange={(event) => change({ phone: event.currentTarget.value })}
+          readOnly={busy}
+          {...register("company-phone")}
         />
         <Switch
-          name="company-on-named"
           label={tr("company.brand.onNamed")}
           description={tr("company.brand.onNamedHint")}
-          checked={brand.onNamedResumes ?? false}
-          onChange={(event) => change({ onNamedResumes: event.currentTarget.checked })}
+          {...register("company-on-named")}
         />
         {problem && <Alert color="red">{tr(`company.brand.${problem}`)}</Alert>}
         <Group>
-          <Button type="submit" variant="default" loading={busy} disabled={!dirty}>
+          <Button type="submit" variant="default" loading={busy} disabled={!formState.isDirty || picking}>
             {tr("company.brand.save")}
           </Button>
         </Group>

@@ -1,12 +1,22 @@
-import { useState, type FormEvent } from "react";
 import { Alert, Button, Group, NumberInput, Stack, Textarea, TextInput } from "@mantine/core";
 import { useMutation } from "@tanstack/react-query";
+import { Controller, useForm } from "react-hook-form";
 import { OffersService } from "@repo/api-client";
 import { useProfileT } from "../../profile-data/i18n";
 import { AnonymousFields } from "../anonymous-fields";
 import type { Anonymous } from "../use-anonymous-resume";
 import type { Offer, OfferPerson } from "./offers";
 import type { ChangeOffer } from "./use-offer";
+
+/** Named as the inputs in the page. */
+type Fields = {
+  "person-role": string;
+  "person-summary": string;
+  "person-available": string;
+  "person-allocation": number | string;
+  "person-rate": string;
+  anonymous: Anonymous | null;
+};
 
 /** What the offer says of a person beside the resume. */
 export function PersonForm({
@@ -21,25 +31,27 @@ export function PersonForm({
   change: ChangeOffer;
 }) {
   const { tr } = useProfileT();
-  const [role, setRole] = useState(person.role);
-  const [summary, setSummary] = useState(person.summary);
-  const [availableFrom, setAvailableFrom] = useState(person.availableFrom ?? "");
-  const [allocation, setAllocation] = useState<number | string>(person.allocation ?? "");
-  const [rate, setRate] = useState(person.rate);
-  const [anonymous, setAnonymous] = useState<Anonymous | undefined>(
-    person.anonymous ? { alias: person.alias } : undefined,
-  );
+  const { register, handleSubmit, control } = useForm<Fields>({
+    defaultValues: {
+      "person-role": person.role,
+      "person-summary": person.summary,
+      "person-available": person.availableFrom ?? "",
+      "person-allocation": person.allocation ?? "",
+      "person-rate": person.rate,
+      anonymous: person.anonymous ? { alias: person.alias } : null,
+    },
+  });
 
   const { mutate: save, isPending: busy, data: problem } = useMutation({
-    mutationFn: () =>
+    mutationFn: ({ "person-allocation": allocation, anonymous, ...fields }: Fields) =>
       change(() =>
         OffersService.offersControllerUpdatePerson(offer.id, person.id, {
-          role,
-          summary,
-          availableFrom: availableFrom || null,
+          role: fields["person-role"],
+          summary: fields["person-summary"],
+          availableFrom: fields["person-available"] || null,
           allocation: typeof allocation === "number" ? allocation : null,
-          rate,
-          anonymous: anonymous !== undefined,
+          rate: fields["person-rate"],
+          anonymous: anonymous !== null,
           ...anonymous,
         }),
       ),
@@ -48,64 +60,64 @@ export function PersonForm({
     },
   });
 
-  const submit = (event: FormEvent) => {
-    event.preventDefault();
-    save();
-  };
-
   return (
-    <form onSubmit={submit}>
+    <form onSubmit={(event) => void handleSubmit((fields) => save(fields))(event)}>
       <Stack gap="sm">
         <TextInput
           data-autofocus
           label={tr("company.offers.person.role")}
           description={tr("company.offers.person.roleHint")}
-          name="person-role"
           autoComplete="off"
           maxLength={200}
-          value={role}
-          onChange={(event) => setRole(event.currentTarget.value)}
+          {...register("person-role")}
         />
         <Textarea
           label={tr("company.offers.person.summary")}
-          name="person-summary"
           autosize
           minRows={3}
           maxRows={10}
           maxLength={2000}
-          value={summary}
-          onChange={(event) => setSummary(event.currentTarget.value)}
+          {...register("person-summary")}
         />
         <div className="grid gap-3 sm:grid-cols-2">
           <TextInput
             label={tr("company.offers.person.availableFrom")}
             type="date"
-            name="person-available"
-            value={availableFrom}
-            onChange={(event) => setAvailableFrom(event.currentTarget.value)}
+            {...register("person-available")}
           />
-          <NumberInput
-            label={tr("company.offers.person.allocation")}
+          <Controller
+            control={control}
             name="person-allocation"
-            min={1}
-            max={100}
-            allowDecimal={false}
-            allowNegative={false}
-            suffix="%"
-            value={allocation}
-            onChange={setAllocation}
+            render={({ field: { name, value, onChange } }) => (
+              <NumberInput
+                label={tr("company.offers.person.allocation")}
+                name={name}
+                min={1}
+                max={100}
+                allowDecimal={false}
+                allowNegative={false}
+                suffix="%"
+                value={value}
+                onChange={onChange}
+              />
+            )}
           />
         </div>
         <TextInput
           label={tr("company.offers.person.rate")}
           description={tr(offer.showRates ? "company.offers.person.rateShown" : "company.offers.person.rateHidden")}
-          name="person-rate"
           autoComplete="off"
           maxLength={60}
-          value={rate}
-          onChange={(event) => setRate(event.currentTarget.value)}
+          {...register("person-rate")}
         />
-        <AnonymousFields value={anonymous} onChange={setAnonymous} />
+        <Controller
+          control={control}
+          name="anonymous"
+          render={({ field: { value, onChange } }) => (
+            // `undefined` is no value of a field in the library
+            <AnonymousFields value={value ?? undefined} onChange={(next) => onChange(next ?? null)} />
+          )}
+        />
         {problem && <Alert color="yellow" role="alert">{problem}</Alert>}
       </Stack>
       <Group justify="flex-end" mt="md" gap="xs">

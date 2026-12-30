@@ -63,7 +63,8 @@ holds only what is easy to break without noticing; how a feature works is in the
   together are two mutations; a window that must stay open finds them by a `mutationKey` (`EMPLOYEE_CHANGE`). By hand only where there is no provider, and in the savings named above.
 - A form of several fields is `useForm` of React Hook Form with `register`, not a `useState` for each: rules go into `validate`,
   a refusal of the api into `setError`, `root` for one that belongs to no field. `register` finds a field by the `name` in the
-  page, so call it as password managers expect (`new-password`) and do not override `name`. One field needs no form
+  page, so call it as password managers expect (`new-password`) and do not override `name`.
+  A `NumberInput`, a select and our own fields go through `Controller`: `register` may miss the first value of a select. One field needs no form
   library, and the profile editor has a state of its own.
 - Lists of api records use `useInfiniteList` and `LoadMore`; its key names all that `fetchPage` depends on.
   What is asked while the user types passes the `signal` of the query on: every method of the API client takes one last. Their items are summaries: load the whole record by id where
