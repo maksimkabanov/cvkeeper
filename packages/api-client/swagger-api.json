@@ -3850,7 +3850,30 @@
     "/api/notifications": {
       "get": {
         "operationId": "NotificationsController_list",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Most items to return",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50,
+              "type": "number"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "`nextCursor` of the previous page; omit for the first page",
+            "schema": {
+              "maxLength": 4000,
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "",
@@ -3868,7 +3891,7 @@
             "bearer": []
           }
         ],
-        "summary": "What the user of a company was told lately",
+        "summary": "What the user of a company was told",
         "tags": [
           "notifications"
         ]
@@ -9802,22 +9825,33 @@
         "type": "object",
         "properties": {
           "items": {
-            "description": "The latest 50, newest first",
+            "description": "Newest first",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/NotificationDto"
             }
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true,
+            "description": "Pass as `cursor` for the next page; null on the last one"
+          },
+          "unread": {
+            "type": "number",
+            "description": "New ones, on all pages together"
           }
         },
         "required": [
-          "items"
+          "items",
+          "nextCursor",
+          "unread"
         ]
       },
       "ReadNotificationsDto": {
         "type": "object",
         "properties": {
           "ids": {
-            "maxItems": 50,
+            "maxItems": 100,
             "type": "array",
             "items": {
               "type": "string"
