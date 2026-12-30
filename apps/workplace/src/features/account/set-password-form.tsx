@@ -1,7 +1,8 @@
-import { useRef, useState, type FormEvent } from "react";
+import { useState, type ChangeEvent } from "react";
 import { Alert, Button, Checkbox, Group, PasswordInput, Stack, Text, TextInput } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { useMutation } from "@tanstack/react-query";
+import { useForm, useWatch } from "react-hook-form";
 import { AuthService } from "@repo/api-client";
 import { PasswordHint } from "@repo/ui/components/password-hint";
 import { isPasswordTooLong, meetsPasswordRequirements } from "@repo/ui/lib/password";
@@ -11,6 +12,9 @@ import { AccountEmailField } from "./account-email-field";
 import { availableAtText, limitRefusalOf } from "./limit-refusal";
 
 const CODE_LENGTH = 6;
+
+/** Named as the inputs in the page, by which password managers know them. */
+type Fields = { "one-time-code": string; "new-password": string; remember: boolean };
 
 /**
  * The first password of an account made with Google. It is set as a forgotten one is, with a code from an email: an open
@@ -27,12 +31,13 @@ export function SetPasswordForm({
 }) {
   const { tr, locale } = useProfileT();
   const [codeSent, setCodeSent] = useState(false);
-  const [code, setCode] = useState("");
-  const [password, setPassword] = useState("");
-  const [remember, setRemember] = useState(false);
-  const [attempted, setAttempted] = useState(false);
-  const [problem, setProblem] = useState<string>();
-  const passwordInput = useRef<HTMLInputElement>(null);
+  const { register, handleSubmit, setError, setValue, control, formState } = useForm<Fields>({
+    defaultValues: { "one-time-code": "", "new-password": "", remember: false },
+  });
+  const { errors } = formState;
+  const [code, password] = useWatch({ control, name: ["one-time-code", "new-password"] });
+  // Sending the first step is no attempt at a password
+  const attempted = errors["new-password"] !== undefined;
 
   const problemOf = (error: unknown) => {
     const refusal = limitRefusalOf(error);
@@ -43,14 +48,14 @@ export function SetPasswordForm({
     return tr(statusOf(error) === 429 ? "account.tooManyAttempts" : "account.password.failed");
   };
 
-  const onError = (error: unknown) => setProblem(problemOf(error));
+  const onError = (error: unknown) => setError("root", { message: problemOf(error) });
   const sending = useMutation({
     mutationFn: () => AuthService.authControllerForgotPassword({ email }),
     onSuccess: () => setCodeSent(true),
     onError,
   });
   const saving = useMutation({
-    mutationFn: async () => {
+    mutationFn: async ({ "one-time-code": code, "new-password": password, remember }: Fields) => {
       await AuthService.authControllerResetPassword({ email, code, password });
       // The password is set: should this fail, the page asks to sign in with it
       await AuthService.authControllerLogin({ email, password, rememberMe: remember }).catch(() => undefined);
@@ -64,21 +69,10 @@ export function SetPasswordForm({
   });
   const busy = sending.isPending || saving.isPending;
 
-  const submit = (event: FormEvent) => {
-    event.preventDefault();
-    if (!codeSent) {
-      setProblem(undefined);
-      return sending.mutate();
-    }
-    setAttempted(true);
-    if (!meetsPasswordRequirements(password)) return passwordInput.current?.focus();
-    if (isPasswordTooLong(password)) return setProblem(tr("authCard.errorPasswordTooLong"));
-    setProblem(undefined);
-    saving.mutate();
-  };
+  const submit = handleSubmit((fields) => (codeSent ? saving.mutate(fields) : sending.mutate()));
 
   return (
-    <form key={codeSent ? "code" : "start"} onSubmit={submit}>
+    <form key={codeSent ? "code" : "start"} onSubmit={(event) => void submit(event)}>
       <Stack gap="sm">
         {codeSent ? (
           <>
@@ -86,36 +80,38 @@ export function SetPasswordForm({
             <Alert color="yellow" role="note">{tr("account.email.checkSpam")}</Alert>
             <AccountEmailField email={email} />
             <TextInput
-              name="one-time-code"
               label={tr("account.email.code")}
               inputMode="numeric"
               autoComplete="one-time-code"
               maxLength={CODE_LENGTH}
               autoFocus
-              value={code}
-              onChange={(event) => setCode(event.currentTarget.value.replace(/\D/g, ""))}
+              {...register("one-time-code", {
+                onChange: (event: ChangeEvent<HTMLInputElement>) =>
+                  setValue("one-time-code", event.target.value.replace(/\D/g, "")),
+              })}
             />
             <PasswordInput
               label={tr("account.password.new")}
-              ref={passwordInput}
               description={<PasswordHint password={password} attempted={attempted} />}
               inputWrapperOrder={["label", "input", "description", "error"]}
-              name="new-password"
               autoComplete="new-password"
-              value={password}
-              onChange={(event) => setPassword(event.currentTarget.value)}
-              error={attempted && !meetsPasswordRequirements(password)}
+              {...register("new-password", {
+                validate: {
+                  needs: meetsPasswordRequirements,
+                  length: (typed) => !isPasswordTooLong(typed) || tr("authCard.errorPasswordTooLong"),
+                },
+              })}
+              error={errors["new-password"]?.message || attempted}
             />
             <Checkbox
               label={tr("authCard.rememberMe")}
-              checked={remember}
-              onChange={(event) => setRemember(event.currentTarget.checked)}
+              {...register("remember")}
             />
           </>
         ) : (
           <Text size="sm">{tr("account.setPassword.description")}</Text>
         )}
-        {problem && <Text size="sm" c="red" role="alert">{problem}</Text>}
+        {errors.root && <Text size="sm" c="red" role="alert">{errors.root.message}</Text>}
         <Group>
           <Button type="submit" autoFocus={!codeSent} loading={busy} disabled={codeSent && (code.length !== CODE_LENGTH || !password)}>
             {tr(codeSent ? "account.setPassword.submit" : "account.email.submit")}
