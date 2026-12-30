@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { Button, Paper, Stack, Text, Title } from "@mantine/core";
 import { modals } from "@mantine/modals";
@@ -26,11 +26,9 @@ export function VacanciesPage() {
   const navigate = useNavigate();
   const { mayEdit } = useCompany();
   const enabled = useTailoringEnabled();
-  const fetchPage = useCallback(
-    (cursor: string | undefined) => VacanciesService.vacanciesControllerPage(undefined, cursor),
-    [],
+  const { items, hasMore, loading, failed, loadMore, reload, update } = useInfiniteList<Vacancy>(["vacancies", "list"], (cursor) =>
+    VacanciesService.vacanciesControllerPage(undefined, cursor),
   );
-  const { items, hasMore, loading, failed, loadMore, reload, update } = useInfiniteList<Vacancy>(fetchPage);
   /** What the user is choosing a profile for; it stays while the window closes. */
   const [asked, setAsked] = useState<{ vacancyId: string; action: Action }>();
   const [choosing, setChoosing] = useState(false);

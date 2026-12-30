@@ -1,4 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
+import { type InfiniteData, type QueryKey, useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
+import { putQueryData } from "../queries/query-changes";
 
 /** A page of a paged list endpoint of the api. */
 export type Page<T> = { items: T[]; nextCursor: string | null };
@@ -18,107 +20,79 @@ export function mergePage<T extends { id: string }>(items: T[], page: T[]): T[] 
 /** The items of `loadUntil`, or why there are none: a page failed, or the list was loaded anew meanwhile. */
 export type LoadedUntil<T> = T[] | "failed" | "reset";
 
-type State<T> = {
-  /** Undefined until the first page arrives. */
-  items: T[] | undefined;
-  cursor: string | null;
-  loading: boolean;
-  failed: boolean;
-};
-
-const initial = { items: undefined, cursor: null, loading: false, failed: false };
+const itemsOf = <T extends { id: string }>(data: InfiniteData<Page<T>> | undefined) =>
+  data?.pages.reduce<T[]>((items, page) => mergePage(items, page.items), []);
 
 /**
  * A list read page by page from the api, for infinite scroll: the first page
- * loads at once and again whenever `fetchPage` changes (memoize it), the next
- * ones on `loadMore`.
+ * loads at once and again whenever `queryKey` changes, the next ones on
+ * `loadMore`. The key names all that `fetchPage` depends on; without
+ * `fetchPage` nothing is asked for.
  */
-export function useInfiniteList<T extends { id: string }>(fetchPage: FetchPage<T> | undefined) {
-  const [state, setState] = useState<State<T>>(initial);
-  /** The same state, for who asks for several pages in a row. */
-  const latest = useRef<State<T>>(initial);
-  // Answers to a list that was reset since they were asked are dropped.
-  const generation = useRef(0);
-  /** The page that is being loaded. */
-  const running = useRef<Promise<boolean>>(undefined);
+export function useInfiniteList<T extends { id: string }>(queryKey: QueryKey, fetchPage: FetchPage<T> | undefined) {
+  const client = useQueryClient();
+  const { data, hasNextPage, isFetching, isError, fetchNextPage, refetch } = useInfiniteQuery({
+    queryKey,
+    queryFn: ({ pageParam }) => fetchPage!(pageParam),
+    enabled: fetchPage !== undefined,
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (last) => last.nextCursor ?? undefined,
+    // Another visit starts with the first page: all of the pages would be loaded again, and what is shown would jump
+    gcTime: 0,
+  });
+  const items = useMemo(() => itemsOf(data), [data]);
 
-  const change = useCallback((next: Partial<State<T>>) => {
-    latest.current = { ...latest.current, ...next };
-    setState(latest.current);
-  }, []);
-
-  /** Resolves to whether the page has come. */
-  const load = useCallback(
-    (cursor: string | undefined): Promise<boolean> => {
-      if (!fetchPage) return Promise.resolve(false);
-      const reset = cursor === undefined;
-      if (running.current && !reset) return running.current;
-      const asked = reset ? ++generation.current : generation.current;
-      change({ ...(reset && initial), loading: true, failed: false });
-      const run = async () => {
-        try {
-          const page = await fetchPage(cursor);
-          if (asked !== generation.current) return false;
-          running.current = undefined;
-          change({
-            items: mergePage(reset ? [] : (latest.current.items ?? []), page.items),
-            cursor: page.nextCursor,
-            loading: false,
-          });
-          return true;
-        } catch {
-          if (asked !== generation.current) return false;
-          running.current = undefined;
-          change({ loading: false, failed: true });
-          return false;
-        }
-      };
-      const started = run();
-      running.current = started;
-      return started;
-    },
-    [fetchPage, change],
-  );
-
+  /** The key by its value, as callers write a new array each time. */
+  const hash = JSON.stringify(queryKey);
+  const latest = useRef({ queryKey, hash, resets: 0 });
   useEffect(() => {
-    void load(undefined);
-  }, [load]);
+    latest.current.queryKey = queryKey;
+    latest.current.hash = hash;
+  });
 
   const loadMore = useCallback(() => {
-    const { cursor, loading } = latest.current;
-    if (cursor !== null && !loading) void load(cursor);
-  }, [load]);
+    if (hasNextPage && !isFetching) void fetchNextPage();
+  }, [hasNextPage, isFetching, fetchNextPage]);
 
   /**
    * Loads pages one after another until the items are enough or the list ends.
    */
   const loadUntil = useCallback(
     async (enough: (items: T[]) => boolean): Promise<LoadedUntil<T>> => {
-      const asked = generation.current;
-      await running.current;
+      const { hash, resets } = latest.current;
+      const isReset = () => hash !== latest.current.hash || resets !== latest.current.resets;
+      // Joins the first page when it is on its way
+      let loaded = client.getQueryData<InfiniteData<Page<T>>>(latest.current.queryKey) ? undefined : await refetch();
       for (;;) {
-        const { items, cursor } = latest.current;
-        if (asked !== generation.current) return "reset";
-        if (!items) return "failed";
-        if (cursor === null || enough(items)) return items;
-        if (!(await load(cursor)) && asked === generation.current) return "failed";
+        if (isReset()) return "reset";
+        if (loaded?.isError) return "failed";
+        const known = client.getQueryData<InfiniteData<Page<T>>>(latest.current.queryKey);
+        const items = itemsOf(known);
+        if (!known || !items) return "failed";
+        if (known.pages.at(-1)?.nextCursor == null || enough(items)) return items;
+        // Joins a page that is on its way
+        loaded = await fetchNextPage({ cancelRefetch: false });
       }
     },
-    [load],
+    [client, refetch, fetchNextPage],
   );
 
   /** Loads the first page again, dropping what was shown. */
-  const reload = useCallback(() => void load(undefined), [load]);
+  const reload = useCallback(() => {
+    latest.current.resets++;
+    void client.resetQueries({ queryKey: latest.current.queryKey, exact: true });
+  }, [client]);
 
   /** Changes the shown items in place, after a change the user made. */
   const update = useCallback(
-    (changeItems: (items: T[]) => T[]) => {
-      const { items } = latest.current;
-      if (items) change({ items: changeItems(items) });
-    },
-    [change],
+    (changeItems: (items: T[]) => T[]) =>
+      putQueryData<InfiniteData<Page<T>>>(client, latest.current.queryKey, (known) => {
+        const items = itemsOf(known);
+        // One page of all that is shown, with the way to the next one
+        return items && { pages: [{ items: changeItems(items), nextCursor: known?.pages.at(-1)?.nextCursor ?? null }], pageParams: [undefined] };
+      }),
+    [client],
   );
 
-  const { items, cursor, loading, failed } = state;
-  return { items, hasMore: cursor !== null, loading, failed, loadMore, loadUntil, reload, update };
+  return { items, hasMore: hasNextPage, loading: isFetching, failed: isError && !isFetching, loadMore, loadUntil, reload, update };
 }

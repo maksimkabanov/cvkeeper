@@ -3,7 +3,7 @@ import { Loader, Select, Text } from "@mantine/core";
 import { useDebouncedValue } from "@mantine/hooks";
 import { ProfileDataService } from "@repo/api-client";
 import { useCompany } from "../../company/use-company";
-import { useInfiniteList, type FetchPage } from "../../lists/infinite-list";
+import { useInfiniteList } from "../../lists/infinite-list";
 import { ProfileHeading, type NamedProfile } from "../../profile-data/components/profile-heading";
 import { useProfileT } from "../../profile-data/i18n";
 import { profileHeading } from "../../profile-data/model/names";
@@ -31,12 +31,9 @@ export function ProfilePicker({
   const typed = value && search === mainOf(value) ? "" : search.trim();
   const [query] = useDebouncedValue(typed, 300);
 
-  const fetchPage = useMemo<FetchPage<ProfileDataSummary>>(
-    () => (cursor) =>
-      ProfileDataService.profileDataControllerFindPage(undefined, cursor, query || undefined),
-    [query],
+  const list = useInfiniteList<ProfileDataSummary>(["profiles", { search: query }], (cursor) =>
+    ProfileDataService.profileDataControllerFindPage(undefined, cursor, query || undefined),
   );
-  const list = useInfiniteList(fetchPage);
 
   // The chosen profile may be on a page that is not loaded.
   const profiles = useMemo(() => {

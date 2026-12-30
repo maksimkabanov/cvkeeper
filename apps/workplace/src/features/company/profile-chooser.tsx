@@ -1,9 +1,9 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { Checkbox, Stack, Text, TextInput } from "@mantine/core";
 import { useDebouncedValue } from "@mantine/hooks";
 import { Search } from "lucide-react";
 import { ProfileDataService } from "@repo/api-client";
-import { useInfiniteList, type FetchPage } from "../lists/infinite-list";
+import { useInfiniteList } from "../lists/infinite-list";
 import { LoadMore } from "../lists/load-more";
 import { SelectFound } from "../lists/select-found";
 import { ProfileHeading } from "../profile-data/components/profile-heading";
@@ -28,11 +28,9 @@ export function ProfileChooser({ chosen, onChange, max, added = NONE, disabled, 
   const { tr } = useProfileT();
   const [search, setSearch] = useState("");
   const [query] = useDebouncedValue(search.trim(), 300);
-  const fetchPage = useMemo<FetchPage<ProfileDataSummary>>(
-    () => (cursor) => ProfileDataService.profileDataControllerFindPage(undefined, cursor, query || undefined),
-    [query],
+  const list = useInfiniteList<ProfileDataSummary>(["profiles", { search: query }], (cursor) =>
+    ProfileDataService.profileDataControllerFindPage(undefined, cursor, query || undefined),
   );
-  const list = useInfiniteList(fetchPage);
 
   return (
     <Stack gap="md">

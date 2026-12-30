@@ -46,7 +46,7 @@ export default function AdminFeedbackPage() {
     },
     [state],
   );
-  const list = useInfiniteList(fetchPage);
+  const list = useInfiniteList(["admin", "feedback", state], fetchPage);
   const items = list.items;
 
   if (forbidden) return <Navigate to="/profiles" replace />;

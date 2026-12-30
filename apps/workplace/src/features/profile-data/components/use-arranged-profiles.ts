@@ -42,7 +42,7 @@ export function useArrangedProfiles({
       ),
     [asked, employeeId, search, waiting],
   );
-  const list = useInfiniteList(fetchPage);
+  const list = useInfiniteList(["profiles", { ...asked, employeeId, search }], fetchPage);
   const complete = list.items !== undefined && !list.hasMore;
 
   // A page in the api's order stays in it; a renamed or copied profile moves

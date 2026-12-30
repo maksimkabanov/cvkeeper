@@ -1,10 +1,10 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { Stack, Text, TextInput } from "@mantine/core";
 import { useDebouncedValue } from "@mantine/hooks";
 import { Search } from "lucide-react";
 import { ProfileDataService } from "@repo/api-client";
 import { useCompany } from "../company/use-company";
-import { useInfiniteList, type FetchPage } from "../lists/infinite-list";
+import { useInfiniteList } from "../lists/infinite-list";
 import { LoadMore } from "../lists/load-more";
 import { ProfileHeading } from "../profile-data/components/profile-heading";
 import { useProfileT } from "../profile-data/i18n";
@@ -32,11 +32,9 @@ function Profiles({ onChoose }: Pick<Props, "onChoose">) {
   const { mayEdit } = useCompany();
   const [search, setSearch] = useState("");
   const [query] = useDebouncedValue(search.trim(), 300);
-  const fetchPage = useMemo<FetchPage<ProfileDataSummary>>(
-    () => (cursor) => ProfileDataService.profileDataControllerFindPage(undefined, cursor, query || undefined),
-    [query],
+  const list = useInfiniteList<ProfileDataSummary>(["profiles", { search: query }], (cursor) =>
+    ProfileDataService.profileDataControllerFindPage(undefined, cursor, query || undefined),
   );
-  const list = useInfiniteList(fetchPage);
   // An employee tailors only what they may propose changes of
   const items = list.items?.filter(({ employeeAccess }) => mayEdit || employeeAccess === "EDIT");
 

@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useState } from "react";
 import { Alert, Button, Stack, Text } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { Handshake, Plus } from "lucide-react";
@@ -69,11 +69,9 @@ export function ToOffer({
 function OfferChoice({ profileDataIds }: { profileDataIds: string[] }) {
   const { tr } = useProfileT();
   const navigate = useNavigate();
-  const fetchPage = useCallback(
-    (cursor: string | undefined) => OffersService.offersControllerFindPage(undefined, cursor),
-    [],
+  const { items, hasMore, loading, failed, loadMore, reload } = useInfiniteList(["company", "offers"], (cursor) =>
+    OffersService.offersControllerFindPage(undefined, cursor),
   );
-  const { items, hasMore, loading, failed, loadMore, reload } = useInfiniteList(fetchPage);
   const [creating, setCreating] = useState(false);
   /** The offer the people are going into. */
   const [target, setTarget] = useState<string>();

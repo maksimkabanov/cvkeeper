@@ -4,6 +4,7 @@ import { renderToString } from "react-dom/server";
 import { MemoryRouter } from "react-router";
 import { describe, expect, it } from "vitest";
 import { CompanyContext, type CompanyContextValue } from "../features/company/use-company";
+import { QueryProvider } from "../features/queries/query-provider";
 import en from "../locales/en.json";
 import { OffersPage } from "./offers";
 
@@ -11,11 +12,13 @@ const render = (company: Pick<CompanyContextValue, "manages" | "checking">) =>
   renderToString(
     <MantineProvider>
       <I18nProvider initialDictionary={en} loadDictionary={async () => en} initialLocale="en">
-        <MemoryRouter>
-          <CompanyContext.Provider value={company as CompanyContextValue}>
-            <OffersPage />
-          </CompanyContext.Provider>
-        </MemoryRouter>
+        <QueryProvider>
+          <MemoryRouter>
+            <CompanyContext.Provider value={company as CompanyContextValue}>
+              <OffersPage />
+            </CompanyContext.Provider>
+          </MemoryRouter>
+        </QueryProvider>
       </I18nProvider>
     </MantineProvider>,
   );
