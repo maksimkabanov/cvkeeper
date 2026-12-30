@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Alert, Button, Group, PasswordInput, Stack, Text } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
+import { useMutation } from "@tanstack/react-query";
 import { LoadFailed } from "../../components/load-failed";
 import { PageLoader } from "../../components/page-loader";
 import { useAuth } from "../../components/auth-guard";
@@ -45,28 +46,22 @@ function ConfirmForm({ email, ownsCompany, onCancel }: Props) {
   const { tr } = useProfileT();
   const { deleteAccount } = useAuth();
   const [password, setPassword] = useState("");
-  const [problem, setProblem] = useState<string>();
-  const [deleting, setDeleting] = useState(false);
   const field = useRef<HTMLInputElement>(null);
   // The window chose its focus while this was still loading
   useEffect(() => field.current?.focus(), []);
 
-  const submit = async (event: FormEvent) => {
+  const { mutate, isPending: deleting, error } = useMutation({
+    mutationFn: () => deleteAccount(password),
+    onSuccess: () => void notifications.show({ message: tr("account.delete.done") }),
+  });
+
+  const submit = (event: FormEvent) => {
     event.preventDefault();
-    setDeleting(true);
-    setProblem(undefined);
-    try {
-      await deleteAccount(password);
-    } catch (error) {
-      setProblem(passwordProblemOf(error, "delete"));
-      setDeleting(false);
-      return;
-    }
-    notifications.show({ message: tr("account.delete.done") });
+    mutate();
   };
 
   return (
-    <form onSubmit={(event) => void submit(event)}>
+    <form onSubmit={submit}>
       <Stack gap="md">
         <Alert color="red">{tr(ownsCompany ? "company.deleteWarning" : "account.delete.warning")}</Alert>
         <AccountEmailField email={email} />
@@ -77,7 +72,7 @@ function ConfirmForm({ email, ownsCompany, onCancel }: Props) {
           ref={field}
           value={password}
           onChange={(event) => setPassword(event.currentTarget.value)}
-          error={problem && tr(problem)}
+          error={error && tr(passwordProblemOf(error, "delete"))}
         />
         <Group justify="flex-end">
           <Button variant="default" onClick={onCancel} disabled={deleting}>

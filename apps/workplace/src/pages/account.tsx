@@ -11,7 +11,7 @@ import {
   Title,
 } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { LogOut } from "lucide-react";
 import { AuthService } from "@repo/api-client";
 import { PasswordHint } from "@repo/ui/components/password-hint";
@@ -256,11 +256,19 @@ function ChangePasswordForm({ email, onClose }: { email?: string; onClose: () =>
     field: "current" | "next" | "repeat";
     message: string;
   }>();
-  const [saving, setSaving] = useState(false);
   const [attempted, setAttempted] = useState(false);
   const nextInput = useRef<HTMLInputElement>(null);
 
-  const submit = async (event: FormEvent) => {
+  const { mutate: change, isPending: saving } = useMutation({
+    mutationFn: () => AuthService.authControllerChangePassword({ currentPassword: current, newPassword: next }),
+    onSuccess: () => {
+      onClose();
+      notifications.show({ color: "green", message: tr("account.password.done") });
+    },
+    onError: (error) => setProblem({ field: "current", message: passwordProblemOf(error, "password") }),
+  });
+
+  const submit = (event: FormEvent) => {
     event.preventDefault();
     setAttempted(true);
     if (!meetsPasswordRequirements(next)) {
@@ -274,26 +282,14 @@ function ChangePasswordForm({ email, onClose }: { email?: string; onClose: () =>
     if (next !== repeat) {
       return setProblem({ field: "repeat", message: "account.password.differ" });
     }
-    setSaving(true);
     setProblem(undefined);
-    try {
-      await AuthService.authControllerChangePassword({
-        currentPassword: current,
-        newPassword: next,
-      });
-      onClose();
-      notifications.show({ color: "green", message: tr("account.password.done") });
-    } catch (error) {
-      setProblem({ field: "current", message: passwordProblemOf(error, "password") });
-    } finally {
-      setSaving(false);
-    }
+    change();
   };
   const errorOf = (field: "current" | "next" | "repeat") =>
     problem?.field === field && tr(problem.message);
 
   return (
-    <form onSubmit={(event) => void submit(event)}>
+    <form onSubmit={submit}>
       <Stack gap="sm">
         <Text size="sm">{tr("account.password.description")}</Text>
         <AccountEmailField email={email} />

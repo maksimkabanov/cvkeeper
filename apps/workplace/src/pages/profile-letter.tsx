@@ -3,7 +3,7 @@ import { Link, Navigate, useLocation, useNavigate, useParams } from "react-route
 import { Alert, Anchor, Button, Loader, Paper, Stack, Text, Title } from "@mantine/core";
 import { modals } from "@mantine/modals";
 import { notifications } from "@mantine/notifications";
-import { queryOptions, skipToken, useQuery, useQueryClient } from "@tanstack/react-query";
+import { queryOptions, skipToken, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft } from "lucide-react";
 import { LettersService, ProfileDataService } from "@repo/api-client";
 import { PageLoader } from "../components/page-loader";
@@ -72,7 +72,6 @@ function ProfileLetter({ id }: { id: string }) {
   /** The one of the list of vacancies the form was opened for, until it is sent. */
   const [vacancyId, setVacancyId] = useState(() => vacancyOf(state));
   const [problem, setProblem] = useState<TailoringProblem>();
-  const [busy, setBusy] = useState<"send" | "save">();
 
   const shown = letters && shownOf(letters.items, opened);
   const waiting = shown?.step === "waiting" ? shown.job : undefined;
@@ -103,45 +102,39 @@ function ProfileLetter({ id }: { id: string }) {
     window.scrollTo({ top: 0 });
   };
 
-  const send = async () => {
-    setBusy("send");
-    setProblem(undefined);
-    try {
-      const vacancy = asked.vacancy.trim();
-      const wishes = asked.wishes.trim();
-      putQueryData<Letters>(client, query.queryKey, await LettersService.lettersControllerAdd({ profileId: id, vacancy, wishes }));
+  const { mutate: send, isPending: sending } = useMutation({
+    mutationFn: (sent: Asked) => LettersService.lettersControllerAdd({ profileId: id, ...sent }),
+    onMutate: () => setProblem(undefined),
+    onSuccess: (added, sent) => {
+      putQueryData<Letters>(client, query.queryKey, added);
       setOpened(undefined);
       // The vacancy stays for another try or another letter
-      setAsked({ vacancy, wishes });
+      setAsked(sent);
       setVacancyId(undefined);
       // A reload must not open the form again
       navigate(`/profiles/${id}/letter`, { replace: true, state: null });
-    } catch (error) {
+    },
+    onError: async (error) => {
       setProblem(tailoringProblemOf(error));
       await fetchAnew(client, query).catch(() => {});
-    } finally {
-      setBusy(undefined);
-    }
-  };
+    },
+  });
 
-  const save = async () => {
-    if (letterId === undefined) return;
-    const text = drafts[letterId]?.text;
-    if (text === undefined) return;
-    setBusy("save");
-    try {
-      const saved = await LettersService.lettersControllerChange(letterId, { text });
+  const { mutate: saveText, isPending: saving } = useMutation({
+    mutationFn: ({ of, text }: { of: string; text: string }) => LettersService.lettersControllerChange(of, { text }),
+    onSuccess: (saved) => {
       putQueryData<Letter>(client, letterKey(saved.id), saved);
       setDrafts((current) => {
         const draft = current[saved.id];
         return draft ? { ...current, [saved.id]: { ...draft, saved: saved.text } } : current;
       });
       notifications.show({ color: "green", message: tr("letter.saved") });
-    } catch {
-      notifications.show({ color: "red", message: tr("letter.saveFailed") });
-    } finally {
-      setBusy(undefined);
-    }
+    },
+    onError: () => notifications.show({ color: "red", message: tr("letter.saveFailed") }),
+  });
+  const save = () => {
+    const text = letterId === undefined ? undefined : drafts[letterId]?.text;
+    if (letterId !== undefined && text !== undefined) saveText({ of: letterId, text });
   };
 
   const remove = async (removedId: string) => {
@@ -215,8 +208,8 @@ function ProfileLetter({ id }: { id: string }) {
             letter={letter}
             text={drafts[letter.id]?.text ?? letter.text}
             onText={(text) => setDrafts((current) => ({ ...current, [letter.id]: { text, saved: letter.text } }))}
-            saving={busy === "save"}
-            onSave={() => void save()}
+            saving={saving}
+            onSave={() => save()}
             onAnother={() => open("form")}
             onDelete={() => onDelete(letter.id)}
           />
@@ -234,8 +227,8 @@ function ProfileLetter({ id }: { id: string }) {
         failure={failure && problemText(failure)}
         problem={problem && problemText(problem)}
         refusal={letters.refusal && problemText(limitProblemOf(letters.refusal))}
-        sending={busy === "send"}
-        onSend={() => void send()}
+        sending={sending}
+        onSend={() => send({ vacancy: asked.vacancy.trim(), wishes: asked.wishes.trim() })}
         onCancel={written && (() => open({ id: written.id }))}
         onClear={
           !vacancyId && asked.vacancy && asked.vacancy === lastVacancy ? () => setAsked({ ...asked, vacancy: "" }) : undefined

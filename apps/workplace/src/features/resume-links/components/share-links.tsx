@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Alert, Button, Group, Paper, Stack, Text } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { Link2, Plus } from "lucide-react";
+import { useMutation } from "@tanstack/react-query";
 import { ResumeLinksService } from "@repo/api-client";
 import { CheckNames } from "../../company/client-names";
 import type { Anonymous } from "../../company/use-anonymous-resume";
@@ -49,36 +50,33 @@ export function ShareLinks({
   const photoIn = (shown: Look | undefined) =>
     chosen && shown && photoProblem(chosen.templates, shown, saved.content?.basics?.image);
   const [adding, setAdding] = useState(anonymous !== undefined);
-  const [creating, setCreating] = useState(false);
   const [limit, setLimit] = useState<number>();
 
   const nameOf = (templateId: string) =>
     chosen?.templates.find(({ id }) => id === templateId)?.locales[locale].name ?? templateId;
 
-  const create = async () => {
-    if (!look) return;
-    setCreating(true);
-    setLimit(undefined);
-    try {
-      const link = await ResumeLinksService.resumeLinksControllerCreate({
+  const { mutate: create, isPending: creating } = useMutation({
+    mutationFn: (shown: Look) =>
+      ResumeLinksService.resumeLinksControllerCreate({
         profileDataId: profileId,
-        ...look,
+        ...shown,
         followsProfile: picked === undefined,
         ...options,
-      });
+      }),
+    onMutate: () => setLimit(undefined),
+    onSuccess: (link) => {
       onChange((items) => [link, ...items]);
       setAdding(false);
       setOptions(NEW_LINK);
       setPicked(undefined);
-    } catch (error) {
+    },
+    onError: (error) => {
       const problem = shareProblemOf(error);
       if (problem === "blocked") onStale();
       else if (problem) setLimit(problem.limit);
       else notifications.show({ color: "red", message: tr("share.createFailed") });
-    } finally {
-      setCreating(false);
-    }
-  };
+    },
+  });
 
   return (
     <Stack gap="md">
@@ -158,7 +156,7 @@ export function ShareLinks({
                 leftSection={<Link2 size={16} />}
                 loading={creating}
                 disabled={!look}
-                onClick={() => void create()}
+                onClick={() => look && create(look)}
               >
                 {tr("share.create")}
               </Button>

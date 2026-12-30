@@ -3,6 +3,7 @@ import { Navigate } from "react-router";
 import { Anchor, Badge, Button, Card, CopyButton, Group, SegmentedControl, Stack, Text, Title } from "@mantine/core";
 import { modals } from "@mantine/modals";
 import { notifications } from "@mantine/notifications";
+import { useMutation } from "@tanstack/react-query";
 import { AdminService } from "@repo/api-client";
 import { LoadFailed } from "../components/load-failed";
 import { PageLoader } from "../components/page-loader";
@@ -31,7 +32,6 @@ export default function AdminBusinessRequestsPage() {
   const [state, setState] = useState<State>("waiting");
   const [waiting, setWaiting] = useState<number>();
   useTellWaiting("business-requests", waiting);
-  const [busy, setBusy] = useState<string>();
   const [forbidden, setForbidden] = useState(false);
   /** The request a link to a plan is being made for. */
   const [inviting, setInviting] = useState<BusinessRequest>();
@@ -59,43 +59,42 @@ export default function AdminBusinessRequestsPage() {
   const list = useInfiniteList(["admin", "business-requests", state], fetchPage);
   const items = list.items;
 
-  if (forbidden) return <Navigate to="/profiles" replace />;
-
   const date = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" });
 
-  const change = async (id: string, work: () => Promise<unknown>) => {
-    setBusy(id);
-    try {
-      await work();
-    } catch {
-      notifications.show({ color: "red", message: tr("admin.businessRequests.saveFailed") });
-    } finally {
-      setBusy(undefined);
-    }
-  };
   const countWaiting = (by: number) => setWaiting((count) => (count === undefined ? count : count + by));
+  const onError = () => notifications.show({ color: "red", message: tr("admin.businessRequests.saveFailed") });
 
   /** A marked one stays in the list until it is loaded again, so a wrong click can be undone. */
-  const mark = ({ id }: BusinessRequest, answered: boolean) =>
-    change(id, async () => {
-      await AdminService.adminControllerMarkBusinessRequest(id, { answered });
+  const marking = useMutation({
+    mutationFn: ({ id, answered }: { id: string; answered: boolean }) =>
+      AdminService.adminControllerMarkBusinessRequest(id, { answered }),
+    onSuccess: (_, { id, answered }) => {
       const answeredAt = answered ? new Date().toISOString() : null;
       list.update((shown) => shown.map((item) => (item.id === id ? { ...item, answeredAt } : item)));
       countWaiting(answered ? -1 : 1);
-    });
+    },
+    onError,
+  });
 
-  const askToDelete = ({ id, company, answeredAt }: BusinessRequest) =>
+  const deleting = useMutation({
+    mutationFn: ({ id }: BusinessRequest) => AdminService.adminControllerDeleteBusinessRequest(id),
+    onSuccess: (_, { id, answeredAt }) => {
+      list.update((shown) => shown.filter((item) => item.id !== id));
+      if (!answeredAt) countWaiting(-1);
+    },
+    onError,
+  });
+  const busy = marking.isPending ? marking.variables.id : deleting.isPending ? deleting.variables.id : undefined;
+
+  if (forbidden) return <Navigate to="/profiles" replace />;
+
+  const askToDelete = (request: BusinessRequest) =>
     modals.openConfirmModal({
       title: tr("admin.businessRequests.deleteTitle"),
-      children: <Text size="sm">{tr("admin.businessRequests.deleteText", { company })}</Text>,
+      children: <Text size="sm">{tr("admin.businessRequests.deleteText", { company: request.company })}</Text>,
       labels: { confirm: tr("admin.businessRequests.delete"), cancel: tr("admin.users.resetCancel") },
       confirmProps: { color: "red" },
-      onConfirm: () =>
-        void change(id, async () => {
-          await AdminService.adminControllerDeleteBusinessRequest(id);
-          list.update((shown) => shown.filter((item) => item.id !== id));
-          if (!answeredAt) countWaiting(-1);
-        }),
+      onConfirm: () => deleting.mutate(request),
     });
 
   return (
@@ -182,7 +181,7 @@ export default function AdminBusinessRequestsPage() {
                   variant={item.answeredAt ? "default" : "filled"}
                   loading={busy === item.id}
                   disabled={busy !== undefined && busy !== item.id}
-                  onClick={() => void mark(item, !item.answeredAt)}
+                  onClick={() => marking.mutate({ id: item.id, answered: !item.answeredAt })}
                 >
                   {tr(item.answeredAt ? "admin.businessRequests.reopen" : "admin.businessRequests.answer")}
                 </Button>

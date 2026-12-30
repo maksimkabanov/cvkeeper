@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Button, Group, PasswordInput, Stack, Text } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
+import { useMutation } from "@tanstack/react-query";
 import { AuthService } from "@repo/api-client";
 import { useProfileT } from "../profile-data/i18n";
 import { AccountEmailField } from "./account-email-field";
@@ -18,25 +19,22 @@ export function DisconnectGoogleForm({
 }) {
   const { tr } = useProfileT();
   const [password, setPassword] = useState("");
-  const [problem, setProblem] = useState<string>();
-  const [busy, setBusy] = useState(false);
 
-  const submit = async (event: FormEvent) => {
-    event.preventDefault();
-    setBusy(true);
-    setProblem(undefined);
-    try {
-      await AuthService.authControllerDisconnectGoogle({ currentPassword: password });
+  const { mutate: disconnect, isPending: busy, error } = useMutation({
+    mutationFn: () => AuthService.authControllerDisconnectGoogle({ currentPassword: password }),
+    onSuccess: () => {
       notifications.show({ color: "green", message: tr("account.google.done") });
       onDisconnected();
-    } catch (error) {
-      setProblem(passwordProblemOf(error, "google"));
-      setBusy(false);
-    }
+    },
+  });
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    disconnect();
   };
 
   return (
-    <form onSubmit={(event) => void submit(event)}>
+    <form onSubmit={submit}>
       <Stack gap="sm">
         <Text size="sm">{tr("account.google.warning")}</Text>
         <AccountEmailField email={email} />
@@ -47,7 +45,7 @@ export function DisconnectGoogleForm({
           autoFocus
           value={password}
           onChange={(event) => setPassword(event.currentTarget.value)}
-          error={problem && tr(problem)}
+          error={error && tr(passwordProblemOf(error, "google"))}
         />
         <Group>
           <Button type="submit" loading={busy} disabled={!password}>
