@@ -1,3 +1,5 @@
+export { ADDRESS_NAME_MAX_LENGTH, addressName } from "./address-name";
+
 /** Who a resume says it is of; either may be missing. */
 export type Named = { name?: string; email?: string };
 

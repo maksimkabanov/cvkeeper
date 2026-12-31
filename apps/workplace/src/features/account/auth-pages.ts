@@ -46,7 +46,7 @@ export function sharedResumeOf({ pathname, hash, state }: Omit<Address, "search"
   if (!authPageOf(pathname)) return undefined;
   const carried = (state as { resume?: unknown } | null)?.resume;
   const address = typeof carried === "string" ? carried : hash.slice(1);
-  return /^\/[ro]\/[\w-]+$/.test(address) ? address : undefined;
+  return /^\/(?:[ro]\/[\w-]+|r\/[\w-]+\/[\w-]+)$/.test(address) ? address : undefined;
 }
 
 /**

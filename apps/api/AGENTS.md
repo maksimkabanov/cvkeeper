@@ -247,6 +247,11 @@ of emoji, but for fields named `...password`, which are only hashed. A text that
   them, so they are limited by IP address.
 - `isShared` of the profile list and `POST /api/resume-links/of-profiles` answer about links without a list of them. The list is
   paged and searched here: no client may need all links at once.
+- A link may have a name (`handles.ts`): `/r/<handle>/<name>`, where the handle is of the user, or of the company, and never
+  changes. The routes for readers take `<handle>~<name>` in the place of the code (`linkAt`). A name can be guessed and
+  the code cannot, so only the owner gives one, and nothing a reader gets may tell the code to who has the name.
+  The handle of a deleted owner is kept as a hash without an owner (`retired-handles.ts` of `src/auth`), so that old
+  addresses never open the resumes of a namesake.
 - What a link looks like is asked of `lookOf` only: a link with `followsProfile` has the look of its profile, others one of their
   own. A change of `templateId` or `settings` that says nothing of `followsProfile` makes it false, as a tab opened before that
   field existed sends.

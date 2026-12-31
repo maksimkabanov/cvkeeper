@@ -3,6 +3,7 @@ import { AccessModule } from '../access/access.module';
 import { EntitlementsModule } from '../entitlements/entitlements.module';
 import { PrintsModule } from '../prints/prints.module';
 import { UsersModule } from '../users/users.module';
+import { Handles } from './handles';
 import { PageQueue } from './page-queue';
 import { OpenLinks } from './open-links';
 import { PageTickets } from './page-tickets';
@@ -20,6 +21,7 @@ import { SharedResumesService } from './shared-resumes.service';
   imports: [AccessModule, EntitlementsModule, UsersModule, PrintsModule],
   controllers: [ResumeLinksController, SharedResumesController],
   providers: [
+    Handles,
     ResumeLinksService,
     SharedResumesService,
     SharedPages,

@@ -1369,6 +1369,53 @@ describe('companies (e2e)', () => {
       expect(await linksOf(manager)).toEqual([]);
     });
 
+    it('are named after the company, whichever manager names them', async () => {
+      const { owner, manager, id } = await newLink();
+      const handleOf = async (person: Person) =>
+        (
+          (await person.send('get', LINKS).expect(200)).body as {
+            handleName: string | null;
+          }
+        ).handleName;
+      const handle = await handleOf(owner);
+      expect(handle).toMatch(
+        new RegExp(`^${NEW_COMPANY.name.trim().toLowerCase()}(-\\d+)?$`),
+      );
+      expect(await handleOf(manager)).toBe(handle);
+      const { body } = await owner
+        .send('patch', `${LINKS}/${id}`, { name: 'Ivan Petrov' })
+        .expect(200);
+      expect(body).toMatchObject({ handleName: handle, name: 'ivan-petrov' });
+
+      const employee = await newColleague(owner.organizationId, false);
+      expect(await handleOf(employee)).toBeNull();
+    });
+
+    it('keep an address from before the company while the name is the same', async () => {
+      const person = await newPerson();
+      const profile = await person.addProfile().expect(201);
+      const profileDataId = (profile.body as { id: string }).id;
+      const link = await person
+        .send('post', LINKS, { profileDataId, templateId: 'classic' })
+        .expect(201);
+      const name = async (typed: string) =>
+        (
+          await person
+            .send('patch', `${LINKS}/${(link.body as Link).id}`, {
+              name: typed,
+            })
+            .expect(200)
+        ).body as { handleName: string };
+      const { handleName } = await name('cv');
+      await setPlans(prisma, person.userId, [
+        { plan: 'COMPANY_25', endsAt: null },
+      ]);
+      await person.send('post', COMPANY, NEW_COMPANY).expect(201);
+
+      expect((await name('CV')).handleName).toBe(handleName);
+      expect((await name('other')).handleName).not.toBe(handleName);
+    });
+
     it('name the employee whose resume they show', async () => {
       const { owner, id } = await newLink();
       expect(await linksOf(owner)).toMatchObject([{ id, employeeName: null }]);

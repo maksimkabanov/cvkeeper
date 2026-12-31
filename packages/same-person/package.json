@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "commonjs",
-  "description": "Tells whether two names and emails are of one person, in any alphabet",
+  "description": "Tells whether two names and emails are of one person, in any alphabet, and writes a name for an address",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {

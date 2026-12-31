@@ -40,6 +40,9 @@ import {
 
 const ACCESS = Object.values(LinkAccess);
 
+/** Of what is typed; what is made of it is cut to ADDRESS_NAME_MAX_LENGTH. */
+const LINK_NAME_MAX_LENGTH = 100;
+
 const isGiven = (_object: object, value: unknown) => value !== undefined;
 
 export class CreateResumeLinkDto {
@@ -192,6 +195,19 @@ export class UpdateResumeLinkDto {
   @ValidateIf(isGiven)
   @IsBoolean()
   followsProfile?: boolean;
+
+  @ApiPropertyOptional({
+    example: 'Backend for a bank',
+    maxLength: LINK_NAME_MAX_LENGTH,
+    description:
+      'Name of the link in its address, in any alphabet: it is written in Latin letters. ' +
+      'Empty takes the name away; the address with the code works either way',
+  })
+  @ValidateIf(isGiven)
+  @Trimmed()
+  @IsString()
+  @MaxLength(LINK_NAME_MAX_LENGTH)
+  name?: string;
 }
 
 export class ResumeLinksQueryDto extends PageQueryDto {
@@ -273,6 +289,21 @@ export class ResumeLinkDto {
   @ApiProperty({ description: 'The secret part of the address of the page' })
   code: string;
 
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description:
+      'With `name`, the other address of the page: `/r/<handleName>/<name>`',
+  })
+  handleName: string | null;
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description: 'null for a link without a name',
+  })
+  name: string | null;
+
   @ApiProperty({ enum: ACCESS })
   access: LinkAccess;
 
@@ -316,7 +347,22 @@ export class ResumeLinkDto {
   updatedAt: Date;
 }
 
+/** Why a link did not get the name. */
+export class LinkNameTakenDto {
+  @ApiProperty({ enum: ['LINK_NAME_TAKEN'] })
+  code: 'LINK_NAME_TAKEN';
+}
+
 export class ResumeLinkPageDto {
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    example: 'maksim-kabanov',
+    description:
+      'What the addresses of named links start with; null for who makes no links',
+  })
+  handleName: string | null;
+
   @ApiProperty({ type: () => [ResumeLinkDto] })
   items: ResumeLinkDto[];
 

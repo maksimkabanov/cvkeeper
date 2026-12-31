@@ -16,6 +16,20 @@ export const newCode = () => randomBytes(16).toString('base64url');
 /** What `newCode` makes. */
 export const CODE = /^[\w-]{22}$/;
 
+/** `<handle>~<name>`: a named link in the place of a code in the routes for readers. */
+const NAMED = /^([a-z0-9-]+)~([a-z0-9-]+)$/;
+
+/** Which link readers ask for; undefined when there can be none. */
+export function linkAt(
+  key: string,
+): Prisma.ResumeLinkWhereUniqueInput | undefined {
+  if (CODE.test(key)) return { code: key };
+  const [, handleName, name] = NAMED.exec(key.toLowerCase()) ?? [];
+  return handleName && name
+    ? { handleName_name: { handleName, name } }
+    : undefined;
+}
+
 /** The validated settings as plain JSON with only the given fields. */
 export const settingsToJson = (settings: ResumeSettingsDto = {}) =>
   JSON.parse(JSON.stringify(settings)) as Prisma.InputJsonObject;

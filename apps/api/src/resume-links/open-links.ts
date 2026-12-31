@@ -14,14 +14,18 @@ import { PrismaService } from '../prisma.service';
 import type { RenderRequest } from '../prints/renderer-client';
 import { levelsForRenderer, SKILL_LEVELS } from '../skills/levels-in-links';
 import { withoutHidden } from './hidden-parts';
-import { CODE, LOOK, lookOf } from './link-parts';
+import { linkAt, LOOK, lookOf } from './link-parts';
 import { LinkChanged, type OpenResume } from './open-resume';
 
 /** When the link and its profile were last changed. */
 type Version = { link: Date; profile: Date };
 
 /** An open link and the key of the page it has now. */
-export type OpenLink = OpenResume & { code: string; version: Version };
+export type OpenLink = OpenResume & {
+  /** What the reader asked with: the code of the link or its name. */
+  key: string;
+  version: Version;
+};
 
 /** Read back in SQL by `SharedPrintQueue.cleanUp`. */
 const pageOf = (linkId: string, { link, profile }: Version) =>
@@ -33,11 +37,12 @@ export class OpenLinks {
   constructor(private readonly prisma: PrismaService) {}
 
   /** The link, when this reader may see it now. */
-  async open(code: string, readerId: string | undefined): Promise<OpenLink> {
-    const link = CODE.test(code)
+  async open(key: string, readerId: string | undefined): Promise<OpenLink> {
+    const where = linkAt(key);
+    const link = where
       ? await this.readAtOnce(
           this.prisma.resumeLink.findUnique({
-            where: { code },
+            where,
             select: {
               id: true,
               access: true,
@@ -64,13 +69,13 @@ export class OpenLinks {
     const page = pageOf(id, version);
     return {
       id,
-      code,
+      key,
       ownerId: link.createdById,
       version,
       page,
       of: { linkId: id },
       lock: (tx) => this.lockVersion(tx, { id, page }),
-      request: () => this.request({ code, version }),
+      request: () => this.request({ id, version }),
     };
   }
 
@@ -93,13 +98,13 @@ export class OpenLinks {
   }
 
   private async request({
-    code,
+    id,
     version,
-  }: Pick<OpenLink, 'code' | 'version'>): Promise<RenderRequest> {
+  }: Pick<OpenLink, 'id' | 'version'>): Promise<RenderRequest> {
     const link = await this.readAtOnce(
       this.prisma.resumeLink.findUnique({
         where: {
-          code,
+          id,
           updatedAt: version.link,
           profileData: { updatedAt: version.profile },
         },

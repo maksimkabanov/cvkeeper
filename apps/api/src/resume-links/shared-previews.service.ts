@@ -23,17 +23,22 @@ export class SharedPreviewsService {
     private readonly cards: SharedCards,
   ) {}
 
-  preview(code: string): Promise<SharedResumePreviewDto> {
+  preview(key: string): Promise<SharedResumePreviewDto> {
     return this.latest(
-      code,
+      key,
       (link) => {
         const kept = this.texts.find(textsOf(link));
-        return kept && (JSON.parse(kept) as SharedResumePreviewDto);
+        // Kept without the address, which must not tell the code to who has the name
+        return (
+          kept && {
+            ...(JSON.parse(kept) as ReturnType<typeof linkPreview>),
+            card: cardAddress(link),
+          }
+        );
       },
       async (link) => {
         const { data } = await link.request();
-        const preview = { ...linkPreview(data), card: cardAddress(link) };
-        this.texts.keep(textsOf(link), JSON.stringify(preview));
+        this.texts.keep(textsOf(link), JSON.stringify(linkPreview(data)));
       },
     );
   }
@@ -91,5 +96,5 @@ export class SharedPreviewsService {
 const textsOf = ({ page }: OpenLink) => `preview ${page}`;
 
 /** Messengers keep a picture by its address, so a change must give a new one. */
-const cardAddress = ({ code, version }: OpenLink) =>
-  `/api/shared-resumes/${code}/card.jpg?v=${Math.max(version.link.getTime(), version.profile.getTime())}`;
+const cardAddress = ({ key, version }: OpenLink) =>
+  `/api/shared-resumes/${key}/card.jpg?v=${Math.max(version.link.getTime(), version.profile.getTime())}`;

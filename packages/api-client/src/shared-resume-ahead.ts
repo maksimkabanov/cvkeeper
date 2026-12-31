@@ -16,11 +16,21 @@ type AheadWindow = { cvkeeperAhead?: Ahead };
 export const placeKey = (code: string) => `cvkeeper:turn:${code}`;
 
 /**
+ * What the api knows the link of a page by: the code in `/r/<code>`, or
+ * `<handle>~<name>` for `/r/<handle>/<name>`. Goes into the page as text too,
+ * see `ask`.
+ */
+export function sharedKeyOf(pathname: string): string | undefined {
+  const found = /^\/r\/([^/]+)(?:\/([^/]+))?\/?$/.exec(pathname);
+  return found?.[2] ? `${found[1]}~${found[2]}` : found?.[1];
+}
+
+/**
  * Runs in the page as text, before any other code: it must use nothing from
  * outside of it, and nothing old browsers lack.
  */
-function ask(keyPrefix: string, timeoutMs: number): void {
-  const code = /^\/r\/([^/]+)/.exec(location.pathname)?.[1];
+function ask(keyOf: typeof sharedKeyOf, keyPrefix: string, timeoutMs: number): void {
+  const code = keyOf(location.pathname);
   if (!code) return;
   let ticket: unknown;
   try {
@@ -52,7 +62,7 @@ function ask(keyPrefix: string, timeoutMs: number): void {
  * once, not after the code of the page is loaded and started;
  * `openSharedResume` takes the answer.
  */
-export const ASK_AHEAD_SCRIPT = `(${ask.toString()})(${JSON.stringify(placeKey(''))},30000)`;
+export const ASK_AHEAD_SCRIPT = `(${ask.toString()})(${sharedKeyOf.toString()},${JSON.stringify(placeKey(''))},30000)`;
 
 /** The request of the script, for the first who asks: a retry needs a new one. */
 export function takeAhead(code: string): Ahead | undefined {

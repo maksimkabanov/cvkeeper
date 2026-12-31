@@ -5,6 +5,7 @@ import type { Prisma } from '../../generated/client';
 import { UsersService } from '../../users/users.service';
 import { forgottenInvitation } from '../company/company-account';
 import { hashEmail } from '../email-hash';
+import { retireHandles } from './retired-handles';
 import { type ActiveUser, asActive, limitsIdOf } from '../users';
 
 /** Of the transaction, as the owner of a company takes all its accounts along. */
@@ -41,8 +42,18 @@ export class AccountErasure {
         data: forgottenInvitation(),
       });
     }
-    // Last: its locks come after those of the accounts everywhere
+    const userId = { in: [...others, account].map(({ id }) => id) };
+    const handles = await tx.handle.findMany({
+      where: {
+        OR: [{ userId }, ...(companyId ? [{ organizationId: companyId }] : [])],
+      },
+    });
+    // Its locks come after those of the accounts everywhere
     await this.users.deleteUserData(tx, account.id);
+    await retireHandles(
+      tx,
+      handles.map(({ name }) => name),
+    );
   }
 
   /** The accounts that go with their company when its owner's does. */

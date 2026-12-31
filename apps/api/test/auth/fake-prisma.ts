@@ -316,6 +316,7 @@ export function createFakePrisma() {
     ...Object.fromEntries(
       [
         'resumeLink',
+        'handle',
         'job',
         'userPreferences',
         'vacancy',

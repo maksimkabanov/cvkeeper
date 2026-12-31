@@ -5,11 +5,11 @@ type SharedPreview = Awaited<
   ReturnType<typeof SharedResumesService.sharedResumesControllerPreview>
 >;
 
-/** Carries the code of `/r/<code>` from `proxy.ts` to the page. */
+/** Carries what `sharedKeyOf` makes of the address from `proxy.ts` to the page. */
 export const SHARED_CODE_HEADER = "x-shared-resume";
 
-/** What `api` makes codes of; anything else is not worth a request. */
-const CODE = /^[\w-]{22}$/;
+/** What `api` makes codes of, or the name of a link; anything else is not worth a request. */
+const CODE = /^(?:[\w-]{22}|[a-z\d-]+~[a-z\d-]+)$/i;
 
 /** The reader waits for it too, and the page works without it. */
 const TIMEOUT_MS = 2_000;
