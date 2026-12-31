@@ -290,6 +290,7 @@
     "missingHint": "If you have worked with any of this, add it to the profile yourself.",
     "missingAsk": "Have you worked with any of this? Say so here, and it goes into the profile in your own words.",
     "haveIt": "I have this",
+    "addSkills": "Add to skills: {skills}",
     "where": "Where",
     "choosePlace": "Choose a job, a project or a skill",
     "whatYouDid": "What you did",
