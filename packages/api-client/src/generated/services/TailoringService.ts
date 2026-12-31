@@ -218,6 +218,16 @@ export class TailoringService {
                  * JSON Pointers into the document of the profile
                  */
                 evidence: Array<string>;
+                /**
+                 * For MISSING: skills almost anyone in the profession has. Ask the user before adding them
+                 */
+                common?: {
+                    /**
+                     * A JSON Pointer to the keywords of a group of skills
+                     */
+                    path: string;
+                    keywords: Array<string>;
+                };
             }>;
         };
         /**
@@ -375,6 +385,16 @@ export class TailoringService {
                  * JSON Pointers into the document of the profile
                  */
                 evidence: Array<string>;
+                /**
+                 * For MISSING: skills almost anyone in the profession has. Ask the user before adding them
+                 */
+                common?: {
+                    /**
+                     * A JSON Pointer to the keywords of a group of skills
+                     */
+                    path: string;
+                    keywords: Array<string>;
+                };
             }>;
         };
         /**

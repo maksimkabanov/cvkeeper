@@ -11362,6 +11362,26 @@
           "code"
         ]
       },
+      "CommonSkillsDto": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "A JSON Pointer to the keywords of a group of skills",
+            "example": "/skills/1/keywords"
+          },
+          "keywords": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "path",
+          "keywords"
+        ]
+      },
       "RequirementDto": {
         "type": "object",
         "properties": {
@@ -11393,6 +11413,14 @@
             "items": {
               "type": "string"
             }
+          },
+          "common": {
+            "description": "For MISSING: skills almost anyone in the profession has. Ask the user before adding them",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CommonSkillsDto"
+              }
+            ]
           }
         },
         "required": [
