@@ -5,7 +5,7 @@ import { renderToString } from "react-dom/server";
 import { MemoryRouter } from "react-router";
 import { describe, expect, it } from "vitest";
 import en from "../../../locales/en.json";
-import type { Tailoring } from "../model/edits";
+import type { Drafts, Tailoring } from "../model/edits";
 import { Suggestions } from "./suggestions";
 import { VacancyForm } from "./vacancy-form";
 
@@ -66,7 +66,7 @@ const edit: Tailoring["edits"][number] = {
   reason: "",
 };
 
-const suggestions = (status: "SHOWN" | "MISSING", edits: Tailoring["edits"], label: string) =>
+const suggestions = (status: "SHOWN" | "MISSING", edits: Tailoring["edits"], label: string, drafts: Drafts = { 0: "My own text" }) =>
   render(
     <Suggestions
       profileId="p1"
@@ -85,7 +85,7 @@ const suggestions = (status: "SHOWN" | "MISSING", edits: Tailoring["edits"], lab
       changed={label !== "Developer"}
       decisions={{}}
       onDecide={() => {}}
-      drafts={{ 0: "My own text" }}
+      drafts={drafts}
       onDraft={() => {}}
       answers={{}}
       worded={{}}
@@ -97,6 +97,17 @@ const suggestions = (status: "SHOWN" | "MISSING", edits: Tailoring["edits"], lab
   );
 
 describe("Suggestions", () => {
+  it.each([
+    { kind: "HIDE" as const, path: "/basics/label", before: "Developer", evidence: ["/basics/label"], says: en.tailor.leaveOut },
+    { kind: "ORDER" as const, path: "/basics", before: null, evidence: ["/basics/label"], says: en.tailor.putFirst },
+  ])("shows what $kind is about, with nothing to type", ({ says, ...change }) => {
+    const html = suggestions("SHOWN", [{ ...edit, ...change, text: "" }], "Developer", {});
+    expect(html).toContain(says);
+    expect(html).toContain("Developer</");
+    expect(html).toContain(en.tailor.accept);
+    expect(html).not.toContain(`${en.tailor.edit}</`);
+  });
+
   it.each([
     { status: "SHOWN" as const, text: en.tailor.nothing },
     { status: "MISSING" as const, text: en.tailor.nothingFound },

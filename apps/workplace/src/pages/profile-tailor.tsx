@@ -26,6 +26,7 @@ import { VacancyForm, type Asked } from "../features/tailoring/components/vacanc
 import { applyAnswers, hasOpenAnswer, type Answer, type Answers } from "../features/tailoring/model/answers";
 import {
   applyEdits,
+  arrange,
   hasOpenDraft,
   projectOf,
   type Decision,
@@ -169,7 +170,7 @@ function ProfileTailor({ id }: { id: string }) {
     profile && tailoring
       ? applyEdits(profile.content as JsonResume, tailoring.edits, decisions, changed)
       : undefined;
-  // Edits change texts and add keywords, so the entries of the answers stay in their places
+  // The answers name their places by number, so lists change their order only when saving
   const applied = edited && applyAnswers(edited.content, answers);
   const count = (edited?.count ?? 0) + (applied?.count ?? 0);
   const typing =
@@ -211,6 +212,10 @@ function ProfileTailor({ id }: { id: string }) {
       setBusy(undefined);
     }
   };
+
+  /** What is stored: the accepted edits and the answers, in the accepted order. */
+  const contentToSave = (current: ProfileData, { edits }: Tailoring, content: JsonResume) =>
+    cleanResume(arrange(content, current.content as JsonResume, edits, decisions, changed));
 
   const toWord = profile ? answersToWord(profile.content as JsonResume, answers) : [];
 
@@ -265,7 +270,7 @@ function ProfileTailor({ id }: { id: string }) {
       employeeId: profile.employeeId ?? null,
       submit: async (names) => {
         try {
-          const content = cleanResume(applied.content);
+          const content = contentToSave(profile, tailoring, applied.content);
           // The profile is the company's: an employee offers it another one
           const created = mayEdit
             ? await ProfileDataService.profileDataControllerCreate({ ...names, content, look: profile.look ?? undefined })
@@ -300,11 +305,11 @@ function ProfileTailor({ id }: { id: string }) {
   };
 
   const saveOver = async () => {
-    if (!profile || !applied) return;
+    if (!profile || !tailoring || !applied) return;
     setBusy("save");
     try {
       await ProfileDataService.profileDataControllerUpdate(profile.id, {
-        content: cleanResume(applied.content),
+        content: contentToSave(profile, tailoring, applied.content),
         updatedAt: profile.updatedAt,
       });
     } catch (error) {

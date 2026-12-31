@@ -213,8 +213,9 @@ holds only what is easy to break without noticing; how a feature works is in the
 `features/tailoring` and `pages/profile-tailor.tsx`; the reasons are in `docs/language-model.md`.
 
 - The api only suggests: `applyEdits` changes the document in the browser, and it is saved as any other change. Nothing is
-  accepted beforehand.
-- The edits belong to the version `profileUpdatedAt`. After a later save a text is known by what it replaces, while a keyword
+  accepted beforehand. `arrange` changes the order of lists and leaves bullets out as the last step, after the answers too, as
+  all of them name their places by number.
+- The edits belong to the version `profileUpdatedAt`. After a later save a text is known by what it replaces, while a keyword or an order
   is outdated, as its list may be of another entry (`isOutdated`).
 - What the profile lacks (`MISSING`) the person may add in their own words (`model/answers.ts`), without the model: a point of a job
   or a project, or a keyword of a skill. A place is known by what its entry says, so an answer never lands in another one.

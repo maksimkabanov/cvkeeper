@@ -71,8 +71,9 @@ accounts, as an account costs only an email.
   decide on a list whose resume each is: of an employee, of a new one, or of nobody. Nothing becomes a profile before that.
   The list may have 200 files and 100 MB.
 - **Tailoring to a vacancy.** The model gets the text of the vacancy and the profile without its contacts, and answers with a
-  list of edits. `api` drops an edit that points to a field that may not change, or states a number or a technology the
-  profile lacks; the user decides on the rest. Once for each vacancy the model also words what the user says about
+  list of edits: new texts, keywords, a new order of bullets or skills, and bullets to leave out. `api` drops an edit that
+  points to a field that may not change, states a number or a technology the profile lacks, or leaves out a bullet that
+  shows a requirement or one of the last two of a job; the user decides on the rest. Once for each vacancy the model also words what the user says about
   requirements the profile lacks, without counting it. A manager of a company may send one vacancy for up to 10 profiles at
   once: each counts as one request, and all are taken or none.
 - **Cover letters.** The model writes a letter from a profile and a vacancy, as one request of the same limit. Every sentence

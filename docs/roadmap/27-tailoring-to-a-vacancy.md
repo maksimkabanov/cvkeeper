@@ -5,13 +5,11 @@ How they work is in [How api behaves](../api.md#language-model), why in [Request
 
 ## Steps
 
-Each is a PR of its own. Steps 1 and 2 were agreed on 2026-12-31.
+Each is a PR of its own. Step 1 was agreed on 2026-12-31.
 
-1. **Order and leaving out:** edits that move a bullet up, hide a bullet and order the skills. They bring no new facts, so they
-   are safe, and without them a resume cannot get shorter or open a job with what matters.
-2. **Skills anyone in the profession has,** such as Git or HTML: one click adds a missing one to the skills, without choosing a
+1. **Skills anyone in the profession has,** such as Git or HTML: one click adds a missing one to the skills, without choosing a
    place and typing.
-3. **The limit of AI actions opens the plans,** as the limit of files does: `PlanRequestSource` needs a value of its own for it.
+2. **The limit of AI actions opens the plans,** as the limit of files does: `PlanRequestSource` needs a value of its own for it.
 
 ## Left out on purpose
 

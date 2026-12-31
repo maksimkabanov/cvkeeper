@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { setAt } from "../../profile-data/model/document";
 import type { JsonResume } from "../../profile-data/model/types";
-import { applyEdits, editsBySection, evidenceOf, hasOpenDraft, isOutdated, projectOf, type Decisions, type Drafts, type Edit } from "./edits";
+import { applyEdits, arrange, editsBySection, firstOf, evidenceOf, hasOpenDraft, isOutdated, projectOf, type Decisions, type Drafts, type Edit } from "./edits";
 
 const CONTENT = {
   basics: { name: "Jane", summary: "Developer" },
@@ -71,6 +72,57 @@ describe("applyEdits", () => {
 
     expect(count).toBe(0);
     expect(content).toEqual(CONTENT);
+  });
+});
+
+describe("arrange", () => {
+  const profile = {
+    work: [{ name: "Globex", highlights: ["a", "b", "c", "d"] }],
+    skills: [{ name: "Tools", keywords: ["Git", "Go"] }, { name: "Web", keywords: ["CSS"] }],
+  } as JsonResume;
+  const order = (path: string, ...first: number[]) =>
+    edit({ kind: "ORDER" as Edit["kind"], path, before: null, text: "", evidence: first.map((index) => `${path}/${index}`) });
+  const hide = (index: number, before: string) =>
+    edit({ kind: "HIDE" as Edit["kind"], path: `/work/0/highlights/${index}`, before, text: "" });
+  const edits = [
+    order("/skills", 1),
+    order("/skills/0/keywords", 1),
+    hide(1, "b"),
+    order("/work/0/highlights", 3, 2),
+    edit({ path: "/work/0/highlights/3", before: "d", text: "D" }),
+  ];
+  const all = accepted("", "", "", "", "D");
+  const save = (decisions: Decisions, changed = false) => {
+    const { content, count } = applyEdits(profile, edits, decisions, changed);
+    // An answer of the person goes in between, by the places of the profile
+    const answered = setAt(content, ["skills", 0, "keywords", 2], "HTML");
+    return { count, content: arrange(answered, profile, edits, decisions, changed) };
+  };
+
+  it("puts items first and leaves bullets out after every change of a text", () => {
+    const { content, count } = save(all);
+
+    expect(count).toBe(5);
+    expect(content.work![0].highlights).toEqual(["D", "c", "a"]);
+    expect(content.skills).toEqual([
+      { name: "Web", keywords: ["CSS"] },
+      { name: "Tools", keywords: ["Go", "Git", "HTML"] },
+    ]);
+    expect(profile.work![0].highlights).toEqual(["a", "b", "c", "d"]);
+  });
+
+  it("changes no list without a decision, nor by places of an older version", () => {
+    expect(save({}).content.work).toEqual(profile.work);
+
+    // A bullet is known by its text, an order only by its places
+    const { content, count } = save(all, true);
+    expect(count).toBe(2);
+    expect(content.work![0].highlights).toEqual(["a", "c", "D"]);
+  });
+
+  it("names what goes first", () => {
+    expect(firstOf(profile, edits[0]!)).toEqual(["Web"]);
+    expect(firstOf(profile, edits[3]!)).toEqual(["d", "c"]);
   });
 });
 

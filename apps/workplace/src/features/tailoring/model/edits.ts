@@ -19,6 +19,8 @@ export const pathOf = (pointer: string): Path =>
     .slice(1)
     .map((part) => (/^\d+$/.test(part) ? Number(part) : part.replace(/~1/g, "/").replace(/~0/g, "~")));
 
+const numberOf = (pointer: string) => Number(pointer.slice(pointer.lastIndexOf("/") + 1));
+
 const keywordsAt = (content: JsonResume, path: Path): string[] => {
   const list = getAt(content, path);
   return Array.isArray(list) ? list.filter((item) => typeof item === "string") : [];
@@ -29,14 +31,20 @@ const has = (list: string[], text: string) =>
 
 /**
  * Whether the edit no longer fits the profile. `changed`: it was saved since the
- * edits were made, so a list for a keyword may be of another entry by now, while
+ * edits were made, so a list may be of another entry by now, while
  * a text is known by itself.
  */
 export function isOutdated(content: JsonResume, edit: Edit, changed: boolean): boolean {
   const path = pathOf(edit.path);
-  return edit.kind === "REPLACE"
-    ? getAt(content, path) !== edit.before
-    : changed || has(keywordsAt(content, path), edit.text);
+  switch (edit.kind) {
+    case "REPLACE":
+    case "HIDE":
+      return getAt(content, path) !== edit.before;
+    case "ORDER":
+      return changed;
+    case "ADD_KEYWORD":
+      return changed || has(keywordsAt(content, path), edit.text);
+  }
 }
 
 /** Whether a text is being typed that saving would leave out. */
@@ -47,7 +55,10 @@ export const hasOpenDraft = (
   changed: boolean,
 ): boolean => edits.some((edit, index) => drafts[index] !== undefined && !isOutdated(content, edit, changed));
 
-/** The profile with the accepted edits; those that are outdated are left out. */
+/**
+ * The profile with the accepted edits; those that are outdated are left out.
+ * What they change about lists is counted here and done by `arrange`.
+ */
 export function applyEdits(
   content: JsonResume,
   edits: readonly Edit[],
@@ -58,7 +69,12 @@ export function applyEdits(
   let count = 0;
   edits.forEach((edit, index) => {
     const decision = decisions[index];
-    if (!decision?.accepted || !decision.text.trim() || isOutdated(content, edit, changed)) return;
+    if (!decision?.accepted || isOutdated(content, edit, changed)) return;
+    if (edit.kind === "ORDER" || edit.kind === "HIDE") {
+      count += 1;
+      return;
+    }
+    if (!decision.text.trim()) return;
     const path = pathOf(edit.path);
     const text = decision.text.trim();
     if (edit.kind === "REPLACE") {
@@ -72,6 +88,39 @@ export function applyEdits(
     count += 1;
   });
   return { content: result, count };
+}
+
+/**
+ * Puts items first and leaves bullets out, as was accepted. The last step: the
+ * edits and the answers name their places by the numbers of `original`.
+ */
+export function arrange(
+  content: JsonResume,
+  original: JsonResume,
+  edits: readonly Edit[],
+  decisions: Decisions,
+  changed: boolean,
+): JsonResume {
+  const lists = new Map<string, { first: number[]; hidden: Set<number> }>();
+  edits.forEach((edit, index) => {
+    if (!decisions[index]?.accepted || isOutdated(original, edit, changed)) return;
+    if (edit.kind !== "ORDER" && edit.kind !== "HIDE") return;
+    const pointer = edit.kind === "ORDER" ? edit.path : edit.path.slice(0, edit.path.lastIndexOf("/"));
+    const list = lists.get(pointer) ?? { first: [], hidden: new Set() };
+    if (edit.kind === "ORDER") list.first = edit.evidence.map(numberOf);
+    else list.hidden.add(numberOf(edit.path));
+    lists.set(pointer, list);
+  });
+  // The groups of skills last: the lists in them are found by their numbers
+  return [...lists]
+    .sort(([a], [b]) => b.length - a.length)
+    .reduce((result, [pointer, { first, hidden }]) => {
+      const items: unknown = getAt(result, pathOf(pointer));
+      if (!Array.isArray(items)) return result;
+      const rest = items.map((_, index) => index).filter((index) => !first.includes(index));
+      const order = [...first, ...rest].filter((index) => index < items.length && !hidden.has(index));
+      return setAt(result, pathOf(pointer), order.map((index) => items[index]));
+    }, content);
 }
 
 /** Edits of one section together, in the order of the editor's sections. */
@@ -110,6 +159,10 @@ export function evidenceOf(content: JsonResume, edit: Edit): string[] {
     .filter((text) => text.trim() !== "");
   return [...new Set(texts)];
 }
+
+/** What an `ORDER` puts first. */
+export const firstOf = (content: JsonResume, edit: Edit): string[] =>
+  edit.evidence.map((pointer) => textAt(content, pathOf(pointer))).filter((text) => text.trim() !== "");
 
 /** The vacancy as the note a profile has about what it is meant for. */
 export function projectOf(
