@@ -24,7 +24,6 @@ the steps of new users on the admin pages. Then, in this order:
 | [35. Skills of a person](roadmap/35-skills-of-a-person.md) | Built for individuals: a level for each technology, once for all profiles. Left: levels in companies and in tailoring |
 | [27. Tailoring to a vacancy](roadmap/27-tailoring-to-a-vacancy.md) | Built, cover letters included. Left: reaching its limit opens the plans |
 | [39. My experience](roadmap/39-my-experience.md) | All a person has done in one place, to pick resumes from |
-| [40. Photos](roadmap/40-photos.md) | Apart from the documents, and cropped by hand. In work since 2026-12-31 |
 
 The steps of new users (admin pages) may change the order:
 

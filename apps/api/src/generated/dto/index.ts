@@ -13,7 +13,6 @@ import { SkillInGroupRelations as _SkillInGroupRelations } from './skill_in_grou
 import { UsageCounterRelations as _UsageCounterRelations } from './usage_counter_relations';
 import { SiteCountRelations as _SiteCountRelations } from './site_count_relations';
 import { ProfileDataRelations as _ProfileDataRelations } from './profile_data_relations';
-import { SearchedProfileRelations as _SearchedProfileRelations } from './searched_profile_relations';
 import { ProfileRevisionRelations as _ProfileRevisionRelations } from './profile_revision_relations';
 import { ProfileDraftRelations as _ProfileDraftRelations } from './profile_draft_relations';
 import { NotificationRelations as _NotificationRelations } from './notification_relations';
@@ -50,7 +49,6 @@ import { SkillInGroup as _SkillInGroup } from './skill_in_group';
 import { UsageCounter as _UsageCounter } from './usage_counter';
 import { SiteCount as _SiteCount } from './site_count';
 import { ProfileData as _ProfileData } from './profile_data';
-import { SearchedProfile as _SearchedProfile } from './searched_profile';
 import { ProfileRevision as _ProfileRevision } from './profile_revision';
 import { ProfileDraft as _ProfileDraft } from './profile_draft';
 import { Notification as _Notification } from './notification';
@@ -89,7 +87,6 @@ export namespace PrismaModel {
   export class UsageCounterRelations extends _UsageCounterRelations {}
   export class SiteCountRelations extends _SiteCountRelations {}
   export class ProfileDataRelations extends _ProfileDataRelations {}
-  export class SearchedProfileRelations extends _SearchedProfileRelations {}
   export class ProfileRevisionRelations extends _ProfileRevisionRelations {}
   export class ProfileDraftRelations extends _ProfileDraftRelations {}
   export class NotificationRelations extends _NotificationRelations {}
@@ -126,7 +123,6 @@ export namespace PrismaModel {
   export class UsageCounter extends _UsageCounter {}
   export class SiteCount extends _SiteCount {}
   export class ProfileData extends _ProfileData {}
-  export class SearchedProfile extends _SearchedProfile {}
   export class ProfileRevision extends _ProfileRevision {}
   export class ProfileDraft extends _ProfileDraft {}
   export class Notification extends _Notification {}
@@ -165,7 +161,6 @@ export namespace PrismaModel {
     UsageCounterRelations,
     SiteCountRelations,
     ProfileDataRelations,
-    SearchedProfileRelations,
     ProfileRevisionRelations,
     ProfileDraftRelations,
     NotificationRelations,
@@ -202,7 +197,6 @@ export namespace PrismaModel {
     UsageCounter,
     SiteCount,
     ProfileData,
-    SearchedProfile,
     ProfileRevision,
     ProfileDraft,
     Notification,
