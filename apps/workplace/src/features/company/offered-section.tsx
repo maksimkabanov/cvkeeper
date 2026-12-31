@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { Link, useNavigate } from "react-router";
-import { ActionIcon, Alert, Anchor, Badge, Button, Card, Group, Select, SimpleGrid, Stack, Text, TextInput, Title } from "@mantine/core";
+import { ActionIcon, Alert, Anchor, Badge, Button, Card, Group, SimpleGrid, Stack, Text, TextInput, Title } from "@mantine/core";
 import { modals } from "@mantine/modals";
 import { notifications } from "@mantine/notifications";
 import { Plus, Trash2 } from "lucide-react";
@@ -9,6 +9,7 @@ import { ProfileDataService, ProfileDraftsService } from "@repo/api-client";
 import { LoadFailed } from "../../components/load-failed";
 import { firstFew, useInfiniteList } from "../lists/infinite-list";
 import { LoadMore } from "../lists/load-more";
+import { PagedSelect } from "../lists/paged-select";
 import { statusOf } from "../profile-data/api";
 import { useProfileT } from "../profile-data/i18n";
 import { titleSchema } from "../profile-data/model/schema";
@@ -19,13 +20,16 @@ import { useCompany } from "./use-company";
 
 const COLORS = { DRAFT: "gray", PENDING: "blue", REJECTED: "yellow" } as const;
 
-/** New profiles employees offer the company: for a manager those to decide on, for an employee their own. */
-export function OfferedSection({ profiles }: { profiles: ProfileDataSummary[] }) {
+/**
+ * New profiles employees offer the company: for a manager those to decide on, for an employee their own. `first` is the
+ * profile a new one starts from unless another is chosen; without it the company shares none.
+ */
+export function OfferedSection({ first }: { first?: ProfileDataSummary }) {
   const { status } = useCompany();
-  return status?.enabled && status.company ? <Offered profiles={profiles} /> : null;
+  return status?.enabled && status.company ? <Offered first={first} /> : null;
 }
 
-function Offered({ profiles }: { profiles: ProfileDataSummary[] }) {
+function Offered({ first }: { first?: ProfileDataSummary }) {
   const { tr } = useProfileT();
   const { status, onlyReads } = useCompany();
   const role = status?.company?.role;
@@ -121,7 +125,7 @@ function Offered({ profiles }: { profiles: ProfileDataSummary[] }) {
       </SimpleGrid>
       <LoadMore hasMore={hasMore} loading={loading} failed={failed} onLoadMore={loadMore} byHand />
       <Modal opened={starting} onClose={() => setStarting(false)} title={tr("company.offered.start")}>
-        <StartForm profiles={profiles} onCancel={() => setStarting(false)} onOutdated={reload} />
+        <StartForm first={first} onCancel={() => setStarting(false)} onOutdated={reload} />
       </Modal>
     </section>
   );
@@ -129,24 +133,24 @@ function Offered({ profiles }: { profiles: ProfileDataSummary[] }) {
 
 /** Starts one from a profile the company shares with the employee, or from an empty one. */
 function StartForm({
-  profiles,
+  first,
   onCancel,
   onOutdated,
 }: {
-  profiles: ProfileDataSummary[];
+  first: ProfileDataSummary | undefined;
   onCancel: () => void;
   onOutdated: () => void;
 }) {
   const { tr } = useProfileT();
   const navigate = useNavigate();
   const [title, setTitle] = useState("");
-  const [from, setFrom] = useState(profiles[0]?.id ?? "");
+  const [from, setFrom] = useState(first);
 
   const starting = useMutation({
     mutationFn: async () => {
-      const content = from ? (await ProfileDataService.profileDataControllerFindOne(from)).content : {};
+      const content = from ? (await ProfileDataService.profileDataControllerFindOne(from.id)).content : {};
       return ProfileDraftsService.profileDraftsControllerCreate({
-        ...(from && { basedOnId: from }),
+        ...(from && { basedOnId: from.id }),
         title: title.trim(),
         content: content as JsonResume,
       });
@@ -177,16 +181,20 @@ function StartForm({
           onChange={(event) => setTitle(event.currentTarget.value)}
           maxLength={titleSchema.maxLength}
         />
-        {profiles.length > 0 && (
-          <Select
+        {first && (
+          <PagedSelect<ProfileDataSummary>
             label={tr("company.offered.from")}
-            data={[
-              ...profiles.map((profile) => ({ value: profile.id, label: profile.title })),
-              { value: "", label: tr("company.offered.blank") },
-            ]}
+            placeholder={tr("company.offered.blank")}
+            nobody={tr("company.offered.blank")}
             value={from}
-            onChange={(value) => setFrom(value ?? "")}
-            allowDeselect={false}
+            onChange={(profile) => setFrom(profile ?? undefined)}
+            labelOf={({ title }) => title}
+            renderItem={({ title }) => title}
+            keyOf={(search) => ["profiles", { search }]}
+            fetchPage={(search, cursor, signal) =>
+              ProfileDataService.profileDataControllerFindPage(undefined, cursor, search, undefined, undefined, undefined, undefined, undefined, signal)
+            }
+            notFound={tr("resumeEditor.noProfileMatch")}
           />
         )}
         {problem && <Alert color="yellow">{problem}</Alert>}

@@ -12,7 +12,6 @@ import { codeOf, nameLimitOf, profileLimitOf, statusOf, validationMessages } fro
 import { useNameDialog } from "../profile-data/components/name-dialog";
 import { useProfileT } from "../profile-data/i18n";
 import { cleanResume, sameJson } from "../profile-data/model/document";
-import { freeTitle } from "../profile-data/model/names";
 import type { JsonResume, ProfileData } from "../profile-data/model/types";
 import { useLinkChanges } from "../resume-links/links-queries";
 import { sharedProfiles } from "../resume-links/shared-profiles";
@@ -197,7 +196,8 @@ export function useProfileSaving({
     await askNames({
       heading: tr("profileEditor.saveAsNew"),
       confirm: tr("profiles.create"),
-      title: freeTitle(title.trim() || profile.title, [profile.title]),
+      title: title.trim() || profile.title,
+      newFor: employeeId ?? null,
       project: project.trim(),
       employeeId,
       submit: async (names) => {

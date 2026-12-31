@@ -352,6 +352,7 @@ export class ProfileDataService {
      * @param group Keeps records with the same project, basics.label, basics.name or name of the employee together, case and extra spaces ignored: groups by name, records without a value last. By project, the main records are a group of their own, before the others
      * @param employeeId Only records of this employee of the company
      * @param hasRevision Only records with changes that wait for a decision
+     * @param tailorable Only records the user may tailor to a vacancy: an employee, those they may propose changes of
      * @param signal Stops the request
      * @returns any A page of summaries
      * @throws ApiError
@@ -364,6 +365,7 @@ export class ProfileDataService {
         group?: 'project' | 'label' | 'name' | 'employee',
         employeeId?: string,
         hasRevision?: 'true',
+        tailorable?: 'true',
         signal?: AbortSignal,
     ): Promise<{
         items: Array<{
@@ -447,9 +449,38 @@ export class ProfileDataService {
                 'group': group,
                 'employeeId': employeeId,
                 'hasRevision': hasRevision,
+                'tailorable': tailorable,
             },
             errors: {
                 400: `Invalid limit, cursor, q, sort or group`,
+            },
+            signal,
+        });
+    }
+    /**
+     * Suggest a title for a new record
+     * @param title
+     * @param employeeId Whose resume it will be; left out when of nobody
+     * @param signal Stops the request
+     * @returns any
+     * @throws ApiError
+     */
+    public static profileDataControllerFreeTitle(
+        title: string,
+        employeeId?: string,
+        signal?: AbortSignal,
+    ): Promise<{
+        /**
+         * The title, or with the first number from 2 that no record of the same employee has: `CV 2`
+         */
+        title: string;
+    }> {
+        return __request({
+            method: 'GET',
+            url: '/api/profile-data/free-title',
+            query: {
+                'title': title,
+                'employeeId': employeeId,
             },
             signal,
         });

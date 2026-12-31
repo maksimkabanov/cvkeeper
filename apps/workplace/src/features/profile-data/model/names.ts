@@ -1,4 +1,3 @@
-import { titleSchema } from "./schema";
 import type { ProfileDataSummary } from "./types";
 
 /**
@@ -15,22 +14,4 @@ export function profileHeading(
   return owner === "COMPANY" && person
     ? { main: person, details: [...label, profile.title] }
     : { main: profile.title, details: label };
-}
-
-/** A number this function added: at most two digits, so a year stays. */
-const COUNTER = / \d{1,2}$/;
-
-const same = (text: string) => text.trim().toLowerCase();
-
-/** `base`, or with the first number from 2 that no taken title has: `CV 2`. */
-export function freeTitle(base: string, taken: string[]): string {
-  const used = new Set(taken.map(same));
-  if (!used.has(same(base))) return base;
-  const stem = base.trim().replace(COUNTER, "");
-  for (let number = 2; ; number += 1) {
-    const suffix = ` ${number}`;
-    const room = (titleSchema.maxLength ?? Infinity) - suffix.length;
-    const title = `${stem.slice(0, room)}${suffix}`;
-    if (!used.has(same(title))) return title;
-  }
 }

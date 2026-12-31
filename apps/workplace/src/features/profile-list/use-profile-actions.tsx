@@ -12,7 +12,7 @@ import { useNameDialog } from "../profile-data/components/name-dialog";
 import { useArrangedProfiles } from "../profile-data/components/use-arranged-profiles";
 import { useProfileT } from "../profile-data/i18n";
 import { groupKeyOf } from "../profile-data/model/arrange";
-import { freeTitle, profileHeading } from "../profile-data/model/names";
+import { profileHeading } from "../profile-data/model/names";
 import { summaryOf } from "../profile-data/model/summary";
 import { useJsonTools } from "../profile-json/use-json-tools";
 import type { JsonResume, ProfileDataSummary } from "../profile-data/model/types";
@@ -26,7 +26,6 @@ export function useProfileActions({
   group,
   employeeId: shownOf,
   askNames,
-  titlesOf,
   failToAdd,
   onFail: fail,
 }: {
@@ -35,7 +34,6 @@ export function useProfileActions({
   /** The employee whose profiles the list shows. */
   employeeId: string | undefined;
   askNames: AskNames;
-  titlesOf: (employeeId: string | undefined) => string[];
   failToAdd: (error: unknown) => string;
   onFail: () => void;
 }) {
@@ -103,7 +101,8 @@ export function useProfileActions({
     const names = await askNames({
       heading: tr("profiles.duplicateTitle"),
       confirm: tr("profiles.create"),
-      title: freeTitle(profile.title, titlesOf(profile.employee?.id)),
+      title: profile.title,
+      newFor: profile.employee?.id ?? null,
       // A copy is usually made for another vacancy
       project: "",
     });

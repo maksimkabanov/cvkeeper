@@ -1,15 +1,12 @@
-import { memo, useState } from "react";
-import { Alert, Button, Card, Checkbox, Group, SegmentedControl, Select, Stack, Text, TextInput } from "@mantine/core";
+import { memo } from "react";
+import { Alert, Button, Card, Checkbox, Group, SegmentedControl, Stack, Text, TextInput } from "@mantine/core";
 import { ProfileDataService } from "@repo/api-client";
+import { PagedSelect } from "../../lists/paged-select";
 import { useProfileT } from "../../profile-data/i18n";
-import type { ProfileDataSummary } from "../../profile-data/model/types";
 import { EmployeeSelect } from "../employee-select";
 import { EMPLOYEE_NAME_MAX_LENGTH } from "../employees";
 import type { Employee } from "../use-company";
-import { isReady, newPerson, type Choice, type Decision, type Upload } from "./decisions";
-
-/** The option that replaces nothing. */
-const ADD = "";
+import { isReady, newPerson, type Choice, type Decision, type Replaced, type Upload } from "./decisions";
 
 type Props = {
   upload: Upload;
@@ -146,7 +143,7 @@ export const UploadRow = memo(function UploadRow({
   );
 });
 
-/** Adds a profile to those the employee has, or puts the document into one of them. They load when the list opens. */
+/** Adds a profile to those the employee has, or puts the document into one of them. */
 function ReplaceSelect({
   employeeId,
   count,
@@ -161,47 +158,28 @@ function ReplaceSelect({
   onChange: (replaces: Decision["replaces"]) => void;
 }) {
   const { tr } = useProfileT();
-  const [profiles, setProfiles] = useState<ProfileDataSummary[]>();
-  const [failed, setFailed] = useState(false);
-
-  // Anew each time: the version that is chosen must be the latest one
-  const load = async () => {
-    setFailed(false);
-    try {
-      const { items } = await ProfileDataService.profileDataControllerFindPage(
-        100,
-        undefined,
-        undefined,
-        "updated_desc",
-        undefined,
-        employeeId,
-      );
-      setProfiles(items);
-    } catch {
-      setFailed(true);
-    }
-  };
-
-  const titleOf = ({ title, project }: Pick<ProfileDataSummary, "title" | "project">) =>
+  const add = tr("company.uploads.add");
+  const titleOf = ({ title, project }: Replaced) =>
     tr("company.uploads.replace", { title: [title, project].filter(Boolean).join(" · ") });
-  const options = (profiles ?? []).map((profile) => ({ value: profile.id, label: titleOf(profile) }));
-  if (value && !options.some((option) => option.value === value.id)) {
-    options.push({ value: value.id, label: titleOf({ title: value.title, project: "" }) });
-  }
   return (
-    <Select
+    <PagedSelect<Replaced>
       label={tr("company.uploads.what")}
       description={value ? tr("company.uploads.replaceHint") : tr("company.employees.profiles", { count })}
-      error={failed && tr("profiles.errorGeneric")}
-      data={[{ value: ADD, label: tr("company.uploads.add") }, ...options]}
-      value={value?.id ?? ADD}
-      allowDeselect={false}
+      placeholder={add}
+      nobody={add}
+      value={value}
+      onChange={(chosen) =>
+        onChange(chosen ? { id: chosen.id, title: chosen.title, project: chosen.project, updatedAt: chosen.updatedAt } : undefined)
+      }
+      labelOf={titleOf}
+      renderItem={titleOf}
       disabled={busy}
-      onDropdownOpen={() => void load()}
-      onChange={(id) => {
-        const chosen = profiles?.find((profile) => profile.id === id);
-        onChange(chosen && { id: chosen.id, title: chosen.title, updatedAt: chosen.updatedAt });
-      }}
+      // Asked for anew with every opening: the version that is chosen must be the latest one
+      keyOf={(search) => ["profiles", { employeeId, search }]}
+      fetchPage={(search, cursor, signal) =>
+        ProfileDataService.profileDataControllerFindPage(undefined, cursor, search, undefined, undefined, employeeId, undefined, undefined, signal)
+      }
+      notFound={tr("resumeEditor.noProfileMatch")}
     />
   );
 }

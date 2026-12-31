@@ -24,6 +24,7 @@ import {
 import { tellEmployees } from '../notifications/notify';
 import { escapeLike } from '../pagination/like-pattern';
 import { Page, PAGE_LIMIT_DEFAULT } from '../pagination/pagination';
+import { freeTitle, startOfNumbered } from './free-title';
 import { SAVE_WAIT } from './lock-profiles';
 import { PrismaService } from '../prisma.service';
 import { storableText } from '../storable-text';
@@ -40,6 +41,8 @@ import {
 } from './dto/profile-data.dto';
 import { JsonResumeDto } from './dto/json-resume.dto';
 import {
+  FreeTitleDto,
+  FreeTitleQueryDto,
   ProfileDataQueryDto,
   ProfileDataSummaryDto,
   SUMMARY_TEXT_LENGTH,
@@ -386,7 +389,9 @@ export class ProfileDataService {
   ): Promise<Page<ProfileDataSummaryDto>> {
     const limit = query.limit ?? PAGE_LIMIT_DEFAULT;
     const { sort = PROFILE_SORTS[0], group, cursor } = query;
-    const scope = await this.access.readable(userId);
+    const scope = query.tailorable
+      ? await this.access.tailorable(userId)
+      : await this.access.readable(userId);
     const hideProject = hidesNotes(scope);
     const arrangement = {
       sort,
@@ -422,6 +427,35 @@ export class ProfileDataService {
               id: last.id,
             })
           : null,
+    };
+  }
+
+  /** A title for a new record that no other of the same employee has, or of nobody. */
+  async freeTitle(
+    userId: string,
+    {
+      title,
+      employeeId = null,
+    }: Pick<FreeTitleQueryDto, 'title'> & {
+      employeeId?: string | null;
+    },
+  ): Promise<FreeTitleDto> {
+    const alike = await this.prisma.profileData.findMany({
+      where: {
+        ...(await this.access.readable(userId)),
+        employeeId,
+        title: {
+          startsWith: escapeLike(startOfNumbered(title)),
+          mode: 'insensitive',
+        },
+      },
+      select: { title: true },
+    });
+    return {
+      title: freeTitle(
+        title,
+        alike.map((record) => record.title),
+      ),
     };
   }
 

@@ -3,7 +3,6 @@ import { Stack, Text, TextInput } from "@mantine/core";
 import { useDebouncedValue } from "@mantine/hooks";
 import { Search } from "lucide-react";
 import { ProfileDataService } from "@repo/api-client";
-import { useCompany } from "../company/use-company";
 import { useInfiniteList } from "../lists/infinite-list";
 import { LoadMore } from "../lists/load-more";
 import { ProfileHeading } from "../profile-data/components/profile-heading";
@@ -29,14 +28,12 @@ export function ChooseProfile({ title, opened, onClose, onChoose }: Props) {
 
 function Profiles({ onChoose }: Pick<Props, "onChoose">) {
   const { tr } = useProfileT();
-  const { mayEdit } = useCompany();
   const [search, setSearch] = useState("");
   const [query] = useDebouncedValue(search.trim(), 300);
-  const list = useInfiniteList<ProfileDataSummary>(["profiles", { search: query }], (cursor) =>
-    ProfileDataService.profileDataControllerFindPage(undefined, cursor, query || undefined),
+  const list = useInfiniteList<ProfileDataSummary>(["profiles", { search: query, tailorable: true }], (cursor, signal) =>
+    ProfileDataService.profileDataControllerFindPage(undefined, cursor, query || undefined, undefined, undefined, undefined, undefined, "true", signal),
   );
-  // An employee tailors only what they may propose changes of
-  const items = list.items?.filter(({ employeeAccess }) => mayEdit || employeeAccess === "EDIT");
+  const { items } = list;
 
   return (
     <Stack gap="sm">

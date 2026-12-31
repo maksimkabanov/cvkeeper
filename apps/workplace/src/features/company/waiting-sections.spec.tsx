@@ -59,7 +59,7 @@ const links = () => screen.queryAllByRole("link");
 
 it.each([
   { name: "changes", section: <RevisedSection />, last: "/profiles/5/review" },
-  { name: "new profiles", section: <OfferedSection profiles={[]} />, last: "/profiles/offered/5/review" },
+  { name: "new profiles", section: <OfferedSection />, last: "/profiles/offered/5/review" },
 ])("shows a manager a few of the $name to decide on, and the rest when asked", async ({ section, last }) => {
   count = 6;
   show(section);
@@ -72,7 +72,7 @@ it.each([
 
 it.each([5, 6])("offers an employee another new profile only below the limit, whatever is loaded: %s", async (has) => {
   count = has;
-  show(<OfferedSection profiles={[]} />, employee);
+  show(<OfferedSection />, employee);
   await waitFor(() => expect(links()).toHaveLength(4));
   expect(screen.queryByRole("button", { name: en.company.offered.start }) !== null).toBe(has < limit);
 });
@@ -81,4 +81,31 @@ it("says that the proposed changes did not load", async () => {
   profiles.mockRejectedValue(new Error("away"));
   show(<RevisedSection />);
   await screen.findByText(en.company.revision.loadFailed, undefined, { timeout: 5_000 });
+});
+
+it("starts a new profile from any shared one, found by the api, or from none", async () => {
+  count = 0;
+  const all = [{ id: "a", title: "First" }, { id: "z", title: "Last" }];
+  profiles.mockImplementation((async (_limit?: number, _cursor?: string, q?: string) =>
+    q ? { items: [all[1]], nextCursor: null } : { items: [all[0]], nextCursor: "next" }) as never);
+  const content = vi.spyOn(ProfileDataService, "profileDataControllerFindOne").mockResolvedValue({ content: {} } as never);
+  const create = vi.spyOn(ProfileDraftsService, "profileDraftsControllerCreate").mockRejectedValue(new Error("away"));
+  show(<OfferedSection first={all[0] as never} />, employee);
+  fireEvent.click(await screen.findByRole("button", { name: en.company.offered.start }));
+  const from = await screen.findByRole<HTMLInputElement>("combobox");
+  expect(from.value).toBe("First");
+  from.focus();
+  fireEvent.click(from);
+  fireEvent.change(from, { target: { value: "las" } });
+  fireEvent.click(await screen.findByRole("option", { name: "Last" }));
+  const title = screen.getAllByRole("textbox").find((field) => field !== from)!;
+  fireEvent.change(title, { target: { value: "New" } });
+  fireEvent.submit(title.closest("form")!);
+  await waitFor(() => expect(create).toHaveBeenCalledWith({ basedOnId: "z", title: "New", content: {} }));
+  expect(content).toHaveBeenCalledWith("z");
+
+  fireEvent.click(from);
+  fireEvent.click(await screen.findByRole("option", { name: en.company.offered.blank }));
+  fireEvent.submit(title.closest("form")!);
+  await waitFor(() => expect(create).toHaveBeenLastCalledWith({ title: "New", content: {} }));
 });

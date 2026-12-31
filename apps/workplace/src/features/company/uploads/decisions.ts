@@ -10,7 +10,7 @@ export type Upload = UploadList["items"][number];
 export type Person = { employeeId: string | null } | { newName: string };
 
 /** A profile that gets the document of a file, as it was when the manager chose it. */
-export type Replaced = { id: string; title: string; updatedAt: string };
+export type Replaced = { id: string; title: string; project: string; updatedAt: string };
 
 /** What a manager has changed of what is suggested for a file. */
 export type Choice = { person?: Person; replaces?: Replaced; shared?: boolean };

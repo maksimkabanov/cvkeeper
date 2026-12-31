@@ -1759,6 +1759,68 @@ describe('companies (e2e)', () => {
       expect(await seen(owner)).toEqual([false, false, updatedAt]);
     });
 
+    it('are offered only profiles they may tailor when they choose one', async () => {
+      const { owner, ada, employeeId, organizationId, claims } =
+        await newTeam();
+      const add = (title: string, data: object) =>
+        prisma.profileData.create({
+          data: {
+            title,
+            content: {},
+            createdById: owner.userId,
+            organizationId,
+            employeeId,
+            ...data,
+          },
+        });
+      const shared = { visibility: 'SHARED_WITH_EMPLOYEE' as const };
+      const editable = { ...shared, employeeAccess: 'EDIT' as const };
+      await add('To change', editable);
+      await add('To read', shared);
+      await add('Internal', { employeeAccess: 'EDIT' });
+      await add('Of a colleague', {
+        ...editable,
+        employeeId: await newEmployee(organizationId),
+      });
+      const offered = async (person: typeof ada) => {
+        const path = `${PROFILES}?tailorable=true&sort=title_asc`;
+        const { body } = await person.send('get', path).expect(200);
+        return (body as { items: { title: string }[] }).items.map(
+          ({ title }) => title,
+        );
+      };
+
+      expect(await offered(ada)).toEqual(['To change']);
+      expect(await offered(owner)).toEqual([
+        'Internal',
+        'Of a colleague',
+        'To change',
+        'To read',
+      ]);
+      await stop(claims);
+      expect(await offered(ada)).toEqual([]);
+    });
+
+    it('get titles that are free among the profiles of one employee', async () => {
+      const { owner, employeeId, organizationId } = await newTeam();
+      const other = await newEmployee(organizationId);
+      await owner
+        .send('post', PROFILES, { title: 'CV', content: {}, employeeId })
+        .expect(201);
+      const free = async (query: string) =>
+        (
+          await owner
+            .send('get', `${PROFILES}/free-title?title=CV${query}`)
+            .expect(200)
+        ).body as unknown;
+
+      expect(await free(`&employeeId=${employeeId}`)).toEqual({
+        title: 'CV 2',
+      });
+      expect(await free(`&employeeId=${other}`)).toEqual({ title: 'CV' });
+      expect(await free('')).toEqual({ title: 'CV' });
+    });
+
     it('do not get what was shared with a colleague', async () => {
       const { owner, ada, employeeId, organizationId } = await newTeam();
       const { body } = await owner
