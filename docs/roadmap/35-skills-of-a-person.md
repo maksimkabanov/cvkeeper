@@ -7,7 +7,7 @@ has done is [item 39](39-my-experience.md).
 **Today** a person has one list of skills with levels and groups in `api` (`src/skills`) and keeps it on the page "My skills".
 The editor puts single skills or whole groups of it into a resume, which shows their levels if the person wants it.
 In a company an employee proposes levels, a manager approves or sets them, and the search of people asks for the least level of
-each technology. There is no table to compare people.
+each technology. A table compares chosen people by chosen technologies and is downloaded as an Excel file.
 
 ## Decided
 
@@ -42,7 +42,8 @@ Agreed on 2026-12-26, how resumes show levels on 2026-12-29.
 ## Comparing people
 
 For managers of a company: people in rows, the chosen technologies in columns. A cell shows the level, whether it is
-confirmed, the years and the last use. The search of people gets "at least this level". It has no "at least so many years"
+confirmed, the years and the last use. Its Excel file has the same table and a second one with a line for each person and
+technology, to filter. The search of people gets "at least this level". It has no "at least so many years"
 (taken out on 2026-12-30): that dropped, unseen, whoever names a technology only in the list of skills. A person without a level is shown as such, never as a low one.
 
 In the search each technology may ask for a level of its own. Those whose level is not set are a second list below those who
@@ -59,10 +60,7 @@ Replaced on 2026-12-29 by [My experience](39-my-experience.md): one full profile
 
 ## Steps
 
-Each is useful without the next one.
-
-1. The table to compare people.
-2. Skills in tailoring.
+1. Skills in tailoring.
 
 ## Open questions
 
