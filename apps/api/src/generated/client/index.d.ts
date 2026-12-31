@@ -50,6 +50,12 @@ export type ClientName = $Result.DefaultSelection<Prisma.$ClientNamePayload>
  */
 export type Employee = $Result.DefaultSelection<Prisma.$EmployeePayload>
 /**
+ * Model EmployeeSkill
+ * How well an employee knows a technology. A row has a level, a proposed one or both; the
+ * other skills are read from the profiles.
+ */
+export type EmployeeSkill = $Result.DefaultSelection<Prisma.$EmployeeSkillPayload>
+/**
  * Model OrganizationManager
  * An account that may work on the resumes of other people of its company
  * (`User.organizationId`). The other accounts of the company have no row.
@@ -645,6 +651,16 @@ export class PrismaClient<
     * ```
     */
   get employee(): Prisma.EmployeeDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.employeeSkill`: Exposes CRUD operations for the **EmployeeSkill** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more EmployeeSkills
+    * const employeeSkills = await prisma.employeeSkill.findMany()
+    * ```
+    */
+  get employeeSkill(): Prisma.EmployeeSkillDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.organizationManager`: Exposes CRUD operations for the **OrganizationManager** model.
@@ -1398,6 +1414,7 @@ export namespace Prisma {
     OrganizationBrand: 'OrganizationBrand',
     ClientName: 'ClientName',
     Employee: 'Employee',
+    EmployeeSkill: 'EmployeeSkill',
     OrganizationManager: 'OrganizationManager',
     UserPreferences: 'UserPreferences',
     PersonSkill: 'PersonSkill',
@@ -1443,7 +1460,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "photo" | "organization" | "organizationBrand" | "clientName" | "employee" | "organizationManager" | "userPreferences" | "personSkill" | "experience" | "skillGroup" | "skillInGroup" | "usageCounter" | "siteCount" | "profileData" | "profileRevision" | "profileDraft" | "notification" | "resumeLink" | "offer" | "offerPerson" | "pageTicket" | "job" | "vacancy" | "vacancyProfile" | "account" | "companyInvitation" | "unconfirmedAccounts" | "refreshToken" | "emailCode" | "accountPlan" | "planInvitation" | "planInvitationUse" | "planRequest" | "businessRequest" | "feedback"
+      modelProps: "user" | "photo" | "organization" | "organizationBrand" | "clientName" | "employee" | "employeeSkill" | "organizationManager" | "userPreferences" | "personSkill" | "experience" | "skillGroup" | "skillInGroup" | "usageCounter" | "siteCount" | "profileData" | "profileRevision" | "profileDraft" | "notification" | "resumeLink" | "offer" | "offerPerson" | "pageTicket" | "job" | "vacancy" | "vacancyProfile" | "account" | "companyInvitation" | "unconfirmedAccounts" | "refreshToken" | "emailCode" | "accountPlan" | "planInvitation" | "planInvitationUse" | "planRequest" | "businessRequest" | "feedback"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -1888,6 +1905,80 @@ export namespace Prisma {
           count: {
             args: Prisma.EmployeeCountArgs<ExtArgs>
             result: $Utils.Optional<EmployeeCountAggregateOutputType> | number
+          }
+        }
+      }
+      EmployeeSkill: {
+        payload: Prisma.$EmployeeSkillPayload<ExtArgs>
+        fields: Prisma.EmployeeSkillFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.EmployeeSkillFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EmployeeSkillPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.EmployeeSkillFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EmployeeSkillPayload>
+          }
+          findFirst: {
+            args: Prisma.EmployeeSkillFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EmployeeSkillPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.EmployeeSkillFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EmployeeSkillPayload>
+          }
+          findMany: {
+            args: Prisma.EmployeeSkillFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EmployeeSkillPayload>[]
+          }
+          create: {
+            args: Prisma.EmployeeSkillCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EmployeeSkillPayload>
+          }
+          createMany: {
+            args: Prisma.EmployeeSkillCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.EmployeeSkillCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EmployeeSkillPayload>[]
+          }
+          delete: {
+            args: Prisma.EmployeeSkillDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EmployeeSkillPayload>
+          }
+          update: {
+            args: Prisma.EmployeeSkillUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EmployeeSkillPayload>
+          }
+          deleteMany: {
+            args: Prisma.EmployeeSkillDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.EmployeeSkillUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.EmployeeSkillUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EmployeeSkillPayload>[]
+          }
+          upsert: {
+            args: Prisma.EmployeeSkillUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EmployeeSkillPayload>
+          }
+          aggregate: {
+            args: Prisma.EmployeeSkillAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateEmployeeSkill>
+          }
+          groupBy: {
+            args: Prisma.EmployeeSkillGroupByArgs<ExtArgs>
+            result: $Utils.Optional<EmployeeSkillGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.EmployeeSkillCountArgs<ExtArgs>
+            result: $Utils.Optional<EmployeeSkillCountAggregateOutputType> | number
           }
         }
       }
@@ -4240,6 +4331,7 @@ export namespace Prisma {
     organizationBrand?: OrganizationBrandOmit
     clientName?: ClientNameOmit
     employee?: EmployeeOmit
+    employeeSkill?: EmployeeSkillOmit
     organizationManager?: OrganizationManagerOmit
     userPreferences?: UserPreferencesOmit
     personSkill?: PersonSkillOmit
@@ -4567,11 +4659,13 @@ export namespace Prisma {
   export type EmployeeCountOutputType = {
     profileData: number
     drafts: number
+    skills: number
   }
 
   export type EmployeeCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     profileData?: boolean | EmployeeCountOutputTypeCountProfileDataArgs
     drafts?: boolean | EmployeeCountOutputTypeCountDraftsArgs
+    skills?: boolean | EmployeeCountOutputTypeCountSkillsArgs
   }
 
   // Custom InputTypes
@@ -4597,6 +4691,13 @@ export namespace Prisma {
    */
   export type EmployeeCountOutputTypeCountDraftsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: ProfileDraftWhereInput
+  }
+
+  /**
+   * EmployeeCountOutputType without action
+   */
+  export type EmployeeCountOutputTypeCountSkillsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: EmployeeSkillWhereInput
   }
 
 
@@ -11255,6 +11356,7 @@ export namespace Prisma {
     user?: boolean | Employee$userArgs<ExtArgs>
     profileData?: boolean | Employee$profileDataArgs<ExtArgs>
     drafts?: boolean | Employee$draftsArgs<ExtArgs>
+    skills?: boolean | Employee$skillsArgs<ExtArgs>
     _count?: boolean | EmployeeCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["employee"]>
 
@@ -11295,6 +11397,7 @@ export namespace Prisma {
     user?: boolean | Employee$userArgs<ExtArgs>
     profileData?: boolean | Employee$profileDataArgs<ExtArgs>
     drafts?: boolean | Employee$draftsArgs<ExtArgs>
+    skills?: boolean | Employee$skillsArgs<ExtArgs>
     _count?: boolean | EmployeeCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type EmployeeIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -11313,6 +11416,7 @@ export namespace Prisma {
       user: Prisma.$UserPayload<ExtArgs> | null
       profileData: Prisma.$ProfileDataPayload<ExtArgs>[]
       drafts: Prisma.$ProfileDraftPayload<ExtArgs>[]
+      skills: Prisma.$EmployeeSkillPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -11725,6 +11829,7 @@ export namespace Prisma {
     user<T extends Employee$userArgs<ExtArgs> = {}>(args?: Subset<T, Employee$userArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     profileData<T extends Employee$profileDataArgs<ExtArgs> = {}>(args?: Subset<T, Employee$profileDataArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ProfileDataPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     drafts<T extends Employee$draftsArgs<ExtArgs> = {}>(args?: Subset<T, Employee$draftsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ProfileDraftPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    skills<T extends Employee$skillsArgs<ExtArgs> = {}>(args?: Subset<T, Employee$skillsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EmployeeSkillPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -12228,6 +12333,30 @@ export namespace Prisma {
   }
 
   /**
+   * Employee.skills
+   */
+  export type Employee$skillsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmployeeSkill
+     */
+    select?: EmployeeSkillSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EmployeeSkill
+     */
+    omit?: EmployeeSkillOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeSkillInclude<ExtArgs> | null
+    where?: EmployeeSkillWhereInput
+    orderBy?: EmployeeSkillOrderByWithRelationInput | EmployeeSkillOrderByWithRelationInput[]
+    cursor?: EmployeeSkillWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: EmployeeSkillScalarFieldEnum | EmployeeSkillScalarFieldEnum[]
+  }
+
+  /**
    * Employee without action
    */
   export type EmployeeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -12243,6 +12372,1116 @@ export namespace Prisma {
      * Choose, which related nodes to fetch as well
      */
     include?: EmployeeInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model EmployeeSkill
+   */
+
+  export type AggregateEmployeeSkill = {
+    _count: EmployeeSkillCountAggregateOutputType | null
+    _avg: EmployeeSkillAvgAggregateOutputType | null
+    _sum: EmployeeSkillSumAggregateOutputType | null
+    _min: EmployeeSkillMinAggregateOutputType | null
+    _max: EmployeeSkillMaxAggregateOutputType | null
+  }
+
+  export type EmployeeSkillAvgAggregateOutputType = {
+    level: number | null
+    proposedLevel: number | null
+  }
+
+  export type EmployeeSkillSumAggregateOutputType = {
+    level: number | null
+    proposedLevel: number | null
+  }
+
+  export type EmployeeSkillMinAggregateOutputType = {
+    employeeId: string | null
+    key: string | null
+    name: string | null
+    level: number | null
+    proposedLevel: number | null
+  }
+
+  export type EmployeeSkillMaxAggregateOutputType = {
+    employeeId: string | null
+    key: string | null
+    name: string | null
+    level: number | null
+    proposedLevel: number | null
+  }
+
+  export type EmployeeSkillCountAggregateOutputType = {
+    employeeId: number
+    key: number
+    name: number
+    level: number
+    proposedLevel: number
+    _all: number
+  }
+
+
+  export type EmployeeSkillAvgAggregateInputType = {
+    level?: true
+    proposedLevel?: true
+  }
+
+  export type EmployeeSkillSumAggregateInputType = {
+    level?: true
+    proposedLevel?: true
+  }
+
+  export type EmployeeSkillMinAggregateInputType = {
+    employeeId?: true
+    key?: true
+    name?: true
+    level?: true
+    proposedLevel?: true
+  }
+
+  export type EmployeeSkillMaxAggregateInputType = {
+    employeeId?: true
+    key?: true
+    name?: true
+    level?: true
+    proposedLevel?: true
+  }
+
+  export type EmployeeSkillCountAggregateInputType = {
+    employeeId?: true
+    key?: true
+    name?: true
+    level?: true
+    proposedLevel?: true
+    _all?: true
+  }
+
+  export type EmployeeSkillAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which EmployeeSkill to aggregate.
+     */
+    where?: EmployeeSkillWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of EmployeeSkills to fetch.
+     */
+    orderBy?: EmployeeSkillOrderByWithRelationInput | EmployeeSkillOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: EmployeeSkillWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` EmployeeSkills from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` EmployeeSkills.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned EmployeeSkills
+    **/
+    _count?: true | EmployeeSkillCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: EmployeeSkillAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: EmployeeSkillSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: EmployeeSkillMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: EmployeeSkillMaxAggregateInputType
+  }
+
+  export type GetEmployeeSkillAggregateType<T extends EmployeeSkillAggregateArgs> = {
+        [P in keyof T & keyof AggregateEmployeeSkill]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateEmployeeSkill[P]>
+      : GetScalarType<T[P], AggregateEmployeeSkill[P]>
+  }
+
+
+
+
+  export type EmployeeSkillGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: EmployeeSkillWhereInput
+    orderBy?: EmployeeSkillOrderByWithAggregationInput | EmployeeSkillOrderByWithAggregationInput[]
+    by: EmployeeSkillScalarFieldEnum[] | EmployeeSkillScalarFieldEnum
+    having?: EmployeeSkillScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: EmployeeSkillCountAggregateInputType | true
+    _avg?: EmployeeSkillAvgAggregateInputType
+    _sum?: EmployeeSkillSumAggregateInputType
+    _min?: EmployeeSkillMinAggregateInputType
+    _max?: EmployeeSkillMaxAggregateInputType
+  }
+
+  export type EmployeeSkillGroupByOutputType = {
+    employeeId: string
+    key: string
+    name: string
+    level: number | null
+    proposedLevel: number | null
+    _count: EmployeeSkillCountAggregateOutputType | null
+    _avg: EmployeeSkillAvgAggregateOutputType | null
+    _sum: EmployeeSkillSumAggregateOutputType | null
+    _min: EmployeeSkillMinAggregateOutputType | null
+    _max: EmployeeSkillMaxAggregateOutputType | null
+  }
+
+  type GetEmployeeSkillGroupByPayload<T extends EmployeeSkillGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<EmployeeSkillGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof EmployeeSkillGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], EmployeeSkillGroupByOutputType[P]>
+            : GetScalarType<T[P], EmployeeSkillGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type EmployeeSkillSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    employeeId?: boolean
+    key?: boolean
+    name?: boolean
+    level?: boolean
+    proposedLevel?: boolean
+    employee?: boolean | EmployeeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["employeeSkill"]>
+
+  export type EmployeeSkillSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    employeeId?: boolean
+    key?: boolean
+    name?: boolean
+    level?: boolean
+    proposedLevel?: boolean
+    employee?: boolean | EmployeeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["employeeSkill"]>
+
+  export type EmployeeSkillSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    employeeId?: boolean
+    key?: boolean
+    name?: boolean
+    level?: boolean
+    proposedLevel?: boolean
+    employee?: boolean | EmployeeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["employeeSkill"]>
+
+  export type EmployeeSkillSelectScalar = {
+    employeeId?: boolean
+    key?: boolean
+    name?: boolean
+    level?: boolean
+    proposedLevel?: boolean
+  }
+
+  export type EmployeeSkillOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"employeeId" | "key" | "name" | "level" | "proposedLevel", ExtArgs["result"]["employeeSkill"]>
+  export type EmployeeSkillInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    employee?: boolean | EmployeeDefaultArgs<ExtArgs>
+  }
+  export type EmployeeSkillIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    employee?: boolean | EmployeeDefaultArgs<ExtArgs>
+  }
+  export type EmployeeSkillIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    employee?: boolean | EmployeeDefaultArgs<ExtArgs>
+  }
+
+  export type $EmployeeSkillPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "EmployeeSkill"
+    objects: {
+      employee: Prisma.$EmployeePayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      employeeId: string
+      /**
+       * One for all spellings of a technology, see `skillKey` of src/people/patterns.ts.
+       */
+      key: string
+      name: string
+      /**
+       * From 1 to 5 (SKILL_LEVEL_MAX), set or approved by a manager; the only one a search knows.
+       */
+      level: number | null
+      /**
+       * What the employee says of themselves, until a manager decides.
+       */
+      proposedLevel: number | null
+    }, ExtArgs["result"]["employeeSkill"]>
+    composites: {}
+  }
+
+  type EmployeeSkillGetPayload<S extends boolean | null | undefined | EmployeeSkillDefaultArgs> = $Result.GetResult<Prisma.$EmployeeSkillPayload, S>
+
+  type EmployeeSkillCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<EmployeeSkillFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: EmployeeSkillCountAggregateInputType | true
+    }
+
+  export interface EmployeeSkillDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['EmployeeSkill'], meta: { name: 'EmployeeSkill' } }
+    /**
+     * Find zero or one EmployeeSkill that matches the filter.
+     * @param {EmployeeSkillFindUniqueArgs} args - Arguments to find a EmployeeSkill
+     * @example
+     * // Get one EmployeeSkill
+     * const employeeSkill = await prisma.employeeSkill.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends EmployeeSkillFindUniqueArgs>(args: SelectSubset<T, EmployeeSkillFindUniqueArgs<ExtArgs>>): Prisma__EmployeeSkillClient<$Result.GetResult<Prisma.$EmployeeSkillPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one EmployeeSkill that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {EmployeeSkillFindUniqueOrThrowArgs} args - Arguments to find a EmployeeSkill
+     * @example
+     * // Get one EmployeeSkill
+     * const employeeSkill = await prisma.employeeSkill.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends EmployeeSkillFindUniqueOrThrowArgs>(args: SelectSubset<T, EmployeeSkillFindUniqueOrThrowArgs<ExtArgs>>): Prisma__EmployeeSkillClient<$Result.GetResult<Prisma.$EmployeeSkillPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first EmployeeSkill that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EmployeeSkillFindFirstArgs} args - Arguments to find a EmployeeSkill
+     * @example
+     * // Get one EmployeeSkill
+     * const employeeSkill = await prisma.employeeSkill.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends EmployeeSkillFindFirstArgs>(args?: SelectSubset<T, EmployeeSkillFindFirstArgs<ExtArgs>>): Prisma__EmployeeSkillClient<$Result.GetResult<Prisma.$EmployeeSkillPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first EmployeeSkill that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EmployeeSkillFindFirstOrThrowArgs} args - Arguments to find a EmployeeSkill
+     * @example
+     * // Get one EmployeeSkill
+     * const employeeSkill = await prisma.employeeSkill.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends EmployeeSkillFindFirstOrThrowArgs>(args?: SelectSubset<T, EmployeeSkillFindFirstOrThrowArgs<ExtArgs>>): Prisma__EmployeeSkillClient<$Result.GetResult<Prisma.$EmployeeSkillPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more EmployeeSkills that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EmployeeSkillFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all EmployeeSkills
+     * const employeeSkills = await prisma.employeeSkill.findMany()
+     * 
+     * // Get first 10 EmployeeSkills
+     * const employeeSkills = await prisma.employeeSkill.findMany({ take: 10 })
+     * 
+     * // Only select the `employeeId`
+     * const employeeSkillWithEmployeeIdOnly = await prisma.employeeSkill.findMany({ select: { employeeId: true } })
+     * 
+     */
+    findMany<T extends EmployeeSkillFindManyArgs>(args?: SelectSubset<T, EmployeeSkillFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EmployeeSkillPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a EmployeeSkill.
+     * @param {EmployeeSkillCreateArgs} args - Arguments to create a EmployeeSkill.
+     * @example
+     * // Create one EmployeeSkill
+     * const EmployeeSkill = await prisma.employeeSkill.create({
+     *   data: {
+     *     // ... data to create a EmployeeSkill
+     *   }
+     * })
+     * 
+     */
+    create<T extends EmployeeSkillCreateArgs>(args: SelectSubset<T, EmployeeSkillCreateArgs<ExtArgs>>): Prisma__EmployeeSkillClient<$Result.GetResult<Prisma.$EmployeeSkillPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many EmployeeSkills.
+     * @param {EmployeeSkillCreateManyArgs} args - Arguments to create many EmployeeSkills.
+     * @example
+     * // Create many EmployeeSkills
+     * const employeeSkill = await prisma.employeeSkill.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends EmployeeSkillCreateManyArgs>(args?: SelectSubset<T, EmployeeSkillCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many EmployeeSkills and returns the data saved in the database.
+     * @param {EmployeeSkillCreateManyAndReturnArgs} args - Arguments to create many EmployeeSkills.
+     * @example
+     * // Create many EmployeeSkills
+     * const employeeSkill = await prisma.employeeSkill.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many EmployeeSkills and only return the `employeeId`
+     * const employeeSkillWithEmployeeIdOnly = await prisma.employeeSkill.createManyAndReturn({
+     *   select: { employeeId: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends EmployeeSkillCreateManyAndReturnArgs>(args?: SelectSubset<T, EmployeeSkillCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EmployeeSkillPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a EmployeeSkill.
+     * @param {EmployeeSkillDeleteArgs} args - Arguments to delete one EmployeeSkill.
+     * @example
+     * // Delete one EmployeeSkill
+     * const EmployeeSkill = await prisma.employeeSkill.delete({
+     *   where: {
+     *     // ... filter to delete one EmployeeSkill
+     *   }
+     * })
+     * 
+     */
+    delete<T extends EmployeeSkillDeleteArgs>(args: SelectSubset<T, EmployeeSkillDeleteArgs<ExtArgs>>): Prisma__EmployeeSkillClient<$Result.GetResult<Prisma.$EmployeeSkillPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one EmployeeSkill.
+     * @param {EmployeeSkillUpdateArgs} args - Arguments to update one EmployeeSkill.
+     * @example
+     * // Update one EmployeeSkill
+     * const employeeSkill = await prisma.employeeSkill.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends EmployeeSkillUpdateArgs>(args: SelectSubset<T, EmployeeSkillUpdateArgs<ExtArgs>>): Prisma__EmployeeSkillClient<$Result.GetResult<Prisma.$EmployeeSkillPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more EmployeeSkills.
+     * @param {EmployeeSkillDeleteManyArgs} args - Arguments to filter EmployeeSkills to delete.
+     * @example
+     * // Delete a few EmployeeSkills
+     * const { count } = await prisma.employeeSkill.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends EmployeeSkillDeleteManyArgs>(args?: SelectSubset<T, EmployeeSkillDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more EmployeeSkills.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EmployeeSkillUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many EmployeeSkills
+     * const employeeSkill = await prisma.employeeSkill.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends EmployeeSkillUpdateManyArgs>(args: SelectSubset<T, EmployeeSkillUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more EmployeeSkills and returns the data updated in the database.
+     * @param {EmployeeSkillUpdateManyAndReturnArgs} args - Arguments to update many EmployeeSkills.
+     * @example
+     * // Update many EmployeeSkills
+     * const employeeSkill = await prisma.employeeSkill.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more EmployeeSkills and only return the `employeeId`
+     * const employeeSkillWithEmployeeIdOnly = await prisma.employeeSkill.updateManyAndReturn({
+     *   select: { employeeId: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends EmployeeSkillUpdateManyAndReturnArgs>(args: SelectSubset<T, EmployeeSkillUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EmployeeSkillPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one EmployeeSkill.
+     * @param {EmployeeSkillUpsertArgs} args - Arguments to update or create a EmployeeSkill.
+     * @example
+     * // Update or create a EmployeeSkill
+     * const employeeSkill = await prisma.employeeSkill.upsert({
+     *   create: {
+     *     // ... data to create a EmployeeSkill
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the EmployeeSkill we want to update
+     *   }
+     * })
+     */
+    upsert<T extends EmployeeSkillUpsertArgs>(args: SelectSubset<T, EmployeeSkillUpsertArgs<ExtArgs>>): Prisma__EmployeeSkillClient<$Result.GetResult<Prisma.$EmployeeSkillPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of EmployeeSkills.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EmployeeSkillCountArgs} args - Arguments to filter EmployeeSkills to count.
+     * @example
+     * // Count the number of EmployeeSkills
+     * const count = await prisma.employeeSkill.count({
+     *   where: {
+     *     // ... the filter for the EmployeeSkills we want to count
+     *   }
+     * })
+    **/
+    count<T extends EmployeeSkillCountArgs>(
+      args?: Subset<T, EmployeeSkillCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], EmployeeSkillCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a EmployeeSkill.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EmployeeSkillAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends EmployeeSkillAggregateArgs>(args: Subset<T, EmployeeSkillAggregateArgs>): Prisma.PrismaPromise<GetEmployeeSkillAggregateType<T>>
+
+    /**
+     * Group by EmployeeSkill.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EmployeeSkillGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends EmployeeSkillGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: EmployeeSkillGroupByArgs['orderBy'] }
+        : { orderBy?: EmployeeSkillGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, EmployeeSkillGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetEmployeeSkillGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the EmployeeSkill model
+   */
+  readonly fields: EmployeeSkillFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for EmployeeSkill.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__EmployeeSkillClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    employee<T extends EmployeeDefaultArgs<ExtArgs> = {}>(args?: Subset<T, EmployeeDefaultArgs<ExtArgs>>): Prisma__EmployeeClient<$Result.GetResult<Prisma.$EmployeePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the EmployeeSkill model
+   */
+  interface EmployeeSkillFieldRefs {
+    readonly employeeId: FieldRef<"EmployeeSkill", 'String'>
+    readonly key: FieldRef<"EmployeeSkill", 'String'>
+    readonly name: FieldRef<"EmployeeSkill", 'String'>
+    readonly level: FieldRef<"EmployeeSkill", 'Int'>
+    readonly proposedLevel: FieldRef<"EmployeeSkill", 'Int'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * EmployeeSkill findUnique
+   */
+  export type EmployeeSkillFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmployeeSkill
+     */
+    select?: EmployeeSkillSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EmployeeSkill
+     */
+    omit?: EmployeeSkillOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeSkillInclude<ExtArgs> | null
+    /**
+     * Filter, which EmployeeSkill to fetch.
+     */
+    where: EmployeeSkillWhereUniqueInput
+  }
+
+  /**
+   * EmployeeSkill findUniqueOrThrow
+   */
+  export type EmployeeSkillFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmployeeSkill
+     */
+    select?: EmployeeSkillSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EmployeeSkill
+     */
+    omit?: EmployeeSkillOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeSkillInclude<ExtArgs> | null
+    /**
+     * Filter, which EmployeeSkill to fetch.
+     */
+    where: EmployeeSkillWhereUniqueInput
+  }
+
+  /**
+   * EmployeeSkill findFirst
+   */
+  export type EmployeeSkillFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmployeeSkill
+     */
+    select?: EmployeeSkillSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EmployeeSkill
+     */
+    omit?: EmployeeSkillOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeSkillInclude<ExtArgs> | null
+    /**
+     * Filter, which EmployeeSkill to fetch.
+     */
+    where?: EmployeeSkillWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of EmployeeSkills to fetch.
+     */
+    orderBy?: EmployeeSkillOrderByWithRelationInput | EmployeeSkillOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for EmployeeSkills.
+     */
+    cursor?: EmployeeSkillWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` EmployeeSkills from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` EmployeeSkills.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of EmployeeSkills.
+     */
+    distinct?: EmployeeSkillScalarFieldEnum | EmployeeSkillScalarFieldEnum[]
+  }
+
+  /**
+   * EmployeeSkill findFirstOrThrow
+   */
+  export type EmployeeSkillFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmployeeSkill
+     */
+    select?: EmployeeSkillSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EmployeeSkill
+     */
+    omit?: EmployeeSkillOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeSkillInclude<ExtArgs> | null
+    /**
+     * Filter, which EmployeeSkill to fetch.
+     */
+    where?: EmployeeSkillWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of EmployeeSkills to fetch.
+     */
+    orderBy?: EmployeeSkillOrderByWithRelationInput | EmployeeSkillOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for EmployeeSkills.
+     */
+    cursor?: EmployeeSkillWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` EmployeeSkills from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` EmployeeSkills.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of EmployeeSkills.
+     */
+    distinct?: EmployeeSkillScalarFieldEnum | EmployeeSkillScalarFieldEnum[]
+  }
+
+  /**
+   * EmployeeSkill findMany
+   */
+  export type EmployeeSkillFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmployeeSkill
+     */
+    select?: EmployeeSkillSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EmployeeSkill
+     */
+    omit?: EmployeeSkillOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeSkillInclude<ExtArgs> | null
+    /**
+     * Filter, which EmployeeSkills to fetch.
+     */
+    where?: EmployeeSkillWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of EmployeeSkills to fetch.
+     */
+    orderBy?: EmployeeSkillOrderByWithRelationInput | EmployeeSkillOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing EmployeeSkills.
+     */
+    cursor?: EmployeeSkillWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` EmployeeSkills from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` EmployeeSkills.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of EmployeeSkills.
+     */
+    distinct?: EmployeeSkillScalarFieldEnum | EmployeeSkillScalarFieldEnum[]
+  }
+
+  /**
+   * EmployeeSkill create
+   */
+  export type EmployeeSkillCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmployeeSkill
+     */
+    select?: EmployeeSkillSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EmployeeSkill
+     */
+    omit?: EmployeeSkillOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeSkillInclude<ExtArgs> | null
+    /**
+     * The data needed to create a EmployeeSkill.
+     */
+    data: XOR<EmployeeSkillCreateInput, EmployeeSkillUncheckedCreateInput>
+  }
+
+  /**
+   * EmployeeSkill createMany
+   */
+  export type EmployeeSkillCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many EmployeeSkills.
+     */
+    data: EmployeeSkillCreateManyInput | EmployeeSkillCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * EmployeeSkill createManyAndReturn
+   */
+  export type EmployeeSkillCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmployeeSkill
+     */
+    select?: EmployeeSkillSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the EmployeeSkill
+     */
+    omit?: EmployeeSkillOmit<ExtArgs> | null
+    /**
+     * The data used to create many EmployeeSkills.
+     */
+    data: EmployeeSkillCreateManyInput | EmployeeSkillCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeSkillIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * EmployeeSkill update
+   */
+  export type EmployeeSkillUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmployeeSkill
+     */
+    select?: EmployeeSkillSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EmployeeSkill
+     */
+    omit?: EmployeeSkillOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeSkillInclude<ExtArgs> | null
+    /**
+     * The data needed to update a EmployeeSkill.
+     */
+    data: XOR<EmployeeSkillUpdateInput, EmployeeSkillUncheckedUpdateInput>
+    /**
+     * Choose, which EmployeeSkill to update.
+     */
+    where: EmployeeSkillWhereUniqueInput
+  }
+
+  /**
+   * EmployeeSkill updateMany
+   */
+  export type EmployeeSkillUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update EmployeeSkills.
+     */
+    data: XOR<EmployeeSkillUpdateManyMutationInput, EmployeeSkillUncheckedUpdateManyInput>
+    /**
+     * Filter which EmployeeSkills to update
+     */
+    where?: EmployeeSkillWhereInput
+    /**
+     * Limit how many EmployeeSkills to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * EmployeeSkill updateManyAndReturn
+   */
+  export type EmployeeSkillUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmployeeSkill
+     */
+    select?: EmployeeSkillSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the EmployeeSkill
+     */
+    omit?: EmployeeSkillOmit<ExtArgs> | null
+    /**
+     * The data used to update EmployeeSkills.
+     */
+    data: XOR<EmployeeSkillUpdateManyMutationInput, EmployeeSkillUncheckedUpdateManyInput>
+    /**
+     * Filter which EmployeeSkills to update
+     */
+    where?: EmployeeSkillWhereInput
+    /**
+     * Limit how many EmployeeSkills to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeSkillIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * EmployeeSkill upsert
+   */
+  export type EmployeeSkillUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmployeeSkill
+     */
+    select?: EmployeeSkillSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EmployeeSkill
+     */
+    omit?: EmployeeSkillOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeSkillInclude<ExtArgs> | null
+    /**
+     * The filter to search for the EmployeeSkill to update in case it exists.
+     */
+    where: EmployeeSkillWhereUniqueInput
+    /**
+     * In case the EmployeeSkill found by the `where` argument doesn't exist, create a new EmployeeSkill with this data.
+     */
+    create: XOR<EmployeeSkillCreateInput, EmployeeSkillUncheckedCreateInput>
+    /**
+     * In case the EmployeeSkill was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<EmployeeSkillUpdateInput, EmployeeSkillUncheckedUpdateInput>
+  }
+
+  /**
+   * EmployeeSkill delete
+   */
+  export type EmployeeSkillDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmployeeSkill
+     */
+    select?: EmployeeSkillSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EmployeeSkill
+     */
+    omit?: EmployeeSkillOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeSkillInclude<ExtArgs> | null
+    /**
+     * Filter which EmployeeSkill to delete.
+     */
+    where: EmployeeSkillWhereUniqueInput
+  }
+
+  /**
+   * EmployeeSkill deleteMany
+   */
+  export type EmployeeSkillDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which EmployeeSkills to delete
+     */
+    where?: EmployeeSkillWhereInput
+    /**
+     * Limit how many EmployeeSkills to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * EmployeeSkill without action
+   */
+  export type EmployeeSkillDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EmployeeSkill
+     */
+    select?: EmployeeSkillSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EmployeeSkill
+     */
+    omit?: EmployeeSkillOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EmployeeSkillInclude<ExtArgs> | null
   }
 
 
@@ -46722,6 +47961,17 @@ export namespace Prisma {
   export type EmployeeScalarFieldEnum = (typeof EmployeeScalarFieldEnum)[keyof typeof EmployeeScalarFieldEnum]
 
 
+  export const EmployeeSkillScalarFieldEnum: {
+    employeeId: 'employeeId',
+    key: 'key',
+    name: 'name',
+    level: 'level',
+    proposedLevel: 'proposedLevel'
+  };
+
+  export type EmployeeSkillScalarFieldEnum = (typeof EmployeeSkillScalarFieldEnum)[keyof typeof EmployeeSkillScalarFieldEnum]
+
+
   export const OrganizationManagerScalarFieldEnum: {
     userId: 'userId',
     organizationId: 'organizationId',
@@ -47953,6 +49203,7 @@ export namespace Prisma {
     user?: XOR<UserNullableScalarRelationFilter, UserWhereInput> | null
     profileData?: ProfileDataListRelationFilter
     drafts?: ProfileDraftListRelationFilter
+    skills?: EmployeeSkillListRelationFilter
   }
 
   export type EmployeeOrderByWithRelationInput = {
@@ -47966,6 +49217,7 @@ export namespace Prisma {
     user?: UserOrderByWithRelationInput
     profileData?: ProfileDataOrderByRelationAggregateInput
     drafts?: ProfileDraftOrderByRelationAggregateInput
+    skills?: EmployeeSkillOrderByRelationAggregateInput
   }
 
   export type EmployeeWhereUniqueInput = Prisma.AtLeast<{
@@ -47982,6 +49234,7 @@ export namespace Prisma {
     user?: XOR<UserNullableScalarRelationFilter, UserWhereInput> | null
     profileData?: ProfileDataListRelationFilter
     drafts?: ProfileDraftListRelationFilter
+    skills?: EmployeeSkillListRelationFilter
   }, "id" | "userId">
 
   export type EmployeeOrderByWithAggregationInput = {
@@ -48006,6 +49259,64 @@ export namespace Prisma {
     email?: StringNullableWithAggregatesFilter<"Employee"> | string | null
     userId?: StringNullableWithAggregatesFilter<"Employee"> | string | null
     createdAt?: DateTimeWithAggregatesFilter<"Employee"> | Date | string
+  }
+
+  export type EmployeeSkillWhereInput = {
+    AND?: EmployeeSkillWhereInput | EmployeeSkillWhereInput[]
+    OR?: EmployeeSkillWhereInput[]
+    NOT?: EmployeeSkillWhereInput | EmployeeSkillWhereInput[]
+    employeeId?: StringFilter<"EmployeeSkill"> | string
+    key?: StringFilter<"EmployeeSkill"> | string
+    name?: StringFilter<"EmployeeSkill"> | string
+    level?: IntNullableFilter<"EmployeeSkill"> | number | null
+    proposedLevel?: IntNullableFilter<"EmployeeSkill"> | number | null
+    employee?: XOR<EmployeeScalarRelationFilter, EmployeeWhereInput>
+  }
+
+  export type EmployeeSkillOrderByWithRelationInput = {
+    employeeId?: SortOrder
+    key?: SortOrder
+    name?: SortOrder
+    level?: SortOrderInput | SortOrder
+    proposedLevel?: SortOrderInput | SortOrder
+    employee?: EmployeeOrderByWithRelationInput
+  }
+
+  export type EmployeeSkillWhereUniqueInput = Prisma.AtLeast<{
+    employeeId_key?: EmployeeSkillEmployeeIdKeyCompoundUniqueInput
+    AND?: EmployeeSkillWhereInput | EmployeeSkillWhereInput[]
+    OR?: EmployeeSkillWhereInput[]
+    NOT?: EmployeeSkillWhereInput | EmployeeSkillWhereInput[]
+    employeeId?: StringFilter<"EmployeeSkill"> | string
+    key?: StringFilter<"EmployeeSkill"> | string
+    name?: StringFilter<"EmployeeSkill"> | string
+    level?: IntNullableFilter<"EmployeeSkill"> | number | null
+    proposedLevel?: IntNullableFilter<"EmployeeSkill"> | number | null
+    employee?: XOR<EmployeeScalarRelationFilter, EmployeeWhereInput>
+  }, "employeeId_key">
+
+  export type EmployeeSkillOrderByWithAggregationInput = {
+    employeeId?: SortOrder
+    key?: SortOrder
+    name?: SortOrder
+    level?: SortOrderInput | SortOrder
+    proposedLevel?: SortOrderInput | SortOrder
+    _count?: EmployeeSkillCountOrderByAggregateInput
+    _avg?: EmployeeSkillAvgOrderByAggregateInput
+    _max?: EmployeeSkillMaxOrderByAggregateInput
+    _min?: EmployeeSkillMinOrderByAggregateInput
+    _sum?: EmployeeSkillSumOrderByAggregateInput
+  }
+
+  export type EmployeeSkillScalarWhereWithAggregatesInput = {
+    AND?: EmployeeSkillScalarWhereWithAggregatesInput | EmployeeSkillScalarWhereWithAggregatesInput[]
+    OR?: EmployeeSkillScalarWhereWithAggregatesInput[]
+    NOT?: EmployeeSkillScalarWhereWithAggregatesInput | EmployeeSkillScalarWhereWithAggregatesInput[]
+    employeeId?: StringWithAggregatesFilter<"EmployeeSkill"> | string
+    key?: StringWithAggregatesFilter<"EmployeeSkill"> | string
+    name?: StringWithAggregatesFilter<"EmployeeSkill"> | string
+    level?: IntNullableWithAggregatesFilter<"EmployeeSkill"> | number | null
+    proposedLevel?: IntNullableWithAggregatesFilter<"EmployeeSkill"> | number | null
   }
 
   export type OrganizationManagerWhereInput = {
@@ -50808,6 +52119,7 @@ export namespace Prisma {
     user?: UserCreateNestedOneWithoutEmployeeInput
     profileData?: ProfileDataCreateNestedManyWithoutEmployeeInput
     drafts?: ProfileDraftCreateNestedManyWithoutEmployeeInput
+    skills?: EmployeeSkillCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateInput = {
@@ -50819,6 +52131,7 @@ export namespace Prisma {
     createdAt?: Date | string
     profileData?: ProfileDataUncheckedCreateNestedManyWithoutEmployeeInput
     drafts?: ProfileDraftUncheckedCreateNestedManyWithoutEmployeeInput
+    skills?: EmployeeSkillUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUpdateInput = {
@@ -50830,6 +52143,7 @@ export namespace Prisma {
     user?: UserUpdateOneWithoutEmployeeNestedInput
     profileData?: ProfileDataUpdateManyWithoutEmployeeNestedInput
     drafts?: ProfileDraftUpdateManyWithoutEmployeeNestedInput
+    skills?: EmployeeSkillUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateInput = {
@@ -50841,6 +52155,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     profileData?: ProfileDataUncheckedUpdateManyWithoutEmployeeNestedInput
     drafts?: ProfileDraftUncheckedUpdateManyWithoutEmployeeNestedInput
+    skills?: EmployeeSkillUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeCreateManyInput = {
@@ -50866,6 +52181,61 @@ export namespace Prisma {
     email?: NullableStringFieldUpdateOperationsInput | string | null
     userId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type EmployeeSkillCreateInput = {
+    key: string
+    name: string
+    level?: number | null
+    proposedLevel?: number | null
+    employee: EmployeeCreateNestedOneWithoutSkillsInput
+  }
+
+  export type EmployeeSkillUncheckedCreateInput = {
+    employeeId: string
+    key: string
+    name: string
+    level?: number | null
+    proposedLevel?: number | null
+  }
+
+  export type EmployeeSkillUpdateInput = {
+    key?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    level?: NullableIntFieldUpdateOperationsInput | number | null
+    proposedLevel?: NullableIntFieldUpdateOperationsInput | number | null
+    employee?: EmployeeUpdateOneRequiredWithoutSkillsNestedInput
+  }
+
+  export type EmployeeSkillUncheckedUpdateInput = {
+    employeeId?: StringFieldUpdateOperationsInput | string
+    key?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    level?: NullableIntFieldUpdateOperationsInput | number | null
+    proposedLevel?: NullableIntFieldUpdateOperationsInput | number | null
+  }
+
+  export type EmployeeSkillCreateManyInput = {
+    employeeId: string
+    key: string
+    name: string
+    level?: number | null
+    proposedLevel?: number | null
+  }
+
+  export type EmployeeSkillUpdateManyMutationInput = {
+    key?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    level?: NullableIntFieldUpdateOperationsInput | number | null
+    proposedLevel?: NullableIntFieldUpdateOperationsInput | number | null
+  }
+
+  export type EmployeeSkillUncheckedUpdateManyInput = {
+    employeeId?: StringFieldUpdateOperationsInput | string
+    key?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    level?: NullableIntFieldUpdateOperationsInput | number | null
+    proposedLevel?: NullableIntFieldUpdateOperationsInput | number | null
   }
 
   export type OrganizationManagerCreateInput = {
@@ -54031,6 +55401,16 @@ export namespace Prisma {
     shownAs?: SortOrder
   }
 
+  export type EmployeeSkillListRelationFilter = {
+    every?: EmployeeSkillWhereInput
+    some?: EmployeeSkillWhereInput
+    none?: EmployeeSkillWhereInput
+  }
+
+  export type EmployeeSkillOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
   export type EmployeeCountOrderByAggregateInput = {
     id?: SortOrder
     organizationId?: SortOrder
@@ -54056,6 +55436,77 @@ export namespace Prisma {
     email?: SortOrder
     userId?: SortOrder
     createdAt?: SortOrder
+  }
+
+  export type IntNullableFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel> | null
+    in?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntNullableFilter<$PrismaModel> | number | null
+  }
+
+  export type EmployeeScalarRelationFilter = {
+    is?: EmployeeWhereInput
+    isNot?: EmployeeWhereInput
+  }
+
+  export type EmployeeSkillEmployeeIdKeyCompoundUniqueInput = {
+    employeeId: string
+    key: string
+  }
+
+  export type EmployeeSkillCountOrderByAggregateInput = {
+    employeeId?: SortOrder
+    key?: SortOrder
+    name?: SortOrder
+    level?: SortOrder
+    proposedLevel?: SortOrder
+  }
+
+  export type EmployeeSkillAvgOrderByAggregateInput = {
+    level?: SortOrder
+    proposedLevel?: SortOrder
+  }
+
+  export type EmployeeSkillMaxOrderByAggregateInput = {
+    employeeId?: SortOrder
+    key?: SortOrder
+    name?: SortOrder
+    level?: SortOrder
+    proposedLevel?: SortOrder
+  }
+
+  export type EmployeeSkillMinOrderByAggregateInput = {
+    employeeId?: SortOrder
+    key?: SortOrder
+    name?: SortOrder
+    level?: SortOrder
+    proposedLevel?: SortOrder
+  }
+
+  export type EmployeeSkillSumOrderByAggregateInput = {
+    level?: SortOrder
+    proposedLevel?: SortOrder
+  }
+
+  export type IntNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel> | null
+    in?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntNullableWithAggregatesFilter<$PrismaModel> | number | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _avg?: NestedFloatNullableFilter<$PrismaModel>
+    _sum?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedIntNullableFilter<$PrismaModel>
+    _max?: NestedIntNullableFilter<$PrismaModel>
   }
 
   export type EnumManagerRoleFilter<$PrismaModel = never> = {
@@ -54134,17 +55585,6 @@ export namespace Prisma {
     _max?: NestedBoolNullableFilter<$PrismaModel>
   }
 
-  export type IntNullableFilter<$PrismaModel = never> = {
-    equals?: number | IntFieldRefInput<$PrismaModel> | null
-    in?: number[] | ListIntFieldRefInput<$PrismaModel> | null
-    notIn?: number[] | ListIntFieldRefInput<$PrismaModel> | null
-    lt?: number | IntFieldRefInput<$PrismaModel>
-    lte?: number | IntFieldRefInput<$PrismaModel>
-    gt?: number | IntFieldRefInput<$PrismaModel>
-    gte?: number | IntFieldRefInput<$PrismaModel>
-    not?: NestedIntNullableFilter<$PrismaModel> | number | null
-  }
-
   export type SkillInGroupListRelationFilter = {
     every?: SkillInGroupWhereInput
     some?: SkillInGroupWhereInput
@@ -54196,22 +55636,6 @@ export namespace Prisma {
 
   export type PersonSkillSumOrderByAggregateInput = {
     level?: SortOrder
-  }
-
-  export type IntNullableWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: number | IntFieldRefInput<$PrismaModel> | null
-    in?: number[] | ListIntFieldRefInput<$PrismaModel> | null
-    notIn?: number[] | ListIntFieldRefInput<$PrismaModel> | null
-    lt?: number | IntFieldRefInput<$PrismaModel>
-    lte?: number | IntFieldRefInput<$PrismaModel>
-    gt?: number | IntFieldRefInput<$PrismaModel>
-    gte?: number | IntFieldRefInput<$PrismaModel>
-    not?: NestedIntNullableWithAggregatesFilter<$PrismaModel> | number | null
-    _count?: NestedIntNullableFilter<$PrismaModel>
-    _avg?: NestedFloatNullableFilter<$PrismaModel>
-    _sum?: NestedIntNullableFilter<$PrismaModel>
-    _min?: NestedIntNullableFilter<$PrismaModel>
-    _max?: NestedIntNullableFilter<$PrismaModel>
   }
   export type JsonFilter<$PrismaModel = never> =
     | PatchUndefined<
@@ -54609,11 +56033,6 @@ export namespace Prisma {
     in?: $Enums.DraftStatus[] | ListEnumDraftStatusFieldRefInput<$PrismaModel>
     notIn?: $Enums.DraftStatus[] | ListEnumDraftStatusFieldRefInput<$PrismaModel>
     not?: NestedEnumDraftStatusFilter<$PrismaModel> | $Enums.DraftStatus
-  }
-
-  export type EmployeeScalarRelationFilter = {
-    is?: EmployeeWhereInput
-    isNot?: EmployeeWhereInput
   }
 
   export type ProfileDataNullableScalarRelationFilter = {
@@ -56889,6 +58308,13 @@ export namespace Prisma {
     connect?: ProfileDraftWhereUniqueInput | ProfileDraftWhereUniqueInput[]
   }
 
+  export type EmployeeSkillCreateNestedManyWithoutEmployeeInput = {
+    create?: XOR<EmployeeSkillCreateWithoutEmployeeInput, EmployeeSkillUncheckedCreateWithoutEmployeeInput> | EmployeeSkillCreateWithoutEmployeeInput[] | EmployeeSkillUncheckedCreateWithoutEmployeeInput[]
+    connectOrCreate?: EmployeeSkillCreateOrConnectWithoutEmployeeInput | EmployeeSkillCreateOrConnectWithoutEmployeeInput[]
+    createMany?: EmployeeSkillCreateManyEmployeeInputEnvelope
+    connect?: EmployeeSkillWhereUniqueInput | EmployeeSkillWhereUniqueInput[]
+  }
+
   export type ProfileDataUncheckedCreateNestedManyWithoutEmployeeInput = {
     create?: XOR<ProfileDataCreateWithoutEmployeeInput, ProfileDataUncheckedCreateWithoutEmployeeInput> | ProfileDataCreateWithoutEmployeeInput[] | ProfileDataUncheckedCreateWithoutEmployeeInput[]
     connectOrCreate?: ProfileDataCreateOrConnectWithoutEmployeeInput | ProfileDataCreateOrConnectWithoutEmployeeInput[]
@@ -56901,6 +58327,13 @@ export namespace Prisma {
     connectOrCreate?: ProfileDraftCreateOrConnectWithoutEmployeeInput | ProfileDraftCreateOrConnectWithoutEmployeeInput[]
     createMany?: ProfileDraftCreateManyEmployeeInputEnvelope
     connect?: ProfileDraftWhereUniqueInput | ProfileDraftWhereUniqueInput[]
+  }
+
+  export type EmployeeSkillUncheckedCreateNestedManyWithoutEmployeeInput = {
+    create?: XOR<EmployeeSkillCreateWithoutEmployeeInput, EmployeeSkillUncheckedCreateWithoutEmployeeInput> | EmployeeSkillCreateWithoutEmployeeInput[] | EmployeeSkillUncheckedCreateWithoutEmployeeInput[]
+    connectOrCreate?: EmployeeSkillCreateOrConnectWithoutEmployeeInput | EmployeeSkillCreateOrConnectWithoutEmployeeInput[]
+    createMany?: EmployeeSkillCreateManyEmployeeInputEnvelope
+    connect?: EmployeeSkillWhereUniqueInput | EmployeeSkillWhereUniqueInput[]
   }
 
   export type OrganizationUpdateOneRequiredWithoutEmployeesNestedInput = {
@@ -56949,6 +58382,20 @@ export namespace Prisma {
     deleteMany?: ProfileDraftScalarWhereInput | ProfileDraftScalarWhereInput[]
   }
 
+  export type EmployeeSkillUpdateManyWithoutEmployeeNestedInput = {
+    create?: XOR<EmployeeSkillCreateWithoutEmployeeInput, EmployeeSkillUncheckedCreateWithoutEmployeeInput> | EmployeeSkillCreateWithoutEmployeeInput[] | EmployeeSkillUncheckedCreateWithoutEmployeeInput[]
+    connectOrCreate?: EmployeeSkillCreateOrConnectWithoutEmployeeInput | EmployeeSkillCreateOrConnectWithoutEmployeeInput[]
+    upsert?: EmployeeSkillUpsertWithWhereUniqueWithoutEmployeeInput | EmployeeSkillUpsertWithWhereUniqueWithoutEmployeeInput[]
+    createMany?: EmployeeSkillCreateManyEmployeeInputEnvelope
+    set?: EmployeeSkillWhereUniqueInput | EmployeeSkillWhereUniqueInput[]
+    disconnect?: EmployeeSkillWhereUniqueInput | EmployeeSkillWhereUniqueInput[]
+    delete?: EmployeeSkillWhereUniqueInput | EmployeeSkillWhereUniqueInput[]
+    connect?: EmployeeSkillWhereUniqueInput | EmployeeSkillWhereUniqueInput[]
+    update?: EmployeeSkillUpdateWithWhereUniqueWithoutEmployeeInput | EmployeeSkillUpdateWithWhereUniqueWithoutEmployeeInput[]
+    updateMany?: EmployeeSkillUpdateManyWithWhereWithoutEmployeeInput | EmployeeSkillUpdateManyWithWhereWithoutEmployeeInput[]
+    deleteMany?: EmployeeSkillScalarWhereInput | EmployeeSkillScalarWhereInput[]
+  }
+
   export type ProfileDataUncheckedUpdateManyWithoutEmployeeNestedInput = {
     create?: XOR<ProfileDataCreateWithoutEmployeeInput, ProfileDataUncheckedCreateWithoutEmployeeInput> | ProfileDataCreateWithoutEmployeeInput[] | ProfileDataUncheckedCreateWithoutEmployeeInput[]
     connectOrCreate?: ProfileDataCreateOrConnectWithoutEmployeeInput | ProfileDataCreateOrConnectWithoutEmployeeInput[]
@@ -56975,6 +58422,42 @@ export namespace Prisma {
     update?: ProfileDraftUpdateWithWhereUniqueWithoutEmployeeInput | ProfileDraftUpdateWithWhereUniqueWithoutEmployeeInput[]
     updateMany?: ProfileDraftUpdateManyWithWhereWithoutEmployeeInput | ProfileDraftUpdateManyWithWhereWithoutEmployeeInput[]
     deleteMany?: ProfileDraftScalarWhereInput | ProfileDraftScalarWhereInput[]
+  }
+
+  export type EmployeeSkillUncheckedUpdateManyWithoutEmployeeNestedInput = {
+    create?: XOR<EmployeeSkillCreateWithoutEmployeeInput, EmployeeSkillUncheckedCreateWithoutEmployeeInput> | EmployeeSkillCreateWithoutEmployeeInput[] | EmployeeSkillUncheckedCreateWithoutEmployeeInput[]
+    connectOrCreate?: EmployeeSkillCreateOrConnectWithoutEmployeeInput | EmployeeSkillCreateOrConnectWithoutEmployeeInput[]
+    upsert?: EmployeeSkillUpsertWithWhereUniqueWithoutEmployeeInput | EmployeeSkillUpsertWithWhereUniqueWithoutEmployeeInput[]
+    createMany?: EmployeeSkillCreateManyEmployeeInputEnvelope
+    set?: EmployeeSkillWhereUniqueInput | EmployeeSkillWhereUniqueInput[]
+    disconnect?: EmployeeSkillWhereUniqueInput | EmployeeSkillWhereUniqueInput[]
+    delete?: EmployeeSkillWhereUniqueInput | EmployeeSkillWhereUniqueInput[]
+    connect?: EmployeeSkillWhereUniqueInput | EmployeeSkillWhereUniqueInput[]
+    update?: EmployeeSkillUpdateWithWhereUniqueWithoutEmployeeInput | EmployeeSkillUpdateWithWhereUniqueWithoutEmployeeInput[]
+    updateMany?: EmployeeSkillUpdateManyWithWhereWithoutEmployeeInput | EmployeeSkillUpdateManyWithWhereWithoutEmployeeInput[]
+    deleteMany?: EmployeeSkillScalarWhereInput | EmployeeSkillScalarWhereInput[]
+  }
+
+  export type EmployeeCreateNestedOneWithoutSkillsInput = {
+    create?: XOR<EmployeeCreateWithoutSkillsInput, EmployeeUncheckedCreateWithoutSkillsInput>
+    connectOrCreate?: EmployeeCreateOrConnectWithoutSkillsInput
+    connect?: EmployeeWhereUniqueInput
+  }
+
+  export type NullableIntFieldUpdateOperationsInput = {
+    set?: number | null
+    increment?: number
+    decrement?: number
+    multiply?: number
+    divide?: number
+  }
+
+  export type EmployeeUpdateOneRequiredWithoutSkillsNestedInput = {
+    create?: XOR<EmployeeCreateWithoutSkillsInput, EmployeeUncheckedCreateWithoutSkillsInput>
+    connectOrCreate?: EmployeeCreateOrConnectWithoutSkillsInput
+    upsert?: EmployeeUpsertWithoutSkillsInput
+    connect?: EmployeeWhereUniqueInput
+    update?: XOR<XOR<EmployeeUpdateToOneWithWhereWithoutSkillsInput, EmployeeUpdateWithoutSkillsInput>, EmployeeUncheckedUpdateWithoutSkillsInput>
   }
 
   export type UserCreateNestedOneWithoutManagerInput = {
@@ -57045,14 +58528,6 @@ export namespace Prisma {
     connectOrCreate?: SkillInGroupCreateOrConnectWithoutSkillInput | SkillInGroupCreateOrConnectWithoutSkillInput[]
     createMany?: SkillInGroupCreateManySkillInputEnvelope
     connect?: SkillInGroupWhereUniqueInput | SkillInGroupWhereUniqueInput[]
-  }
-
-  export type NullableIntFieldUpdateOperationsInput = {
-    set?: number | null
-    increment?: number
-    decrement?: number
-    multiply?: number
-    divide?: number
   }
 
   export type UserUpdateOneRequiredWithoutSkillsNestedInput = {
@@ -58587,6 +60062,33 @@ export namespace Prisma {
     _max?: NestedBoolFilter<$PrismaModel>
   }
 
+  export type NestedIntNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel> | null
+    in?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntNullableWithAggregatesFilter<$PrismaModel> | number | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _avg?: NestedFloatNullableFilter<$PrismaModel>
+    _sum?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedIntNullableFilter<$PrismaModel>
+    _max?: NestedIntNullableFilter<$PrismaModel>
+  }
+
+  export type NestedFloatNullableFilter<$PrismaModel = never> = {
+    equals?: number | FloatFieldRefInput<$PrismaModel> | null
+    in?: number[] | ListFloatFieldRefInput<$PrismaModel> | null
+    notIn?: number[] | ListFloatFieldRefInput<$PrismaModel> | null
+    lt?: number | FloatFieldRefInput<$PrismaModel>
+    lte?: number | FloatFieldRefInput<$PrismaModel>
+    gt?: number | FloatFieldRefInput<$PrismaModel>
+    gte?: number | FloatFieldRefInput<$PrismaModel>
+    not?: NestedFloatNullableFilter<$PrismaModel> | number | null
+  }
+
   export type NestedEnumManagerRoleFilter<$PrismaModel = never> = {
     equals?: $Enums.ManagerRole | EnumManagerRoleFieldRefInput<$PrismaModel>
     in?: $Enums.ManagerRole[] | ListEnumManagerRoleFieldRefInput<$PrismaModel>
@@ -58615,33 +60117,6 @@ export namespace Prisma {
     _count?: NestedIntNullableFilter<$PrismaModel>
     _min?: NestedBoolNullableFilter<$PrismaModel>
     _max?: NestedBoolNullableFilter<$PrismaModel>
-  }
-
-  export type NestedIntNullableWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: number | IntFieldRefInput<$PrismaModel> | null
-    in?: number[] | ListIntFieldRefInput<$PrismaModel> | null
-    notIn?: number[] | ListIntFieldRefInput<$PrismaModel> | null
-    lt?: number | IntFieldRefInput<$PrismaModel>
-    lte?: number | IntFieldRefInput<$PrismaModel>
-    gt?: number | IntFieldRefInput<$PrismaModel>
-    gte?: number | IntFieldRefInput<$PrismaModel>
-    not?: NestedIntNullableWithAggregatesFilter<$PrismaModel> | number | null
-    _count?: NestedIntNullableFilter<$PrismaModel>
-    _avg?: NestedFloatNullableFilter<$PrismaModel>
-    _sum?: NestedIntNullableFilter<$PrismaModel>
-    _min?: NestedIntNullableFilter<$PrismaModel>
-    _max?: NestedIntNullableFilter<$PrismaModel>
-  }
-
-  export type NestedFloatNullableFilter<$PrismaModel = never> = {
-    equals?: number | FloatFieldRefInput<$PrismaModel> | null
-    in?: number[] | ListFloatFieldRefInput<$PrismaModel> | null
-    notIn?: number[] | ListFloatFieldRefInput<$PrismaModel> | null
-    lt?: number | FloatFieldRefInput<$PrismaModel>
-    lte?: number | FloatFieldRefInput<$PrismaModel>
-    gt?: number | FloatFieldRefInput<$PrismaModel>
-    gte?: number | FloatFieldRefInput<$PrismaModel>
-    not?: NestedFloatNullableFilter<$PrismaModel> | number | null
   }
   export type NestedJsonFilter<$PrismaModel = never> =
     | PatchUndefined<
@@ -58988,6 +60463,7 @@ export namespace Prisma {
     organization: OrganizationCreateNestedOneWithoutEmployeesInput
     profileData?: ProfileDataCreateNestedManyWithoutEmployeeInput
     drafts?: ProfileDraftCreateNestedManyWithoutEmployeeInput
+    skills?: EmployeeSkillCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutUserInput = {
@@ -58998,6 +60474,7 @@ export namespace Prisma {
     createdAt?: Date | string
     profileData?: ProfileDataUncheckedCreateNestedManyWithoutEmployeeInput
     drafts?: ProfileDraftUncheckedCreateNestedManyWithoutEmployeeInput
+    skills?: EmployeeSkillUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutUserInput = {
@@ -59536,6 +61013,7 @@ export namespace Prisma {
     organization?: OrganizationUpdateOneRequiredWithoutEmployeesNestedInput
     profileData?: ProfileDataUpdateManyWithoutEmployeeNestedInput
     drafts?: ProfileDraftUpdateManyWithoutEmployeeNestedInput
+    skills?: EmployeeSkillUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutUserInput = {
@@ -59546,6 +61024,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     profileData?: ProfileDataUncheckedUpdateManyWithoutEmployeeNestedInput
     drafts?: ProfileDraftUncheckedUpdateManyWithoutEmployeeNestedInput
+    skills?: EmployeeSkillUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type OrganizationManagerUpsertWithoutUserInput = {
@@ -60234,6 +61713,7 @@ export namespace Prisma {
     user?: UserCreateNestedOneWithoutEmployeeInput
     profileData?: ProfileDataCreateNestedManyWithoutEmployeeInput
     drafts?: ProfileDraftCreateNestedManyWithoutEmployeeInput
+    skills?: EmployeeSkillCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutOrganizationInput = {
@@ -60244,6 +61724,7 @@ export namespace Prisma {
     createdAt?: Date | string
     profileData?: ProfileDataUncheckedCreateNestedManyWithoutEmployeeInput
     drafts?: ProfileDraftUncheckedCreateNestedManyWithoutEmployeeInput
+    skills?: EmployeeSkillUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutOrganizationInput = {
@@ -61149,6 +62630,30 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type EmployeeSkillCreateWithoutEmployeeInput = {
+    key: string
+    name: string
+    level?: number | null
+    proposedLevel?: number | null
+  }
+
+  export type EmployeeSkillUncheckedCreateWithoutEmployeeInput = {
+    key: string
+    name: string
+    level?: number | null
+    proposedLevel?: number | null
+  }
+
+  export type EmployeeSkillCreateOrConnectWithoutEmployeeInput = {
+    where: EmployeeSkillWhereUniqueInput
+    create: XOR<EmployeeSkillCreateWithoutEmployeeInput, EmployeeSkillUncheckedCreateWithoutEmployeeInput>
+  }
+
+  export type EmployeeSkillCreateManyEmployeeInputEnvelope = {
+    data: EmployeeSkillCreateManyEmployeeInput | EmployeeSkillCreateManyEmployeeInput[]
+    skipDuplicates?: boolean
+  }
+
   export type OrganizationUpsertWithoutEmployeesInput = {
     update: XOR<OrganizationUpdateWithoutEmployeesInput, OrganizationUncheckedUpdateWithoutEmployeesInput>
     create: XOR<OrganizationCreateWithoutEmployeesInput, OrganizationUncheckedCreateWithoutEmployeesInput>
@@ -61281,6 +62786,93 @@ export namespace Prisma {
   export type ProfileDraftUpdateManyWithWhereWithoutEmployeeInput = {
     where: ProfileDraftScalarWhereInput
     data: XOR<ProfileDraftUpdateManyMutationInput, ProfileDraftUncheckedUpdateManyWithoutEmployeeInput>
+  }
+
+  export type EmployeeSkillUpsertWithWhereUniqueWithoutEmployeeInput = {
+    where: EmployeeSkillWhereUniqueInput
+    update: XOR<EmployeeSkillUpdateWithoutEmployeeInput, EmployeeSkillUncheckedUpdateWithoutEmployeeInput>
+    create: XOR<EmployeeSkillCreateWithoutEmployeeInput, EmployeeSkillUncheckedCreateWithoutEmployeeInput>
+  }
+
+  export type EmployeeSkillUpdateWithWhereUniqueWithoutEmployeeInput = {
+    where: EmployeeSkillWhereUniqueInput
+    data: XOR<EmployeeSkillUpdateWithoutEmployeeInput, EmployeeSkillUncheckedUpdateWithoutEmployeeInput>
+  }
+
+  export type EmployeeSkillUpdateManyWithWhereWithoutEmployeeInput = {
+    where: EmployeeSkillScalarWhereInput
+    data: XOR<EmployeeSkillUpdateManyMutationInput, EmployeeSkillUncheckedUpdateManyWithoutEmployeeInput>
+  }
+
+  export type EmployeeSkillScalarWhereInput = {
+    AND?: EmployeeSkillScalarWhereInput | EmployeeSkillScalarWhereInput[]
+    OR?: EmployeeSkillScalarWhereInput[]
+    NOT?: EmployeeSkillScalarWhereInput | EmployeeSkillScalarWhereInput[]
+    employeeId?: StringFilter<"EmployeeSkill"> | string
+    key?: StringFilter<"EmployeeSkill"> | string
+    name?: StringFilter<"EmployeeSkill"> | string
+    level?: IntNullableFilter<"EmployeeSkill"> | number | null
+    proposedLevel?: IntNullableFilter<"EmployeeSkill"> | number | null
+  }
+
+  export type EmployeeCreateWithoutSkillsInput = {
+    id?: string
+    fullName: string
+    email?: string | null
+    createdAt?: Date | string
+    organization: OrganizationCreateNestedOneWithoutEmployeesInput
+    user?: UserCreateNestedOneWithoutEmployeeInput
+    profileData?: ProfileDataCreateNestedManyWithoutEmployeeInput
+    drafts?: ProfileDraftCreateNestedManyWithoutEmployeeInput
+  }
+
+  export type EmployeeUncheckedCreateWithoutSkillsInput = {
+    id?: string
+    organizationId: string
+    fullName: string
+    email?: string | null
+    userId?: string | null
+    createdAt?: Date | string
+    profileData?: ProfileDataUncheckedCreateNestedManyWithoutEmployeeInput
+    drafts?: ProfileDraftUncheckedCreateNestedManyWithoutEmployeeInput
+  }
+
+  export type EmployeeCreateOrConnectWithoutSkillsInput = {
+    where: EmployeeWhereUniqueInput
+    create: XOR<EmployeeCreateWithoutSkillsInput, EmployeeUncheckedCreateWithoutSkillsInput>
+  }
+
+  export type EmployeeUpsertWithoutSkillsInput = {
+    update: XOR<EmployeeUpdateWithoutSkillsInput, EmployeeUncheckedUpdateWithoutSkillsInput>
+    create: XOR<EmployeeCreateWithoutSkillsInput, EmployeeUncheckedCreateWithoutSkillsInput>
+    where?: EmployeeWhereInput
+  }
+
+  export type EmployeeUpdateToOneWithWhereWithoutSkillsInput = {
+    where?: EmployeeWhereInput
+    data: XOR<EmployeeUpdateWithoutSkillsInput, EmployeeUncheckedUpdateWithoutSkillsInput>
+  }
+
+  export type EmployeeUpdateWithoutSkillsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    fullName?: StringFieldUpdateOperationsInput | string
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    organization?: OrganizationUpdateOneRequiredWithoutEmployeesNestedInput
+    user?: UserUpdateOneWithoutEmployeeNestedInput
+    profileData?: ProfileDataUpdateManyWithoutEmployeeNestedInput
+    drafts?: ProfileDraftUpdateManyWithoutEmployeeNestedInput
+  }
+
+  export type EmployeeUncheckedUpdateWithoutSkillsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    organizationId?: StringFieldUpdateOperationsInput | string
+    fullName?: StringFieldUpdateOperationsInput | string
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    profileData?: ProfileDataUncheckedUpdateManyWithoutEmployeeNestedInput
+    drafts?: ProfileDraftUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type UserCreateWithoutManagerInput = {
@@ -62178,6 +63770,7 @@ export namespace Prisma {
     organization: OrganizationCreateNestedOneWithoutEmployeesInput
     user?: UserCreateNestedOneWithoutEmployeeInput
     drafts?: ProfileDraftCreateNestedManyWithoutEmployeeInput
+    skills?: EmployeeSkillCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutProfileDataInput = {
@@ -62188,6 +63781,7 @@ export namespace Prisma {
     userId?: string | null
     createdAt?: Date | string
     drafts?: ProfileDraftUncheckedCreateNestedManyWithoutEmployeeInput
+    skills?: EmployeeSkillUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutProfileDataInput = {
@@ -62607,6 +64201,7 @@ export namespace Prisma {
     organization?: OrganizationUpdateOneRequiredWithoutEmployeesNestedInput
     user?: UserUpdateOneWithoutEmployeeNestedInput
     drafts?: ProfileDraftUpdateManyWithoutEmployeeNestedInput
+    skills?: EmployeeSkillUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutProfileDataInput = {
@@ -62617,6 +64212,7 @@ export namespace Prisma {
     userId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     drafts?: ProfileDraftUncheckedUpdateManyWithoutEmployeeNestedInput
+    skills?: EmployeeSkillUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type ResumeLinkUpsertWithWhereUniqueWithoutProfileDataInput = {
@@ -63042,6 +64638,7 @@ export namespace Prisma {
     organization: OrganizationCreateNestedOneWithoutEmployeesInput
     user?: UserCreateNestedOneWithoutEmployeeInput
     profileData?: ProfileDataCreateNestedManyWithoutEmployeeInput
+    skills?: EmployeeSkillCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeUncheckedCreateWithoutDraftsInput = {
@@ -63052,6 +64649,7 @@ export namespace Prisma {
     userId?: string | null
     createdAt?: Date | string
     profileData?: ProfileDataUncheckedCreateNestedManyWithoutEmployeeInput
+    skills?: EmployeeSkillUncheckedCreateNestedManyWithoutEmployeeInput
   }
 
   export type EmployeeCreateOrConnectWithoutDraftsInput = {
@@ -63202,6 +64800,7 @@ export namespace Prisma {
     organization?: OrganizationUpdateOneRequiredWithoutEmployeesNestedInput
     user?: UserUpdateOneWithoutEmployeeNestedInput
     profileData?: ProfileDataUpdateManyWithoutEmployeeNestedInput
+    skills?: EmployeeSkillUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutDraftsInput = {
@@ -63212,6 +64811,7 @@ export namespace Prisma {
     userId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     profileData?: ProfileDataUncheckedUpdateManyWithoutEmployeeNestedInput
+    skills?: EmployeeSkillUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type ProfileDataUpsertWithoutBasedDraftsInput = {
@@ -66702,6 +68302,7 @@ export namespace Prisma {
     user?: UserUpdateOneWithoutEmployeeNestedInput
     profileData?: ProfileDataUpdateManyWithoutEmployeeNestedInput
     drafts?: ProfileDraftUpdateManyWithoutEmployeeNestedInput
+    skills?: EmployeeSkillUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateWithoutOrganizationInput = {
@@ -66712,6 +68313,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     profileData?: ProfileDataUncheckedUpdateManyWithoutEmployeeNestedInput
     drafts?: ProfileDraftUncheckedUpdateManyWithoutEmployeeNestedInput
+    skills?: EmployeeSkillUncheckedUpdateManyWithoutEmployeeNestedInput
   }
 
   export type EmployeeUncheckedUpdateManyWithoutOrganizationInput = {
@@ -67064,6 +68666,13 @@ export namespace Prisma {
     updatedAt?: Date | string
   }
 
+  export type EmployeeSkillCreateManyEmployeeInput = {
+    key: string
+    name: string
+    level?: number | null
+    proposedLevel?: number | null
+  }
+
   export type ProfileDataUpdateWithoutEmployeeInput = {
     id?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
@@ -67171,6 +68780,27 @@ export namespace Prisma {
     sentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type EmployeeSkillUpdateWithoutEmployeeInput = {
+    key?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    level?: NullableIntFieldUpdateOperationsInput | number | null
+    proposedLevel?: NullableIntFieldUpdateOperationsInput | number | null
+  }
+
+  export type EmployeeSkillUncheckedUpdateWithoutEmployeeInput = {
+    key?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    level?: NullableIntFieldUpdateOperationsInput | number | null
+    proposedLevel?: NullableIntFieldUpdateOperationsInput | number | null
+  }
+
+  export type EmployeeSkillUncheckedUpdateManyWithoutEmployeeInput = {
+    key?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    level?: NullableIntFieldUpdateOperationsInput | number | null
+    proposedLevel?: NullableIntFieldUpdateOperationsInput | number | null
   }
 
   export type SkillInGroupCreateManySkillInput = {

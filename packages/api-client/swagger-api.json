@@ -5653,6 +5653,208 @@
         ]
       }
     },
+    "/api/company/my-skills": {
+      "get": {
+        "description": "Those the profiles shared with them name, and their proposals.",
+        "operationId": "EmployeeSkillsController_findOwn",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmployeeSkillsDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The user is no employee"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The skills of the user as an employee",
+        "tags": [
+          "employee-skills"
+        ]
+      },
+      "put": {
+        "description": "It counts once a manager has approved it.",
+        "operationId": "EmployeeSkillsController_propose",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProposeSkillDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmployeeSkillsDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "No profile of theirs names it"
+          },
+          "403": {
+            "description": "The user is no employee"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Propose a level of a skill, or take the proposal back",
+        "tags": [
+          "employee-skills"
+        ]
+      }
+    },
+    "/api/company/skill-proposals": {
+      "get": {
+        "operationId": "EmployeeSkillsController_proposals",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SkillProposalsDto"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The user manages no company"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Employees whose levels wait for a manager",
+        "tags": [
+          "employee-skills"
+        ]
+      }
+    },
+    "/api/company/employees/{id}/skills": {
+      "get": {
+        "operationId": "EmployeeSkillsController_find",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmployeeSkillsDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The user manages no company"
+          },
+          "404": {
+            "description": "No such employee"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "The skills of an employee with their levels",
+        "tags": [
+          "employee-skills"
+        ]
+      },
+      "put": {
+        "description": "Also decides on the level the employee proposes. No resume, link or offer shows it.",
+        "operationId": "EmployeeSkillsController_set",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetEmployeeSkillDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmployeeSkillsDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The user manages no company"
+          },
+          "404": {
+            "description": "No such employee"
+          },
+          "409": {
+            "description": "The proposal is another one by now (`SKILL_CHANGED`)"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Set the level of one skill, or take it away",
+        "tags": [
+          "employee-skills"
+        ]
+      }
+    },
     "/api/experience": {
       "get": {
         "operationId": "ExperienceController_find",
@@ -11940,6 +12142,124 @@
             "description": "Null takes the level away"
           }
         }
+      },
+      "EmployeeSkillDto": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "description": "The same for every spelling of one technology",
+            "example": "react"
+          },
+          "name": {
+            "type": "string",
+            "example": "React"
+          },
+          "level": {
+            "type": "integer",
+            "nullable": true,
+            "minimum": 1,
+            "maximum": 5,
+            "description": "Null while no manager has set or approved one"
+          },
+          "proposedLevel": {
+            "type": "integer",
+            "nullable": true,
+            "minimum": 1,
+            "maximum": 5,
+            "description": "What the employee proposes, until a manager decides"
+          }
+        },
+        "required": [
+          "key",
+          "name",
+          "level",
+          "proposedLevel"
+        ]
+      },
+      "EmployeeSkillsDto": {
+        "type": "object",
+        "properties": {
+          "skills": {
+            "description": "What the profiles name and what has a level, by name",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EmployeeSkillDto"
+            }
+          }
+        },
+        "required": [
+          "skills"
+        ]
+      },
+      "ProposeSkillDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "React",
+            "maxLength": 100,
+            "description": "In any usual spelling"
+          },
+          "level": {
+            "type": "integer",
+            "nullable": true,
+            "minimum": 1,
+            "maximum": 5,
+            "description": "Null takes the proposal back"
+          }
+        },
+        "required": [
+          "name",
+          "level"
+        ]
+      },
+      "SkillProposalsDto": {
+        "type": "object",
+        "properties": {
+          "employeeId": {
+            "type": "string"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer",
+            "description": "Levels that wait"
+          }
+        },
+        "required": [
+          "employeeId",
+          "fullName",
+          "count"
+        ]
+      },
+      "SetEmployeeSkillDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "React",
+            "maxLength": 100,
+            "description": "In any usual spelling"
+          },
+          "level": {
+            "type": "integer",
+            "nullable": true,
+            "minimum": 1,
+            "maximum": 5,
+            "description": "Null takes the level away; without it the level stays, as when a proposal is refused"
+          },
+          "proposedLevel": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5,
+            "description": "The proposal this decides on, as the manager has seen it"
+          }
+        },
+        "required": [
+          "name"
+        ]
       },
       "ExperienceContentDto": {
         "type": "object",

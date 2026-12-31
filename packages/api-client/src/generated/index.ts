@@ -8,6 +8,7 @@ export { ClientErrorsService } from './services/ClientErrorsService';
 export { CompanyService } from './services/CompanyService';
 export { CompanyLookService } from './services/CompanyLookService';
 export { CompanyResumesService } from './services/CompanyResumesService';
+export { EmployeeSkillsService } from './services/EmployeeSkillsService';
 export { EmployeesService } from './services/EmployeesService';
 export { ExperienceService } from './services/ExperienceService';
 export { HealthService } from './services/HealthService';

@@ -174,6 +174,14 @@ exports.Prisma.EmployeeScalarFieldEnum = {
   createdAt: 'createdAt'
 };
 
+exports.Prisma.EmployeeSkillScalarFieldEnum = {
+  employeeId: 'employeeId',
+  key: 'key',
+  name: 'name',
+  level: 'level',
+  proposedLevel: 'proposedLevel'
+};
+
 exports.Prisma.OrganizationManagerScalarFieldEnum = {
   userId: 'userId',
   organizationId: 'organizationId',
@@ -685,6 +693,7 @@ exports.Prisma.ModelName = {
   OrganizationBrand: 'OrganizationBrand',
   ClientName: 'ClientName',
   Employee: 'Employee',
+  EmployeeSkill: 'EmployeeSkill',
   OrganizationManager: 'OrganizationManager',
   UserPreferences: 'UserPreferences',
   PersonSkill: 'PersonSkill',
