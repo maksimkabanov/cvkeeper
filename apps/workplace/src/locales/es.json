@@ -1775,6 +1775,17 @@
       "text": "Tus enlaces no se abren para nadie y no puedes crear otros."
     },
     "address": "Dirección",
+    "name": {
+      "label": "Nombre en la dirección",
+      "hint": "Si quieres, pon un nombre al enlace en cualquier idioma. Una dirección así se puede adivinar, a diferencia de la que lleva un código aleatorio, que también seguirá funcionando.",
+      "anonymousHint": "Si quieres, pon un nombre al enlace en cualquier idioma, pero no indiques de quién es el currículum. Una dirección así se puede adivinar, a diferencia de la que lleva un código aleatorio, que también seguirá funcionando.",
+      "example": "Desarrollador backend",
+      "save": "Guardar el nombre",
+      "address": "La nueva dirección: {address}",
+      "stops": "La dirección con el nombre «{name}» dejará de funcionar.",
+      "taken": "Otro enlace ya tiene este nombre. Elige otro.",
+      "unusable": "Usa al menos una letra o cifra que se pueda escribir en alfabeto latino."
+    },
     "copy": "Copiar",
     "copied": "Copiado",
     "open": "Abrir",

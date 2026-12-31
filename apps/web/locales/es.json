@@ -1098,7 +1098,7 @@
       {
         "title": "Currículums que compartes mediante un enlace",
         "paragraphs": [
-          "Cuando compartes un currículum mediante un enlace, guardamos quién puede abrirlo y qué has decidido ocultar. Los lectores ven el perfil tal como lo guardaste por última vez. Cualquiera que tenga el enlace puede leer el currículum sin cuenta, o solo los usuarios que hayan iniciado sesión, si así lo eliges. Tu teléfono y tus referencias están ocultos salvo que decidas mostrarlos.",
+          "Cuando compartes un currículum mediante un enlace, guardamos quién puede abrirlo y qué has decidido ocultar. Puedes poner un nombre al enlace: su dirección contendrá entonces ese nombre y el tuyo, o el de tu empresa, y se podrá adivinar. Los lectores ven el perfil tal como lo guardaste por última vez. Cualquiera que tenga el enlace puede leer el currículum sin cuenta, o solo los usuarios que hayan iniciado sesión, si así lo eliges. Tu teléfono y tus referencias están ocultos salvo que decidas mostrarlos.",
           "El enlace funciona hasta que lo cierres o elimines el perfil o tu cuenta. Entonces deja de funcionar al momento, pero no podemos recuperar lo que un lector ya haya guardado. La página creada a partir del perfil puede permanecer en la memoria de nuestro servidor hasta cinco minutos más, sin que ningún lector pueda abrirla. Si cualquiera puede abrir el enlace, la aplicación de mensajería o red social donde se envíe muestra una vista previa: el nombre, el puesto, el comienzo del resumen, las habilidades, la ubicación y, si no está oculta, la foto. Ese servicio puede conservar su copia después de cerrar el enlace. Pedimos a los buscadores que no muestren los currículums compartidos."
         ],
         "items": []
@@ -1181,7 +1181,8 @@
         "items": [
           "Las copias de seguridad, donde los datos eliminados permanecen hasta 6 meses, hasta que caducan. Solo las usamos para recuperarnos de un fallo.",
           "El identificador técnico de la cuenta eliminada, sin tu nombre ni tu correo, para que no se vuelva a crear y se elimine de nuevo si restauramos una copia. Con él se conservan los contadores de los límites que usaste, por ejemplo cuántos archivos se leyeron este mes o cuántos mensajes se enviaron en el último día, sin su contenido. Si impedimos a la cuenta compartir currículums, esa marca también se conserva y pasa a una cuenta nueva con el mismo correo, reconocida como se describe abajo. El plan que te dimos, si lo hubo, y las invitaciones a un plan que aceptaste también se conservan con él y pasan a una cuenta nueva con el mismo correo.",
-          "Durante 30 días, una huella irreversible de tu correo (un hash con clave secreta, del que no se puede recuperar la dirección). Si vuelves a registrarte con el mismo correo, la nueva cuenta continúa con los límites que gastó la eliminada en lugar de empezarlos de nuevo. No contiene ningún dato de la cuenta antigua."
+          "Durante 30 días, una huella irreversible de tu correo (un hash con clave secreta, del que no se puede recuperar la dirección). Si vuelves a registrarte con el mismo correo, la nueva cuenta continúa con los límites que gastó la eliminada en lugar de empezarlos de nuevo. No contiene ningún dato de la cuenta antigua.",
+          "Sin límite de tiempo, una huella irreversible del nombre que aparece en las direcciones de tus enlaces (un hash con clave secreta, sin relación contigo), para que nadie más reciba esas direcciones."
         ]
       },
       {

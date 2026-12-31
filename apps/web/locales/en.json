@@ -1098,7 +1098,7 @@
       {
         "title": "Resumes you share by a link",
         "paragraphs": [
-          "When you share a resume by a link, we store who may open it and what you chose to hide. Readers see the profile as you last saved it. Everyone who has the link can read the resume without an account, or only signed-in users if you choose so. Your phone number and references are hidden unless you decide to show them.",
+          "When you share a resume by a link, we store who may open it and what you chose to hide. You can give a link a name: its address then holds this name and yours, or that of your company, and can be guessed. Readers see the profile as you last saved it. Everyone who has the link can read the resume without an account, or only signed-in users if you choose so. Your phone number and references are hidden unless you decide to show them.",
           "The link works until you close it or delete the profile or your account. It then stops working at once, but we cannot take back what a reader has already saved. The page made from the profile may stay in the memory of our server for up to five more minutes, where no reader can open it. If anyone may open the link, a messenger or social network where it is sent shows a preview: the name, job title, start of the summary, skills, location and, unless hidden, the photo. That service may keep its copy after the link is closed. We ask search engines not to list shared resumes."
         ],
         "items": []
@@ -1181,7 +1181,8 @@
         "items": [
           "Backups, where deleted data stays for up to 6 months until they expire. We use them only to recover from a failure.",
           "The technical identifier of the deleted account, without your name or email, so that the account is not created again and is deleted again if a backup is restored. With it stay the counters of the limits you used, such as how many files were read this month or messages sent in the last day, without their contents. If we stopped the account from sharing resumes, that mark stays as well, and a new account with the same email, recognized as described below, gets it too. The plan we gave you, if any, and the invitations to a plan you accepted stay with it too, and a new account with the same email gets it.",
-          "For 30 days, a one-way fingerprint of your email (a keyed hash, from which the address cannot be read back). If you sign up again with the same email, the new account goes on with the limits the deleted one used instead of starting them anew. It holds none of the old account’s data."
+          "For 30 days, a one-way fingerprint of your email (a keyed hash, from which the address cannot be read back). If you sign up again with the same email, the new account goes on with the limits the deleted one used instead of starting them anew. It holds none of the old account’s data.",
+          "Without a time limit, a one-way fingerprint of the name in the addresses of your links (a keyed hash, not tied to you), so that nobody else gets these addresses."
         ]
       },
       {
