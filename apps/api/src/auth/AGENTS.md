@@ -1,6 +1,6 @@
 # Accounts, sign-in and plans
 
-The module of `api` that issues tokens; a service of its own until December 2026, so below `auth` is this module and `api` the rest.
+The module of `api` that issues tokens. Below, `auth` is this module and `api` the rest.
 How sign-in works and why is in [`docs/auth.md`](../../../../docs/auth.md); this file holds what a change must not break. Key handling is in the root `AGENTS.md`.
 
 ## Layout
@@ -19,7 +19,6 @@ rest directly, in its own transaction where both change something.
 - What needs a real Postgres (requests at the same moment, transactions that fail) is tested the same way in
   `test/auth/*.e2e-spec.ts`: the database in memory neither locks nor rolls back.
 - Give every test an email of its own: the tests of a file share the database.
-- A service gets a unit spec only for what HTTP cannot show (expiry, limits, failures). Do not test one rule in both.
 
 ## Tokens
 
@@ -33,7 +32,6 @@ rest directly, in its own transaction where both change something.
   Tested in `test/auth/session-end.e2e-spec.ts`.
 - Access tokens have no `aud` claim, and `CommonJwtStrategy` rejects a token that has one: a token for any other purpose, should
   one be needed again, must carry it.
-- "Remember me" is stored with the refresh token and carried over whenever a session is renewed.
 
 ## Accounts
 
@@ -114,7 +112,6 @@ After a dump is restored, `src/delete-accounts-again.ts` deletes again the accou
   generated from `fullApiDocument`. Descriptions of the other routes must not mention an admin either
   (`api-document.http.spec.ts`).
 - The admin sees only accounts that are not deleted, and only what `AdminUserDto` lists.
-- A list for the admin is paged with `admin/paging.ts`.
 - "Reset limits" clears the usage counters of `api` (`Entitlements.reset`) by the account's `limitsId`, not its `id`. The
   limits of `auth` itself (codes, email changes, feedback) guard against abuse and are not reset.
 - Blocking an account from sharing resumes is enforced by `api`; `Account.sharingBlockedAt` here is what the admin sees, written
@@ -122,29 +119,26 @@ After a dump is restored, `src/delete-accounts-again.ts` deletes again the accou
 - `Account.features` holds the rare tools an admin gave the account (`Feature`), as JSON of a profile; an admin has none by the role
   alone. `GET /api/auth/me` names them for the workplace. They only decide what it shows: what must be refused to the
   others needs a check in the service that holds the data.
-- `admin/steps` counts how far people get: the accounts made in a day or week and how many of them took each step since. It
-  records nothing about a person for it, and `src/product-steps` answers with totals alone. What the databases do not keep is not seen, such as a
-  deleted profile or a return after which nothing was changed and the session has ended: say so on the page. Unconfirmed accounts are
-  deleted after a week, so the cleanup keeps their number (`UnconfirmedAccounts`).
+- `admin/steps` counts how far people get, with totals alone: it records nothing about a person for it. What the
+  database does not keep is not seen, such as a deleted profile: say so on the page.
 
 ## Plans
 
 - `AccountPlansService` is the only place that changes who has which plan, always after `lockPlans`, so that the changes
   of one account wait for each other. `Entitlements` reads the same table and enforces the limits: a change holds at once.
-- A company has the `limitsId` of its owner, so its plans (`COMPANY_PLANS` of `plans.ts`) and those the owner had alone stand side by
-  side there. A change touches one kind only (`planCodes`), and `heldPlans` reads the kind that fits. `assertPlanFits` refuses
-  (409) a plan of the other kind; only the owner gets one for the company. An invitation is the exception: a person without a
-  company accepts a plan of one too, unless companies are off (`companiesEnabled`), as the plan lets them make it. The admin
-  sees such a plan and can take it away; no link for a company is made while companies are off.
+- A company has the `limitsId` of its owner, so its plans and those the owner had alone stand side by side there. A
+  change touches one kind only (`planCodes`), and `assertPlanFits` refuses (409) a plan of the
+  other kind; only the owner gets one for the company. An
+  invitation is the exception: a person without a company accepts a plan of one too, unless companies are off, as the
+  plan lets them make it.
 - Anyone of a company may ask for a plan of it (`PlanRequest`), at the price without VAT; only its owner gets one.
 - Who has a company says `companyMembershipsOf`: ask it in the transaction that gives the plan.
 - An account has at most one row of each plan, by `limitsId`. The best one that has not ended counts, and the next takes
   over at its end, so ending a plan needs no job. What the admin sets replaces all of them.
-- An invitation (`PlanInvitationsService`) only adds: `extend` starts its time after this plan and every better one, and
-  moves what was left of a lower one behind it, so nothing gets shorter or lower. The row of the invitation is written last,
+- An invitation (`PlanInvitationsService`) only adds time, so nothing gets shorter or lower. Its row is written last,
   as everyone who accepts waits for it. A person is known by `limitsId`, so `PlanInvitationUse` outlives the account.
-- A plan given or extended is a new row of `AccountPlan` with an empty `seenAt`: `GET /api/auth/me` names it in `newPlans`
-  until the person closes the window about it (`seen-plan`). A change that must not be announced keeps the row.
+- A plan given or extended is a new row of `AccountPlan` with an empty `seenAt`, which the person is told of once. A
+  change that must not be announced keeps the row.
 - Prices are in `plans/plans.ts` only; the workplace reads them from `GET /api/auth/plan-requests`. The site's FAQ
   repeats them with what the plans promise (`plans` of the workplace's texts): change all of them together, in every
   language.
@@ -199,7 +193,6 @@ After a dump is restored, `src/delete-accounts-again.ts` deletes again the accou
 - Mail programs find the code for autofill by guessing, so nothing may confuse them: the sentence before the code calls it
   a code, the digits are one piece of text (space them with CSS only), and no other six digits in a row stand anywhere in
   the HTML, colours included. `code-emails.spec.ts` checks it.
-- No code in the subject: it shows on locked screens.
 - Pictures are links to files of the site at fixed addresses (`/apple-icon.png`), never attachments, and an email must
   read well without them.
 - The HTML does not escape its texts: never put anything a user wrote into it, the name of a company included.

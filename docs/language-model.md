@@ -24,7 +24,7 @@ each feature behaves is in [How api behaves](api.md#language-model).
 
 ## Tailoring and letters
 
-Why they work as they do. The rules for a change are in `apps/api/AGENTS.md`, Asking a language model.
+Why they work as they do. The rules for a change are in `apps/api/src/tailoring/AGENTS.md`.
 
 - **A requirement the profile does not show becomes a question, never an edit.** What the person answers goes into the profile in
   their own words, without the model and on every plan.

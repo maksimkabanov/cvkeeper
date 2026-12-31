@@ -5,8 +5,9 @@ This file holds what applies to the whole repository. Rules of one app or packag
 
 - `apps/api/AGENTS.md`: ownership of data, JSON Resume validation, DTO and Swagger rules, HTTP tests.
 - `apps/api/src/auth/AGENTS.md`: tokens and cookies, sign-in with Google, email codes, SMTP, rate limits, plans, admin pages.
+- `apps/api/src/resume-links/AGENTS.md`, `resume-import`, `tailoring`: links and offers, reading files, requests to a model.
 - `apps/renderer/AGENTS.md`: resume templates, the preview document, page-break attributes.
-- `apps/workplace/AGENTS.md`: the profile editor and its validation.
+- `apps/workplace/AGENTS.md`: the app; `src/features/company` and `src/features/page-editor` have files of their own.
 - `apps/web/AGENTS.md`: the Next.js version notice, promo pages, legal pages.
 - `apps/gateway/AGENTS.md`: routes, headers and caching of the gateway.
 - `packages/error-reporting/AGENTS.md`: what is reported to Sentry and what a report may hold.
@@ -39,26 +40,17 @@ This repository (`cvkeeper`) is a Turborepo monorepo managed with `pnpm`.
   - `workplace`: The signed-in app (Vite + React, served under `/workplace`).
   - `e2e`: Browser tests of the whole stack; nothing of it is deployed.
 - **`packages/`**:
-  - `@repo/common-auth`: Verification of RS256 access tokens (strategy, guard, decorators, key loading), bundled via `tsup` into `dist/`.
-    `CommonJwtAuthGuard` also limits each signed-in user to `USER_REQUESTS_PER_WINDOW` requests a minute per process,
-    over all routes of a service, and answers 429 with `Retry-After` above it: a route behind it needs no limit of its
-    own against floods. Counters are in memory, keyed by `userId`.
-  - `@repo/error-reporting`: Reports unexpected errors of the NestJS services to Sentry without personal data, bundled
-    via `tsup` into `dist/` (see [Error reports](#error-reports)).
-  - `@repo/api-client`: API client written by its `generate-client.mjs` (`src/generated/**`; the script stops at a form of schema it does not know: teach it that one), plus hand-written `src/core/**`, which sends the requests, and `src/refresh-on-unauthorized.ts`
-    (exported as `@repo/api-client/refresh-on-unauthorized`): an axios interceptor that, on a 401, calls `/api/auth/refresh`
-    once and retries the request. Tabs take turns through a Web Lock, as a refresh token works once. Frontends install it
-    at startup. Also by hand: `src/wait-notice.ts`, what a person who waits for a turn is told, `src/shared-resume.ts` and `src/shared-resume-ahead.ts`, and
-    `src/site-counts.ts`, which counts visits (`apps/api/AGENTS.md`, Counts of the site).
-  - `@repo/resume-paginator`: Lays a rendered resume out on A4 pages in the browser (pure algorithm in `paginate.ts`,
-    DOM side in `dom-host.ts`), bundled via `tsup` into `dist/browser.global.js`, which `renderer` inlines into its pages.
-  - `@repo/same-person`: Whether two names and emails are of one person, in any alphabet; bundled via `tsup` into `dist/`;
-    `addressName` writes a name for an address.
-    `api` picks with it the employees who may be alike, the workplace compares these and the rows of a file.
-  - `@repo/i18n`: Internationalization helpers and dictionaries.
-  - `@repo/ui`: Shared UI component library.
-  - `@repo/typescript-config`: Shared `tsconfig.json` bases.
-  - `@repo/eslint-config`: ESLint configs of the React apps (`react-internal`, `next-js`); the NestJS apps have their own.
+  - `@repo/common-auth`: verification of RS256 access tokens. `CommonJwtAuthGuard` also limits each signed-in user to
+    `USER_REQUESTS_PER_WINDOW` requests a minute per process: a route behind it needs no limit of its own against floods.
+  - `@repo/error-reporting`: reports unexpected errors to Sentry without personal data (see [Error reports](#error-reports)).
+  - `@repo/api-client`: API client written by its `generate-client.mjs` (`src/generated/**`; the script stops at a form of schema it does
+    not know: teach it that one). By hand: `src/core/**` and the files beside it, such as `refresh-on-unauthorized` (on a 401
+    refreshes the session once; tabs take turns, as a refresh token works once) and `wait-notice`.
+  - `@repo/resume-paginator`: lays a rendered resume out on A4 pages in the browser; `renderer` inlines its bundle into its pages.
+  - `@repo/same-person`: whether two names and emails are of one person, in any alphabet; `addressName` writes a name for an address.
+  - `@repo/i18n`: languages, helpers and dictionaries.
+  - `@repo/ui`: shared UI components.
+  - `@repo/typescript-config`, `@repo/eslint-config`: shared configs; the NestJS apps have an ESLint config of their own.
 
 ---
 
@@ -66,10 +58,9 @@ This repository (`cvkeeper`) is a Turborepo monorepo managed with `pnpm`.
 
 ### Internal packages
 
-- **DO NOT** import TypeScript source files directly from package `src/` directories (e.g., `import {} from '@repo/common-auth/src'`).
-- Shared packages MUST be pre-compiled into `dist/` using `tsup` or `tsc`.
-- Consuming apps MUST import packages strictly via their workspace alias (e.g., `import {} from '@repo/common-auth'`).
-- **NEVER** add manual `paths` mappings pointing to `.ts` files inside an app's `tsconfig.json` (this breaks the `rootDir` compiler option).
+- Import a package only by its alias (`@repo/common-auth`), never from its `src/`, and add no `paths` to `.ts` files in a
+  `tsconfig.json`: that breaks `rootDir`.
+- Shared packages are compiled into `dist/` with `tsup` or `tsc`.
 
 ### Turbo cache
 
@@ -81,10 +72,8 @@ This repository (`cvkeeper`) is a Turborepo monorepo managed with `pnpm`.
 - `browser-tests` are skipped when they already passed in the same pull request or on `main` with the same code, whatever
   its comments in TypeScript, documents and unit tests say. `apps/e2e/fingerprint.mjs` lists the files that have no effect on them;
   add one only if neither the images nor the tests use it. "Re-run all jobs" on GitHub runs them anyway.
-- Merging requires `build-and-test` and `browser-tests`, also for an auto-merge, so neither job may be skipped as a whole
-  by a filter on paths: a required check that never starts blocks the pull request.
-- Merging does not require a branch that is up to date with `main`: `CLAUDE.md` (Git workflow) says when to update it
-  first. Both jobs run on `main` again, and no image is built until they pass.
+- `build-and-test` and `browser-tests` are required checks: never skip either job as a whole by a filter on paths, or a pull
+  request waits for it forever.
 
 ### Languages
 
@@ -134,8 +123,8 @@ This repository (`cvkeeper`) is a Turborepo monorepo managed with `pnpm`.
   not name a variable of its example, and the deployer when `deploy/.env` lacks a required one.
 - `RENDERER_KEY` is the secret with which `api` asks `renderer` for PDFs and shared pages, read via `getRendererKey()`: only these two get
   it. In production it is required; elsewhere both have the same default.
-- PEM keys are stored on one line with `\n` for line breaks; generate a full set with `pnpm keys:generate`. Locally they live in `apps/<app>/.env` (see `apps/<app>/.env.example`); docker-compose takes them from the root `.env` (see `.env.example`) and refuses to start without them. CI sets no keys: unit tests and Swagger generation create throwaway key pairs. Real values belong only in the deployment environment.
-
+- PEM keys are stored on one line with `\n` for line breaks; `pnpm keys:generate` makes a full set. Real values belong only in the
+  deployment environment.
 - Deleting an account must reach every service that stores data of a user, and such a service refuses writes of a deleted
   user: read "Deleting an account" in `apps/api/src/auth/AGENTS.md` before adding one.
 - A token that is no access token must carry an `aud` claim, an access token has none: see `apps/api/src/auth/AGENTS.md`, Tokens.
@@ -152,8 +141,7 @@ This repository (`cvkeeper`) is a Turborepo monorepo managed with `pnpm`.
 
 - Before changing a Dockerfile, a compose file, `deploy/` or the images in `ci.yml`, or adding a service, read
   `deploy/AGENTS.md`.
-- Never run, or tell the user to run, `docker compose up` on the production server: it recreates the database and may
-  start an old image (`deploy/README.md`, Day to day).
+- Never run, or tell the user to run, `docker compose up` on the production server: it recreates the database.
 - Deploys are rolling, so a migration must work with the previous release's code: add in one release, drop in a later one.
 - Whatever an app imports at runtime (`dotenv` included) must be in `dependencies`, not `devDependencies`: the images
   install production dependencies only.
