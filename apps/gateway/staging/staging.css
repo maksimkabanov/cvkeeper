@@ -1,0 +1,33 @@
+/* Tells staging from production at a glance. Only pictures over the page: nothing moves, and clicks go through. */
+html::before,
+html::after {
+  position: fixed;
+  z-index: 2147483647;
+  background: #c2410c;
+  pointer-events: none;
+}
+
+html::before {
+  content: "";
+  inset: 0 0 auto;
+  height: 4px;
+}
+
+html::after {
+  /* The empty text after the slash: a screen reader does not read the mark on every page */
+  content: "STAGING" / "";
+  bottom: 0;
+  left: 0;
+  padding: 3px 8px;
+  border-top-right-radius: 6px;
+  color: #fff;
+  font: 700 11px/1.3 system-ui, sans-serif;
+  letter-spacing: 0.08em;
+}
+
+@media print {
+  html::before,
+  html::after {
+    display: none;
+  }
+}
