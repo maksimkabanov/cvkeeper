@@ -1,4 +1,4 @@
-import { ApiError, ExperienceService, MyDataService, SkillsService } from "@repo/api-client";
+import { ApiError, EmployeeSkillsService, ExperienceService, MyDataService, SkillsService } from "@repo/api-client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { collectMyData } from "./my-data";
 
@@ -18,6 +18,7 @@ const profiles = vi.spyOn(MyDataService, "myDataControllerProfiles");
 const offered = vi.spyOn(MyDataService, "myDataControllerOfferedProfiles");
 const vacancies = vi.spyOn(MyDataService, "myDataControllerVacancies");
 const skills = vi.spyOn(SkillsService, "skillsControllerFind");
+const employeeSkills = vi.spyOn(EmployeeSkillsService, "employeeSkillsControllerFindOwn");
 const experience = vi.spyOn(ExperienceService, "experienceControllerFind");
 
 /** To the end, however long it waits between tries. */
@@ -35,6 +36,7 @@ describe("collectMyData", () => {
     offered.mockReset().mockImplementation(inPages([[]]) as never);
     vacancies.mockReset().mockImplementation(inPages([[]]) as never);
     skills.mockReset().mockRejectedValue(refusal(403));
+    employeeSkills.mockReset().mockRejectedValue(refusal(403));
     experience.mockReset().mockResolvedValue({ content: {}, updatedAt: null });
   });
   afterEach(() => vi.useRealTimers());
@@ -69,6 +71,16 @@ describe("collectMyData", () => {
     expect((await collect()).skills).toEqual([{ name: "React", level: 5, groups: ["Web"] }]);
   });
 
+  it("holds the levels of an employee, also those that wait for a manager", async () => {
+    employeeSkills.mockResolvedValue({
+      skills: [
+        { key: "react", name: "React", level: 3, proposedLevel: 4 },
+        { key: "go", name: "Go", level: null, proposedLevel: null },
+      ],
+    });
+    expect((await collect()).employeeSkills).toEqual([{ name: "React", level: 3, proposedLevel: 4 }]);
+  });
+
   it("holds the history of the person, when there is one", async () => {
     const content = { work: [{ id: "acme", name: "Acme" }] };
     experience.mockResolvedValue({ content, updatedAt: "2026-12-30T10:00:00.000Z" });
@@ -85,6 +97,7 @@ describe("collectMyData", () => {
     { name: "offered profiles", part: offered },
     { name: "vacancies", part: vacancies },
     { name: "skills", part: skills },
+    { name: "skills of an employee", part: employeeSkills },
   ])("fails rather than leaves out the $name that did not load", async ({ part }) => {
     part.mockRejectedValue(refusal(500));
     await expect(collect()).rejects.toThrow();

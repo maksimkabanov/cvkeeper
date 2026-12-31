@@ -148,8 +148,26 @@ model Employee {
   user         User?          @relation(fields: [userId], references: [id], onDelete: SetNull)
   profileData  ProfileData[]
   drafts       ProfileDraft[]
+  skills       EmployeeSkill[]
 
   @@index([organizationId])
+}
+
+/// How well an employee knows a technology. A row has a level, a proposed one or both; the
+/// other skills are read from the profiles.
+model EmployeeSkill {
+  employeeId String
+  /// One for all spellings of a technology, see `skillKey` of src/people/patterns.ts.
+  key        String
+  name       String
+  /// From 1 to 5 (SKILL_LEVEL_MAX), set or approved by a manager; the only one a search knows.
+  level         Int?
+  /// What the employee says of themselves, until a manager decides.
+  proposedLevel Int?
+
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@id([employeeId, key])
 }
 
 enum ManagerRole {
