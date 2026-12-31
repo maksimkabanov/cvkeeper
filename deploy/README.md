@@ -346,6 +346,7 @@ The titles of these runs name the environment, `production` or `staging`.
 people get it. It is `docker-compose.yml` with `docker-compose.staging.yml` laid over it (`COMPOSE_FILE` in its `.env`),
 and shares nothing with production: its own checkout, database, keys and tunnel.
 
+- Every page has an orange line, the label STAGING and an orange icon: the gateway adds them (`STAGING_MARK`).
 - Mail stays in Mailpit: `ssh -L 8026:127.0.0.1:8026 deploy@<IP>`, then `http://localhost:8026`.
 - The data is made up, never a copy of production, so there are no backups.
 - Every service has limits of CPU and memory, so staging cannot take the server from production.

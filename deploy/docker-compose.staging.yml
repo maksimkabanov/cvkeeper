@@ -53,6 +53,9 @@ services:
     mem_limit: 64m
     cpus: 0.25
   gateway:
+    environment:
+      # An orange line, a label and an orange icon on every page (apps/gateway/staging)
+      STAGING_MARK: "true"
     mem_limit: 64m
     cpus: 0.25
   cloudflared:

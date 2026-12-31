@@ -46,6 +46,11 @@ test("unreleased features are on in staging, and off in production unless its .e
   assert.match(services(production).api, /^ {6}- COMPANIES_ENABLED=\$\{COMPANIES_ENABLED:-\}$/m);
 });
 
+test("only staging marks its pages", () => {
+  assert.match(services(staging).gateway, /^ {6}STAGING_MARK: "true"$/m);
+  assert.doesNotMatch(production, /STAGING_MARK/);
+});
+
 let root;
 const env = () => path.join(root, "deploy/.env");
 

@@ -11,3 +11,6 @@ Repository-wide rules are in the root `AGENTS.md`.
   and 5xx with `Cache-Control: no-store`, as Cloudflare would keep a 404 of Next.js for a year.
 - Left uncached on purpose: profiles and lists (another tab or device may have changed them), previews (cheap, and
   different after every edit) and PDFs (they would put resume data in one more place).
+- Staging runs the image of production, so its orange mark is added by the gateway: `STAGING_MARK=true` makes
+  `mark-staging.sh` put `staging/*.conf` where `nginx.conf` includes them. Add no mark or check of the address to the apps.
+  A new location that serves pages needs the include of `pages*.conf`.
