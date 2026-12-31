@@ -73,9 +73,8 @@ of emoji, but for fields named `...password`, which are only hashed. A text that
 - The list is sorted and grouped by `profile-order.ts`. The workplace does the same in the browser for a list it has whole
   (`model/arrange.ts`): change both together, with the e2e test (`profile-list.e2e-spec.ts`) that checks the pages against Postgres.
   Alphabetical order uses the collation `natural_order`, which matches `Intl.Collator("en", { numeric: true })`.
-- A document with a photo takes up to 300 KB, and every `content #>> ...` unpacks it again. A query of many profiles picks its rows
-  first, by columns, and reads the documents of these only, each once (`summaryQuery`). What needs a field of all of them reads
-  `SearchedProfile`, which only companies have.
+- Every `content #>> ...` unpacks the whole document again. A query of many profiles picks its rows first, by columns, and reads the
+  documents of these only, each once (`summaryQuery`).
 - Keep the parameters of `summaryQuery` in their order: the fake of the HTTP test reads them by position.
 
 ## Photos
@@ -181,8 +180,8 @@ of emoji, but for fields named `...password`, which are only hashed. A text that
 - `src/people`: managers of a company find its people by technologies, a job title, a language and any text. Postgres picks the profiles
   (`people-query.ts`), the code counts the years and judges the level. A technology is matched by one regular expression that Postgres and
   JavaScript must read the same (`skillPattern`); spellings of one name go into `SPELLINGS`.
-- It reads `SearchedProfile`, the documents of companies without their photos, which only a trigger of Postgres writes
-  (`keepSearchedProfile` in the migrations). A new large field, such as a file inside of the document, must be cut there too.
+- It reads all documents of the company, so a file never belongs inside of one. What is no text of a person, as the address of
+  the photo, is cut in the query, or a search for any text would find it.
 - Years come from entries with a start that name the technology in `keywords`, counted as the renderer counts the experience of a
   resume (`totalMonths`): change both together.
 

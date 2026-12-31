@@ -420,12 +420,6 @@ describe('companies (e2e)', () => {
         // As a new profile, it starts with the look of the company
         expect.objectContaining({ ...expected, title: 'No look', look: LOOK }),
       ]);
-      // The search of people reads a copy of its own
-      await expect(
-        prisma.searchedProfile.count({
-          where: { profileDataId: { in: copies.map(({ id }) => id) } },
-        }),
-      ).resolves.toBe(2);
       await expect(
         prisma.profileData.findUnique({ where: { id: hers.id } }),
       ).resolves.toEqual(hers);

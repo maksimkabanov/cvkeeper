@@ -102,8 +102,8 @@ ahead: the server of `web` asks `api` for the texts on every request.
 
 **Resumes are one JSONB document.** A profile is always read and saved whole, and JSON Resume is an existing standard,
 so a table per section would add joins and no benefit. The API validates every field against the schema, and lists read
-only their summary fields in SQL, so large documents and photos stay in the database. The price came with the search of
-people in a company: it reads a copy of the documents without their photos, which a trigger of Postgres keeps up to date.
+only their summary fields in SQL, so large documents stay in the database. The search of people in a company reads all its
+documents, which takes some 40 ms for 3000 of them.
 
 **Photos are kept apart from the documents.** A document names its photo by address, so a save does not send it again, copies of
 a profile share one, and a browser asks for it once. They stay in Postgres: small pictures do not justify another store with

@@ -92,10 +92,9 @@ export function peopleQuery(
       SELECT id, title, project, "updatedAt", "employeeId",
         (SELECT "fullName" FROM "Employee"
           WHERE "Employee".id = "ProfileData"."employeeId") AS "employeeName",
-        -- Changed by nothing, but unpacked
-        "SearchedProfile".content || '{}' AS doc
+        -- Unpacked here. The address of the photo is no text to be found
+        content #- '{basics,image}' AS doc
       FROM "ProfileData"
-      JOIN "SearchedProfile" ON "profileDataId" = id
       WHERE ${scope}
       OFFSET 0
     ) AS searched
