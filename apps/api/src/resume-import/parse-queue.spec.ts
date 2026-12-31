@@ -200,18 +200,18 @@ describe('roundsLeft', () => {
 
   it.each([
     ['one file, nobody else', 1, [], 1],
-    ['one file after two people', 1, [waiting(1), waiting(1)], 1],
-    ['one file after three people', 1, [1, 1, 1].map((n) => waiting(n)), 2],
-    ['one file after a company with many', 1, [waiting(50, 2)], 1],
+    ['one file after seven people', 1, Array(7).fill(waiting(1)), 1],
+    ['one file after eight people', 1, Array(8).fill(waiting(1)), 2],
+    ['one file after a company with many', 1, [waiting(50, 6)], 1],
     [
       'one file while companies have all places',
       1,
-      [2, 1].map((n) => waiting(50, n)),
+      [6, 2].map((n) => waiting(50, n)),
       2,
     ],
-    ['many files, nobody else: two at a time', 10, [], 5],
-    ['many files after another company with as many', 10, [waiting(10)], 7],
-    ['many files after a company with more', 10, [waiting(90, 2)], 7],
+    ['many files, nobody else: six at a time', 100, [], 17],
+    ['many files after another company with as many', 100, [waiting(100)], 25],
+    ['many files after a company with more', 100, [waiting(190, 6)], 25],
   ])('%s', (_name, mine, others, rounds) => {
     expect(roundsLeft(mine, others)).toBe(rounds);
   });

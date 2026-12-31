@@ -4,6 +4,7 @@ import {
   ClaudeResumeExtractor,
   INPUT_TOKENS_MAX,
 } from './claude-resume-extractor';
+import { ModelBusyError } from './resume-extractor';
 import { docxOf, p } from '../../test/docx-file';
 import { TEXT_MAX_LENGTH } from './docx/docx-part';
 
@@ -33,6 +34,22 @@ describe('ClaudeResumeExtractor', () => {
   it('is off without a key', () => {
     expect(new ClaudeResumeExtractor(undefined).enabled).toBe(false);
     expect(extractor.enabled).toBe(true);
+  });
+
+  it.each([
+    ['429 that says when', 429, { 'retry-after': '20' }, 20_000],
+    ['429 that does not', 429, {}, 10_000],
+    ['429 with a very long wait', 429, { 'retry-after': '86400' }, 300_000],
+    ['overload', 529, {}, 10_000],
+  ])('asks for another time after a %s', async (_name, status, headers, ms) => {
+    create.mockRejectedValue(
+      Anthropic.APIError.generate(status, {}, '', new Headers(headers)),
+    );
+
+    const error: unknown = await extractor.read(PDF).catch((e: unknown) => e);
+
+    expect(error).toBeInstanceOf(ModelBusyError);
+    expect(error).toMatchObject({ retryAfterMs: ms });
   });
 
   it('sends the file and joins the parts of the resume without blanks', async () => {
@@ -173,9 +190,7 @@ describe('ClaudeResumeExtractor', () => {
     });
 
     countTokens.mockRejectedValueOnce(error(500));
-    await expect(extractor.read(PDF)).rejects.toBeInstanceOf(
-      Anthropic.APIError,
-    );
+    await expect(extractor.read(PDF)).rejects.toBeInstanceOf(ModelBusyError);
 
     create.mockRejectedValue(error(400));
     await expect(extractor.read(PDF)).rejects.toBeInstanceOf(

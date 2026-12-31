@@ -320,6 +320,8 @@ of emoji, but for fields named `...password`, which are only hashed. A text that
 - Owners take turns (`ParseQueue.claim`): a person has one file, a company many (`Job.organizationId`), and whoever was served
   longest ago is next, with at most `OWNER_READS` files at once. Files of a company are not the import of who sent them:
   every query of the latter says `organizationId: null`. They stay when the sender's account is deleted.
+- A busy model (`ModelBusyError`: 429, 5xx, no connection) costs a file no attempt: `ParseQueue.postpone` puts it back for
+  as long as the API asks. The client of the model does not retry by itself, as that would use up `READ_TIMEOUT_MS`.
 - The file is deleted when the job ends. The privacy policy promises it and the 7 days of a draft (`RESULT_KEPT_MS`).
 - `src/resume-import` logs nothing of a file, its name or its text. Only `ResumeExtractor` knows the model's provider.
 - Without `ANTHROPIC_API_KEY` the feature is off; the server gets the key only once the privacy policy names Anthropic.

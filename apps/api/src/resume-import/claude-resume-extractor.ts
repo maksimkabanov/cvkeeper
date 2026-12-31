@@ -11,7 +11,11 @@ import {
   withValidLinks,
 } from './extraction-schema';
 import { withLinksOfFile } from './file-links';
-import { ResumeExtractor, ResumeFileError } from './resume-extractor';
+import {
+  ModelBusyError,
+  ResumeExtractor,
+  ResumeFileError,
+} from './resume-extractor';
 import { kindOf } from './resume-file';
 
 const MODEL = 'claude-haiku-5-5';
@@ -32,6 +36,10 @@ export const INPUT_TOKENS_MAX = 30_000;
 /** As much as the model writes within the timeout. */
 const OUTPUT_TOKENS_MAX = 20_000;
 
+/** When a busy API does not say how long to wait, and the most we believe it. */
+const BUSY_DELAY_MS = 10_000;
+const BUSY_DELAY_MAX_MS = 5 * 60_000;
+
 /** Reads the file with a Claude model. Nothing of the file is logged. */
 export class ClaudeResumeExtractor extends ResumeExtractor {
   private readonly logger = new Logger(ClaudeResumeExtractor.name);
@@ -44,8 +52,14 @@ export class ClaudeResumeExtractor extends ResumeExtractor {
     return this.client !== undefined;
   }
 
-  read(file: Buffer): Promise<Record<string, unknown>> {
-    return tellingUnpaid(() => this.ask(file));
+  async read(file: Buffer): Promise<Record<string, unknown>> {
+    try {
+      return await tellingUnpaid(() => this.ask(file));
+    } catch (error) {
+      throw isBusy(error)
+        ? new ModelBusyError(delayOf(error), { cause: error })
+        : error;
+    }
   }
 
   private async ask(file: Buffer): Promise<Record<string, unknown>> {
@@ -53,7 +67,8 @@ export class ClaudeResumeExtractor extends ResumeExtractor {
     const { messages } = this.client;
     const options = {
       signal: AbortSignal.timeout(READ_TIMEOUT_MS),
-      maxRetries: 1,
+      // The queue asks again: waiting here would use up the time of the reading
+      maxRetries: 0,
     };
     const isWord = kindOf(file) === 'docx';
     const document: Anthropic.DocumentBlockParam = {
@@ -140,6 +155,23 @@ export class ClaudeResumeExtractor extends ResumeExtractor {
       resume: Record<string, unknown>;
     };
   }
+}
+
+function isBusy(
+  error: unknown,
+): error is InstanceType<typeof Anthropic.APIError> {
+  return (
+    error instanceof Anthropic.APIConnectionError ||
+    (error instanceof Anthropic.APIError &&
+      (error.status === 429 || (error.status ?? 0) >= 500))
+  );
+}
+
+function delayOf(error: InstanceType<typeof Anthropic.APIError>): number {
+  const seconds = Number(error.headers?.get('retry-after'));
+  return seconds > 0
+    ? Math.min(seconds * 1000, BUSY_DELAY_MAX_MS)
+    : BUSY_DELAY_MS;
 }
 
 /** The errors are not passed on: they may quote the file, and are logged. */

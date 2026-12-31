@@ -12,14 +12,18 @@ import { DAY_MS } from '../durations';
 import type { ParseJobDto } from './dto/resume-import.dto';
 import type { ParseProblem } from './resume-extractor';
 
-/** Files read at the same time by one process: each is held in memory. */
-export const CONCURRENT_READS = 3;
+/**
+ * Files read at the same time by one process. Each is held in memory several
+ * times over: eight of the largest take about 350 MB, so look at `mem_limit` of
+ * `deploy/docker-compose.yml` before raising it.
+ */
+export const CONCURRENT_READS = 8;
 
 /**
  * Files of one owner read at the same time by all processes. Below
  * `CONCURRENT_READS`, so a company with many files leaves a place for the others.
  */
-const OWNER_READS = 2;
+export const OWNER_READS = 6;
 
 /**
  * Files sent to the model in a day, of all users together. The limits of a
@@ -48,6 +52,12 @@ const USUAL_READ_MS = 20_000;
 
 const RETRY_DELAY_MS = 30_000;
 
+/**
+ * How long after its upload a file waits for a busy model without losing an
+ * attempt. Not for ever: a part of a reading may be paid each time.
+ */
+const BUSY_PATIENCE_MS = 30 * 60_000;
+
 /** A file nobody could read for so long is given up, e.g. without an API key. */
 const WAIT_MAX_MS = DAY_MS;
 
@@ -56,7 +66,7 @@ export const RESULT_KEPT_MS = 7 * DAY_MS;
 
 const TYPE = JobType.PARSE;
 
-export type ClaimedJob = Run & { file: Uint8Array };
+export type ClaimedJob = Run & { file: Uint8Array; createdAt: Date };
 
 /** Whose turn it is: a company takes turns as one, whoever sent its files. */
 const OWNER = Prisma.sql`COALESCE("organizationId", "createdById")`;
@@ -288,9 +298,30 @@ export class ParseQueue extends JobQueue {
           LIMIT 1
           FOR UPDATE OF "Job" SKIP LOCKED
         )
-        RETURNING "id", "attempts", "file"`;
+        RETURNING "id", "attempts", "file", "createdAt"`;
       return job;
     });
+  }
+
+  /**
+   * Puts a file back that a busy model did not read, without counting the
+   * attempt. False when the file has waited too long for that. The next run may
+   * have the number of this one, which is over and changes nothing any more.
+   */
+  async postpone(
+    { id, attempts, createdAt }: ClaimedJob,
+    delayMs: number,
+  ): Promise<boolean> {
+    if (createdAt.getTime() < Date.now() - BUSY_PATIENCE_MS) return false;
+    await this.prisma.job.updateMany({
+      where: { id, attempts, status: JobStatus.RUNNING },
+      data: {
+        status: JobStatus.QUEUED,
+        attempts: { decrement: 1 },
+        lockedUntil: new Date(Date.now() + delayMs),
+      },
+    });
+    return true;
   }
 
   /** Stores the draft. False when the run had lost the job. */

@@ -2,11 +2,17 @@ import { Logger } from '@nestjs/common';
 import { UnpaidModelError } from '../language-model/unpaid';
 import { ATTEMPTS_MAX, CONCURRENT_READS, ParseQueue } from './parse-queue';
 import { ParseWorker } from './parse-worker';
-import { ResumeFileError } from './resume-extractor';
+import { ModelBusyError, ResumeFileError } from './resume-extractor';
 
 const FILE = new Uint8Array(Buffer.from('%PDF-1.7 test'));
 const DRAFT = { basics: { name: 'Jane Doe' } };
-const job = (id: string, attempts = 1) => ({ id, attempts, file: FILE });
+const createdAt = new Date();
+const job = (id: string, attempts = 1) => ({
+  id,
+  attempts,
+  file: FILE,
+  createdAt,
+});
 
 /** Lets everything that does not wait for a timer happen. */
 const settle = () => new Promise((resolve) => setImmediate(resolve));
@@ -18,6 +24,7 @@ describe('ParseWorker', () => {
     fail: jest.fn(),
     failUnpaid: jest.fn(),
     retry: jest.fn(),
+    postpone: jest.fn(),
     cleanUp: jest.fn(),
     tookMs: jest.fn(),
   };
@@ -86,6 +93,19 @@ describe('ParseWorker', () => {
     await worker.runNext();
     expect(queue.fail).toHaveBeenCalledWith(job('a', ATTEMPTS_MAX), 'FAILED');
     expect(log).toHaveBeenCalledTimes(2);
+  });
+
+  it('reads a file later when the model is busy, but not for ever', async () => {
+    extractor.read.mockRejectedValue(new ModelBusyError(7_000));
+    queue.claim.mockResolvedValue(job('a', ATTEMPTS_MAX));
+    queue.postpone.mockResolvedValueOnce(true).mockResolvedValueOnce(false);
+
+    await worker.runNext();
+    expect(queue.postpone).toHaveBeenCalledWith(job('a', ATTEMPTS_MAX), 7_000);
+    expect(queue.fail).not.toHaveBeenCalled();
+
+    await worker.runNext();
+    expect(queue.fail).toHaveBeenCalledWith(job('a', ATTEMPTS_MAX), 'FAILED');
   });
 
   it('leaves a job it cannot store to its lease', async () => {

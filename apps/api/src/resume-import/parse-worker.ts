@@ -8,7 +8,11 @@ import {
   CONCURRENT_READS,
   ParseQueue,
 } from './parse-queue';
-import { ResumeExtractor, ResumeFileError } from './resume-extractor';
+import {
+  ModelBusyError,
+  ResumeExtractor,
+  ResumeFileError,
+} from './resume-extractor';
 
 /** Reads the files of the queue. */
 @Injectable()
@@ -49,6 +53,11 @@ export class ParseWorker extends QueueWorker {
         // The model's refusal of a request may also be our fault
         if (error.cause) this.logFailure(error.cause);
         await this.queue.fail(job, error.problem);
+      } else if (
+        error instanceof ModelBusyError &&
+        (await this.queue.postpone(job, error.retryAfterMs))
+      ) {
+        this.logger.warn('The model is busy: a file is read later');
       } else {
         this.logFailure(error);
         if (error instanceof UnpaidModelError) await this.queue.failUnpaid(job);
