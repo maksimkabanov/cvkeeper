@@ -1482,7 +1482,23 @@
       "failed": "Could not compare the people",
       "noLevel": "Level not set",
       "proposed": "Proposes: {level}",
-      "notNamed": "Not in the profiles"
+      "notNamed": "Not in the profiles",
+      "export": "Download for Excel",
+      "file": {
+        "table": "Comparison",
+        "details": "Details",
+        "skill": "Technology",
+        "levelNumber": "Level, 1 to 5",
+        "level": "Level",
+        "confirmed": "Approved",
+        "proposedLevel": "Proposed level",
+        "named": "In the profiles",
+        "years": "Years",
+        "lastUsed": "Last use",
+        "current": "In use now",
+        "yes": "yes",
+        "no": "no"
+      }
     },
     "uploads": {
       "title": "Upload resumes",
