@@ -13,7 +13,7 @@ import {
 import { notifications } from "@mantine/notifications";
 import { FileCheck, FileText, FileX } from "lucide-react";
 import { useLocation, useNavigate } from "react-router";
-import { queryOptions, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, queryOptions, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ResumeImportService } from "@repo/api-client";
 import { fetchAnew, putQueryData } from "../../queries/query-changes";
 import { asksForImport } from "../../waiting-results/model/results";
@@ -24,6 +24,7 @@ import { useNameLimit } from "../../name-limit/name-limit-context";
 import { sourceOfPdfProblem } from "../../plans/model/offer";
 import { usePlanOffer } from "../../plans/offer-context";
 import { nameLimitOf, profileLimitOf, statusOf } from "../api";
+import { freeTitle, freeTitleQuery } from "../free-title";
 import { useProfileT } from "../i18n";
 import {
   jobProblemOf,
@@ -67,11 +68,15 @@ export type PdfImportAction = {
  * the user may leave, and the action then tells how the reading goes.
  */
 export function usePdfImport({
-  suggestedTitle,
+  newTitle,
+  newFor,
   employeeField,
   onCreate,
 }: {
-  suggestedTitle: string;
+  /** The title until one is typed or known from a file; numbered when a profile of `newFor` has it. */
+  newTitle: string;
+  /** The employee it is for, null for nobody. */
+  newFor: string | null;
   /** Where a company chooses whose resume it is. */
   employeeField?: ReactNode;
   /** Stores the profile and opens it; rejects when it was not stored. */
@@ -110,11 +115,16 @@ export function usePdfImport({
   const job = status?.job;
   const notice = useWaitNotice(job);
   const active = isActive(job);
+  const { data: free } = useQuery({
+    ...freeTitleQuery(newTitle, newFor),
+    enabled: opened,
+    placeholderData: keepPreviousData,
+  });
   const title =
     typedTitle ??
     (job?.status === "DONE"
       ? titleForImport(job.fileName, tr("profiles.defaultTitle"))
-      : suggestedTitle);
+      : (free ?? newTitle));
 
   const loadStatus = useCallback(() => fetchAnew(client, importQuery).catch(() => undefined), [client]);
 
@@ -248,7 +258,8 @@ export function usePdfImport({
   /** Opens the dialog only when a file may be sent or a reading is there to see. */
   const open = async () => {
     setChecking(true);
-    const now = await loadStatus();
+    // The title too, or it would change in the open dialog
+    const [now] = await Promise.all([loadStatus(), freeTitle(client, newTitle, newFor)]);
     setChecking(false);
     if (!now) {
       notifications.show({ color: "red", message: tr("profiles.errorGeneric") });

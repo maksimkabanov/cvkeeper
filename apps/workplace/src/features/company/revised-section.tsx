@@ -15,7 +15,7 @@ export function RevisedSection() {
     ["profiles", { hasRevision: true }],
     (cursor, signal) =>
       ProfileDataService.profileDataControllerFindPage(
-        firstFew(cursor), cursor, undefined, undefined, undefined, undefined, "true", signal,
+        firstFew(cursor), cursor, undefined, undefined, undefined, undefined, "true", undefined, signal,
       ),
   );
 

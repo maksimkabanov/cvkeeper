@@ -46,7 +46,7 @@ describe("decide", () => {
   });
 
   it("asks again when the chosen employee is gone, and replaces nothing of a new one", () => {
-    const replaces = { id: "p", title: "CV", updatedAt: "" };
+    const replaces = { id: "p", title: "CV", project: "", updatedAt: "" };
     const choices: Record<string, Choice> = {
       a: { person: { employeeId: "gone" }, replaces },
       b: { person: { newName: "Bob" }, replaces },

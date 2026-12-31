@@ -78,7 +78,7 @@ export function ProfilesPage() {
     notifications.show({ color: "red", message: tr("profiles.errorGeneric") });
 
   const chosen = filter.employeeId ?? null;
-  const { pdf, pdfAction, starting, onNew, onImport, titlesOf, failToAdd } = useAddingProfiles({ profiles, chosen, askNames, onFail: fail });
+  const { pdf, pdfAction, starting, onNew, onImport, failToAdd } = useAddingProfiles({ chosen, askNames, onFail: fail });
 
   const choice = useProfileChoice({
     allowed: (action) => {
@@ -150,7 +150,7 @@ export function ProfilesPage() {
     withoutEmployee,
     setWithoutEmployee,
     onAssigned,
-  } = useProfileActions({ list, group, employeeId: filter.employeeId, askNames, titlesOf, failToAdd, onFail: fail });
+  } = useProfileActions({ list, group, employeeId: filter.employeeId, askNames, failToAdd, onFail: fail });
   const sharedWith = useEmployee(sharingOf?.employee?.id);
 
   const card = (profile: ProfileDataSummary) => (
@@ -316,7 +316,7 @@ export function ProfilesPage() {
       {!onlyReads && !choosing && !filter.employeeId && !query && (
         <>
           {manages && <RevisedSection />}
-          <OfferedSection profiles={[]} />
+          <OfferedSection />
         </>
       )}
 
@@ -415,7 +415,7 @@ export function ProfilesPage() {
           onLoadMore={list.loadMore}
         />
       )}
-      {onlyReads && profiles && !query && <OfferedSection profiles={profiles} />}
+      {onlyReads && profiles && !query && <OfferedSection first={profiles[0]} />}
       {choosing && (
         <SelectionBar
           count={choice.chosen.size}

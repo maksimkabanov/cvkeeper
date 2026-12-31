@@ -15,6 +15,8 @@ type EditableScope = { createdById: string } | { organizationId: string };
 type SharedScope = {
   visibility: typeof ProfileVisibility.SHARED_WITH_EMPLOYEE;
   employee: { userId: string };
+  /** Only what they may propose changes of. */
+  employeeAccess?: typeof EmployeeAccess.EDIT;
 };
 
 type ProfileScope = EditableScope | SharedScope;
@@ -73,7 +75,7 @@ export class ProfileAccess {
   async proposable(
     userId: string,
     db: Pick<Prisma.TransactionClient, 'user'>,
-  ): Promise<ProfileScope & { employeeAccess?: EmployeeAccess }> {
+  ): Promise<ProfileScope> {
     const scope = await this.readable(userId, db);
     return 'employee' in scope
       ? { ...scope, employeeAccess: EmployeeAccess.EDIT }
@@ -124,7 +126,8 @@ export const hidesNotes = (scope: ProfileScope): scope is SharedScope =>
 export function scopeSql(scope: ProfileScope): Prisma.Sql {
   if (hidesNotes(scope)) {
     return Prisma.sql`visibility = 'SHARED_WITH_EMPLOYEE' AND "employeeId" = (
-      SELECT id FROM "Employee" WHERE "userId" = ${scope.employee.userId})`;
+      SELECT id FROM "Employee" WHERE "userId" = ${scope.employee.userId})
+      ${scope.employeeAccess ? Prisma.sql`AND "employeeAccess" = 'EDIT'` : Prisma.empty}`;
   }
   return 'organizationId' in scope
     ? Prisma.sql`"organizationId" = ${scope.organizationId}`

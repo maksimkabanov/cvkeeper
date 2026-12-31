@@ -17,7 +17,6 @@ import { nameLimitOf, profileLimitOf, statusOf, validationMessages } from "../fe
 import { useNameDialog } from "../features/profile-data/components/name-dialog";
 import { useProfileT } from "../features/profile-data/i18n";
 import { cleanResume } from "../features/profile-data/model/document";
-import { freeTitle } from "../features/profile-data/model/names";
 import { projectSchema } from "../features/profile-data/model/schema";
 import type { JsonResume, ProfileData } from "../features/profile-data/model/types";
 import { sharedProfiles } from "../features/resume-links/shared-profiles";
@@ -259,7 +258,8 @@ function ProfileTailor({ id }: { id: string }) {
     await askNames({
       heading: tr(mayEdit ? "tailor.saveCopy" : "company.employeeTailoring.save"),
       confirm: tr("profiles.create"),
-      title: freeTitle(profile.title, [profile.title]),
+      title: profile.title,
+      newFor: profile.employeeId ?? null,
       // It names the vacancy, which the company is not to learn of from an employee's profile
       project: mayEdit ? projectOf(tailoring.vacancy, projectSchema.maxLength) : "",
       employeeId: profile.employeeId ?? null,

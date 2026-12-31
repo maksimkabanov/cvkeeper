@@ -1,10 +1,11 @@
 import { useCallback, useRef, useState } from "react";
 import { Alert, Button, Group, Stack, TextInput } from "@mantine/core";
-import { useMutation } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { EmployeeSelect } from "../../company/employee-select";
 import { useHasEmployees } from "../../company/employee-queries";
 import { useCompany } from "../../company/use-company";
 import { Modal } from "../../windows/windows";
+import { freeTitle, freeTitleQuery } from "../free-title";
 import { useProfileT } from "../i18n";
 import { projectSchema, titleSchema } from "../model/schema";
 
@@ -23,8 +24,10 @@ type NameRequest = {
   project?: string;
   /** Left out where it is not asked for; managers of a company choose it, for the others it stays. */
   employeeId?: string | null;
-  /** Suggests a title for the chosen employee, until one is typed. */
-  titleFor?: (employeeId: string | null) => string;
+  /** Whose profiles the title must differ from (null for those of nobody): it gets a number, until one is typed. */
+  newFor?: string | null;
+  /** The employee is asked for first, as the title is there already. */
+  startsWithEmployee?: boolean;
   /**
    * Uses the names while the dialog is still open. A returned text says why
    * they were refused: it is shown in the dialog, which stays open.
@@ -36,6 +39,7 @@ type Pending = NameRequest & { resolve: (names: ProfileNames | null) => void };
 
 /** Asks for the names of a profile in a dialog; resolves to `null` when cancelled. */
 export function useNameDialog() {
+  const client = useQueryClient();
   const [request, setRequest] = useState<Pending>();
   // Known before the dialog opens, or the field would come late
   useHasEmployees();
@@ -47,9 +51,12 @@ export function useNameDialog() {
   });
 
   const ask = useCallback(
-    (asked: NameRequest) =>
-      new Promise<ProfileNames | null>((resolve) => setRequest({ ...asked, resolve })),
-    [],
+    async (asked: NameRequest) => {
+      // Before the dialog opens, or the title would change under the cursor
+      if (asked.newFor !== undefined) await freeTitle(client, asked.title, asked.newFor);
+      return new Promise<ProfileNames | null>((resolve) => setRequest({ ...asked, resolve }));
+    },
+    [client],
   );
 
   const settle = (names: ProfileNames | null) => {
@@ -101,13 +108,17 @@ function NameForm({
   const hasEmployees = useHasEmployees();
   const [employeeId, setEmployeeId] = useState(request.employeeId ?? null);
   const [typed, setTyped] = useState<string>();
-  const title = typed ?? request.titleFor?.(employeeId) ?? request.title;
   const [project, setProject] = useState(request.project ?? "");
   const selected = useRef(false);
   const asksEmployee = request.employeeId !== undefined && hasEmployees !== false;
-  // Of a new profile the person comes first; the title is there already
-  const startsWithEmployee = asksEmployee && employeeId === null && request.titleFor !== undefined;
-  const [focusEmployee] = useState(startsWithEmployee);
+  const [focusEmployee] = useState(asksEmployee && employeeId === null && request.startsWithEmployee === true);
+  const { newFor } = request;
+  const { data: free } = useQuery({
+    ...freeTitleQuery(request.title, request.employeeId === undefined ? (newFor ?? null) : employeeId),
+    enabled: newFor !== undefined,
+    placeholderData: keepPreviousData,
+  });
+  const title = typed ?? free ?? request.title;
 
   return (
     <form

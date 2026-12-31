@@ -44,7 +44,7 @@ import { usePageTitle } from "../page-title/use-page-title";
 import { usePlanOffer } from "../plans/offer-context";
 import { limitReachedOf, profileLimitOf, statusOf } from "../profile-data/api";
 import { useProfileT } from "../profile-data/i18n";
-import { freeTitle } from "../profile-data/model/names";
+import { freeTitle } from "../profile-data/free-title";
 import { fetchAnew } from "../queries/query-changes";
 import { Modal } from "../windows/windows";
 import { EmployeeForm } from "./employee-form";
@@ -141,19 +141,8 @@ export function EmployeeList() {
     if (starting.current) return;
     starting.current = true;
     try {
-      const { items } = await ProfileDataService.profileDataControllerFindPage(
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        employeeId,
-      );
       const { id } = await ProfileDataService.profileDataControllerCreate({
-        title: freeTitle(
-          tr("company.profileTitle"),
-          items.map(({ title }) => title),
-        ),
+        title: await freeTitle(client, tr("company.profileTitle"), employeeId),
         content: { basics: { name: fullName } },
         employeeId,
       });

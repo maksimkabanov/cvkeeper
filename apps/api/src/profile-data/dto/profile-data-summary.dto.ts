@@ -63,6 +63,39 @@ export class ProfileDataQueryDto extends PageQueryDto {
   @IsOptional()
   @IsIn(['true'])
   hasRevision?: 'true';
+
+  @ApiPropertyOptional({
+    enum: ['true'],
+    description:
+      'Only records the user may tailor to a vacancy: an employee, those they may propose changes of',
+  })
+  @IsOptional()
+  @IsIn(['true'])
+  tailorable?: 'true';
+}
+
+export class FreeTitleQueryDto {
+  @ApiProperty({ maxLength: PROFILE_DATA_TITLE_MAX_LENGTH })
+  @IsString()
+  @MaxLength(PROFILE_DATA_TITLE_MAX_LENGTH)
+  title: string;
+
+  @ApiPropertyOptional({
+    maxLength: ID_MAX_LENGTH,
+    description: 'Whose resume it will be; left out when of nobody',
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(ID_MAX_LENGTH)
+  employeeId?: string;
+}
+
+export class FreeTitleDto {
+  @ApiProperty({
+    description:
+      'The title, or with the first number from 2 that no record of the same employee has: `CV 2`',
+  })
+  title: string;
 }
 
 /** What a list shows of a profile data record, without its document. */

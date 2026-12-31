@@ -173,7 +173,6 @@ it.each<[Answer, string | undefined]>([
         group: undefined,
         employeeId: undefined,
         askNames: vi.fn(),
-        titlesOf: () => [],
         failToAdd: () => "",
         onFail: vi.fn(),
       }),

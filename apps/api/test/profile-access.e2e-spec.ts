@@ -259,6 +259,28 @@ describe('access to profiles (e2e)', () => {
     expect(await read()).toEqual(looks);
   });
 
+  it('suggests a title that no other profile of the user has', async () => {
+    const { userId: createdById, send } = await newPerson();
+    const { userId: other } = await newPerson();
+    const add = (title: string, owner: string) =>
+      prisma.profileData.create({
+        data: { title, content: {}, createdById: owner },
+      });
+    await add('100% mine', createdById);
+    await add('100% MINE 2', createdById);
+    await add('Of a stranger', other);
+    const free = async (title: string) => {
+      const query = new URLSearchParams({ title }).toString();
+      const path = `${PROFILES}/free-title?${query}`;
+      return ((await send('get', path).expect(200)).body as { title: string })
+        .title;
+    };
+
+    expect(await free('100% mine')).toBe('100% mine 3');
+    expect(await free('Of a stranger')).toBe('Of a stranger');
+    await send('get', `${PROFILES}/free-title`).expect(400);
+  });
+
   it('lists and searches only the profiles of the user', async () => {
     const person = await newPerson();
     const other = await newPerson();

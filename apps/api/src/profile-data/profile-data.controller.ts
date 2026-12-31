@@ -49,6 +49,8 @@ import {
 } from './dto/profile-data.dto';
 import {
   ProfileDataPageDto,
+  FreeTitleDto,
+  FreeTitleQueryDto,
   ProfileDataQueryDto,
 } from './dto/profile-data-summary.dto';
 import {
@@ -109,6 +111,17 @@ export class ProfileDataController {
     @Query() query: ProfileDataQueryDto,
   ): Promise<ProfileDataPageDto> {
     return this.profileDataService.findPage(userId, query);
+  }
+
+  // Before `:id`, which would take it
+  @Get('free-title')
+  @ApiOperation({ summary: 'Suggest a title for a new record' })
+  @ApiResponse({ status: 200, type: FreeTitleDto })
+  async freeTitle(
+    @CurrentUserId() userId: string,
+    @Query() query: FreeTitleQueryDto,
+  ): Promise<FreeTitleDto> {
+    return this.profileDataService.freeTitle(userId, query);
   }
 
   @Get(':id/photo')

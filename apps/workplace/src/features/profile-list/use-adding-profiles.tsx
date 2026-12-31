@@ -14,26 +14,23 @@ import { useNameDialog, type ProfileNames } from "../profile-data/components/nam
 import { usePdfImport } from "../profile-data/components/pdf-import";
 import { usePlanOffer } from "../plans/offer-context";
 import { useImportReport } from "../profile-data/components/resume-import";
+import { freeTitle } from "../profile-data/free-title";
 import { useProfileT } from "../profile-data/i18n";
-import { freeTitle } from "../profile-data/model/names";
 import { asksForPdfImport, withoutPdfImport } from "../profile-data/model/pdf-request";
 import { titleForImport } from "../profile-data/model/transfer";
 import { useJsonTools } from "../profile-json/use-json-tools";
-import type { JsonResume, ProfileDataSummary } from "../profile-data/model/types";
+import type { JsonResume } from "../profile-data/model/types";
 
 type AskNames = ReturnType<typeof useNameDialog>["ask"];
 
 /**
- * The ways to add a profile: a blank one, from a PDF and from JSON. `chosen` is the employee whose profiles the list
- * shows, `profiles` what it has loaded.
+ * The ways to add a profile: a blank one, from a PDF and from JSON. `chosen` is the employee whose profiles the list shows.
  */
 export function useAddingProfiles({
-  profiles,
   chosen,
   askNames,
   onFail: fail,
 }: {
-  profiles: ProfileDataSummary[] | undefined;
   chosen: string | null;
   askNames: AskNames;
   onFail: () => void;
@@ -84,14 +81,8 @@ export function useAddingProfiles({
     }
   };
 
-  /** The titles loaded so far: of a person, limited to a few profiles, all of them; in a company of one employee. */
-  const titlesOf = (employeeId: string | null | undefined) =>
-    (profiles ?? [])
-      .filter(({ employee }) => (employee?.id ?? null) === (employeeId ?? null))
-      .map(({ title }) => title);
   // In a company the employee names the profile, so the title is only filled in
   const defaultTitle = tr(manages ? "company.profileTitle" : "profiles.defaultTitle");
-  const titleFor = (employeeId: string | null) => freeTitle(defaultTitle, titlesOf(employeeId));
   /** Whose resume the PDF is; undefined until it is chosen. */
   const [chosenForPdf, setChosenForPdf] = useState<string | null>();
   const ofPdf = chosenForPdf === undefined ? chosen : chosenForPdf;
@@ -104,7 +95,8 @@ export function useAddingProfiles({
   };
 
   const pdf = usePdfImport({
-    suggestedTitle: titleFor(ofPdf),
+    newTitle: defaultTitle,
+    newFor: ofPdf,
     employeeField: hasEmployees && (
       <EmployeeSelect
         label={tr("company.employee")}
@@ -144,15 +136,16 @@ export function useAddingProfiles({
     if (!manages) {
       setStarting(true);
       const { name, email } = person;
-      await create({ title: titleFor(null), project: "" }, { basics: { name, email } });
+      await create({ title: await freeTitle(client, defaultTitle, null), project: "" }, { basics: { name, email } });
       setStarting(false);
       return;
     }
     const names = await askNames({
       heading: tr("profiles.newTitle"),
       confirm: tr("profiles.create"),
-      title: titleFor(chosen),
-      titleFor,
+      title: defaultTitle,
+      newFor: chosen,
+      startsWithEmployee: true,
       employeeId: chosen,
     });
     if (!names) return;
@@ -188,5 +181,5 @@ export function useAddingProfiles({
     if (names) showReport(imported);
   };
 
-  return { pdf, pdfAction, starting, onNew, onImport, titlesOf, failToAdd };
+  return { pdf, pdfAction, starting, onNew, onImport, failToAdd };
 }
