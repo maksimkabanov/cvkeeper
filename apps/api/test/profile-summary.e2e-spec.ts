@@ -1,8 +1,10 @@
+import { randomBytes } from 'node:crypto';
 import { Test } from '@nestjs/testing';
 import { RendererClient } from '../src/prints/renderer-client';
 import { AccessModule } from '../src/access/access.module';
 import { ProfileAccess } from '../src/access/profile-access';
 import { EntitlementsModule } from '../src/entitlements/entitlements.module';
+import { Prisma } from '../src/generated/client';
 import { PAGE_LIMIT_DEFAULT } from '../src/pagination/pagination';
 import { PrismaModule } from '../src/prisma.module';
 import { PrismaService } from '../src/prisma.service';
@@ -162,6 +164,44 @@ describe('summaries of profiles (e2e)', () => {
     );
     expect(rows).toHaveLength(1);
     expect(JSON.stringify(rows)).not.toContain('data:');
+  });
+
+  it.each([
+    { sort: 'updated_desc' as const },
+    { sort: 'title_asc' as const },
+    { sort: 'updated_desc' as const, group: 'project' as const },
+  ])('unpacks the documents of the page only: %j', async (arrangement) => {
+    const PROFILES = 20;
+    // Random, as a photo that compresses well would take no room
+    const image = `data:image/png;base64,${randomBytes(150_000).toString('base64')}`;
+    await prisma.profileData.createMany({
+      data: Array.from({ length: PROFILES }, (_, index) => ({
+        title: `CV ${index}`,
+        content: { basics: { image } },
+        createdById: userId,
+      })),
+    });
+    const [{ blocks }] = await prisma.$queryRaw<{ blocks: number }[]>`
+      SELECT (sum(pg_column_size(content)) / 8192)::int AS blocks
+      FROM "ProfileData" WHERE "createdById" = ${userId}`;
+
+    const query = summaryQuery(
+      await new ProfileAccess(prisma).readableSql(userId),
+      userId,
+      1,
+      undefined,
+      undefined,
+      arrangement,
+    );
+    const [{ 'QUERY PLAN': plans }] = await prisma.$queryRaw<
+      { 'QUERY PLAN': { Plan: Record<string, number> }[] }[]
+    >(Prisma.sql`EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) ${query}`);
+    const { Plan: plan } = plans[0];
+
+    // One document of twenty, read once and not for every field
+    expect(plan['Shared Hit Blocks'] + plan['Shared Read Blocks']).toBeLessThan(
+      (blocks / PROFILES) * 5,
+    );
   });
 
   it.each([

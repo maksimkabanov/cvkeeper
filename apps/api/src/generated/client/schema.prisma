@@ -49,6 +49,8 @@ model User {
   skillGroups   SkillGroup[]
   vacancies     Vacancy[]
   experience    Experience?
+
+  @@index([organizationId])
 }
 
 /// A company. An individual has none.
@@ -697,7 +699,8 @@ model Job {
 
   /// The queue is served oldest first.
   @@index([status, createdAt, id])
-  @@index([createdById])
+  /// For the clean-up of every minute and the turns of `ParseQueue`
+  @@index([type, finishedAt])
   @@index([createdById, contentHash])
   @@index([organizationId])
   @@index([linkId])

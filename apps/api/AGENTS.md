@@ -73,6 +73,9 @@ of emoji, but for fields named `...password`, which are only hashed. A text that
 - The list is sorted and grouped by `profile-order.ts`. The workplace does the same in the browser for a list it has whole
   (`model/arrange.ts`): change both together, with the e2e test (`profile-list.e2e-spec.ts`) that checks the pages against Postgres.
   Alphabetical order uses the collation `natural_order`, which matches `Intl.Collator("en", { numeric: true })`.
+- A document with a photo takes up to 300 KB, and every `content #>> ...` unpacks it again. A query of many profiles picks its rows
+  first, by columns, and reads the documents of these only, each once (`summaryQuery`). What needs a field of all of them reads
+  `SearchedProfile`, which only companies have.
 - Keep the parameters of `summaryQuery` in their order: the fake of the HTTP test reads them by position.
 
 ## Skills of a person

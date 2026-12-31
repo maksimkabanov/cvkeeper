@@ -37,6 +37,9 @@ type NameRequest = {
 
 type Pending = NameRequest & { resolve: (names: ProfileNames | null) => void };
 
+/** A click that shows nothing for longer looks lost. */
+const TITLE_WAIT_MS = 1_000;
+
 /** Asks for the names of a profile in a dialog; resolves to `null` when cancelled. */
 export function useNameDialog() {
   const client = useQueryClient();
@@ -50,10 +53,19 @@ export function useNameDialog() {
     },
   });
 
+  /** Counts what was asked: only the last one opens the dialog. */
+  const asks = useRef(0);
   const ask = useCallback(
     async (asked: NameRequest) => {
-      // Before the dialog opens, or the title would change under the cursor
-      if (asked.newFor !== undefined) await freeTitle(client, asked.title, asked.newFor);
+      const number = ++asks.current;
+      // Before the dialog opens, or the title would change under the cursor; a slow answer comes into the open one
+      if (asked.newFor !== undefined) {
+        await Promise.race([
+          freeTitle(client, asked.title, asked.newFor),
+          new Promise((resolve) => setTimeout(resolve, TITLE_WAIT_MS)),
+        ]);
+        if (number !== asks.current) return null;
+      }
       return new Promise<ProfileNames | null>((resolve) => setRequest({ ...asked, resolve }));
     },
     [client],
@@ -118,7 +130,8 @@ function NameForm({
     enabled: newFor !== undefined,
     placeholderData: keepPreviousData,
   });
-  const title = typed ?? free ?? request.title;
+  // A copy made before may have left one in the cache, which is not for renaming
+  const title = typed ?? (newFor === undefined ? undefined : free) ?? request.title;
 
   return (
     <form

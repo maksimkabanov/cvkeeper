@@ -186,6 +186,10 @@ function recordsSql(
  * Summaries of the records in `scope` in the order of `arrangement`, read field by
  * field from the document in the database: neither the document nor an
  * uploaded photo leaves it. `userId` is who looks at them.
+ *
+ * The page is chosen first: next to a sort, Postgres would read the fields of
+ * every record before it. With a photo a document is large, and each `#>>`
+ * unpacks it again, so it is unpacked once (OFFSET 0).
  */
 export function summaryQuery(
   scope: Prisma.Sql,
@@ -199,7 +203,7 @@ export function summaryQuery(
   onlyRevised = false,
 ): Prisma.Sql {
   const records = { scope, q, employeeId, hideProject };
-  const image = Prisma.sql`content #>> '{basics,image}'`;
+  const image = Prisma.sql`doc #>> '{basics,image}'`;
   return Prisma.sql`
     SELECT id, title, ${hideProject ? Prisma.sql`'' AS project, false AS "isMain"` : Prisma.sql`project, "isMain"`}, "createdAt", "updatedAt",
       visibility, "employeeAccess", ${HAS_REVISION} AS "hasRevision",
@@ -207,18 +211,25 @@ export function summaryQuery(
       ${editsReady(userId)} AS "editsReady",
       "employeeId", ${EMPLOYEE_NAME} AS "employeeName",
       ${arrangement.group ? Prisma.sql`"groupKey",` : Prisma.empty}
-      content #>> '{basics,name}' AS name,
-      content #>> '{basics,label}' AS label,
+      doc #>> '{basics,name}' AS name,
+      doc #>> '{basics,label}' AS label,
       CASE WHEN left(${image}, 5) = 'data:' THEN NULL ELSE ${image} END AS "imageLink",
       coalesce(left(${image}, 5) = 'data:', false) AS "hasPhoto",
-      nullif(left(btrim(content #>> '{basics,summary}', ${BLANKS}), ${SUMMARY_LENGTH}), '') AS summary,
-      content #>> '{work,0,position}' AS "workPosition",
-      content #>> '{work,0,name}' AS "workName"
-    ${recordsSql(records, arrangement.group)}
+      nullif(left(btrim(doc #>> '{basics,summary}', ${BLANKS}), ${SUMMARY_LENGTH}), '') AS summary,
+      doc #>> '{work,0,position}' AS "workPosition",
+      doc #>> '{work,0,name}' AS "workName"
+    FROM (
+      SELECT id ${arrangement.group ? Prisma.sql`, "groupKey"` : Prisma.empty}
+      ${recordsSql(records, arrangement.group)}
       ${onlyRevised ? Prisma.sql`AND ${HAS_REVISION}` : Prisma.empty}
       ${after ? Prisma.sql`AND ${afterSql(arrangement, after)}` : Prisma.empty}
-    ORDER BY ${orderSql(arrangement)}
-    LIMIT ${take}`;
+      ORDER BY ${orderSql(arrangement)}
+      LIMIT ${take}
+    ) AS page
+    JOIN "ProfileData" USING (id)
+    -- Changed by nothing, but unpacked
+    CROSS JOIN LATERAL (SELECT content || '{}' AS doc OFFSET 0) AS unpacked
+    ORDER BY ${orderSql(arrangement)}`;
 }
 
 function toSummary(row: SummaryRow): ProfileDataSummaryDto {
