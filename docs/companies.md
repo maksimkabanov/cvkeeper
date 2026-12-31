@@ -16,7 +16,8 @@ An individual never needs any of this and sees nothing of it.
    new, who is there already and who looks like somebody else before anything is saved.
 2. **Upload.** Many PDF, Word (DOCX) and JSON Resume files at once. A Claude model reads each PDF and Word file into a draft, and a manager decides whose it is:
    of an employee, of a new one, or of nobody. Nothing becomes a profile before that.
-3. **Search.** By technology (the most experienced come first), by job title, language or any word.
+3. **Search and compare.** By technology (the most experienced come first), its least level, job title, language or any word. A table
+   shows chosen people side by side by their technologies and is downloaded as an Excel file.
 4. **Tailor.** One vacancy or request against up to 10 profiles at once, and a cover letter for one of them if needed. The model suggests edits with evidence from the
    resume, and a manager accepts or rejects each. The result is saved as a copy, and find and replace changes a word in
    many copies at once.
@@ -49,6 +50,25 @@ the page.
 - An account made by an invitation belongs to the company. A personal account is never linked to it.
 - Profiles belong to the company and stay when a person leaves.
 - The company decides how the resumes are used (it is their controller), and cvkeeper processes them on its behalf.
+
+## Why it works this way
+
+- **Personal and company data never mix.** An account belongs to one company for good, or to none. Who also wants a personal
+  account signs up with another email. Nobody chooses an organization at sign-in: the account decides it.
+- **A company is made by an individual,** whose account becomes the owner's and whose profiles move into it, after a warning.
+  Their own plan sleeps meanwhile, and its time goes on.
+- **Managing is a permission,** not another kind of account: the owner gives it to an employee and can take it back.
+- **A person is warned before joining** that the company can delete the account with everything in it, and that the email should
+  not be a personal one. Nothing is made before they confirm.
+- **An email that is in use is refused** without a word on whose it is.
+- **When a person leaves,** the owner stops the account (the profiles stay, and an invitation brings it back) or deletes it with the
+  profiles of the employee.
+- **A personal account is for one person,** so it holds at most 3 different names once everybody may make a company. Recruiters
+  use a company too, as their resumes are of other people.
+- **Tailoring by employees is off** until the owner turns it on, on a paid plan only. All employees together get at most half of
+  the AI actions, so that managers are never left without. Managers see how often it was used, never a vacancy. The result is only
+  a new profile offered to the company.
+- **Free is one try for each employee:** more would make it worth making a company only for the model calls.
 
 ## Plans
 
