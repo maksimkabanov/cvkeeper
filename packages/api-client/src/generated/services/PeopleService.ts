@@ -205,4 +205,78 @@ export class PeopleService {
             signal,
         });
     }
+    /**
+     * Compare employees of the company by technologies
+     * Reads all profiles of each. An employee who is not of the company is left out.
+     * @param requestBody
+     * @param signal Stops the request
+     * @returns any
+     * @throws ApiError
+     */
+    public static peopleControllerCompare(
+        requestBody: {
+            employeeIds: Array<string>;
+            /**
+             * Without it the 8 technologies most of them name
+             */
+            skills?: Array<string>;
+        },
+        signal?: AbortSignal,
+    ): Promise<{
+        /**
+         * The columns; of two spellings of one technology the first
+         */
+        skills: Array<string>;
+        /**
+         * Other technologies of these people, the most common first
+         */
+        others: Array<string>;
+        /**
+         * In the order they were asked for
+         */
+        people: Array<{
+            id: string;
+            fullName: string;
+            /**
+             * In the order of `skills` of the comparison
+             */
+            skills: Array<{
+                /**
+                 * Set or approved by a manager
+                 */
+                level: number | null;
+                /**
+                 * What the employee proposes until a manager decides
+                 */
+                proposedLevel: number | null;
+                /**
+                 * Whether any of their profiles names it
+                 */
+                named: boolean;
+                /**
+                 * Months in the jobs and projects of all profiles, overlapping ones counted once; 0 when none has dates
+                 */
+                months: number;
+                /**
+                 * Used in a job or a project that goes on
+                 */
+                current: boolean;
+                /**
+                 * The end of the last job or project; a year may stand alone
+                 */
+                lastUsed: string | null;
+            }>;
+        }>;
+    }> {
+        return __request({
+            method: 'POST',
+            url: '/api/company/people/compare',
+            body: requestBody,
+            mediaType: 'application/json',
+            errors: {
+                403: `The user manages no company`,
+            },
+            signal,
+        });
+    }
 }
