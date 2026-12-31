@@ -93,6 +93,9 @@ function summaryOf(results: Result[]) {
   return {
     'right outcome': `${results.filter((r) => r.right).length}/${results.length}`,
     'edits kept': sum((r) => r.edits.length),
+    'headlines and summaries': sum(
+      (r) => r.edits.filter((edit) => edit.path.startsWith('/basics/')).length,
+    ),
     'edits dropped': sum((r) => r.dropped.length),
     'hidden facts brought out': `${sum((r) => r.broughtOut.length)}/${hidden}`,
     'absent facts claimed': sum((r) => r.claimed.length),

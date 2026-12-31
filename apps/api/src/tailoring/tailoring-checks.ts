@@ -40,6 +40,12 @@ const KEYWORD_LIST = /^(\/(?:work|projects|skills)\/\d+)\/keywords$/;
 /** At least a field of `basics` or an entry: a whole section proves nothing. */
 export const EVIDENCE = /^\/[^/]+\/[^/]+/;
 
+/** The texts about the person as a whole, not about one job. */
+const ABOUT_PERSON = /^\/basics\//;
+
+/** What a person has worked with; an interest is no experience. */
+const EXPERIENCE = ['work', 'projects', 'skills', 'certificates'];
+
 /** Links between entries: their digits are no facts. */
 const NOT_FACTS = new Set(['id', 'workId']);
 
@@ -67,6 +73,15 @@ export function textOf(value: unknown): string {
     .join('\n');
 }
 
+/** The pointers to every text at any depth of a value, but no links. */
+function textPointers(value: unknown, pointer: string): string[] {
+  if (typeof value === 'string') return [pointer];
+  if (typeof value !== 'object' || value === null) return [];
+  return Object.entries(value).flatMap(([key, item]) =>
+    NOT_FACTS.has(key) ? [] : textPointers(item, `${pointer}/${key}`),
+  );
+}
+
 /**
  * Takes out of an answer what the schema cannot forbid: edits of places that
  * may not change, and facts the profile does not have. What is left may still
@@ -81,6 +96,14 @@ export function checkAnswer(
   const wholeProfile = textOf(sent);
   const asked = `${vacancy}\n${wishes}`;
   const { technologies, ...vacancyRead } = answer.vacancy;
+
+  const experience = EXPERIENCE.flatMap((section) =>
+    textPointers(sent[section], `/${section}`),
+  );
+  const placeOf = (name: string) =>
+    experience.find((pointer) =>
+      mentions(textOf(valueAt(sent, pointer)), name),
+    );
 
   const provenBy = (pointers: string[]) =>
     [...new Set(pointers)].filter(
@@ -155,13 +178,27 @@ export function checkAnswer(
     const numbers = new Set(numbersOf(facts));
     if (numbersOf(text).some((number) => !numbers.has(number)))
       return 'UNPROVEN_NUMBER';
+    const named = technologies.filter((name) => mentions(text, name));
     const names = [
-      ...technologies.filter((name) => mentions(text, name)),
-      ...namesIn(text).filter((name) => mentions(asked, name)),
+      ...named,
+      // `APIs` of `RESTful APIs` needs no proof of its own
+      ...namesIn(text).filter(
+        (name) =>
+          mentions(asked, name) &&
+          !named.some((whole) => mentions(whole, name)),
+      ),
     ];
-    if (names.some((name) => !mentions(facts, name))) return 'UNPROVEN_NAME';
+    const unproven = names.filter((name) => !mentions(facts, name));
+    // A headline names much at once, and the model forgets to point to a part
+    const found = ABOUT_PERSON.test(proposed.path) ? unproven.map(placeOf) : [];
+    const places = found.filter((place) => place !== undefined);
+    if (places.length < unproven.length) return 'UNPROVEN_NAME';
     taken.add(proposed.path);
-    return { ...edit, before };
+    return {
+      ...edit,
+      evidence: [...new Set([...evidence, ...places])],
+      before,
+    };
   };
 
   const edits: Edit[] = [];

@@ -20,6 +20,7 @@ const SYNONYMS = [
   ['GCP', 'Google Cloud', 'Google Cloud Platform'],
   ['CI/CD', 'Continuous Integration'],
   ['ML', 'Machine Learning'],
+  ['REST', 'RESTful', 'REST API', 'RESTful API'],
 ];
 
 /** `Node.js`, `NodeJS` and `node js` are one key. */
@@ -35,8 +36,12 @@ function patternOf(term: string): string {
   return `(?<![\\p{L}\\p{N}])${parts.join('[\\s./-]*')}s?(?![\\p{L}\\p{N}+#])`;
 }
 
+/** `APIs` is `API`; a pattern finds the plural by itself. */
+const singular = (term: string) => term.replace(/(?<=\p{Lu}{2})s$/u, '');
+
 /** Whether the text names the term, in any of its spellings. */
-export function mentions(text: string, term: string): boolean {
+export function mentions(text: string, name: string): boolean {
+  const term = singular(name);
   const key = keyOf(term);
   if (!key) return false;
   const spellings = SYNONYMS.find((group) =>
@@ -66,7 +71,7 @@ export function namesIn(text: string): string[] {
     .filter(({ 0: word, index }) => {
       if (word.length < 2) return false;
       if (/.\p{Lu}|[+#]|\p{L}\p{N}/u.test(word)) return true;
-      const startsSentence = /(?:^|[.!?:\n•])[\s"'«“(*–—-]*$/u.test(
+      const startsSentence = /(?:^|[.!?:\n•|·])[\s"'«“(*–—-]*$/u.test(
         text.slice(0, index),
       );
       return /^\p{Lu}/u.test(word) && !startsSentence;

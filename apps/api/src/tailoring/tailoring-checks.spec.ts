@@ -19,15 +19,17 @@ const PROFILE = {
       keywords: ['Go'],
     },
     { id: 'w8', name: 'Initech', summary: 'Kept Postgres running.' },
+    { id: 'w9', name: 'Hooli', keywords: ['REST'] },
   ],
   projects: [
     { name: 'Billing', workId: 'w7', description: 'A gRPC API for 40 clients' },
   ],
   skills: [{ name: 'Tools', keywords: ['Docker', 'Node.js'] }],
+  interests: [{ name: 'Home server', keywords: ['Terraform'] }],
   references: [{ name: 'Bob', reference: 'She knows Kafka' }],
 };
 const VACANCY =
-  'Acme needs a Senior engineer.\n- Kafka\n- gRPC, PostgreSQL\n- docker\n5 years of Go';
+  'Acme needs a Senior engineer.\n- Kafka\n- gRPC, PostgreSQL\n- docker, Terraform, RESTful APIs\n5 years of Go';
 
 const edit = (changes: Partial<ProposedEdit>): ProposedEdit => ({
   kind: 'REPLACE',
@@ -59,7 +61,15 @@ const check = (
         title: 'Engineer',
         company: 'Acme',
         language: 'en',
-        technologies: ['Kafka', 'gRPC', 'PostgreSQL', 'docker', 'Go'],
+        technologies: [
+          'Kafka',
+          'gRPC',
+          'PostgreSQL',
+          'docker',
+          'Go',
+          'RESTful APIs',
+          'Terraform',
+        ],
         requirements,
       },
       edits,
@@ -91,6 +101,12 @@ describe('checkAnswer', () => {
     ['a synonym', { text: 'Ran PostgreSQL', path: '/work/1/summary' }],
     ['a number written another way', { text: 'Saved 1500 euros with Go' }],
     ['a capital that starts a sentence', { text: 'Services. Senior ones.' }],
+    ['a capital after a separator', { text: 'Go | Senior · Senior' }],
+    [
+      'a plural of an acronym',
+      { text: 'Built APIs', evidence: ['/projects/0'] },
+    ],
+    ['another name of REST', { text: 'RESTful APIs', evidence: ['/work/2'] }],
   ])('keeps an edit with %s', (_name, changes) => {
     const evidence = ['/work/1/summary', '/work/0'];
     expect(check([edit({ evidence, ...changes })]).dropped).toEqual([]);
@@ -134,6 +150,36 @@ describe('checkAnswer', () => {
 
     expect(tailoring.edits).toEqual([]);
     expect(dropped).toEqual([{ edit: proposed, reason }]);
+  });
+
+  it('finds the proof of a name in the headline that the model did not point to', () => {
+    const headline = (text: string) =>
+      check([
+        edit({ path: '/basics/label', text, evidence: ['/basics/label'] }),
+      ]);
+
+    expect(
+      headline('Developer: PostgreSQL, gRPC, Docker').tailoring.edits,
+    ).toMatchObject([
+      {
+        evidence: [
+          '/basics/label',
+          '/projects/0/description',
+          '/work/1/summary',
+          '/skills/0/keywords/0',
+        ],
+      },
+    ]);
+    expect(headline('Developer: gRPC, Kafka').dropped).toMatchObject([
+      { reason: 'UNPROVEN_NAME' },
+    ]);
+    // A hobby is no experience, and a number may be of something else
+    expect(headline('Developer: Terraform').dropped).toMatchObject([
+      { reason: 'UNPROVEN_NAME' },
+    ]);
+    expect(headline('Developer for 40 clients').dropped).toMatchObject([
+      { reason: 'UNPROVEN_NUMBER' },
+    ]);
   });
 
   it('does not take a wish for a fact', () => {
