@@ -9,7 +9,7 @@ import { lockCompany, membershipOf } from '../access/membership';
 import { ProfileAccess } from '../access/profile-access';
 import { NotificationType, Prisma, RevisionStatus } from '../generated/client';
 import { notify } from '../notifications/notify';
-import { assertPhoto } from '../photos/stored-photos';
+import { storePhoto } from '../photos/stored-photos';
 import { PrismaService } from '../prisma.service';
 import { toJson } from '../profile-data/profile-data.service';
 import {
@@ -113,9 +113,8 @@ export class RevisionsService {
           'This was changed since it was loaded',
         );
       }
-      await assertPhoto(tx, userId, content);
       const text = {
-        content: toJson(content),
+        content: toJson(await storePhoto(tx, userId, content)),
         updatedAt: new Date(),
         ...NO_LEASE,
       };

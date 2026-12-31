@@ -52,7 +52,7 @@ export class UnusedPhotos implements OnApplicationBootstrap, OnModuleDestroy {
 
   /**
    * First renews the time of all that are named, so that one taken out of an old
-   * document has its week from now on. A save that names a photo changes its `usedAt` first (`assertPhoto`): this
+   * document has its week from now on. A save that names a photo changes its `usedAt` first (`storePhoto`): this
    * then waits for the save, reads the new time and leaves the photo.
    */
   async deleteUnused(): Promise<number> {

@@ -26,7 +26,7 @@ import { escapeLike } from '../pagination/like-pattern';
 import { Page, PAGE_LIMIT_DEFAULT } from '../pagination/pagination';
 import { freeTitle, startOfNumbered } from './free-title';
 import { SAVE_WAIT } from './lock-profiles';
-import { assertPhoto } from '../photos/stored-photos';
+import { bringsPhoto, storePhoto } from '../photos/stored-photos';
 import { PrismaService } from '../prisma.service';
 import { storableText } from '../storable-text';
 import { RendererClient } from '../prints/renderer-client';
@@ -341,15 +341,16 @@ export class ProfileDataService {
     await this.users.lockActive(tx, createdById);
     const membership = await this.entitlements.assertProfileRoom(tx, account);
     // After the lock of the company, as every other save
-    await assertPhoto(tx, createdById, data.content);
+    const content = await storePhoto(tx, createdById, data.content);
     if (data.employeeId) {
       await this.assertEmployee(tx, membership, data.employeeId);
     }
-    const look = data.look ?? (await companyLook(tx, membership, data.content));
+    const look = data.look ?? (await companyLook(tx, membership, content));
     const created = await this.entitlements.withinNames(tx, account, () =>
       tx.profileData.create({
         data: {
           ...data,
+          content,
           ...(look && { look }),
           createdById,
           ...(membership && { organizationId: membership.organizationId }),
@@ -375,7 +376,7 @@ export class ProfileDataService {
     profile: { id: string; employeeId: string; updatedAt: string },
     content: JsonResumeDto,
   ): Promise<void> {
-    await assertPhoto(tx, userId, content);
+    const stored = await storePhoto(tx, userId, content);
     const { count } = await tx.profileData.updateMany({
       where: {
         ...(await this.access.editable(userId, tx)),
@@ -383,7 +384,7 @@ export class ProfileDataService {
         employeeId: profile.employeeId,
         updatedAt: new Date(profile.updatedAt),
       },
-      data: { content: toJson(content) },
+      data: { content: toJson(stored) },
     });
     if (count === 0) {
       throw new ConflictException({
@@ -582,15 +583,34 @@ export class ProfileDataService {
       );
     }
     await this.assertLook(dto.look);
+    const addsPhoto = bringsPhoto(dto.content);
+    const stored = async (db: Prisma.TransactionClient | PrismaService) => {
+      if (!dto.content) return dto;
+      if (addsPhoto) {
+        const { updatedAt } = dto;
+        const count = await db.profileData.count({
+          where: {
+            ...(await this.access.editable(userId, db)),
+            id,
+            ...(updatedAt && { updatedAt: new Date(updatedAt) }),
+          },
+        });
+        // It is refused below: no photo is kept for it
+        if (count === 0) return dto;
+      }
+      const content = await storePhoto(db, userId, dto.content);
+      return { ...dto, content };
+    };
     const change = async (tx: Prisma.TransactionClient) => {
       const membership = await membershipOf(tx, userId);
       // Before any row, as those who delete a company with its links do
       if (membership) await lockCompany(tx, membership.organizationId);
-      const before = membership && (await this.beforeChange(tx, id, dto));
+      const toStore = await stored(tx);
+      const before = membership && (await this.beforeChange(tx, id, toStore));
       const written =
         employeeId !== undefined
-          ? await this.assign(tx, id, userId, { ...dto, employeeId })
-          : await this.write(tx, id, userId, dto);
+          ? await this.assign(tx, id, userId, { ...toStore, employeeId })
+          : await this.write(tx, id, userId, toStore);
       if (dto.closeLinks && written.length > 0) {
         await tx.resumeLink.deleteMany({ where: { profileDataId: id } });
       }
@@ -614,14 +634,15 @@ export class ProfileDataService {
     const mayRename =
       dto.content !== undefined &&
       (await this.entitlements.limitsNames(account));
+    const locks = mayRename || dto.closeLinks || addsPhoto;
     const [updated] =
-      mayRename || ofCompany || dto.closeLinks || employeeId !== undefined
+      locks || ofCompany || employeeId !== undefined
         ? await this.prisma.$transaction(async (tx) => {
-            if (!mayRename && !dto.closeLinks) return change(tx);
+            if (!locks) return change(tx);
             await this.users.lockActive(tx, userId);
             return this.entitlements.withinNames(tx, account, () => change(tx));
           }, SAVE_WAIT)
-        : await this.write(this.prisma, id, userId, dto);
+        : await this.write(this.prisma, id, userId, await stored(this.prisma));
     if (updated) return updated;
 
     await this.findEditable(id, userId); // 404 when there is no such record
@@ -688,12 +709,11 @@ export class ProfileDataService {
   }
 
   private async write(
-    db: Pick<Prisma.TransactionClient, 'photo' | 'profileData' | 'user'>,
+    db: Pick<Prisma.TransactionClient, 'profileData' | 'user'>,
     id: string,
     userId: string,
     dto: UpdateProfileDataDto,
   ) {
-    await assertPhoto(db, userId, dto.content);
     return db.profileData.updateManyAndReturn({
       where: {
         ...(await this.access.editable(userId, db)),

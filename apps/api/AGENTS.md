@@ -81,9 +81,9 @@ of emoji, but for fields named `...password`, which are only hashed. A text that
 ## Photos
 
 - `src/photos`: `basics.image` holds the address of a row of `Photo` (`/api/photos/<id>`), so copies of a document share one photo.
-  A document may still hold the photo itself (`data:`): read both.
-- Whatever writes a document that came from a client calls `assertPhoto` before it, in the same transaction: a document must
-  not name a photo of somebody else, and the call keeps `UnusedPhotos` from it.
+  Read a photo inside of a document (`data:`) too: it is how a new one comes, and what cannot be decoded stays so.
+- Whatever writes a document that came from a client writes what `storePhoto` returns, in the same transaction and after
+  `lockCompany` (and `lockActive` when it `bringsPhoto`): it takes a photo out of the document, refuses one of somebody else and keeps `UnusedPhotos` from it.
 - Whoever cannot ask the api for a photo gets the document through `withPhoto`: the renderer and files. Call it after what cuts the
   document (`withoutHidden`, `anonymize`), so that a hidden photo is not even read.
 - A photo belongs to the company of who uploads it, or to an individual, whose photos go to the company they make.

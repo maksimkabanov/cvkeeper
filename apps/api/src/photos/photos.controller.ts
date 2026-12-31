@@ -1,9 +1,7 @@
 import {
-  Body,
   Controller,
   Get,
   Param,
-  Post,
   Res,
   StreamableFile,
   UseGuards,
@@ -18,36 +16,14 @@ import {
 import { CommonJwtAuthGuard, CurrentUserId } from '@repo/common-auth';
 import type { Response } from 'express';
 import { PrismaService } from '../prisma.service';
-import { UsersService } from '../users/users.service';
-import { AddPhotoDto, PhotoAddressDto } from './photos.dto';
-import { addPhoto, photoFor } from './stored-photos';
+import { photoFor } from './stored-photos';
 
 @ApiTags('photos')
 @ApiBearerAuth()
 @UseGuards(CommonJwtAuthGuard)
 @Controller('api/photos')
 export class PhotosController {
-  constructor(
-    private readonly prisma: PrismaService,
-    private readonly users: UsersService,
-  ) {}
-
-  @Post()
-  @ApiOperation({
-    summary: 'Store a photo for resumes',
-    description: 'One that no resume uses is deleted after a week.',
-  })
-  @ApiResponse({ status: 201, type: PhotoAddressDto })
-  @ApiResponse({ status: 429, description: 'Too many photos in a day' })
-  add(
-    @CurrentUserId() userId: string,
-    @Body() { image }: AddPhotoDto,
-  ): Promise<PhotoAddressDto> {
-    return this.prisma.$transaction(async (tx) => {
-      await this.users.lockActive(tx, userId);
-      return { url: await addPhoto(tx, userId, image) };
-    });
-  }
+  constructor(private readonly prisma: PrismaService) {}
 
   @Get(':id')
   @ApiOperation({ summary: 'Get a photo of the user or of their company' })

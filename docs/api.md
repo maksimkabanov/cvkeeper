@@ -15,8 +15,9 @@ The rules behind [`apps/api`](../apps/api/README.md), one by one. Accounts, sign
   transaction. If a profile was edited in between, nothing is changed.
 - **Lists.** Paged by a cursor on `(updatedAt, id)` with a matching index. Summary fields are read out of the JSONB document
   in SQL; the document stays in the database.
-- **Photos.** `POST /api/photos` stores one and returns its address for `basics.image`. The same photo is stored once for each
-  owner, only the user and their company can open it, and one that no resume names is deleted after a week.
+- **Photos.** A document is sent with its photo as a `data:` URL; the api stores the photo apart, once for each owner, and puts
+  its address into `basics.image`. Only the user and their company can open it, and one that no resume names is deleted after
+  a week.
 - **Preferences.** How the user arranges the list of profiles, the look they chose last (a new profile starts with it), the
   language and whether to ask before readers of a shared resume see a change are one row per user, so they are the same on
   every device. A change replaces one part and leaves the others; of two devices, the last change wins.

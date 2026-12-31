@@ -175,6 +175,7 @@ describe('access to profiles (e2e)', () => {
     await prisma.resumeLink.deleteMany({ where: { createdById } });
     await prisma.profileData.deleteMany({ where: { createdById } });
     await prisma.usageCounter.deleteMany({ where: { userId: createdById } });
+    await prisma.photo.deleteMany({ where: { userId: createdById } });
     await prisma.user.deleteMany({ where: { id: createdById } });
     await app.close();
   });

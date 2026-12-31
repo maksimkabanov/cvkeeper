@@ -29,10 +29,26 @@ const imageOf = (content: unknown): string | undefined => {
   return typeof image === 'string' ? image : undefined;
 };
 
+/** The same document with another photo. Only for one that has a photo. */
+function withImage<T>(content: T, image: string | undefined): T {
+  const { basics } = content as { basics: Record<string, unknown> };
+  return { ...content, basics: { ...basics, image } };
+}
+
 const idOf = (image: string | undefined): string | undefined =>
   image && PHOTO_PATH_PATTERN.test(image)
     ? image.slice(PHOTO_PATH.length)
     : undefined;
+
+/** Whether `storePhoto` would add a photo: call it after `UsersService.lockActive` then. */
+export const bringsPhoto = (content: unknown): boolean =>
+  DATA_URL.test(imageOf(content) ?? '');
+
+function assertFits(bytesWithPhoto: number): void {
+  if (bytesWithPhoto > WITH_PHOTO_MAX_BYTES) {
+    throw new PayloadTooLargeException('Too long for a resume with a photo');
+  }
+}
 
 /** Whose a new photo is: of the company, which keeps it when the account goes, or of an individual. */
 async function ownerFor(db: Db, userId: string) {
@@ -55,7 +71,7 @@ async function usableBy(
 }
 
 /** Stores a photo given as a `data:` URL, once for each owner, and returns its address. */
-export async function addPhoto(
+async function addPhoto(
   db: Db,
   userId: string,
   dataUrl: string,
@@ -104,18 +120,25 @@ export async function photoFor(db: Db, userId: string, id: string) {
 }
 
 /**
- * Refuses a document with a photo of somebody else, or one deleted meanwhile
+ * The document as it is to be stored: a photo inside of it (an imported file, a
+ * tab opened before photos were uploaded apart) is kept apart and named by its
+ * address. Refuses a document with a photo of somebody else, or one deleted meanwhile
  * (400), and one that would be too large with its photo inside, as the renderer
  * gets it (413). Call after `lockCompany` and before every write of a document that came from a client. In a
  * transaction it also keeps `deleteUnusedPhotos` from the photo until its end.
  */
-export async function assertPhoto(
+export async function storePhoto<T>(
   db: Db,
   userId: string,
-  content: unknown,
-): Promise<void> {
-  const id = idOf(imageOf(content));
-  if (!id) return;
+  content: T,
+): Promise<T> {
+  const image = imageOf(content);
+  if (image && DATA_URL.test(image)) {
+    assertFits(Buffer.byteLength(JSON.stringify(content)));
+    return withImage(content, await addPhoto(db, userId, image));
+  }
+  const id = idOf(image);
+  if (!id) return content;
   const [photo] = await db.photo.updateManyAndReturn({
     where: { AND: [await usableBy(db, userId), { id }] },
     data: { usedAt: new Date() },
@@ -128,12 +151,11 @@ export async function assertPhoto(
       code: 'PHOTO_UNKNOWN',
     });
   }
-  const whole =
+  assertFits(
     Buffer.byteLength(JSON.stringify(content)) +
-    Math.ceil(photo.data.length / 3) * 4;
-  if (whole > WITH_PHOTO_MAX_BYTES) {
-    throw new PayloadTooLargeException('Too long for a resume with a photo');
-  }
+      Math.ceil(photo.data.length / 3) * 4,
+  );
+  return content;
 }
 
 /**
@@ -151,9 +173,10 @@ export async function withPhoto<T>(
     where: { id },
     select: { type: true, data: true },
   });
-  const { basics } = content as { basics: Record<string, unknown> };
-  const image =
-    photo &&
-    `data:${photo.type};base64,${Buffer.from(photo.data).toString('base64')}`;
-  return { ...content, basics: { ...basics, image: image ?? undefined } };
+  return withImage(
+    content,
+    photo
+      ? `data:${photo.type};base64,${Buffer.from(photo.data).toString('base64')}`
+      : undefined,
+  );
 }

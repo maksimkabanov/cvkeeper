@@ -16,47 +16,6 @@
         ]
       }
     },
-    "/api/photos": {
-      "post": {
-        "description": "One that no resume uses is deleted after a week.",
-        "operationId": "PhotosController_add",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/AddPhotoDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PhotoAddressDto"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too many photos in a day"
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Store a photo for resumes",
-        "tags": [
-          "photos"
-        ]
-      }
-    },
     "/api/photos/{id}": {
       "get": {
         "operationId": "PhotosController_find",
@@ -6141,32 +6100,6 @@
   "servers": [],
   "components": {
     "schemas": {
-      "AddPhotoDto": {
-        "type": "object",
-        "properties": {
-          "image": {
-            "type": "string",
-            "maxLength": 300000,
-            "description": "A PNG or JPEG image as a base64 data URL"
-          }
-        },
-        "required": [
-          "image"
-        ]
-      },
-      "PhotoAddressDto": {
-        "type": "object",
-        "properties": {
-          "url": {
-            "type": "string",
-            "example": "/api/photos/0b1f5c52-3c0e-4c39-9a4e-0d8b6a1f7a11",
-            "description": "To be stored in `basics.image` of a resume"
-          }
-        },
-        "required": [
-          "url"
-        ]
-      },
       "JsonResumeLocationDto": {
         "type": "object",
         "properties": {
