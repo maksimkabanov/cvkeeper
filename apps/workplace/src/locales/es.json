@@ -1460,7 +1460,7 @@
       "noDates": "sin fechas",
       "notCounted": "sin fecha de inicio, no cuenta",
       "now": "actualidad",
-      "choose": "Elegir para una oferta: {name}",
+      "choose": "Elegir: {name}",
       "toOffer": "Añadir a una oferta",
       "whichOffer": "¿A qué oferta?",
       "offerEmpty": "Aún no hay ofertas. Crea la primera.",
@@ -1470,6 +1470,19 @@
       "anySkillLevel": "Cualquier nivel",
       "withoutLevel": "Sin nivel indicado: {count}",
       "withoutLevelHint": "Cumplen todo lo demás. Indica aquí el nivel y la búsqueda lo tendrá en cuenta."
+    },
+    "compare": {
+      "open": "Comparar",
+      "heading": "Comparar personas",
+      "description": "Los años y el último uso salen de todos los perfiles de la persona. Pulsa un nombre para indicar niveles o aprobar los que propone el empleado.",
+      "person": "Empleado",
+      "skillsHint": "Hasta {count}. Al principio son las más comunes entre las personas elegidas.",
+      "nobody": "No hay nadie elegido. Selecciona personas en la lista de empleados o en la búsqueda.",
+      "noSkills": "Añade una tecnología para comparar a las personas.",
+      "failed": "No se pudo comparar a las personas",
+      "noLevel": "Nivel sin indicar",
+      "proposed": "Propone: {level}",
+      "notNamed": "No está en los perfiles"
     },
     "uploads": {
       "title": "Subir currículums",
