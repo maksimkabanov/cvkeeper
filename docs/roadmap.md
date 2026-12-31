@@ -1,29 +1,22 @@
 # Roadmap
 
-A working plan for cvkeeper: what comes next and why, the decisions already made and the questions still open. It is
-updated as requirements change; every item below becomes one or more PRs of its own, each with a short plan agreed
-before the work starts (see `AGENTS.md`).
+What comes next in cvkeeper and why, the decisions already made and the questions still open. Every item becomes one or more
+PRs of its own, each with a short plan agreed before the work starts (see `AGENTS.md`).
 
-Item numbers are permanent names, not the order. A finished item is removed and its number is not used again; how it works is
-described in the `AGENTS.md` of its app.
+Item numbers are permanent names, not the order. A finished item is removed and its number is not used again. How finished
+things work is in the other documents: [architecture](architecture.md), [`api`](api.md), [accounts](auth.md),
+[companies](companies.md), [requests to a language model](language-model.md) and the `AGENTS.md` of each app.
 
-This file holds the order and what applies to every item. The details of an item are in a file of its own in
-[`roadmap/`](roadmap), named by its number. What concerns several items has a file too:
-[Requests to a language model](roadmap/requests-to-a-language-model.md) and [Vector database](roadmap/vector-database.md).
+## Next, in this order
 
-## The plan
-
-### Next
-
-The first days after the post on LinkedIn (2026-12-22) belong to people: answer feedback, fix what breaks, look at
-the steps of new users on the admin pages. Then, in this order:
-
-| Item | Why here |
-| ---- | -------- |
-| [15. Monitoring](roadmap/15-monitoring.md) | Readable errors of the workplace, errors of `web` |
-| [35. Skills of a person](roadmap/35-skills-of-a-person.md) | Built, also for companies: a level for each technology, once for all profiles, the search by it and a table that compares people. Left: levels in tailoring |
-| [27. Tailoring to a vacancy](roadmap/27-tailoring-to-a-vacancy.md) | Built, cover letters included. Left: reaching its limit opens the plans |
-| [39. My experience](roadmap/39-my-experience.md) | All a person has done in one place, to pick resumes from |
+| | Item | What is left | Why here |
+| --- | --- | --- | --- |
+| 1 | [27. Tailoring to a vacancy](roadmap/27-tailoring-to-a-vacancy.md) | Order and leaving out, common skills by one click, plans at the limit of AI actions | The main reason to come; without the first a resume cannot get shorter |
+| 2 | [6. Company accounts](roadmap/06-employees-and-company-accounts.md) | Clearer suggestions for uploaded resumes | Small, and the first thing a company does is upload its resumes |
+| 3 | [15. Monitoring](roadmap/15-monitoring.md) | Readable errors of the workplace, errors of `web` | Small, and needed before more people come |
+| 4 | [39. My experience](roadmap/39-my-experience.md) | Picking a resume for a vacancy | What a chat with an AI does not do: it keeps no history ready for the next vacancy |
+| 5 | [35. Skills of a person](roadmap/35-skills-of-a-person.md) | Skills in tailoring | Uses the levels people have already set |
+| 6 | [39. My experience](roadmap/39-my-experience.md) | Telling it freely | Fills the history faster, once there is a use for it (4) |
 
 The steps of new users (admin pages) may change the order:
 
@@ -31,115 +24,65 @@ The steps of new users (admin pages) may change the order:
 | ----------- | ---------------- |
 | Many visitors, few accounts | The sign-up form: what stops people there |
 | Accounts without a profile | The first minutes in the app: the empty list, the import of a file |
-| Profiles without a PDF | Templates (item 3) |
+| Profiles without a PDF | The templates and the way to the download |
 | Requests for a paid plan | Item 12 |
 | Nobody comes back in two weeks | Talk to those who tried, before building anything |
 
-### Later: when people ask for it
+## When people ask for it
 
-- [3. Template presets](roadmap/03-template-presets.md)
 - [12. Payments](roadmap/12-payments.md). A lawyer reviews the privacy policy and the terms before anything is sold.
+- [6. Company accounts](roadmap/06-employees-and-company-accounts.md): notifications by email.
+- [4. Batches of prints, file storage and the Tasks screen](roadmap/04-job-queue-file-storage-and-tasks-screen.md)
+- [8. Own templates and fonts](roadmap/08-own-templates-and-fonts.md)
 
-### Companies: the first version
+## How companies open
 
-Decided on 2026-12-24: companies start right after plans. What the first version needs is built: the company, its employees
-and managers, invitations, shared profiles and proposed changes, anonymous resumes, the search of people, offers to
-clients, plans, and the upload of many resumes, which was the last part. It stays behind a flag
-(see [Companies are built in `main`, behind a flag](#companies-are-built-in-main-behind-a-flag)). Still to decide:
+What the first version needs is built. It stays behind `COMPANIES_ENABLED` of `api`, on in staging:
 
-- the sizes and prices of the plans; the site shows the estimates as planned ([item 6](roadmap/06-employees-and-company-accounts.md)).
+1. The first 2–3 companies come by an invitation to a plan, given for a month (`invited`): only its holder can make a company,
+   and everybody else sees nothing of companies.
+2. Others ask for a plan on the site (`/business`). An admin answers by email and gives a link to a plan.
+3. Everybody: a company without a plan stays free, with small limits. Then the flag is removed.
 
-How it opens (decided on 2026-12-26):
-
-1. The first 2–3 companies come by an invitation to a plan, given for a month: it lets its holder make a company while
-   everybody else sees nothing of companies (`COMPANIES_ENABLED=invited`).
-2. Tailoring several resumes to one vacancy at once ([item 27](roadmap/27-tailoring-to-a-vacancy.md)): done.
-3. Others ask for a plan on the site (`/business`, decided on 2026-12-26): an admin sees the requests, answers by email and
-   gives a link to a plan.
-4. Everybody: a company without a plan stays free, with small limits.
-
-[Tailoring to a vacancy](roadmap/27-tailoring-to-a-vacancy.md) works for profiles of companies too. After the first
-version: clearer suggestions for uploaded resumes and notifications by email (item 6) and the Tasks screen (item 4).
-
-### On request
-
-- [1. Nonce-based CSP in the renderer](roadmap/01-nonce-based-csp-in-the-renderer.md)
-- [8. Custom templates](roadmap/08-custom-templates.md), after items 1 and 3
-- [9. Font manager](roadmap/09-font-manager.md), after items 4 and 8
-- [19. Resume variants](roadmap/19-resume-variants.md), postponed
-
-Ideas without a number are under [Later ideas](#later-ideas).
+While the flag exists, migrations of companies only add tables and columns, as they reach production before the feature
+does. A change of shared code, such as who owns a profile, is not hidden by it: it goes in a PR of its own, with tests that
+nothing changed for individuals.
 
 ## Constraints that shape the plan
 
-- **Production is a Contabo Cloud VPS** (Ubuntu 24.04, x86: 4 vCPU, 8 GB of RAM, 2 GB of swap, 100 GB of disk), no
-  GPU. The stack already holds Postgres, Chromium and three Node services (`api`, `renderer`, `web`), and staging runs beside it, so there is no room for a local language
-  model, and printing stays at 2 concurrent Chromium pages.
-- **Postgres is the only stateful service.** No Redis or message broker: queues and the counters of the plans live in
-  tables. Rate limits against floods are in the memory of a process.
-- **Deploys are rolling** (`deploy/deployer.sh`): for a few seconds two `api` containers run side by side. Background
-  workers must be safe to run twice, and migrations must stay backward compatible.
-- **`renderer` stays stateless and offline when printing.** It gets everything it needs from the request (or from
-  `api` by content hash) and the printed page never reaches the network.
+- **Production is one server** (4 vCPU, 8 GB of RAM, 100 GB of disk, no GPU) that also runs staging. There is no room for a
+  local language model, and printing stays at 2 Chromium pages at once.
+- **Postgres is the only stateful service.** Queues and the counters of the plans live in tables, rate limits against floods
+  in the memory of a process.
+- **Deploys are rolling:** for a few seconds two `api` containers run side by side. Workers must be safe to run twice, and
+  migrations must work with the previous release.
+- **`renderer` stays stateless and offline when printing.** It gets all it needs with the request, or from `api` by content hash.
 - **The gateway body limit is 1 MB.** Endpoints that take files get their own, larger limit.
-
-## One app for every audience
-
-Individuals, companies and, perhaps later, recruiters share one `workplace` and one `api`, split into modules inside:
-the editor, templates, printing and sign-in are the same for all of them, and the server has no memory for more
-services. The frontend is ready for it (`apps/workplace/AGENTS.md`, Audiences).
-
-- **An individual has no organization.** Their data belongs to the user. A company is an `Organization`, and a user is
-  either an individual or belongs to exactly one (item 6), never both.
-- The items say **account** for whoever owns the data and is limited: the company for its users, else the
-  user. In their tables `ownerId` stands for that id; how it is stored (one column or two) is decided with item 6.
-- Features are switched by capabilities the server returns for an account (`employees`, `batchPrint`, ...), not by
-  checks of `organizationId` across the code. `api` enforces them: hiding or lazy loading a page protects nothing.
-- A new audience gets NestJS modules in `api`, not a service of its own.
-- A separate app makes sense when a part gets a public portal, a team with its own releases or a very different
-  interface. Recruiting (candidates, pipeline, consent to data processing) is the likeliest; nothing is planned for it.
-  Until then recruiters keep resumes in a company account, not in a personal one (item 6).
-
-### Companies are built in `main`, behind a flag
-
-No long-lived branch and no stand of their own. Companies change what individuals use too (who owns a profile, access,
-limits, printing), so a second `main` would mean constant conflicts, two histories of migrations and one huge release.
-
-- **One environment variable of `api`**, `COMPANIES_ENABLED`, is on in staging and off when it is not set. `invited` opens companies only to those with a plan for one. While it is off, no account gets the capabilities of companies, `api` refuses
-  their routes, and the workplace shows nothing of them.
-- **Migrations reach production before the feature does,** so they only add tables and columns.
-- **A flag does not hide a change of shared code,** such as who owns a profile. It goes in a PR of its own, with tests that
-  nothing changed for individuals.
-- The flag is removed once companies are open to everyone.
+- **One app for every audience.** Individuals, companies and, perhaps later, recruiters share one `workplace` and one `api`, split
+  into modules. A new audience gets modules, not a service. A separate app makes sense only for a public portal, a team with
+  its own releases or a very different interface, such as recruiting. Until then recruiters keep resumes in a company account.
 
 ## Later ideas
 
-Not planned yet; each needs its own decision before it gets a number.
+Not planned; each needs its own decision before it gets a number.
 
-- **Individuals:** many resume files at once, as companies have it; translating a profile
-  between the languages of the app, tracking which resume went to which company,
+- **Individuals:** many resume files at once, as companies have it; translating a profile between the languages of the app;
   export to DOCX.
-- **Links to resumes**, when people ask: an expiry date, a count of views without IP addresses, a note on whom a link is
-  for, a password, letting search engines in, an address of one's own.
-- **Companies:** reminders to update an old profile.
-- **Synchronization with an HR service** (BambooHR, Personio, HiBob or another), when a company asks for it: ask the first
-  companies where they keep their list of employees, and start with one service. The import from CSV (item 6) serves the
-  rest. To decide: how the keys to the service are kept, and what happens to the profiles and the account of somebody who
-  left; they are never deleted automatically.
-- **Offers to clients** (`apps/api/AGENTS.md`): an answer of the client on the page (interested, wants an interview, no), a
-  notice that an offer was opened, a set of people suggested from the text of the request (item 27 and the search of people), one
-  PDF instead of a ZIP, the plans of companies in the window where the limit of offers is reached.
-- **Search of people** (`apps/api/AGENTS.md`): who is free and from when, which nothing stores for an employee today, so ask
-  companies first how they keep it; people for a vacancy by its meaning (see [Vector database](roadmap/vector-database.md)).
-- **Verified company domain:** a company proves it owns a domain (for example with a DNS record) and may then claim
-  emails of that domain already used by other accounts. To decide: what happens to the personal data in such an account,
-  and how its holder is warned.
-
----
+- **Links to resumes:** an expiry date, a count of views without IP addresses, a note on whom a link is for, a password, letting
+  search engines in.
+- **Companies:** reminders to update an old profile; synchronization with an HR service (BambooHR, Personio, HiBob or another). Ask the
+  first companies where they keep their list of employees and start with one service. To decide: how its keys are kept, and
+  what happens to those who left; they are never deleted automatically.
+- **Offers to clients:** an answer of the client on the page, a notice that an offer was opened, people suggested from the text
+  of the request, one PDF instead of a ZIP, the plans of companies where the limit of offers is reached.
+- **Search of people:** who is free and from when, which nothing stores today: ask companies first how they keep it.
+- **People for a vacancy by its meaning,** among hundreds of profiles: the only case that needs embeddings. Then pgvector in the Postgres
+  we have, one vector per job or project, compared with the search of today on real queries first. Anthropic has no embedding model,
+  so it means a second provider in the privacy policy.
+- **Verified company domain:** a company proves it owns a domain and may then claim emails of it used by other accounts. To decide:
+  what happens to the personal data in such an account, and how its holder is warned.
 
 ## Open questions
 
-- Payment provider (item 12).
-- Prices and limits of the plans (item 12): the first ones are in use, to be tuned by what people do.
-- Tailorings per plan (item 27): 3 in 30 days on Free is a guess until the cost is measured.
-- How overrides of a variant behave when the profile entry they refer to changes or is deleted (item 19).
+- The payment provider (item 12).
+- Prices and limits of the plans, of companies too: the numbers in use are estimates, to be tuned by what people do and by the measured cost of an AI action.

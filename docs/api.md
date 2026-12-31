@@ -112,6 +112,12 @@ What a company gets is in [cvkeeper for companies](companies.md).
 - **Offers to clients.** An offer holds copies of the resumes, so a later edit reaches the client only when a manager renews
   the copy. Closed, over and unknown offers are the same 404.
 
+- **Levels of skills.** An employee proposes a level, a manager approves it or sets one at once. The search and the comparison
+  count only approved levels, and show who has none apart, never as a low one.
+- **Years of a technology.** Counted from jobs and projects that name it: in the search of the profile that fits best, in the
+  comparison of all profiles of a person together. The search asks for no least number of years, as that would drop, unseen,
+  whoever names a technology only in the list of skills.
+
 ## Counts of the site
 
 The browser sends one word for the source of a visit (Google, LinkedIn, "other", ...), without cookies, and `api` adds one to a

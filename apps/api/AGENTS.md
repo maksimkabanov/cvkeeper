@@ -359,7 +359,7 @@ of emoji, but for fields named `...password`, which are only hashed. A text that
 
 ## Asking a language model
 
-The rules and their reasons are in `docs/roadmap/requests-to-a-language-model.md`.
+The rules and their reasons are in `docs/language-model.md`.
 
 - The answer is JSON enforced by a schema (`output_config.format`), all fields required, and holds only what is new:
   never a whole resume that `api` already has. Check in code what the schema cannot.
