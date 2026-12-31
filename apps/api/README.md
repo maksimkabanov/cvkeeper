@@ -16,7 +16,7 @@ the job queue. NestJS, Prisma, PostgreSQL.
   one with a number or a technology that is not there.
 - **Links that can spread.** A shared page and its PDF are made once for all readers, without the parts the owner hides.
   A closed link stops working at once.
-- **Companies.** Profiles of employees, search by skills, changes proposed for approval, resumes without names and offers
+- **Companies.** Profiles of employees, search and comparison by skills, changes proposed for approval, resumes without names and offers
   to clients ([cvkeeper for companies](../../docs/companies.md)).
 - **Queue in PostgreSQL.** Prints and work for the model survive a restart. Two containers never take the same job, and a job of a
   crashed one is taken over.

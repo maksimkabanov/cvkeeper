@@ -12,9 +12,12 @@ account. React and Vite, served under `/workplace`.
 - **Import of a PDF or Word file.** The result is kept if the tab is closed, and the menu tells on every page when it is ready.
 - **Tailoring and cover letters.** Edits for a vacancy are accepted or rejected one by one beside their evidence, and saved as a
   copy. A letter for the same vacancy needs no second paste.
+- **My experience.** All a person has done and their skills with levels, kept apart from the resumes and copied into them by choice.
+- **Vacancies.** Each one sent is kept, and starts edits or a letter for any profile.
 - **Sharing.** A link shows the profile as last saved; the owner chooses who may open it and what it hides, and is asked
   before a save that readers will see.
-- **Companies.** People, uploads of many resumes, search, tailoring for several people at once, offers to clients and the review of
+- **Companies.** People, uploads of many resumes, search, a table that compares skills (also as an
+  Excel file), tailoring for several people at once, offers to clients and the review of
   what employees propose ([cvkeeper for companies](../../docs/companies.md)).
 - **Conflicts.** If the profile was saved elsewhere, the user keeps editing, loads the stored version or overwrites it.
 - **Nothing lost by accident.** Links, "back", a reload and closing the tab ask about unsaved changes first.

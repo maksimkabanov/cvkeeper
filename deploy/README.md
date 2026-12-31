@@ -354,7 +354,8 @@ and shares nothing with production: its own checkout, database, keys and tunnel.
   workspace of its own with a small spend limit, never the key of production, whose limit staging would use up.
 - Companies are on (`COMPANIES_ENABLED`). Production leaves it unset, or sets `invited` to open them only to
   those who accept an invitation to a plan of a company (item 6 of `docs/roadmap.md`).
-- Links in emails and the addresses the site gives to search engines name production: they are written in the code.
+- Links of emails that open the app lead to staging itself. Those to the site, pictures of emails and the addresses the site gives
+  to search engines name production: they are written in the code.
 
 Setup, once:
 

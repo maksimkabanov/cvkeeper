@@ -32,7 +32,12 @@ The short way from an idea to production, without an agent. The details are wher
    gh pr merge --auto --squash
    ```
 
-A merge is a release: production takes it by itself a few minutes later. Look at it there.
+A merge reaches [staging](deploy/README.md#staging) by itself a few minutes later: look at it there. People get it with a
+[release](deploy/README.md#releases):
+
+```bash
+gh workflow run promote.yml -f commit=<id>
+```
 
 ## If you change this, do that too
 
@@ -67,7 +72,7 @@ add in one release, and remove or rename only in a later one, when no running co
 - **CI is red.** `gh pr checks` names the job; its log is a click away, and a failed browser test keeps its report there. Fix
   the cause: a test that is skipped or a type silenced with `any` comes back later.
 - **`pnpm dev` stops at once.** A variable is missing in an `.env`: `pnpm env:sync` adds it, and you fill it in.
-- **Production broke after a merge.** Press "Revert" on the merged pull request and merge the new one. Faster: put the last
+- **Production broke after a release.** Press "Revert" on the merged pull request, merge the new one and release it. Faster: put the last
   good version into `IMAGE_TAG` on the server ([Day to day](deploy/README.md#day-to-day)). Neither undoes a migration.
 
 ## Never
