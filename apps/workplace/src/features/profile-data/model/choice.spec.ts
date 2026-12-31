@@ -1,9 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ANY, choiceAskedOf, choiceState, chosenOf, fitting, hasWholeGroup, withChoice } from "./choice";
-import type { ProfileDataSummary } from "./types";
-
-const profile = (id: string, project = "") => ({ id, project }) as ProfileDataSummary;
-const [a, b, c] = [profile("a", "Bank"), profile("b", " bank "), profile("c")];
+import { ANY, choiceAskedOf, choiceState, chosenOf, fitting, withChoice } from "./choice";
 
 describe("the address of a choice", () => {
   it.each(["replace", ANY] as const)("names %s and keeps the rest", (asked) => {
@@ -25,11 +21,6 @@ describe("chosenOf", () => {
   it.each([null, undefined, "a", {}, { profileIds: "a" }, { profileIds: [1] }])("chooses nothing with %j", (state) => {
     expect(chosenOf(state)).toEqual([]);
   });
-});
-
-it("a group is whole once another one follows it", () => {
-  expect(hasWholeGroup([a, b], "project", "bank")).toBe(false);
-  expect(hasWholeGroup([a, b, c], "project", "bank")).toBe(true);
 });
 
 it.each([

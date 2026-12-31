@@ -661,6 +661,26 @@ describe('companies (e2e)', () => {
         expect((await page(owner, { q: 'Zoe', limit: '1' })).total).toBe(7);
       });
 
+      it('are all found at once by the search and the status, by managers only', async () => {
+        const owner = await newOwner();
+        for (const name of ['Zoe', 'Ann', 'Bob']) await add(owner, name);
+        const other = await newOwner();
+        await add(other, 'Ann of others');
+        const all = async (query: string) => {
+          const { body } = await owner
+            .send('get', `${EMPLOYEES}/all?${query}`)
+            .expect(200);
+          return (body as EmployeeListDto).items.map(
+            ({ fullName }) => fullName,
+          );
+        };
+
+        expect(await all('')).toEqual(['Ann', 'Bob', 'Zoe']);
+        expect(await all('q=o&status=none')).toEqual(['Bob', 'Zoe']);
+        expect(await all('status=active')).toEqual([]);
+        await (await newPerson()).send('get', `${EMPLOYEES}/all`).expect(403);
+      });
+
       it.each([
         ['accents and case', 'jose', ['José Pérez']],
         ['words in any order', 'perez jos', ['José Pérez']],
@@ -1799,6 +1819,44 @@ describe('companies (e2e)', () => {
       ]);
       await stop(claims);
       expect(await offered(ada)).toEqual([]);
+    });
+
+    it('are not told of clients when they choose all of their profiles', async () => {
+      const { owner, ada, employeeId, organizationId } = await newTeam();
+      const add = async (data: object) =>
+        (
+          await prisma.profileData.create({
+            data: {
+              title: 'CV',
+              content: {},
+              createdById: owner.userId,
+              organizationId,
+              employeeId,
+              visibility: 'SHARED_WITH_EMPLOYEE',
+              project: 'Bank',
+              ...data,
+            },
+          })
+        ).id;
+      const hers = await add({ isMain: true });
+      const hidden = await add({ visibility: 'INTERNAL' });
+      const ids = async (person: typeof ada, query = '') => {
+        const path = `${PROFILES}/ids?group=project${query}`;
+        const { body } = await person.send('get', path).expect(200);
+        return (body as { items: object[] }).items;
+      };
+
+      const item = { id: hers, employeeId };
+      expect(await ids(ada)).toEqual([item]);
+      expect(await ids(ada, '&groupKey=')).toEqual([item]);
+      expect(await ids(ada, '&groupKey=%20')).toEqual([]);
+      expect(await ids(ada, '&groupKey=bank')).toEqual([]);
+      expect(await ids(ada, '&q=bank')).toEqual([]);
+      expect(await ids(owner, `&employeeId=${employeeId}`)).toEqual([
+        item,
+        { id: hidden, employeeId },
+      ]);
+      expect(await ids(await newOwner())).toEqual([]);
     });
 
     it('get titles that are free among the profiles of one employee', async () => {

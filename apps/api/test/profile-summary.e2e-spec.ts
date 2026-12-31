@@ -28,10 +28,18 @@ describe('summaries of profiles (e2e)', () => {
   const add = (
     title: string,
     content: object = {},
-    { project = '', createdById = userId } = {},
+    { project = '', createdById = userId, isMain = false } = {},
   ) =>
     prisma.profileData.create({
-      data: { title, project, content, createdById, createdAt, updatedAt },
+      data: {
+        title,
+        project,
+        content,
+        createdById,
+        createdAt,
+        updatedAt,
+        isMain,
+      },
     });
 
   beforeAll(async () => {
@@ -174,6 +182,31 @@ describe('summaries of profiles (e2e)', () => {
     const { items } = await service.findPage(userId, { q });
 
     expect(items.map(({ title }) => title)).toEqual(titles);
+  });
+
+  it('names all of a list or of a group at once, in the order of the list', async () => {
+    const titles = new Map<string, string>();
+    const put = async (title: string, data: object = {}, content = {}) =>
+      titles.set((await add(title, content, data)).id, title);
+    await put('B', { project: 'Bank' });
+    await put('A', { project: ' bank ' });
+    await put('Main', { project: 'Bank', isMain: true });
+    await put('None', {}, { basics: { label: 'Dev' } });
+    await put('Theirs', { project: 'Bank', createdById: otherId });
+    const all = async (query: Parameters<typeof service.findIds>[1]) =>
+      (
+        await service.findIds(userId, { sort: 'title_asc', ...query })
+      ).items.map(({ id }) => titles.get(id));
+    const group = 'project' as const;
+
+    expect(await all({})).toEqual(['A', 'B', 'Main', 'None']);
+    expect(await all({ group })).toEqual(['Main', 'A', 'B', 'None']);
+    expect(await all({ group, groupKey: 'bank' })).toEqual(['A', 'B']);
+    expect(await all({ group, groupKey: ' ' })).toEqual(['Main']);
+    expect(await all({ group, groupKey: '' })).toEqual(['None']);
+    expect(await all({ group: 'label', groupKey: 'dev' })).toEqual(['None']);
+    expect(await all({ q: 'BANK' })).toEqual(['A', 'B', 'Main']);
+    expect(await all({ q: 'BANK', group, groupKey: '' })).toEqual([]);
   });
 
   it('gives a page of the default size when no limit is given', async () => {

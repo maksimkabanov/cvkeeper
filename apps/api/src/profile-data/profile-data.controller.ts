@@ -52,6 +52,8 @@ import {
   FreeTitleDto,
   FreeTitleQueryDto,
   ProfileDataQueryDto,
+  ProfileIdsDto,
+  ProfileIdsQueryDto,
 } from './dto/profile-data-summary.dto';
 import {
   ReplacePreviewDto,
@@ -113,7 +115,20 @@ export class ProfileDataController {
     return this.profileDataService.findPage(userId, query);
   }
 
-  // Before `:id`, which would take it
+  // These come before `:id`, which would take them
+  @Get('ids')
+  @ApiOperation({
+    summary: 'All records of a list or of one of its groups, to choose them',
+    description: 'In the order of the list, without pages.',
+  })
+  @ApiResponse({ status: 200, type: ProfileIdsDto })
+  async findIds(
+    @CurrentUserId() userId: string,
+    @Query() query: ProfileIdsQueryDto,
+  ): Promise<ProfileIdsDto> {
+    return this.profileDataService.findIds(userId, query);
+  }
+
   @Get('free-title')
   @ApiOperation({ summary: 'Suggest a title for a new record' })
   @ApiResponse({ status: 200, type: FreeTitleDto })

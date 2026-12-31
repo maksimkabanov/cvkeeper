@@ -3,6 +3,7 @@ import {
   ApiPropertyOptional,
   OmitType,
   PartialType,
+  PickType,
 } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
 import {
@@ -281,6 +282,16 @@ export class EmployeeQueryDto extends PageQueryDto {
   @IsOptional()
   @IsIn(EMPLOYEE_STATUSES)
   status?: EmployeeStatus;
+}
+
+export class AllEmployeesQueryDto extends PickType(EmployeeQueryDto, [
+  'q',
+  'status',
+] as const) {}
+
+export class AllEmployeesDto {
+  @ApiProperty({ type: () => [EmployeeDto] })
+  items: EmployeeDto[];
 }
 
 export class StatusCountDto {

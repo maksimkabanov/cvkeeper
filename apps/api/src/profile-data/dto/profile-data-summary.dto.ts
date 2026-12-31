@@ -1,4 +1,4 @@
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional, PickType } from '@nestjs/swagger';
 import { IsIn, IsOptional, IsString, MaxLength } from 'class-validator';
 import { EmployeeAccess, ProfileVisibility } from '../../generated/client';
 import { PageQueryDto } from '../../pagination/pagination';
@@ -72,6 +72,43 @@ export class ProfileDataQueryDto extends PageQueryDto {
   @IsOptional()
   @IsIn(['true'])
   tailorable?: 'true';
+}
+
+/** Room for the longest text a list is grouped by. */
+const GROUP_KEY_MAX_LENGTH = 1000;
+
+export class ProfileIdsQueryDto extends PickType(ProfileDataQueryDto, [
+  'q',
+  'sort',
+  'group',
+  'employeeId',
+] as const) {
+  @ApiPropertyOptional({
+    maxLength: GROUP_KEY_MAX_LENGTH,
+    description:
+      'Only records of this group of `group`: its value in lower case without extra spaces, empty for those without one, a space for the main records',
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(GROUP_KEY_MAX_LENGTH)
+  groupKey?: string;
+}
+
+export class ProfileIdDto {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty({
+    type: String,
+    nullable: true,
+    description: 'Whose resume it is, in a company',
+  })
+  employeeId: string | null;
+}
+
+export class ProfileIdsDto {
+  @ApiProperty({ type: () => [ProfileIdDto] })
+  items: ProfileIdDto[];
 }
 
 export class FreeTitleQueryDto {

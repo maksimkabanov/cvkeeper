@@ -20,9 +20,6 @@ export function mergePage<T extends { id: string }>(items: T[], page: T[]): T[] 
   return [...items, ...page.filter((item) => !seen.has(item.id))];
 }
 
-/** The items of `loadUntil`, or why there are none: a page failed, or the list was loaded anew meanwhile. */
-export type LoadedUntil<T> = T[] | "failed" | "reset";
-
 const itemsOf = <T extends { id: string }>(data: InfiniteData<Page<T>> | undefined) =>
   data?.pages.reduce<T[]>((items, page) => mergePage(items, page.items), []);
 
@@ -55,12 +52,9 @@ export function useInfiniteList<T extends { id: string }>(
   const emptied = loaded?.length === 0 && hasNextPage;
   const items = emptied ? undefined : loaded;
 
-  /** The key by its value, as callers write a new array each time. */
-  const hash = JSON.stringify(queryKey);
-  const latest = useRef({ queryKey, hash, resets: 0 });
+  const latest = useRef(queryKey);
   useEffect(() => {
-    latest.current.queryKey = queryKey;
-    latest.current.hash = hash;
+    latest.current = queryKey;
   });
 
   const loadMore = useCallback(() => {
@@ -74,39 +68,15 @@ export function useInfiniteList<T extends { id: string }>(
     if (emptied && !isError) loadMore();
   }, [emptied, isError, loadMore]);
 
-  /**
-   * Loads pages one after another until the items are enough or the list ends.
-   */
-  const loadUntil = useCallback(
-    async (enough: (items: T[]) => boolean): Promise<LoadedUntil<T>> => {
-      const { hash, resets } = latest.current;
-      const isReset = () => hash !== latest.current.hash || resets !== latest.current.resets;
-      // Joins the first page when it is on its way
-      let loaded = client.getQueryData<InfiniteData<Page<T>>>(latest.current.queryKey) ? undefined : await refetch();
-      for (;;) {
-        if (isReset()) return "reset";
-        if (loaded?.isError) return "failed";
-        const known = client.getQueryData<InfiniteData<Page<T>>>(latest.current.queryKey);
-        const items = itemsOf(known);
-        if (!known || !items) return "failed";
-        if (known.pages.at(-1)?.nextCursor == null || enough(items)) return items;
-        // Joins a page that is on its way
-        loaded = await fetchNextPage({ cancelRefetch: false });
-      }
-    },
-    [client, refetch, fetchNextPage],
-  );
-
   /** Loads the first page again, dropping what was shown. */
   const reload = useCallback(() => {
-    latest.current.resets++;
-    void client.resetQueries({ queryKey: latest.current.queryKey, exact: true });
+    void client.resetQueries({ queryKey: latest.current, exact: true });
   }, [client]);
 
   /** Changes the shown items in place, after a change the user made. */
   const update = useCallback(
     (changeItems: (items: T[]) => T[]) =>
-      putQueryData<InfiniteData<Page<T>>>(client, latest.current.queryKey, (known) => {
+      putQueryData<InfiniteData<Page<T>>>(client, latest.current, (known) => {
         const items = itemsOf(known);
         // One page of all that is shown, with the way to the next one
         return items && { pages: [{ items: changeItems(items), nextCursor: known?.pages.at(-1)?.nextCursor ?? null }], pageParams: [undefined] };
@@ -114,5 +84,5 @@ export function useInfiniteList<T extends { id: string }>(
     [client],
   );
 
-  return { items, hasMore: hasNextPage, loading: isFetching, failed: isError && !isFetching, loadMore, loadUntil, reload, update };
+  return { items, hasMore: hasNextPage, loading: isFetching, failed: isError && !isFetching, loadMore, reload, update };
 }

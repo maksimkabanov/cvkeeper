@@ -1,9 +1,8 @@
-import { useRef, useState } from "react";
-import type { LoadedUntil } from "../../lists/infinite-list";
+import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { NONE_SELECTED, withItems, type Selected } from "../../lists/selection";
+import { useSelectAll } from "../../lists/use-select-all";
 import { ANY, choiceAskedOf, choiceOf, choiceState, withChoice, type AskedChoice, type ChoiceAction } from "../model/choice";
-import type { ProfileDataSummary } from "../model/types";
 
 /** What was chosen last, for who comes back from the next page to change it. */
 let kept: { action: ChoiceAction; chosen: Selected } | undefined;
@@ -16,11 +15,12 @@ export function keepChoice(action: ChoiceAction, chosen: Iterable<string>) {
 /** The choice of profiles in the list. The address tells that it goes on, and may name what for. */
 export function useProfileChoice({
   allowed,
-  loadUntil,
+  scope,
   onFail,
 }: {
   allowed: (action: ChoiceAction) => boolean;
-  loadUntil: (enough: (profiles: ProfileDataSummary[]) => boolean) => Promise<LoadedUntil<ProfileDataSummary>>;
+  /** What the list was asked for, see `useSelectAll`. */
+  scope: string;
   onFail: () => void;
 }) {
   const navigate = useNavigate();
@@ -30,14 +30,9 @@ export function useProfileChoice({
   const [chosen, setChosen] = useState(() =>
     kept && (asked === ANY || kept.action === asked) ? kept.chosen : NONE_SELECTED,
   );
-  /** Pages of the list are loaded to choose all of a group. */
-  const [filling, setFilling] = useState(false);
-
-  /** Counts the choices: pages that come for one that is over choose nothing in the next. */
-  const current = useRef(0);
+  const { filling, known, boxOver, reset, watch, find } = useSelectAll(scope);
   const clear = () => {
-    current.current++;
-    setFilling(false);
+    reset();
     setChosen(NONE_SELECTED);
   };
 
@@ -64,25 +59,18 @@ export function useProfileChoice({
       clear();
       setSearch((address) => withChoice(address, undefined), { replace: true });
     },
-    /** Tells later whether this choice still goes on, and not another one. */
-    watch: () => {
-      const number = current.current;
-      return () => number === current.current;
-    },
+    watch,
+    known,
+    boxOver: (over: Parameters<typeof known>[0]) => boxOver(chosen, over),
     choose: (ids: string[], on: boolean) => setChosen((before) => withItems(before, ids, on)),
-    /** Chooses those of the profiles that `belongs` names, once `enough` of the list is loaded. */
-    fill: async (belongs: (profile: ProfileDataSummary) => boolean, enough: (profiles: ProfileDataSummary[]) => boolean) => {
-      const number = current.current;
-      setFilling(true);
-      const loaded = await loadUntil(enough);
-      if (number !== current.current) return;
-      setFilling(false);
-      if (loaded === "failed") return onFail();
-      // Another order, employee or search was chosen meanwhile
-      if (loaded === "reset") return;
-      setChosen((before) =>
-        withItems(before, loaded.filter(belongs).map(({ id }) => id), true),
-      );
+    /** Chooses all that the api finds, for the box named `key`. */
+    fill: async (ask: () => Promise<{ items: { id: string }[] }>, key?: string) => {
+      try {
+        const items = await find(ask, key);
+        if (items) setChosen((before) => withItems(before, items.map(({ id }) => id), true));
+      } catch {
+        onFail();
+      }
     },
     goOn,
   };

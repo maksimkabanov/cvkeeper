@@ -38,7 +38,8 @@ import { PageLoader } from "../../components/page-loader";
 import { SelectButton } from "../lists/select-button";
 import { useInfiniteList } from "../lists/infinite-list";
 import { LoadMore } from "../lists/load-more";
-import { boxOver, hiddenOf } from "../lists/selection";
+import { hiddenOf } from "../lists/selection";
+import { useSelectAll } from "../lists/use-select-all";
 import { SelectionBar } from "../lists/selection-bar";
 import { usePageTitle } from "../page-title/use-page-title";
 import { usePlanOffer } from "../plans/offer-context";
@@ -91,21 +92,16 @@ export function EmployeeList() {
    * only hides those selected before it.
    */
   const [selected, setSelected] = useState<ReadonlyMap<string, Employee>>();
-  /** Pages of the list are loaded to select all. */
-  const [filling, setFilling] = useState(false);
-  /** Counts the selections: pages that come for one that is over select nothing in the next. */
-  const current = useRef(0);
-  const select = (next: ReadonlyMap<string, Employee> | undefined) => {
-    current.current++;
-    setFilling(false);
-    setSelected(next);
-  };
-
   // The last one with it may have changed
   const shownStatus = !counts || counts.statuses.some((one) => one.status === status) ? status : null;
   const [typed] = useDebouncedValue(search.trim(), 300);
   // An emptied field shows everybody at once
   const query = search.trim() && typed;
+  const { filling, known, boxOver, reset, find } = useSelectAll(JSON.stringify([query, shownStatus]));
+  const select = (next: ReadonlyMap<string, Employee> | undefined) => {
+    reset();
+    setSelected(next);
+  };
   const list = useInfiniteList<Employee>(
     ["company", "employees", "list", query, shownStatus],
     (cursor, signal) =>
@@ -338,7 +334,8 @@ export function EmployeeList() {
   const uninvited = statuses.find((one) => one.status === "none")?.count ?? 0;
   const shown = list.items ?? [];
   const shownIds = shown.map(({ id }) => id);
-  const complete = !list.hasMore && !list.loading;
+  const everybody = { shown: shownIds, whole: !list.hasMore && !list.loading };
+  const all = known(everybody);
   const selecting = selected !== undefined;
   const latest = new Map(shown.map((employee) => [employee.id, employee]));
   const ticked = [...(selected?.values() ?? [])].map((employee) => latest.get(employee.id) ?? employee);
@@ -353,17 +350,17 @@ export function EmployeeList() {
       }
       return next;
     });
-  /** Selects everybody the search and the status find, also those whose page is not loaded yet. */
-  const selectAll = async () => {
-    const number = current.current;
-    setFilling(true);
-    const loaded = await list.loadUntil(() => false);
-    if (number !== current.current) return;
-    setFilling(false);
-    if (loaded === "failed") return fail();
-    // Another search or status was chosen meanwhile
-    if (loaded !== "reset") tick(loaded, true);
+  /** Selects everybody the search and the status find, also those whose page is not loaded. */
+  const selectAll = async (q: string, status: EmployeeStatus | null) => {
+    try {
+      const found = await find(() => EmployeesService.employeesControllerFindAll(q || undefined, status ?? undefined));
+      if (found) tick(found, true);
+    } catch {
+      fail();
+    }
   };
+  const selectNobodyOf = (ids: string[]) =>
+    setSelected((before) => new Map([...(before ?? [])].filter(([id]) => !ids.includes(id))));
   const addButton = (
     <Button leftSection={<Plus size={16} />} onClick={() => openForm(null)} className="max-md:grow">
       {tr("company.employees.add")}
@@ -507,13 +504,13 @@ export function EmployeeList() {
                 variant="default"
                 leftSection={<Mails size={16} />}
                 onClick={() => {
-                  // The list has to be the one of the uninvited before all of it is loaded
+                  // The list has to be the one of the uninvited before they are asked for
                   flushSync(() => {
                     setSearch("");
                     setStatus("none");
                     select(new Map());
                   });
-                  void selectAll();
+                  void selectAll("", "none");
                 }}
                 className="h-10.5 max-md:grow"
               >
@@ -536,10 +533,10 @@ export function EmployeeList() {
               {selecting && (
                 <li className="px-4 py-3">
                   <Checkbox
-                    label={complete ? tr("lists.selectAll", { count: shownIds.length }) : tr("profiles.choice.all")}
-                    {...boxOver(selectedIds, shownIds, complete)}
+                    label={all.complete ? tr("lists.selectAll", { count: all.ids.length }) : tr("profiles.choice.all")}
+                    {...boxOver(selectedIds, everybody)}
                     disabled={working || filling}
-                    onChange={(event) => (event.currentTarget.checked ? void selectAll() : tick(shown, false))}
+                    onChange={(event) => (event.currentTarget.checked ? void selectAll(query, shownStatus) : selectNobodyOf(all.ids))}
                   />
                 </li>
               )}
