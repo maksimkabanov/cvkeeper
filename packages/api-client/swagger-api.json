@@ -149,6 +149,18 @@
                 "true"
               ]
             }
+          },
+          {
+            "name": "tailorable",
+            "required": false,
+            "in": "query",
+            "description": "Only records the user may tailor to a vacancy: an employee, those they may propose changes of",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true"
+              ]
+            }
           }
         ],
         "responses": {
@@ -172,6 +184,53 @@
           }
         ],
         "summary": "List profile data records of the user, newest first by default",
+        "tags": [
+          "profile-data"
+        ]
+      }
+    },
+    "/api/profile-data/free-title": {
+      "get": {
+        "operationId": "ProfileDataController_freeTitle",
+        "parameters": [
+          {
+            "name": "title",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "maxLength": 200,
+              "type": "string"
+            }
+          },
+          {
+            "name": "employeeId",
+            "required": false,
+            "in": "query",
+            "description": "Whose resume it will be; left out when of nobody",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FreeTitleDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Suggest a title for a new record",
         "tags": [
           "profile-data"
         ]
@@ -6891,6 +6950,18 @@
         "required": [
           "items",
           "nextCursor"
+        ]
+      },
+      "FreeTitleDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "The title, or with the first number from 2 that no record of the same employee has: `CV 2`"
+          }
+        },
+        "required": [
+          "title"
         ]
       },
       "UpdateProfileDataDto": {
