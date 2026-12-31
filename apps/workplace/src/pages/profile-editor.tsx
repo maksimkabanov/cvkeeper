@@ -19,6 +19,7 @@ import { EmployeeFromProfile } from "../features/company/from-profiles/employee-
 import { RevisionNotice } from "../features/company/revision-notice";
 import { OfferedNotice } from "../features/company/offered-notice";
 import { recordOf } from "../features/company/offered-profiles";
+import { SkillLevelsButton } from "../features/company/skill-levels/skill-levels-button";
 import { OwnRevisionNotice } from "../features/company/own-revision-notice";
 import { loadWorkingCopy } from "../features/company/working-copy";
 import { useAsking } from "../features/waiting/use-asking";
@@ -637,6 +638,8 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
               {/* On phones the two buttons of the page share one line: the space there is for the resume */}
               <Group gap="xs" ml="auto" className={onPage && hasExperience ? "max-md:w-full max-md:[&>button]:flex-1" : ""}>
                 {owns && <PdfAllowance allowance={allowance} />}
+                {proposes && <SkillLevelsButton size="xs" />}
+                {manages && profile.employee && <SkillLevelsButton size="xs" employee={profile.employee} />}
                 {hasExperience && <FromExperience into={content} onAdd={setContent} disabled={jsonDirty} />}
                 {/* The look is of the company: who proposes changes of the text does not choose it */}
                 {onPage && !proposes && look.chosen && (

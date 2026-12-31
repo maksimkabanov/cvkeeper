@@ -20,6 +20,7 @@ import { modals } from "@mantine/modals";
 import { notifications } from "@mantine/notifications";
 import {
   FilePlus,
+  Gauge,
   MailPlus,
   MailX,
   Mails,
@@ -57,6 +58,7 @@ import { InviteMany } from "./invite-many";
 import { inviteProblemOf, type InviteProblem } from "./invite-problem";
 import { OtherWaysButtons, OtherWaysMenu } from "./other-ways-to-add";
 import { doWithEach, sortSelected } from "./selected-employees";
+import { SkillLevelsWindow } from "./skill-levels/skill-levels-window";
 import { useCompany, type Employee, type EmployeeStatus } from "./use-company";
 import { profilesOf } from "./use-employee-filter";
 
@@ -86,6 +88,8 @@ export function EmployeeList() {
   const [invited, setInvited] = useState<{ employee: Employee; refused?: InviteProblem }>();
   const [inviting, setInviting] = useState(false);
   const [invitingMany, setInvitingMany] = useState(false);
+  /** Whose skill levels are open. */
+  const [rated, setRated] = useState<Employee>();
   const [status, setStatus] = useState<EmployeeStatus | null>(null);
   /**
    * As they were when they were selected, by the id; undefined while nobody is being selected. A search or the status
@@ -415,6 +419,7 @@ export function EmployeeList() {
           }}
         />
       </Modal>
+      {rated && <SkillLevelsWindow employee={rated} onClose={() => setRated(undefined)} />}
       <div className="flex justify-between gap-4 max-md:flex-col md:items-end">
         <div className="min-w-0">
           <Title order={1} size="h2">
@@ -555,6 +560,7 @@ export function EmployeeList() {
                   accountActions={accountActions(employee)}
                   onNewProfile={() => void startProfile(employee)}
                   onEdit={() => openForm(employee)}
+                  onSkills={() => setRated(employee)}
                   onDelete={() => void onDelete(employee)}
                 />
               ))}
@@ -628,6 +634,7 @@ function EmployeeRow({
   accountActions: { onInvite, onCancelInvitation, onStop, onManager },
   onNewProfile,
   onEdit,
+  onSkills,
   onDelete,
 }: {
   employee: Employee;
@@ -638,6 +645,7 @@ function EmployeeRow({
   accountActions: AccountActions;
   onNewProfile: () => void;
   onEdit: () => void;
+  onSkills: () => void;
   onDelete: () => void;
 }) {
   const { tr, locale } = useProfileT();
@@ -710,6 +718,9 @@ function EmployeeRow({
           </Menu.Item>
           <Menu.Item leftSection={<Pencil size={14} />} onClick={onEdit}>
             {tr("company.employees.edit")}
+          </Menu.Item>
+          <Menu.Item leftSection={<Gauge size={14} />} onClick={onSkills}>
+            {tr("company.skillLevels.open")}
           </Menu.Item>
           {owns && (
             <>
