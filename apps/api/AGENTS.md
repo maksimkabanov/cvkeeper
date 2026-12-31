@@ -78,6 +78,18 @@ of emoji, but for fields named `...password`, which are only hashed. A text that
   `SearchedProfile`, which only companies have.
 - Keep the parameters of `summaryQuery` in their order: the fake of the HTTP test reads them by position.
 
+## Photos
+
+- `src/photos`: `basics.image` holds the address of a row of `Photo` (`/api/photos/<id>`), so copies of a document share one photo.
+  A document may still hold the photo itself (`data:`): read both.
+- Whatever writes a document that came from a client calls `assertPhoto` before it, in the same transaction: a document must
+  not name a photo of somebody else, and the call keeps `UnusedPhotos` from it.
+- Whoever cannot ask the api for a photo gets the document through `withPhoto`: the renderer and files. Call it after what cuts the
+  document (`withoutHidden`, `anonymize`), so that a hidden photo is not even read.
+- A photo belongs to the company of who uploads it, or to an individual, whose photos go to the company they make.
+- `UnusedPhotos` deletes a photo that no document has named for `UNUSED_PHOTO_KEPT_MS`. A new column with documents that have
+  `basics` goes into its `DOCUMENTS`, or their photos are deleted.
+
 ## Skills of a person
 
 - `src/skills`: a level belongs to the person (`PersonSkill`), never to the document of a profile, which would show it to a

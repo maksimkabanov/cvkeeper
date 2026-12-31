@@ -1,8 +1,9 @@
 import { renameAliases } from "./aliases";
-import { cleanResume } from "./document";
+import { cleanResume, setAt } from "./document";
 import { linkProjects } from "./employer-projects";
 import { repairResume, type Repair } from "./repair";
 import { titleSchema } from "./schema";
+import { isStoredPhoto } from "./stored-photo";
 import type { JsonResume } from "./types";
 import { stripUnknownFields } from "./validate";
 
@@ -30,13 +31,17 @@ export type ImportedDocument = {
 export function importDocument(document: object): ImportedDocument {
   const aliased = renameAliases(document);
   const { value, removed } = stripUnknownFields(aliased.value);
-  const repaired = repairResume(cleanResume(value));
+  const cleaned = cleanResume(value);
+  // An address of this site is of the account the document was copied from
+  const foreign = isStoredPhoto(cleaned.basics?.image) ? cleaned.basics.image : undefined;
+  const repaired = repairResume(foreign ? setAt(cleaned, ["basics", "image"], undefined) : cleaned);
   const { content, linked } = linkProjects(cleanResume(repaired.content));
   return {
     content,
     removed,
     repairs: [
       ...aliased.renamed.map(({ path, to }): Repair => ({ path, kind: "renamed", to })),
+      ...(foreign ? [{ path: "basics.image", kind: "dropped", code: "invalidImage", from: foreign } as const] : []),
       ...repaired.repairs,
     ],
     linked,

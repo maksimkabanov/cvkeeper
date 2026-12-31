@@ -147,6 +147,7 @@ export class UsersService {
     await tx.profileData.deleteMany({
       where: { createdById: gone, organizationId: null },
     });
+    await tx.photo.deleteMany({ where: { userId: gone } });
     // Files for the company stay with it, or have just gone with it
     await tx.job.deleteMany({
       where: { createdById: gone, organizationId: null },

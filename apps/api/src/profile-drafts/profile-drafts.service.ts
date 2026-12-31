@@ -28,6 +28,7 @@ import {
   PageQueryDto,
   toPage,
 } from '../pagination/pagination';
+import { assertPhoto } from '../photos/stored-photos';
 import { PrismaService } from '../prisma.service';
 import type { JsonResumeDto } from '../profile-data/dto/json-resume.dto';
 import {
@@ -161,6 +162,7 @@ export class ProfileDraftsService {
           throw new NotFoundException(`No profile with ID ${basedOnId}`);
         }
       }
+      await assertPhoto(tx, userId, dto.content);
       return tx.profileDraft.create({
         data: {
           title: dto.title,
@@ -181,13 +183,15 @@ export class ProfileDraftsService {
     userId: string,
     { updatedAt, content, title, project }: UpdateDraftDto,
   ): Promise<DraftDto> {
-    return this.inCompany(userId, (tx, membership) =>
-      this.changeIn(tx, { ...ownDrafts(userId, membership), id }, updatedAt, {
+    return this.inCompany(userId, async (tx, membership) => {
+      await assertPhoto(tx, userId, content);
+      const mine = { ...ownDrafts(userId, membership), id };
+      return this.changeIn(tx, mine, updatedAt, {
         title,
         project,
         ...(content && { content: toJson(content) }),
-      }),
-    );
+      });
+    });
   }
 
   /** Safe to repeat: one that is sent already is no news to the managers. */

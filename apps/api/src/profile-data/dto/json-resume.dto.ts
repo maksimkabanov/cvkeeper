@@ -1,3 +1,4 @@
+import { PHOTO_PATH_PATTERN } from '../../photos/photo-path';
 import { applyDecorators } from '@nestjs/common';
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
@@ -126,12 +127,13 @@ const ResumeDate = (description?: string) =>
 export const IMAGE_DATA_URL_PATTERN =
   /^data:image\/(png|jpeg);base64,[A-Za-z0-9+/]+={0,2}$/;
 
-/** An http(s) URL of an image, or the image itself as a `data:` URL. */
+/** An http(s) URL of an image, the address of an uploaded photo, or the image itself as a `data:` URL. */
 export const isResumeImage = (value: unknown): boolean => {
   if (typeof value !== 'string') return false;
   if (value.startsWith('data:')) {
     return value.length <= L.imageDataUrl && IMAGE_DATA_URL_PATTERN.test(value);
   }
+  if (PHOTO_PATH_PATTERN.test(value)) return true;
   return (
     value.length <= L.url &&
     isURL(value, { protocols: ['http', 'https'], require_protocol: true })
@@ -144,7 +146,7 @@ const ResumeImage = (description: string) =>
       type: String,
       format: 'uri',
       maxLength: L.imageDataUrl,
-      pattern: '^(https?://|data:image/(png|jpeg);base64,)',
+      pattern: '^(https?://|/api/photos/|data:image/(png|jpeg);base64,)',
       description,
     }),
     WhenPresent(),
@@ -154,7 +156,7 @@ const ResumeImage = (description: string) =>
       validator: {
         validate: isResumeImage,
         defaultMessage: () =>
-          `$property must be an http(s) URL of at most ${L.url} characters or a PNG/JPEG data URL of at most ${L.imageDataUrl} characters`,
+          `$property must be an http(s) URL of at most ${L.url} characters, the address of an uploaded photo or a PNG/JPEG data URL of at most ${L.imageDataUrl} characters`,
       },
     }),
   );
@@ -313,7 +315,7 @@ export class JsonResumeBasicsDto implements Basics {
   label?: string;
 
   @ResumeImage(
-    'Photo: an http(s) URL of a JPEG or PNG image, or the image itself as a base64 data URL',
+    'Photo: the address of one uploaded to /api/photos, an http(s) URL of a JPEG or PNG image, or the image itself as a base64 data URL',
   )
   image?: string;
 

@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { membershipOf } from '../access/membership';
 import { hidesNotes, ProfileAccess } from '../access/profile-access';
+import { withPhoto } from '../photos/stored-photos';
 import { PrismaService } from '../prisma.service';
 import { visibleDrafts } from '../profile-drafts/visible-drafts';
 import type {
@@ -57,10 +58,11 @@ export class MyDataService {
         },
       }),
     );
+    const whole = await this.withPhotos(items);
     return {
       items: hidesNotes(scope)
-        ? items.map((item) => ({ ...item, project: '' }))
-        : items,
+        ? whole.map((item) => ({ ...item, project: '' }))
+        : whole,
       nextCursor,
     };
   }
@@ -72,7 +74,7 @@ export class MyDataService {
     const membership = await membershipOf(this.prisma, userId);
     if (!membership) return { items: [], nextCursor: null };
     const { where, ...page } = pageAfter(cursor);
-    return toPage(
+    const { items, nextCursor } = toPage(
       await this.prisma.profileDraft.findMany({
         ...page,
         where: { AND: [visibleDrafts(userId, membership), where] },
@@ -85,6 +87,17 @@ export class MyDataService {
           content: true,
         },
       }),
+    );
+    return { items: await this.withPhotos(items), nextCursor };
+  }
+
+  /** The file is read where the address of a photo leads nowhere. */
+  private withPhotos<T extends { content: unknown }>(items: T[]): Promise<T[]> {
+    return Promise.all(
+      items.map(async (item) => ({
+        ...item,
+        content: await withPhoto(this.prisma, item.content),
+      })),
     );
   }
 

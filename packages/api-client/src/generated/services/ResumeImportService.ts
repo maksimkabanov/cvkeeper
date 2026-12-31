@@ -211,7 +211,7 @@ export class ResumeImportService {
                  */
                 label?: string;
                 /**
-                 * Photo: an http(s) URL of a JPEG or PNG image, or the image itself as a base64 data URL
+                 * Photo: the address of one uploaded to /api/photos, an http(s) URL of a JPEG or PNG image, or the image itself as a base64 data URL
                  */
                 image?: string;
                 email?: string;

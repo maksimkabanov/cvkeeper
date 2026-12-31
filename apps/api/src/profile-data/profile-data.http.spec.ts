@@ -175,6 +175,7 @@ function createInMemoryPrisma() {
     skillGroup: { deleteMany: () => Promise.resolve({ count: 0 }) },
     personSkill: { deleteMany: () => Promise.resolve({ count: 0 }) },
     experience: { deleteMany: () => Promise.resolve({ count: 0 }) },
+    photo: { deleteMany: () => Promise.resolve({ count: 0 }) },
     accountPlan: { findMany: () => Promise.resolve([]) },
     organizationManager: { deleteMany: () => Promise.resolve({ count: 0 }) },
     employee: { deleteMany: () => Promise.resolve({ count: 0 }) },

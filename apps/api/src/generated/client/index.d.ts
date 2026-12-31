@@ -22,6 +22,12 @@ export type PrismaPromise<T> = $Public.PrismaPromise<T>
  */
 export type User = $Result.DefaultSelection<Prisma.$UserPayload>
 /**
+ * Model Photo
+ * A photo of resumes, see src/photos. A document names it by its address in
+ * `basics.image`, so its copies share one photo. Never changed, only `usedAt`.
+ */
+export type Photo = $Result.DefaultSelection<Prisma.$PhotoPayload>
+/**
  * Model Organization
  * A company. An individual has none.
  */
@@ -597,6 +603,16 @@ export class PrismaClient<
     * ```
     */
   get user(): Prisma.UserDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.photo`: Exposes CRUD operations for the **Photo** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more Photos
+    * const photos = await prisma.photo.findMany()
+    * ```
+    */
+  get photo(): Prisma.PhotoDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.organization`: Exposes CRUD operations for the **Organization** model.
@@ -1395,6 +1411,7 @@ export namespace Prisma {
 
   export const ModelName: {
     User: 'User',
+    Photo: 'Photo',
     Organization: 'Organization',
     OrganizationBrand: 'OrganizationBrand',
     ClientName: 'ClientName',
@@ -1445,7 +1462,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "organization" | "organizationBrand" | "clientName" | "employee" | "organizationManager" | "userPreferences" | "personSkill" | "experience" | "skillGroup" | "skillInGroup" | "usageCounter" | "siteCount" | "profileData" | "searchedProfile" | "profileRevision" | "profileDraft" | "notification" | "resumeLink" | "offer" | "offerPerson" | "pageTicket" | "job" | "vacancy" | "vacancyProfile" | "account" | "companyInvitation" | "unconfirmedAccounts" | "refreshToken" | "emailCode" | "accountPlan" | "planInvitation" | "planInvitationUse" | "planRequest" | "businessRequest" | "feedback"
+      modelProps: "user" | "photo" | "organization" | "organizationBrand" | "clientName" | "employee" | "organizationManager" | "userPreferences" | "personSkill" | "experience" | "skillGroup" | "skillInGroup" | "usageCounter" | "siteCount" | "profileData" | "searchedProfile" | "profileRevision" | "profileDraft" | "notification" | "resumeLink" | "offer" | "offerPerson" | "pageTicket" | "job" | "vacancy" | "vacancyProfile" | "account" | "companyInvitation" | "unconfirmedAccounts" | "refreshToken" | "emailCode" | "accountPlan" | "planInvitation" | "planInvitationUse" | "planRequest" | "businessRequest" | "feedback"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -1520,6 +1537,80 @@ export namespace Prisma {
           count: {
             args: Prisma.UserCountArgs<ExtArgs>
             result: $Utils.Optional<UserCountAggregateOutputType> | number
+          }
+        }
+      }
+      Photo: {
+        payload: Prisma.$PhotoPayload<ExtArgs>
+        fields: Prisma.PhotoFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.PhotoFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PhotoPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.PhotoFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PhotoPayload>
+          }
+          findFirst: {
+            args: Prisma.PhotoFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PhotoPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.PhotoFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PhotoPayload>
+          }
+          findMany: {
+            args: Prisma.PhotoFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PhotoPayload>[]
+          }
+          create: {
+            args: Prisma.PhotoCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PhotoPayload>
+          }
+          createMany: {
+            args: Prisma.PhotoCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.PhotoCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PhotoPayload>[]
+          }
+          delete: {
+            args: Prisma.PhotoDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PhotoPayload>
+          }
+          update: {
+            args: Prisma.PhotoUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PhotoPayload>
+          }
+          deleteMany: {
+            args: Prisma.PhotoDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.PhotoUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.PhotoUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PhotoPayload>[]
+          }
+          upsert: {
+            args: Prisma.PhotoUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$PhotoPayload>
+          }
+          aggregate: {
+            args: Prisma.PhotoAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregatePhoto>
+          }
+          groupBy: {
+            args: Prisma.PhotoGroupByArgs<ExtArgs>
+            result: $Utils.Optional<PhotoGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.PhotoCountArgs<ExtArgs>
+            result: $Utils.Optional<PhotoCountAggregateOutputType> | number
           }
         }
       }
@@ -4237,6 +4328,7 @@ export namespace Prisma {
   }
   export type GlobalOmitConfig = {
     user?: UserOmit
+    photo?: PhotoOmit
     organization?: OrganizationOmit
     organizationBrand?: OrganizationBrandOmit
     clientName?: ClientNameOmit
@@ -4361,6 +4453,7 @@ export namespace Prisma {
     skills: number
     skillGroups: number
     vacancies: number
+    photos: number
   }
 
   export type UserCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -4373,6 +4466,7 @@ export namespace Prisma {
     skills?: boolean | UserCountOutputTypeCountSkillsArgs
     skillGroups?: boolean | UserCountOutputTypeCountSkillGroupsArgs
     vacancies?: boolean | UserCountOutputTypeCountVacanciesArgs
+    photos?: boolean | UserCountOutputTypeCountPhotosArgs
   }
 
   // Custom InputTypes
@@ -4449,6 +4543,13 @@ export namespace Prisma {
     where?: VacancyWhereInput
   }
 
+  /**
+   * UserCountOutputType without action
+   */
+  export type UserCountOutputTypeCountPhotosArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: PhotoWhereInput
+  }
+
 
   /**
    * Count Type OrganizationCountOutputType
@@ -4463,6 +4564,7 @@ export namespace Prisma {
     clientNames: number
     offers: number
     drafts: number
+    photos: number
   }
 
   export type OrganizationCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -4474,6 +4576,7 @@ export namespace Prisma {
     clientNames?: boolean | OrganizationCountOutputTypeCountClientNamesArgs
     offers?: boolean | OrganizationCountOutputTypeCountOffersArgs
     drafts?: boolean | OrganizationCountOutputTypeCountDraftsArgs
+    photos?: boolean | OrganizationCountOutputTypeCountPhotosArgs
   }
 
   // Custom InputTypes
@@ -4541,6 +4644,13 @@ export namespace Prisma {
    */
   export type OrganizationCountOutputTypeCountDraftsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: ProfileDraftWhereInput
+  }
+
+  /**
+   * OrganizationCountOutputType without action
+   */
+  export type OrganizationCountOutputTypeCountPhotosArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: PhotoWhereInput
   }
 
 
@@ -5094,6 +5204,7 @@ export namespace Prisma {
     skillGroups?: boolean | User$skillGroupsArgs<ExtArgs>
     vacancies?: boolean | User$vacanciesArgs<ExtArgs>
     experience?: boolean | User$experienceArgs<ExtArgs>
+    photos?: boolean | User$photosArgs<ExtArgs>
     _count?: boolean | UserCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["user"]>
 
@@ -5142,6 +5253,7 @@ export namespace Prisma {
     skillGroups?: boolean | User$skillGroupsArgs<ExtArgs>
     vacancies?: boolean | User$vacanciesArgs<ExtArgs>
     experience?: boolean | User$experienceArgs<ExtArgs>
+    photos?: boolean | User$photosArgs<ExtArgs>
     _count?: boolean | UserCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type UserIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -5168,6 +5280,7 @@ export namespace Prisma {
       skillGroups: Prisma.$SkillGroupPayload<ExtArgs>[]
       vacancies: Prisma.$VacancyPayload<ExtArgs>[]
       experience: Prisma.$ExperiencePayload<ExtArgs> | null
+      photos: Prisma.$PhotoPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       /**
@@ -5598,6 +5711,7 @@ export namespace Prisma {
     skillGroups<T extends User$skillGroupsArgs<ExtArgs> = {}>(args?: Subset<T, User$skillGroupsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$SkillGroupPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     vacancies<T extends User$vacanciesArgs<ExtArgs> = {}>(args?: Subset<T, User$vacanciesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$VacancyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     experience<T extends User$experienceArgs<ExtArgs> = {}>(args?: Subset<T, User$experienceArgs<ExtArgs>>): Prisma__ExperienceClient<$Result.GetResult<Prisma.$ExperiencePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    photos<T extends User$photosArgs<ExtArgs> = {}>(args?: Subset<T, User$photosArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PhotoPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -6345,6 +6459,30 @@ export namespace Prisma {
   }
 
   /**
+   * User.photos
+   */
+  export type User$photosArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Photo
+     */
+    select?: PhotoSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Photo
+     */
+    omit?: PhotoOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PhotoInclude<ExtArgs> | null
+    where?: PhotoWhereInput
+    orderBy?: PhotoOrderByWithRelationInput | PhotoOrderByWithRelationInput[]
+    cursor?: PhotoWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: PhotoScalarFieldEnum | PhotoScalarFieldEnum[]
+  }
+
+  /**
    * User without action
    */
   export type UserDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -6360,6 +6498,1166 @@ export namespace Prisma {
      * Choose, which related nodes to fetch as well
      */
     include?: UserInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model Photo
+   */
+
+  export type AggregatePhoto = {
+    _count: PhotoCountAggregateOutputType | null
+    _min: PhotoMinAggregateOutputType | null
+    _max: PhotoMaxAggregateOutputType | null
+  }
+
+  export type PhotoMinAggregateOutputType = {
+    id: string | null
+    userId: string | null
+    organizationId: string | null
+    sha256: string | null
+    type: string | null
+    data: Bytes | null
+    createdAt: Date | null
+    usedAt: Date | null
+  }
+
+  export type PhotoMaxAggregateOutputType = {
+    id: string | null
+    userId: string | null
+    organizationId: string | null
+    sha256: string | null
+    type: string | null
+    data: Bytes | null
+    createdAt: Date | null
+    usedAt: Date | null
+  }
+
+  export type PhotoCountAggregateOutputType = {
+    id: number
+    userId: number
+    organizationId: number
+    sha256: number
+    type: number
+    data: number
+    createdAt: number
+    usedAt: number
+    _all: number
+  }
+
+
+  export type PhotoMinAggregateInputType = {
+    id?: true
+    userId?: true
+    organizationId?: true
+    sha256?: true
+    type?: true
+    data?: true
+    createdAt?: true
+    usedAt?: true
+  }
+
+  export type PhotoMaxAggregateInputType = {
+    id?: true
+    userId?: true
+    organizationId?: true
+    sha256?: true
+    type?: true
+    data?: true
+    createdAt?: true
+    usedAt?: true
+  }
+
+  export type PhotoCountAggregateInputType = {
+    id?: true
+    userId?: true
+    organizationId?: true
+    sha256?: true
+    type?: true
+    data?: true
+    createdAt?: true
+    usedAt?: true
+    _all?: true
+  }
+
+  export type PhotoAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which Photo to aggregate.
+     */
+    where?: PhotoWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Photos to fetch.
+     */
+    orderBy?: PhotoOrderByWithRelationInput | PhotoOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: PhotoWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Photos from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Photos.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned Photos
+    **/
+    _count?: true | PhotoCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: PhotoMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: PhotoMaxAggregateInputType
+  }
+
+  export type GetPhotoAggregateType<T extends PhotoAggregateArgs> = {
+        [P in keyof T & keyof AggregatePhoto]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregatePhoto[P]>
+      : GetScalarType<T[P], AggregatePhoto[P]>
+  }
+
+
+
+
+  export type PhotoGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: PhotoWhereInput
+    orderBy?: PhotoOrderByWithAggregationInput | PhotoOrderByWithAggregationInput[]
+    by: PhotoScalarFieldEnum[] | PhotoScalarFieldEnum
+    having?: PhotoScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: PhotoCountAggregateInputType | true
+    _min?: PhotoMinAggregateInputType
+    _max?: PhotoMaxAggregateInputType
+  }
+
+  export type PhotoGroupByOutputType = {
+    id: string
+    userId: string | null
+    organizationId: string | null
+    sha256: string
+    type: string
+    data: Bytes
+    createdAt: Date
+    usedAt: Date
+    _count: PhotoCountAggregateOutputType | null
+    _min: PhotoMinAggregateOutputType | null
+    _max: PhotoMaxAggregateOutputType | null
+  }
+
+  type GetPhotoGroupByPayload<T extends PhotoGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<PhotoGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof PhotoGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], PhotoGroupByOutputType[P]>
+            : GetScalarType<T[P], PhotoGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type PhotoSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    userId?: boolean
+    organizationId?: boolean
+    sha256?: boolean
+    type?: boolean
+    data?: boolean
+    createdAt?: boolean
+    usedAt?: boolean
+    user?: boolean | Photo$userArgs<ExtArgs>
+    organization?: boolean | Photo$organizationArgs<ExtArgs>
+  }, ExtArgs["result"]["photo"]>
+
+  export type PhotoSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    userId?: boolean
+    organizationId?: boolean
+    sha256?: boolean
+    type?: boolean
+    data?: boolean
+    createdAt?: boolean
+    usedAt?: boolean
+    user?: boolean | Photo$userArgs<ExtArgs>
+    organization?: boolean | Photo$organizationArgs<ExtArgs>
+  }, ExtArgs["result"]["photo"]>
+
+  export type PhotoSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    userId?: boolean
+    organizationId?: boolean
+    sha256?: boolean
+    type?: boolean
+    data?: boolean
+    createdAt?: boolean
+    usedAt?: boolean
+    user?: boolean | Photo$userArgs<ExtArgs>
+    organization?: boolean | Photo$organizationArgs<ExtArgs>
+  }, ExtArgs["result"]["photo"]>
+
+  export type PhotoSelectScalar = {
+    id?: boolean
+    userId?: boolean
+    organizationId?: boolean
+    sha256?: boolean
+    type?: boolean
+    data?: boolean
+    createdAt?: boolean
+    usedAt?: boolean
+  }
+
+  export type PhotoOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "organizationId" | "sha256" | "type" | "data" | "createdAt" | "usedAt", ExtArgs["result"]["photo"]>
+  export type PhotoInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | Photo$userArgs<ExtArgs>
+    organization?: boolean | Photo$organizationArgs<ExtArgs>
+  }
+  export type PhotoIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | Photo$userArgs<ExtArgs>
+    organization?: boolean | Photo$organizationArgs<ExtArgs>
+  }
+  export type PhotoIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | Photo$userArgs<ExtArgs>
+    organization?: boolean | Photo$organizationArgs<ExtArgs>
+  }
+
+  export type $PhotoPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "Photo"
+    objects: {
+      user: Prisma.$UserPayload<ExtArgs> | null
+      organization: Prisma.$OrganizationPayload<ExtArgs> | null
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      /**
+       * The individual it belongs to; empty when it is of a company.
+       */
+      userId: string | null
+      organizationId: string | null
+      /**
+       * Of `data`: the same photo is stored once for each owner.
+       */
+      sha256: string
+      /**
+       * `image/jpeg` or `image/png`.
+       */
+      type: string
+      data: Prisma.Bytes
+      createdAt: Date
+      /**
+       * When a document that names it was last saved; unused ones are deleted.
+       */
+      usedAt: Date
+    }, ExtArgs["result"]["photo"]>
+    composites: {}
+  }
+
+  type PhotoGetPayload<S extends boolean | null | undefined | PhotoDefaultArgs> = $Result.GetResult<Prisma.$PhotoPayload, S>
+
+  type PhotoCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<PhotoFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: PhotoCountAggregateInputType | true
+    }
+
+  export interface PhotoDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['Photo'], meta: { name: 'Photo' } }
+    /**
+     * Find zero or one Photo that matches the filter.
+     * @param {PhotoFindUniqueArgs} args - Arguments to find a Photo
+     * @example
+     * // Get one Photo
+     * const photo = await prisma.photo.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends PhotoFindUniqueArgs>(args: SelectSubset<T, PhotoFindUniqueArgs<ExtArgs>>): Prisma__PhotoClient<$Result.GetResult<Prisma.$PhotoPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one Photo that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {PhotoFindUniqueOrThrowArgs} args - Arguments to find a Photo
+     * @example
+     * // Get one Photo
+     * const photo = await prisma.photo.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends PhotoFindUniqueOrThrowArgs>(args: SelectSubset<T, PhotoFindUniqueOrThrowArgs<ExtArgs>>): Prisma__PhotoClient<$Result.GetResult<Prisma.$PhotoPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first Photo that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PhotoFindFirstArgs} args - Arguments to find a Photo
+     * @example
+     * // Get one Photo
+     * const photo = await prisma.photo.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends PhotoFindFirstArgs>(args?: SelectSubset<T, PhotoFindFirstArgs<ExtArgs>>): Prisma__PhotoClient<$Result.GetResult<Prisma.$PhotoPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first Photo that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PhotoFindFirstOrThrowArgs} args - Arguments to find a Photo
+     * @example
+     * // Get one Photo
+     * const photo = await prisma.photo.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends PhotoFindFirstOrThrowArgs>(args?: SelectSubset<T, PhotoFindFirstOrThrowArgs<ExtArgs>>): Prisma__PhotoClient<$Result.GetResult<Prisma.$PhotoPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more Photos that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PhotoFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all Photos
+     * const photos = await prisma.photo.findMany()
+     * 
+     * // Get first 10 Photos
+     * const photos = await prisma.photo.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const photoWithIdOnly = await prisma.photo.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends PhotoFindManyArgs>(args?: SelectSubset<T, PhotoFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PhotoPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a Photo.
+     * @param {PhotoCreateArgs} args - Arguments to create a Photo.
+     * @example
+     * // Create one Photo
+     * const Photo = await prisma.photo.create({
+     *   data: {
+     *     // ... data to create a Photo
+     *   }
+     * })
+     * 
+     */
+    create<T extends PhotoCreateArgs>(args: SelectSubset<T, PhotoCreateArgs<ExtArgs>>): Prisma__PhotoClient<$Result.GetResult<Prisma.$PhotoPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many Photos.
+     * @param {PhotoCreateManyArgs} args - Arguments to create many Photos.
+     * @example
+     * // Create many Photos
+     * const photo = await prisma.photo.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends PhotoCreateManyArgs>(args?: SelectSubset<T, PhotoCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many Photos and returns the data saved in the database.
+     * @param {PhotoCreateManyAndReturnArgs} args - Arguments to create many Photos.
+     * @example
+     * // Create many Photos
+     * const photo = await prisma.photo.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many Photos and only return the `id`
+     * const photoWithIdOnly = await prisma.photo.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends PhotoCreateManyAndReturnArgs>(args?: SelectSubset<T, PhotoCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PhotoPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a Photo.
+     * @param {PhotoDeleteArgs} args - Arguments to delete one Photo.
+     * @example
+     * // Delete one Photo
+     * const Photo = await prisma.photo.delete({
+     *   where: {
+     *     // ... filter to delete one Photo
+     *   }
+     * })
+     * 
+     */
+    delete<T extends PhotoDeleteArgs>(args: SelectSubset<T, PhotoDeleteArgs<ExtArgs>>): Prisma__PhotoClient<$Result.GetResult<Prisma.$PhotoPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one Photo.
+     * @param {PhotoUpdateArgs} args - Arguments to update one Photo.
+     * @example
+     * // Update one Photo
+     * const photo = await prisma.photo.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends PhotoUpdateArgs>(args: SelectSubset<T, PhotoUpdateArgs<ExtArgs>>): Prisma__PhotoClient<$Result.GetResult<Prisma.$PhotoPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more Photos.
+     * @param {PhotoDeleteManyArgs} args - Arguments to filter Photos to delete.
+     * @example
+     * // Delete a few Photos
+     * const { count } = await prisma.photo.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends PhotoDeleteManyArgs>(args?: SelectSubset<T, PhotoDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more Photos.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PhotoUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many Photos
+     * const photo = await prisma.photo.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends PhotoUpdateManyArgs>(args: SelectSubset<T, PhotoUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more Photos and returns the data updated in the database.
+     * @param {PhotoUpdateManyAndReturnArgs} args - Arguments to update many Photos.
+     * @example
+     * // Update many Photos
+     * const photo = await prisma.photo.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more Photos and only return the `id`
+     * const photoWithIdOnly = await prisma.photo.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends PhotoUpdateManyAndReturnArgs>(args: SelectSubset<T, PhotoUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PhotoPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one Photo.
+     * @param {PhotoUpsertArgs} args - Arguments to update or create a Photo.
+     * @example
+     * // Update or create a Photo
+     * const photo = await prisma.photo.upsert({
+     *   create: {
+     *     // ... data to create a Photo
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the Photo we want to update
+     *   }
+     * })
+     */
+    upsert<T extends PhotoUpsertArgs>(args: SelectSubset<T, PhotoUpsertArgs<ExtArgs>>): Prisma__PhotoClient<$Result.GetResult<Prisma.$PhotoPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of Photos.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PhotoCountArgs} args - Arguments to filter Photos to count.
+     * @example
+     * // Count the number of Photos
+     * const count = await prisma.photo.count({
+     *   where: {
+     *     // ... the filter for the Photos we want to count
+     *   }
+     * })
+    **/
+    count<T extends PhotoCountArgs>(
+      args?: Subset<T, PhotoCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], PhotoCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a Photo.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PhotoAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends PhotoAggregateArgs>(args: Subset<T, PhotoAggregateArgs>): Prisma.PrismaPromise<GetPhotoAggregateType<T>>
+
+    /**
+     * Group by Photo.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {PhotoGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends PhotoGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: PhotoGroupByArgs['orderBy'] }
+        : { orderBy?: PhotoGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, PhotoGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetPhotoGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the Photo model
+   */
+  readonly fields: PhotoFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for Photo.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__PhotoClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    user<T extends Photo$userArgs<ExtArgs> = {}>(args?: Subset<T, Photo$userArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    organization<T extends Photo$organizationArgs<ExtArgs> = {}>(args?: Subset<T, Photo$organizationArgs<ExtArgs>>): Prisma__OrganizationClient<$Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the Photo model
+   */
+  interface PhotoFieldRefs {
+    readonly id: FieldRef<"Photo", 'String'>
+    readonly userId: FieldRef<"Photo", 'String'>
+    readonly organizationId: FieldRef<"Photo", 'String'>
+    readonly sha256: FieldRef<"Photo", 'String'>
+    readonly type: FieldRef<"Photo", 'String'>
+    readonly data: FieldRef<"Photo", 'Bytes'>
+    readonly createdAt: FieldRef<"Photo", 'DateTime'>
+    readonly usedAt: FieldRef<"Photo", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * Photo findUnique
+   */
+  export type PhotoFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Photo
+     */
+    select?: PhotoSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Photo
+     */
+    omit?: PhotoOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PhotoInclude<ExtArgs> | null
+    /**
+     * Filter, which Photo to fetch.
+     */
+    where: PhotoWhereUniqueInput
+  }
+
+  /**
+   * Photo findUniqueOrThrow
+   */
+  export type PhotoFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Photo
+     */
+    select?: PhotoSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Photo
+     */
+    omit?: PhotoOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PhotoInclude<ExtArgs> | null
+    /**
+     * Filter, which Photo to fetch.
+     */
+    where: PhotoWhereUniqueInput
+  }
+
+  /**
+   * Photo findFirst
+   */
+  export type PhotoFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Photo
+     */
+    select?: PhotoSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Photo
+     */
+    omit?: PhotoOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PhotoInclude<ExtArgs> | null
+    /**
+     * Filter, which Photo to fetch.
+     */
+    where?: PhotoWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Photos to fetch.
+     */
+    orderBy?: PhotoOrderByWithRelationInput | PhotoOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for Photos.
+     */
+    cursor?: PhotoWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Photos from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Photos.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of Photos.
+     */
+    distinct?: PhotoScalarFieldEnum | PhotoScalarFieldEnum[]
+  }
+
+  /**
+   * Photo findFirstOrThrow
+   */
+  export type PhotoFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Photo
+     */
+    select?: PhotoSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Photo
+     */
+    omit?: PhotoOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PhotoInclude<ExtArgs> | null
+    /**
+     * Filter, which Photo to fetch.
+     */
+    where?: PhotoWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Photos to fetch.
+     */
+    orderBy?: PhotoOrderByWithRelationInput | PhotoOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for Photos.
+     */
+    cursor?: PhotoWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Photos from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Photos.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of Photos.
+     */
+    distinct?: PhotoScalarFieldEnum | PhotoScalarFieldEnum[]
+  }
+
+  /**
+   * Photo findMany
+   */
+  export type PhotoFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Photo
+     */
+    select?: PhotoSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Photo
+     */
+    omit?: PhotoOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PhotoInclude<ExtArgs> | null
+    /**
+     * Filter, which Photos to fetch.
+     */
+    where?: PhotoWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Photos to fetch.
+     */
+    orderBy?: PhotoOrderByWithRelationInput | PhotoOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing Photos.
+     */
+    cursor?: PhotoWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Photos from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Photos.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of Photos.
+     */
+    distinct?: PhotoScalarFieldEnum | PhotoScalarFieldEnum[]
+  }
+
+  /**
+   * Photo create
+   */
+  export type PhotoCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Photo
+     */
+    select?: PhotoSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Photo
+     */
+    omit?: PhotoOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PhotoInclude<ExtArgs> | null
+    /**
+     * The data needed to create a Photo.
+     */
+    data: XOR<PhotoCreateInput, PhotoUncheckedCreateInput>
+  }
+
+  /**
+   * Photo createMany
+   */
+  export type PhotoCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many Photos.
+     */
+    data: PhotoCreateManyInput | PhotoCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * Photo createManyAndReturn
+   */
+  export type PhotoCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Photo
+     */
+    select?: PhotoSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the Photo
+     */
+    omit?: PhotoOmit<ExtArgs> | null
+    /**
+     * The data used to create many Photos.
+     */
+    data: PhotoCreateManyInput | PhotoCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PhotoIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * Photo update
+   */
+  export type PhotoUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Photo
+     */
+    select?: PhotoSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Photo
+     */
+    omit?: PhotoOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PhotoInclude<ExtArgs> | null
+    /**
+     * The data needed to update a Photo.
+     */
+    data: XOR<PhotoUpdateInput, PhotoUncheckedUpdateInput>
+    /**
+     * Choose, which Photo to update.
+     */
+    where: PhotoWhereUniqueInput
+  }
+
+  /**
+   * Photo updateMany
+   */
+  export type PhotoUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update Photos.
+     */
+    data: XOR<PhotoUpdateManyMutationInput, PhotoUncheckedUpdateManyInput>
+    /**
+     * Filter which Photos to update
+     */
+    where?: PhotoWhereInput
+    /**
+     * Limit how many Photos to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * Photo updateManyAndReturn
+   */
+  export type PhotoUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Photo
+     */
+    select?: PhotoSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the Photo
+     */
+    omit?: PhotoOmit<ExtArgs> | null
+    /**
+     * The data used to update Photos.
+     */
+    data: XOR<PhotoUpdateManyMutationInput, PhotoUncheckedUpdateManyInput>
+    /**
+     * Filter which Photos to update
+     */
+    where?: PhotoWhereInput
+    /**
+     * Limit how many Photos to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PhotoIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * Photo upsert
+   */
+  export type PhotoUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Photo
+     */
+    select?: PhotoSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Photo
+     */
+    omit?: PhotoOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PhotoInclude<ExtArgs> | null
+    /**
+     * The filter to search for the Photo to update in case it exists.
+     */
+    where: PhotoWhereUniqueInput
+    /**
+     * In case the Photo found by the `where` argument doesn't exist, create a new Photo with this data.
+     */
+    create: XOR<PhotoCreateInput, PhotoUncheckedCreateInput>
+    /**
+     * In case the Photo was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<PhotoUpdateInput, PhotoUncheckedUpdateInput>
+  }
+
+  /**
+   * Photo delete
+   */
+  export type PhotoDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Photo
+     */
+    select?: PhotoSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Photo
+     */
+    omit?: PhotoOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PhotoInclude<ExtArgs> | null
+    /**
+     * Filter which Photo to delete.
+     */
+    where: PhotoWhereUniqueInput
+  }
+
+  /**
+   * Photo deleteMany
+   */
+  export type PhotoDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which Photos to delete
+     */
+    where?: PhotoWhereInput
+    /**
+     * Limit how many Photos to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * Photo.user
+   */
+  export type Photo$userArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the User
+     */
+    select?: UserSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the User
+     */
+    omit?: UserOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserInclude<ExtArgs> | null
+    where?: UserWhereInput
+  }
+
+  /**
+   * Photo.organization
+   */
+  export type Photo$organizationArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Organization
+     */
+    select?: OrganizationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Organization
+     */
+    omit?: OrganizationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OrganizationInclude<ExtArgs> | null
+    where?: OrganizationWhereInput
+  }
+
+  /**
+   * Photo without action
+   */
+  export type PhotoDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Photo
+     */
+    select?: PhotoSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Photo
+     */
+    omit?: PhotoOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PhotoInclude<ExtArgs> | null
   }
 
 
@@ -6574,6 +7872,7 @@ export namespace Prisma {
     clientNames?: boolean | Organization$clientNamesArgs<ExtArgs>
     offers?: boolean | Organization$offersArgs<ExtArgs>
     drafts?: boolean | Organization$draftsArgs<ExtArgs>
+    photos?: boolean | Organization$photosArgs<ExtArgs>
     _count?: boolean | OrganizationCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["organization"]>
 
@@ -6615,6 +7914,7 @@ export namespace Prisma {
     clientNames?: boolean | Organization$clientNamesArgs<ExtArgs>
     offers?: boolean | Organization$offersArgs<ExtArgs>
     drafts?: boolean | Organization$draftsArgs<ExtArgs>
+    photos?: boolean | Organization$photosArgs<ExtArgs>
     _count?: boolean | OrganizationCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type OrganizationIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
@@ -6632,6 +7932,7 @@ export namespace Prisma {
       clientNames: Prisma.$ClientNamePayload<ExtArgs>[]
       offers: Prisma.$OfferPayload<ExtArgs>[]
       drafts: Prisma.$ProfileDraftPayload<ExtArgs>[]
+      photos: Prisma.$PhotoPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -7055,6 +8356,7 @@ export namespace Prisma {
     clientNames<T extends Organization$clientNamesArgs<ExtArgs> = {}>(args?: Subset<T, Organization$clientNamesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ClientNamePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     offers<T extends Organization$offersArgs<ExtArgs> = {}>(args?: Subset<T, Organization$offersArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$OfferPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     drafts<T extends Organization$draftsArgs<ExtArgs> = {}>(args?: Subset<T, Organization$draftsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ProfileDraftPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    photos<T extends Organization$photosArgs<ExtArgs> = {}>(args?: Subset<T, Organization$photosArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PhotoPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -7691,6 +8993,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: ProfileDraftScalarFieldEnum | ProfileDraftScalarFieldEnum[]
+  }
+
+  /**
+   * Organization.photos
+   */
+  export type Organization$photosArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Photo
+     */
+    select?: PhotoSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Photo
+     */
+    omit?: PhotoOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PhotoInclude<ExtArgs> | null
+    where?: PhotoWhereInput
+    orderBy?: PhotoOrderByWithRelationInput | PhotoOrderByWithRelationInput[]
+    cursor?: PhotoWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: PhotoScalarFieldEnum | PhotoScalarFieldEnum[]
   }
 
   /**
@@ -46473,6 +47799,20 @@ export namespace Prisma {
   export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
 
 
+  export const PhotoScalarFieldEnum: {
+    id: 'id',
+    userId: 'userId',
+    organizationId: 'organizationId',
+    sha256: 'sha256',
+    type: 'type',
+    data: 'data',
+    createdAt: 'createdAt',
+    usedAt: 'usedAt'
+  };
+
+  export type PhotoScalarFieldEnum = (typeof PhotoScalarFieldEnum)[keyof typeof PhotoScalarFieldEnum]
+
+
   export const OrganizationScalarFieldEnum: {
     id: 'id',
     name: 'name',
@@ -47064,6 +48404,20 @@ export namespace Prisma {
 
 
   /**
+   * Reference to a field of type 'Bytes'
+   */
+  export type BytesFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Bytes'>
+    
+
+
+  /**
+   * Reference to a field of type 'Bytes[]'
+   */
+  export type ListBytesFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Bytes[]'>
+    
+
+
+  /**
    * Reference to a field of type 'Int'
    */
   export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int'>
@@ -47239,20 +48593,6 @@ export namespace Prisma {
 
 
   /**
-   * Reference to a field of type 'Bytes'
-   */
-  export type BytesFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Bytes'>
-    
-
-
-  /**
-   * Reference to a field of type 'Bytes[]'
-   */
-  export type ListBytesFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Bytes[]'>
-    
-
-
-  /**
    * Reference to a field of type 'Role'
    */
   export type EnumRoleFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Role'>
@@ -47391,6 +48731,7 @@ export namespace Prisma {
     skillGroups?: SkillGroupListRelationFilter
     vacancies?: VacancyListRelationFilter
     experience?: XOR<ExperienceNullableScalarRelationFilter, ExperienceWhereInput> | null
+    photos?: PhotoListRelationFilter
   }
 
   export type UserOrderByWithRelationInput = {
@@ -47414,6 +48755,7 @@ export namespace Prisma {
     skillGroups?: SkillGroupOrderByRelationAggregateInput
     vacancies?: VacancyOrderByRelationAggregateInput
     experience?: ExperienceOrderByWithRelationInput
+    photos?: PhotoOrderByRelationAggregateInput
   }
 
   export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -47440,6 +48782,7 @@ export namespace Prisma {
     skillGroups?: SkillGroupListRelationFilter
     vacancies?: VacancyListRelationFilter
     experience?: XOR<ExperienceNullableScalarRelationFilter, ExperienceWhereInput> | null
+    photos?: PhotoListRelationFilter
   }, "id">
 
   export type UserOrderByWithAggregationInput = {
@@ -47466,6 +48809,81 @@ export namespace Prisma {
     deactivatedAt?: DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
   }
 
+  export type PhotoWhereInput = {
+    AND?: PhotoWhereInput | PhotoWhereInput[]
+    OR?: PhotoWhereInput[]
+    NOT?: PhotoWhereInput | PhotoWhereInput[]
+    id?: StringFilter<"Photo"> | string
+    userId?: StringNullableFilter<"Photo"> | string | null
+    organizationId?: StringNullableFilter<"Photo"> | string | null
+    sha256?: StringFilter<"Photo"> | string
+    type?: StringFilter<"Photo"> | string
+    data?: BytesFilter<"Photo"> | Bytes
+    createdAt?: DateTimeFilter<"Photo"> | Date | string
+    usedAt?: DateTimeFilter<"Photo"> | Date | string
+    user?: XOR<UserNullableScalarRelationFilter, UserWhereInput> | null
+    organization?: XOR<OrganizationNullableScalarRelationFilter, OrganizationWhereInput> | null
+  }
+
+  export type PhotoOrderByWithRelationInput = {
+    id?: SortOrder
+    userId?: SortOrderInput | SortOrder
+    organizationId?: SortOrderInput | SortOrder
+    sha256?: SortOrder
+    type?: SortOrder
+    data?: SortOrder
+    createdAt?: SortOrder
+    usedAt?: SortOrder
+    user?: UserOrderByWithRelationInput
+    organization?: OrganizationOrderByWithRelationInput
+  }
+
+  export type PhotoWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    userId_sha256?: PhotoUserIdSha256CompoundUniqueInput
+    organizationId_sha256?: PhotoOrganizationIdSha256CompoundUniqueInput
+    AND?: PhotoWhereInput | PhotoWhereInput[]
+    OR?: PhotoWhereInput[]
+    NOT?: PhotoWhereInput | PhotoWhereInput[]
+    userId?: StringNullableFilter<"Photo"> | string | null
+    organizationId?: StringNullableFilter<"Photo"> | string | null
+    sha256?: StringFilter<"Photo"> | string
+    type?: StringFilter<"Photo"> | string
+    data?: BytesFilter<"Photo"> | Bytes
+    createdAt?: DateTimeFilter<"Photo"> | Date | string
+    usedAt?: DateTimeFilter<"Photo"> | Date | string
+    user?: XOR<UserNullableScalarRelationFilter, UserWhereInput> | null
+    organization?: XOR<OrganizationNullableScalarRelationFilter, OrganizationWhereInput> | null
+  }, "id" | "userId_sha256" | "organizationId_sha256">
+
+  export type PhotoOrderByWithAggregationInput = {
+    id?: SortOrder
+    userId?: SortOrderInput | SortOrder
+    organizationId?: SortOrderInput | SortOrder
+    sha256?: SortOrder
+    type?: SortOrder
+    data?: SortOrder
+    createdAt?: SortOrder
+    usedAt?: SortOrder
+    _count?: PhotoCountOrderByAggregateInput
+    _max?: PhotoMaxOrderByAggregateInput
+    _min?: PhotoMinOrderByAggregateInput
+  }
+
+  export type PhotoScalarWhereWithAggregatesInput = {
+    AND?: PhotoScalarWhereWithAggregatesInput | PhotoScalarWhereWithAggregatesInput[]
+    OR?: PhotoScalarWhereWithAggregatesInput[]
+    NOT?: PhotoScalarWhereWithAggregatesInput | PhotoScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"Photo"> | string
+    userId?: StringNullableWithAggregatesFilter<"Photo"> | string | null
+    organizationId?: StringNullableWithAggregatesFilter<"Photo"> | string | null
+    sha256?: StringWithAggregatesFilter<"Photo"> | string
+    type?: StringWithAggregatesFilter<"Photo"> | string
+    data?: BytesWithAggregatesFilter<"Photo"> | Bytes
+    createdAt?: DateTimeWithAggregatesFilter<"Photo"> | Date | string
+    usedAt?: DateTimeWithAggregatesFilter<"Photo"> | Date | string
+  }
+
   export type OrganizationWhereInput = {
     AND?: OrganizationWhereInput | OrganizationWhereInput[]
     OR?: OrganizationWhereInput[]
@@ -47485,6 +48903,7 @@ export namespace Prisma {
     clientNames?: ClientNameListRelationFilter
     offers?: OfferListRelationFilter
     drafts?: ProfileDraftListRelationFilter
+    photos?: PhotoListRelationFilter
   }
 
   export type OrganizationOrderByWithRelationInput = {
@@ -47503,6 +48922,7 @@ export namespace Prisma {
     clientNames?: ClientNameOrderByRelationAggregateInput
     offers?: OfferOrderByRelationAggregateInput
     drafts?: ProfileDraftOrderByRelationAggregateInput
+    photos?: PhotoOrderByRelationAggregateInput
   }
 
   export type OrganizationWhereUniqueInput = Prisma.AtLeast<{
@@ -47524,6 +48944,7 @@ export namespace Prisma {
     clientNames?: ClientNameListRelationFilter
     offers?: OfferListRelationFilter
     drafts?: ProfileDraftListRelationFilter
+    photos?: PhotoListRelationFilter
   }, "id">
 
   export type OrganizationOrderByWithAggregationInput = {
@@ -50180,6 +51601,7 @@ export namespace Prisma {
     skillGroups?: SkillGroupCreateNestedManyWithoutUserInput
     vacancies?: VacancyCreateNestedManyWithoutUserInput
     experience?: ExperienceCreateNestedOneWithoutUserInput
+    photos?: PhotoCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateInput = {
@@ -50202,6 +51624,7 @@ export namespace Prisma {
     skillGroups?: SkillGroupUncheckedCreateNestedManyWithoutUserInput
     vacancies?: VacancyUncheckedCreateNestedManyWithoutUserInput
     experience?: ExperienceUncheckedCreateNestedOneWithoutUserInput
+    photos?: PhotoUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserUpdateInput = {
@@ -50224,6 +51647,7 @@ export namespace Prisma {
     skillGroups?: SkillGroupUpdateManyWithoutUserNestedInput
     vacancies?: VacancyUpdateManyWithoutUserNestedInput
     experience?: ExperienceUpdateOneWithoutUserNestedInput
+    photos?: PhotoUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateInput = {
@@ -50246,6 +51670,7 @@ export namespace Prisma {
     skillGroups?: SkillGroupUncheckedUpdateManyWithoutUserNestedInput
     vacancies?: VacancyUncheckedUpdateManyWithoutUserNestedInput
     experience?: ExperienceUncheckedUpdateOneWithoutUserNestedInput
+    photos?: PhotoUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type UserCreateManyInput = {
@@ -50274,6 +51699,81 @@ export namespace Prisma {
     deactivatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
+  export type PhotoCreateInput = {
+    id: string
+    sha256: string
+    type: string
+    data: Bytes
+    createdAt?: Date | string
+    usedAt?: Date | string
+    user?: UserCreateNestedOneWithoutPhotosInput
+    organization?: OrganizationCreateNestedOneWithoutPhotosInput
+  }
+
+  export type PhotoUncheckedCreateInput = {
+    id: string
+    userId?: string | null
+    organizationId?: string | null
+    sha256: string
+    type: string
+    data: Bytes
+    createdAt?: Date | string
+    usedAt?: Date | string
+  }
+
+  export type PhotoUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    sha256?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    data?: BytesFieldUpdateOperationsInput | Bytes
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    usedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    user?: UserUpdateOneWithoutPhotosNestedInput
+    organization?: OrganizationUpdateOneWithoutPhotosNestedInput
+  }
+
+  export type PhotoUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+    organizationId?: NullableStringFieldUpdateOperationsInput | string | null
+    sha256?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    data?: BytesFieldUpdateOperationsInput | Bytes
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    usedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PhotoCreateManyInput = {
+    id: string
+    userId?: string | null
+    organizationId?: string | null
+    sha256: string
+    type: string
+    data: Bytes
+    createdAt?: Date | string
+    usedAt?: Date | string
+  }
+
+  export type PhotoUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    sha256?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    data?: BytesFieldUpdateOperationsInput | Bytes
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    usedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PhotoUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+    organizationId?: NullableStringFieldUpdateOperationsInput | string | null
+    sha256?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    data?: BytesFieldUpdateOperationsInput | Bytes
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    usedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type OrganizationCreateInput = {
     id?: string
     name: string
@@ -50290,6 +51790,7 @@ export namespace Prisma {
     clientNames?: ClientNameCreateNestedManyWithoutOrganizationInput
     offers?: OfferCreateNestedManyWithoutOrganizationInput
     drafts?: ProfileDraftCreateNestedManyWithoutOrganizationInput
+    photos?: PhotoCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateInput = {
@@ -50308,6 +51809,7 @@ export namespace Prisma {
     clientNames?: ClientNameUncheckedCreateNestedManyWithoutOrganizationInput
     offers?: OfferUncheckedCreateNestedManyWithoutOrganizationInput
     drafts?: ProfileDraftUncheckedCreateNestedManyWithoutOrganizationInput
+    photos?: PhotoUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUpdateInput = {
@@ -50326,6 +51828,7 @@ export namespace Prisma {
     clientNames?: ClientNameUpdateManyWithoutOrganizationNestedInput
     offers?: OfferUpdateManyWithoutOrganizationNestedInput
     drafts?: ProfileDraftUpdateManyWithoutOrganizationNestedInput
+    photos?: PhotoUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateInput = {
@@ -50344,6 +51847,7 @@ export namespace Prisma {
     clientNames?: ClientNameUncheckedUpdateManyWithoutOrganizationNestedInput
     offers?: OfferUncheckedUpdateManyWithoutOrganizationNestedInput
     drafts?: ProfileDraftUncheckedUpdateManyWithoutOrganizationNestedInput
+    photos?: PhotoUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationCreateManyInput = {
@@ -53311,6 +54815,12 @@ export namespace Prisma {
     isNot?: ExperienceWhereInput | null
   }
 
+  export type PhotoListRelationFilter = {
+    every?: PhotoWhereInput
+    some?: PhotoWhereInput
+    none?: PhotoWhereInput
+  }
+
   export type SortOrderInput = {
     sort: SortOrder
     nulls?: NullsOrder
@@ -53349,6 +54859,10 @@ export namespace Prisma {
   }
 
   export type VacancyOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type PhotoOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -53441,6 +54955,71 @@ export namespace Prisma {
     _count?: NestedIntNullableFilter<$PrismaModel>
     _min?: NestedStringNullableFilter<$PrismaModel>
     _max?: NestedStringNullableFilter<$PrismaModel>
+  }
+
+  export type BytesFilter<$PrismaModel = never> = {
+    equals?: Bytes | BytesFieldRefInput<$PrismaModel>
+    in?: Bytes[] | ListBytesFieldRefInput<$PrismaModel>
+    notIn?: Bytes[] | ListBytesFieldRefInput<$PrismaModel>
+    not?: NestedBytesFilter<$PrismaModel> | Bytes
+  }
+
+  export type UserNullableScalarRelationFilter = {
+    is?: UserWhereInput | null
+    isNot?: UserWhereInput | null
+  }
+
+  export type PhotoUserIdSha256CompoundUniqueInput = {
+    userId: string
+    sha256: string
+  }
+
+  export type PhotoOrganizationIdSha256CompoundUniqueInput = {
+    organizationId: string
+    sha256: string
+  }
+
+  export type PhotoCountOrderByAggregateInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    organizationId?: SortOrder
+    sha256?: SortOrder
+    type?: SortOrder
+    data?: SortOrder
+    createdAt?: SortOrder
+    usedAt?: SortOrder
+  }
+
+  export type PhotoMaxOrderByAggregateInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    organizationId?: SortOrder
+    sha256?: SortOrder
+    type?: SortOrder
+    data?: SortOrder
+    createdAt?: SortOrder
+    usedAt?: SortOrder
+  }
+
+  export type PhotoMinOrderByAggregateInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    organizationId?: SortOrder
+    sha256?: SortOrder
+    type?: SortOrder
+    data?: SortOrder
+    createdAt?: SortOrder
+    usedAt?: SortOrder
+  }
+
+  export type BytesWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: Bytes | BytesFieldRefInput<$PrismaModel>
+    in?: Bytes[] | ListBytesFieldRefInput<$PrismaModel>
+    notIn?: Bytes[] | ListBytesFieldRefInput<$PrismaModel>
+    not?: NestedBytesWithAggregatesFilter<$PrismaModel> | Bytes
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedBytesFilter<$PrismaModel>
+    _max?: NestedBytesFilter<$PrismaModel>
   }
 
   export type IntFilter<$PrismaModel = never> = {
@@ -53676,11 +55255,6 @@ export namespace Prisma {
     key?: SortOrder
     name?: SortOrder
     shownAs?: SortOrder
-  }
-
-  export type UserNullableScalarRelationFilter = {
-    is?: UserWhereInput | null
-    isNot?: UserWhereInput | null
   }
 
   export type EmployeeCountOrderByAggregateInput = {
@@ -55560,6 +57134,13 @@ export namespace Prisma {
     connect?: ExperienceWhereUniqueInput
   }
 
+  export type PhotoCreateNestedManyWithoutUserInput = {
+    create?: XOR<PhotoCreateWithoutUserInput, PhotoUncheckedCreateWithoutUserInput> | PhotoCreateWithoutUserInput[] | PhotoUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: PhotoCreateOrConnectWithoutUserInput | PhotoCreateOrConnectWithoutUserInput[]
+    createMany?: PhotoCreateManyUserInputEnvelope
+    connect?: PhotoWhereUniqueInput | PhotoWhereUniqueInput[]
+  }
+
   export type EmployeeUncheckedCreateNestedOneWithoutUserInput = {
     create?: XOR<EmployeeCreateWithoutUserInput, EmployeeUncheckedCreateWithoutUserInput>
     connectOrCreate?: EmployeeCreateOrConnectWithoutUserInput
@@ -55645,6 +57226,13 @@ export namespace Prisma {
     create?: XOR<ExperienceCreateWithoutUserInput, ExperienceUncheckedCreateWithoutUserInput>
     connectOrCreate?: ExperienceCreateOrConnectWithoutUserInput
     connect?: ExperienceWhereUniqueInput
+  }
+
+  export type PhotoUncheckedCreateNestedManyWithoutUserInput = {
+    create?: XOR<PhotoCreateWithoutUserInput, PhotoUncheckedCreateWithoutUserInput> | PhotoCreateWithoutUserInput[] | PhotoUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: PhotoCreateOrConnectWithoutUserInput | PhotoCreateOrConnectWithoutUserInput[]
+    createMany?: PhotoCreateManyUserInputEnvelope
+    connect?: PhotoWhereUniqueInput | PhotoWhereUniqueInput[]
   }
 
   export type StringFieldUpdateOperationsInput = {
@@ -55835,6 +57423,20 @@ export namespace Prisma {
     update?: XOR<XOR<ExperienceUpdateToOneWithWhereWithoutUserInput, ExperienceUpdateWithoutUserInput>, ExperienceUncheckedUpdateWithoutUserInput>
   }
 
+  export type PhotoUpdateManyWithoutUserNestedInput = {
+    create?: XOR<PhotoCreateWithoutUserInput, PhotoUncheckedCreateWithoutUserInput> | PhotoCreateWithoutUserInput[] | PhotoUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: PhotoCreateOrConnectWithoutUserInput | PhotoCreateOrConnectWithoutUserInput[]
+    upsert?: PhotoUpsertWithWhereUniqueWithoutUserInput | PhotoUpsertWithWhereUniqueWithoutUserInput[]
+    createMany?: PhotoCreateManyUserInputEnvelope
+    set?: PhotoWhereUniqueInput | PhotoWhereUniqueInput[]
+    disconnect?: PhotoWhereUniqueInput | PhotoWhereUniqueInput[]
+    delete?: PhotoWhereUniqueInput | PhotoWhereUniqueInput[]
+    connect?: PhotoWhereUniqueInput | PhotoWhereUniqueInput[]
+    update?: PhotoUpdateWithWhereUniqueWithoutUserInput | PhotoUpdateWithWhereUniqueWithoutUserInput[]
+    updateMany?: PhotoUpdateManyWithWhereWithoutUserInput | PhotoUpdateManyWithWhereWithoutUserInput[]
+    deleteMany?: PhotoScalarWhereInput | PhotoScalarWhereInput[]
+  }
+
   export type NullableStringFieldUpdateOperationsInput = {
     set?: string | null
   }
@@ -56005,6 +57607,56 @@ export namespace Prisma {
     update?: XOR<XOR<ExperienceUpdateToOneWithWhereWithoutUserInput, ExperienceUpdateWithoutUserInput>, ExperienceUncheckedUpdateWithoutUserInput>
   }
 
+  export type PhotoUncheckedUpdateManyWithoutUserNestedInput = {
+    create?: XOR<PhotoCreateWithoutUserInput, PhotoUncheckedCreateWithoutUserInput> | PhotoCreateWithoutUserInput[] | PhotoUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: PhotoCreateOrConnectWithoutUserInput | PhotoCreateOrConnectWithoutUserInput[]
+    upsert?: PhotoUpsertWithWhereUniqueWithoutUserInput | PhotoUpsertWithWhereUniqueWithoutUserInput[]
+    createMany?: PhotoCreateManyUserInputEnvelope
+    set?: PhotoWhereUniqueInput | PhotoWhereUniqueInput[]
+    disconnect?: PhotoWhereUniqueInput | PhotoWhereUniqueInput[]
+    delete?: PhotoWhereUniqueInput | PhotoWhereUniqueInput[]
+    connect?: PhotoWhereUniqueInput | PhotoWhereUniqueInput[]
+    update?: PhotoUpdateWithWhereUniqueWithoutUserInput | PhotoUpdateWithWhereUniqueWithoutUserInput[]
+    updateMany?: PhotoUpdateManyWithWhereWithoutUserInput | PhotoUpdateManyWithWhereWithoutUserInput[]
+    deleteMany?: PhotoScalarWhereInput | PhotoScalarWhereInput[]
+  }
+
+  export type UserCreateNestedOneWithoutPhotosInput = {
+    create?: XOR<UserCreateWithoutPhotosInput, UserUncheckedCreateWithoutPhotosInput>
+    connectOrCreate?: UserCreateOrConnectWithoutPhotosInput
+    connect?: UserWhereUniqueInput
+  }
+
+  export type OrganizationCreateNestedOneWithoutPhotosInput = {
+    create?: XOR<OrganizationCreateWithoutPhotosInput, OrganizationUncheckedCreateWithoutPhotosInput>
+    connectOrCreate?: OrganizationCreateOrConnectWithoutPhotosInput
+    connect?: OrganizationWhereUniqueInput
+  }
+
+  export type BytesFieldUpdateOperationsInput = {
+    set?: Bytes
+  }
+
+  export type UserUpdateOneWithoutPhotosNestedInput = {
+    create?: XOR<UserCreateWithoutPhotosInput, UserUncheckedCreateWithoutPhotosInput>
+    connectOrCreate?: UserCreateOrConnectWithoutPhotosInput
+    upsert?: UserUpsertWithoutPhotosInput
+    disconnect?: UserWhereInput | boolean
+    delete?: UserWhereInput | boolean
+    connect?: UserWhereUniqueInput
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutPhotosInput, UserUpdateWithoutPhotosInput>, UserUncheckedUpdateWithoutPhotosInput>
+  }
+
+  export type OrganizationUpdateOneWithoutPhotosNestedInput = {
+    create?: XOR<OrganizationCreateWithoutPhotosInput, OrganizationUncheckedCreateWithoutPhotosInput>
+    connectOrCreate?: OrganizationCreateOrConnectWithoutPhotosInput
+    upsert?: OrganizationUpsertWithoutPhotosInput
+    disconnect?: OrganizationWhereInput | boolean
+    delete?: OrganizationWhereInput | boolean
+    connect?: OrganizationWhereUniqueInput
+    update?: XOR<XOR<OrganizationUpdateToOneWithWhereWithoutPhotosInput, OrganizationUpdateWithoutPhotosInput>, OrganizationUncheckedUpdateWithoutPhotosInput>
+  }
+
   export type UserCreateNestedManyWithoutOrganizationInput = {
     create?: XOR<UserCreateWithoutOrganizationInput, UserUncheckedCreateWithoutOrganizationInput> | UserCreateWithoutOrganizationInput[] | UserUncheckedCreateWithoutOrganizationInput[]
     connectOrCreate?: UserCreateOrConnectWithoutOrganizationInput | UserCreateOrConnectWithoutOrganizationInput[]
@@ -56067,6 +57719,13 @@ export namespace Prisma {
     connect?: ProfileDraftWhereUniqueInput | ProfileDraftWhereUniqueInput[]
   }
 
+  export type PhotoCreateNestedManyWithoutOrganizationInput = {
+    create?: XOR<PhotoCreateWithoutOrganizationInput, PhotoUncheckedCreateWithoutOrganizationInput> | PhotoCreateWithoutOrganizationInput[] | PhotoUncheckedCreateWithoutOrganizationInput[]
+    connectOrCreate?: PhotoCreateOrConnectWithoutOrganizationInput | PhotoCreateOrConnectWithoutOrganizationInput[]
+    createMany?: PhotoCreateManyOrganizationInputEnvelope
+    connect?: PhotoWhereUniqueInput | PhotoWhereUniqueInput[]
+  }
+
   export type UserUncheckedCreateNestedManyWithoutOrganizationInput = {
     create?: XOR<UserCreateWithoutOrganizationInput, UserUncheckedCreateWithoutOrganizationInput> | UserCreateWithoutOrganizationInput[] | UserUncheckedCreateWithoutOrganizationInput[]
     connectOrCreate?: UserCreateOrConnectWithoutOrganizationInput | UserCreateOrConnectWithoutOrganizationInput[]
@@ -56127,6 +57786,13 @@ export namespace Prisma {
     connectOrCreate?: ProfileDraftCreateOrConnectWithoutOrganizationInput | ProfileDraftCreateOrConnectWithoutOrganizationInput[]
     createMany?: ProfileDraftCreateManyOrganizationInputEnvelope
     connect?: ProfileDraftWhereUniqueInput | ProfileDraftWhereUniqueInput[]
+  }
+
+  export type PhotoUncheckedCreateNestedManyWithoutOrganizationInput = {
+    create?: XOR<PhotoCreateWithoutOrganizationInput, PhotoUncheckedCreateWithoutOrganizationInput> | PhotoCreateWithoutOrganizationInput[] | PhotoUncheckedCreateWithoutOrganizationInput[]
+    connectOrCreate?: PhotoCreateOrConnectWithoutOrganizationInput | PhotoCreateOrConnectWithoutOrganizationInput[]
+    createMany?: PhotoCreateManyOrganizationInputEnvelope
+    connect?: PhotoWhereUniqueInput | PhotoWhereUniqueInput[]
   }
 
   export type IntFieldUpdateOperationsInput = {
@@ -56259,6 +57925,20 @@ export namespace Prisma {
     deleteMany?: ProfileDraftScalarWhereInput | ProfileDraftScalarWhereInput[]
   }
 
+  export type PhotoUpdateManyWithoutOrganizationNestedInput = {
+    create?: XOR<PhotoCreateWithoutOrganizationInput, PhotoUncheckedCreateWithoutOrganizationInput> | PhotoCreateWithoutOrganizationInput[] | PhotoUncheckedCreateWithoutOrganizationInput[]
+    connectOrCreate?: PhotoCreateOrConnectWithoutOrganizationInput | PhotoCreateOrConnectWithoutOrganizationInput[]
+    upsert?: PhotoUpsertWithWhereUniqueWithoutOrganizationInput | PhotoUpsertWithWhereUniqueWithoutOrganizationInput[]
+    createMany?: PhotoCreateManyOrganizationInputEnvelope
+    set?: PhotoWhereUniqueInput | PhotoWhereUniqueInput[]
+    disconnect?: PhotoWhereUniqueInput | PhotoWhereUniqueInput[]
+    delete?: PhotoWhereUniqueInput | PhotoWhereUniqueInput[]
+    connect?: PhotoWhereUniqueInput | PhotoWhereUniqueInput[]
+    update?: PhotoUpdateWithWhereUniqueWithoutOrganizationInput | PhotoUpdateWithWhereUniqueWithoutOrganizationInput[]
+    updateMany?: PhotoUpdateManyWithWhereWithoutOrganizationInput | PhotoUpdateManyWithWhereWithoutOrganizationInput[]
+    deleteMany?: PhotoScalarWhereInput | PhotoScalarWhereInput[]
+  }
+
   export type UserUncheckedUpdateManyWithoutOrganizationNestedInput = {
     create?: XOR<UserCreateWithoutOrganizationInput, UserUncheckedCreateWithoutOrganizationInput> | UserCreateWithoutOrganizationInput[] | UserUncheckedCreateWithoutOrganizationInput[]
     connectOrCreate?: UserCreateOrConnectWithoutOrganizationInput | UserCreateOrConnectWithoutOrganizationInput[]
@@ -56379,6 +58059,20 @@ export namespace Prisma {
     update?: ProfileDraftUpdateWithWhereUniqueWithoutOrganizationInput | ProfileDraftUpdateWithWhereUniqueWithoutOrganizationInput[]
     updateMany?: ProfileDraftUpdateManyWithWhereWithoutOrganizationInput | ProfileDraftUpdateManyWithWhereWithoutOrganizationInput[]
     deleteMany?: ProfileDraftScalarWhereInput | ProfileDraftScalarWhereInput[]
+  }
+
+  export type PhotoUncheckedUpdateManyWithoutOrganizationNestedInput = {
+    create?: XOR<PhotoCreateWithoutOrganizationInput, PhotoUncheckedCreateWithoutOrganizationInput> | PhotoCreateWithoutOrganizationInput[] | PhotoUncheckedCreateWithoutOrganizationInput[]
+    connectOrCreate?: PhotoCreateOrConnectWithoutOrganizationInput | PhotoCreateOrConnectWithoutOrganizationInput[]
+    upsert?: PhotoUpsertWithWhereUniqueWithoutOrganizationInput | PhotoUpsertWithWhereUniqueWithoutOrganizationInput[]
+    createMany?: PhotoCreateManyOrganizationInputEnvelope
+    set?: PhotoWhereUniqueInput | PhotoWhereUniqueInput[]
+    disconnect?: PhotoWhereUniqueInput | PhotoWhereUniqueInput[]
+    delete?: PhotoWhereUniqueInput | PhotoWhereUniqueInput[]
+    connect?: PhotoWhereUniqueInput | PhotoWhereUniqueInput[]
+    update?: PhotoUpdateWithWhereUniqueWithoutOrganizationInput | PhotoUpdateWithWhereUniqueWithoutOrganizationInput[]
+    updateMany?: PhotoUpdateManyWithWhereWithoutOrganizationInput | PhotoUpdateManyWithWhereWithoutOrganizationInput[]
+    deleteMany?: PhotoScalarWhereInput | PhotoScalarWhereInput[]
   }
 
   export type OrganizationCreateNestedOneWithoutBrandInput = {
@@ -58103,6 +59797,23 @@ export namespace Prisma {
     _max?: NestedStringNullableFilter<$PrismaModel>
   }
 
+  export type NestedBytesFilter<$PrismaModel = never> = {
+    equals?: Bytes | BytesFieldRefInput<$PrismaModel>
+    in?: Bytes[] | ListBytesFieldRefInput<$PrismaModel>
+    notIn?: Bytes[] | ListBytesFieldRefInput<$PrismaModel>
+    not?: NestedBytesFilter<$PrismaModel> | Bytes
+  }
+
+  export type NestedBytesWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: Bytes | BytesFieldRefInput<$PrismaModel>
+    in?: Bytes[] | ListBytesFieldRefInput<$PrismaModel>
+    notIn?: Bytes[] | ListBytesFieldRefInput<$PrismaModel>
+    not?: NestedBytesWithAggregatesFilter<$PrismaModel> | Bytes
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedBytesFilter<$PrismaModel>
+    _max?: NestedBytesFilter<$PrismaModel>
+  }
+
   export type NestedIntWithAggregatesFilter<$PrismaModel = never> = {
     equals?: number | IntFieldRefInput<$PrismaModel>
     in?: number[] | ListIntFieldRefInput<$PrismaModel>
@@ -58533,6 +60244,7 @@ export namespace Prisma {
     clientNames?: ClientNameCreateNestedManyWithoutOrganizationInput
     offers?: OfferCreateNestedManyWithoutOrganizationInput
     drafts?: ProfileDraftCreateNestedManyWithoutOrganizationInput
+    photos?: PhotoCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutUsersInput = {
@@ -58550,6 +60262,7 @@ export namespace Prisma {
     clientNames?: ClientNameUncheckedCreateNestedManyWithoutOrganizationInput
     offers?: OfferUncheckedCreateNestedManyWithoutOrganizationInput
     drafts?: ProfileDraftUncheckedCreateNestedManyWithoutOrganizationInput
+    photos?: PhotoUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutUsersInput = {
@@ -59019,6 +60732,36 @@ export namespace Prisma {
     create: XOR<ExperienceCreateWithoutUserInput, ExperienceUncheckedCreateWithoutUserInput>
   }
 
+  export type PhotoCreateWithoutUserInput = {
+    id: string
+    sha256: string
+    type: string
+    data: Bytes
+    createdAt?: Date | string
+    usedAt?: Date | string
+    organization?: OrganizationCreateNestedOneWithoutPhotosInput
+  }
+
+  export type PhotoUncheckedCreateWithoutUserInput = {
+    id: string
+    organizationId?: string | null
+    sha256: string
+    type: string
+    data: Bytes
+    createdAt?: Date | string
+    usedAt?: Date | string
+  }
+
+  export type PhotoCreateOrConnectWithoutUserInput = {
+    where: PhotoWhereUniqueInput
+    create: XOR<PhotoCreateWithoutUserInput, PhotoUncheckedCreateWithoutUserInput>
+  }
+
+  export type PhotoCreateManyUserInputEnvelope = {
+    data: PhotoCreateManyUserInput | PhotoCreateManyUserInput[]
+    skipDuplicates?: boolean
+  }
+
   export type OrganizationUpsertWithoutUsersInput = {
     update: XOR<OrganizationUpdateWithoutUsersInput, OrganizationUncheckedUpdateWithoutUsersInput>
     create: XOR<OrganizationCreateWithoutUsersInput, OrganizationUncheckedCreateWithoutUsersInput>
@@ -59045,6 +60788,7 @@ export namespace Prisma {
     clientNames?: ClientNameUpdateManyWithoutOrganizationNestedInput
     offers?: OfferUpdateManyWithoutOrganizationNestedInput
     drafts?: ProfileDraftUpdateManyWithoutOrganizationNestedInput
+    photos?: PhotoUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutUsersInput = {
@@ -59062,6 +60806,7 @@ export namespace Prisma {
     clientNames?: ClientNameUncheckedUpdateManyWithoutOrganizationNestedInput
     offers?: OfferUncheckedUpdateManyWithoutOrganizationNestedInput
     drafts?: ProfileDraftUncheckedUpdateManyWithoutOrganizationNestedInput
+    photos?: PhotoUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type EmployeeUpsertWithoutUserInput = {
@@ -59477,6 +61222,228 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type PhotoUpsertWithWhereUniqueWithoutUserInput = {
+    where: PhotoWhereUniqueInput
+    update: XOR<PhotoUpdateWithoutUserInput, PhotoUncheckedUpdateWithoutUserInput>
+    create: XOR<PhotoCreateWithoutUserInput, PhotoUncheckedCreateWithoutUserInput>
+  }
+
+  export type PhotoUpdateWithWhereUniqueWithoutUserInput = {
+    where: PhotoWhereUniqueInput
+    data: XOR<PhotoUpdateWithoutUserInput, PhotoUncheckedUpdateWithoutUserInput>
+  }
+
+  export type PhotoUpdateManyWithWhereWithoutUserInput = {
+    where: PhotoScalarWhereInput
+    data: XOR<PhotoUpdateManyMutationInput, PhotoUncheckedUpdateManyWithoutUserInput>
+  }
+
+  export type PhotoScalarWhereInput = {
+    AND?: PhotoScalarWhereInput | PhotoScalarWhereInput[]
+    OR?: PhotoScalarWhereInput[]
+    NOT?: PhotoScalarWhereInput | PhotoScalarWhereInput[]
+    id?: StringFilter<"Photo"> | string
+    userId?: StringNullableFilter<"Photo"> | string | null
+    organizationId?: StringNullableFilter<"Photo"> | string | null
+    sha256?: StringFilter<"Photo"> | string
+    type?: StringFilter<"Photo"> | string
+    data?: BytesFilter<"Photo"> | Bytes
+    createdAt?: DateTimeFilter<"Photo"> | Date | string
+    usedAt?: DateTimeFilter<"Photo"> | Date | string
+  }
+
+  export type UserCreateWithoutPhotosInput = {
+    id: string
+    createdAt?: Date | string
+    deletedAt?: Date | string | null
+    sharingBlockedAt?: Date | string | null
+    deactivatedAt?: Date | string | null
+    organization?: OrganizationCreateNestedOneWithoutUsersInput
+    employee?: EmployeeCreateNestedOneWithoutUserInput
+    manager?: OrganizationManagerCreateNestedOneWithoutUserInput
+    profileData?: ProfileDataCreateNestedManyWithoutCreatedByInput
+    jobs?: JobCreateNestedManyWithoutCreatedByInput
+    preferences?: UserPreferencesCreateNestedOneWithoutUserInput
+    resumeLinks?: ResumeLinkCreateNestedManyWithoutCreatedByInput
+    offers?: OfferCreateNestedManyWithoutCreatedByInput
+    revisions?: ProfileRevisionCreateNestedManyWithoutAuthorInput
+    notifications?: NotificationCreateNestedManyWithoutUserInput
+    skills?: PersonSkillCreateNestedManyWithoutUserInput
+    skillGroups?: SkillGroupCreateNestedManyWithoutUserInput
+    vacancies?: VacancyCreateNestedManyWithoutUserInput
+    experience?: ExperienceCreateNestedOneWithoutUserInput
+  }
+
+  export type UserUncheckedCreateWithoutPhotosInput = {
+    id: string
+    createdAt?: Date | string
+    deletedAt?: Date | string | null
+    sharingBlockedAt?: Date | string | null
+    organizationId?: string | null
+    deactivatedAt?: Date | string | null
+    employee?: EmployeeUncheckedCreateNestedOneWithoutUserInput
+    manager?: OrganizationManagerUncheckedCreateNestedOneWithoutUserInput
+    profileData?: ProfileDataUncheckedCreateNestedManyWithoutCreatedByInput
+    jobs?: JobUncheckedCreateNestedManyWithoutCreatedByInput
+    preferences?: UserPreferencesUncheckedCreateNestedOneWithoutUserInput
+    resumeLinks?: ResumeLinkUncheckedCreateNestedManyWithoutCreatedByInput
+    offers?: OfferUncheckedCreateNestedManyWithoutCreatedByInput
+    revisions?: ProfileRevisionUncheckedCreateNestedManyWithoutAuthorInput
+    notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
+    skills?: PersonSkillUncheckedCreateNestedManyWithoutUserInput
+    skillGroups?: SkillGroupUncheckedCreateNestedManyWithoutUserInput
+    vacancies?: VacancyUncheckedCreateNestedManyWithoutUserInput
+    experience?: ExperienceUncheckedCreateNestedOneWithoutUserInput
+  }
+
+  export type UserCreateOrConnectWithoutPhotosInput = {
+    where: UserWhereUniqueInput
+    create: XOR<UserCreateWithoutPhotosInput, UserUncheckedCreateWithoutPhotosInput>
+  }
+
+  export type OrganizationCreateWithoutPhotosInput = {
+    id?: string
+    name: string
+    limitsId: string
+    createdAt?: Date | string
+    employeeTailorings?: number
+    look?: NullableJsonNullValueInput | InputJsonValue
+    users?: UserCreateNestedManyWithoutOrganizationInput
+    managers?: OrganizationManagerCreateNestedManyWithoutOrganizationInput
+    employees?: EmployeeCreateNestedManyWithoutOrganizationInput
+    profileData?: ProfileDataCreateNestedManyWithoutOrganizationInput
+    jobs?: JobCreateNestedManyWithoutOrganizationInput
+    brand?: OrganizationBrandCreateNestedOneWithoutOrganizationInput
+    clientNames?: ClientNameCreateNestedManyWithoutOrganizationInput
+    offers?: OfferCreateNestedManyWithoutOrganizationInput
+    drafts?: ProfileDraftCreateNestedManyWithoutOrganizationInput
+  }
+
+  export type OrganizationUncheckedCreateWithoutPhotosInput = {
+    id?: string
+    name: string
+    limitsId: string
+    createdAt?: Date | string
+    employeeTailorings?: number
+    look?: NullableJsonNullValueInput | InputJsonValue
+    users?: UserUncheckedCreateNestedManyWithoutOrganizationInput
+    managers?: OrganizationManagerUncheckedCreateNestedManyWithoutOrganizationInput
+    employees?: EmployeeUncheckedCreateNestedManyWithoutOrganizationInput
+    profileData?: ProfileDataUncheckedCreateNestedManyWithoutOrganizationInput
+    jobs?: JobUncheckedCreateNestedManyWithoutOrganizationInput
+    brand?: OrganizationBrandUncheckedCreateNestedOneWithoutOrganizationInput
+    clientNames?: ClientNameUncheckedCreateNestedManyWithoutOrganizationInput
+    offers?: OfferUncheckedCreateNestedManyWithoutOrganizationInput
+    drafts?: ProfileDraftUncheckedCreateNestedManyWithoutOrganizationInput
+  }
+
+  export type OrganizationCreateOrConnectWithoutPhotosInput = {
+    where: OrganizationWhereUniqueInput
+    create: XOR<OrganizationCreateWithoutPhotosInput, OrganizationUncheckedCreateWithoutPhotosInput>
+  }
+
+  export type UserUpsertWithoutPhotosInput = {
+    update: XOR<UserUpdateWithoutPhotosInput, UserUncheckedUpdateWithoutPhotosInput>
+    create: XOR<UserCreateWithoutPhotosInput, UserUncheckedCreateWithoutPhotosInput>
+    where?: UserWhereInput
+  }
+
+  export type UserUpdateToOneWithWhereWithoutPhotosInput = {
+    where?: UserWhereInput
+    data: XOR<UserUpdateWithoutPhotosInput, UserUncheckedUpdateWithoutPhotosInput>
+  }
+
+  export type UserUpdateWithoutPhotosInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    sharingBlockedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    deactivatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    organization?: OrganizationUpdateOneWithoutUsersNestedInput
+    employee?: EmployeeUpdateOneWithoutUserNestedInput
+    manager?: OrganizationManagerUpdateOneWithoutUserNestedInput
+    profileData?: ProfileDataUpdateManyWithoutCreatedByNestedInput
+    jobs?: JobUpdateManyWithoutCreatedByNestedInput
+    preferences?: UserPreferencesUpdateOneWithoutUserNestedInput
+    resumeLinks?: ResumeLinkUpdateManyWithoutCreatedByNestedInput
+    offers?: OfferUpdateManyWithoutCreatedByNestedInput
+    revisions?: ProfileRevisionUpdateManyWithoutAuthorNestedInput
+    notifications?: NotificationUpdateManyWithoutUserNestedInput
+    skills?: PersonSkillUpdateManyWithoutUserNestedInput
+    skillGroups?: SkillGroupUpdateManyWithoutUserNestedInput
+    vacancies?: VacancyUpdateManyWithoutUserNestedInput
+    experience?: ExperienceUpdateOneWithoutUserNestedInput
+  }
+
+  export type UserUncheckedUpdateWithoutPhotosInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    sharingBlockedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    organizationId?: NullableStringFieldUpdateOperationsInput | string | null
+    deactivatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    employee?: EmployeeUncheckedUpdateOneWithoutUserNestedInput
+    manager?: OrganizationManagerUncheckedUpdateOneWithoutUserNestedInput
+    profileData?: ProfileDataUncheckedUpdateManyWithoutCreatedByNestedInput
+    jobs?: JobUncheckedUpdateManyWithoutCreatedByNestedInput
+    preferences?: UserPreferencesUncheckedUpdateOneWithoutUserNestedInput
+    resumeLinks?: ResumeLinkUncheckedUpdateManyWithoutCreatedByNestedInput
+    offers?: OfferUncheckedUpdateManyWithoutCreatedByNestedInput
+    revisions?: ProfileRevisionUncheckedUpdateManyWithoutAuthorNestedInput
+    notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
+    skills?: PersonSkillUncheckedUpdateManyWithoutUserNestedInput
+    skillGroups?: SkillGroupUncheckedUpdateManyWithoutUserNestedInput
+    vacancies?: VacancyUncheckedUpdateManyWithoutUserNestedInput
+    experience?: ExperienceUncheckedUpdateOneWithoutUserNestedInput
+  }
+
+  export type OrganizationUpsertWithoutPhotosInput = {
+    update: XOR<OrganizationUpdateWithoutPhotosInput, OrganizationUncheckedUpdateWithoutPhotosInput>
+    create: XOR<OrganizationCreateWithoutPhotosInput, OrganizationUncheckedCreateWithoutPhotosInput>
+    where?: OrganizationWhereInput
+  }
+
+  export type OrganizationUpdateToOneWithWhereWithoutPhotosInput = {
+    where?: OrganizationWhereInput
+    data: XOR<OrganizationUpdateWithoutPhotosInput, OrganizationUncheckedUpdateWithoutPhotosInput>
+  }
+
+  export type OrganizationUpdateWithoutPhotosInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    limitsId?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    employeeTailorings?: IntFieldUpdateOperationsInput | number
+    look?: NullableJsonNullValueInput | InputJsonValue
+    users?: UserUpdateManyWithoutOrganizationNestedInput
+    managers?: OrganizationManagerUpdateManyWithoutOrganizationNestedInput
+    employees?: EmployeeUpdateManyWithoutOrganizationNestedInput
+    profileData?: ProfileDataUpdateManyWithoutOrganizationNestedInput
+    jobs?: JobUpdateManyWithoutOrganizationNestedInput
+    brand?: OrganizationBrandUpdateOneWithoutOrganizationNestedInput
+    clientNames?: ClientNameUpdateManyWithoutOrganizationNestedInput
+    offers?: OfferUpdateManyWithoutOrganizationNestedInput
+    drafts?: ProfileDraftUpdateManyWithoutOrganizationNestedInput
+  }
+
+  export type OrganizationUncheckedUpdateWithoutPhotosInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    limitsId?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    employeeTailorings?: IntFieldUpdateOperationsInput | number
+    look?: NullableJsonNullValueInput | InputJsonValue
+    users?: UserUncheckedUpdateManyWithoutOrganizationNestedInput
+    managers?: OrganizationManagerUncheckedUpdateManyWithoutOrganizationNestedInput
+    employees?: EmployeeUncheckedUpdateManyWithoutOrganizationNestedInput
+    profileData?: ProfileDataUncheckedUpdateManyWithoutOrganizationNestedInput
+    jobs?: JobUncheckedUpdateManyWithoutOrganizationNestedInput
+    brand?: OrganizationBrandUncheckedUpdateOneWithoutOrganizationNestedInput
+    clientNames?: ClientNameUncheckedUpdateManyWithoutOrganizationNestedInput
+    offers?: OfferUncheckedUpdateManyWithoutOrganizationNestedInput
+    drafts?: ProfileDraftUncheckedUpdateManyWithoutOrganizationNestedInput
+  }
+
   export type UserCreateWithoutOrganizationInput = {
     id: string
     createdAt?: Date | string
@@ -59496,6 +61463,7 @@ export namespace Prisma {
     skillGroups?: SkillGroupCreateNestedManyWithoutUserInput
     vacancies?: VacancyCreateNestedManyWithoutUserInput
     experience?: ExperienceCreateNestedOneWithoutUserInput
+    photos?: PhotoCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutOrganizationInput = {
@@ -59517,6 +61485,7 @@ export namespace Prisma {
     skillGroups?: SkillGroupUncheckedCreateNestedManyWithoutUserInput
     vacancies?: VacancyUncheckedCreateNestedManyWithoutUserInput
     experience?: ExperienceUncheckedCreateNestedOneWithoutUserInput
+    photos?: PhotoUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutOrganizationInput = {
@@ -59846,6 +61815,36 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type PhotoCreateWithoutOrganizationInput = {
+    id: string
+    sha256: string
+    type: string
+    data: Bytes
+    createdAt?: Date | string
+    usedAt?: Date | string
+    user?: UserCreateNestedOneWithoutPhotosInput
+  }
+
+  export type PhotoUncheckedCreateWithoutOrganizationInput = {
+    id: string
+    userId?: string | null
+    sha256: string
+    type: string
+    data: Bytes
+    createdAt?: Date | string
+    usedAt?: Date | string
+  }
+
+  export type PhotoCreateOrConnectWithoutOrganizationInput = {
+    where: PhotoWhereUniqueInput
+    create: XOR<PhotoCreateWithoutOrganizationInput, PhotoUncheckedCreateWithoutOrganizationInput>
+  }
+
+  export type PhotoCreateManyOrganizationInputEnvelope = {
+    data: PhotoCreateManyOrganizationInput | PhotoCreateManyOrganizationInput[]
+    skipDuplicates?: boolean
+  }
+
   export type UserUpsertWithWhereUniqueWithoutOrganizationInput = {
     where: UserWhereUniqueInput
     update: XOR<UserUpdateWithoutOrganizationInput, UserUncheckedUpdateWithoutOrganizationInput>
@@ -60064,6 +62063,22 @@ export namespace Prisma {
     updatedAt?: DateTimeFilter<"ProfileDraft"> | Date | string
   }
 
+  export type PhotoUpsertWithWhereUniqueWithoutOrganizationInput = {
+    where: PhotoWhereUniqueInput
+    update: XOR<PhotoUpdateWithoutOrganizationInput, PhotoUncheckedUpdateWithoutOrganizationInput>
+    create: XOR<PhotoCreateWithoutOrganizationInput, PhotoUncheckedCreateWithoutOrganizationInput>
+  }
+
+  export type PhotoUpdateWithWhereUniqueWithoutOrganizationInput = {
+    where: PhotoWhereUniqueInput
+    data: XOR<PhotoUpdateWithoutOrganizationInput, PhotoUncheckedUpdateWithoutOrganizationInput>
+  }
+
+  export type PhotoUpdateManyWithWhereWithoutOrganizationInput = {
+    where: PhotoScalarWhereInput
+    data: XOR<PhotoUpdateManyMutationInput, PhotoUncheckedUpdateManyWithoutOrganizationInput>
+  }
+
   export type OrganizationCreateWithoutBrandInput = {
     id?: string
     name: string
@@ -60079,6 +62094,7 @@ export namespace Prisma {
     clientNames?: ClientNameCreateNestedManyWithoutOrganizationInput
     offers?: OfferCreateNestedManyWithoutOrganizationInput
     drafts?: ProfileDraftCreateNestedManyWithoutOrganizationInput
+    photos?: PhotoCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutBrandInput = {
@@ -60096,6 +62112,7 @@ export namespace Prisma {
     clientNames?: ClientNameUncheckedCreateNestedManyWithoutOrganizationInput
     offers?: OfferUncheckedCreateNestedManyWithoutOrganizationInput
     drafts?: ProfileDraftUncheckedCreateNestedManyWithoutOrganizationInput
+    photos?: PhotoUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutBrandInput = {
@@ -60129,6 +62146,7 @@ export namespace Prisma {
     clientNames?: ClientNameUpdateManyWithoutOrganizationNestedInput
     offers?: OfferUpdateManyWithoutOrganizationNestedInput
     drafts?: ProfileDraftUpdateManyWithoutOrganizationNestedInput
+    photos?: PhotoUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutBrandInput = {
@@ -60146,6 +62164,7 @@ export namespace Prisma {
     clientNames?: ClientNameUncheckedUpdateManyWithoutOrganizationNestedInput
     offers?: OfferUncheckedUpdateManyWithoutOrganizationNestedInput
     drafts?: ProfileDraftUncheckedUpdateManyWithoutOrganizationNestedInput
+    photos?: PhotoUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationCreateWithoutClientNamesInput = {
@@ -60163,6 +62182,7 @@ export namespace Prisma {
     brand?: OrganizationBrandCreateNestedOneWithoutOrganizationInput
     offers?: OfferCreateNestedManyWithoutOrganizationInput
     drafts?: ProfileDraftCreateNestedManyWithoutOrganizationInput
+    photos?: PhotoCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutClientNamesInput = {
@@ -60180,6 +62200,7 @@ export namespace Prisma {
     brand?: OrganizationBrandUncheckedCreateNestedOneWithoutOrganizationInput
     offers?: OfferUncheckedCreateNestedManyWithoutOrganizationInput
     drafts?: ProfileDraftUncheckedCreateNestedManyWithoutOrganizationInput
+    photos?: PhotoUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutClientNamesInput = {
@@ -60213,6 +62234,7 @@ export namespace Prisma {
     brand?: OrganizationBrandUpdateOneWithoutOrganizationNestedInput
     offers?: OfferUpdateManyWithoutOrganizationNestedInput
     drafts?: ProfileDraftUpdateManyWithoutOrganizationNestedInput
+    photos?: PhotoUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutClientNamesInput = {
@@ -60230,6 +62252,7 @@ export namespace Prisma {
     brand?: OrganizationBrandUncheckedUpdateOneWithoutOrganizationNestedInput
     offers?: OfferUncheckedUpdateManyWithoutOrganizationNestedInput
     drafts?: ProfileDraftUncheckedUpdateManyWithoutOrganizationNestedInput
+    photos?: PhotoUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationCreateWithoutEmployeesInput = {
@@ -60247,6 +62270,7 @@ export namespace Prisma {
     clientNames?: ClientNameCreateNestedManyWithoutOrganizationInput
     offers?: OfferCreateNestedManyWithoutOrganizationInput
     drafts?: ProfileDraftCreateNestedManyWithoutOrganizationInput
+    photos?: PhotoCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutEmployeesInput = {
@@ -60264,6 +62288,7 @@ export namespace Prisma {
     clientNames?: ClientNameUncheckedCreateNestedManyWithoutOrganizationInput
     offers?: OfferUncheckedCreateNestedManyWithoutOrganizationInput
     drafts?: ProfileDraftUncheckedCreateNestedManyWithoutOrganizationInput
+    photos?: PhotoUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutEmployeesInput = {
@@ -60290,6 +62315,7 @@ export namespace Prisma {
     skillGroups?: SkillGroupCreateNestedManyWithoutUserInput
     vacancies?: VacancyCreateNestedManyWithoutUserInput
     experience?: ExperienceCreateNestedOneWithoutUserInput
+    photos?: PhotoCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutEmployeeInput = {
@@ -60311,6 +62337,7 @@ export namespace Prisma {
     skillGroups?: SkillGroupUncheckedCreateNestedManyWithoutUserInput
     vacancies?: VacancyUncheckedCreateNestedManyWithoutUserInput
     experience?: ExperienceUncheckedCreateNestedOneWithoutUserInput
+    photos?: PhotoUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutEmployeeInput = {
@@ -60444,6 +62471,7 @@ export namespace Prisma {
     clientNames?: ClientNameUpdateManyWithoutOrganizationNestedInput
     offers?: OfferUpdateManyWithoutOrganizationNestedInput
     drafts?: ProfileDraftUpdateManyWithoutOrganizationNestedInput
+    photos?: PhotoUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutEmployeesInput = {
@@ -60461,6 +62489,7 @@ export namespace Prisma {
     clientNames?: ClientNameUncheckedUpdateManyWithoutOrganizationNestedInput
     offers?: OfferUncheckedUpdateManyWithoutOrganizationNestedInput
     drafts?: ProfileDraftUncheckedUpdateManyWithoutOrganizationNestedInput
+    photos?: PhotoUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type UserUpsertWithoutEmployeeInput = {
@@ -60493,6 +62522,7 @@ export namespace Prisma {
     skillGroups?: SkillGroupUpdateManyWithoutUserNestedInput
     vacancies?: VacancyUpdateManyWithoutUserNestedInput
     experience?: ExperienceUpdateOneWithoutUserNestedInput
+    photos?: PhotoUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutEmployeeInput = {
@@ -60514,6 +62544,7 @@ export namespace Prisma {
     skillGroups?: SkillGroupUncheckedUpdateManyWithoutUserNestedInput
     vacancies?: VacancyUncheckedUpdateManyWithoutUserNestedInput
     experience?: ExperienceUncheckedUpdateOneWithoutUserNestedInput
+    photos?: PhotoUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type ProfileDataUpsertWithWhereUniqueWithoutEmployeeInput = {
@@ -60567,6 +62598,7 @@ export namespace Prisma {
     skillGroups?: SkillGroupCreateNestedManyWithoutUserInput
     vacancies?: VacancyCreateNestedManyWithoutUserInput
     experience?: ExperienceCreateNestedOneWithoutUserInput
+    photos?: PhotoCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutManagerInput = {
@@ -60588,6 +62620,7 @@ export namespace Prisma {
     skillGroups?: SkillGroupUncheckedCreateNestedManyWithoutUserInput
     vacancies?: VacancyUncheckedCreateNestedManyWithoutUserInput
     experience?: ExperienceUncheckedCreateNestedOneWithoutUserInput
+    photos?: PhotoUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutManagerInput = {
@@ -60610,6 +62643,7 @@ export namespace Prisma {
     clientNames?: ClientNameCreateNestedManyWithoutOrganizationInput
     offers?: OfferCreateNestedManyWithoutOrganizationInput
     drafts?: ProfileDraftCreateNestedManyWithoutOrganizationInput
+    photos?: PhotoCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutManagersInput = {
@@ -60627,6 +62661,7 @@ export namespace Prisma {
     clientNames?: ClientNameUncheckedCreateNestedManyWithoutOrganizationInput
     offers?: OfferUncheckedCreateNestedManyWithoutOrganizationInput
     drafts?: ProfileDraftUncheckedCreateNestedManyWithoutOrganizationInput
+    photos?: PhotoUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutManagersInput = {
@@ -60664,6 +62699,7 @@ export namespace Prisma {
     skillGroups?: SkillGroupUpdateManyWithoutUserNestedInput
     vacancies?: VacancyUpdateManyWithoutUserNestedInput
     experience?: ExperienceUpdateOneWithoutUserNestedInput
+    photos?: PhotoUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutManagerInput = {
@@ -60685,6 +62721,7 @@ export namespace Prisma {
     skillGroups?: SkillGroupUncheckedUpdateManyWithoutUserNestedInput
     vacancies?: VacancyUncheckedUpdateManyWithoutUserNestedInput
     experience?: ExperienceUncheckedUpdateOneWithoutUserNestedInput
+    photos?: PhotoUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type OrganizationUpsertWithoutManagersInput = {
@@ -60713,6 +62750,7 @@ export namespace Prisma {
     clientNames?: ClientNameUpdateManyWithoutOrganizationNestedInput
     offers?: OfferUpdateManyWithoutOrganizationNestedInput
     drafts?: ProfileDraftUpdateManyWithoutOrganizationNestedInput
+    photos?: PhotoUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutManagersInput = {
@@ -60730,6 +62768,7 @@ export namespace Prisma {
     clientNames?: ClientNameUncheckedUpdateManyWithoutOrganizationNestedInput
     offers?: OfferUncheckedUpdateManyWithoutOrganizationNestedInput
     drafts?: ProfileDraftUncheckedUpdateManyWithoutOrganizationNestedInput
+    photos?: PhotoUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type UserCreateWithoutPreferencesInput = {
@@ -60751,6 +62790,7 @@ export namespace Prisma {
     skillGroups?: SkillGroupCreateNestedManyWithoutUserInput
     vacancies?: VacancyCreateNestedManyWithoutUserInput
     experience?: ExperienceCreateNestedOneWithoutUserInput
+    photos?: PhotoCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutPreferencesInput = {
@@ -60772,6 +62812,7 @@ export namespace Prisma {
     skillGroups?: SkillGroupUncheckedCreateNestedManyWithoutUserInput
     vacancies?: VacancyUncheckedCreateNestedManyWithoutUserInput
     experience?: ExperienceUncheckedCreateNestedOneWithoutUserInput
+    photos?: PhotoUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutPreferencesInput = {
@@ -60809,6 +62850,7 @@ export namespace Prisma {
     skillGroups?: SkillGroupUpdateManyWithoutUserNestedInput
     vacancies?: VacancyUpdateManyWithoutUserNestedInput
     experience?: ExperienceUpdateOneWithoutUserNestedInput
+    photos?: PhotoUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutPreferencesInput = {
@@ -60830,6 +62872,7 @@ export namespace Prisma {
     skillGroups?: SkillGroupUncheckedUpdateManyWithoutUserNestedInput
     vacancies?: VacancyUncheckedUpdateManyWithoutUserNestedInput
     experience?: ExperienceUncheckedUpdateOneWithoutUserNestedInput
+    photos?: PhotoUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type UserCreateWithoutSkillsInput = {
@@ -60851,6 +62894,7 @@ export namespace Prisma {
     skillGroups?: SkillGroupCreateNestedManyWithoutUserInput
     vacancies?: VacancyCreateNestedManyWithoutUserInput
     experience?: ExperienceCreateNestedOneWithoutUserInput
+    photos?: PhotoCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutSkillsInput = {
@@ -60872,6 +62916,7 @@ export namespace Prisma {
     skillGroups?: SkillGroupUncheckedCreateNestedManyWithoutUserInput
     vacancies?: VacancyUncheckedCreateNestedManyWithoutUserInput
     experience?: ExperienceUncheckedCreateNestedOneWithoutUserInput
+    photos?: PhotoUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutSkillsInput = {
@@ -60929,6 +62974,7 @@ export namespace Prisma {
     skillGroups?: SkillGroupUpdateManyWithoutUserNestedInput
     vacancies?: VacancyUpdateManyWithoutUserNestedInput
     experience?: ExperienceUpdateOneWithoutUserNestedInput
+    photos?: PhotoUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutSkillsInput = {
@@ -60950,6 +62996,7 @@ export namespace Prisma {
     skillGroups?: SkillGroupUncheckedUpdateManyWithoutUserNestedInput
     vacancies?: VacancyUncheckedUpdateManyWithoutUserNestedInput
     experience?: ExperienceUncheckedUpdateOneWithoutUserNestedInput
+    photos?: PhotoUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type SkillInGroupUpsertWithWhereUniqueWithoutSkillInput = {
@@ -60996,6 +63043,7 @@ export namespace Prisma {
     skills?: PersonSkillCreateNestedManyWithoutUserInput
     skillGroups?: SkillGroupCreateNestedManyWithoutUserInput
     vacancies?: VacancyCreateNestedManyWithoutUserInput
+    photos?: PhotoCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutExperienceInput = {
@@ -61017,6 +63065,7 @@ export namespace Prisma {
     skills?: PersonSkillUncheckedCreateNestedManyWithoutUserInput
     skillGroups?: SkillGroupUncheckedCreateNestedManyWithoutUserInput
     vacancies?: VacancyUncheckedCreateNestedManyWithoutUserInput
+    photos?: PhotoUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutExperienceInput = {
@@ -61054,6 +63103,7 @@ export namespace Prisma {
     skills?: PersonSkillUpdateManyWithoutUserNestedInput
     skillGroups?: SkillGroupUpdateManyWithoutUserNestedInput
     vacancies?: VacancyUpdateManyWithoutUserNestedInput
+    photos?: PhotoUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutExperienceInput = {
@@ -61075,6 +63125,7 @@ export namespace Prisma {
     skills?: PersonSkillUncheckedUpdateManyWithoutUserNestedInput
     skillGroups?: SkillGroupUncheckedUpdateManyWithoutUserNestedInput
     vacancies?: VacancyUncheckedUpdateManyWithoutUserNestedInput
+    photos?: PhotoUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type UserCreateWithoutSkillGroupsInput = {
@@ -61096,6 +63147,7 @@ export namespace Prisma {
     skills?: PersonSkillCreateNestedManyWithoutUserInput
     vacancies?: VacancyCreateNestedManyWithoutUserInput
     experience?: ExperienceCreateNestedOneWithoutUserInput
+    photos?: PhotoCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutSkillGroupsInput = {
@@ -61117,6 +63169,7 @@ export namespace Prisma {
     skills?: PersonSkillUncheckedCreateNestedManyWithoutUserInput
     vacancies?: VacancyUncheckedCreateNestedManyWithoutUserInput
     experience?: ExperienceUncheckedCreateNestedOneWithoutUserInput
+    photos?: PhotoUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutSkillGroupsInput = {
@@ -61174,6 +63227,7 @@ export namespace Prisma {
     skills?: PersonSkillUpdateManyWithoutUserNestedInput
     vacancies?: VacancyUpdateManyWithoutUserNestedInput
     experience?: ExperienceUpdateOneWithoutUserNestedInput
+    photos?: PhotoUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutSkillGroupsInput = {
@@ -61195,6 +63249,7 @@ export namespace Prisma {
     skills?: PersonSkillUncheckedUpdateManyWithoutUserNestedInput
     vacancies?: VacancyUncheckedUpdateManyWithoutUserNestedInput
     experience?: ExperienceUncheckedUpdateOneWithoutUserNestedInput
+    photos?: PhotoUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type SkillInGroupUpsertWithWhereUniqueWithoutGroupInput = {
@@ -61340,6 +63395,7 @@ export namespace Prisma {
     skillGroups?: SkillGroupCreateNestedManyWithoutUserInput
     vacancies?: VacancyCreateNestedManyWithoutUserInput
     experience?: ExperienceCreateNestedOneWithoutUserInput
+    photos?: PhotoCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutProfileDataInput = {
@@ -61361,6 +63417,7 @@ export namespace Prisma {
     skillGroups?: SkillGroupUncheckedCreateNestedManyWithoutUserInput
     vacancies?: VacancyUncheckedCreateNestedManyWithoutUserInput
     experience?: ExperienceUncheckedCreateNestedOneWithoutUserInput
+    photos?: PhotoUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutProfileDataInput = {
@@ -61383,6 +63440,7 @@ export namespace Prisma {
     clientNames?: ClientNameCreateNestedManyWithoutOrganizationInput
     offers?: OfferCreateNestedManyWithoutOrganizationInput
     drafts?: ProfileDraftCreateNestedManyWithoutOrganizationInput
+    photos?: PhotoCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutProfileDataInput = {
@@ -61400,6 +63458,7 @@ export namespace Prisma {
     clientNames?: ClientNameUncheckedCreateNestedManyWithoutOrganizationInput
     offers?: OfferUncheckedCreateNestedManyWithoutOrganizationInput
     drafts?: ProfileDraftUncheckedCreateNestedManyWithoutOrganizationInput
+    photos?: PhotoUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutProfileDataInput = {
@@ -61766,6 +63825,7 @@ export namespace Prisma {
     skillGroups?: SkillGroupUpdateManyWithoutUserNestedInput
     vacancies?: VacancyUpdateManyWithoutUserNestedInput
     experience?: ExperienceUpdateOneWithoutUserNestedInput
+    photos?: PhotoUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutProfileDataInput = {
@@ -61787,6 +63847,7 @@ export namespace Prisma {
     skillGroups?: SkillGroupUncheckedUpdateManyWithoutUserNestedInput
     vacancies?: VacancyUncheckedUpdateManyWithoutUserNestedInput
     experience?: ExperienceUncheckedUpdateOneWithoutUserNestedInput
+    photos?: PhotoUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type OrganizationUpsertWithoutProfileDataInput = {
@@ -61815,6 +63876,7 @@ export namespace Prisma {
     clientNames?: ClientNameUpdateManyWithoutOrganizationNestedInput
     offers?: OfferUpdateManyWithoutOrganizationNestedInput
     drafts?: ProfileDraftUpdateManyWithoutOrganizationNestedInput
+    photos?: PhotoUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutProfileDataInput = {
@@ -61832,6 +63894,7 @@ export namespace Prisma {
     clientNames?: ClientNameUncheckedUpdateManyWithoutOrganizationNestedInput
     offers?: OfferUncheckedUpdateManyWithoutOrganizationNestedInput
     drafts?: ProfileDraftUncheckedUpdateManyWithoutOrganizationNestedInput
+    photos?: PhotoUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type EmployeeUpsertWithoutProfileDataInput = {
@@ -62228,6 +64291,7 @@ export namespace Prisma {
     skillGroups?: SkillGroupCreateNestedManyWithoutUserInput
     vacancies?: VacancyCreateNestedManyWithoutUserInput
     experience?: ExperienceCreateNestedOneWithoutUserInput
+    photos?: PhotoCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutRevisionsInput = {
@@ -62249,6 +64313,7 @@ export namespace Prisma {
     skillGroups?: SkillGroupUncheckedCreateNestedManyWithoutUserInput
     vacancies?: VacancyUncheckedCreateNestedManyWithoutUserInput
     experience?: ExperienceUncheckedCreateNestedOneWithoutUserInput
+    photos?: PhotoUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutRevisionsInput = {
@@ -62343,6 +64408,7 @@ export namespace Prisma {
     skillGroups?: SkillGroupUpdateManyWithoutUserNestedInput
     vacancies?: VacancyUpdateManyWithoutUserNestedInput
     experience?: ExperienceUpdateOneWithoutUserNestedInput
+    photos?: PhotoUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutRevisionsInput = {
@@ -62364,6 +64430,7 @@ export namespace Prisma {
     skillGroups?: SkillGroupUncheckedUpdateManyWithoutUserNestedInput
     vacancies?: VacancyUncheckedUpdateManyWithoutUserNestedInput
     experience?: ExperienceUncheckedUpdateOneWithoutUserNestedInput
+    photos?: PhotoUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type OrganizationCreateWithoutDraftsInput = {
@@ -62381,6 +64448,7 @@ export namespace Prisma {
     brand?: OrganizationBrandCreateNestedOneWithoutOrganizationInput
     clientNames?: ClientNameCreateNestedManyWithoutOrganizationInput
     offers?: OfferCreateNestedManyWithoutOrganizationInput
+    photos?: PhotoCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutDraftsInput = {
@@ -62398,6 +64466,7 @@ export namespace Prisma {
     brand?: OrganizationBrandUncheckedCreateNestedOneWithoutOrganizationInput
     clientNames?: ClientNameUncheckedCreateNestedManyWithoutOrganizationInput
     offers?: OfferUncheckedCreateNestedManyWithoutOrganizationInput
+    photos?: PhotoUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutDraftsInput = {
@@ -62535,6 +64604,7 @@ export namespace Prisma {
     brand?: OrganizationBrandUpdateOneWithoutOrganizationNestedInput
     clientNames?: ClientNameUpdateManyWithoutOrganizationNestedInput
     offers?: OfferUpdateManyWithoutOrganizationNestedInput
+    photos?: PhotoUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutDraftsInput = {
@@ -62552,6 +64622,7 @@ export namespace Prisma {
     brand?: OrganizationBrandUncheckedUpdateOneWithoutOrganizationNestedInput
     clientNames?: ClientNameUncheckedUpdateManyWithoutOrganizationNestedInput
     offers?: OfferUncheckedUpdateManyWithoutOrganizationNestedInput
+    photos?: PhotoUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type EmployeeUpsertWithoutDraftsInput = {
@@ -62677,6 +64748,7 @@ export namespace Prisma {
     skillGroups?: SkillGroupCreateNestedManyWithoutUserInput
     vacancies?: VacancyCreateNestedManyWithoutUserInput
     experience?: ExperienceCreateNestedOneWithoutUserInput
+    photos?: PhotoCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutNotificationsInput = {
@@ -62698,6 +64770,7 @@ export namespace Prisma {
     skillGroups?: SkillGroupUncheckedCreateNestedManyWithoutUserInput
     vacancies?: VacancyUncheckedCreateNestedManyWithoutUserInput
     experience?: ExperienceUncheckedCreateNestedOneWithoutUserInput
+    photos?: PhotoUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutNotificationsInput = {
@@ -62825,6 +64898,7 @@ export namespace Prisma {
     skillGroups?: SkillGroupUpdateManyWithoutUserNestedInput
     vacancies?: VacancyUpdateManyWithoutUserNestedInput
     experience?: ExperienceUpdateOneWithoutUserNestedInput
+    photos?: PhotoUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutNotificationsInput = {
@@ -62846,6 +64920,7 @@ export namespace Prisma {
     skillGroups?: SkillGroupUncheckedUpdateManyWithoutUserNestedInput
     vacancies?: VacancyUncheckedUpdateManyWithoutUserNestedInput
     experience?: ExperienceUncheckedUpdateOneWithoutUserNestedInput
+    photos?: PhotoUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type ProfileDataUpsertWithoutNotificationsInput = {
@@ -62969,6 +65044,7 @@ export namespace Prisma {
     skillGroups?: SkillGroupCreateNestedManyWithoutUserInput
     vacancies?: VacancyCreateNestedManyWithoutUserInput
     experience?: ExperienceCreateNestedOneWithoutUserInput
+    photos?: PhotoCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutResumeLinksInput = {
@@ -62990,6 +65066,7 @@ export namespace Prisma {
     skillGroups?: SkillGroupUncheckedCreateNestedManyWithoutUserInput
     vacancies?: VacancyUncheckedCreateNestedManyWithoutUserInput
     experience?: ExperienceUncheckedCreateNestedOneWithoutUserInput
+    photos?: PhotoUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutResumeLinksInput = {
@@ -63182,6 +65259,7 @@ export namespace Prisma {
     skillGroups?: SkillGroupUpdateManyWithoutUserNestedInput
     vacancies?: VacancyUpdateManyWithoutUserNestedInput
     experience?: ExperienceUpdateOneWithoutUserNestedInput
+    photos?: PhotoUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutResumeLinksInput = {
@@ -63203,6 +65281,7 @@ export namespace Prisma {
     skillGroups?: SkillGroupUncheckedUpdateManyWithoutUserNestedInput
     vacancies?: VacancyUncheckedUpdateManyWithoutUserNestedInput
     experience?: ExperienceUncheckedUpdateOneWithoutUserNestedInput
+    photos?: PhotoUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type ProfileDataUpsertWithoutLinksInput = {
@@ -63323,6 +65402,7 @@ export namespace Prisma {
     brand?: OrganizationBrandCreateNestedOneWithoutOrganizationInput
     clientNames?: ClientNameCreateNestedManyWithoutOrganizationInput
     drafts?: ProfileDraftCreateNestedManyWithoutOrganizationInput
+    photos?: PhotoCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutOffersInput = {
@@ -63340,6 +65420,7 @@ export namespace Prisma {
     brand?: OrganizationBrandUncheckedCreateNestedOneWithoutOrganizationInput
     clientNames?: ClientNameUncheckedCreateNestedManyWithoutOrganizationInput
     drafts?: ProfileDraftUncheckedCreateNestedManyWithoutOrganizationInput
+    photos?: PhotoUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutOffersInput = {
@@ -63366,6 +65447,7 @@ export namespace Prisma {
     skillGroups?: SkillGroupCreateNestedManyWithoutUserInput
     vacancies?: VacancyCreateNestedManyWithoutUserInput
     experience?: ExperienceCreateNestedOneWithoutUserInput
+    photos?: PhotoCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutOffersInput = {
@@ -63387,6 +65469,7 @@ export namespace Prisma {
     skillGroups?: SkillGroupUncheckedCreateNestedManyWithoutUserInput
     vacancies?: VacancyUncheckedCreateNestedManyWithoutUserInput
     experience?: ExperienceUncheckedCreateNestedOneWithoutUserInput
+    photos?: PhotoUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutOffersInput = {
@@ -63466,6 +65549,7 @@ export namespace Prisma {
     brand?: OrganizationBrandUpdateOneWithoutOrganizationNestedInput
     clientNames?: ClientNameUpdateManyWithoutOrganizationNestedInput
     drafts?: ProfileDraftUpdateManyWithoutOrganizationNestedInput
+    photos?: PhotoUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutOffersInput = {
@@ -63483,6 +65567,7 @@ export namespace Prisma {
     brand?: OrganizationBrandUncheckedUpdateOneWithoutOrganizationNestedInput
     clientNames?: ClientNameUncheckedUpdateManyWithoutOrganizationNestedInput
     drafts?: ProfileDraftUncheckedUpdateManyWithoutOrganizationNestedInput
+    photos?: PhotoUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type UserUpsertWithoutOffersInput = {
@@ -63515,6 +65600,7 @@ export namespace Prisma {
     skillGroups?: SkillGroupUpdateManyWithoutUserNestedInput
     vacancies?: VacancyUpdateManyWithoutUserNestedInput
     experience?: ExperienceUpdateOneWithoutUserNestedInput
+    photos?: PhotoUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutOffersInput = {
@@ -63536,6 +65622,7 @@ export namespace Prisma {
     skillGroups?: SkillGroupUncheckedUpdateManyWithoutUserNestedInput
     vacancies?: VacancyUncheckedUpdateManyWithoutUserNestedInput
     experience?: ExperienceUncheckedUpdateOneWithoutUserNestedInput
+    photos?: PhotoUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type OfferPersonUpsertWithWhereUniqueWithoutOfferInput = {
@@ -64085,6 +66172,7 @@ export namespace Prisma {
     skillGroups?: SkillGroupCreateNestedManyWithoutUserInput
     vacancies?: VacancyCreateNestedManyWithoutUserInput
     experience?: ExperienceCreateNestedOneWithoutUserInput
+    photos?: PhotoCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutJobsInput = {
@@ -64106,6 +66194,7 @@ export namespace Prisma {
     skillGroups?: SkillGroupUncheckedCreateNestedManyWithoutUserInput
     vacancies?: VacancyUncheckedCreateNestedManyWithoutUserInput
     experience?: ExperienceUncheckedCreateNestedOneWithoutUserInput
+    photos?: PhotoUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutJobsInput = {
@@ -64128,6 +66217,7 @@ export namespace Prisma {
     clientNames?: ClientNameCreateNestedManyWithoutOrganizationInput
     offers?: OfferCreateNestedManyWithoutOrganizationInput
     drafts?: ProfileDraftCreateNestedManyWithoutOrganizationInput
+    photos?: PhotoCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutJobsInput = {
@@ -64145,6 +66235,7 @@ export namespace Prisma {
     clientNames?: ClientNameUncheckedCreateNestedManyWithoutOrganizationInput
     offers?: OfferUncheckedCreateNestedManyWithoutOrganizationInput
     drafts?: ProfileDraftUncheckedCreateNestedManyWithoutOrganizationInput
+    photos?: PhotoUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutJobsInput = {
@@ -64480,6 +66571,7 @@ export namespace Prisma {
     skillGroups?: SkillGroupUpdateManyWithoutUserNestedInput
     vacancies?: VacancyUpdateManyWithoutUserNestedInput
     experience?: ExperienceUpdateOneWithoutUserNestedInput
+    photos?: PhotoUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutJobsInput = {
@@ -64501,6 +66593,7 @@ export namespace Prisma {
     skillGroups?: SkillGroupUncheckedUpdateManyWithoutUserNestedInput
     vacancies?: VacancyUncheckedUpdateManyWithoutUserNestedInput
     experience?: ExperienceUncheckedUpdateOneWithoutUserNestedInput
+    photos?: PhotoUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type OrganizationUpsertWithoutJobsInput = {
@@ -64529,6 +66622,7 @@ export namespace Prisma {
     clientNames?: ClientNameUpdateManyWithoutOrganizationNestedInput
     offers?: OfferUpdateManyWithoutOrganizationNestedInput
     drafts?: ProfileDraftUpdateManyWithoutOrganizationNestedInput
+    photos?: PhotoUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutJobsInput = {
@@ -64546,6 +66640,7 @@ export namespace Prisma {
     clientNames?: ClientNameUncheckedUpdateManyWithoutOrganizationNestedInput
     offers?: OfferUncheckedUpdateManyWithoutOrganizationNestedInput
     drafts?: ProfileDraftUncheckedUpdateManyWithoutOrganizationNestedInput
+    photos?: PhotoUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type ResumeLinkUpsertWithoutJobsInput = {
@@ -64901,6 +66996,7 @@ export namespace Prisma {
     skills?: PersonSkillCreateNestedManyWithoutUserInput
     skillGroups?: SkillGroupCreateNestedManyWithoutUserInput
     experience?: ExperienceCreateNestedOneWithoutUserInput
+    photos?: PhotoCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutVacanciesInput = {
@@ -64922,6 +67018,7 @@ export namespace Prisma {
     skills?: PersonSkillUncheckedCreateNestedManyWithoutUserInput
     skillGroups?: SkillGroupUncheckedCreateNestedManyWithoutUserInput
     experience?: ExperienceUncheckedCreateNestedOneWithoutUserInput
+    photos?: PhotoUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutVacanciesInput = {
@@ -65053,6 +67150,7 @@ export namespace Prisma {
     skills?: PersonSkillUpdateManyWithoutUserNestedInput
     skillGroups?: SkillGroupUpdateManyWithoutUserNestedInput
     experience?: ExperienceUpdateOneWithoutUserNestedInput
+    photos?: PhotoUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutVacanciesInput = {
@@ -65074,6 +67172,7 @@ export namespace Prisma {
     skills?: PersonSkillUncheckedUpdateManyWithoutUserNestedInput
     skillGroups?: SkillGroupUncheckedUpdateManyWithoutUserNestedInput
     experience?: ExperienceUncheckedUpdateOneWithoutUserNestedInput
+    photos?: PhotoUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type JobUpsertWithWhereUniqueWithoutVacancyInput = {
@@ -65409,6 +67508,16 @@ export namespace Prisma {
     company: string
     createdAt?: Date | string
     usedAt: Date | string
+  }
+
+  export type PhotoCreateManyUserInput = {
+    id: string
+    organizationId?: string | null
+    sha256: string
+    type: string
+    data: Bytes
+    createdAt?: Date | string
+    usedAt?: Date | string
   }
 
   export type ProfileDataUpdateWithoutCreatedByInput = {
@@ -65836,6 +67945,36 @@ export namespace Prisma {
     usedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type PhotoUpdateWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    sha256?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    data?: BytesFieldUpdateOperationsInput | Bytes
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    usedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    organization?: OrganizationUpdateOneWithoutPhotosNestedInput
+  }
+
+  export type PhotoUncheckedUpdateWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    organizationId?: NullableStringFieldUpdateOperationsInput | string | null
+    sha256?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    data?: BytesFieldUpdateOperationsInput | Bytes
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    usedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PhotoUncheckedUpdateManyWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    organizationId?: NullableStringFieldUpdateOperationsInput | string | null
+    sha256?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    data?: BytesFieldUpdateOperationsInput | Bytes
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    usedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type UserCreateManyOrganizationInput = {
     id: string
     createdAt?: Date | string
@@ -65944,6 +68083,16 @@ export namespace Prisma {
     updatedAt?: Date | string
   }
 
+  export type PhotoCreateManyOrganizationInput = {
+    id: string
+    userId?: string | null
+    sha256: string
+    type: string
+    data: Bytes
+    createdAt?: Date | string
+    usedAt?: Date | string
+  }
+
   export type UserUpdateWithoutOrganizationInput = {
     id?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -65963,6 +68112,7 @@ export namespace Prisma {
     skillGroups?: SkillGroupUpdateManyWithoutUserNestedInput
     vacancies?: VacancyUpdateManyWithoutUserNestedInput
     experience?: ExperienceUpdateOneWithoutUserNestedInput
+    photos?: PhotoUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutOrganizationInput = {
@@ -65984,6 +68134,7 @@ export namespace Prisma {
     skillGroups?: SkillGroupUncheckedUpdateManyWithoutUserNestedInput
     vacancies?: VacancyUncheckedUpdateManyWithoutUserNestedInput
     experience?: ExperienceUncheckedUpdateOneWithoutUserNestedInput
+    photos?: PhotoUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateManyWithoutOrganizationInput = {
@@ -66318,6 +68469,36 @@ export namespace Prisma {
     sentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PhotoUpdateWithoutOrganizationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    sha256?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    data?: BytesFieldUpdateOperationsInput | Bytes
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    usedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    user?: UserUpdateOneWithoutPhotosNestedInput
+  }
+
+  export type PhotoUncheckedUpdateWithoutOrganizationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+    sha256?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    data?: BytesFieldUpdateOperationsInput | Bytes
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    usedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PhotoUncheckedUpdateManyWithoutOrganizationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+    sha256?: StringFieldUpdateOperationsInput | string
+    type?: StringFieldUpdateOperationsInput | string
+    data?: BytesFieldUpdateOperationsInput | Bytes
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    usedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type ProfileDataCreateManyEmployeeInput = {

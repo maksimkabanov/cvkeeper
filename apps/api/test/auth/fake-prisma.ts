@@ -320,6 +320,7 @@ export function createFakePrisma() {
         'userPreferences',
         'vacancy',
         'skillGroup',
+        'photo',
         'personSkill',
         'experience',
         'profileRevision',

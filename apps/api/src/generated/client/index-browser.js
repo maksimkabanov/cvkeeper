@@ -129,6 +129,17 @@ exports.Prisma.UserScalarFieldEnum = {
   deactivatedAt: 'deactivatedAt'
 };
 
+exports.Prisma.PhotoScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  organizationId: 'organizationId',
+  sha256: 'sha256',
+  type: 'type',
+  data: 'data',
+  createdAt: 'createdAt',
+  usedAt: 'usedAt'
+};
+
 exports.Prisma.OrganizationScalarFieldEnum = {
   id: 'id',
   name: 'name',
@@ -674,6 +685,7 @@ exports.FeedbackType = exports.$Enums.FeedbackType = {
 
 exports.Prisma.ModelName = {
   User: 'User',
+  Photo: 'Photo',
   Organization: 'Organization',
   OrganizationBrand: 'OrganizationBrand',
   ClientName: 'ClientName',

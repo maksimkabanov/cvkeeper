@@ -308,7 +308,13 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
   };
 
   const onExport = async () => {
-    if (jsonTools) saveFile(await jsonTools.exportedFile(title || profile?.title || "", content));
+    if (!jsonTools) return;
+    try {
+      saveFile(await jsonTools.exportedFile(title || profile?.title || "", content));
+    } catch {
+      // The photo is asked of the api
+      notifications.show({ color: "red", message: tr("profiles.errorGeneric") });
+    }
   };
 
   const show = (view: "form" | "page", next: SectionId) => {

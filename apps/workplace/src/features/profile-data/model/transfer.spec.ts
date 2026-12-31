@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parseResumeFile, resumeFile } from "../../profile-json/model/files";
-import { foldPaths, titleForImport } from "./transfer";
+import { foldPaths, importDocument, titleForImport } from "./transfer";
 
 describe("parseResumeFile", () => {
   it("rejects text that is not JSON or not an object", () => {
@@ -75,6 +75,15 @@ describe("parseResumeFile", () => {
       ],
       linked: 0,
     });
+  });
+});
+
+describe("importDocument", () => {
+  it("leaves out the address of a photo, which only the account it was copied from has", () => {
+    const image = "/api/photos/0b1f5c52-3c0e-4c39-9a4e-0d8b6a1f7a11";
+    const { content, repairs } = importDocument({ basics: { name: "Jane", image } });
+    expect(content).toEqual({ basics: { name: "Jane" } });
+    expect(repairs).toEqual([{ path: "basics.image", kind: "dropped", code: "invalidImage", from: image }]);
   });
 });
 

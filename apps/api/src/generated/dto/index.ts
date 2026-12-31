@@ -1,4 +1,5 @@
 import { UserRelations as _UserRelations } from './user_relations';
+import { PhotoRelations as _PhotoRelations } from './photo_relations';
 import { OrganizationRelations as _OrganizationRelations } from './organization_relations';
 import { OrganizationBrandRelations as _OrganizationBrandRelations } from './organization_brand_relations';
 import { ClientNameRelations as _ClientNameRelations } from './client_name_relations';
@@ -35,6 +36,7 @@ import { PlanRequestRelations as _PlanRequestRelations } from './plan_request_re
 import { BusinessRequestRelations as _BusinessRequestRelations } from './business_request_relations';
 import { FeedbackRelations as _FeedbackRelations } from './feedback_relations';
 import { User as _User } from './user';
+import { Photo as _Photo } from './photo';
 import { Organization as _Organization } from './organization';
 import { OrganizationBrand as _OrganizationBrand } from './organization_brand';
 import { ClientName as _ClientName } from './client_name';
@@ -73,6 +75,7 @@ import { Feedback as _Feedback } from './feedback';
 
 export namespace PrismaModel {
   export class UserRelations extends _UserRelations {}
+  export class PhotoRelations extends _PhotoRelations {}
   export class OrganizationRelations extends _OrganizationRelations {}
   export class OrganizationBrandRelations extends _OrganizationBrandRelations {}
   export class ClientNameRelations extends _ClientNameRelations {}
@@ -109,6 +112,7 @@ export namespace PrismaModel {
   export class BusinessRequestRelations extends _BusinessRequestRelations {}
   export class FeedbackRelations extends _FeedbackRelations {}
   export class User extends _User {}
+  export class Photo extends _Photo {}
   export class Organization extends _Organization {}
   export class OrganizationBrand extends _OrganizationBrand {}
   export class ClientName extends _ClientName {}
@@ -147,6 +151,7 @@ export namespace PrismaModel {
 
   export const extraModels = [
     UserRelations,
+    PhotoRelations,
     OrganizationRelations,
     OrganizationBrandRelations,
     ClientNameRelations,
@@ -183,6 +188,7 @@ export namespace PrismaModel {
     BusinessRequestRelations,
     FeedbackRelations,
     User,
+    Photo,
     Organization,
     OrganizationBrand,
     ClientName,

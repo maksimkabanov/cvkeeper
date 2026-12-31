@@ -19,6 +19,7 @@ import { PickFile } from "../../../components/pick-file";
 import { normalizeDateInput } from "../model/dates";
 import { splitListItems } from "../model/lines";
 import { schemaAt } from "../model/schema";
+import { isStoredPhoto } from "../model/stored-photo";
 import type { Path } from "../model/types";
 import { useProfileT } from "../i18n";
 import { ArrayEditor } from "./array-editor";
@@ -212,7 +213,7 @@ export function ImageField({ path, label }: FieldProps) {
   const shown = useShownError(path);
   const maxLength = schemaAt(path)?.maxLength ?? 0;
   const value = field.value ?? "";
-  const isData = value.startsWith("data:");
+  const isData = value.startsWith("data:") || isStoredPhoto(value);
   const [linkMode, setLinkMode] = useState(value !== "" && !isData);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string>();

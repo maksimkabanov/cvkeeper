@@ -11,6 +11,7 @@ import {
 } from '../anonymous-resumes/company-resumes';
 import { LinkAccess, OfferStatus, Prisma } from '../generated/client';
 import type { RenderRequest } from '../prints/renderer-client';
+import { withPhoto } from '../photos/stored-photos';
 import { PrismaService } from '../prisma.service';
 import { CODE } from '../resume-links/link-parts';
 import { LinkChanged, type OpenResume } from '../resume-links/open-resume';
@@ -215,7 +216,7 @@ export class OpenOffers {
     const { templateId, settings, organization } = person.offer;
     if (!person.anonymous) {
       const brand = brandOfNamed(organization);
-      const data = person.content as object;
+      const data = await withPhoto(this.prisma, person.content as object);
       return { templateId, settings, data, ...(brand && { brand }) };
     }
     const { language } = settings as ResumeSettingsDto;

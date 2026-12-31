@@ -11,6 +11,7 @@ import { useCompany } from "../../company/use-company";
 import { useNameLimit } from "../../name-limit/name-limit-context";
 import { usePlanOffer } from "../../plans/offer-context";
 import { useProfileT } from "../../profile-data/i18n";
+import { withPhotoItself } from "../../profile-data/photo-itself";
 import { isPrintReady, printAllowance, type PrintAllowance, type PrintRequest } from "../api";
 import { allowanceText } from "../model/allowance";
 import { printFailureOf } from "../model/print-failure";
@@ -69,8 +70,12 @@ export function PrintsProvider({ children }: { children: ReactNode }) {
    * of skills come from the list of the user.
    */
   const complete = async (request: PrintRequest): Promise<PrintRequest> => {
-    const [brand, skillLevels] = await Promise.all([request.brand ?? latestNamedBrand(), latestLevels(client, request)]);
-    return { ...request, brand, skillLevels };
+    const [brand, skillLevels, data] = await Promise.all([
+      request.brand ?? latestNamedBrand(),
+      latestLevels(client, request),
+      withPhotoItself(request.data),
+    ]);
+    return { ...request, data, brand, skillLevels };
   };
 
   const isReady = async (request: PrintRequest) => isPrintReady(await complete(request));
