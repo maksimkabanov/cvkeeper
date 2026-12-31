@@ -11,6 +11,7 @@ import { PrismaService } from '../src/prisma.service';
 
 const SEARCH = '/api/company/people/search';
 const PHOTO = 'data:image/png;base64,iVBORw0KGgo=';
+const STORED_PHOTO = '/api/photos/0b1f5c52-3c0e-4c39-9a4e-0d8b6a1f7a11';
 
 /** Against a real Postgres, which finds the people. */
 describe('search of people (e2e)', () => {
@@ -187,7 +188,7 @@ describe('search of people (e2e)', () => {
         { language: 'German', fluency: 'Native' },
       ],
     });
-    await company.add('Cy', {});
+    await company.add('Cy', { basics: { image: STORED_PHOTO } });
 
     const found: [object, string[]][] = [
       // All words of one title
@@ -204,6 +205,8 @@ describe('search of people (e2e)', () => {
       [{ text: 'ackend' }, []],
       [{ text: 'summary' }, []],
       [{ text: 'label' }, []],
+      // Nor the address of a photo
+      [{ text: 'photos' }, []],
       [{ text: '.*' }, []],
       [{ text: '%' }, []],
       // Interests are no skills

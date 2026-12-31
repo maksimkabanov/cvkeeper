@@ -104,10 +104,8 @@ export type SiteCount = $Result.DefaultSelection<Prisma.$SiteCountPayload>
 export type ProfileData = $Result.DefaultSelection<Prisma.$ProfileDataPayload>
 /**
  * Model SearchedProfile
- * The document of a profile of a company without its photo, for the search of
- * people (src/people): with the photos it would read a hundred times more.
- * A trigger of Postgres ("keepSearchedProfile" in the migrations) writes it
- * with every change of `ProfileData.content`: never write it from the code.
+ * Read by nothing any more: to be dropped with its trigger
+ * ("keepSearchedProfile" in the migrations) in the release after this one.
  */
 export type SearchedProfile = $Result.DefaultSelection<Prisma.$SearchedProfilePayload>
 /**

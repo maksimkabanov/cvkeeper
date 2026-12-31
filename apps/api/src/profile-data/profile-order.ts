@@ -56,14 +56,10 @@ const SORTS: Record<
 export const EMPLOYEE_NAME = Prisma.sql`(SELECT "fullName" FROM "Employee"
   WHERE "Employee".id = "ProfileData"."employeeId")`;
 
-/** The document; of a company the copy without the photo, which is quicker to read for a whole list. */
-const DOCUMENT = Prisma.sql`coalesce((SELECT searched.content FROM "SearchedProfile" searched
-  WHERE searched."profileDataId" = "ProfileData".id), content)`;
-
 const GROUP_VALUES: Record<ProfileGroup, Prisma.Sql> = {
   project: Prisma.sql`project`,
-  label: Prisma.sql`${DOCUMENT} #>> '{basics,label}'`,
-  name: Prisma.sql`${DOCUMENT} #>> '{basics,name}'`,
+  label: Prisma.sql`content #>> '{basics,label}'`,
+  name: Prisma.sql`content #>> '{basics,name}'`,
   employee: EMPLOYEE_NAME,
 };
 
