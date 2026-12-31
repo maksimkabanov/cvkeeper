@@ -20,6 +20,11 @@ const PROFILE = {
     },
     { id: 'w8', name: 'Initech', summary: 'Kept Postgres running.' },
     { id: 'w9', name: 'Hooli', keywords: ['REST'] },
+    {
+      id: 'w10',
+      name: 'Umbrella',
+      highlights: ['Held meetings', 'Ordered lunch', 'Ran Go services', ' '],
+    },
   ],
   projects: [
     { name: 'Billing', workId: 'w7', description: 'A gRPC API for 40 clients' },
@@ -214,6 +219,80 @@ describe('checkAnswer', () => {
     ]);
     expect(tailoring.edits).toMatchObject([{ requirementIds: ['r1'] }]);
     expect(dropped).toMatchObject([{ reason: 'MISSING_REQUIREMENT' }]);
+  });
+
+  const order = (path: string, evidence: string[]) =>
+    edit({ kind: 'ORDER', path, text: 'ignored', evidence });
+  const hide = (path: string, changes: Partial<ProposedEdit> = {}) =>
+    edit({ kind: 'HIDE', path, text: '', evidence: [], ...changes });
+  const bullet = (index: number) => `/work/3/highlights/${index}`;
+
+  it('keeps a new order of a list with the items that go first', () => {
+    const { tailoring, dropped } = check([
+      // Neither a blank item, nor one of another list, nor one twice
+      order('/work/3/highlights', [
+        bullet(2),
+        bullet(3),
+        '/work/0/highlights/0',
+        bullet(2),
+        bullet(9),
+      ]),
+      order('/skills/0/keywords', ['/skills/0/keywords/1']),
+    ]);
+
+    expect(dropped).toEqual([]);
+    expect(tailoring.edits).toMatchObject([
+      { text: '', before: null, evidence: [bullet(2)] },
+      { text: '', before: null, evidence: ['/skills/0/keywords/1'] },
+    ]);
+  });
+
+  it('keeps leaving out a bullet and shows its text', () => {
+    expect(check([hide(bullet(1))]).tailoring.edits).toMatchObject([
+      { text: '', before: 'Ordered lunch', evidence: [bullet(1)] },
+    ]);
+  });
+
+  it.each<[string, ProposedEdit]>([
+    ['WRONG_PLACE', order('/work', ['/work/1'])],
+    ['WRONG_PLACE', order('/work/1/highlights', ['/work/1/highlights/0'])],
+    ['NO_EVIDENCE', order('/work/3/highlights', ['/work/0/highlights/1'])],
+    ['NOTHING_NEW', order('/work/3/highlights', [bullet(0), bullet(1)])],
+    ['WRONG_PLACE', hide('/work/1/summary')],
+    ['WRONG_PLACE', hide('/work/3')],
+    ['WRONG_PLACE', hide(bullet(3))],
+    // Globex has two bullets that say something
+    ['TOO_FEW_LEFT', hide('/work/0/highlights/1')],
+  ])('drops a change of a list: %s %#', (reason, proposed) => {
+    expect(check([proposed]).dropped).toEqual([{ edit: proposed, reason }]);
+  });
+
+  it('never leaves out what the vacancy asks for or another edit is about', () => {
+    const proof: Requirement = {
+      id: 'r1',
+      text: 'Go',
+      kind: 'MUST',
+      status: 'SHOWN',
+      evidence: [bullet(2)],
+    };
+    expect(check([hide(bullet(2))], [proof]).dropped).toMatchObject([
+      { reason: 'NEEDED' },
+    ]);
+    expect(
+      check([order('/work/3/highlights', [bullet(1)]), hide(bullet(1))])
+        .dropped,
+    ).toMatchObject([{ reason: 'NEEDED' }]);
+    expect(check([hide(bullet(0)), hide(bullet(1))]).dropped).toMatchObject([
+      { reason: 'TOO_FEW_LEFT' },
+    ]);
+    expect(
+      check([hide(bullet(1)), edit({ path: bullet(1), text: 'Ate lunch' })])
+        .dropped,
+    ).toMatchObject([{ reason: 'NOTHING_NEW' }]);
+    expect(
+      check([hide(bullet(1)), order('/work/3/highlights', [bullet(1)])])
+        .dropped,
+    ).toMatchObject([{ reason: 'NO_EVIDENCE' }]);
   });
 
   it('keeps one edit of a place and no more edits than the limit', () => {

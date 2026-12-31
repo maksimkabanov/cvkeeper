@@ -1,10 +1,10 @@
-import { Badge, Button, Card, Group, Stack, Text, Textarea } from "@mantine/core";
+import { Badge, Button, Card, Group, List, Stack, Text, Textarea } from "@mantine/core";
 import { Check, Pencil, X } from "lucide-react";
 import { useProfileT } from "../../profile-data/i18n";
 import { placeKeys } from "../../profile-data/model/replace";
 import { schemaAt } from "../../profile-data/model/schema";
 import type { JsonResume } from "../../profile-data/model/types";
-import { entryNameOf, evidenceOf, pathOf, type Decision, type Edit } from "../model/edits";
+import { entryNameOf, evidenceOf, firstOf, pathOf, type Decision, type Edit } from "../model/edits";
 import { diffWords, type DiffPart } from "../model/word-diff";
 
 /** As in the examples of the site: struck out, and under the highlighter. */
@@ -55,10 +55,13 @@ export function EditCard(props: Props) {
   const typed = outdated ? undefined : props.draft;
   const path = pathOf(edit.path);
   const place = placeKeys(path.join("."));
-  const where = [entryNameOf(content, path), tr(place.field)].filter(Boolean).join(" · ");
+  // The list of all skills is no field of one
+  const where = [entryNameOf(content, path), tr(path.length > 1 ? place.field : place.section)].filter(Boolean).join(" · ");
   const text = decision?.accepted ? decision.text : edit.text;
   const diff = diffWords(edit.before ?? "", text);
-  const evidence = evidenceOf(content, edit);
+  const evidence = edit.kind === "ORDER" ? [] : evidenceOf(content, edit);
+  const first = edit.kind === "ORDER" && !outdated ? firstOf(content, edit) : [];
+  const hasText = edit.kind === "REPLACE" || edit.kind === "ADD_KEYWORD";
   // A keyword is an item of the list its path names
   const maxLength = schemaAt(edit.kind === "ADD_KEYWORD" ? [...path, 0] : path)?.maxLength;
 
@@ -92,15 +95,34 @@ export function EditCard(props: Props) {
           />
         ) : (
           <div>
-            {edit.kind === "REPLACE" && <Diff parts={diff.before} tag="del" />}
+            {edit.kind === "HIDE" && (
+              <Text size="xs" c="dimmed">
+                {tr("tailor.leaveOut")}
+              </Text>
+            )}
+            {edit.before !== null && <Diff parts={diff.before} tag="del" />}
+            {edit.kind === "ORDER" && (
+              <>
+                <Text size="xs" c="dimmed">
+                  {tr("tailor.putFirst")}
+                </Text>
+                <List type="ordered" listStyleType="decimal" size="sm" className="[overflow-wrap:anywhere]">
+                  {first.map((text, index) => (
+                    <List.Item key={index}>{text}</List.Item>
+                  ))}
+                </List>
+              </>
+            )}
             {edit.kind === "ADD_KEYWORD" && (
               <Text size="xs" c="dimmed">
                 {tr("tailor.addKeyword")}
               </Text>
             )}
-            <div className={edit.kind === "REPLACE" ? "mt-2" : undefined}>
-              <Diff parts={diff.after} tag="ins" />
-            </div>
+            {hasText && (
+              <div className={edit.kind === "REPLACE" ? "mt-2" : undefined}>
+                <Diff parts={diff.after} tag="ins" />
+              </div>
+            )}
           </div>
         )}
         <div>
@@ -149,16 +171,18 @@ export function EditCard(props: Props) {
                 >
                   {tr("tailor.accept")}
                 </Button>
-                <Button
-                  size="sm"
-                  className={TOUCH}
-                  variant="default"
-                  leftSection={<Pencil size={15} />}
-                  disabled={disabled}
-                  onClick={() => onDraft(text)}
-                >
-                  {tr("tailor.edit")}
-                </Button>
+                {hasText && (
+                  <Button
+                    size="sm"
+                    className={TOUCH}
+                    variant="default"
+                    leftSection={<Pencil size={15} />}
+                    disabled={disabled}
+                    onClick={() => onDraft(text)}
+                  >
+                    {tr("tailor.edit")}
+                  </Button>
+                )}
                 <Button
                   size="sm"
                   className={TOUCH}

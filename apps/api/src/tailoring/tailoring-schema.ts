@@ -1,4 +1,9 @@
-import type { ProposedEdit, TailoringInput, Vacancy } from './resume-tailor';
+import {
+  EDIT_KINDS,
+  type ProposedEdit,
+  type TailoringInput,
+  type Vacancy,
+} from './resume-tailor';
 import { profileForModel } from './profile-for-model';
 
 /** The answer of the model, before any check but its form. */
@@ -50,7 +55,7 @@ export const TAILORING_SCHEMA = object({
     }),
   }),
   edits: list({
-    kind: oneOf('REPLACE', 'ADD_KEYWORD'),
+    kind: oneOf(...EDIT_KINDS),
     path: text,
     text,
     requirementIds: texts,
@@ -77,15 +82,18 @@ The vacancy
 The headline and the summary
 - /basics/label and /basics/summary are read first, so they come first among the edits: a REPLACE for each that the profile has and that does not yet open with what this vacancy asks for most. Do this also when every requirement is SHOWN further down.
 - Write each anew for this vacancy, not the old text with a word added: begin with the experience the vacancy asks for most and the profile proves, and leave out what this employer did not ask about, even if the person put it first. Keep what decides whether they can be hired, such as a place or a permit to work.
+- If the profile has a result with a number for what the vacancy asks for, the summary names the strongest one, with the technology behind it.
 - The headline stays one line of the same kind: the profession, then a few strengths. Its profession and level are those of the profile, never the title of the vacancy.
 - If the profile proves little of what the vacancy asks for, leave both as they are: they must not hide that the person does something else.
 
 The other edits
-- Only for requirements that are HIDDEN, or SHOWN but worded weakly, and for the wishes. Never for a MISSING one: the person is asked about it separately.
+- REPLACE and ADD_KEYWORD: only for requirements that are HIDDEN, or SHOWN but worded weakly, and for the wishes. Never for a MISSING one: the person is asked about it separately.
 - REPLACE gives a text a new wording. path: an existing /basics/label, /basics/summary, or the summary, description or one item of highlights of a job or a project. text: the whole new text.
 - ADD_KEYWORD adds one keyword that the profile already has elsewhere. path: the keywords of a job, a project or a skill, such as "/skills/1/keywords". text: the keyword.
-- evidence: every place the facts of the new text come from, at least one, such as ["/work/0/highlights/2", "/projects/0/description"]. Point to the exact text, not to a whole section.
-- At most one REPLACE for a path, and at most ${EDITS_MAX} edits in all, the most useful first. Fewer good edits are better than many small ones: a synonym put into a text that already says it is no edit. If the profile already fits, give none.
+- ORDER puts items of one list first, when what this vacancy asks for most stands below what it does not ask about. path: the highlights of a job or a project, the keywords of a job, a project or a skill, or "/skills" for the groups of skills. evidence: only the items that go first, in their new order, such as ["/work/0/highlights/3", "/work/0/highlights/1"]; the others follow as they stand. text: "". At most one for a list.
+- HIDE leaves out one item of highlights that says nothing to this employer and only takes attention from the rest: a routine, or a skill of another profession. path: the item. text: "". evidence: []. Never one with a result or a number, one that shows a requirement, or one that another edit is about. Leave a job at least two others. When in doubt, keep it.
+- evidence of the other two: every place the facts of the new text come from, at least one, such as ["/work/0/highlights/2", "/projects/0/description"]. Point to the exact text, not to a whole section.
+- At most one REPLACE for a path, and at most ${EDITS_MAX} edits in all, the most useful first. Fewer good edits are better than many small ones: a synonym put into a text that already says it is no edit. If the profile already fits, give none. ORDER and HIDE come on top of the new texts, never instead of one: do not order or hide just to have done something.
 - Write in the language of the profile, also when the vacancy is in another one. Keep the person's tone and about the same length, or shorter. Use the words of the vacancy where they mean the same as those of the profile.
 - reason: one short sentence on why it helps, in the language of the interface.
 

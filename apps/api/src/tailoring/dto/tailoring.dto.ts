@@ -22,11 +22,12 @@ import {
   RESUME_LANGUAGES,
   type ResumeLanguage,
 } from '../../resume-settings/resume-settings.dto';
-import type {
-  Edit,
-  Requirement,
-  TailoringProblem,
-  Vacancy,
+import {
+  type Edit,
+  EDIT_KINDS,
+  type Requirement,
+  type TailoringProblem,
+  type Vacancy,
 } from '../resume-tailor';
 import type { WordedAnswer } from '../wording';
 
@@ -266,12 +267,16 @@ export class VacancyDto implements Vacancy {
 }
 
 export class TailoringEditDto implements Edit {
-  @ApiProperty({ enum: ['REPLACE', 'ADD_KEYWORD'] })
+  @ApiProperty({
+    enum: EDIT_KINDS,
+    description:
+      'ORDER puts items of a list first, HIDE leaves out an item of highlights',
+  })
   kind: Edit['kind'];
 
   @ApiProperty({
     description:
-      'A JSON Pointer: the text to replace, or the list that gets the keyword (it may not exist yet)',
+      'A JSON Pointer: the text to replace or leave out, the list to order, or the list that gets the keyword (it may not exist yet)',
     example: '/work/0/highlights/2',
   })
   path: string;
@@ -279,11 +284,14 @@ export class TailoringEditDto implements Edit {
   @ApiProperty({
     type: String,
     nullable: true,
-    description: 'The text it replaces; null for a keyword',
+    description:
+      'The text it replaces or leaves out; null for a keyword and an order',
   })
   before: string | null;
 
-  @ApiProperty({ description: 'The new text, or the keyword' })
+  @ApiProperty({
+    description: 'The new text, or the keyword; empty for ORDER and HIDE',
+  })
   text: string;
 
   @ApiProperty({ type: [String] })
@@ -291,7 +299,8 @@ export class TailoringEditDto implements Edit {
 
   @ApiProperty({
     type: [String],
-    description: 'Where the profile says it: JSON Pointers, at least one',
+    description:
+      'Where the profile says it: JSON Pointers, at least one. For ORDER the items that go first, in their new order',
   })
   evidence: string[];
 

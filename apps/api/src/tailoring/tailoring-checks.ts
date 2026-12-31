@@ -21,6 +21,8 @@ type DropReason =
   | 'UNKNOWN_KEYWORD'
   | 'UNPROVEN_NUMBER'
   | 'UNPROVEN_NAME'
+  | 'NEEDED'
+  | 'TOO_FEW_LEFT'
   | 'OVER_LIMIT';
 
 type CheckedTailoring = {
@@ -36,6 +38,14 @@ const REPLACEABLE: [RegExp, number][] = [
   [/^\/(work|projects)\/\d+\/highlights\/\d+$/, L.highlight],
 ];
 const KEYWORD_LIST = /^(\/(?:work|projects|skills)\/\d+)\/keywords$/;
+
+/** Lists whose items may go in another order; that of jobs is by their dates. */
+const ORDERED_LIST =
+  /^\/(skills|(work|projects)\/\d+\/highlights|(work|projects|skills)\/\d+\/keywords)$/;
+
+const BULLET = /^(\/(?:work|projects)\/\d+\/highlights)\/\d+$/;
+/** A job with fewer bullets looks empty. */
+const BULLETS_LEFT = 2;
 
 /** At least a field of `basics` or an entry: a whole section proves nothing. */
 export const EVIDENCE = /^\/[^/]+\/[^/]+/;
@@ -105,10 +115,11 @@ export function checkAnswer(
       mentions(textOf(valueAt(sent, pointer)), name),
     );
 
+  const filled = (pointer: string) =>
+    textOf(valueAt(sent, pointer)).trim() !== '';
   const provenBy = (pointers: string[]) =>
     [...new Set(pointers)].filter(
-      (pointer) =>
-        EVIDENCE.test(pointer) && textOf(valueAt(sent, pointer)).trim() !== '',
+      (pointer) => EVIDENCE.test(pointer) && filled(pointer),
     );
 
   const requirements = answer.vacancy.requirements.map(
@@ -128,7 +139,48 @@ export function checkAnswer(
       .map(({ id }) => id),
   );
 
+  const proofs = new Set(requirements.flatMap(({ evidence }) => evidence));
+
   const taken = new Set<string>();
+  const first = new Set<string>();
+  const hidden = new Set<string>();
+  const itemsOf = (list: string) => {
+    const items = valueAt(sent, list);
+    return Array.isArray(items)
+      ? items.map((_, index) => `${list}/${index}`).filter(filled)
+      : [];
+  };
+
+  const checkOrder = (edit: ProposedEdit): Edit | DropReason => {
+    const items = ORDERED_LIST.test(edit.path) ? itemsOf(edit.path) : [];
+    if (!items.length) return 'WRONG_PLACE';
+    const evidence = edit.evidence.filter(
+      (item) => items.includes(item) && !hidden.has(item),
+    );
+    if (!evidence.length) return 'NO_EVIDENCE';
+    if (
+      taken.has(edit.path) ||
+      evidence.every((item, index) => item === items[index])
+    )
+      return 'NOTHING_NEW';
+    taken.add(edit.path);
+    evidence.forEach((item) => first.add(item));
+    return { ...edit, text: '', evidence, before: null };
+  };
+
+  const checkHidden = (edit: ProposedEdit): Edit | DropReason => {
+    const list = BULLET.exec(edit.path)?.[1];
+    const before = valueAt(sent, edit.path);
+    if (!list || typeof before !== 'string' || !before.trim())
+      return 'WRONG_PLACE';
+    if (taken.has(edit.path)) return 'NOTHING_NEW';
+    if (proofs.has(edit.path) || first.has(edit.path)) return 'NEEDED';
+    const left = itemsOf(list).filter((item) => !hidden.has(item)).length - 1;
+    if (left < BULLETS_LEFT) return 'TOO_FEW_LEFT';
+    taken.add(edit.path);
+    hidden.add(edit.path);
+    return { ...edit, text: '', evidence: [edit.path], before };
+  };
 
   const check = (proposed: ProposedEdit): Edit | DropReason => {
     const text = storableText(proposed.text).trim();
@@ -136,6 +188,8 @@ export function checkAnswer(
     const requirementIds = proposed.requirementIds.filter((id) => met.has(id));
     const edit = { ...proposed, text, evidence, requirementIds };
 
+    if (proposed.kind === 'ORDER') return checkOrder(edit);
+    if (proposed.kind === 'HIDE') return checkHidden(edit);
     if (proposed.kind === 'ADD_KEYWORD') {
       const entry = KEYWORD_LIST.exec(proposed.path)?.[1];
       if (!entry || valueAt(sent, entry) === undefined) return 'WRONG_PLACE';

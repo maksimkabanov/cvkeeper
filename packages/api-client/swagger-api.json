@@ -11438,22 +11438,25 @@
             "type": "string",
             "enum": [
               "REPLACE",
-              "ADD_KEYWORD"
-            ]
+              "ADD_KEYWORD",
+              "ORDER",
+              "HIDE"
+            ],
+            "description": "ORDER puts items of a list first, HIDE leaves out an item of highlights"
           },
           "path": {
             "type": "string",
-            "description": "A JSON Pointer: the text to replace, or the list that gets the keyword (it may not exist yet)",
+            "description": "A JSON Pointer: the text to replace or leave out, the list to order, or the list that gets the keyword (it may not exist yet)",
             "example": "/work/0/highlights/2"
           },
           "before": {
             "type": "string",
             "nullable": true,
-            "description": "The text it replaces; null for a keyword"
+            "description": "The text it replaces or leaves out; null for a keyword and an order"
           },
           "text": {
             "type": "string",
-            "description": "The new text, or the keyword"
+            "description": "The new text, or the keyword; empty for ORDER and HIDE"
           },
           "requirementIds": {
             "type": "array",
@@ -11462,7 +11465,7 @@
             }
           },
           "evidence": {
-            "description": "Where the profile says it: JSON Pointers, at least one",
+            "description": "Where the profile says it: JSON Pointers, at least one. For ORDER the items that go first, in their new order",
             "type": "array",
             "items": {
               "type": "string"

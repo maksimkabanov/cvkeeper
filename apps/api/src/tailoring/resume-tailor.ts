@@ -31,21 +31,25 @@ export type Requirement = {
   evidence: string[];
 };
 
+/** `ORDER` puts items of a list first, `HIDE` leaves out a bullet. */
+export const EDIT_KINDS = ['REPLACE', 'ADD_KEYWORD', 'ORDER', 'HIDE'] as const;
+
 /** An edit as the model writes it. */
 export type ProposedEdit = {
-  kind: 'REPLACE' | 'ADD_KEYWORD';
-  /** A JSON Pointer: the text to replace, or the list that gets the keyword. */
+  kind: (typeof EDIT_KINDS)[number];
+  /** A JSON Pointer: the text to replace or leave out, or the list to change. */
   path: string;
-  /** The new text, or the keyword. */
+  /** The new text, or the keyword; "" for `ORDER` and `HIDE`. */
   text: string;
   requirementIds: string[];
+  /** For `ORDER` the items that go first, in their new order. */
   evidence: string[];
   reason: string;
 };
 
 /** An edit that passed the checks. */
 export type Edit = ProposedEdit & {
-  /** The text it replaces; `null` for a keyword. */
+  /** The text it replaces or leaves out; `null` for a list. */
   before: string | null;
 };
 

@@ -35,6 +35,8 @@ Why they work as they do. The rules for a change are in `apps/api/src/tailoring/
 - **One call reads the vacancy and gives the edits,** as these refer to its requirements. The old text is not in the answer: `api`
   takes it from the profile, so the model cannot misquote it.
 - **The headline and the summary are written anew** for each vacancy the profile fits, as they are read first.
+- **An order and a bullet left out bring no facts,** and without them a resume cannot open a job with what matters or get shorter.
+  One edit orders a whole list, so that nobody accepts each move. Jobs stay in the order of their dates.
 - **Saving makes a copy by default,** so the original stays general.
 - **The model is Claude Sonnet 5.6.** On 21 made-up pairs of profile and vacancy (`pnpm --filter api compare:tailoring`) neither it nor
   Claude Haiku 5.5 claimed a fact the profile lacks. Sonnet brought out 22 of 22 facts that were easy to miss, Haiku 19, and Haiku

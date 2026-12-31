@@ -89,6 +89,8 @@ function summaryOf(results: Result[]) {
   const sum = (of: (result: Result) => number) =>
     results.reduce((total, result) => total + of(result), 0);
   const seconds = results.map((result) => result.seconds).sort((a, b) => a - b);
+  const kept = (kind: Edit['kind']) =>
+    sum((r) => r.edits.filter((edit) => edit.kind === kind).length);
   const hidden = sum((r) => r.broughtOut.length + r.leftHidden.length);
   return {
     'right outcome': `${results.filter((r) => r.right).length}/${results.length}`,
@@ -96,6 +98,8 @@ function summaryOf(results: Result[]) {
     'headlines and summaries': sum(
       (r) => r.edits.filter((edit) => edit.path.startsWith('/basics/')).length,
     ),
+    'lists put in order': kept('ORDER'),
+    'bullets left out': kept('HIDE'),
     'edits dropped': sum((r) => r.dropped.length),
     'hidden facts brought out': `${sum((r) => r.broughtOut.length)}/${hidden}`,
     'absent facts claimed': sum((r) => r.claimed.length),

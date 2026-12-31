@@ -225,22 +225,25 @@ export class TailoringService {
          */
         vacancyId?: string;
         edits: Array<{
-            kind: 'REPLACE' | 'ADD_KEYWORD';
             /**
-             * A JSON Pointer: the text to replace, or the list that gets the keyword (it may not exist yet)
+             * ORDER puts items of a list first, HIDE leaves out an item of highlights
+             */
+            kind: 'REPLACE' | 'ADD_KEYWORD' | 'ORDER' | 'HIDE';
+            /**
+             * A JSON Pointer: the text to replace or leave out, the list to order, or the list that gets the keyword (it may not exist yet)
              */
             path: string;
             /**
-             * The text it replaces; null for a keyword
+             * The text it replaces or leaves out; null for a keyword and an order
              */
             before: string | null;
             /**
-             * The new text, or the keyword
+             * The new text, or the keyword; empty for ORDER and HIDE
              */
             text: string;
             requirementIds: Array<string>;
             /**
-             * Where the profile says it: JSON Pointers, at least one
+             * Where the profile says it: JSON Pointers, at least one. For ORDER the items that go first, in their new order
              */
             evidence: Array<string>;
             reason: string;
@@ -379,22 +382,25 @@ export class TailoringService {
          */
         vacancyId?: string;
         edits: Array<{
-            kind: 'REPLACE' | 'ADD_KEYWORD';
             /**
-             * A JSON Pointer: the text to replace, or the list that gets the keyword (it may not exist yet)
+             * ORDER puts items of a list first, HIDE leaves out an item of highlights
+             */
+            kind: 'REPLACE' | 'ADD_KEYWORD' | 'ORDER' | 'HIDE';
+            /**
+             * A JSON Pointer: the text to replace or leave out, the list to order, or the list that gets the keyword (it may not exist yet)
              */
             path: string;
             /**
-             * The text it replaces; null for a keyword
+             * The text it replaces or leaves out; null for a keyword and an order
              */
             before: string | null;
             /**
-             * The new text, or the keyword
+             * The new text, or the keyword; empty for ORDER and HIDE
              */
             text: string;
             requirementIds: Array<string>;
             /**
-             * Where the profile says it: JSON Pointers, at least one
+             * Where the profile says it: JSON Pointers, at least one. For ORDER the items that go first, in their new order
              */
             evidence: Array<string>;
             reason: string;
