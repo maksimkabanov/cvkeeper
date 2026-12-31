@@ -11,7 +11,10 @@ Write about your experience once and send each employer a version that shows wha
 - **Tailor it to a vacancy.** AI suggests edits, each with its evidence in your resume, and you accept or reject them one by
   one. What the resume lacks becomes a question to you, not an edit.
 - **Get a cover letter** for the same vacancy, checked against your resume in the same way.
+- **Keep everything in one place.** All you have done and know, with a level for each skill, ready to be picked for the next resume.
+  Vacancies are kept too, so none is pasted twice.
 - **Share a link** that always shows the last saved version, without your phone number unless you show it.
+  It may have a readable address.
 
 The interface and the resumes come in English, Spanish and Russian.
 
@@ -21,9 +24,9 @@ The interface and the resumes come in English, Spanish and Russian.
 
 ## For companies
 
-A company that offers its people to clients keeps their resumes together, finds who fits a project, tailors up to 10
-resumes to a request at once and sends the client one link, without names if needed. Employees propose changes to their
-resumes, managers accept them.
+A company that offers its people to clients keeps their resumes together, finds who fits a project, compares people in a
+table of skills, tailors up to 10 resumes to a request at once and sends the client one link, without names if needed.
+Employees propose changes to their resumes and levels of their skills, managers accept them.
 
 ![The page for companies: resumes without names in one style, and a list of what a company can do](docs/images/companies.jpg)
 
@@ -85,7 +88,7 @@ flowchart LR
 | [`resume-paginator`](packages/resume-paginator/README.md) | Splits a resume into A4 pages |
 | [`common-auth`](packages/common-auth/README.md) | Token verification and rate limits of the two services |
 | [`error-reporting`](packages/error-reporting/README.md) | Error reports without personal data |
-| [`same-person`](packages/same-person/README.md) | Whether two names are of one person, in any alphabet |
+| [`same-person`](packages/same-person/README.md) | Whether two names are of one person, in any alphabet, and names for addresses |
 | [`api-client`](packages/api-client/README.md) | Typed client generated from OpenAPI |
 | [`ui`](packages/ui/README.md) | Shared React components |
 | [`i18n`](packages/i18n/README.md) | Translations for React and the server |
@@ -105,6 +108,7 @@ The reasoning, security and known limits are in [Architecture](docs/architecture
 ## More
 
 - [cvkeeper for companies](docs/companies.md)
+- [Requests to a language model](docs/language-model.md)
 - [Run it locally](docs/development.md)
 - [Make a change by hand](CONTRIBUTING.md)
 - [Production and operations](deploy/README.md)

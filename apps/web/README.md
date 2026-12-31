@@ -16,7 +16,8 @@ pages of shared resumes and offers. Next.js.
   ([cvkeeper for companies](../../docs/companies.md)).
 - **Real pictures.** The resumes on the site are printed by the product's own templates, not drawn by a designer.
   `pnpm --filter web capture:templates` makes them again after a template changes.
-- **Shared resumes.** `/r/<code>` shows a resume to its readers, in a sandboxed iframe, and lets them download the PDF. Its
+- **Shared resumes.** `/r/<code>`, or `/r/<handle>/<name>` when its owner gave it a name, shows a resume to its readers, in a
+  sandboxed iframe, and lets them download the PDF. Its
   data comes from [`api`](../api/README.md) in the browser; the server of the site asks only for the short texts of the
   link preview, where messengers show who the resume is about.
 - **Offers.** `/o/<code>` is the page a company sends to a client: several resumes, opened one by one or downloaded in one
