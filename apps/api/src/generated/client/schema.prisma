@@ -49,8 +49,32 @@ model User {
   skillGroups   SkillGroup[]
   vacancies     Vacancy[]
   experience    Experience?
+  photos        Photo[]
 
   @@index([organizationId])
+}
+
+/// A photo of resumes, see src/photos. A document names it by its address in
+/// `basics.image`, so its copies share one photo. Never changed, only `usedAt`.
+model Photo {
+  id             String   @id
+  /// The individual it belongs to; empty when it is of a company.
+  userId         String?
+  organizationId String?
+  /// Of `data`: the same photo is stored once for each owner.
+  sha256         String
+  /// `image/jpeg` or `image/png`.
+  type           String
+  data           Bytes
+  createdAt      DateTime @default(now())
+  /// When a document that names it was last saved; unused ones are deleted.
+  usedAt         DateTime @default(now())
+
+  user         User?         @relation(fields: [userId], references: [id], onDelete: Restrict)
+  organization Organization? @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, sha256])
+  @@unique([organizationId, sha256])
 }
 
 /// A company. An individual has none.
@@ -77,6 +101,7 @@ model Organization {
   clientNames ClientName[]
   offers      Offer[]
   drafts      ProfileDraft[]
+  photos      Photo[]
 }
 
 /// What a company puts above its resumes, see src/anonymous-resumes.

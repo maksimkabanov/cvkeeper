@@ -16,6 +16,93 @@
         ]
       }
     },
+    "/api/photos": {
+      "post": {
+        "description": "One that no resume uses is deleted after a week.",
+        "operationId": "PhotosController_add",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddPhotoDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PhotoAddressDto"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many photos in a day"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Store a photo for resumes",
+        "tags": [
+          "photos"
+        ]
+      }
+    },
+    "/api/photos/{id}": {
+      "get": {
+        "operationId": "PhotosController_find",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The photo",
+            "content": {
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/jpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such photo"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get a photo of the user or of their company",
+        "tags": [
+          "photos"
+        ]
+      }
+    },
     "/api/profile-data": {
       "post": {
         "operationId": "ProfileDataController_create",
@@ -6054,6 +6141,32 @@
   "servers": [],
   "components": {
     "schemas": {
+      "AddPhotoDto": {
+        "type": "object",
+        "properties": {
+          "image": {
+            "type": "string",
+            "maxLength": 300000,
+            "description": "A PNG or JPEG image as a base64 data URL"
+          }
+        },
+        "required": [
+          "image"
+        ]
+      },
+      "PhotoAddressDto": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "example": "/api/photos/0b1f5c52-3c0e-4c39-9a4e-0d8b6a1f7a11",
+            "description": "To be stored in `basics.image` of a resume"
+          }
+        },
+        "required": [
+          "url"
+        ]
+      },
       "JsonResumeLocationDto": {
         "type": "object",
         "properties": {
@@ -6117,8 +6230,8 @@
             "type": "string",
             "format": "uri",
             "maxLength": 300000,
-            "pattern": "^(https?://|data:image/(png|jpeg);base64,)",
-            "description": "Photo: an http(s) URL of a JPEG or PNG image, or the image itself as a base64 data URL"
+            "pattern": "^(https?://|/api/photos/|data:image/(png|jpeg);base64,)",
+            "description": "Photo: the address of one uploaded to /api/photos, an http(s) URL of a JPEG or PNG image, or the image itself as a base64 data URL"
           },
           "email": {
             "type": "string",

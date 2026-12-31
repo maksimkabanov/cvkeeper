@@ -16,6 +16,7 @@ export { MyDataService } from './services/MyDataService';
 export { NotificationsService } from './services/NotificationsService';
 export { OffersService } from './services/OffersService';
 export { PeopleService } from './services/PeopleService';
+export { PhotosService } from './services/PhotosService';
 export { PlanService } from './services/PlanService';
 export { PreferencesService } from './services/PreferencesService';
 export { PrintsService } from './services/PrintsService';
