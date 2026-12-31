@@ -5,7 +5,7 @@ import { renderToString } from "react-dom/server";
 import { MemoryRouter } from "react-router";
 import { describe, expect, it } from "vitest";
 import en from "../../../locales/en.json";
-import type { Drafts, Tailoring } from "../model/edits";
+import type { Drafts, Requirement, Tailoring } from "../model/edits";
 import { Suggestions } from "./suggestions";
 import { VacancyForm } from "./vacancy-form";
 
@@ -66,18 +66,18 @@ const edit: Tailoring["edits"][number] = {
   reason: "",
 };
 
-const suggestions = (status: "SHOWN" | "MISSING", edits: Tailoring["edits"], label: string, drafts: Drafts = { 0: "My own text" }) =>
+const suggestions = (status: "SHOWN" | "MISSING", edits: Tailoring["edits"], label: string, drafts: Drafts = { 0: "My own text" }, common?: Requirement["common"]) =>
   render(
     <Suggestions
       profileId="p1"
-      content={{ basics: { label } }}
+      content={{ basics: { label }, skills: [{ name: "Web" }] }}
       tailoring={{
         profileUpdatedAt: "2026-12-24T00:00:00.000Z",
         vacancy: {
           title: "Developer",
           company: "Acme",
           language: "en",
-          requirements: [{ id: "r1", text: "Go", kind: "MUST", status, evidence: [] }],
+          requirements: [{ id: "r1", text: "Go", kind: "MUST", status, evidence: [], common }],
         },
         edits,
         notes: [],
@@ -97,6 +97,17 @@ const suggestions = (status: "SHOWN" | "MISSING", edits: Tailoring["edits"], lab
   );
 
 describe("Suggestions", () => {
+  it.each([
+    { name: "offers", label: "Developer", offered: true },
+    // The number of the group may be of another one by now
+    { name: "does not offer after a later save", label: "Tester", offered: false },
+  ])("$name to add common skills with one click", ({ label, offered }) => {
+    const common = { path: "/skills/0/keywords", keywords: ["HTML5", "Git"] };
+    const html = suggestions("MISSING", [], label, {}, common);
+    expect(html.includes("Add to skills: HTML5, Git")).toBe(offered);
+    expect(html).toContain(en.tailor.haveIt);
+  });
+
   it.each([
     { kind: "HIDE" as const, path: "/basics/label", before: "Developer", evidence: ["/basics/label"], says: en.tailor.leaveOut },
     { kind: "ORDER" as const, path: "/basics", before: null, evidence: ["/basics/label"], says: en.tailor.putFirst },

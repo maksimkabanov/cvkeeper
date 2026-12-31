@@ -1,5 +1,6 @@
 import {
   EDIT_KINDS,
+  type CommonSkills,
   type ProposedEdit,
   type TailoringInput,
   type Vacancy,
@@ -13,6 +14,7 @@ export type TailoringAnswer = {
     /** Only for the checks: the names a new text may not bring in by itself. */
     technologies: string[];
   };
+  commonSkills: (CommonSkills & { requirementId: string })[];
   edits: ProposedEdit[];
   notes: string[];
 };
@@ -54,6 +56,7 @@ export const TAILORING_SCHEMA = object({
       evidence: texts,
     }),
   }),
+  commonSkills: list({ requirementId: text, path: text, keywords: texts }),
   edits: list({
     kind: oneOf(...EDIT_KINDS),
     path: text,
@@ -78,6 +81,11 @@ The vacancy
 - requirements: what the employer asks of the candidate, one short item each, in the language of the vacancy. id: "r1", "r2" and so on. kind: MUST, or NICE when it is optional.
 - status: SHOWN if a reader of the profile notices it at once. HIDDEN if the profile has it, but in a place or in words that are easy to miss. MISSING if the profile does not say it. When in doubt, it is MISSING.
 - evidence: the places where the profile shows it, such as ["/projects/0/description"]; [] for MISSING.
+
+The common skills
+- commonSkills: some MISSING requirements name a plain tool or skill that almost anyone who does the work of this profile has and often forgets to write down, such as Git and HTML for a web developer or Excel for an accountant. The person is asked and adds them with one click.
+- Only names the vacancy writes and the profile lacks, each as a keyword of its own: ["HTML5", "CSS3"]. path: the keywords of the group of skills they suit best, such as "/skills/1/keywords".
+- Never what an employer would ask about in an interview, such as Kubernetes, Kafka or another framework or language than those of the profile, and never a kind of experience or a personal quality. When in doubt, leave it out. [] is the usual answer.
 
 The headline and the summary
 - /basics/label and /basics/summary are read first, so they come first among the edits: a REPLACE for each that the profile has and that does not yet open with what this vacancy asks for most. Do this also when every requirement is SHOWN further down.

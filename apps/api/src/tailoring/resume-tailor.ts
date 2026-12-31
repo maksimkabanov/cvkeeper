@@ -21,6 +21,13 @@ export type TailoringInput = {
   language: ResumeLanguage;
 };
 
+/** Skills one click adds to a group of the profile. */
+export type CommonSkills = {
+  /** A JSON Pointer to the keywords of a group of skills. */
+  path: string;
+  keywords: string[];
+};
+
 export type Requirement = {
   id: string;
   text: string;
@@ -29,6 +36,8 @@ export type Requirement = {
   status: 'SHOWN' | 'HIDDEN' | 'MISSING';
   /** JSON Pointers into the profile; none when `MISSING`. */
   evidence: string[];
+  /** What of a `MISSING` one anyone in the profession has: the person is asked. */
+  common?: CommonSkills;
 };
 
 /** `ORDER` puts items of a list first, `HIDE` leaves out a bullet. */

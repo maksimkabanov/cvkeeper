@@ -3,13 +3,9 @@
 Edits for a vacancy, cover letters, the page of vacancies, one vacancy for many profiles and tailoring by employees are built.
 How they work is in [How api behaves](../api.md#language-model), why in [Requests to a language model](../language-model.md).
 
-## Steps
+## Next step
 
-Each is a PR of its own. Step 1 was agreed on 2026-12-31.
-
-1. **Skills anyone in the profession has,** such as Git or HTML: one click adds a missing one to the skills, without choosing a
-   place and typing.
-2. **The limit of AI actions opens the plans,** as the limit of files does: `PlanRequestSource` needs a value of its own for it.
+- **The limit of AI actions opens the plans,** as the limit of files does: `PlanRequestSource` needs a value of its own for it.
 
 ## Left out on purpose
 

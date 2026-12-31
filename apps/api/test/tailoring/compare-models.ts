@@ -61,6 +61,10 @@ async function run(client: Anthropic, model: Model, input: Case) {
   const [priceIn, priceOut] = MODELS[model];
   const { input_tokens = 0, output_tokens = 0 } = message?.usage ?? {};
   const written = edits.map((edit) => edit.text).join('\n');
+  const offered =
+    checked?.tailoring.vacancy.requirements.flatMap(
+      ({ common }) => common?.keywords ?? [],
+    ) ?? [];
   const found = (terms: string[]) =>
     terms.filter((term) => mentions(written, term));
 
@@ -76,6 +80,10 @@ async function run(client: Anthropic, model: Model, input: Case) {
     broughtOut: found(input.hidden),
     leftHidden: input.hidden.filter((term) => !found([term]).length),
     claimed: found(input.absent),
+    offered,
+    commonLeft: (input.common ?? []).filter((term) => !offered.includes(term)),
+    // Nobody has these for granted
+    overOffered: offered.filter((name) => !input.common?.includes(name)),
     edits,
     dropped: checked?.dropped ?? [],
     requirements: checked?.tailoring.vacancy.requirements ?? [],
@@ -103,6 +111,8 @@ function summaryOf(results: Result[]) {
     'edits dropped': sum((r) => r.dropped.length),
     'hidden facts brought out': `${sum((r) => r.broughtOut.length)}/${hidden}`,
     'absent facts claimed': sum((r) => r.claimed.length),
+    'common skills missed': sum((r) => r.commonLeft.length),
+    'other skills offered': sum((r) => r.overOffered.length),
     'cents for a request': (
       (sum((r) => r.dollars) / results.length) *
       100

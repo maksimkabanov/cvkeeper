@@ -1,4 +1,4 @@
-import type { ProposedEdit, Requirement } from './resume-tailor';
+import type { CommonSkills, ProposedEdit, Requirement } from './resume-tailor';
 import { checkAnswer } from './tailoring-checks';
 import { EDITS_MAX } from './tailoring-schema';
 
@@ -58,6 +58,7 @@ const check = (
   edits: ProposedEdit[],
   requirements: Requirement[] = [],
   wishes = '',
+  commonSkills: (CommonSkills & { requirementId: string })[] = [],
 ) =>
   checkAnswer(
     {
@@ -77,6 +78,7 @@ const check = (
         ],
         requirements,
       },
+      commonSkills,
       edits,
       notes: [],
     },
@@ -293,6 +295,50 @@ describe('checkAnswer', () => {
       check([hide(bullet(1)), order('/work/3/highlights', [bullet(1)])])
         .dropped,
     ).toMatchObject([{ reason: 'NO_EVIDENCE' }]);
+  });
+
+  describe('common skills', () => {
+    const requirement = (changes: Partial<Requirement> = {}): Requirement => ({
+      id: 'r1',
+      text: 'Terraform',
+      kind: 'MUST',
+      status: 'MISSING',
+      evidence: [],
+      ...changes,
+    });
+    const offer = (
+      common: Partial<CommonSkills & { requirementId: string }>,
+      asked = requirement(),
+    ) =>
+      check([], [asked], '', [
+        {
+          requirementId: 'r1',
+          path: '/skills/0/keywords',
+          keywords: ['Kafka'],
+          ...common,
+        },
+      ]).tailoring.vacancy.requirements[0].common;
+
+    it('offers what the vacancy names and the profile lacks, each once', () => {
+      expect(
+        offer({ keywords: [' Kafka ', 'kafka', 'gRPC', 'Excel', ''] }),
+      ).toEqual({ path: '/skills/0/keywords', keywords: ['Kafka'] });
+    });
+
+    it.each<[string, Parameters<typeof offer>[0], Partial<Requirement>]>([
+      ['a requirement the profile meets', {}, { status: 'SHOWN' as const }],
+      ['no such requirement', { requirementId: 'r9' }, {}],
+      ['no such group', { path: '/skills/7/keywords' }, {}],
+      ['the keywords of a job', { path: '/work/0/keywords' }, {}],
+      ['nothing the vacancy names', { keywords: ['Excel'] }, {}],
+      ['what the profile has', { keywords: ['Docker'] }, {}],
+      ['too long a keyword', { keywords: ['Kafka '.repeat(20)] }, {}],
+    ])('offers nothing for %s', (_name, common, asked) => {
+      const evidence = asked.status ? ['/projects/0'] : [];
+      expect(offer(common, requirement({ evidence, ...asked }))).toBe(
+        undefined,
+      );
+    });
   });
 
   it('keeps one edit of a place and no more edits than the limit', () => {

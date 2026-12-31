@@ -28,6 +28,7 @@ const ANSWER = {
     technologies: [],
     requirements: [],
   },
+  commonSkills: [],
   edits: [
     {
       kind: 'REPLACE',

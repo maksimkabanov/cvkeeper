@@ -102,6 +102,7 @@ export function Suggestions(props: Props) {
           profileId={profileId}
           content={content}
           requirements={missing}
+          changed={changed}
           answers={answers}
           worded={worded}
           action={wordAction}

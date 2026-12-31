@@ -47,6 +47,8 @@ const BULLET = /^(\/(?:work|projects)\/\d+\/highlights)\/\d+$/;
 /** A job with fewer bullets looks empty. */
 const BULLETS_LEFT = 2;
 
+const SKILL_GROUP = /^(\/skills\/\d+)\/keywords$/;
+
 /** At least a field of `basics` or an entry: a whole section proves nothing. */
 export const EVIDENCE = /^\/[^/]+\/[^/]+/;
 
@@ -133,6 +135,31 @@ export function checkAnswer(
       };
     },
   );
+  const offered = new Map<string, string[]>();
+  for (const { requirementId, path, keywords } of answer.commonSkills) {
+    const requirement = requirements.find(({ id }) => id === requirementId);
+    const group = SKILL_GROUP.exec(path)?.[1];
+    const name = group && valueAt(sent, `${group}/name`);
+    const listed = valueAt(sent, path) ?? [];
+    if (requirement?.status !== 'MISSING' || requirement.common) continue;
+    if (typeof name !== 'string' || !name.trim() || !Array.isArray(listed))
+      continue;
+    const before = offered.get(path) ?? [];
+    const room = L.tags - listed.length - before.length;
+    const names = keywords
+      .map((keyword) => storableText(keyword).trim())
+      .filter(
+        (keyword, index, all) =>
+          keyword.length <= L.tag &&
+          mentions(vacancy, keyword) &&
+          !mentions(wholeProfile, keyword) &&
+          all.findIndex((item) => mentions(item, keyword)) === index,
+      )
+      .slice(0, Math.max(room, 0));
+    if (!names.length) continue;
+    offered.set(path, [...before, ...names]);
+    requirement.common = { path, keywords: names };
+  }
   const met = new Set(
     requirements
       .filter(({ status }) => status !== 'MISSING')

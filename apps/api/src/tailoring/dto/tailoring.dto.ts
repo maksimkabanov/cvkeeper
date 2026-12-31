@@ -23,6 +23,7 @@ import {
   type ResumeLanguage,
 } from '../../resume-settings/resume-settings.dto';
 import {
+  type CommonSkills,
   type Edit,
   EDIT_KINDS,
   type Requirement,
@@ -229,6 +230,17 @@ export class TailoringsDto extends TailoringAllowanceDto {
   items: ProfileTailoringDto[];
 }
 
+export class CommonSkillsDto implements CommonSkills {
+  @ApiProperty({
+    description: 'A JSON Pointer to the keywords of a group of skills',
+    example: '/skills/1/keywords',
+  })
+  path: string;
+
+  @ApiProperty({ type: [String] })
+  keywords: string[];
+}
+
 export class RequirementDto implements Requirement {
   @ApiProperty()
   id: string;
@@ -250,6 +262,13 @@ export class RequirementDto implements Requirement {
     description: 'JSON Pointers into the document of the profile',
   })
   evidence: string[];
+
+  @ApiPropertyOptional({
+    type: () => CommonSkillsDto,
+    description:
+      'For MISSING: skills almost anyone in the profession has. Ask the user before adding them',
+  })
+  common?: CommonSkillsDto;
 }
 
 export class VacancyDto implements Vacancy {

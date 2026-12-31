@@ -1,7 +1,7 @@
 import { getAt, setAt } from "../../profile-data/model/document";
 import { schemaAt } from "../../profile-data/model/schema";
 import type { JsonResume, Path } from "../../profile-data/model/types";
-import { entryNameOf } from "./edits";
+import { entryNameOf, type Requirement } from "./edits";
 
 const LISTS = [
   ["work", "highlights"],
@@ -25,6 +25,8 @@ export type Answer = {
   /** `Place.key`; "" until one is chosen. */
   place: string;
   text: string;
+  /** Skills taken with one click; `text` names them all. */
+  keywords?: string[];
   /** Goes into the profile when it is saved; otherwise its form is open. */
   added: boolean;
 };
@@ -55,15 +57,25 @@ export function placesOf(content: JsonResume): Place[] {
   });
 }
 
+/** What one click adds: the skills almost anyone in the profession has, in their group. */
+export function commonAnswer(places: readonly Place[], { common }: Pick<Requirement, "common">): Answer | undefined {
+  const place = common && places.find(({ path }) => `/${path.join("/")}` === common.path);
+  return place && { place: place.key, text: common.keywords.join(", "), keywords: common.keywords, added: true };
+}
+
 /** The place of an answer; none when it is not chosen or no longer there. */
 export const placeOf = (places: readonly Place[], answer: Answer): Place | undefined =>
   places.find(({ key }) => key === answer.place);
 
+const itemsOf = ({ keywords, text }: Answer): string[] => keywords ?? [text.trim()];
+
 /** Whether an answer can be added: a text that fits its place. */
 export function isComplete(places: readonly Place[], answer: Answer): boolean {
   const place = placeOf(places, answer);
-  const { length } = answer.text.trim();
-  return place !== undefined && length > 0 && length <= (place.maxLength ?? Infinity);
+  return (
+    place !== undefined &&
+    itemsOf(answer).every(({ length }) => length > 0 && length <= (place.maxLength ?? Infinity))
+  );
 }
 
 /** Whether saving would leave out something that was typed. */
@@ -83,11 +95,12 @@ export function applyAnswers(content: JsonResume, answers: Answers): { content: 
   for (const answer of Object.values(answers)) {
     const place = placeOf(places, answer);
     if (!answer.added || !place || !isComplete(places, answer)) continue;
-    const list = textsAt(result, place.path);
-    const text = answer.text.trim();
-    const known = list.some((item) => typeof item === "string" && item.trim().toLowerCase() === text.toLowerCase());
-    // Two requirements may be met by the same words
-    if (!known) result = setAt(result, place.path, [...list, text]);
+    for (const text of itemsOf(answer)) {
+      const list = textsAt(result, place.path);
+      const known = list.some((item) => typeof item === "string" && item.trim().toLowerCase() === text.toLowerCase());
+      // Two requirements may be met by the same words
+      if (!known) result = setAt(result, place.path, [...list, text]);
+    }
     count += 1;
   }
   return { content: result, count };
