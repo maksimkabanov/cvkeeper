@@ -5,9 +5,9 @@ import {
   PHOTO_MAX_SOURCE_BYTES,
   PhotoError,
   photoFormat,
-  photoToDataUrl,
+  cropPhoto,
+  openPhoto,
   type PhotoProblem,
-  squareCrop,
   withCompactPhoto,
 } from "./image";
 
@@ -69,12 +69,12 @@ describe("checkPhotoFile", () => {
   });
 });
 
-describe("photoToDataUrl", () => {
+describe("openPhoto", () => {
   it("does not open a file that fails the checks", async () => {
     const decode = vi.fn();
     expect(
       await problemOf(
-        photoToDataUrl(file("a.svg", "image/svg+xml"), 1000, decode),
+        openPhoto(file("a.svg", "image/svg+xml"), decode),
       ),
     ).toEqual({ kind: "unsupported", format: "SVG" });
     expect(decode).not.toHaveBeenCalled();
@@ -83,26 +83,12 @@ describe("photoToDataUrl", () => {
   it("reports a file the browser cannot decode as unreadable", async () => {
     const decode = vi.fn().mockRejectedValue(new Error("decode failed"));
     expect(
-      await problemOf(photoToDataUrl(file("a.jpg", "image/jpeg"), 1000, decode)),
+      await problemOf(openPhoto(file("a.jpg", "image/jpeg"), decode)),
     ).toEqual({ kind: "unreadable" });
   });
 });
 
-describe("squareCrop", () => {
-  it("keeps the top of a portrait image", () => {
-    expect(squareCrop(600, 900)).toEqual({ x: 0, y: 0, side: 600 });
-  });
-
-  it("keeps the left of a landscape image", () => {
-    expect(squareCrop(1600, 900)).toEqual({ x: 0, y: 0, side: 900 });
-  });
-
-  it("keeps a square image whole", () => {
-    expect(squareCrop(500, 500)).toEqual({ x: 0, y: 0, side: 500 });
-  });
-});
-
-describe("photoToDataUrl drawing", () => {
+describe("cropPhoto", () => {
   /** A canvas whose picture is as long as its side, to test the shrinking. */
   const stubCanvas = (lengthOf: (side: number) => number) => {
     const draws: unknown[][] = [];
@@ -119,47 +105,41 @@ describe("photoToDataUrl drawing", () => {
     vi.stubGlobal("document", { createElement: () => canvas });
     return { canvas, draws };
   };
-  const decoded = (naturalWidth: number, naturalHeight: number) =>
-    vi.fn().mockResolvedValue({ naturalWidth, naturalHeight });
+  const image = (naturalWidth: number, naturalHeight: number) => ({ naturalWidth, naturalHeight }) as HTMLImageElement;
+  const whole = (side: number) => ({ x: 0, y: 0, side });
+  const decoded = (width: number, height: number) => vi.fn().mockResolvedValue(image(width, height));
 
   afterEach(() => vi.unstubAllGlobals());
 
-  it("draws the top square of a portrait photo at 240 px as JPEG", async () => {
+  it("draws the chosen square at 360 px as JPEG", () => {
     const { canvas, draws } = stubCanvas(() => 100);
-    const url = await photoToDataUrl(
-      file("a.jpg", "image/jpeg"),
-      1000,
-      decoded(1200, 1800),
-    );
+    const url = cropPhoto(image(1200, 1800), { x: 10, y: 20, side: 900 }, 1000);
     expect(url.startsWith("data:image/jpeg;base64,")).toBe(true);
-    expect([canvas.width, canvas.height]).toEqual([240, 240]);
-    expect(draws[0]?.slice(1)).toEqual([0, 0, 1200, 1200, 0, 0, 240, 240]);
+    expect([canvas.width, canvas.height]).toEqual([360, 360]);
+    expect(draws[0]?.slice(1)).toEqual([10, 20, 900, 900, 0, 0, 360, 360]);
   });
 
-  it("does not enlarge a small photo", async () => {
+  it("does not enlarge a small photo", () => {
     const { canvas } = stubCanvas(() => 100);
-    await photoToDataUrl(file("a.png", "image/png"), 1000, decoded(300, 200));
+    cropPhoto(image(300, 200), whole(200), 1000);
     expect(canvas.width).toBe(200);
   });
 
-  it("makes the photo smaller until it fits", async () => {
+  it("makes the photo smaller until it fits", () => {
     const { canvas } = stubCanvas((side) => side * 10);
-    await photoToDataUrl(file("a.png", "image/png"), 2000, decoded(800, 800));
-    expect(canvas.width).toBe(192);
+    cropPhoto(image(800, 800), whole(800), 2000);
+    expect(canvas.width).toBe(184);
   });
 
   it("gives up below the smallest side", async () => {
     stubCanvas((side) => side * 10);
-    expect(
-      await problemOf(
-        photoToDataUrl(file("a.png", "image/png"), 500, decoded(800, 800)),
-      ),
-    ).toEqual({ kind: "cannotShrink" });
+    const cropped = Promise.resolve().then(() => cropPhoto(image(800, 800), whole(800), 500));
+    expect(await problemOf(cropped)).toEqual({ kind: "cannotShrink" });
   });
 
   describe("withCompactPhoto", () => {
     const withPhoto = (image: string) => ({ basics: { name: "Ann", image } });
-    const large = withPhoto("data:image/png;base64,".padEnd(80_002, "A"));
+    const large = withPhoto("data:image/png;base64,".padEnd(130_002, "A"));
 
     it("makes a large stored photo smaller", async () => {
       stubCanvas(() => 100);
