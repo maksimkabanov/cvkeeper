@@ -113,21 +113,27 @@ describe('/api/shared-resumes/:code', () => {
   let restricted = false;
 
   type Where = {
-    code: string;
+    code?: string;
+    id?: string;
+    handleName_name?: { handleName: string; name: string };
     updatedAt?: Date;
     profileData?: { updatedAt: Date };
   };
   const findUnique = jest.fn(({ where }: { where: Where }) => {
-    const access =
-      where.code === MEMBERS || restricted ? 'SIGNED_IN' : 'ANYONE';
+    const named = where.handleName_name;
+    const id =
+      named?.handleName === 'jane-doe' && named.name === 'backend'
+        ? OPEN
+        : (where.code ?? where.id ?? '');
+    const access = id === MEMBERS || restricted ? 'SIGNED_IN' : 'ANYONE';
     const exists =
-      (where.code === MEMBERS || where.code.startsWith('open-')) &&
+      (id === MEMBERS || id.startsWith('open-')) &&
       (where.updatedAt?.getTime() ?? version) === version &&
       (where.profileData?.updatedAt.getTime() ?? saved) === saved;
     return Promise.resolve(
       exists && !closed
         ? {
-            id: where.code,
+            id,
             access,
             hidden,
             anonymous: alias !== undefined,
@@ -224,6 +230,31 @@ describe('/api/shared-resumes/:code', () => {
       settings: { language: 'es' },
       data: CONTENT,
     });
+  });
+
+  it.each(['jane-doe~backend', 'Jane-Doe~Backend'])(
+    'shows a link by its name: %s',
+    async (key) => {
+      await read(key).expect(200);
+    },
+  );
+
+  it.each(['jane-doe~other', 'jane-doe', 'jane-doe~', '~backend', 'a~b~c'])(
+    'answers 404 to a name no link has: %s',
+    async (key) => {
+      await read(key).expect(404);
+    },
+  );
+
+  it('never tells the code to who has only the name', async () => {
+    const card = async (key: string) =>
+      ((await read(`${key}/preview`).expect(200)).body as { card: string })
+        .card;
+    // Asked by the code first, so that the texts are kept
+    expect(await card(OPEN)).toContain(OPEN);
+    expect(await card('jane-doe~backend')).toContain(
+      '/jane-doe~backend/card.jpg',
+    );
   });
 
   it('shows an open resume to a reader whose session is over', async () => {

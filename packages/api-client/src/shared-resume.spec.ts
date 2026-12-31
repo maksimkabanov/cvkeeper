@@ -106,9 +106,9 @@ describe('openSharedResume', () => {
 
   describe('after the script of the page has asked', () => {
     const fetched = vi.fn();
-    const runScript = () => {
+    const runScript = (pathname = '/r/abc') => {
       vi.stubGlobal('window', globalThis);
-      vi.stubGlobal('location', { pathname: '/r/abc' });
+      vi.stubGlobal('location', { pathname });
       vi.stubGlobal('fetch', fetched);
       // As a browser does: the text alone, without this module
       new Function(ASK_AHEAD_SCRIPT)();
@@ -127,6 +127,16 @@ describe('openSharedResume', () => {
       // The answer is not kept for a retry: the link may be closed by then
       get.mockResolvedValue({ data: { html: '<b>' } });
       await expect(open()).resolves.toBe('<b>');
+    });
+
+    it.each([
+      ['/r/abc', '/api/shared-resumes/abc'],
+      ['/r/abc/', '/api/shared-resumes/abc'],
+      ['/r/jane-doe/backend', '/api/shared-resumes/jane-doe~backend'],
+    ])('asks for the link at %s', (pathname, asked) => {
+      fetched.mockResolvedValue(Response.json({ html: '<p>' }));
+      runScript(pathname);
+      expect(fetched.mock.calls[0]?.[0]).toMatch(new RegExp(`^${asked}\\?`));
     });
 
     it('keeps the place when it has to wait', async () => {

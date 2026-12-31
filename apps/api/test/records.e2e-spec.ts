@@ -8,6 +8,7 @@ import {
 import { Test, type TestingModule } from '@nestjs/testing';
 import { AccessModule } from '../src/access/access.module';
 import { EntitlementsModule } from '../src/entitlements/entitlements.module';
+import { AccountErasure, lockActiveUser } from '../src/auth';
 import { FREE_PLAN } from '../src/entitlements/plans';
 import { PrismaModule } from '../src/prisma.module';
 import { PrismaService } from '../src/prisma.service';
@@ -15,6 +16,7 @@ import { RendererClient, RendererRefusal } from '../src/prints/renderer-client';
 import { ProfileDataService } from '../src/profile-data/profile-data.service';
 import { PageQueue } from '../src/resume-links/page-queue';
 import { PageTickets } from '../src/resume-links/page-tickets';
+import { Handles } from '../src/resume-links/handles';
 import { ResumeLinksService } from '../src/resume-links/resume-links.service';
 import { SharedPages } from '../src/resume-links/shared-pages';
 import { OpenLinks } from '../src/resume-links/open-links';
@@ -61,6 +63,7 @@ describe('records of a user (e2e)', () => {
       imports: [PrismaModule, AccessModule, EntitlementsModule, UsersModule],
       providers: [
         ProfileDataService,
+        Handles,
         ResumeLinksService,
         OpenLinks,
         SharedResumesService,
@@ -94,6 +97,7 @@ describe('records of a user (e2e)', () => {
     await prisma.usageCounter.deleteMany({ where: { userId: createdById } });
     await prisma.accountPlan.deleteMany({ where: { limitsId: createdById } });
     await prisma.user.deleteMany({ where: { id: createdById } });
+    await prisma.account.deleteMany({ where: { id: createdById } });
     await app.close();
   });
 
@@ -343,6 +347,93 @@ describe('records of a user (e2e)', () => {
       expect(made.filter(({ status }) => status === 'fulfilled')).toHaveLength(
         FREE_PLAN.links,
       );
+    });
+
+    describe('with names', () => {
+      const newPerson = async (name: string) => {
+        const id = `${run}-${++count}`;
+        await prisma.account.create({
+          data: { id, name, email: `${id}@example.com` },
+        });
+        return id;
+      };
+      const handleOf = async (owner: string) =>
+        (await links.findPage(accountOf(owner), {})).handleName;
+      /** A name of nobody else in the database. */
+      const unique = () => `Жанна ${randomUUID().slice(0, 8)}`;
+
+      it('start with the name of the user, numbered when it is taken', async () => {
+        const name = unique();
+        const base = name.replace('Жанна ', 'zhanna-');
+        const [first, second] = [await newPerson(name), await newPerson(name)];
+
+        // Tabs opened at once agree on one
+        const asked = await Promise.all([1, 2, 3].map(() => handleOf(first)));
+        expect(asked).toEqual([base, base, base]);
+        expect(await handleOf(second)).toBe(`${base}-2`);
+
+        await prisma.account.update({
+          where: { id: first },
+          data: { name: 'New Name' },
+        });
+        expect(await handleOf(first)).toBe(base);
+      });
+
+      it('open by the name and by the code, until the name is changed', async () => {
+        const owner = await newPerson(unique());
+        const { id, code } = await addLink(owner);
+        const opened = async (key: string) =>
+          (await openLinks.open(key, undefined)).id;
+
+        const named = await links.update(id, accountOf(owner), {
+          name: 'Бэкенд для банка',
+        });
+        expect(named).toMatchObject({ code, name: 'bekend-dlya-banka' });
+        const key = `${named.handleName}~${named.name}`;
+        expect(await opened(key)).toBe(id);
+        expect(await opened(code)).toBe(id);
+
+        // Another change leaves the name alone
+        await links.update(id, accountOf(owner), { hidden: [] });
+        expect(await opened(key)).toBe(id);
+
+        await links.update(id, accountOf(owner), { name: '' });
+        await expect(opened(key)).rejects.toThrow(NotFoundException);
+        expect(await opened(code)).toBe(id);
+      });
+
+      it('have each name once for a user, but others may have the same', async () => {
+        const owner = await newPerson(unique());
+        const [one, two] = [await addLink(owner), await addLink(owner)];
+        const stranger = await newPerson(unique());
+        const { id } = await addLink(stranger);
+        await links.update(one.id, accountOf(owner), { name: 'CV' });
+
+        await expect(
+          links.update(two.id, accountOf(owner), { name: 'cv!' }),
+        ).rejects.toMatchObject({ response: { code: 'LINK_NAME_TAKEN' } });
+        await expect(
+          links.update(id, accountOf(stranger), { name: 'cv' }),
+        ).resolves.toMatchObject({ name: 'cv' });
+        await expect(
+          links.update(two.id, accountOf(owner), { name: '李' }),
+        ).rejects.toThrow(BadRequestException);
+      });
+
+      it('leave no name of a deleted user, and nobody else gets it', async () => {
+        const fullName = unique();
+        const owner = await newPerson(fullName);
+        const name = await handleOf(owner);
+        await prisma.$transaction(async (tx) => {
+          const account = await lockActiveUser(tx, owner);
+          await new AccountErasure(users).erase(tx, account!);
+        });
+
+        expect(await prisma.handle.count({ where: { name: name! } })).toBe(0);
+        await expect(handleOf(owner)).rejects.toThrow();
+        // Else the addresses in old letters would open resumes of a namesake
+        expect(await handleOf(await newPerson(fullName))).toBe(`${name}-2`);
+      });
     });
 
     describe('closed with a save', () => {

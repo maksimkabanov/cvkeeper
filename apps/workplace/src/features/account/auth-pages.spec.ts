@@ -45,6 +45,8 @@ describe("sharedResumeOf", () => {
   it.each([
     ["/login#/r/2Syf4M7oT8FUSCoe-_x1Zw", "/r/2Syf4M7oT8FUSCoe-_x1Zw"],
     ["/register#/r/abc", "/r/abc"],
+    ["/login#/r/jane-doe/backend", "/r/jane-doe/backend"],
+    ["/login#/r/jane-doe/backend/more", undefined],
     ["/login#/o/2Syf4M7oT8FUSCoe-_x1Zw", "/o/2Syf4M7oT8FUSCoe-_x1Zw"],
     ["/login#/x/abc", undefined],
     ["/login", undefined],

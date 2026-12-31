@@ -50,6 +50,7 @@ model User {
   vacancies     Vacancy[]
   experience    Experience?
   photos        Photo[]
+  handle        Handle?
 
   @@index([organizationId])
 }
@@ -102,6 +103,21 @@ model Organization {
   offers      Offer[]
   drafts      ProfileDraft[]
   photos      Photo[]
+  handle      Handle?
+}
+
+/// The name of a user or a company in the addresses of links, see
+/// src/resume-links/handles.ts. It stays when its owner is renamed, so that
+/// links sent out go on working. Once the owner is deleted only a hash is left,
+/// without an owner, so that nobody else gets the name.
+model Handle {
+  name           String  @id
+  userId         String? @unique
+  organizationId String? @unique
+
+  user         User?         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organization Organization? @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  links        ResumeLink[]
 }
 
 /// What a company puts above its resumes, see src/anonymous-resumes.
@@ -491,6 +507,9 @@ model ResumeLink {
   id             String     @id @default(cuid())
   /// The secret part of the address, see `newCode`.
   code           String     @unique
+  /// A name its owner chose: `/r/<handleName>/<name>` opens it too. Both or neither.
+  handleName     String?
+  name           String?
   /// Deleting the profile closes its links.
   profileDataId  String
   /// What readers do not get, of HIDEABLE_PARTS.
@@ -513,9 +532,11 @@ model ResumeLink {
 
   createdBy   User         @relation(fields: [createdById], references: [id], onDelete: Restrict)
   profileData ProfileData  @relation(fields: [profileDataId], references: [id], onDelete: Cascade)
+  handle      Handle?      @relation(fields: [handleName], references: [name], onDelete: SetNull)
   tickets     PageTicket[]
   jobs        Job[]
 
+  @@unique([handleName, name])
   /// Lists are paged newest first: `updatedAt desc, id desc` of one user.
   @@index([createdById, updatedAt(sort: Desc), id(sort: Desc)])
   @@index([profileDataId])

@@ -26,6 +26,7 @@ import {
 import { LimitReachedDto } from '../entitlements/limit-reached';
 import {
   CreateResumeLinkDto,
+  LinkNameTakenDto,
   ResumeLinkDto,
   ResumeLinkPageDto,
   ResumeLinksQueryDto,
@@ -103,13 +104,22 @@ export class ResumeLinksController {
   @Patch(':id')
   @ApiOperation({ summary: 'Change who may read a resume and how it looks' })
   @ApiResponse({ status: 200, type: ResumeLinkDto })
-  @ApiResponse({ status: 400, description: 'Invalid body or template' })
+  @ApiResponse({
+    status: 400,
+    description:
+      'Invalid body or template, or a name with no letter or digit for an address',
+  })
   @ApiResponse({
     status: 403,
     description:
       'The user is stopped from sharing (`SHARING_BLOCKED`), and a colleague made the link',
   })
   @ApiResponse({ status: 404, description: 'Link not found' })
+  @ApiResponse({
+    status: 409,
+    description: 'Another link of the user or the company has this name',
+    type: LinkNameTakenDto,
+  })
   update(
     @CurrentAccount() account: Account,
     @Param('id') id: string,

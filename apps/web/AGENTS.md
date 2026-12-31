@@ -95,7 +95,8 @@ This version has breaking changes — APIs, conventions, and file structure may 
 
 ## Shared resumes
 
-- `/r/<code>` shows a resume shared by a link. `proxy.ts` answers every such address with the one page `app/[locale]/r`
+- `/r/<code>` shows a resume shared by a link, and `/r/<handle>/<name>` one whose owner gave it a name: `sharedKeyOf` makes
+  the one key of both that the routes of `api` take. `proxy.ts` answers every such address with the one page `app/[locale]/r`
   and hands it the code in a header, so unknown codes fill no cache.
 - The link preview is all that differs between links (`lib/shared-preview.ts`): the server asks `api` for it at
   `API_INTERNAL_URL`, passes on the reader's IP address and never their cookies, and waits 2 seconds at most. Any failure,

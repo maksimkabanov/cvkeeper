@@ -149,6 +149,12 @@ exports.Prisma.OrganizationScalarFieldEnum = {
   look: 'look'
 };
 
+exports.Prisma.HandleScalarFieldEnum = {
+  name: 'name',
+  userId: 'userId',
+  organizationId: 'organizationId'
+};
+
 exports.Prisma.OrganizationBrandScalarFieldEnum = {
   organizationId: 'organizationId',
   logo: 'logo',
@@ -306,6 +312,8 @@ exports.Prisma.NotificationScalarFieldEnum = {
 exports.Prisma.ResumeLinkScalarFieldEnum = {
   id: 'id',
   code: 'code',
+  handleName: 'handleName',
+  name: 'name',
   profileDataId: 'profileDataId',
   hidden: 'hidden',
   anonymous: 'anonymous',
@@ -690,6 +698,7 @@ exports.Prisma.ModelName = {
   User: 'User',
   Photo: 'Photo',
   Organization: 'Organization',
+  Handle: 'Handle',
   OrganizationBrand: 'OrganizationBrand',
   ClientName: 'ClientName',
   Employee: 'Employee',

@@ -3,6 +3,7 @@ export {
   AccountErasure,
   ERASURE_TIMEOUT_MS,
 } from './account/account-erasure.service';
+export { isRetiredHandle } from './account/retired-handles';
 export { fullApiDocument, publicApiDocument } from './api-document';
 export { AuthModule } from './auth.module';
 export {

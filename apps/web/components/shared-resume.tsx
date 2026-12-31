@@ -5,6 +5,7 @@ import {
   openSharedResume,
   sharedPdfAddress,
 } from "@repo/api-client/shared-resume";
+import { sharedKeyOf } from "@repo/api-client/shared-resume-ahead";
 import type { WaitNotice } from "@repo/api-client/wait-notice";
 import { Download, LoaderCircle } from "lucide-react";
 import { buttonClass } from "./button-link";
@@ -23,8 +24,8 @@ import {
 
 type State = "loading" | Problem | { html: string };
 
-/** The code of the link, which only the address of the page has. */
-const codeOfAddress = () => /^\/r\/([^/]+)/.exec(location.pathname)?.[1];
+/** The code of the link or its name, which only the address of the page has. */
+const codeOfAddress = () => sharedKeyOf(location.pathname);
 
 async function load(
   signal: AbortSignal,

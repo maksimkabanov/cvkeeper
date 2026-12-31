@@ -133,6 +133,7 @@ export class UsersService {
       : [];
     const gone = { in: [userId, ...colleagues.map(({ id }) => id)] };
     await tx.resumeLink.deleteMany({ where: { createdById: gone } });
+    await tx.handle.deleteMany({ where: { userId: gone } });
     await tx.organizationManager.deleteMany({ where: { userId: gone } });
     // With the profiles of them and the links to these
     await tx.employee.deleteMany({ where: { userId: gone } });

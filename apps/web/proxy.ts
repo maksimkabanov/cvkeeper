@@ -1,13 +1,14 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { acceptedLanguages, isLocale, preferredLocale } from "@repo/i18n";
+import { sharedKeyOf } from "@repo/api-client/shared-resume-ahead";
 import { SHARED_CODE_HEADER } from "./lib/shared-preview";
 
 /** Held the chosen language until December 2026, for a year. Nothing reads it: remove this once it has expired everywhere. */
 const OLD_LANGUAGE_COOKIE = "LANGUAGE";
 
-/** The address of a shared resume, `/r/<code>`, or of an offer, `/o/<code>`. */
-const SHARED = /^\/(r|o)\/([^/]+)\/?$/;
+/** The address of a shared resume, `/r/<code>` or `/r/<handle>/<name>`, or of an offer, `/o/<code>`. */
+const SHARED = /^\/(?:(r)\/[^/]+(?:\/[^/]+)?|(o)\/[^/]+)\/?$/;
 
 /**
  * Shows a page whose address names no language in the one of the visitor's browser; the address stays as it is. Nothing
@@ -32,12 +33,15 @@ function answer(request: NextRequest): NextResponse {
     acceptedLanguages(request.headers.get("accept-language")),
   );
   const url = request.nextUrl.clone();
-  const [, page, code] = SHARED.exec(pathname) ?? [];
-  if (page && code) {
+  const [, resume, offer] = SHARED.exec(pathname) ?? [];
+  const page = resume ?? offer;
+  if (page) {
     // One page for all links: the browser reads the code from the address, which stays, the link preview of a
     // resume from the header
     const forwarded = new Headers(request.headers);
-    if (page === "r") forwarded.set(SHARED_CODE_HEADER, code);
+    if (resume) {
+      forwarded.set(SHARED_CODE_HEADER, sharedKeyOf(pathname) ?? "");
+    }
     url.pathname = `/${locale}/${page}`;
     return NextResponse.rewrite(url, {
       request: { headers: forwarded },

@@ -1,9 +1,12 @@
 import {
   BadRequestException,
+  ConflictException,
+  HttpStatus,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 import type { Account } from '@repo/common-auth';
+import { addressName } from '@repo/same-person';
 import { ProfileAccess } from '../access/profile-access';
 import { Entitlements } from '../entitlements/entitlements.service';
 import { LinkAccess, Prisma } from '../generated/client';
@@ -17,7 +20,7 @@ import {
 import { RendererClient } from '../prints/renderer-client';
 import { PrismaService } from '../prisma.service';
 import { UsersService } from '../users/users.service';
-import { isReferenceGone } from '../prisma-errors';
+import { isDuplicate, isReferenceGone } from '../prisma-errors';
 import {
   CreateResumeLinkDto,
   ResumeLinkDto,
@@ -27,6 +30,7 @@ import {
   SharedProfilesDto,
   UpdateResumeLinkDto,
 } from './dto/resume-link.dto';
+import { Handles } from './handles';
 import { HIDDEN_BY_DEFAULT, type HideablePart } from './hidden-parts';
 import {
   assertTemplate,
@@ -39,6 +43,8 @@ import {
 const SHOWN = {
   id: true,
   code: true,
+  handleName: true,
+  name: true,
   access: true,
   hidden: true,
   anonymous: true,
@@ -69,6 +75,7 @@ export class ResumeLinksService {
     private readonly entitlements: Entitlements,
     private readonly renderer: RendererClient,
     private readonly access: ProfileAccess,
+    private readonly handles: Handles,
   ) {}
 
   async create(
@@ -151,6 +158,7 @@ export class ResumeLinksService {
     return {
       items: items.map((link) => toDto(link, userId)),
       nextCursor,
+      handleName: await this.handles.of(userId),
       blocked: await this.users.isSharingBlocked(account),
     };
   }
@@ -197,13 +205,14 @@ export class ResumeLinksService {
   ): Promise<ResumeLinkDto> {
     const { userId } = account;
     const { access, anonymous, alias, templateId, settings } = dto;
+    const naming = await this.namingOf(userId, dto.name);
     // A look chosen for the link is its own from then on
     const followsProfile =
       dto.followsProfile ??
       (templateId !== undefined || settings !== undefined ? false : undefined);
     if (templateId !== undefined)
       await assertTemplate(this.renderer, templateId);
-    return this.prisma.$transaction(async (tx) => {
+    const changing = this.prisma.$transaction(async (tx) => {
       // Another manager may change it now: what each hides must add up
       await tx.$queryRaw`SELECT 1 FROM "ResumeLink" WHERE "id" = ${id} FOR NO KEY UPDATE`;
       const link = await tx.resumeLink.findFirst({
@@ -211,6 +220,8 @@ export class ResumeLinksService {
         select: {
           ...LOOK,
           hidden: true,
+          handleName: true,
+          name: true,
           createdById: true,
           profileData: { select: { organizationId: true, look: true } },
         },
@@ -230,6 +241,9 @@ export class ResumeLinksService {
           hidden: hiddenAfter(link.hidden, dto),
           anonymous,
           alias,
+          // The same name sent again keeps the address, also one from before the
+          // user had a company
+          ...(naming?.name === link.name && link.handleName ? {} : naming),
           followsProfile,
           templateId: templateId ?? own?.templateId,
           ...((settings ?? own) && {
@@ -240,6 +254,25 @@ export class ResumeLinksService {
       });
       return toDto(changed, userId);
     });
+    try {
+      return await changing;
+    } catch (error) {
+      if (naming && isDuplicate(error)) throw nameTaken();
+      throw error;
+    }
+  }
+
+  /** What a typed name changes in the link; undefined when it is not about it. */
+  private async namingOf(userId: string, typed: string | undefined) {
+    if (typed === undefined) return undefined;
+    if (typed === '') return { handleName: null, name: null };
+    const name = addressName(typed);
+    if (!name) {
+      throw new BadRequestException(
+        'name has no letter or digit that an address can hold',
+      );
+    }
+    return { handleName: await this.handles.of(userId), name };
   }
 
   /** Closes a link. Its address never works again. */
@@ -264,6 +297,13 @@ function hiddenAfter(
 
 const notOfCompany = () =>
   new BadRequestException('Only a company sends anonymous resumes');
+
+const nameTaken = () =>
+  new ConflictException({
+    statusCode: HttpStatus.CONFLICT,
+    message: 'Another link has this name',
+    code: 'LINK_NAME_TAKEN',
+  });
 
 const notFound = (id: string) =>
   new NotFoundException(`Resume link with ID ${id} not found`);

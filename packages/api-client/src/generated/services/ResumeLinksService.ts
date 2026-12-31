@@ -90,6 +90,14 @@ export class ResumeLinksService {
          * The secret part of the address of the page
          */
         code: string;
+        /**
+         * With `name`, the other address of the page: `/r/<handleName>/<name>`
+         */
+        handleName: string | null;
+        /**
+         * null for a link without a name
+         */
+        name: string | null;
         access: 'ANYONE' | 'SIGNED_IN';
         hidden: Array<'phone' | 'email' | 'photo' | 'references'>;
         anonymous: boolean;
@@ -184,6 +192,10 @@ export class ResumeLinksService {
         profileDataId?: string,
         signal?: AbortSignal,
     ): Promise<{
+        /**
+         * What the addresses of named links start with; null for who makes no links
+         */
+        handleName: string | null;
         items: Array<{
             id: string;
             /**
@@ -198,6 +210,14 @@ export class ResumeLinksService {
              * The secret part of the address of the page
              */
             code: string;
+            /**
+             * With `name`, the other address of the page: `/r/<handleName>/<name>`
+             */
+            handleName: string | null;
+            /**
+             * null for a link without a name
+             */
+            name: string | null;
             access: 'ANYONE' | 'SIGNED_IN';
             hidden: Array<'phone' | 'email' | 'photo' | 'references'>;
             anonymous: boolean;
@@ -403,6 +423,10 @@ export class ResumeLinksService {
              * Whether readers get the look saved with the profile. A change of templateId or settings alone makes it false
              */
             followsProfile?: boolean;
+            /**
+             * Name of the link in its address, in any alphabet: it is written in Latin letters. Empty takes the name away; the address with the code works either way
+             */
+            name?: string;
         },
         signal?: AbortSignal,
     ): Promise<{
@@ -419,6 +443,14 @@ export class ResumeLinksService {
          * The secret part of the address of the page
          */
         code: string;
+        /**
+         * With `name`, the other address of the page: `/r/<handleName>/<name>`
+         */
+        handleName: string | null;
+        /**
+         * null for a link without a name
+         */
+        name: string | null;
         access: 'ANYONE' | 'SIGNED_IN';
         hidden: Array<'phone' | 'email' | 'photo' | 'references'>;
         anonymous: boolean;
@@ -492,9 +524,10 @@ export class ResumeLinksService {
             body: requestBody,
             mediaType: 'application/json',
             errors: {
-                400: `Invalid body or template`,
+                400: `Invalid body or template, or a name with no letter or digit for an address`,
                 403: `The user is stopped from sharing (\`SHARING_BLOCKED\`), and a colleague made the link`,
                 404: `Link not found`,
+                409: `Another link of the user or the company has this name`,
             },
             signal,
         });
