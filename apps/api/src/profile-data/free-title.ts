@@ -11,7 +11,10 @@ const stemOf = (title: string) => title.trim().replace(COUNTER, '');
 
 /** What every title `freeTitle` may have to avoid begins with. */
 export const startOfNumbered = (title: string) =>
-  stemOf(title).slice(0, PROFILE_DATA_TITLE_MAX_LENGTH - COUNTER_MAX_LENGTH);
+  // Without the half of an emoji cut in the middle
+  storableText(
+    stemOf(title).slice(0, PROFILE_DATA_TITLE_MAX_LENGTH - COUNTER_MAX_LENGTH),
+  );
 
 /** `base`, or with the first number from 2 that no taken title has: `CV 2`. */
 export function freeTitle(base: string, taken: string[]): string {
