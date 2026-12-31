@@ -7,6 +7,23 @@ import { SKILL_LEVELS, type Skill, type SkillGroup } from "./model";
 /** Of the choice that takes the level away. */
 const NONE = 0;
 
+/** The levels to choose from in a menu, the highest first. */
+export function LevelItems({ level, onLevel }: { level: number | null; onLevel: (level: number | null) => void }) {
+  const { tr } = useProfileT();
+  return (
+    <Menu.RadioGroup value={String(level ?? NONE)} onChange={(value) => onLevel(Number(value) || null)}>
+      {[...SKILL_LEVELS].reverse().map((one) => (
+        <Menu.RadioItem key={one} value={String(one)} closeMenuOnClick rightSection={<LevelDots level={one} />}>
+          {tr(`skills.levels.${one}`)}
+        </Menu.RadioItem>
+      ))}
+      <Menu.RadioItem value={String(NONE)} closeMenuOnClick>
+        {tr("skills.noLevel")}
+      </Menu.RadioItem>
+    </Menu.RadioGroup>
+  );
+}
+
 type SkillChipProps = {
   skill: Skill;
   groups: SkillGroup[];
@@ -37,16 +54,7 @@ export function SkillChip({ skill, groups, onLevel, onGroup, onRename, onRemove 
       </Menu.Target>
       <Menu.Dropdown mah={420} className="overflow-y-auto">
         <Menu.Label>{tr("skills.level")}</Menu.Label>
-        <Menu.RadioGroup value={String(level ?? NONE)} onChange={(value) => onLevel(Number(value) || null)}>
-          {[...SKILL_LEVELS].reverse().map((one) => (
-            <Menu.RadioItem key={one} value={String(one)} closeMenuOnClick rightSection={<LevelDots level={one} />}>
-              {tr(`skills.levels.${one}`)}
-            </Menu.RadioItem>
-          ))}
-          <Menu.RadioItem value={String(NONE)} closeMenuOnClick>
-            {tr("skills.noLevel")}
-          </Menu.RadioItem>
-        </Menu.RadioGroup>
+        <LevelItems level={level} onLevel={onLevel} />
         {groups.length > 0 && (
           <>
             <Menu.Divider />
