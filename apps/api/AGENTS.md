@@ -190,6 +190,8 @@ of emoji, but for fields named `...password`, which are only hashed. A text that
 
 - A level is asked for each skill apart and compared with the approved one of the employee, never with a proposed one. Who has none is
   told apart (`withoutLevel`), as at first most have none; so is a profile without an employee.
+- The comparison (`ComparisonService`) takes ids of employees and reads all their profiles in one query by the index of `employeeId`, never
+  those of the whole company. Its years are of all profiles of a person together, in the search of the one profile that fits best.
 
 ## Anonymous resumes
 
