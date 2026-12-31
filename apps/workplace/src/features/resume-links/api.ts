@@ -46,5 +46,8 @@ export function shareProblemOf(error: unknown): "blocked" | { limit: number } | 
     : undefined;
 }
 
-/** The address readers open: a page of the site, not of this app. */
-export const linkAddress = (code: string) => `${window.location.origin}/r/${code}`;
+/** The address readers open: a page of the site, not of this app. A link with a name opens by its code too. */
+export const linkAddress = ({ code, handleName, name }: Pick<ResumeLink, "code" | "handleName" | "name">) =>
+  handleName && name ? namedAddress(handleName, name) : `${window.location.origin}/r/${code}`;
+
+export const namedAddress = (handleName: string, name: string) => `${window.location.origin}/r/${handleName}/${name}`;
