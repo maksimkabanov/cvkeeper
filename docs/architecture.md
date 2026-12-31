@@ -105,6 +105,11 @@ so a table per section would add joins and no benefit. The API validates every f
 only their summary fields in SQL, so large documents and photos stay in the database. The price came with the search of
 people in a company: it reads a copy of the documents without their photos, which a trigger of Postgres keeps up to date.
 
+**Photos are kept apart from the documents.** A document names its photo by address, so a save does not send it again, copies of
+a profile share one, and a browser asks for it once. They stay in Postgres: small pictures do not justify another store with
+backups and access rules of its own. The price is that `renderer`, which has no access to `api`, must be given the photo
+with the document, and that photos no document names have to be found and deleted.
+
 **Saves never overwrite silently.** A save names the version it started from. The check and the write are a single
 statement; a stale version gets a 409 and the editor lets the user choose. This is simpler than merging documents, which
 nobody has needed so far.

@@ -5,6 +5,7 @@ import type { Locale } from "@repo/i18n";
 import { CodeXml, Download, FileJson, FileUp } from "lucide-react";
 import type { JsonMode } from "../profile-data/components/json-mode";
 import { withCompactPhoto } from "../profile-data/model/image";
+import { withPhotoItself } from "../profile-data/photo-itself";
 import type { ImportedDocument } from "../profile-data/model/transfer";
 import type { JsonResume } from "../profile-data/model/types";
 import { jsonTexts, useJsonTexts } from "./i18n";
@@ -33,7 +34,7 @@ export async function readJsonFile(file: File, locale: Locale): Promise<Imported
 
 /** The file a profile is exported to, with the photo in a size other programs take. */
 export async function exportedFile(title: string, content: JsonResume): Promise<{ name: string; blob: Blob }> {
-  const { fileName, text } = resumeFile(title, await withCompactPhoto(content));
+  const { fileName, text } = resumeFile(title, await withCompactPhoto(await withPhotoItself(content)));
   return { name: fileName, blob: new Blob([text], { type: "application/json" }) };
 }
 

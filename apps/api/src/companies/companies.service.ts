@@ -64,6 +64,10 @@ export class CompaniesService {
       await tx.$executeRaw`
         UPDATE "ProfileData" SET "organizationId" = ${organizationId}
         WHERE "createdById" = ${userId}`;
+      await tx.photo.updateMany({
+        where: { userId },
+        data: { userId: null, organizationId },
+      });
       // Resumes of a company show no levels
       await renewLinksWithLevels(tx, userId);
       return { id: organizationId, name, role };

@@ -10,6 +10,7 @@ import {
 } from "../../profile-data/model/employer-projects";
 import { resolveSchema, schemaAt, type SchemaObject } from "../../profile-data/model/schema";
 import { parsePath, type JsonResume, type Path } from "../../profile-data/model/types";
+import { isStoredPhoto } from "../../profile-data/model/stored-photo";
 import { validatePart, type ResumeIssue } from "../../profile-data/model/validate";
 
 /**
@@ -24,7 +25,8 @@ import { validatePart, type ResumeIssue } from "../../profile-data/model/validat
 type Item = Record<string, unknown>;
 
 const isItem = (path: Path) => typeof path[path.length - 1] === "number";
-const isDataUrl = (value: unknown) => typeof value === "string" && value.startsWith("data:");
+/** An uploaded photo, whose address or data say nothing to a person. */
+const isUploaded = (value: string | undefined) => value?.startsWith("data:") || isStoredPhoto(value);
 
 const omit = (item: Item, ...keys: string[]): Item =>
   Object.fromEntries(Object.entries(item).filter(([key]) => !keys.includes(key)));
@@ -67,7 +69,7 @@ function ordered(value: unknown, rawSchema: SchemaObject | undefined): unknown {
 
 /** Whether the photo is left out of the text of this part. */
 export const hidesPhoto = (content: JsonResume, path: Path) =>
-  path[0] === "basics" && path.length === 1 && isDataUrl(content.basics?.image);
+  path[0] === "basics" && path.length === 1 && isUploaded(content.basics?.image);
 
 /** The text to edit: the value at `path`, or every field left empty. */
 export function partToJson(content: JsonResume, path: Path): string {

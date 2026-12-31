@@ -26,6 +26,7 @@ import { escapeLike } from '../pagination/like-pattern';
 import { Page, PAGE_LIMIT_DEFAULT } from '../pagination/pagination';
 import { freeTitle, startOfNumbered } from './free-title';
 import { SAVE_WAIT } from './lock-profiles';
+import { assertPhoto } from '../photos/stored-photos';
 import { PrismaService } from '../prisma.service';
 import { storableText } from '../storable-text';
 import { RendererClient } from '../prints/renderer-client';
@@ -339,6 +340,8 @@ export class ProfileDataService {
     const createdById = account.userId;
     await this.users.lockActive(tx, createdById);
     const membership = await this.entitlements.assertProfileRoom(tx, account);
+    // After the lock of the company, as every other save
+    await assertPhoto(tx, createdById, data.content);
     if (data.employeeId) {
       await this.assertEmployee(tx, membership, data.employeeId);
     }
@@ -372,6 +375,7 @@ export class ProfileDataService {
     profile: { id: string; employeeId: string; updatedAt: string },
     content: JsonResumeDto,
   ): Promise<void> {
+    await assertPhoto(tx, userId, content);
     const { count } = await tx.profileData.updateMany({
       where: {
         ...(await this.access.editable(userId, tx)),
@@ -684,11 +688,12 @@ export class ProfileDataService {
   }
 
   private async write(
-    db: Pick<Prisma.TransactionClient, 'profileData' | 'user'>,
+    db: Pick<Prisma.TransactionClient, 'photo' | 'profileData' | 'user'>,
     id: string,
     userId: string,
     dto: UpdateProfileDataDto,
   ) {
+    await assertPhoto(db, userId, dto.content);
     return db.profileData.updateManyAndReturn({
       where: {
         ...(await this.access.editable(userId, db)),

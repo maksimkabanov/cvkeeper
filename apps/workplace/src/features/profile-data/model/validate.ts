@@ -1,3 +1,4 @@
+import { isStoredPhoto } from "./stored-photo";
 import { resolveSchema, resumeSchema, type SchemaObject } from "./schema";
 import { pathKey, type Path } from "./types";
 
@@ -69,6 +70,7 @@ function checkString(
         ? undefined
         : "invalidImage";
     }
+    if (isStoredPhoto(value) && schema.pattern?.includes("/api/photos/")) return undefined;
     return isHttpUrl(value) ? undefined : "invalidUrl";
   }
   if (schema.format === "email") {

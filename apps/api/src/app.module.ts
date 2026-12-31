@@ -13,6 +13,7 @@ import { NotificationsModule } from './notifications/notifications.module';
 import { OffersModule } from './offers/offers.module';
 import { PeopleModule } from './people/people.module';
 import { PrismaModule } from './prisma.module';
+import { PhotosModule } from './photos/photos.module';
 import { PreferencesModule } from './preferences/preferences.module';
 import { PrintsModule } from './prints/prints.module';
 import { ProductStepsModule } from './product-steps/product-steps.module';
@@ -35,6 +36,7 @@ import { UsersModule } from './users/users.module';
     RateLimitModule,
     PrismaModule,
     UsersModule,
+    PhotosModule,
     ProfileDataModule,
     CompaniesModule,
     PeopleModule,

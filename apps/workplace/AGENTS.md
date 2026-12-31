@@ -350,6 +350,9 @@ holds only what is easy to break without noticing; how a feature works is in the
   of a company, for resumes without names; elsewhere for employees who only read. The list downloads a saved profile with its own
   look (`useSavedPdf`). Templates have no page of their own: `CompareTemplates` shows the user's resume in all of them where one is chosen.
 
+- `basics.image` may be the address of a photo (`/api/photos/<id>`), which an `<img>` shows as it is. The renderer and other programs
+  cannot ask for it: send them the document through `withPhotoItself` (`features/profile-data/photo-itself.ts`).
+
 ## Links to resumes
 
 - Nothing here has all links of the user, and nothing may count on it: `links-queries.ts` (`features/resume-links`) reads pages of

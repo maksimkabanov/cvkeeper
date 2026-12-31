@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Alert, Center, Loader, Paper, Text } from "@mantine/core";
 import { RenderService } from "@repo/api-client";
+import { withPhotoItself } from "../../profile-data/photo-itself";
 import { useSkillLevels } from "../../skills/skill-levels";
 import { useCompany } from "../../company/use-company";
 import { parseMarks, type Mark } from "../../page-editor/model/marks";
@@ -86,7 +87,8 @@ export function ResumePreview({
     setLoading(true);
     const timer = window.setTimeout(() => {
       const body = JSON.parse(request);
-      RenderService.renderControllerPreview(body)
+      withPhotoItself(body.data as object)
+        .then((data) => RenderService.renderControllerPreview({ ...body, data }))
         .then((html) => {
           if (!current) return;
           lastVersion.current += 1;

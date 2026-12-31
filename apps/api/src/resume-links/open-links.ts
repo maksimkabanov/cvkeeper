@@ -9,6 +9,7 @@ import {
   brandOfNamed,
   COMPANY_OF_RESUME,
 } from '../anonymous-resumes/company-resumes';
+import { withPhoto } from '../photos/stored-photos';
 import { PrismaService } from '../prisma.service';
 import type { RenderRequest } from '../prints/renderer-client';
 import { levelsForRenderer, SKILL_LEVELS } from '../skills/levels-in-links';
@@ -123,7 +124,10 @@ export class OpenLinks {
     const { profileData } = link;
     const { templateId, settings } = lookOf(link, profileData);
     if (!link.anonymous) {
-      const data = withoutHidden(profileData.content, link.hidden);
+      const data = await withPhoto(
+        this.prisma,
+        withoutHidden(profileData.content, link.hidden),
+      );
       const brand = brandOfNamed(profileData.organization);
       // The list is of a person: the resumes of a company are of its employees
       const skillLevels =
