@@ -9,6 +9,7 @@ import {
   UNUSED_PHOTO_KEPT_MS,
   UnusedPhotos,
 } from '../src/photos/unused-photos';
+import { storePhoto } from '../src/photos/stored-photos';
 import { PrismaService } from '../src/prisma.service';
 import {
   RendererClient,
@@ -47,9 +48,10 @@ describe('photos (e2e)', () => {
         [method](path)
         .set('Authorization', `Bearer ${token}`)
         .send(body);
+    /** The address of a photo that no document names yet. */
     const upload = async (text = 'a photo') => {
-      const { body } = await send('post', PHOTOS, { image: photo(text) });
-      return (body as { url: string }).url;
+      const content = { basics: { image: photo(text) } };
+      return (await storePhoto(prisma, userId, content)).basics.image;
     };
     const profile = (image: string) =>
       send('post', PROFILES, {
@@ -125,13 +127,62 @@ describe('photos (e2e)', () => {
     await owner.profile(url).expect(201);
   });
 
+  it('takes a photo out of a document it is sent, once for all copies', async () => {
+    const { send, upload, profile } = await newPerson();
+    const { body } = await profile(photo('inside')).expect(201);
+    type Saved = {
+      id: string;
+      updatedAt: string;
+      content: { basics: { name: string; image: string } };
+    };
+    const { id, updatedAt, content } = body as Saved;
+    const url = await upload('inside');
+    expect(content).toEqual({ basics: { name: 'Jane', image: url } });
+
+    const changed = await send('patch', `${PROFILES}/${id}`, {
+      content: { basics: { image: photo('next') } },
+      updatedAt,
+    }).expect(200);
+    expect((changed.body as Saved).content.basics.image).toBe(
+      await upload('next'),
+    );
+  });
+
+  it.each([
+    ['an old version', '2020-01-01T00:00:00.000Z', 409],
+    ['somebody else', undefined, 404],
+  ])('keeps no photo of a refused save: %s', async (_what, version, status) => {
+    const owner = await newPerson();
+    const sender = version ? owner : await newPerson();
+    const { body } = await owner.profile(photo('first')).expect(201);
+    const { id, updatedAt } = body as { id: string; updatedAt: string };
+    const count = () =>
+      prisma.photo.count({ where: { userId: sender.userId } });
+    const before = await count();
+
+    await sender
+      .send('patch', `${PROFILES}/${id}`, {
+        content: { basics: { image: photo('refused') } },
+        updatedAt: version ?? updatedAt,
+      })
+      .expect(status);
+    expect(await count()).toBe(before);
+  });
+
   it.each([
     ['an uploaded photo', true],
     ['a photo inside of the document', false],
   ])('gives readers and the file of the data %s', async (_what, apart) => {
     const { userId, send, upload, profile } = await newPerson();
     const image = photo('a photo');
-    const { body } = await profile(apart ? await upload() : image).expect(201);
+    const { body } = await profile(await upload()).expect(201);
+    if (!apart) {
+      // As stored before photos were kept apart
+      await prisma.profileData.updateMany({
+        where: { createdById: userId },
+        data: { content: { basics: { image } } },
+      });
+    }
     const link = await prisma.resumeLink.create({
       data: {
         code: randomUUID().replaceAll('-', '').slice(0, 22),

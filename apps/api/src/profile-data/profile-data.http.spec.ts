@@ -175,7 +175,13 @@ function createInMemoryPrisma() {
     skillGroup: { deleteMany: () => Promise.resolve({ count: 0 }) },
     personSkill: { deleteMany: () => Promise.resolve({ count: 0 }) },
     experience: { deleteMany: () => Promise.resolve({ count: 0 }) },
-    photo: { deleteMany: () => Promise.resolve({ count: 0 }) },
+    /** Every photo is a new one: test/photos.e2e-spec.ts. */
+    photo: {
+      deleteMany: () => Promise.resolve({ count: 0 }),
+      updateManyAndReturn: () => Promise.resolve([]),
+      count: () => Promise.resolve(0),
+      createMany: () => Promise.resolve({ count: 1 }),
+    },
     accountPlan: { findMany: () => Promise.resolve([]) },
     organizationManager: { deleteMany: () => Promise.resolve({ count: 0 }) },
     employee: { deleteMany: () => Promise.resolve({ count: 0 }) },
@@ -618,28 +624,22 @@ describe('profile-data HTTP API', () => {
       },
     );
 
-    it('links an uploaded photo from the list and serves it', async () => {
+    it('links a photo inside of an old document from the list and serves it', async () => {
       const png = Buffer.from('fake png bytes');
-      const { body: created } = await request(app.getHttpServer())
-        .post(PROFILES)
-        .set(asUser('user-a'))
-        .send({
-          title: 'With photo',
-          content: {
-            basics: {
-              image: `data:image/png;base64,${png.toString('base64')}`,
-            },
-          },
-        })
-        .expect(201);
+      const [id] = prisma.seedProfiles('user-a', 1, {
+        basics: { image: `data:image/png;base64,${png.toString('base64')}` },
+      });
 
       const { body: list } = await request(app.getHttpServer())
         .get(PROFILES)
         .set(asUser('user-a'))
         .expect(200);
-      const { imageUrl } = list.items[0] as { imageUrl: string };
+      const [{ imageUrl, updatedAt }] = list.items as {
+        imageUrl: string;
+        updatedAt: string;
+      }[];
       expect(imageUrl).toBe(
-        `${PROFILES}/${created.id}/photo?v=${new Date(created.updatedAt).getTime()}`,
+        `${PROFILES}/${id}/photo?v=${new Date(updatedAt).getTime()}`,
       );
 
       const photo = await request(app.getHttpServer())
@@ -735,7 +735,7 @@ describe('profile-data HTTP API', () => {
         .send({ title: 'CV', content: { basics: { image } } })
         .expect(201);
 
-      expect(body.content.basics.image).toBe(image);
+      expect(body.content.basics.image).toMatch(/^\/api\/photos\//);
     });
 
     it('rejects a body over the size limit with 413', async () => {

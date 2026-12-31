@@ -12,7 +12,9 @@ import { codeOf, nameLimitOf, profileLimitOf, statusOf, validationMessages } fro
 import { useNameDialog } from "../profile-data/components/name-dialog";
 import { useProfileT } from "../profile-data/i18n";
 import { cleanResume, sameJson } from "../profile-data/model/document";
+import { holdsPhoto, withStoredPhoto } from "../profile-data/model/stored-photo";
 import type { JsonResume, ProfileData } from "../profile-data/model/types";
+import { withPhotoItself } from "../profile-data/photo-itself";
 import { useLinkChanges } from "../resume-links/links-queries";
 import { sharedProfiles } from "../resume-links/shared-profiles";
 import { lookKey, lookOfProfile, type ProfileLook } from "../resumes/model/profile-look";
@@ -76,7 +78,9 @@ export function useProfileSaving({
     const done = (record: ProfileData) => {
       setProfile(record);
       const savedLook = sentLook ?? ownLook;
-      setSaved(snapshot(sent.title, sent.project, employeeId, sent.content, savedLook));
+      const stored = record.content as JsonResume;
+      const kept = withStoredPhoto(sent.content, sent.content, stored);
+      setSaved(snapshot(sent.title, sent.project, employeeId, kept, savedLook));
       setOwnLook((current) => (current === ownLook ? savedLook : current));
       setDraftOf(undefined);
       // What was typed while the request ran stays, as an unsaved change
@@ -84,7 +88,9 @@ export function useProfileSaving({
       setProject((current) => (current === project ? sent.project : current));
       // So does an entry just opened, which has nothing to save yet
       const allSent = sameJson(sent.content, cleanResume(content));
-      setContent((current) => (current === content && allSent ? sent.content : current));
+      setContent((current) =>
+        current === content && allSent ? kept : withStoredPhoto(current, sent.content, stored),
+      );
       if (!quiet) {
         notifications.show({ color: "green", message: tr(proposes ? "company.propose.sent" : "profileEditor.saved") });
       }
@@ -128,7 +134,7 @@ export function useProfileSaving({
           {
             title: stored.title,
             project: stored.project,
-            content: stored.content,
+            content: holdsPhoto(sent.content) ? await withPhotoItself(stored.content).catch(() => null) : stored.content,
             ...(manages && { employeeId: stored.employeeId ?? null }),
           },
           sent,
