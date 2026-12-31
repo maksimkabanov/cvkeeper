@@ -482,9 +482,16 @@
     "photo": {
       "upload": "Subir foto",
       "replace": "Cambiar",
-      "link": "Enlace",
       "remove": "Quitar",
-      "hint": "JPEG, PNG, WebP o HEIC (iPhone) de hasta 20 MB. Se recorta a un cuadrado y se guarda dentro del currículum a 240 px.",
+      "hint": "JPEG, PNG, WebP o HEIC (iPhone) de hasta 20 MB. Tú eliges qué parte se ve.",
+      "crop": {
+        "title": "Qué parte mostrar",
+        "hint": "Arrastra la foto y amplíala. Con el teclado, usa las flechas.",
+        "move": "Foto: muévela con las flechas",
+        "zoom": "Ampliación",
+        "preview": "En los currículums",
+        "apply": "Usar foto"
+      },
       "problems": {
         "unsupported": "Los archivos {format} no son compatibles: usa JPEG, PNG, WebP o HEIC",
         "tooBig": "El archivo pesa {sizeMb} MB; el límite es {maxMb} MB",

@@ -482,9 +482,16 @@
     "photo": {
       "upload": "Upload photo",
       "replace": "Replace",
-      "link": "Link",
       "remove": "Remove",
-      "hint": "JPEG, PNG, WebP or HEIC (iPhone) up to 20 MB. Cropped to a square and saved inside the resume at 240 px.",
+      "hint": "JPEG, PNG, WebP or HEIC (iPhone) up to 20 MB. You choose which part to show.",
+      "crop": {
+        "title": "Which part to show",
+        "hint": "Drag the photo and zoom it. With the keyboard, use the arrow keys.",
+        "move": "Photo: move it with the arrow keys",
+        "zoom": "Zoom",
+        "preview": "In resumes",
+        "apply": "Use photo"
+      },
       "problems": {
         "unsupported": "{format} files are not supported: use JPEG, PNG, WebP or HEIC",
         "tooBig": "The file is {sizeMb} MB; the limit is {maxMb} MB",
