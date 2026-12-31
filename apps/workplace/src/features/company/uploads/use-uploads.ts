@@ -19,13 +19,17 @@ export function useUploads() {
     refetchOnWindowFocus: ({ state }) => state.data?.items.some(isActive) ? "always" : false,
   });
   const [outgoing, setOutgoing] = useState<Outgoing[]>([]);
+  const [sent, setSent] = useState(0);
   /** The files as they are now; undefined without an answer. */
   const reload = useCallback(() => fetchAnew(client, uploadsQuery).catch(() => undefined), [client]);
 
   const [sender] = useState(() =>
     createSender({
       send: (file) => ResumeUploadsService.uploadsControllerAdd({ file }),
-      onChange: setOutgoing,
+      onChange: (files, count) => {
+        setOutgoing(files);
+        setSent(count);
+      },
       onAnswer: () => void reload(),
     }),
   );
@@ -51,5 +55,5 @@ export function useUploads() {
     [client],
   );
 
-  return { list, failed, reload, forget, outgoing, sender, notice };
+  return { list, failed, reload, forget, outgoing, sent, sender, notice };
 }

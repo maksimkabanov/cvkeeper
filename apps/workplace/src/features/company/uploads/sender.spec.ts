@@ -12,14 +12,18 @@ const refusal = (status: number, body: unknown = {}) =>
 function setUp() {
   const requests: { name: string; ok: () => void; fail: (error: unknown) => void }[] = [];
   let files: Outgoing[] = [];
+  let sent = 0;
   const sender = createSender({
     send: ({ name }) => new Promise<void>((ok, fail) => requests.push({ name, ok, fail })),
-    onChange: (now) => (files = now),
+    onChange: (now, count) => {
+      files = now;
+      sent = count;
+    },
     onAnswer: () => undefined,
   });
   const stop = sender.start();
   const shown = () => files.map(({ file, state, problem }) => [file.name, state, problem?.key]);
-  return { sender, requests, shown, stop };
+  return { sender, requests, shown, stop, sent: () => sent };
 }
 
 describe("createSender", () => {
@@ -65,6 +69,20 @@ describe("createSender", () => {
     await vi.waitFor(() => expect(shown().map(([, state]) => state)).toEqual(["refused", "refused"]));
     sender.retry();
     expect(requests.map(({ name }) => name)).toEqual(["1.pdf", "2.pdf", "2.pdf"]);
+  });
+
+  it("counts what is sent until all is, and then anew", async () => {
+    const { sender, requests, sent } = setUp();
+    sender.add([named("1.pdf"), named("2.pdf"), named("3.pdf")], max);
+    requests[0].ok();
+    await vi.waitFor(() => expect(sent()).toBe(1));
+    sender.add([named("4.pdf")], max);
+    requests[1].fail(refusal(422, { code: "WRONG_FORMAT" }));
+    requests[2].ok();
+    requests[3].ok();
+    await vi.waitFor(() => expect(sent()).toBe(3));
+    sender.add([named("5.pdf")], max);
+    expect(sent()).toBe(0);
   });
 
   it("starts no more files once the page is left", async () => {

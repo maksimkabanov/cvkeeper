@@ -22,6 +22,8 @@ const OF_ALL_RESUMES = ["limit", "attempts", "serviceLimit"];
 
 export const canRetry = ({ problem }: Outgoing) => problem !== undefined && !LASTING.includes(problem.key);
 
+export const isOnItsWay = ({ state }: Outgoing) => state !== "refused";
+
 /** A "resume" is read by the model, JSON as it is. */
 export function fileKind(file: Pick<File, "name" | "type">): "resume" | "json" | undefined {
   if (isResumeFile(file)) return "resume";
@@ -46,25 +48,32 @@ function problemOf(file: File, max: MaxBytes): SendProblem | undefined {
  */
 export function createSender(options: {
   send: (file: File) => Promise<unknown>;
-  onChange: (files: Outgoing[]) => void;
+  /** `sent` counts the files the api has taken since the last time nothing was on its way. */
+  onChange: (files: Outgoing[], sent: number) => void;
   /** The api has taken a file, or refused one. */
   onAnswer: () => void;
 }) {
   let files: Outgoing[] = [];
+  let sent = 0;
   let lastKey = 0;
   let stopped = false;
 
   const publish = (next: Outgoing[]) => {
     files = next;
-    if (!stopped) options.onChange(files);
+    if (!stopped) options.onChange(files, sent);
   };
   const change = (concerns: (item: Outgoing) => boolean, state: Outgoing["state"], problem?: SendProblem) =>
     publish(files.map((item) => (concerns(item) ? { key: item.key, file: item.file, state, problem } : item)));
+
+  const startCount = () => {
+    if (!files.some(isOnItsWay)) sent = 0;
+  };
 
   const sendOne = async ({ key, file }: Outgoing) => {
     change((item) => item.key === key, "sending");
     try {
       await options.send(file);
+      sent += 1;
       publish(files.filter((item) => item.key !== key));
     } catch (error) {
       const problem: SendProblem = statusOf(error) === 409 ? { key: "full" } : pdfProblemOf(error);
@@ -87,6 +96,7 @@ export function createSender(options: {
 
   return {
     add(added: File[], max: MaxBytes) {
+      startCount();
       publish([
         ...files,
         ...added.map((file): Outgoing => {
@@ -97,6 +107,7 @@ export function createSender(options: {
       pump();
     },
     retry() {
+      startCount();
       change((item) => item.state === "refused" && canRetry(item), "waiting");
       pump();
     },

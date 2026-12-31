@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent } from "react";
-import { ActionIcon, Alert, Anchor, Button, Card, Group, Loader, Stack, Text, Title } from "@mantine/core";
+import { ActionIcon, Alert, Anchor, Button, Card, Group, Loader, Progress, Stack, Text, Title } from "@mantine/core";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { modals } from "@mantine/modals";
 import { notifications } from "@mantine/notifications";
-import { ArrowLeft, Upload as UploadIcon, X } from "lucide-react";
+import { ArrowLeft, Check, Upload as UploadIcon, X } from "lucide-react";
 import { Link } from "react-router";
 import { ApiError, ResumeUploadsService } from "@repo/api-client";
 import { LoadFailed } from "../../../components/load-failed";
@@ -26,7 +26,7 @@ import { isActive } from "../../waiting/use-wait-notice";
 import { employeeQuery, useEmployeesChanged, useHasEmployees } from "../employee-queries";
 import { useAlike } from "../use-alike";
 import { decide, isReady, withAdded, type Choice, type Confirmed, type Decision, type Upload } from "./decisions";
-import { canRetry, fileKind, type SendProblem } from "./sender";
+import { canRetry, fileKind, isOnItsWay, type SendProblem } from "./sender";
 import { UploadRow } from "./upload-row";
 import { useUploads } from "./use-uploads";
 
@@ -45,13 +45,13 @@ export function Uploads() {
   const jsonTools = useJsonTools();
   const { offerPlans } = usePlanOffer();
   const showReport = useImportReport();
-  const { list, failed, reload, forget, outgoing, sender, notice } = useUploads();
+  const { list, failed, reload, forget, outgoing, sent, sender, notice } = useUploads();
   const [choices, setChoices] = useState<Record<string, Choice | undefined>>({});
   const [problems, setProblems] = useState<Record<string, string | undefined>>({});
   const [made, setMade] = useState<Made[]>([]);
   const [dragged, setDragged] = useState(false);
 
-  const sending = outgoing.filter(({ state }) => state !== "refused").length;
+  const sending = outgoing.filter(isOnItsWay).length;
   useUnsavedChanges(sending > 0);
 
   const items = list?.items;
@@ -319,7 +319,7 @@ export function Uploads() {
 
   const refusal = list?.refusal && limitProblemOf(list.refusal);
   const refused = outgoing.filter(({ state }) => state === "refused");
-  const waits = sending > 0 || reading.length > 0;
+  const waits = sending === 0 && reading.length > 0;
 
   return (
     <Stack gap="lg" maw={800}>
@@ -373,28 +373,35 @@ export function Uploads() {
             </Stack>
           </Card>
 
+          {sending > 0 && (
+            <Card withBorder radius="lg" padding="md">
+              <Text fw={600}>{tr("company.uploads.sending", { sent, total: sent + sending })}</Text>
+              <Progress
+                value={(sent / (sent + sending)) * 100}
+                my="xs"
+                aria-label={tr("company.uploads.progress")}
+              />
+              <Text size="sm">{tr("company.uploads.stay")}</Text>
+            </Card>
+          )}
+
+          {/* Always there, or a screen reader would not tell what comes into it */}
           <div role="status" className={waits ? undefined : "sr-only"}>
             {waits && (
-              <Group gap="sm" wrap="nowrap">
-                <Loader size="sm" className="shrink-0" />
-                <div>
-                  <Text size="sm">
-                    {sending > 0
-                      ? tr("company.uploads.sending", { count: sending })
-                      : tr(notice === undefined ? "company.uploads.reading" : "company.uploads.busy")}
-                  </Text>
-                  {sending === 0 && notice !== undefined && (
-                    <Text size="sm">
-                      {notice === 0
-                        ? tr("resumeEditor.pdfUnderMinute")
-                        : tr("resumeEditor.pdfMinutes", { minutes: notice })}
-                    </Text>
-                  )}
-                  <Text size="sm" c="dimmed">
-                    {tr(sending > 0 ? "company.uploads.stay" : "company.uploads.canLeave")}
-                  </Text>
-                </div>
-              </Group>
+              <Alert
+                color="green"
+                icon={sent > 0 ? <Check size={16} /> : <Loader size={16} color="green" />}
+                title={sent > 0 ? tr("company.uploads.sent", { count: sent }) : undefined}
+              >
+                <Text size="sm">{tr("company.uploads.canLeave")}</Text>
+                <Text size="sm" mt={4}>
+                  {tr(notice === undefined ? "company.uploads.reading" : "company.uploads.busy")}{" "}
+                  {notice !== undefined &&
+                    (notice === 0
+                      ? tr("resumeEditor.pdfUnderMinute")
+                      : tr("resumeEditor.pdfMinutes", { minutes: notice }))}
+                </Text>
+              </Alert>
             )}
           </div>
 

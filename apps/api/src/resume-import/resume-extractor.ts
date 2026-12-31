@@ -14,6 +14,16 @@ export class ResumeFileError extends Error {
   }
 }
 
+/** The model cannot answer now, whatever the file: too many requests, or it is down. */
+export class ModelBusyError extends Error {
+  constructor(
+    readonly retryAfterMs: number,
+    options?: ErrorOptions,
+  ) {
+    super('The language model is busy', options);
+  }
+}
+
 /**
  * Reads a resume file into a JSON Resume document. Abstract, so the provider
  * of the model can be replaced.
@@ -24,8 +34,9 @@ export abstract class ResumeExtractor {
 
   /**
    * The document as written in a PDF or DOCX file: its values may break the rules of
-   * `JsonResumeDto`. Throws `ResumeFileError` when the file is to blame and
-   * `UnpaidModelError` when the model is not paid for.
+   * `JsonResumeDto`. Throws `ResumeFileError` when the file is to blame,
+   * `UnpaidModelError` when the model is not paid for and `ModelBusyError` when
+   * it is to be asked later.
    */
   abstract read(file: Buffer): Promise<Record<string, unknown>>;
 }

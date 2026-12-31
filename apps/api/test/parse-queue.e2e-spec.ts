@@ -13,10 +13,12 @@ import {
   ATTEMPTS_MAX,
   ParseQueue,
   CONCURRENT_READS,
+  OWNER_READS,
   RESULT_KEPT_MS,
 } from '../src/resume-import/parse-queue';
 import { ParseWorker } from '../src/resume-import/parse-worker';
 import {
+  ModelBusyError,
   ResumeExtractor,
   ResumeFileError,
 } from '../src/resume-import/resume-extractor';
@@ -123,8 +125,13 @@ describe('the queue of resume files (e2e)', () => {
   it('takes 20 files at once and two containers read each of them once', async () => {
     let reading = 0;
     let most = 0;
+    // Nothing is read to the end before both containers are at work, however slow the machine
+    let bothWork = () => {};
+    const atWork = new Promise<void>((resolve) => (bothWork = resolve));
     extractor.read.mockImplementation(async () => {
       most = Math.max(most, ++reading);
+      if (reading > CONCURRENT_READS) bothWork();
+      await atWork;
       await new Promise((resolve) => setTimeout(resolve, 50));
       reading -= 1;
       return { basics: { name: 'Jane' } };
@@ -134,11 +141,14 @@ describe('the queue of resume files (e2e)', () => {
     const answers = await Promise.all(people.map((person) => person.upload()));
     expect(answers.map(({ status }) => status)).toEqual(Array(20).fill(202));
     const waits = await Promise.all(people.map((person) => person.status()));
-    // Three at a time, 20 seconds each
+    // `CONCURRENT_READS` at a time, 20 seconds each
     expect(
       waits.map(({ job }) => job?.secondsLeft).sort((a, b) => a! - b!),
     ).toEqual(
-      Array.from({ length: 20 }, (_, i) => 20 * (Math.floor(i / 3) + 1)),
+      Array.from(
+        { length: 20 },
+        (_, i) => 20 * (Math.floor(i / CONCURRENT_READS) + 1),
+      ),
     );
 
     await createApp();
@@ -225,6 +235,24 @@ describe('the queue of resume files (e2e)', () => {
     });
   });
 
+  it('loses no attempt while the model is busy', async () => {
+    extractor.read.mockRejectedValue(new ModelBusyError(5_000));
+    const person = as(newUser());
+    await person.upload().expect(202);
+    const worker = apps[0].get(ParseWorker);
+
+    for (let i = 0; i <= ATTEMPTS_MAX; i += 1) {
+      await expect(worker.runNext()).resolves.toBe(true);
+      await expect(worker.runNext()).resolves.toBe(false);
+      await prisma.job.updateMany({ data: { lockedUntil: PAST } });
+    }
+    expect((await person.status()).job?.status).toBe('QUEUED');
+
+    extractor.read.mockResolvedValue({ basics: { name: 'Jane' } });
+    await worker.runNext();
+    expect((await person.status()).job?.status).toBe('DONE');
+  });
+
   describe('taking turns', () => {
     /** Files that wait, of a company when it is named. */
     const wait = async (owner: string, files: number, company = false) => {
@@ -253,16 +281,14 @@ describe('the queue of resume files (e2e)', () => {
     const nameOf = async (run: Awaited<ReturnType<typeof queue.claim>>) =>
       (await prisma.job.findUniqueOrThrow({ where: { id: run!.id } })).fileName;
 
-    it('reads no more than two files of a company at once, whatever waits', async () => {
+    it('reads no more than `OWNER_READS` files of a company at once, whatever waits', async () => {
       const company = newUser();
-      await wait(company, 3, true);
+      await wait(company, OWNER_READS + 1, true);
 
-      const taken = await Promise.all([
-        queue.claim(),
-        queue.claim(),
-        queue.claim(),
-      ]);
-      expect(taken.filter(Boolean)).toHaveLength(2);
+      const taken = await Promise.all(
+        Array.from({ length: OWNER_READS + 1 }, () => queue.claim()),
+      );
+      expect(taken.filter(Boolean)).toHaveLength(OWNER_READS);
 
       const person = newUser();
       await wait(person, 1);
@@ -270,7 +296,9 @@ describe('the queue of resume files (e2e)', () => {
       await expect(queue.claim()).resolves.toBeUndefined();
 
       await queue.succeed(taken.find(Boolean)!, {});
-      expect(await nameOf(await queue.claim())).toBe(`${company} 3`);
+      expect(await nameOf(await queue.claim())).toBe(
+        `${company} ${OWNER_READS + 1}`,
+      );
     });
 
     it('serves who was served longest ago, not who came first', async () => {

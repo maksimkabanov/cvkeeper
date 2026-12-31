@@ -54,7 +54,7 @@ Prints and everything a model does wait in one table of Postgres.
   the same job at once, and the job of a crashed one is done again. An answer that comes after the lease is over is dropped.
   A failure is tried once more, then the use is given back.
 - **Fair turns.** Three files are read and three vacancies answered at a time, two letters written and two PDFs printed. One
-  user, or a company with a long list, does not hold up the others. A company has at most two files read at once.
+  user, or a company with a long list, does not hold up the others. A company has at most six files read at once.
 - **Waiting.** The page is told about how long it takes, never a place in the queue.
 - **What is kept.** The uploaded file is deleted once it is read, and the text sent to a model once it has answered. A draft
   and the edits for a vacancy stay for 7 days, a letter for 30, a PDF for up to 7. None of it gets into the backups.
