@@ -1463,7 +1463,13 @@
       "choose": "Elegir para una oferta: {name}",
       "toOffer": "Añadir a una oferta",
       "whichOffer": "¿A qué oferta?",
-      "offerEmpty": "Aún no hay ofertas. Crea la primera."
+      "offerEmpty": "Aún no hay ofertas. Crea la primera.",
+      "levels": "Niveles mínimos",
+      "leastOf": "Nivel mínimo de {skill}",
+      "least": "Mínimo: {level}",
+      "anySkillLevel": "Cualquier nivel",
+      "withoutLevel": "Sin nivel indicado: {count}",
+      "withoutLevelHint": "Cumplen todo lo demás. Indica aquí el nivel y la búsqueda lo tendrá en cuenta."
     },
     "uploads": {
       "title": "Subir currículums",
