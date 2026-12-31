@@ -22,7 +22,6 @@ import { profileTeaser } from "../profile-data/model/summary";
 import { useJsonTools } from "../profile-json/use-json-tools";
 import type { ProfileDataSummary } from "../profile-data/model/types";
 import { SharedMark } from "../resume-links/components/shared-mark";
-import { useWaitingResults } from "../waiting-results/waiting-results-context";
 
 /** Tapped often on a phone. */
 const TOUCH = "pointer-coarse:h-10";
@@ -67,8 +66,6 @@ export function ProfileCard({
   const { tr, locale } = useProfileT();
   const jsonTools = useJsonTools();
   const teaser = profileTeaser(profile);
-  const { results } = useWaitingResults();
-  const editsReady = results?.tailorings.some(({ status, profile: { id } }) => status === "DONE" && id === profile.id);
   const visible = profile.visibility === "SHARED_WITH_EMPLOYEE";
   const proposes = profile.employeeAccess === "EDIT";
   const updated = new Intl.DateTimeFormat(locale, {
@@ -174,7 +171,7 @@ export function ProfileCard({
       </Text>
       <Group justify="space-between" gap="sm" mt="auto" pt="sm">
         <div className="min-w-0">
-          {onTailor && editsReady && (
+          {onTailor && profile.editsReady && (
             <Anchor component={Link} to={`/profiles/${profile.id}/tailor`} size="sm" fw={600} className="block pointer-coarse:py-2">
               {tr("waitingResults.mark")}
             </Anchor>

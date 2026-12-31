@@ -225,6 +225,8 @@ function createInMemoryPrisma() {
       }
       const { sql } = query;
       const rest = [...query.values];
+      // Whose requests for edits the cards tell about, named before the scope
+      if (sql.includes('"editsReady"')) rest.shift();
       const createdById = rest.shift() as string;
       const take = rest.pop() as number;
       const chosen = sql.includes('ANY(') ? (rest.shift() as string[]) : null;

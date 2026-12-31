@@ -7,6 +7,7 @@ export const testEmployee = (fullName: string, rest: Partial<Employee> = {}): Em
   email: null,
   createdAt: "2026-01-01T00:00:00.000Z",
   profiles: 0,
+  tailored: 0,
   hasAccount: false,
   manages: false,
   status: "none",

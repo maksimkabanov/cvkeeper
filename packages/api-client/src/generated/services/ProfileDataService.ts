@@ -403,6 +403,10 @@ export class ProfileDataService {
              */
             isShared: boolean;
             /**
+             * Edits for a vacancy the user asked for are ready, and the user has not seen them
+             */
+            editsReady: boolean;
+            /**
              * basics.name
              */
             name: string | null;

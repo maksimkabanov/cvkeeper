@@ -37,6 +37,11 @@ describe("ProfileCard", () => {
     expect(card({ profile: { ...profile, isShared } }).includes(`aria-label="${en.share.mark}"`)).toBe(isShared);
   });
 
+  it.each([true, false])("leads to edits that are ready: %s", (editsReady) => {
+    const text = card({ profile: { ...profile, editsReady }, onTailor: () => {} });
+    expect(text.includes(en.waitingResults.mark)).toBe(editsReady);
+  });
+
   const pdf = { onDownload: () => {}, loading: false, disabled: false };
   it.each([
     ["to who has the editor", { pdf }, en.resumeEditor.downloadPdf],

@@ -108,18 +108,20 @@ export class ProfileDraftsService {
   async list(userId: string, query: PageQueryDto): Promise<DraftListDto> {
     const { limit, take, after } = pageArgs(query);
     const membership = await membershipOf(this.prisma, userId);
-    const rows = membership
-      ? await this.prisma.profileDraft.findMany({
-          where: {
-            AND: [visibleDrafts(userId, membership), afterCursor(after)],
-          },
-          orderBy: LIST_ORDER,
-          take,
-          select: SUMMARY,
-        })
-      : [];
+    const where = membership && visibleDrafts(userId, membership);
+    const [rows, total] = where
+      ? await Promise.all([
+          this.prisma.profileDraft.findMany({
+            where: { AND: [where, afterCursor(after)] },
+            orderBy: LIST_ORDER,
+            take,
+            select: SUMMARY,
+          }),
+          this.prisma.profileDraft.count({ where }),
+        ])
+      : [[], 0];
     const { items, nextCursor } = toPage(rows, limit);
-    return { items: items.map(shown), nextCursor, limit: DRAFTS_MAX };
+    return { items: items.map(shown), nextCursor, total, limit: DRAFTS_MAX };
   }
 
   async find(id: string, userId: string): Promise<DraftDto> {

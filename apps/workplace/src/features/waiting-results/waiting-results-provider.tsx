@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useMemo, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, type ReactNode } from "react";
 import { queryOptions, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocation } from "react-router";
 import { WaitingResultsService } from "@repo/api-client";
+import { markProfile } from "../profile-data/mark-profile";
 import { fetchAnew, putQueryData } from "../queries/query-changes";
 import { isActive } from "../waiting/use-wait-notice";
 import type { Results } from "./model/results";
@@ -36,6 +37,17 @@ export function WaitingResultsProvider({ children }: { children: ReactNode }) {
     await fetchAnew(client, resultsQuery).catch(() => undefined);
   }, [client]);
   useEffect(() => void refetch(), [refetch, pathname]);
+
+  /** The requests for edits that went on in the last answer. */
+  const going = useRef(new Set<string>());
+  useEffect(() => {
+    if (!results) return;
+    for (const { id, status, profile } of results.tailorings) {
+      // The list of profiles may have been loaded before
+      if (status === "DONE" && going.current.has(id)) markProfile(client, profile.id, { editsReady: true });
+    }
+    going.current = new Set(results.tailorings.filter(isActive).map(({ id }) => id));
+  }, [client, results]);
 
   const see = useCallback(
     (ids: string[]) => {

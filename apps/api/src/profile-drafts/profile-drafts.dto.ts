@@ -129,6 +129,9 @@ export class DraftListDto {
   })
   nextCursor: string | null;
 
+  @ApiProperty({ description: 'How many there are on all pages' })
+  total: number;
+
   @ApiProperty({ description: 'How many an employee may have at a time' })
   limit: number;
 }

@@ -1,8 +1,9 @@
 import { useMemo } from "react";
-import { type InfiniteData, type QueryClient, type QueryKey, skipToken, useQuery, useQueryClient } from "@tanstack/react-query";
+import { type InfiniteData, type QueryKey, skipToken, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ResumeLinksService } from "@repo/api-client";
+import { changeLists } from "../lists/change-lists";
 import { type Page, useInfiniteList } from "../lists/infinite-list";
-import type { ProfileDataSummary } from "../profile-data/model/types";
+import { markProfile } from "../profile-data/mark-profile";
 import { putQueryData } from "../queries/query-changes";
 import type { ResumeLink } from "./api";
 
@@ -40,19 +41,6 @@ export const useFoundLinks = (query: string) => useLinks([...FOUND, query], { qu
 /** The links of one profile. */
 export const useLinksOf = (profileId: string) => useLinks([...OF_PROFILES, profileId], { profileId });
 
-/** Changes the items of the paged lists under `prefix` that are loaded. */
-function changeLists<T>(client: QueryClient, prefix: QueryKey, change: (items: T[]) => T[]) {
-  for (const { queryKey, state } of client.getQueryCache().findAll({ queryKey: prefix })) {
-    // Under the key of the profiles there are other answers too
-    if (!(state.data as InfiniteData<Page<T>> | undefined)?.pages) continue;
-    putQueryData<InfiniteData<Page<T>>>(
-      client,
-      queryKey,
-      (known) => known && { ...known, pages: known.pages.map((page) => ({ ...page, items: change(page.items) })) },
-    );
-  }
-}
-
 /** Shows a change of a link the user made wherever links are shown. */
 export function useLinkChanges() {
   const client = useQueryClient();
@@ -74,17 +62,7 @@ export function useLinkChanges() {
       /** Links were made or closed on the server, so what is shown is asked for again. */
       reload: () => void client.invalidateQueries({ queryKey: ["links"] }),
       /** The cards of the profile in loaded lists say whether it has links. */
-      mark: (profileId: string, isShared: boolean) => {
-        const isStale = (item: ProfileDataSummary) => item.id === profileId && item.isShared !== isShared;
-        for (const { queryKey, state } of client.getQueryCache().findAll({ queryKey: ["profiles"] })) {
-          const pages = (state.data as InfiniteData<Page<ProfileDataSummary>> | undefined)?.pages;
-          // A change drops a page on its way, so only where there is something to change
-          if (!pages?.some(({ items }) => items.some(isStale))) continue;
-          changeLists<ProfileDataSummary>(client, queryKey, (items) =>
-            items.map((item) => (isStale(item) ? { ...item, isShared } : item)),
-          );
-        }
-      },
+      mark: (profileId: string, isShared: boolean) => markProfile(client, profileId, { isShared }),
     };
   }, [client]);
 }

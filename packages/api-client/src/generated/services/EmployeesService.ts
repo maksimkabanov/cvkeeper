@@ -29,6 +29,10 @@ export class EmployeesService {
              */
             profiles: number;
             /**
+             * How often they have tailored at the cost of the company in their running period
+             */
+            tailored: number;
+            /**
              * Whether the company made an account for them
              */
             hasAccount: boolean;
@@ -115,6 +119,10 @@ export class EmployeesService {
          */
         profiles: number;
         /**
+         * How often they have tailored at the cost of the company in their running period
+         */
+        tailored: number;
+        /**
          * Whether the company made an account for them
          */
         hasAccount: boolean;
@@ -175,16 +183,6 @@ export class EmployeesService {
             days: number;
             used: number;
         };
-        /**
-         * Who has used it in their running period, and how often
-         */
-        employees: Array<{
-            /**
-             * The employee
-             */
-            id: string;
-            used: number;
-        }>;
     }> {
         return __request({
             method: 'GET',
@@ -228,16 +226,6 @@ export class EmployeesService {
             days: number;
             used: number;
         };
-        /**
-         * Who has used it in their running period, and how often
-         */
-        employees: Array<{
-            /**
-             * The employee
-             */
-            id: string;
-            used: number;
-        }>;
     }> {
         return __request({
             method: 'PUT',
@@ -319,6 +307,10 @@ export class EmployeesService {
              * How many profiles the company has of them
              */
             profiles: number;
+            /**
+             * How often they have tailored at the cost of the company in their running period
+             */
+            tailored: number;
             /**
              * Whether the company made an account for them
              */
@@ -486,6 +478,10 @@ export class EmployeesService {
          */
         profiles: number;
         /**
+         * How often they have tailored at the cost of the company in their running period
+         */
+        tailored: number;
+        /**
          * Whether the company made an account for them
          */
         hasAccount: boolean;
@@ -550,6 +546,10 @@ export class EmployeesService {
          * How many profiles the company has of them
          */
         profiles: number;
+        /**
+         * How often they have tailored at the cost of the company in their running period
+         */
+        tailored: number;
         /**
          * Whether the company made an account for them
          */

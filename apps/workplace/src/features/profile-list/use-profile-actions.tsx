@@ -87,6 +87,7 @@ export function useProfileActions({
                   ...renamed,
                   hasRevision: item.hasRevision && item.employee?.id === renamed.employee?.id,
                   isShared: item.isShared,
+                  editsReady: item.editsReady,
                 }
               : item,
           )

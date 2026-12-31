@@ -24,6 +24,7 @@ export function summaryOf(record: ProfileData): ProfileDataSummary {
     employeeAccess: record.employeeAccess,
     hasRevision: false,
     isShared: false,
+    editsReady: false,
     name: content.basics?.name ?? null,
     label: content.basics?.label ?? null,
     imageUrl: content.basics?.image ?? null,

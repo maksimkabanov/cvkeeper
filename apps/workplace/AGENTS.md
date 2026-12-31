@@ -70,7 +70,9 @@ holds only what is easy to break without noticing; how a feature works is in the
   What is asked while the user types passes the `signal` of the query on: every method of the API client takes one last. Their items are summaries: load the whole record by id where
   it is needed, and after a change update the shown items with `update` instead of loading the list again.
 - A record is chosen in a dropdown with `PagedSelect` (`features/lists`), which asks the server for pages and lets it search.
-  Nothing new may count on having a whole list: names, counts and matches of records come from the api.
+  Nothing new may count on having a whole list: names, counts and matches of records come from the api. A mark on a card
+  is a field of its record (`isShared`, `editsReady`), never looked up in another list, and what it opens is asked for
+  then. What changes while the list is open is shown with `markProfile`.
 
 - Ordinary users must not notice that admin pages exist, and nothing they download may name an address or a text of them.
   All of it is in lazy chunks only an admin downloads (`useAuth().isAdmin`): the switch in the shell

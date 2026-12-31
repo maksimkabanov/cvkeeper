@@ -566,7 +566,6 @@ export function EmployeeList() {
                   }
                   employee={employee}
                   owns={owns}
-                  tailored={tailoring?.employees.find(({ id }) => id === employee.id)?.used}
                   accountActions={accountActions(employee)}
                   onNewProfile={() => void startProfile(employee)}
                   onEdit={() => openForm(employee)}
@@ -640,7 +639,6 @@ function EmployeeRow({
   employee,
   selection,
   owns,
-  tailored,
   accountActions: { onInvite, onCancelInvitation, onStop, onManager },
   onNewProfile,
   onEdit,
@@ -651,15 +649,13 @@ function EmployeeRow({
   selection?: { checked: boolean; disabled: boolean; onChange: (checked: boolean) => void };
   /** Only the owner makes, stops and deletes accounts. */
   owns: boolean;
-  /** How often they have tailored at the cost of the company in their running period. */
-  tailored: number | undefined;
   accountActions: AccountActions;
   onNewProfile: () => void;
   onEdit: () => void;
   onDelete: () => void;
 }) {
   const { tr, locale } = useProfileT();
-  const { fullName, email, profiles, manages, status, invitedUntil } = employee;
+  const { fullName, email, profiles, tailored, manages, status, invitedUntil } = employee;
   const until = invitedUntil && new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(new Date(invitedUntil));
   // On wide screens the status stands beside the name, on phones below everything
   const person = (
@@ -680,7 +676,7 @@ function EmployeeRow({
       <Text component="span" display="block" size="sm" c="dimmed" className="w-full wrap-anywhere">
         {[
           tr("company.employees.profiles", { count: profiles }),
-          tailored && tr("company.employeeTailoring.count", { count: tailored }),
+          tailored > 0 && tr("company.employeeTailoring.count", { count: tailored }),
           email,
         ]
           .filter(Boolean)
