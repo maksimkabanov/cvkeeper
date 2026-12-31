@@ -1482,7 +1482,23 @@
       "failed": "No se pudo comparar a las personas",
       "noLevel": "Nivel sin indicar",
       "proposed": "Propone: {level}",
-      "notNamed": "No está en los perfiles"
+      "notNamed": "No está en los perfiles",
+      "export": "Descargar para Excel",
+      "file": {
+        "table": "Comparación",
+        "details": "Detalles",
+        "skill": "Tecnología",
+        "levelNumber": "Nivel, de 1 a 5",
+        "level": "Nivel",
+        "confirmed": "Aprobado",
+        "proposedLevel": "Nivel propuesto",
+        "named": "En los perfiles",
+        "years": "Años",
+        "lastUsed": "Último uso",
+        "current": "En uso ahora",
+        "yes": "sí",
+        "no": "no"
+      }
     },
     "uploads": {
       "title": "Subir currículums",

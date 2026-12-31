@@ -2,8 +2,8 @@ import { Text, UnstyledButton } from "@mantine/core";
 import { cn } from "@repo/ui/lib/utils";
 import { useProfileT } from "../../profile-data/i18n";
 import { LevelDots } from "../../skills/level-dots";
-import { dateOf, lengthOf } from "../people/search";
 import type { ComparedPerson, ComparedSkill, Comparison } from "./comparison";
+import { textsOf } from "./comparison-texts";
 
 /** People in rows, technologies in columns. It scrolls sideways, and the names stay in sight. */
 export function ComparisonTable({
@@ -69,30 +69,20 @@ export function ComparisonTable({
   );
 }
 
-function Cell({ skill: { level, proposedLevel, named, months, current, lastUsed } }: { skill: ComparedSkill }) {
-  const { tr, locale } = useProfileT();
-  const last = current ? tr("company.search.now") : lastUsed && dateOf(lastUsed, locale);
+function Cell({ skill }: { skill: ComparedSkill }) {
+  const { level, proposed, time, last } = textsOf(skill, useProfileT());
   return (
     <>
-      {level ? (
-        <span className="flex items-center gap-1.5 font-medium">
-          <LevelDots level={level} />
-          {tr(`skills.levels.${level}`)}
+      {level && (
+        <span className={cn("flex items-center gap-1.5", skill.level && "font-medium")}>
+          {skill.level && <LevelDots level={skill.level} />}
+          {level}
         </span>
-      ) : (
-        // Nobody has set one: that is no low level. Of what no profile names it goes without saying
-        (named || proposedLevel) && <Text size="sm">{tr("company.compare.noLevel")}</Text>
       )}
-      {proposedLevel && (
-        <Text size="sm">{tr("company.compare.proposed", { level: tr(`skills.levels.${proposedLevel}`) })}</Text>
-      )}
+      {proposed && <Text size="sm">{proposed}</Text>}
       <Text size="sm" c="dimmed">
-        {!named
-          ? tr("company.compare.notNamed")
-          : months > 0
-            ? lengthOf(months, locale)
-            : tr("company.search.noDates")}
-        {named && months > 0 && last && (
+        {time}
+        {last && (
           <>
             {" "}
             <span className="whitespace-nowrap">· {last}</span>

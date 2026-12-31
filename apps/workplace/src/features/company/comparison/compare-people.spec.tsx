@@ -3,14 +3,17 @@ import { MantineProvider } from "@mantine/core";
 import { I18nProvider } from "@repo/i18n";
 import { EmployeeSkillsService, PeopleService } from "@repo/api-client";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { strFromU8, unzipSync } from "fflate";
 import { MemoryRouter, useLocation } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import en from "../../../locales/en.json";
+import { FileContext } from "../../downloads/save-file-context";
 import { QueryProvider } from "../../queries/query-provider";
 import { ComparePeople } from "./compare-people";
 import type { ComparedSkill } from "./comparison";
 
 const compare = vi.spyOn(PeopleService, "peopleControllerCompare");
+const saveFile = vi.fn();
 const nothing: ComparedSkill = {
   level: null,
   proposedLevel: null,
@@ -48,7 +51,9 @@ const show = (address: string) =>
       <I18nProvider initialDictionary={en} loadDictionary={async () => en} initialLocale="en">
         <QueryProvider>
           <MemoryRouter initialEntries={[`/employees/compare${address}`]}>
-            <ComparePeople />
+            <FileContext.Provider value={{ saveFile }}>
+              <ComparePeople />
+            </FileContext.Provider>
             <Address />
           </MemoryRouter>
         </QueryProvider>
@@ -100,6 +105,30 @@ describe("ComparePeople", () => {
     expect(compare).toHaveBeenCalledTimes(1);
     fireEvent.click(within(screen.getByRole("dialog")).getAllByRole("button")[0]!);
     await waitFor(() => expect(compare).toHaveBeenCalledTimes(2));
+  });
+
+  it("gives what is on the screen as an Excel file", async () => {
+    show("?people=a,b");
+    fireEvent.click(await screen.findByRole("button", { name: en.company.compare.export }));
+    const { name, blob } = saveFile.mock.calls[0]![0] as { name: string; blob: Blob };
+    expect(name).toBe("Compare people.xlsx");
+    const files = unzipSync(new Uint8Array(await blob.arrayBuffer()));
+    const rowsOf = (sheet: number) =>
+      [
+        ...new DOMParser()
+          .parseFromString(strFromU8(files[`xl/worksheets/sheet${sheet}.xml`]!), "text/xml")
+          .querySelectorAll("row"),
+      ].map((row) => [...row.children].map((cell) => cell.textContent));
+    expect(rowsOf(1)).toEqual([
+      ["Employee", "Go"],
+      ["Person a", "Advanced\n1 year 2 months · Mar 2022"],
+      ["Person b", "Level not set\nProposes: Elementary\n3 months · now"],
+    ]);
+    // Empty cells are left out
+    expect(rowsOf(2).slice(1)).toEqual([
+      ["Person a", "Go", "4", "Advanced", "yes", "yes", "1.2", "2022-03", "no"],
+      ["Person b", "Go", "no", "2", "yes", "0.3", "yes"],
+    ]);
   });
 
   it("asks nothing without people", async () => {

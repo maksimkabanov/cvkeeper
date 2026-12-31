@@ -1,23 +1,27 @@
 import { useMemo, useState } from "react";
 import { keepPreviousData, skipToken, useQuery } from "@tanstack/react-query";
 import { Button, Stack, TagsInput, Text, Title } from "@mantine/core";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, FileSpreadsheet } from "lucide-react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router";
 import { PeopleService } from "@repo/api-client";
 import { LoadFailed } from "../../../components/load-failed";
 import { PageLoader } from "../../../components/page-loader";
+import { xlsx } from "../../downloads/model/xlsx";
+import { useSaveFile } from "../../downloads/save-file-context";
 import { usePageTitle } from "../../page-title/use-page-title";
 import { useProfileT } from "../../profile-data/i18n";
 import { isSkill, SKILL_MAX_LENGTH } from "../people/search";
 import { SkillLevelsWindow } from "../skill-levels/skill-levels-window";
 import { type Compared, COMPARED_SKILLS_MAX, type ComparedPerson, isFromSearch, readCompared, writeCompared } from "./comparison";
+import { comparisonSheets } from "./comparison-file";
 import { ComparisonTable } from "./comparison-table";
 
 const BACK = { variant: "subtle", leftSection: <ArrowLeft size={16} />, className: "-ml-3 self-start" };
 
 /** Employees side by side by their technologies. Who and what is compared stands in the address. */
 export function ComparePeople() {
-  const { tr } = useProfileT();
+  const { tr, locale } = useProfileT();
+  const { saveFile } = useSaveFile();
   usePageTitle(tr("company.compare.heading"));
   const [params, setParams] = useSearchParams();
   const { state } = useLocation();
@@ -86,7 +90,24 @@ export function ComparePeople() {
           ) : data.skills.length === 0 ? (
             <Text role="status">{tr("company.compare.noSkills")}</Text>
           ) : (
-            <ComparisonTable comparison={data} busy={isPlaceholderData} onPerson={setRated} />
+            <>
+              <Button
+                variant="default"
+                leftSection={<FileSpreadsheet size={16} />}
+                className="self-start"
+                // What is in the file is what is on the screen
+                disabled={isPlaceholderData}
+                onClick={() =>
+                  saveFile({
+                    name: `${tr("company.compare.heading")}.xlsx`,
+                    blob: xlsx(comparisonSheets(data, { tr, locale })),
+                  })
+                }
+              >
+                {tr("company.compare.export")}
+              </Button>
+              <ComparisonTable comparison={data} busy={isPlaceholderData} onPerson={setRated} />
+            </>
           )}
         </>
       )}

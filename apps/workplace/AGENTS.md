@@ -337,6 +337,8 @@ holds only what is easy to break without noticing; how a feature works is in the
   batch, so its limits and queue hold for each. The page must stay open, which it asks for.
 - Give files to the user only with `useSaveFile` (`features/downloads`): browsers inside apps, such as the one of LinkedIn,
   ignore a `blob:` download without an error, so there it opens a window with the share menu or the address of the PDF.
+- An Excel file is made by `xlsx` (`features/downloads/model`), which writes every text as a text. Never write a formula there: names and
+  skills come from users.
 - On narrow screens the print dialog starts with the pages. The template and settings are behind `LookButton`, always in
   sight at the bottom, and open in `LookDrawer` over the lower half: put nothing more above the pages. The page editor
   uses the same drawer.

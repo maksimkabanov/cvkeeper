@@ -6,6 +6,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { afterEach, expect, it, vi } from "vitest";
 import en from "../../../locales/en.json";
+import { FileContext } from "../../downloads/save-file-context";
 import { QueryProvider } from "../../queries/query-provider";
 import { ComparePeople } from "../comparison/compare-people";
 import { PeopleSearch } from "./people-search";
@@ -34,7 +35,14 @@ it("compares those who have an employee, and brings back everybody chosen", asyn
           <MemoryRouter initialEntries={["/employees/search?skill=Go"]}>
             <Routes>
               <Route path="/employees/search" element={<PeopleSearch />} />
-              <Route path="/employees/compare" element={<ComparePeople />} />
+              <Route
+                path="/employees/compare"
+                element={
+                  <FileContext.Provider value={{ saveFile: vi.fn() }}>
+                    <ComparePeople />
+                  </FileContext.Provider>
+                }
+              />
             </Routes>
           </MemoryRouter>
         </QueryProvider>
