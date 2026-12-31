@@ -24,7 +24,8 @@ export function PeopleSearch() {
   const { found, failed, busy, again } = usePeople(asked);
   /** The profiles of those chosen for an offer. Another search adds to them. */
   const [chosen, setChosen] = useState<string[]>([]);
-  const shown = found?.items.filter((person) => isChosen(person, chosen)).length ?? 0;
+  const everybody = found ? [...found.items, ...found.withoutLevel] : [];
+  const shown = everybody.filter((person) => isChosen(person, chosen)).length;
 
   return (
     <Stack gap="lg" maw={800}>
@@ -57,13 +58,26 @@ export function PeopleSearch() {
       )}
       <Text role="status" className={found ? undefined : "sr-only"}>
         {found &&
-          (found.total === 0
+          (everybody.length === 0
             ? tr("company.search.nobody")
             : found.total > found.items.length
               ? tr("company.search.foundMany", { count: found.total, shown: found.items.length })
               : tr("company.search.found", { count: found.total }))}
       </Text>
       {found && found.items.length > 0 && <FoundPeople people={found.items} chosen={chosen} onChange={setChosen} />}
+      {found && found.withoutLevel.length > 0 && (
+        <Stack component="section" gap="sm">
+          <div>
+            <Title order={2} size="h4">
+              {tr("company.search.withoutLevel", { count: found.withoutLevelTotal })}
+            </Title>
+            <Text size="sm" c="dimmed">
+              {tr("company.search.withoutLevelHint")}
+            </Text>
+          </div>
+          <FoundPeople people={found.withoutLevel} chosen={chosen} onChange={setChosen} />
+        </Stack>
+      )}
       {chosen.length > 0 && (
         <ChosenPeople
           profileDataIds={chosen}

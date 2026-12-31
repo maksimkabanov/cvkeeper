@@ -21,6 +21,7 @@ const show = (address = "") => {
   return onSearch;
 };
 const field = (label: string) => screen.getByLabelText<HTMLInputElement>(label);
+const least = (skill: string) => screen.getByRole<HTMLInputElement>("combobox", { name: `Least level of ${skill}` });
 const submit = () => fireEvent.submit(document.querySelector("form")!);
 const more = () => document.querySelector("[aria-expanded][aria-controls]")!;
 
@@ -35,6 +36,16 @@ describe("SearchForm", () => {
     submit();
     await waitFor(() => expect(onSearch).toHaveBeenCalled());
     expect(onSearch.mock.calls[0]![0].toString()).toBe(address);
+  });
+
+  it("asks for the level of a skill, and drops it with the skill", async () => {
+    const onSearch = show("skill=Node.js&skill=Go&least=4%3ANode.js&least=2%3AGo");
+    expect(least("Node.js").value).toBe("At least: Advanced");
+    fireEvent.change(field(texts.skills), { target: { value: "Node.js, Rust" } });
+    expect(least("Rust").value).toBe("");
+    submit();
+    await waitFor(() => expect(onSearch).toHaveBeenCalled());
+    expect(readSearch(onSearch.mock.calls[0]![0])).toMatchObject({ skills: ["Node.js", "Rust"], levels: { "Node.js": 4 } });
   });
 
   it("opens the other conditions when one is asked for, and counts them when they are hidden", () => {

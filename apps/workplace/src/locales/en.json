@@ -1463,7 +1463,13 @@
       "choose": "Choose for an offer: {name}",
       "toOffer": "Add to an offer",
       "whichOffer": "Which offer?",
-      "offerEmpty": "There are no offers yet. Make the first one."
+      "offerEmpty": "There are no offers yet. Make the first one.",
+      "levels": "Least levels",
+      "leastOf": "Least level of {skill}",
+      "least": "At least: {level}",
+      "anySkillLevel": "Any level",
+      "withoutLevel": "Level not set: {count}",
+      "withoutLevelHint": "They fit all the rest. Set a level here, and the search takes it into account."
     },
     "uploads": {
       "title": "Upload resumes",
