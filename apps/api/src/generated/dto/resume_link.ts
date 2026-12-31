@@ -1,5 +1,5 @@
 import { LinkAccess } from '../client';
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class ResumeLink {
   @ApiProperty({ type: String })
@@ -7,6 +7,12 @@ export class ResumeLink {
 
   @ApiProperty({ type: String })
   code: string;
+
+  @ApiPropertyOptional({ type: String })
+  handleName?: string;
+
+  @ApiPropertyOptional({ type: String })
+  name?: string;
 
   @ApiProperty({ type: String })
   profileDataId: string;

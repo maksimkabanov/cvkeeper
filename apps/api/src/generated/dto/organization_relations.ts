@@ -8,6 +8,7 @@ import { ClientName } from './client_name';
 import { Offer } from './offer';
 import { ProfileDraft } from './profile_draft';
 import { Photo } from './photo';
+import { Handle } from './handle';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class OrganizationRelations {
@@ -40,4 +41,7 @@ export class OrganizationRelations {
 
   @ApiProperty({ isArray: true, type: () => Photo })
   photos: Photo[];
+
+  @ApiPropertyOptional({ type: () => Handle })
+  handle?: Handle;
 }

@@ -33,6 +33,14 @@ export type Photo = $Result.DefaultSelection<Prisma.$PhotoPayload>
  */
 export type Organization = $Result.DefaultSelection<Prisma.$OrganizationPayload>
 /**
+ * Model Handle
+ * The name of a user or a company in the addresses of links, see
+ * src/resume-links/handles.ts. It stays when its owner is renamed, so that
+ * links sent out go on working. Once the owner is deleted only a hash is left,
+ * without an owner, so that nobody else gets the name.
+ */
+export type Handle = $Result.DefaultSelection<Prisma.$HandlePayload>
+/**
  * Model OrganizationBrand
  * What a company puts above its resumes, see src/anonymous-resumes.
  * Apart from `Organization`, as the logo is large.
@@ -621,6 +629,16 @@ export class PrismaClient<
     * ```
     */
   get organization(): Prisma.OrganizationDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.handle`: Exposes CRUD operations for the **Handle** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more Handles
+    * const handles = await prisma.handle.findMany()
+    * ```
+    */
+  get handle(): Prisma.HandleDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.organizationBrand`: Exposes CRUD operations for the **OrganizationBrand** model.
@@ -1411,6 +1429,7 @@ export namespace Prisma {
     User: 'User',
     Photo: 'Photo',
     Organization: 'Organization',
+    Handle: 'Handle',
     OrganizationBrand: 'OrganizationBrand',
     ClientName: 'ClientName',
     Employee: 'Employee',
@@ -1460,7 +1479,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "photo" | "organization" | "organizationBrand" | "clientName" | "employee" | "employeeSkill" | "organizationManager" | "userPreferences" | "personSkill" | "experience" | "skillGroup" | "skillInGroup" | "usageCounter" | "siteCount" | "profileData" | "profileRevision" | "profileDraft" | "notification" | "resumeLink" | "offer" | "offerPerson" | "pageTicket" | "job" | "vacancy" | "vacancyProfile" | "account" | "companyInvitation" | "unconfirmedAccounts" | "refreshToken" | "emailCode" | "accountPlan" | "planInvitation" | "planInvitationUse" | "planRequest" | "businessRequest" | "feedback"
+      modelProps: "user" | "photo" | "organization" | "handle" | "organizationBrand" | "clientName" | "employee" | "employeeSkill" | "organizationManager" | "userPreferences" | "personSkill" | "experience" | "skillGroup" | "skillInGroup" | "usageCounter" | "siteCount" | "profileData" | "profileRevision" | "profileDraft" | "notification" | "resumeLink" | "offer" | "offerPerson" | "pageTicket" | "job" | "vacancy" | "vacancyProfile" | "account" | "companyInvitation" | "unconfirmedAccounts" | "refreshToken" | "emailCode" | "accountPlan" | "planInvitation" | "planInvitationUse" | "planRequest" | "businessRequest" | "feedback"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -1683,6 +1702,80 @@ export namespace Prisma {
           count: {
             args: Prisma.OrganizationCountArgs<ExtArgs>
             result: $Utils.Optional<OrganizationCountAggregateOutputType> | number
+          }
+        }
+      }
+      Handle: {
+        payload: Prisma.$HandlePayload<ExtArgs>
+        fields: Prisma.HandleFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.HandleFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$HandlePayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.HandleFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$HandlePayload>
+          }
+          findFirst: {
+            args: Prisma.HandleFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$HandlePayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.HandleFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$HandlePayload>
+          }
+          findMany: {
+            args: Prisma.HandleFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$HandlePayload>[]
+          }
+          create: {
+            args: Prisma.HandleCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$HandlePayload>
+          }
+          createMany: {
+            args: Prisma.HandleCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.HandleCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$HandlePayload>[]
+          }
+          delete: {
+            args: Prisma.HandleDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$HandlePayload>
+          }
+          update: {
+            args: Prisma.HandleUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$HandlePayload>
+          }
+          deleteMany: {
+            args: Prisma.HandleDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.HandleUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.HandleUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$HandlePayload>[]
+          }
+          upsert: {
+            args: Prisma.HandleUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$HandlePayload>
+          }
+          aggregate: {
+            args: Prisma.HandleAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateHandle>
+          }
+          groupBy: {
+            args: Prisma.HandleGroupByArgs<ExtArgs>
+            result: $Utils.Optional<HandleGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.HandleCountArgs<ExtArgs>
+            result: $Utils.Optional<HandleCountAggregateOutputType> | number
           }
         }
       }
@@ -4328,6 +4421,7 @@ export namespace Prisma {
     user?: UserOmit
     photo?: PhotoOmit
     organization?: OrganizationOmit
+    handle?: HandleOmit
     organizationBrand?: OrganizationBrandOmit
     clientName?: ClientNameOmit
     employee?: EmployeeOmit
@@ -4649,6 +4743,37 @@ export namespace Prisma {
    */
   export type OrganizationCountOutputTypeCountPhotosArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: PhotoWhereInput
+  }
+
+
+  /**
+   * Count Type HandleCountOutputType
+   */
+
+  export type HandleCountOutputType = {
+    links: number
+  }
+
+  export type HandleCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    links?: boolean | HandleCountOutputTypeCountLinksArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * HandleCountOutputType without action
+   */
+  export type HandleCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the HandleCountOutputType
+     */
+    select?: HandleCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * HandleCountOutputType without action
+   */
+  export type HandleCountOutputTypeCountLinksArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: ResumeLinkWhereInput
   }
 
 
@@ -5212,6 +5337,7 @@ export namespace Prisma {
     vacancies?: boolean | User$vacanciesArgs<ExtArgs>
     experience?: boolean | User$experienceArgs<ExtArgs>
     photos?: boolean | User$photosArgs<ExtArgs>
+    handle?: boolean | User$handleArgs<ExtArgs>
     _count?: boolean | UserCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["user"]>
 
@@ -5261,6 +5387,7 @@ export namespace Prisma {
     vacancies?: boolean | User$vacanciesArgs<ExtArgs>
     experience?: boolean | User$experienceArgs<ExtArgs>
     photos?: boolean | User$photosArgs<ExtArgs>
+    handle?: boolean | User$handleArgs<ExtArgs>
     _count?: boolean | UserCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type UserIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -5288,6 +5415,7 @@ export namespace Prisma {
       vacancies: Prisma.$VacancyPayload<ExtArgs>[]
       experience: Prisma.$ExperiencePayload<ExtArgs> | null
       photos: Prisma.$PhotoPayload<ExtArgs>[]
+      handle: Prisma.$HandlePayload<ExtArgs> | null
     }
     scalars: $Extensions.GetPayloadResult<{
       /**
@@ -5719,6 +5847,7 @@ export namespace Prisma {
     vacancies<T extends User$vacanciesArgs<ExtArgs> = {}>(args?: Subset<T, User$vacanciesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$VacancyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     experience<T extends User$experienceArgs<ExtArgs> = {}>(args?: Subset<T, User$experienceArgs<ExtArgs>>): Prisma__ExperienceClient<$Result.GetResult<Prisma.$ExperiencePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     photos<T extends User$photosArgs<ExtArgs> = {}>(args?: Subset<T, User$photosArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PhotoPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    handle<T extends User$handleArgs<ExtArgs> = {}>(args?: Subset<T, User$handleArgs<ExtArgs>>): Prisma__HandleClient<$Result.GetResult<Prisma.$HandlePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -6487,6 +6616,25 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: PhotoScalarFieldEnum | PhotoScalarFieldEnum[]
+  }
+
+  /**
+   * User.handle
+   */
+  export type User$handleArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Handle
+     */
+    select?: HandleSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Handle
+     */
+    omit?: HandleOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: HandleInclude<ExtArgs> | null
+    where?: HandleWhereInput
   }
 
   /**
@@ -7880,6 +8028,7 @@ export namespace Prisma {
     offers?: boolean | Organization$offersArgs<ExtArgs>
     drafts?: boolean | Organization$draftsArgs<ExtArgs>
     photos?: boolean | Organization$photosArgs<ExtArgs>
+    handle?: boolean | Organization$handleArgs<ExtArgs>
     _count?: boolean | OrganizationCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["organization"]>
 
@@ -7922,6 +8071,7 @@ export namespace Prisma {
     offers?: boolean | Organization$offersArgs<ExtArgs>
     drafts?: boolean | Organization$draftsArgs<ExtArgs>
     photos?: boolean | Organization$photosArgs<ExtArgs>
+    handle?: boolean | Organization$handleArgs<ExtArgs>
     _count?: boolean | OrganizationCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type OrganizationIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
@@ -7940,6 +8090,7 @@ export namespace Prisma {
       offers: Prisma.$OfferPayload<ExtArgs>[]
       drafts: Prisma.$ProfileDraftPayload<ExtArgs>[]
       photos: Prisma.$PhotoPayload<ExtArgs>[]
+      handle: Prisma.$HandlePayload<ExtArgs> | null
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -8364,6 +8515,7 @@ export namespace Prisma {
     offers<T extends Organization$offersArgs<ExtArgs> = {}>(args?: Subset<T, Organization$offersArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$OfferPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     drafts<T extends Organization$draftsArgs<ExtArgs> = {}>(args?: Subset<T, Organization$draftsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ProfileDraftPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     photos<T extends Organization$photosArgs<ExtArgs> = {}>(args?: Subset<T, Organization$photosArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PhotoPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    handle<T extends Organization$handleArgs<ExtArgs> = {}>(args?: Subset<T, Organization$handleArgs<ExtArgs>>): Prisma__HandleClient<$Result.GetResult<Prisma.$HandlePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -9027,6 +9179,25 @@ export namespace Prisma {
   }
 
   /**
+   * Organization.handle
+   */
+  export type Organization$handleArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Handle
+     */
+    select?: HandleSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Handle
+     */
+    omit?: HandleOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: HandleInclude<ExtArgs> | null
+    where?: HandleWhereInput
+  }
+
+  /**
    * Organization without action
    */
   export type OrganizationDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -9042,6 +9213,1119 @@ export namespace Prisma {
      * Choose, which related nodes to fetch as well
      */
     include?: OrganizationInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model Handle
+   */
+
+  export type AggregateHandle = {
+    _count: HandleCountAggregateOutputType | null
+    _min: HandleMinAggregateOutputType | null
+    _max: HandleMaxAggregateOutputType | null
+  }
+
+  export type HandleMinAggregateOutputType = {
+    name: string | null
+    userId: string | null
+    organizationId: string | null
+  }
+
+  export type HandleMaxAggregateOutputType = {
+    name: string | null
+    userId: string | null
+    organizationId: string | null
+  }
+
+  export type HandleCountAggregateOutputType = {
+    name: number
+    userId: number
+    organizationId: number
+    _all: number
+  }
+
+
+  export type HandleMinAggregateInputType = {
+    name?: true
+    userId?: true
+    organizationId?: true
+  }
+
+  export type HandleMaxAggregateInputType = {
+    name?: true
+    userId?: true
+    organizationId?: true
+  }
+
+  export type HandleCountAggregateInputType = {
+    name?: true
+    userId?: true
+    organizationId?: true
+    _all?: true
+  }
+
+  export type HandleAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which Handle to aggregate.
+     */
+    where?: HandleWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Handles to fetch.
+     */
+    orderBy?: HandleOrderByWithRelationInput | HandleOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: HandleWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Handles from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Handles.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned Handles
+    **/
+    _count?: true | HandleCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: HandleMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: HandleMaxAggregateInputType
+  }
+
+  export type GetHandleAggregateType<T extends HandleAggregateArgs> = {
+        [P in keyof T & keyof AggregateHandle]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateHandle[P]>
+      : GetScalarType<T[P], AggregateHandle[P]>
+  }
+
+
+
+
+  export type HandleGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: HandleWhereInput
+    orderBy?: HandleOrderByWithAggregationInput | HandleOrderByWithAggregationInput[]
+    by: HandleScalarFieldEnum[] | HandleScalarFieldEnum
+    having?: HandleScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: HandleCountAggregateInputType | true
+    _min?: HandleMinAggregateInputType
+    _max?: HandleMaxAggregateInputType
+  }
+
+  export type HandleGroupByOutputType = {
+    name: string
+    userId: string | null
+    organizationId: string | null
+    _count: HandleCountAggregateOutputType | null
+    _min: HandleMinAggregateOutputType | null
+    _max: HandleMaxAggregateOutputType | null
+  }
+
+  type GetHandleGroupByPayload<T extends HandleGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<HandleGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof HandleGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], HandleGroupByOutputType[P]>
+            : GetScalarType<T[P], HandleGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type HandleSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    name?: boolean
+    userId?: boolean
+    organizationId?: boolean
+    user?: boolean | Handle$userArgs<ExtArgs>
+    organization?: boolean | Handle$organizationArgs<ExtArgs>
+    links?: boolean | Handle$linksArgs<ExtArgs>
+    _count?: boolean | HandleCountOutputTypeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["handle"]>
+
+  export type HandleSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    name?: boolean
+    userId?: boolean
+    organizationId?: boolean
+    user?: boolean | Handle$userArgs<ExtArgs>
+    organization?: boolean | Handle$organizationArgs<ExtArgs>
+  }, ExtArgs["result"]["handle"]>
+
+  export type HandleSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    name?: boolean
+    userId?: boolean
+    organizationId?: boolean
+    user?: boolean | Handle$userArgs<ExtArgs>
+    organization?: boolean | Handle$organizationArgs<ExtArgs>
+  }, ExtArgs["result"]["handle"]>
+
+  export type HandleSelectScalar = {
+    name?: boolean
+    userId?: boolean
+    organizationId?: boolean
+  }
+
+  export type HandleOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"name" | "userId" | "organizationId", ExtArgs["result"]["handle"]>
+  export type HandleInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | Handle$userArgs<ExtArgs>
+    organization?: boolean | Handle$organizationArgs<ExtArgs>
+    links?: boolean | Handle$linksArgs<ExtArgs>
+    _count?: boolean | HandleCountOutputTypeDefaultArgs<ExtArgs>
+  }
+  export type HandleIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | Handle$userArgs<ExtArgs>
+    organization?: boolean | Handle$organizationArgs<ExtArgs>
+  }
+  export type HandleIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | Handle$userArgs<ExtArgs>
+    organization?: boolean | Handle$organizationArgs<ExtArgs>
+  }
+
+  export type $HandlePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "Handle"
+    objects: {
+      user: Prisma.$UserPayload<ExtArgs> | null
+      organization: Prisma.$OrganizationPayload<ExtArgs> | null
+      links: Prisma.$ResumeLinkPayload<ExtArgs>[]
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      name: string
+      userId: string | null
+      organizationId: string | null
+    }, ExtArgs["result"]["handle"]>
+    composites: {}
+  }
+
+  type HandleGetPayload<S extends boolean | null | undefined | HandleDefaultArgs> = $Result.GetResult<Prisma.$HandlePayload, S>
+
+  type HandleCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<HandleFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: HandleCountAggregateInputType | true
+    }
+
+  export interface HandleDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['Handle'], meta: { name: 'Handle' } }
+    /**
+     * Find zero or one Handle that matches the filter.
+     * @param {HandleFindUniqueArgs} args - Arguments to find a Handle
+     * @example
+     * // Get one Handle
+     * const handle = await prisma.handle.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends HandleFindUniqueArgs>(args: SelectSubset<T, HandleFindUniqueArgs<ExtArgs>>): Prisma__HandleClient<$Result.GetResult<Prisma.$HandlePayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one Handle that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {HandleFindUniqueOrThrowArgs} args - Arguments to find a Handle
+     * @example
+     * // Get one Handle
+     * const handle = await prisma.handle.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends HandleFindUniqueOrThrowArgs>(args: SelectSubset<T, HandleFindUniqueOrThrowArgs<ExtArgs>>): Prisma__HandleClient<$Result.GetResult<Prisma.$HandlePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first Handle that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {HandleFindFirstArgs} args - Arguments to find a Handle
+     * @example
+     * // Get one Handle
+     * const handle = await prisma.handle.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends HandleFindFirstArgs>(args?: SelectSubset<T, HandleFindFirstArgs<ExtArgs>>): Prisma__HandleClient<$Result.GetResult<Prisma.$HandlePayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first Handle that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {HandleFindFirstOrThrowArgs} args - Arguments to find a Handle
+     * @example
+     * // Get one Handle
+     * const handle = await prisma.handle.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends HandleFindFirstOrThrowArgs>(args?: SelectSubset<T, HandleFindFirstOrThrowArgs<ExtArgs>>): Prisma__HandleClient<$Result.GetResult<Prisma.$HandlePayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more Handles that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {HandleFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all Handles
+     * const handles = await prisma.handle.findMany()
+     * 
+     * // Get first 10 Handles
+     * const handles = await prisma.handle.findMany({ take: 10 })
+     * 
+     * // Only select the `name`
+     * const handleWithNameOnly = await prisma.handle.findMany({ select: { name: true } })
+     * 
+     */
+    findMany<T extends HandleFindManyArgs>(args?: SelectSubset<T, HandleFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$HandlePayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a Handle.
+     * @param {HandleCreateArgs} args - Arguments to create a Handle.
+     * @example
+     * // Create one Handle
+     * const Handle = await prisma.handle.create({
+     *   data: {
+     *     // ... data to create a Handle
+     *   }
+     * })
+     * 
+     */
+    create<T extends HandleCreateArgs>(args: SelectSubset<T, HandleCreateArgs<ExtArgs>>): Prisma__HandleClient<$Result.GetResult<Prisma.$HandlePayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many Handles.
+     * @param {HandleCreateManyArgs} args - Arguments to create many Handles.
+     * @example
+     * // Create many Handles
+     * const handle = await prisma.handle.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends HandleCreateManyArgs>(args?: SelectSubset<T, HandleCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many Handles and returns the data saved in the database.
+     * @param {HandleCreateManyAndReturnArgs} args - Arguments to create many Handles.
+     * @example
+     * // Create many Handles
+     * const handle = await prisma.handle.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many Handles and only return the `name`
+     * const handleWithNameOnly = await prisma.handle.createManyAndReturn({
+     *   select: { name: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends HandleCreateManyAndReturnArgs>(args?: SelectSubset<T, HandleCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$HandlePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a Handle.
+     * @param {HandleDeleteArgs} args - Arguments to delete one Handle.
+     * @example
+     * // Delete one Handle
+     * const Handle = await prisma.handle.delete({
+     *   where: {
+     *     // ... filter to delete one Handle
+     *   }
+     * })
+     * 
+     */
+    delete<T extends HandleDeleteArgs>(args: SelectSubset<T, HandleDeleteArgs<ExtArgs>>): Prisma__HandleClient<$Result.GetResult<Prisma.$HandlePayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one Handle.
+     * @param {HandleUpdateArgs} args - Arguments to update one Handle.
+     * @example
+     * // Update one Handle
+     * const handle = await prisma.handle.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends HandleUpdateArgs>(args: SelectSubset<T, HandleUpdateArgs<ExtArgs>>): Prisma__HandleClient<$Result.GetResult<Prisma.$HandlePayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more Handles.
+     * @param {HandleDeleteManyArgs} args - Arguments to filter Handles to delete.
+     * @example
+     * // Delete a few Handles
+     * const { count } = await prisma.handle.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends HandleDeleteManyArgs>(args?: SelectSubset<T, HandleDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more Handles.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {HandleUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many Handles
+     * const handle = await prisma.handle.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends HandleUpdateManyArgs>(args: SelectSubset<T, HandleUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more Handles and returns the data updated in the database.
+     * @param {HandleUpdateManyAndReturnArgs} args - Arguments to update many Handles.
+     * @example
+     * // Update many Handles
+     * const handle = await prisma.handle.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more Handles and only return the `name`
+     * const handleWithNameOnly = await prisma.handle.updateManyAndReturn({
+     *   select: { name: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends HandleUpdateManyAndReturnArgs>(args: SelectSubset<T, HandleUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$HandlePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one Handle.
+     * @param {HandleUpsertArgs} args - Arguments to update or create a Handle.
+     * @example
+     * // Update or create a Handle
+     * const handle = await prisma.handle.upsert({
+     *   create: {
+     *     // ... data to create a Handle
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the Handle we want to update
+     *   }
+     * })
+     */
+    upsert<T extends HandleUpsertArgs>(args: SelectSubset<T, HandleUpsertArgs<ExtArgs>>): Prisma__HandleClient<$Result.GetResult<Prisma.$HandlePayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of Handles.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {HandleCountArgs} args - Arguments to filter Handles to count.
+     * @example
+     * // Count the number of Handles
+     * const count = await prisma.handle.count({
+     *   where: {
+     *     // ... the filter for the Handles we want to count
+     *   }
+     * })
+    **/
+    count<T extends HandleCountArgs>(
+      args?: Subset<T, HandleCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], HandleCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a Handle.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {HandleAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends HandleAggregateArgs>(args: Subset<T, HandleAggregateArgs>): Prisma.PrismaPromise<GetHandleAggregateType<T>>
+
+    /**
+     * Group by Handle.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {HandleGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends HandleGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: HandleGroupByArgs['orderBy'] }
+        : { orderBy?: HandleGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, HandleGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetHandleGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the Handle model
+   */
+  readonly fields: HandleFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for Handle.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__HandleClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    user<T extends Handle$userArgs<ExtArgs> = {}>(args?: Subset<T, Handle$userArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    organization<T extends Handle$organizationArgs<ExtArgs> = {}>(args?: Subset<T, Handle$organizationArgs<ExtArgs>>): Prisma__OrganizationClient<$Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    links<T extends Handle$linksArgs<ExtArgs> = {}>(args?: Subset<T, Handle$linksArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ResumeLinkPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the Handle model
+   */
+  interface HandleFieldRefs {
+    readonly name: FieldRef<"Handle", 'String'>
+    readonly userId: FieldRef<"Handle", 'String'>
+    readonly organizationId: FieldRef<"Handle", 'String'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * Handle findUnique
+   */
+  export type HandleFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Handle
+     */
+    select?: HandleSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Handle
+     */
+    omit?: HandleOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: HandleInclude<ExtArgs> | null
+    /**
+     * Filter, which Handle to fetch.
+     */
+    where: HandleWhereUniqueInput
+  }
+
+  /**
+   * Handle findUniqueOrThrow
+   */
+  export type HandleFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Handle
+     */
+    select?: HandleSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Handle
+     */
+    omit?: HandleOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: HandleInclude<ExtArgs> | null
+    /**
+     * Filter, which Handle to fetch.
+     */
+    where: HandleWhereUniqueInput
+  }
+
+  /**
+   * Handle findFirst
+   */
+  export type HandleFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Handle
+     */
+    select?: HandleSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Handle
+     */
+    omit?: HandleOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: HandleInclude<ExtArgs> | null
+    /**
+     * Filter, which Handle to fetch.
+     */
+    where?: HandleWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Handles to fetch.
+     */
+    orderBy?: HandleOrderByWithRelationInput | HandleOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for Handles.
+     */
+    cursor?: HandleWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Handles from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Handles.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of Handles.
+     */
+    distinct?: HandleScalarFieldEnum | HandleScalarFieldEnum[]
+  }
+
+  /**
+   * Handle findFirstOrThrow
+   */
+  export type HandleFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Handle
+     */
+    select?: HandleSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Handle
+     */
+    omit?: HandleOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: HandleInclude<ExtArgs> | null
+    /**
+     * Filter, which Handle to fetch.
+     */
+    where?: HandleWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Handles to fetch.
+     */
+    orderBy?: HandleOrderByWithRelationInput | HandleOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for Handles.
+     */
+    cursor?: HandleWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Handles from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Handles.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of Handles.
+     */
+    distinct?: HandleScalarFieldEnum | HandleScalarFieldEnum[]
+  }
+
+  /**
+   * Handle findMany
+   */
+  export type HandleFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Handle
+     */
+    select?: HandleSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Handle
+     */
+    omit?: HandleOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: HandleInclude<ExtArgs> | null
+    /**
+     * Filter, which Handles to fetch.
+     */
+    where?: HandleWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Handles to fetch.
+     */
+    orderBy?: HandleOrderByWithRelationInput | HandleOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing Handles.
+     */
+    cursor?: HandleWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Handles from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Handles.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of Handles.
+     */
+    distinct?: HandleScalarFieldEnum | HandleScalarFieldEnum[]
+  }
+
+  /**
+   * Handle create
+   */
+  export type HandleCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Handle
+     */
+    select?: HandleSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Handle
+     */
+    omit?: HandleOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: HandleInclude<ExtArgs> | null
+    /**
+     * The data needed to create a Handle.
+     */
+    data: XOR<HandleCreateInput, HandleUncheckedCreateInput>
+  }
+
+  /**
+   * Handle createMany
+   */
+  export type HandleCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many Handles.
+     */
+    data: HandleCreateManyInput | HandleCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * Handle createManyAndReturn
+   */
+  export type HandleCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Handle
+     */
+    select?: HandleSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the Handle
+     */
+    omit?: HandleOmit<ExtArgs> | null
+    /**
+     * The data used to create many Handles.
+     */
+    data: HandleCreateManyInput | HandleCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: HandleIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * Handle update
+   */
+  export type HandleUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Handle
+     */
+    select?: HandleSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Handle
+     */
+    omit?: HandleOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: HandleInclude<ExtArgs> | null
+    /**
+     * The data needed to update a Handle.
+     */
+    data: XOR<HandleUpdateInput, HandleUncheckedUpdateInput>
+    /**
+     * Choose, which Handle to update.
+     */
+    where: HandleWhereUniqueInput
+  }
+
+  /**
+   * Handle updateMany
+   */
+  export type HandleUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update Handles.
+     */
+    data: XOR<HandleUpdateManyMutationInput, HandleUncheckedUpdateManyInput>
+    /**
+     * Filter which Handles to update
+     */
+    where?: HandleWhereInput
+    /**
+     * Limit how many Handles to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * Handle updateManyAndReturn
+   */
+  export type HandleUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Handle
+     */
+    select?: HandleSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the Handle
+     */
+    omit?: HandleOmit<ExtArgs> | null
+    /**
+     * The data used to update Handles.
+     */
+    data: XOR<HandleUpdateManyMutationInput, HandleUncheckedUpdateManyInput>
+    /**
+     * Filter which Handles to update
+     */
+    where?: HandleWhereInput
+    /**
+     * Limit how many Handles to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: HandleIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * Handle upsert
+   */
+  export type HandleUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Handle
+     */
+    select?: HandleSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Handle
+     */
+    omit?: HandleOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: HandleInclude<ExtArgs> | null
+    /**
+     * The filter to search for the Handle to update in case it exists.
+     */
+    where: HandleWhereUniqueInput
+    /**
+     * In case the Handle found by the `where` argument doesn't exist, create a new Handle with this data.
+     */
+    create: XOR<HandleCreateInput, HandleUncheckedCreateInput>
+    /**
+     * In case the Handle was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<HandleUpdateInput, HandleUncheckedUpdateInput>
+  }
+
+  /**
+   * Handle delete
+   */
+  export type HandleDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Handle
+     */
+    select?: HandleSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Handle
+     */
+    omit?: HandleOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: HandleInclude<ExtArgs> | null
+    /**
+     * Filter which Handle to delete.
+     */
+    where: HandleWhereUniqueInput
+  }
+
+  /**
+   * Handle deleteMany
+   */
+  export type HandleDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which Handles to delete
+     */
+    where?: HandleWhereInput
+    /**
+     * Limit how many Handles to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * Handle.user
+   */
+  export type Handle$userArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the User
+     */
+    select?: UserSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the User
+     */
+    omit?: UserOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserInclude<ExtArgs> | null
+    where?: UserWhereInput
+  }
+
+  /**
+   * Handle.organization
+   */
+  export type Handle$organizationArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Organization
+     */
+    select?: OrganizationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Organization
+     */
+    omit?: OrganizationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OrganizationInclude<ExtArgs> | null
+    where?: OrganizationWhereInput
+  }
+
+  /**
+   * Handle.links
+   */
+  export type Handle$linksArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ResumeLink
+     */
+    select?: ResumeLinkSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ResumeLink
+     */
+    omit?: ResumeLinkOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ResumeLinkInclude<ExtArgs> | null
+    where?: ResumeLinkWhereInput
+    orderBy?: ResumeLinkOrderByWithRelationInput | ResumeLinkOrderByWithRelationInput[]
+    cursor?: ResumeLinkWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: ResumeLinkScalarFieldEnum | ResumeLinkScalarFieldEnum[]
+  }
+
+  /**
+   * Handle without action
+   */
+  export type HandleDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Handle
+     */
+    select?: HandleSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Handle
+     */
+    omit?: HandleOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: HandleInclude<ExtArgs> | null
   }
 
 
@@ -27122,6 +28406,8 @@ export namespace Prisma {
   export type ResumeLinkMinAggregateOutputType = {
     id: string | null
     code: string | null
+    handleName: string | null
+    name: string | null
     profileDataId: string | null
     anonymous: boolean | null
     alias: string | null
@@ -27136,6 +28422,8 @@ export namespace Prisma {
   export type ResumeLinkMaxAggregateOutputType = {
     id: string | null
     code: string | null
+    handleName: string | null
+    name: string | null
     profileDataId: string | null
     anonymous: boolean | null
     alias: string | null
@@ -27150,6 +28438,8 @@ export namespace Prisma {
   export type ResumeLinkCountAggregateOutputType = {
     id: number
     code: number
+    handleName: number
+    name: number
     profileDataId: number
     hidden: number
     anonymous: number
@@ -27168,6 +28458,8 @@ export namespace Prisma {
   export type ResumeLinkMinAggregateInputType = {
     id?: true
     code?: true
+    handleName?: true
+    name?: true
     profileDataId?: true
     anonymous?: true
     alias?: true
@@ -27182,6 +28474,8 @@ export namespace Prisma {
   export type ResumeLinkMaxAggregateInputType = {
     id?: true
     code?: true
+    handleName?: true
+    name?: true
     profileDataId?: true
     anonymous?: true
     alias?: true
@@ -27196,6 +28490,8 @@ export namespace Prisma {
   export type ResumeLinkCountAggregateInputType = {
     id?: true
     code?: true
+    handleName?: true
+    name?: true
     profileDataId?: true
     hidden?: true
     anonymous?: true
@@ -27285,6 +28581,8 @@ export namespace Prisma {
   export type ResumeLinkGroupByOutputType = {
     id: string
     code: string
+    handleName: string | null
+    name: string | null
     profileDataId: string
     hidden: string[]
     anonymous: boolean
@@ -27318,6 +28616,8 @@ export namespace Prisma {
   export type ResumeLinkSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     code?: boolean
+    handleName?: boolean
+    name?: boolean
     profileDataId?: boolean
     hidden?: boolean
     anonymous?: boolean
@@ -27331,6 +28631,7 @@ export namespace Prisma {
     updatedAt?: boolean
     createdBy?: boolean | UserDefaultArgs<ExtArgs>
     profileData?: boolean | ProfileDataDefaultArgs<ExtArgs>
+    handle?: boolean | ResumeLink$handleArgs<ExtArgs>
     tickets?: boolean | ResumeLink$ticketsArgs<ExtArgs>
     jobs?: boolean | ResumeLink$jobsArgs<ExtArgs>
     _count?: boolean | ResumeLinkCountOutputTypeDefaultArgs<ExtArgs>
@@ -27339,6 +28640,8 @@ export namespace Prisma {
   export type ResumeLinkSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     code?: boolean
+    handleName?: boolean
+    name?: boolean
     profileDataId?: boolean
     hidden?: boolean
     anonymous?: boolean
@@ -27352,11 +28655,14 @@ export namespace Prisma {
     updatedAt?: boolean
     createdBy?: boolean | UserDefaultArgs<ExtArgs>
     profileData?: boolean | ProfileDataDefaultArgs<ExtArgs>
+    handle?: boolean | ResumeLink$handleArgs<ExtArgs>
   }, ExtArgs["result"]["resumeLink"]>
 
   export type ResumeLinkSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     code?: boolean
+    handleName?: boolean
+    name?: boolean
     profileDataId?: boolean
     hidden?: boolean
     anonymous?: boolean
@@ -27370,11 +28676,14 @@ export namespace Prisma {
     updatedAt?: boolean
     createdBy?: boolean | UserDefaultArgs<ExtArgs>
     profileData?: boolean | ProfileDataDefaultArgs<ExtArgs>
+    handle?: boolean | ResumeLink$handleArgs<ExtArgs>
   }, ExtArgs["result"]["resumeLink"]>
 
   export type ResumeLinkSelectScalar = {
     id?: boolean
     code?: boolean
+    handleName?: boolean
+    name?: boolean
     profileDataId?: boolean
     hidden?: boolean
     anonymous?: boolean
@@ -27388,10 +28697,11 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type ResumeLinkOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "code" | "profileDataId" | "hidden" | "anonymous" | "alias" | "access" | "followsProfile" | "templateId" | "settings" | "createdById" | "createdAt" | "updatedAt", ExtArgs["result"]["resumeLink"]>
+  export type ResumeLinkOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "code" | "handleName" | "name" | "profileDataId" | "hidden" | "anonymous" | "alias" | "access" | "followsProfile" | "templateId" | "settings" | "createdById" | "createdAt" | "updatedAt", ExtArgs["result"]["resumeLink"]>
   export type ResumeLinkInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     createdBy?: boolean | UserDefaultArgs<ExtArgs>
     profileData?: boolean | ProfileDataDefaultArgs<ExtArgs>
+    handle?: boolean | ResumeLink$handleArgs<ExtArgs>
     tickets?: boolean | ResumeLink$ticketsArgs<ExtArgs>
     jobs?: boolean | ResumeLink$jobsArgs<ExtArgs>
     _count?: boolean | ResumeLinkCountOutputTypeDefaultArgs<ExtArgs>
@@ -27399,10 +28709,12 @@ export namespace Prisma {
   export type ResumeLinkIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     createdBy?: boolean | UserDefaultArgs<ExtArgs>
     profileData?: boolean | ProfileDataDefaultArgs<ExtArgs>
+    handle?: boolean | ResumeLink$handleArgs<ExtArgs>
   }
   export type ResumeLinkIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     createdBy?: boolean | UserDefaultArgs<ExtArgs>
     profileData?: boolean | ProfileDataDefaultArgs<ExtArgs>
+    handle?: boolean | ResumeLink$handleArgs<ExtArgs>
   }
 
   export type $ResumeLinkPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -27410,6 +28722,7 @@ export namespace Prisma {
     objects: {
       createdBy: Prisma.$UserPayload<ExtArgs>
       profileData: Prisma.$ProfileDataPayload<ExtArgs>
+      handle: Prisma.$HandlePayload<ExtArgs> | null
       tickets: Prisma.$PageTicketPayload<ExtArgs>[]
       jobs: Prisma.$JobPayload<ExtArgs>[]
     }
@@ -27419,6 +28732,11 @@ export namespace Prisma {
        * The secret part of the address, see `newCode`.
        */
       code: string
+      /**
+       * A name its owner chose: `/r/<handleName>/<name>` opens it too. Both or neither.
+       */
+      handleName: string | null
+      name: string | null
       /**
        * Deleting the profile closes its links.
        */
@@ -27846,6 +29164,7 @@ export namespace Prisma {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     createdBy<T extends UserDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserDefaultArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     profileData<T extends ProfileDataDefaultArgs<ExtArgs> = {}>(args?: Subset<T, ProfileDataDefaultArgs<ExtArgs>>): Prisma__ProfileDataClient<$Result.GetResult<Prisma.$ProfileDataPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    handle<T extends ResumeLink$handleArgs<ExtArgs> = {}>(args?: Subset<T, ResumeLink$handleArgs<ExtArgs>>): Prisma__HandleClient<$Result.GetResult<Prisma.$HandlePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     tickets<T extends ResumeLink$ticketsArgs<ExtArgs> = {}>(args?: Subset<T, ResumeLink$ticketsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PageTicketPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     jobs<T extends ResumeLink$jobsArgs<ExtArgs> = {}>(args?: Subset<T, ResumeLink$jobsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$JobPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
@@ -27879,6 +29198,8 @@ export namespace Prisma {
   interface ResumeLinkFieldRefs {
     readonly id: FieldRef<"ResumeLink", 'String'>
     readonly code: FieldRef<"ResumeLink", 'String'>
+    readonly handleName: FieldRef<"ResumeLink", 'String'>
+    readonly name: FieldRef<"ResumeLink", 'String'>
     readonly profileDataId: FieldRef<"ResumeLink", 'String'>
     readonly hidden: FieldRef<"ResumeLink", 'String[]'>
     readonly anonymous: FieldRef<"ResumeLink", 'Boolean'>
@@ -28288,6 +29609,25 @@ export namespace Prisma {
      * Limit how many ResumeLinks to delete.
      */
     limit?: number
+  }
+
+  /**
+   * ResumeLink.handle
+   */
+  export type ResumeLink$handleArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Handle
+     */
+    select?: HandleSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Handle
+     */
+    omit?: HandleOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: HandleInclude<ExtArgs> | null
+    where?: HandleWhereInput
   }
 
   /**
@@ -47927,6 +49267,15 @@ export namespace Prisma {
   export type OrganizationScalarFieldEnum = (typeof OrganizationScalarFieldEnum)[keyof typeof OrganizationScalarFieldEnum]
 
 
+  export const HandleScalarFieldEnum: {
+    name: 'name',
+    userId: 'userId',
+    organizationId: 'organizationId'
+  };
+
+  export type HandleScalarFieldEnum = (typeof HandleScalarFieldEnum)[keyof typeof HandleScalarFieldEnum]
+
+
   export const OrganizationBrandScalarFieldEnum: {
     organizationId: 'organizationId',
     logo: 'logo',
@@ -48132,6 +49481,8 @@ export namespace Prisma {
   export const ResumeLinkScalarFieldEnum: {
     id: 'id',
     code: 'code',
+    handleName: 'handleName',
+    name: 'name',
     profileDataId: 'profileDataId',
     hidden: 'hidden',
     anonymous: 'anonymous',
@@ -48837,6 +50188,7 @@ export namespace Prisma {
     vacancies?: VacancyListRelationFilter
     experience?: XOR<ExperienceNullableScalarRelationFilter, ExperienceWhereInput> | null
     photos?: PhotoListRelationFilter
+    handle?: XOR<HandleNullableScalarRelationFilter, HandleWhereInput> | null
   }
 
   export type UserOrderByWithRelationInput = {
@@ -48861,6 +50213,7 @@ export namespace Prisma {
     vacancies?: VacancyOrderByRelationAggregateInput
     experience?: ExperienceOrderByWithRelationInput
     photos?: PhotoOrderByRelationAggregateInput
+    handle?: HandleOrderByWithRelationInput
   }
 
   export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -48888,6 +50241,7 @@ export namespace Prisma {
     vacancies?: VacancyListRelationFilter
     experience?: XOR<ExperienceNullableScalarRelationFilter, ExperienceWhereInput> | null
     photos?: PhotoListRelationFilter
+    handle?: XOR<HandleNullableScalarRelationFilter, HandleWhereInput> | null
   }, "id">
 
   export type UserOrderByWithAggregationInput = {
@@ -49009,6 +50363,7 @@ export namespace Prisma {
     offers?: OfferListRelationFilter
     drafts?: ProfileDraftListRelationFilter
     photos?: PhotoListRelationFilter
+    handle?: XOR<HandleNullableScalarRelationFilter, HandleWhereInput> | null
   }
 
   export type OrganizationOrderByWithRelationInput = {
@@ -49028,6 +50383,7 @@ export namespace Prisma {
     offers?: OfferOrderByRelationAggregateInput
     drafts?: ProfileDraftOrderByRelationAggregateInput
     photos?: PhotoOrderByRelationAggregateInput
+    handle?: HandleOrderByWithRelationInput
   }
 
   export type OrganizationWhereUniqueInput = Prisma.AtLeast<{
@@ -49050,6 +50406,7 @@ export namespace Prisma {
     offers?: OfferListRelationFilter
     drafts?: ProfileDraftListRelationFilter
     photos?: PhotoListRelationFilter
+    handle?: XOR<HandleNullableScalarRelationFilter, HandleWhereInput> | null
   }, "id">
 
   export type OrganizationOrderByWithAggregationInput = {
@@ -49076,6 +50433,57 @@ export namespace Prisma {
     createdAt?: DateTimeWithAggregatesFilter<"Organization"> | Date | string
     employeeTailorings?: IntWithAggregatesFilter<"Organization"> | number
     look?: JsonNullableWithAggregatesFilter<"Organization">
+  }
+
+  export type HandleWhereInput = {
+    AND?: HandleWhereInput | HandleWhereInput[]
+    OR?: HandleWhereInput[]
+    NOT?: HandleWhereInput | HandleWhereInput[]
+    name?: StringFilter<"Handle"> | string
+    userId?: StringNullableFilter<"Handle"> | string | null
+    organizationId?: StringNullableFilter<"Handle"> | string | null
+    user?: XOR<UserNullableScalarRelationFilter, UserWhereInput> | null
+    organization?: XOR<OrganizationNullableScalarRelationFilter, OrganizationWhereInput> | null
+    links?: ResumeLinkListRelationFilter
+  }
+
+  export type HandleOrderByWithRelationInput = {
+    name?: SortOrder
+    userId?: SortOrderInput | SortOrder
+    organizationId?: SortOrderInput | SortOrder
+    user?: UserOrderByWithRelationInput
+    organization?: OrganizationOrderByWithRelationInput
+    links?: ResumeLinkOrderByRelationAggregateInput
+  }
+
+  export type HandleWhereUniqueInput = Prisma.AtLeast<{
+    name?: string
+    userId?: string
+    organizationId?: string
+    AND?: HandleWhereInput | HandleWhereInput[]
+    OR?: HandleWhereInput[]
+    NOT?: HandleWhereInput | HandleWhereInput[]
+    user?: XOR<UserNullableScalarRelationFilter, UserWhereInput> | null
+    organization?: XOR<OrganizationNullableScalarRelationFilter, OrganizationWhereInput> | null
+    links?: ResumeLinkListRelationFilter
+  }, "name" | "userId" | "organizationId">
+
+  export type HandleOrderByWithAggregationInput = {
+    name?: SortOrder
+    userId?: SortOrderInput | SortOrder
+    organizationId?: SortOrderInput | SortOrder
+    _count?: HandleCountOrderByAggregateInput
+    _max?: HandleMaxOrderByAggregateInput
+    _min?: HandleMinOrderByAggregateInput
+  }
+
+  export type HandleScalarWhereWithAggregatesInput = {
+    AND?: HandleScalarWhereWithAggregatesInput | HandleScalarWhereWithAggregatesInput[]
+    OR?: HandleScalarWhereWithAggregatesInput[]
+    NOT?: HandleScalarWhereWithAggregatesInput | HandleScalarWhereWithAggregatesInput[]
+    name?: StringWithAggregatesFilter<"Handle"> | string
+    userId?: StringNullableWithAggregatesFilter<"Handle"> | string | null
+    organizationId?: StringNullableWithAggregatesFilter<"Handle"> | string | null
   }
 
   export type OrganizationBrandWhereInput = {
@@ -50176,6 +51584,8 @@ export namespace Prisma {
     NOT?: ResumeLinkWhereInput | ResumeLinkWhereInput[]
     id?: StringFilter<"ResumeLink"> | string
     code?: StringFilter<"ResumeLink"> | string
+    handleName?: StringNullableFilter<"ResumeLink"> | string | null
+    name?: StringNullableFilter<"ResumeLink"> | string | null
     profileDataId?: StringFilter<"ResumeLink"> | string
     hidden?: StringNullableListFilter<"ResumeLink">
     anonymous?: BoolFilter<"ResumeLink"> | boolean
@@ -50189,6 +51599,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFilter<"ResumeLink"> | Date | string
     createdBy?: XOR<UserScalarRelationFilter, UserWhereInput>
     profileData?: XOR<ProfileDataScalarRelationFilter, ProfileDataWhereInput>
+    handle?: XOR<HandleNullableScalarRelationFilter, HandleWhereInput> | null
     tickets?: PageTicketListRelationFilter
     jobs?: JobListRelationFilter
   }
@@ -50196,6 +51607,8 @@ export namespace Prisma {
   export type ResumeLinkOrderByWithRelationInput = {
     id?: SortOrder
     code?: SortOrder
+    handleName?: SortOrderInput | SortOrder
+    name?: SortOrderInput | SortOrder
     profileDataId?: SortOrder
     hidden?: SortOrder
     anonymous?: SortOrder
@@ -50209,6 +51622,7 @@ export namespace Prisma {
     updatedAt?: SortOrder
     createdBy?: UserOrderByWithRelationInput
     profileData?: ProfileDataOrderByWithRelationInput
+    handle?: HandleOrderByWithRelationInput
     tickets?: PageTicketOrderByRelationAggregateInput
     jobs?: JobOrderByRelationAggregateInput
   }
@@ -50216,9 +51630,12 @@ export namespace Prisma {
   export type ResumeLinkWhereUniqueInput = Prisma.AtLeast<{
     id?: string
     code?: string
+    handleName_name?: ResumeLinkHandleNameNameCompoundUniqueInput
     AND?: ResumeLinkWhereInput | ResumeLinkWhereInput[]
     OR?: ResumeLinkWhereInput[]
     NOT?: ResumeLinkWhereInput | ResumeLinkWhereInput[]
+    handleName?: StringNullableFilter<"ResumeLink"> | string | null
+    name?: StringNullableFilter<"ResumeLink"> | string | null
     profileDataId?: StringFilter<"ResumeLink"> | string
     hidden?: StringNullableListFilter<"ResumeLink">
     anonymous?: BoolFilter<"ResumeLink"> | boolean
@@ -50232,13 +51649,16 @@ export namespace Prisma {
     updatedAt?: DateTimeFilter<"ResumeLink"> | Date | string
     createdBy?: XOR<UserScalarRelationFilter, UserWhereInput>
     profileData?: XOR<ProfileDataScalarRelationFilter, ProfileDataWhereInput>
+    handle?: XOR<HandleNullableScalarRelationFilter, HandleWhereInput> | null
     tickets?: PageTicketListRelationFilter
     jobs?: JobListRelationFilter
-  }, "id" | "code">
+  }, "id" | "code" | "handleName_name">
 
   export type ResumeLinkOrderByWithAggregationInput = {
     id?: SortOrder
     code?: SortOrder
+    handleName?: SortOrderInput | SortOrder
+    name?: SortOrderInput | SortOrder
     profileDataId?: SortOrder
     hidden?: SortOrder
     anonymous?: SortOrder
@@ -50261,6 +51681,8 @@ export namespace Prisma {
     NOT?: ResumeLinkScalarWhereWithAggregatesInput | ResumeLinkScalarWhereWithAggregatesInput[]
     id?: StringWithAggregatesFilter<"ResumeLink"> | string
     code?: StringWithAggregatesFilter<"ResumeLink"> | string
+    handleName?: StringNullableWithAggregatesFilter<"ResumeLink"> | string | null
+    name?: StringNullableWithAggregatesFilter<"ResumeLink"> | string | null
     profileDataId?: StringWithAggregatesFilter<"ResumeLink"> | string
     hidden?: StringNullableListFilter<"ResumeLink">
     anonymous?: BoolWithAggregatesFilter<"ResumeLink"> | boolean
@@ -51725,6 +53147,7 @@ export namespace Prisma {
     vacancies?: VacancyCreateNestedManyWithoutUserInput
     experience?: ExperienceCreateNestedOneWithoutUserInput
     photos?: PhotoCreateNestedManyWithoutUserInput
+    handle?: HandleCreateNestedOneWithoutUserInput
   }
 
   export type UserUncheckedCreateInput = {
@@ -51748,6 +53171,7 @@ export namespace Prisma {
     vacancies?: VacancyUncheckedCreateNestedManyWithoutUserInput
     experience?: ExperienceUncheckedCreateNestedOneWithoutUserInput
     photos?: PhotoUncheckedCreateNestedManyWithoutUserInput
+    handle?: HandleUncheckedCreateNestedOneWithoutUserInput
   }
 
   export type UserUpdateInput = {
@@ -51771,6 +53195,7 @@ export namespace Prisma {
     vacancies?: VacancyUpdateManyWithoutUserNestedInput
     experience?: ExperienceUpdateOneWithoutUserNestedInput
     photos?: PhotoUpdateManyWithoutUserNestedInput
+    handle?: HandleUpdateOneWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateInput = {
@@ -51794,6 +53219,7 @@ export namespace Prisma {
     vacancies?: VacancyUncheckedUpdateManyWithoutUserNestedInput
     experience?: ExperienceUncheckedUpdateOneWithoutUserNestedInput
     photos?: PhotoUncheckedUpdateManyWithoutUserNestedInput
+    handle?: HandleUncheckedUpdateOneWithoutUserNestedInput
   }
 
   export type UserCreateManyInput = {
@@ -51914,6 +53340,7 @@ export namespace Prisma {
     offers?: OfferCreateNestedManyWithoutOrganizationInput
     drafts?: ProfileDraftCreateNestedManyWithoutOrganizationInput
     photos?: PhotoCreateNestedManyWithoutOrganizationInput
+    handle?: HandleCreateNestedOneWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateInput = {
@@ -51933,6 +53360,7 @@ export namespace Prisma {
     offers?: OfferUncheckedCreateNestedManyWithoutOrganizationInput
     drafts?: ProfileDraftUncheckedCreateNestedManyWithoutOrganizationInput
     photos?: PhotoUncheckedCreateNestedManyWithoutOrganizationInput
+    handle?: HandleUncheckedCreateNestedOneWithoutOrganizationInput
   }
 
   export type OrganizationUpdateInput = {
@@ -51952,6 +53380,7 @@ export namespace Prisma {
     offers?: OfferUpdateManyWithoutOrganizationNestedInput
     drafts?: ProfileDraftUpdateManyWithoutOrganizationNestedInput
     photos?: PhotoUpdateManyWithoutOrganizationNestedInput
+    handle?: HandleUpdateOneWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateInput = {
@@ -51971,6 +53400,7 @@ export namespace Prisma {
     offers?: OfferUncheckedUpdateManyWithoutOrganizationNestedInput
     drafts?: ProfileDraftUncheckedUpdateManyWithoutOrganizationNestedInput
     photos?: PhotoUncheckedUpdateManyWithoutOrganizationNestedInput
+    handle?: HandleUncheckedUpdateOneWithoutOrganizationNestedInput
   }
 
   export type OrganizationCreateManyInput = {
@@ -51998,6 +53428,50 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     employeeTailorings?: IntFieldUpdateOperationsInput | number
     look?: NullableJsonNullValueInput | InputJsonValue
+  }
+
+  export type HandleCreateInput = {
+    name: string
+    user?: UserCreateNestedOneWithoutHandleInput
+    organization?: OrganizationCreateNestedOneWithoutHandleInput
+    links?: ResumeLinkCreateNestedManyWithoutHandleInput
+  }
+
+  export type HandleUncheckedCreateInput = {
+    name: string
+    userId?: string | null
+    organizationId?: string | null
+    links?: ResumeLinkUncheckedCreateNestedManyWithoutHandleInput
+  }
+
+  export type HandleUpdateInput = {
+    name?: StringFieldUpdateOperationsInput | string
+    user?: UserUpdateOneWithoutHandleNestedInput
+    organization?: OrganizationUpdateOneWithoutHandleNestedInput
+    links?: ResumeLinkUpdateManyWithoutHandleNestedInput
+  }
+
+  export type HandleUncheckedUpdateInput = {
+    name?: StringFieldUpdateOperationsInput | string
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+    organizationId?: NullableStringFieldUpdateOperationsInput | string | null
+    links?: ResumeLinkUncheckedUpdateManyWithoutHandleNestedInput
+  }
+
+  export type HandleCreateManyInput = {
+    name: string
+    userId?: string | null
+    organizationId?: string | null
+  }
+
+  export type HandleUpdateManyMutationInput = {
+    name?: StringFieldUpdateOperationsInput | string
+  }
+
+  export type HandleUncheckedUpdateManyInput = {
+    name?: StringFieldUpdateOperationsInput | string
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+    organizationId?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
   export type OrganizationBrandCreateInput = {
@@ -53109,6 +54583,7 @@ export namespace Prisma {
   export type ResumeLinkCreateInput = {
     id?: string
     code: string
+    name?: string | null
     hidden?: ResumeLinkCreatehiddenInput | string[]
     anonymous?: boolean
     alias?: string
@@ -53120,6 +54595,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     createdBy: UserCreateNestedOneWithoutResumeLinksInput
     profileData: ProfileDataCreateNestedOneWithoutLinksInput
+    handle?: HandleCreateNestedOneWithoutLinksInput
     tickets?: PageTicketCreateNestedManyWithoutLinkInput
     jobs?: JobCreateNestedManyWithoutLinkInput
   }
@@ -53127,6 +54603,8 @@ export namespace Prisma {
   export type ResumeLinkUncheckedCreateInput = {
     id?: string
     code: string
+    handleName?: string | null
+    name?: string | null
     profileDataId: string
     hidden?: ResumeLinkCreatehiddenInput | string[]
     anonymous?: boolean
@@ -53145,6 +54623,7 @@ export namespace Prisma {
   export type ResumeLinkUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
     code?: StringFieldUpdateOperationsInput | string
+    name?: NullableStringFieldUpdateOperationsInput | string | null
     hidden?: ResumeLinkUpdatehiddenInput | string[]
     anonymous?: BoolFieldUpdateOperationsInput | boolean
     alias?: StringFieldUpdateOperationsInput | string
@@ -53156,6 +54635,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     createdBy?: UserUpdateOneRequiredWithoutResumeLinksNestedInput
     profileData?: ProfileDataUpdateOneRequiredWithoutLinksNestedInput
+    handle?: HandleUpdateOneWithoutLinksNestedInput
     tickets?: PageTicketUpdateManyWithoutLinkNestedInput
     jobs?: JobUpdateManyWithoutLinkNestedInput
   }
@@ -53163,6 +54643,8 @@ export namespace Prisma {
   export type ResumeLinkUncheckedUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
     code?: StringFieldUpdateOperationsInput | string
+    handleName?: NullableStringFieldUpdateOperationsInput | string | null
+    name?: NullableStringFieldUpdateOperationsInput | string | null
     profileDataId?: StringFieldUpdateOperationsInput | string
     hidden?: ResumeLinkUpdatehiddenInput | string[]
     anonymous?: BoolFieldUpdateOperationsInput | boolean
@@ -53181,6 +54663,8 @@ export namespace Prisma {
   export type ResumeLinkCreateManyInput = {
     id?: string
     code: string
+    handleName?: string | null
+    name?: string | null
     profileDataId: string
     hidden?: ResumeLinkCreatehiddenInput | string[]
     anonymous?: boolean
@@ -53197,6 +54681,7 @@ export namespace Prisma {
   export type ResumeLinkUpdateManyMutationInput = {
     id?: StringFieldUpdateOperationsInput | string
     code?: StringFieldUpdateOperationsInput | string
+    name?: NullableStringFieldUpdateOperationsInput | string | null
     hidden?: ResumeLinkUpdatehiddenInput | string[]
     anonymous?: BoolFieldUpdateOperationsInput | boolean
     alias?: StringFieldUpdateOperationsInput | string
@@ -53211,6 +54696,8 @@ export namespace Prisma {
   export type ResumeLinkUncheckedUpdateManyInput = {
     id?: StringFieldUpdateOperationsInput | string
     code?: StringFieldUpdateOperationsInput | string
+    handleName?: NullableStringFieldUpdateOperationsInput | string | null
+    name?: NullableStringFieldUpdateOperationsInput | string | null
     profileDataId?: StringFieldUpdateOperationsInput | string
     hidden?: ResumeLinkUpdatehiddenInput | string[]
     anonymous?: BoolFieldUpdateOperationsInput | boolean
@@ -54965,6 +56452,11 @@ export namespace Prisma {
     none?: PhotoWhereInput
   }
 
+  export type HandleNullableScalarRelationFilter = {
+    is?: HandleWhereInput | null
+    isNot?: HandleWhereInput | null
+  }
+
   export type SortOrderInput = {
     sort: SortOrder
     nulls?: NullsOrder
@@ -55328,6 +56820,24 @@ export namespace Prisma {
     _count?: NestedIntNullableFilter<$PrismaModel>
     _min?: NestedJsonNullableFilter<$PrismaModel>
     _max?: NestedJsonNullableFilter<$PrismaModel>
+  }
+
+  export type HandleCountOrderByAggregateInput = {
+    name?: SortOrder
+    userId?: SortOrder
+    organizationId?: SortOrder
+  }
+
+  export type HandleMaxOrderByAggregateInput = {
+    name?: SortOrder
+    userId?: SortOrder
+    organizationId?: SortOrder
+  }
+
+  export type HandleMinOrderByAggregateInput = {
+    name?: SortOrder
+    userId?: SortOrder
+    organizationId?: SortOrder
   }
 
   export type BoolFilter<$PrismaModel = never> = {
@@ -56180,9 +57690,16 @@ export namespace Prisma {
     _count?: SortOrder
   }
 
+  export type ResumeLinkHandleNameNameCompoundUniqueInput = {
+    handleName: string
+    name: string
+  }
+
   export type ResumeLinkCountOrderByAggregateInput = {
     id?: SortOrder
     code?: SortOrder
+    handleName?: SortOrder
+    name?: SortOrder
     profileDataId?: SortOrder
     hidden?: SortOrder
     anonymous?: SortOrder
@@ -56199,6 +57716,8 @@ export namespace Prisma {
   export type ResumeLinkMaxOrderByAggregateInput = {
     id?: SortOrder
     code?: SortOrder
+    handleName?: SortOrder
+    name?: SortOrder
     profileDataId?: SortOrder
     anonymous?: SortOrder
     alias?: SortOrder
@@ -56213,6 +57732,8 @@ export namespace Prisma {
   export type ResumeLinkMinOrderByAggregateInput = {
     id?: SortOrder
     code?: SortOrder
+    handleName?: SortOrder
+    name?: SortOrder
     profileDataId?: SortOrder
     anonymous?: SortOrder
     alias?: SortOrder
@@ -57316,6 +58837,12 @@ export namespace Prisma {
     connect?: PhotoWhereUniqueInput | PhotoWhereUniqueInput[]
   }
 
+  export type HandleCreateNestedOneWithoutUserInput = {
+    create?: XOR<HandleCreateWithoutUserInput, HandleUncheckedCreateWithoutUserInput>
+    connectOrCreate?: HandleCreateOrConnectWithoutUserInput
+    connect?: HandleWhereUniqueInput
+  }
+
   export type EmployeeUncheckedCreateNestedOneWithoutUserInput = {
     create?: XOR<EmployeeCreateWithoutUserInput, EmployeeUncheckedCreateWithoutUserInput>
     connectOrCreate?: EmployeeCreateOrConnectWithoutUserInput
@@ -57408,6 +58935,12 @@ export namespace Prisma {
     connectOrCreate?: PhotoCreateOrConnectWithoutUserInput | PhotoCreateOrConnectWithoutUserInput[]
     createMany?: PhotoCreateManyUserInputEnvelope
     connect?: PhotoWhereUniqueInput | PhotoWhereUniqueInput[]
+  }
+
+  export type HandleUncheckedCreateNestedOneWithoutUserInput = {
+    create?: XOR<HandleCreateWithoutUserInput, HandleUncheckedCreateWithoutUserInput>
+    connectOrCreate?: HandleCreateOrConnectWithoutUserInput
+    connect?: HandleWhereUniqueInput
   }
 
   export type StringFieldUpdateOperationsInput = {
@@ -57612,6 +59145,16 @@ export namespace Prisma {
     deleteMany?: PhotoScalarWhereInput | PhotoScalarWhereInput[]
   }
 
+  export type HandleUpdateOneWithoutUserNestedInput = {
+    create?: XOR<HandleCreateWithoutUserInput, HandleUncheckedCreateWithoutUserInput>
+    connectOrCreate?: HandleCreateOrConnectWithoutUserInput
+    upsert?: HandleUpsertWithoutUserInput
+    disconnect?: HandleWhereInput | boolean
+    delete?: HandleWhereInput | boolean
+    connect?: HandleWhereUniqueInput
+    update?: XOR<XOR<HandleUpdateToOneWithWhereWithoutUserInput, HandleUpdateWithoutUserInput>, HandleUncheckedUpdateWithoutUserInput>
+  }
+
   export type NullableStringFieldUpdateOperationsInput = {
     set?: string | null
   }
@@ -57796,6 +59339,16 @@ export namespace Prisma {
     deleteMany?: PhotoScalarWhereInput | PhotoScalarWhereInput[]
   }
 
+  export type HandleUncheckedUpdateOneWithoutUserNestedInput = {
+    create?: XOR<HandleCreateWithoutUserInput, HandleUncheckedCreateWithoutUserInput>
+    connectOrCreate?: HandleCreateOrConnectWithoutUserInput
+    upsert?: HandleUpsertWithoutUserInput
+    disconnect?: HandleWhereInput | boolean
+    delete?: HandleWhereInput | boolean
+    connect?: HandleWhereUniqueInput
+    update?: XOR<XOR<HandleUpdateToOneWithWhereWithoutUserInput, HandleUpdateWithoutUserInput>, HandleUncheckedUpdateWithoutUserInput>
+  }
+
   export type UserCreateNestedOneWithoutPhotosInput = {
     create?: XOR<UserCreateWithoutPhotosInput, UserUncheckedCreateWithoutPhotosInput>
     connectOrCreate?: UserCreateOrConnectWithoutPhotosInput
@@ -57901,6 +59454,12 @@ export namespace Prisma {
     connect?: PhotoWhereUniqueInput | PhotoWhereUniqueInput[]
   }
 
+  export type HandleCreateNestedOneWithoutOrganizationInput = {
+    create?: XOR<HandleCreateWithoutOrganizationInput, HandleUncheckedCreateWithoutOrganizationInput>
+    connectOrCreate?: HandleCreateOrConnectWithoutOrganizationInput
+    connect?: HandleWhereUniqueInput
+  }
+
   export type UserUncheckedCreateNestedManyWithoutOrganizationInput = {
     create?: XOR<UserCreateWithoutOrganizationInput, UserUncheckedCreateWithoutOrganizationInput> | UserCreateWithoutOrganizationInput[] | UserUncheckedCreateWithoutOrganizationInput[]
     connectOrCreate?: UserCreateOrConnectWithoutOrganizationInput | UserCreateOrConnectWithoutOrganizationInput[]
@@ -57968,6 +59527,12 @@ export namespace Prisma {
     connectOrCreate?: PhotoCreateOrConnectWithoutOrganizationInput | PhotoCreateOrConnectWithoutOrganizationInput[]
     createMany?: PhotoCreateManyOrganizationInputEnvelope
     connect?: PhotoWhereUniqueInput | PhotoWhereUniqueInput[]
+  }
+
+  export type HandleUncheckedCreateNestedOneWithoutOrganizationInput = {
+    create?: XOR<HandleCreateWithoutOrganizationInput, HandleUncheckedCreateWithoutOrganizationInput>
+    connectOrCreate?: HandleCreateOrConnectWithoutOrganizationInput
+    connect?: HandleWhereUniqueInput
   }
 
   export type IntFieldUpdateOperationsInput = {
@@ -58114,6 +59679,16 @@ export namespace Prisma {
     deleteMany?: PhotoScalarWhereInput | PhotoScalarWhereInput[]
   }
 
+  export type HandleUpdateOneWithoutOrganizationNestedInput = {
+    create?: XOR<HandleCreateWithoutOrganizationInput, HandleUncheckedCreateWithoutOrganizationInput>
+    connectOrCreate?: HandleCreateOrConnectWithoutOrganizationInput
+    upsert?: HandleUpsertWithoutOrganizationInput
+    disconnect?: HandleWhereInput | boolean
+    delete?: HandleWhereInput | boolean
+    connect?: HandleWhereUniqueInput
+    update?: XOR<XOR<HandleUpdateToOneWithWhereWithoutOrganizationInput, HandleUpdateWithoutOrganizationInput>, HandleUncheckedUpdateWithoutOrganizationInput>
+  }
+
   export type UserUncheckedUpdateManyWithoutOrganizationNestedInput = {
     create?: XOR<UserCreateWithoutOrganizationInput, UserUncheckedCreateWithoutOrganizationInput> | UserCreateWithoutOrganizationInput[] | UserUncheckedCreateWithoutOrganizationInput[]
     connectOrCreate?: UserCreateOrConnectWithoutOrganizationInput | UserCreateOrConnectWithoutOrganizationInput[]
@@ -58248,6 +59823,90 @@ export namespace Prisma {
     update?: PhotoUpdateWithWhereUniqueWithoutOrganizationInput | PhotoUpdateWithWhereUniqueWithoutOrganizationInput[]
     updateMany?: PhotoUpdateManyWithWhereWithoutOrganizationInput | PhotoUpdateManyWithWhereWithoutOrganizationInput[]
     deleteMany?: PhotoScalarWhereInput | PhotoScalarWhereInput[]
+  }
+
+  export type HandleUncheckedUpdateOneWithoutOrganizationNestedInput = {
+    create?: XOR<HandleCreateWithoutOrganizationInput, HandleUncheckedCreateWithoutOrganizationInput>
+    connectOrCreate?: HandleCreateOrConnectWithoutOrganizationInput
+    upsert?: HandleUpsertWithoutOrganizationInput
+    disconnect?: HandleWhereInput | boolean
+    delete?: HandleWhereInput | boolean
+    connect?: HandleWhereUniqueInput
+    update?: XOR<XOR<HandleUpdateToOneWithWhereWithoutOrganizationInput, HandleUpdateWithoutOrganizationInput>, HandleUncheckedUpdateWithoutOrganizationInput>
+  }
+
+  export type UserCreateNestedOneWithoutHandleInput = {
+    create?: XOR<UserCreateWithoutHandleInput, UserUncheckedCreateWithoutHandleInput>
+    connectOrCreate?: UserCreateOrConnectWithoutHandleInput
+    connect?: UserWhereUniqueInput
+  }
+
+  export type OrganizationCreateNestedOneWithoutHandleInput = {
+    create?: XOR<OrganizationCreateWithoutHandleInput, OrganizationUncheckedCreateWithoutHandleInput>
+    connectOrCreate?: OrganizationCreateOrConnectWithoutHandleInput
+    connect?: OrganizationWhereUniqueInput
+  }
+
+  export type ResumeLinkCreateNestedManyWithoutHandleInput = {
+    create?: XOR<ResumeLinkCreateWithoutHandleInput, ResumeLinkUncheckedCreateWithoutHandleInput> | ResumeLinkCreateWithoutHandleInput[] | ResumeLinkUncheckedCreateWithoutHandleInput[]
+    connectOrCreate?: ResumeLinkCreateOrConnectWithoutHandleInput | ResumeLinkCreateOrConnectWithoutHandleInput[]
+    createMany?: ResumeLinkCreateManyHandleInputEnvelope
+    connect?: ResumeLinkWhereUniqueInput | ResumeLinkWhereUniqueInput[]
+  }
+
+  export type ResumeLinkUncheckedCreateNestedManyWithoutHandleInput = {
+    create?: XOR<ResumeLinkCreateWithoutHandleInput, ResumeLinkUncheckedCreateWithoutHandleInput> | ResumeLinkCreateWithoutHandleInput[] | ResumeLinkUncheckedCreateWithoutHandleInput[]
+    connectOrCreate?: ResumeLinkCreateOrConnectWithoutHandleInput | ResumeLinkCreateOrConnectWithoutHandleInput[]
+    createMany?: ResumeLinkCreateManyHandleInputEnvelope
+    connect?: ResumeLinkWhereUniqueInput | ResumeLinkWhereUniqueInput[]
+  }
+
+  export type UserUpdateOneWithoutHandleNestedInput = {
+    create?: XOR<UserCreateWithoutHandleInput, UserUncheckedCreateWithoutHandleInput>
+    connectOrCreate?: UserCreateOrConnectWithoutHandleInput
+    upsert?: UserUpsertWithoutHandleInput
+    disconnect?: UserWhereInput | boolean
+    delete?: UserWhereInput | boolean
+    connect?: UserWhereUniqueInput
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutHandleInput, UserUpdateWithoutHandleInput>, UserUncheckedUpdateWithoutHandleInput>
+  }
+
+  export type OrganizationUpdateOneWithoutHandleNestedInput = {
+    create?: XOR<OrganizationCreateWithoutHandleInput, OrganizationUncheckedCreateWithoutHandleInput>
+    connectOrCreate?: OrganizationCreateOrConnectWithoutHandleInput
+    upsert?: OrganizationUpsertWithoutHandleInput
+    disconnect?: OrganizationWhereInput | boolean
+    delete?: OrganizationWhereInput | boolean
+    connect?: OrganizationWhereUniqueInput
+    update?: XOR<XOR<OrganizationUpdateToOneWithWhereWithoutHandleInput, OrganizationUpdateWithoutHandleInput>, OrganizationUncheckedUpdateWithoutHandleInput>
+  }
+
+  export type ResumeLinkUpdateManyWithoutHandleNestedInput = {
+    create?: XOR<ResumeLinkCreateWithoutHandleInput, ResumeLinkUncheckedCreateWithoutHandleInput> | ResumeLinkCreateWithoutHandleInput[] | ResumeLinkUncheckedCreateWithoutHandleInput[]
+    connectOrCreate?: ResumeLinkCreateOrConnectWithoutHandleInput | ResumeLinkCreateOrConnectWithoutHandleInput[]
+    upsert?: ResumeLinkUpsertWithWhereUniqueWithoutHandleInput | ResumeLinkUpsertWithWhereUniqueWithoutHandleInput[]
+    createMany?: ResumeLinkCreateManyHandleInputEnvelope
+    set?: ResumeLinkWhereUniqueInput | ResumeLinkWhereUniqueInput[]
+    disconnect?: ResumeLinkWhereUniqueInput | ResumeLinkWhereUniqueInput[]
+    delete?: ResumeLinkWhereUniqueInput | ResumeLinkWhereUniqueInput[]
+    connect?: ResumeLinkWhereUniqueInput | ResumeLinkWhereUniqueInput[]
+    update?: ResumeLinkUpdateWithWhereUniqueWithoutHandleInput | ResumeLinkUpdateWithWhereUniqueWithoutHandleInput[]
+    updateMany?: ResumeLinkUpdateManyWithWhereWithoutHandleInput | ResumeLinkUpdateManyWithWhereWithoutHandleInput[]
+    deleteMany?: ResumeLinkScalarWhereInput | ResumeLinkScalarWhereInput[]
+  }
+
+  export type ResumeLinkUncheckedUpdateManyWithoutHandleNestedInput = {
+    create?: XOR<ResumeLinkCreateWithoutHandleInput, ResumeLinkUncheckedCreateWithoutHandleInput> | ResumeLinkCreateWithoutHandleInput[] | ResumeLinkUncheckedCreateWithoutHandleInput[]
+    connectOrCreate?: ResumeLinkCreateOrConnectWithoutHandleInput | ResumeLinkCreateOrConnectWithoutHandleInput[]
+    upsert?: ResumeLinkUpsertWithWhereUniqueWithoutHandleInput | ResumeLinkUpsertWithWhereUniqueWithoutHandleInput[]
+    createMany?: ResumeLinkCreateManyHandleInputEnvelope
+    set?: ResumeLinkWhereUniqueInput | ResumeLinkWhereUniqueInput[]
+    disconnect?: ResumeLinkWhereUniqueInput | ResumeLinkWhereUniqueInput[]
+    delete?: ResumeLinkWhereUniqueInput | ResumeLinkWhereUniqueInput[]
+    connect?: ResumeLinkWhereUniqueInput | ResumeLinkWhereUniqueInput[]
+    update?: ResumeLinkUpdateWithWhereUniqueWithoutHandleInput | ResumeLinkUpdateWithWhereUniqueWithoutHandleInput[]
+    updateMany?: ResumeLinkUpdateManyWithWhereWithoutHandleInput | ResumeLinkUpdateManyWithWhereWithoutHandleInput[]
+    deleteMany?: ResumeLinkScalarWhereInput | ResumeLinkScalarWhereInput[]
   }
 
   export type OrganizationCreateNestedOneWithoutBrandInput = {
@@ -59199,6 +60858,12 @@ export namespace Prisma {
     connect?: ProfileDataWhereUniqueInput
   }
 
+  export type HandleCreateNestedOneWithoutLinksInput = {
+    create?: XOR<HandleCreateWithoutLinksInput, HandleUncheckedCreateWithoutLinksInput>
+    connectOrCreate?: HandleCreateOrConnectWithoutLinksInput
+    connect?: HandleWhereUniqueInput
+  }
+
   export type PageTicketCreateNestedManyWithoutLinkInput = {
     create?: XOR<PageTicketCreateWithoutLinkInput, PageTicketUncheckedCreateWithoutLinkInput> | PageTicketCreateWithoutLinkInput[] | PageTicketUncheckedCreateWithoutLinkInput[]
     connectOrCreate?: PageTicketCreateOrConnectWithoutLinkInput | PageTicketCreateOrConnectWithoutLinkInput[]
@@ -59250,6 +60915,16 @@ export namespace Prisma {
     upsert?: ProfileDataUpsertWithoutLinksInput
     connect?: ProfileDataWhereUniqueInput
     update?: XOR<XOR<ProfileDataUpdateToOneWithWhereWithoutLinksInput, ProfileDataUpdateWithoutLinksInput>, ProfileDataUncheckedUpdateWithoutLinksInput>
+  }
+
+  export type HandleUpdateOneWithoutLinksNestedInput = {
+    create?: XOR<HandleCreateWithoutLinksInput, HandleUncheckedCreateWithoutLinksInput>
+    connectOrCreate?: HandleCreateOrConnectWithoutLinksInput
+    upsert?: HandleUpsertWithoutLinksInput
+    disconnect?: HandleWhereInput | boolean
+    delete?: HandleWhereInput | boolean
+    connect?: HandleWhereUniqueInput
+    update?: XOR<XOR<HandleUpdateToOneWithWhereWithoutLinksInput, HandleUpdateWithoutLinksInput>, HandleUncheckedUpdateWithoutLinksInput>
   }
 
   export type PageTicketUpdateManyWithoutLinkNestedInput = {
@@ -60430,6 +62105,7 @@ export namespace Prisma {
     offers?: OfferCreateNestedManyWithoutOrganizationInput
     drafts?: ProfileDraftCreateNestedManyWithoutOrganizationInput
     photos?: PhotoCreateNestedManyWithoutOrganizationInput
+    handle?: HandleCreateNestedOneWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutUsersInput = {
@@ -60448,6 +62124,7 @@ export namespace Prisma {
     offers?: OfferUncheckedCreateNestedManyWithoutOrganizationInput
     drafts?: ProfileDraftUncheckedCreateNestedManyWithoutOrganizationInput
     photos?: PhotoUncheckedCreateNestedManyWithoutOrganizationInput
+    handle?: HandleUncheckedCreateNestedOneWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutUsersInput = {
@@ -60649,6 +62326,7 @@ export namespace Prisma {
   export type ResumeLinkCreateWithoutCreatedByInput = {
     id?: string
     code: string
+    name?: string | null
     hidden?: ResumeLinkCreatehiddenInput | string[]
     anonymous?: boolean
     alias?: string
@@ -60659,6 +62337,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     profileData: ProfileDataCreateNestedOneWithoutLinksInput
+    handle?: HandleCreateNestedOneWithoutLinksInput
     tickets?: PageTicketCreateNestedManyWithoutLinkInput
     jobs?: JobCreateNestedManyWithoutLinkInput
   }
@@ -60666,6 +62345,8 @@ export namespace Prisma {
   export type ResumeLinkUncheckedCreateWithoutCreatedByInput = {
     id?: string
     code: string
+    handleName?: string | null
+    name?: string | null
     profileDataId: string
     hidden?: ResumeLinkCreatehiddenInput | string[]
     anonymous?: boolean
@@ -60947,6 +62628,23 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type HandleCreateWithoutUserInput = {
+    name: string
+    organization?: OrganizationCreateNestedOneWithoutHandleInput
+    links?: ResumeLinkCreateNestedManyWithoutHandleInput
+  }
+
+  export type HandleUncheckedCreateWithoutUserInput = {
+    name: string
+    organizationId?: string | null
+    links?: ResumeLinkUncheckedCreateNestedManyWithoutHandleInput
+  }
+
+  export type HandleCreateOrConnectWithoutUserInput = {
+    where: HandleWhereUniqueInput
+    create: XOR<HandleCreateWithoutUserInput, HandleUncheckedCreateWithoutUserInput>
+  }
+
   export type OrganizationUpsertWithoutUsersInput = {
     update: XOR<OrganizationUpdateWithoutUsersInput, OrganizationUncheckedUpdateWithoutUsersInput>
     create: XOR<OrganizationCreateWithoutUsersInput, OrganizationUncheckedCreateWithoutUsersInput>
@@ -60974,6 +62672,7 @@ export namespace Prisma {
     offers?: OfferUpdateManyWithoutOrganizationNestedInput
     drafts?: ProfileDraftUpdateManyWithoutOrganizationNestedInput
     photos?: PhotoUpdateManyWithoutOrganizationNestedInput
+    handle?: HandleUpdateOneWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutUsersInput = {
@@ -60992,6 +62691,7 @@ export namespace Prisma {
     offers?: OfferUncheckedUpdateManyWithoutOrganizationNestedInput
     drafts?: ProfileDraftUncheckedUpdateManyWithoutOrganizationNestedInput
     photos?: PhotoUncheckedUpdateManyWithoutOrganizationNestedInput
+    handle?: HandleUncheckedUpdateOneWithoutOrganizationNestedInput
   }
 
   export type EmployeeUpsertWithoutUserInput = {
@@ -61183,6 +62883,8 @@ export namespace Prisma {
     NOT?: ResumeLinkScalarWhereInput | ResumeLinkScalarWhereInput[]
     id?: StringFilter<"ResumeLink"> | string
     code?: StringFilter<"ResumeLink"> | string
+    handleName?: StringNullableFilter<"ResumeLink"> | string | null
+    name?: StringNullableFilter<"ResumeLink"> | string | null
     profileDataId?: StringFilter<"ResumeLink"> | string
     hidden?: StringNullableListFilter<"ResumeLink">
     anonymous?: BoolFilter<"ResumeLink"> | boolean
@@ -61439,6 +63141,29 @@ export namespace Prisma {
     usedAt?: DateTimeFilter<"Photo"> | Date | string
   }
 
+  export type HandleUpsertWithoutUserInput = {
+    update: XOR<HandleUpdateWithoutUserInput, HandleUncheckedUpdateWithoutUserInput>
+    create: XOR<HandleCreateWithoutUserInput, HandleUncheckedCreateWithoutUserInput>
+    where?: HandleWhereInput
+  }
+
+  export type HandleUpdateToOneWithWhereWithoutUserInput = {
+    where?: HandleWhereInput
+    data: XOR<HandleUpdateWithoutUserInput, HandleUncheckedUpdateWithoutUserInput>
+  }
+
+  export type HandleUpdateWithoutUserInput = {
+    name?: StringFieldUpdateOperationsInput | string
+    organization?: OrganizationUpdateOneWithoutHandleNestedInput
+    links?: ResumeLinkUpdateManyWithoutHandleNestedInput
+  }
+
+  export type HandleUncheckedUpdateWithoutUserInput = {
+    name?: StringFieldUpdateOperationsInput | string
+    organizationId?: NullableStringFieldUpdateOperationsInput | string | null
+    links?: ResumeLinkUncheckedUpdateManyWithoutHandleNestedInput
+  }
+
   export type UserCreateWithoutPhotosInput = {
     id: string
     createdAt?: Date | string
@@ -61459,6 +63184,7 @@ export namespace Prisma {
     skillGroups?: SkillGroupCreateNestedManyWithoutUserInput
     vacancies?: VacancyCreateNestedManyWithoutUserInput
     experience?: ExperienceCreateNestedOneWithoutUserInput
+    handle?: HandleCreateNestedOneWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutPhotosInput = {
@@ -61481,6 +63207,7 @@ export namespace Prisma {
     skillGroups?: SkillGroupUncheckedCreateNestedManyWithoutUserInput
     vacancies?: VacancyUncheckedCreateNestedManyWithoutUserInput
     experience?: ExperienceUncheckedCreateNestedOneWithoutUserInput
+    handle?: HandleUncheckedCreateNestedOneWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutPhotosInput = {
@@ -61504,6 +63231,7 @@ export namespace Prisma {
     clientNames?: ClientNameCreateNestedManyWithoutOrganizationInput
     offers?: OfferCreateNestedManyWithoutOrganizationInput
     drafts?: ProfileDraftCreateNestedManyWithoutOrganizationInput
+    handle?: HandleCreateNestedOneWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutPhotosInput = {
@@ -61522,6 +63250,7 @@ export namespace Prisma {
     clientNames?: ClientNameUncheckedCreateNestedManyWithoutOrganizationInput
     offers?: OfferUncheckedCreateNestedManyWithoutOrganizationInput
     drafts?: ProfileDraftUncheckedCreateNestedManyWithoutOrganizationInput
+    handle?: HandleUncheckedCreateNestedOneWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutPhotosInput = {
@@ -61560,6 +63289,7 @@ export namespace Prisma {
     skillGroups?: SkillGroupUpdateManyWithoutUserNestedInput
     vacancies?: VacancyUpdateManyWithoutUserNestedInput
     experience?: ExperienceUpdateOneWithoutUserNestedInput
+    handle?: HandleUpdateOneWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutPhotosInput = {
@@ -61582,6 +63312,7 @@ export namespace Prisma {
     skillGroups?: SkillGroupUncheckedUpdateManyWithoutUserNestedInput
     vacancies?: VacancyUncheckedUpdateManyWithoutUserNestedInput
     experience?: ExperienceUncheckedUpdateOneWithoutUserNestedInput
+    handle?: HandleUncheckedUpdateOneWithoutUserNestedInput
   }
 
   export type OrganizationUpsertWithoutPhotosInput = {
@@ -61611,6 +63342,7 @@ export namespace Prisma {
     clientNames?: ClientNameUpdateManyWithoutOrganizationNestedInput
     offers?: OfferUpdateManyWithoutOrganizationNestedInput
     drafts?: ProfileDraftUpdateManyWithoutOrganizationNestedInput
+    handle?: HandleUpdateOneWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutPhotosInput = {
@@ -61629,6 +63361,7 @@ export namespace Prisma {
     clientNames?: ClientNameUncheckedUpdateManyWithoutOrganizationNestedInput
     offers?: OfferUncheckedUpdateManyWithoutOrganizationNestedInput
     drafts?: ProfileDraftUncheckedUpdateManyWithoutOrganizationNestedInput
+    handle?: HandleUncheckedUpdateOneWithoutOrganizationNestedInput
   }
 
   export type UserCreateWithoutOrganizationInput = {
@@ -61651,6 +63384,7 @@ export namespace Prisma {
     vacancies?: VacancyCreateNestedManyWithoutUserInput
     experience?: ExperienceCreateNestedOneWithoutUserInput
     photos?: PhotoCreateNestedManyWithoutUserInput
+    handle?: HandleCreateNestedOneWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutOrganizationInput = {
@@ -61673,6 +63407,7 @@ export namespace Prisma {
     vacancies?: VacancyUncheckedCreateNestedManyWithoutUserInput
     experience?: ExperienceUncheckedCreateNestedOneWithoutUserInput
     photos?: PhotoUncheckedCreateNestedManyWithoutUserInput
+    handle?: HandleUncheckedCreateNestedOneWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutOrganizationInput = {
@@ -62032,6 +63767,23 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type HandleCreateWithoutOrganizationInput = {
+    name: string
+    user?: UserCreateNestedOneWithoutHandleInput
+    links?: ResumeLinkCreateNestedManyWithoutHandleInput
+  }
+
+  export type HandleUncheckedCreateWithoutOrganizationInput = {
+    name: string
+    userId?: string | null
+    links?: ResumeLinkUncheckedCreateNestedManyWithoutHandleInput
+  }
+
+  export type HandleCreateOrConnectWithoutOrganizationInput = {
+    where: HandleWhereUniqueInput
+    create: XOR<HandleCreateWithoutOrganizationInput, HandleUncheckedCreateWithoutOrganizationInput>
+  }
+
   export type UserUpsertWithWhereUniqueWithoutOrganizationInput = {
     where: UserWhereUniqueInput
     update: XOR<UserUpdateWithoutOrganizationInput, UserUncheckedUpdateWithoutOrganizationInput>
@@ -62266,6 +64018,293 @@ export namespace Prisma {
     data: XOR<PhotoUpdateManyMutationInput, PhotoUncheckedUpdateManyWithoutOrganizationInput>
   }
 
+  export type HandleUpsertWithoutOrganizationInput = {
+    update: XOR<HandleUpdateWithoutOrganizationInput, HandleUncheckedUpdateWithoutOrganizationInput>
+    create: XOR<HandleCreateWithoutOrganizationInput, HandleUncheckedCreateWithoutOrganizationInput>
+    where?: HandleWhereInput
+  }
+
+  export type HandleUpdateToOneWithWhereWithoutOrganizationInput = {
+    where?: HandleWhereInput
+    data: XOR<HandleUpdateWithoutOrganizationInput, HandleUncheckedUpdateWithoutOrganizationInput>
+  }
+
+  export type HandleUpdateWithoutOrganizationInput = {
+    name?: StringFieldUpdateOperationsInput | string
+    user?: UserUpdateOneWithoutHandleNestedInput
+    links?: ResumeLinkUpdateManyWithoutHandleNestedInput
+  }
+
+  export type HandleUncheckedUpdateWithoutOrganizationInput = {
+    name?: StringFieldUpdateOperationsInput | string
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+    links?: ResumeLinkUncheckedUpdateManyWithoutHandleNestedInput
+  }
+
+  export type UserCreateWithoutHandleInput = {
+    id: string
+    createdAt?: Date | string
+    deletedAt?: Date | string | null
+    sharingBlockedAt?: Date | string | null
+    deactivatedAt?: Date | string | null
+    organization?: OrganizationCreateNestedOneWithoutUsersInput
+    employee?: EmployeeCreateNestedOneWithoutUserInput
+    manager?: OrganizationManagerCreateNestedOneWithoutUserInput
+    profileData?: ProfileDataCreateNestedManyWithoutCreatedByInput
+    jobs?: JobCreateNestedManyWithoutCreatedByInput
+    preferences?: UserPreferencesCreateNestedOneWithoutUserInput
+    resumeLinks?: ResumeLinkCreateNestedManyWithoutCreatedByInput
+    offers?: OfferCreateNestedManyWithoutCreatedByInput
+    revisions?: ProfileRevisionCreateNestedManyWithoutAuthorInput
+    notifications?: NotificationCreateNestedManyWithoutUserInput
+    skills?: PersonSkillCreateNestedManyWithoutUserInput
+    skillGroups?: SkillGroupCreateNestedManyWithoutUserInput
+    vacancies?: VacancyCreateNestedManyWithoutUserInput
+    experience?: ExperienceCreateNestedOneWithoutUserInput
+    photos?: PhotoCreateNestedManyWithoutUserInput
+  }
+
+  export type UserUncheckedCreateWithoutHandleInput = {
+    id: string
+    createdAt?: Date | string
+    deletedAt?: Date | string | null
+    sharingBlockedAt?: Date | string | null
+    organizationId?: string | null
+    deactivatedAt?: Date | string | null
+    employee?: EmployeeUncheckedCreateNestedOneWithoutUserInput
+    manager?: OrganizationManagerUncheckedCreateNestedOneWithoutUserInput
+    profileData?: ProfileDataUncheckedCreateNestedManyWithoutCreatedByInput
+    jobs?: JobUncheckedCreateNestedManyWithoutCreatedByInput
+    preferences?: UserPreferencesUncheckedCreateNestedOneWithoutUserInput
+    resumeLinks?: ResumeLinkUncheckedCreateNestedManyWithoutCreatedByInput
+    offers?: OfferUncheckedCreateNestedManyWithoutCreatedByInput
+    revisions?: ProfileRevisionUncheckedCreateNestedManyWithoutAuthorInput
+    notifications?: NotificationUncheckedCreateNestedManyWithoutUserInput
+    skills?: PersonSkillUncheckedCreateNestedManyWithoutUserInput
+    skillGroups?: SkillGroupUncheckedCreateNestedManyWithoutUserInput
+    vacancies?: VacancyUncheckedCreateNestedManyWithoutUserInput
+    experience?: ExperienceUncheckedCreateNestedOneWithoutUserInput
+    photos?: PhotoUncheckedCreateNestedManyWithoutUserInput
+  }
+
+  export type UserCreateOrConnectWithoutHandleInput = {
+    where: UserWhereUniqueInput
+    create: XOR<UserCreateWithoutHandleInput, UserUncheckedCreateWithoutHandleInput>
+  }
+
+  export type OrganizationCreateWithoutHandleInput = {
+    id?: string
+    name: string
+    limitsId: string
+    createdAt?: Date | string
+    employeeTailorings?: number
+    look?: NullableJsonNullValueInput | InputJsonValue
+    users?: UserCreateNestedManyWithoutOrganizationInput
+    managers?: OrganizationManagerCreateNestedManyWithoutOrganizationInput
+    employees?: EmployeeCreateNestedManyWithoutOrganizationInput
+    profileData?: ProfileDataCreateNestedManyWithoutOrganizationInput
+    jobs?: JobCreateNestedManyWithoutOrganizationInput
+    brand?: OrganizationBrandCreateNestedOneWithoutOrganizationInput
+    clientNames?: ClientNameCreateNestedManyWithoutOrganizationInput
+    offers?: OfferCreateNestedManyWithoutOrganizationInput
+    drafts?: ProfileDraftCreateNestedManyWithoutOrganizationInput
+    photos?: PhotoCreateNestedManyWithoutOrganizationInput
+  }
+
+  export type OrganizationUncheckedCreateWithoutHandleInput = {
+    id?: string
+    name: string
+    limitsId: string
+    createdAt?: Date | string
+    employeeTailorings?: number
+    look?: NullableJsonNullValueInput | InputJsonValue
+    users?: UserUncheckedCreateNestedManyWithoutOrganizationInput
+    managers?: OrganizationManagerUncheckedCreateNestedManyWithoutOrganizationInput
+    employees?: EmployeeUncheckedCreateNestedManyWithoutOrganizationInput
+    profileData?: ProfileDataUncheckedCreateNestedManyWithoutOrganizationInput
+    jobs?: JobUncheckedCreateNestedManyWithoutOrganizationInput
+    brand?: OrganizationBrandUncheckedCreateNestedOneWithoutOrganizationInput
+    clientNames?: ClientNameUncheckedCreateNestedManyWithoutOrganizationInput
+    offers?: OfferUncheckedCreateNestedManyWithoutOrganizationInput
+    drafts?: ProfileDraftUncheckedCreateNestedManyWithoutOrganizationInput
+    photos?: PhotoUncheckedCreateNestedManyWithoutOrganizationInput
+  }
+
+  export type OrganizationCreateOrConnectWithoutHandleInput = {
+    where: OrganizationWhereUniqueInput
+    create: XOR<OrganizationCreateWithoutHandleInput, OrganizationUncheckedCreateWithoutHandleInput>
+  }
+
+  export type ResumeLinkCreateWithoutHandleInput = {
+    id?: string
+    code: string
+    name?: string | null
+    hidden?: ResumeLinkCreatehiddenInput | string[]
+    anonymous?: boolean
+    alias?: string
+    access: $Enums.LinkAccess
+    followsProfile?: boolean
+    templateId: string
+    settings?: JsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    createdBy: UserCreateNestedOneWithoutResumeLinksInput
+    profileData: ProfileDataCreateNestedOneWithoutLinksInput
+    tickets?: PageTicketCreateNestedManyWithoutLinkInput
+    jobs?: JobCreateNestedManyWithoutLinkInput
+  }
+
+  export type ResumeLinkUncheckedCreateWithoutHandleInput = {
+    id?: string
+    code: string
+    name?: string | null
+    profileDataId: string
+    hidden?: ResumeLinkCreatehiddenInput | string[]
+    anonymous?: boolean
+    alias?: string
+    access: $Enums.LinkAccess
+    followsProfile?: boolean
+    templateId: string
+    settings?: JsonNullValueInput | InputJsonValue
+    createdById: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    tickets?: PageTicketUncheckedCreateNestedManyWithoutLinkInput
+    jobs?: JobUncheckedCreateNestedManyWithoutLinkInput
+  }
+
+  export type ResumeLinkCreateOrConnectWithoutHandleInput = {
+    where: ResumeLinkWhereUniqueInput
+    create: XOR<ResumeLinkCreateWithoutHandleInput, ResumeLinkUncheckedCreateWithoutHandleInput>
+  }
+
+  export type ResumeLinkCreateManyHandleInputEnvelope = {
+    data: ResumeLinkCreateManyHandleInput | ResumeLinkCreateManyHandleInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type UserUpsertWithoutHandleInput = {
+    update: XOR<UserUpdateWithoutHandleInput, UserUncheckedUpdateWithoutHandleInput>
+    create: XOR<UserCreateWithoutHandleInput, UserUncheckedCreateWithoutHandleInput>
+    where?: UserWhereInput
+  }
+
+  export type UserUpdateToOneWithWhereWithoutHandleInput = {
+    where?: UserWhereInput
+    data: XOR<UserUpdateWithoutHandleInput, UserUncheckedUpdateWithoutHandleInput>
+  }
+
+  export type UserUpdateWithoutHandleInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    sharingBlockedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    deactivatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    organization?: OrganizationUpdateOneWithoutUsersNestedInput
+    employee?: EmployeeUpdateOneWithoutUserNestedInput
+    manager?: OrganizationManagerUpdateOneWithoutUserNestedInput
+    profileData?: ProfileDataUpdateManyWithoutCreatedByNestedInput
+    jobs?: JobUpdateManyWithoutCreatedByNestedInput
+    preferences?: UserPreferencesUpdateOneWithoutUserNestedInput
+    resumeLinks?: ResumeLinkUpdateManyWithoutCreatedByNestedInput
+    offers?: OfferUpdateManyWithoutCreatedByNestedInput
+    revisions?: ProfileRevisionUpdateManyWithoutAuthorNestedInput
+    notifications?: NotificationUpdateManyWithoutUserNestedInput
+    skills?: PersonSkillUpdateManyWithoutUserNestedInput
+    skillGroups?: SkillGroupUpdateManyWithoutUserNestedInput
+    vacancies?: VacancyUpdateManyWithoutUserNestedInput
+    experience?: ExperienceUpdateOneWithoutUserNestedInput
+    photos?: PhotoUpdateManyWithoutUserNestedInput
+  }
+
+  export type UserUncheckedUpdateWithoutHandleInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    sharingBlockedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    organizationId?: NullableStringFieldUpdateOperationsInput | string | null
+    deactivatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    employee?: EmployeeUncheckedUpdateOneWithoutUserNestedInput
+    manager?: OrganizationManagerUncheckedUpdateOneWithoutUserNestedInput
+    profileData?: ProfileDataUncheckedUpdateManyWithoutCreatedByNestedInput
+    jobs?: JobUncheckedUpdateManyWithoutCreatedByNestedInput
+    preferences?: UserPreferencesUncheckedUpdateOneWithoutUserNestedInput
+    resumeLinks?: ResumeLinkUncheckedUpdateManyWithoutCreatedByNestedInput
+    offers?: OfferUncheckedUpdateManyWithoutCreatedByNestedInput
+    revisions?: ProfileRevisionUncheckedUpdateManyWithoutAuthorNestedInput
+    notifications?: NotificationUncheckedUpdateManyWithoutUserNestedInput
+    skills?: PersonSkillUncheckedUpdateManyWithoutUserNestedInput
+    skillGroups?: SkillGroupUncheckedUpdateManyWithoutUserNestedInput
+    vacancies?: VacancyUncheckedUpdateManyWithoutUserNestedInput
+    experience?: ExperienceUncheckedUpdateOneWithoutUserNestedInput
+    photos?: PhotoUncheckedUpdateManyWithoutUserNestedInput
+  }
+
+  export type OrganizationUpsertWithoutHandleInput = {
+    update: XOR<OrganizationUpdateWithoutHandleInput, OrganizationUncheckedUpdateWithoutHandleInput>
+    create: XOR<OrganizationCreateWithoutHandleInput, OrganizationUncheckedCreateWithoutHandleInput>
+    where?: OrganizationWhereInput
+  }
+
+  export type OrganizationUpdateToOneWithWhereWithoutHandleInput = {
+    where?: OrganizationWhereInput
+    data: XOR<OrganizationUpdateWithoutHandleInput, OrganizationUncheckedUpdateWithoutHandleInput>
+  }
+
+  export type OrganizationUpdateWithoutHandleInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    limitsId?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    employeeTailorings?: IntFieldUpdateOperationsInput | number
+    look?: NullableJsonNullValueInput | InputJsonValue
+    users?: UserUpdateManyWithoutOrganizationNestedInput
+    managers?: OrganizationManagerUpdateManyWithoutOrganizationNestedInput
+    employees?: EmployeeUpdateManyWithoutOrganizationNestedInput
+    profileData?: ProfileDataUpdateManyWithoutOrganizationNestedInput
+    jobs?: JobUpdateManyWithoutOrganizationNestedInput
+    brand?: OrganizationBrandUpdateOneWithoutOrganizationNestedInput
+    clientNames?: ClientNameUpdateManyWithoutOrganizationNestedInput
+    offers?: OfferUpdateManyWithoutOrganizationNestedInput
+    drafts?: ProfileDraftUpdateManyWithoutOrganizationNestedInput
+    photos?: PhotoUpdateManyWithoutOrganizationNestedInput
+  }
+
+  export type OrganizationUncheckedUpdateWithoutHandleInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    limitsId?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    employeeTailorings?: IntFieldUpdateOperationsInput | number
+    look?: NullableJsonNullValueInput | InputJsonValue
+    users?: UserUncheckedUpdateManyWithoutOrganizationNestedInput
+    managers?: OrganizationManagerUncheckedUpdateManyWithoutOrganizationNestedInput
+    employees?: EmployeeUncheckedUpdateManyWithoutOrganizationNestedInput
+    profileData?: ProfileDataUncheckedUpdateManyWithoutOrganizationNestedInput
+    jobs?: JobUncheckedUpdateManyWithoutOrganizationNestedInput
+    brand?: OrganizationBrandUncheckedUpdateOneWithoutOrganizationNestedInput
+    clientNames?: ClientNameUncheckedUpdateManyWithoutOrganizationNestedInput
+    offers?: OfferUncheckedUpdateManyWithoutOrganizationNestedInput
+    drafts?: ProfileDraftUncheckedUpdateManyWithoutOrganizationNestedInput
+    photos?: PhotoUncheckedUpdateManyWithoutOrganizationNestedInput
+  }
+
+  export type ResumeLinkUpsertWithWhereUniqueWithoutHandleInput = {
+    where: ResumeLinkWhereUniqueInput
+    update: XOR<ResumeLinkUpdateWithoutHandleInput, ResumeLinkUncheckedUpdateWithoutHandleInput>
+    create: XOR<ResumeLinkCreateWithoutHandleInput, ResumeLinkUncheckedCreateWithoutHandleInput>
+  }
+
+  export type ResumeLinkUpdateWithWhereUniqueWithoutHandleInput = {
+    where: ResumeLinkWhereUniqueInput
+    data: XOR<ResumeLinkUpdateWithoutHandleInput, ResumeLinkUncheckedUpdateWithoutHandleInput>
+  }
+
+  export type ResumeLinkUpdateManyWithWhereWithoutHandleInput = {
+    where: ResumeLinkScalarWhereInput
+    data: XOR<ResumeLinkUpdateManyMutationInput, ResumeLinkUncheckedUpdateManyWithoutHandleInput>
+  }
+
   export type OrganizationCreateWithoutBrandInput = {
     id?: string
     name: string
@@ -62282,6 +64321,7 @@ export namespace Prisma {
     offers?: OfferCreateNestedManyWithoutOrganizationInput
     drafts?: ProfileDraftCreateNestedManyWithoutOrganizationInput
     photos?: PhotoCreateNestedManyWithoutOrganizationInput
+    handle?: HandleCreateNestedOneWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutBrandInput = {
@@ -62300,6 +64340,7 @@ export namespace Prisma {
     offers?: OfferUncheckedCreateNestedManyWithoutOrganizationInput
     drafts?: ProfileDraftUncheckedCreateNestedManyWithoutOrganizationInput
     photos?: PhotoUncheckedCreateNestedManyWithoutOrganizationInput
+    handle?: HandleUncheckedCreateNestedOneWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutBrandInput = {
@@ -62334,6 +64375,7 @@ export namespace Prisma {
     offers?: OfferUpdateManyWithoutOrganizationNestedInput
     drafts?: ProfileDraftUpdateManyWithoutOrganizationNestedInput
     photos?: PhotoUpdateManyWithoutOrganizationNestedInput
+    handle?: HandleUpdateOneWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutBrandInput = {
@@ -62352,6 +64394,7 @@ export namespace Prisma {
     offers?: OfferUncheckedUpdateManyWithoutOrganizationNestedInput
     drafts?: ProfileDraftUncheckedUpdateManyWithoutOrganizationNestedInput
     photos?: PhotoUncheckedUpdateManyWithoutOrganizationNestedInput
+    handle?: HandleUncheckedUpdateOneWithoutOrganizationNestedInput
   }
 
   export type OrganizationCreateWithoutClientNamesInput = {
@@ -62370,6 +64413,7 @@ export namespace Prisma {
     offers?: OfferCreateNestedManyWithoutOrganizationInput
     drafts?: ProfileDraftCreateNestedManyWithoutOrganizationInput
     photos?: PhotoCreateNestedManyWithoutOrganizationInput
+    handle?: HandleCreateNestedOneWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutClientNamesInput = {
@@ -62388,6 +64432,7 @@ export namespace Prisma {
     offers?: OfferUncheckedCreateNestedManyWithoutOrganizationInput
     drafts?: ProfileDraftUncheckedCreateNestedManyWithoutOrganizationInput
     photos?: PhotoUncheckedCreateNestedManyWithoutOrganizationInput
+    handle?: HandleUncheckedCreateNestedOneWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutClientNamesInput = {
@@ -62422,6 +64467,7 @@ export namespace Prisma {
     offers?: OfferUpdateManyWithoutOrganizationNestedInput
     drafts?: ProfileDraftUpdateManyWithoutOrganizationNestedInput
     photos?: PhotoUpdateManyWithoutOrganizationNestedInput
+    handle?: HandleUpdateOneWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutClientNamesInput = {
@@ -62440,6 +64486,7 @@ export namespace Prisma {
     offers?: OfferUncheckedUpdateManyWithoutOrganizationNestedInput
     drafts?: ProfileDraftUncheckedUpdateManyWithoutOrganizationNestedInput
     photos?: PhotoUncheckedUpdateManyWithoutOrganizationNestedInput
+    handle?: HandleUncheckedUpdateOneWithoutOrganizationNestedInput
   }
 
   export type OrganizationCreateWithoutEmployeesInput = {
@@ -62458,6 +64505,7 @@ export namespace Prisma {
     offers?: OfferCreateNestedManyWithoutOrganizationInput
     drafts?: ProfileDraftCreateNestedManyWithoutOrganizationInput
     photos?: PhotoCreateNestedManyWithoutOrganizationInput
+    handle?: HandleCreateNestedOneWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutEmployeesInput = {
@@ -62476,6 +64524,7 @@ export namespace Prisma {
     offers?: OfferUncheckedCreateNestedManyWithoutOrganizationInput
     drafts?: ProfileDraftUncheckedCreateNestedManyWithoutOrganizationInput
     photos?: PhotoUncheckedCreateNestedManyWithoutOrganizationInput
+    handle?: HandleUncheckedCreateNestedOneWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutEmployeesInput = {
@@ -62503,6 +64552,7 @@ export namespace Prisma {
     vacancies?: VacancyCreateNestedManyWithoutUserInput
     experience?: ExperienceCreateNestedOneWithoutUserInput
     photos?: PhotoCreateNestedManyWithoutUserInput
+    handle?: HandleCreateNestedOneWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutEmployeeInput = {
@@ -62525,6 +64575,7 @@ export namespace Prisma {
     vacancies?: VacancyUncheckedCreateNestedManyWithoutUserInput
     experience?: ExperienceUncheckedCreateNestedOneWithoutUserInput
     photos?: PhotoUncheckedCreateNestedManyWithoutUserInput
+    handle?: HandleUncheckedCreateNestedOneWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutEmployeeInput = {
@@ -62681,6 +64732,7 @@ export namespace Prisma {
     offers?: OfferUpdateManyWithoutOrganizationNestedInput
     drafts?: ProfileDraftUpdateManyWithoutOrganizationNestedInput
     photos?: PhotoUpdateManyWithoutOrganizationNestedInput
+    handle?: HandleUpdateOneWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutEmployeesInput = {
@@ -62699,6 +64751,7 @@ export namespace Prisma {
     offers?: OfferUncheckedUpdateManyWithoutOrganizationNestedInput
     drafts?: ProfileDraftUncheckedUpdateManyWithoutOrganizationNestedInput
     photos?: PhotoUncheckedUpdateManyWithoutOrganizationNestedInput
+    handle?: HandleUncheckedUpdateOneWithoutOrganizationNestedInput
   }
 
   export type UserUpsertWithoutEmployeeInput = {
@@ -62732,6 +64785,7 @@ export namespace Prisma {
     vacancies?: VacancyUpdateManyWithoutUserNestedInput
     experience?: ExperienceUpdateOneWithoutUserNestedInput
     photos?: PhotoUpdateManyWithoutUserNestedInput
+    handle?: HandleUpdateOneWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutEmployeeInput = {
@@ -62754,6 +64808,7 @@ export namespace Prisma {
     vacancies?: VacancyUncheckedUpdateManyWithoutUserNestedInput
     experience?: ExperienceUncheckedUpdateOneWithoutUserNestedInput
     photos?: PhotoUncheckedUpdateManyWithoutUserNestedInput
+    handle?: HandleUncheckedUpdateOneWithoutUserNestedInput
   }
 
   export type ProfileDataUpsertWithWhereUniqueWithoutEmployeeInput = {
@@ -62895,6 +64950,7 @@ export namespace Prisma {
     vacancies?: VacancyCreateNestedManyWithoutUserInput
     experience?: ExperienceCreateNestedOneWithoutUserInput
     photos?: PhotoCreateNestedManyWithoutUserInput
+    handle?: HandleCreateNestedOneWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutManagerInput = {
@@ -62917,6 +64973,7 @@ export namespace Prisma {
     vacancies?: VacancyUncheckedCreateNestedManyWithoutUserInput
     experience?: ExperienceUncheckedCreateNestedOneWithoutUserInput
     photos?: PhotoUncheckedCreateNestedManyWithoutUserInput
+    handle?: HandleUncheckedCreateNestedOneWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutManagerInput = {
@@ -62940,6 +64997,7 @@ export namespace Prisma {
     offers?: OfferCreateNestedManyWithoutOrganizationInput
     drafts?: ProfileDraftCreateNestedManyWithoutOrganizationInput
     photos?: PhotoCreateNestedManyWithoutOrganizationInput
+    handle?: HandleCreateNestedOneWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutManagersInput = {
@@ -62958,6 +65016,7 @@ export namespace Prisma {
     offers?: OfferUncheckedCreateNestedManyWithoutOrganizationInput
     drafts?: ProfileDraftUncheckedCreateNestedManyWithoutOrganizationInput
     photos?: PhotoUncheckedCreateNestedManyWithoutOrganizationInput
+    handle?: HandleUncheckedCreateNestedOneWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutManagersInput = {
@@ -62996,6 +65055,7 @@ export namespace Prisma {
     vacancies?: VacancyUpdateManyWithoutUserNestedInput
     experience?: ExperienceUpdateOneWithoutUserNestedInput
     photos?: PhotoUpdateManyWithoutUserNestedInput
+    handle?: HandleUpdateOneWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutManagerInput = {
@@ -63018,6 +65078,7 @@ export namespace Prisma {
     vacancies?: VacancyUncheckedUpdateManyWithoutUserNestedInput
     experience?: ExperienceUncheckedUpdateOneWithoutUserNestedInput
     photos?: PhotoUncheckedUpdateManyWithoutUserNestedInput
+    handle?: HandleUncheckedUpdateOneWithoutUserNestedInput
   }
 
   export type OrganizationUpsertWithoutManagersInput = {
@@ -63047,6 +65108,7 @@ export namespace Prisma {
     offers?: OfferUpdateManyWithoutOrganizationNestedInput
     drafts?: ProfileDraftUpdateManyWithoutOrganizationNestedInput
     photos?: PhotoUpdateManyWithoutOrganizationNestedInput
+    handle?: HandleUpdateOneWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutManagersInput = {
@@ -63065,6 +65127,7 @@ export namespace Prisma {
     offers?: OfferUncheckedUpdateManyWithoutOrganizationNestedInput
     drafts?: ProfileDraftUncheckedUpdateManyWithoutOrganizationNestedInput
     photos?: PhotoUncheckedUpdateManyWithoutOrganizationNestedInput
+    handle?: HandleUncheckedUpdateOneWithoutOrganizationNestedInput
   }
 
   export type UserCreateWithoutPreferencesInput = {
@@ -63087,6 +65150,7 @@ export namespace Prisma {
     vacancies?: VacancyCreateNestedManyWithoutUserInput
     experience?: ExperienceCreateNestedOneWithoutUserInput
     photos?: PhotoCreateNestedManyWithoutUserInput
+    handle?: HandleCreateNestedOneWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutPreferencesInput = {
@@ -63109,6 +65173,7 @@ export namespace Prisma {
     vacancies?: VacancyUncheckedCreateNestedManyWithoutUserInput
     experience?: ExperienceUncheckedCreateNestedOneWithoutUserInput
     photos?: PhotoUncheckedCreateNestedManyWithoutUserInput
+    handle?: HandleUncheckedCreateNestedOneWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutPreferencesInput = {
@@ -63147,6 +65212,7 @@ export namespace Prisma {
     vacancies?: VacancyUpdateManyWithoutUserNestedInput
     experience?: ExperienceUpdateOneWithoutUserNestedInput
     photos?: PhotoUpdateManyWithoutUserNestedInput
+    handle?: HandleUpdateOneWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutPreferencesInput = {
@@ -63169,6 +65235,7 @@ export namespace Prisma {
     vacancies?: VacancyUncheckedUpdateManyWithoutUserNestedInput
     experience?: ExperienceUncheckedUpdateOneWithoutUserNestedInput
     photos?: PhotoUncheckedUpdateManyWithoutUserNestedInput
+    handle?: HandleUncheckedUpdateOneWithoutUserNestedInput
   }
 
   export type UserCreateWithoutSkillsInput = {
@@ -63191,6 +65258,7 @@ export namespace Prisma {
     vacancies?: VacancyCreateNestedManyWithoutUserInput
     experience?: ExperienceCreateNestedOneWithoutUserInput
     photos?: PhotoCreateNestedManyWithoutUserInput
+    handle?: HandleCreateNestedOneWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutSkillsInput = {
@@ -63213,6 +65281,7 @@ export namespace Prisma {
     vacancies?: VacancyUncheckedCreateNestedManyWithoutUserInput
     experience?: ExperienceUncheckedCreateNestedOneWithoutUserInput
     photos?: PhotoUncheckedCreateNestedManyWithoutUserInput
+    handle?: HandleUncheckedCreateNestedOneWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutSkillsInput = {
@@ -63271,6 +65340,7 @@ export namespace Prisma {
     vacancies?: VacancyUpdateManyWithoutUserNestedInput
     experience?: ExperienceUpdateOneWithoutUserNestedInput
     photos?: PhotoUpdateManyWithoutUserNestedInput
+    handle?: HandleUpdateOneWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutSkillsInput = {
@@ -63293,6 +65363,7 @@ export namespace Prisma {
     vacancies?: VacancyUncheckedUpdateManyWithoutUserNestedInput
     experience?: ExperienceUncheckedUpdateOneWithoutUserNestedInput
     photos?: PhotoUncheckedUpdateManyWithoutUserNestedInput
+    handle?: HandleUncheckedUpdateOneWithoutUserNestedInput
   }
 
   export type SkillInGroupUpsertWithWhereUniqueWithoutSkillInput = {
@@ -63340,6 +65411,7 @@ export namespace Prisma {
     skillGroups?: SkillGroupCreateNestedManyWithoutUserInput
     vacancies?: VacancyCreateNestedManyWithoutUserInput
     photos?: PhotoCreateNestedManyWithoutUserInput
+    handle?: HandleCreateNestedOneWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutExperienceInput = {
@@ -63362,6 +65434,7 @@ export namespace Prisma {
     skillGroups?: SkillGroupUncheckedCreateNestedManyWithoutUserInput
     vacancies?: VacancyUncheckedCreateNestedManyWithoutUserInput
     photos?: PhotoUncheckedCreateNestedManyWithoutUserInput
+    handle?: HandleUncheckedCreateNestedOneWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutExperienceInput = {
@@ -63400,6 +65473,7 @@ export namespace Prisma {
     skillGroups?: SkillGroupUpdateManyWithoutUserNestedInput
     vacancies?: VacancyUpdateManyWithoutUserNestedInput
     photos?: PhotoUpdateManyWithoutUserNestedInput
+    handle?: HandleUpdateOneWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutExperienceInput = {
@@ -63422,6 +65496,7 @@ export namespace Prisma {
     skillGroups?: SkillGroupUncheckedUpdateManyWithoutUserNestedInput
     vacancies?: VacancyUncheckedUpdateManyWithoutUserNestedInput
     photos?: PhotoUncheckedUpdateManyWithoutUserNestedInput
+    handle?: HandleUncheckedUpdateOneWithoutUserNestedInput
   }
 
   export type UserCreateWithoutSkillGroupsInput = {
@@ -63444,6 +65519,7 @@ export namespace Prisma {
     vacancies?: VacancyCreateNestedManyWithoutUserInput
     experience?: ExperienceCreateNestedOneWithoutUserInput
     photos?: PhotoCreateNestedManyWithoutUserInput
+    handle?: HandleCreateNestedOneWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutSkillGroupsInput = {
@@ -63466,6 +65542,7 @@ export namespace Prisma {
     vacancies?: VacancyUncheckedCreateNestedManyWithoutUserInput
     experience?: ExperienceUncheckedCreateNestedOneWithoutUserInput
     photos?: PhotoUncheckedCreateNestedManyWithoutUserInput
+    handle?: HandleUncheckedCreateNestedOneWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutSkillGroupsInput = {
@@ -63524,6 +65601,7 @@ export namespace Prisma {
     vacancies?: VacancyUpdateManyWithoutUserNestedInput
     experience?: ExperienceUpdateOneWithoutUserNestedInput
     photos?: PhotoUpdateManyWithoutUserNestedInput
+    handle?: HandleUpdateOneWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutSkillGroupsInput = {
@@ -63546,6 +65624,7 @@ export namespace Prisma {
     vacancies?: VacancyUncheckedUpdateManyWithoutUserNestedInput
     experience?: ExperienceUncheckedUpdateOneWithoutUserNestedInput
     photos?: PhotoUncheckedUpdateManyWithoutUserNestedInput
+    handle?: HandleUncheckedUpdateOneWithoutUserNestedInput
   }
 
   export type SkillInGroupUpsertWithWhereUniqueWithoutGroupInput = {
@@ -63692,6 +65771,7 @@ export namespace Prisma {
     vacancies?: VacancyCreateNestedManyWithoutUserInput
     experience?: ExperienceCreateNestedOneWithoutUserInput
     photos?: PhotoCreateNestedManyWithoutUserInput
+    handle?: HandleCreateNestedOneWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutProfileDataInput = {
@@ -63714,6 +65794,7 @@ export namespace Prisma {
     vacancies?: VacancyUncheckedCreateNestedManyWithoutUserInput
     experience?: ExperienceUncheckedCreateNestedOneWithoutUserInput
     photos?: PhotoUncheckedCreateNestedManyWithoutUserInput
+    handle?: HandleUncheckedCreateNestedOneWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutProfileDataInput = {
@@ -63737,6 +65818,7 @@ export namespace Prisma {
     offers?: OfferCreateNestedManyWithoutOrganizationInput
     drafts?: ProfileDraftCreateNestedManyWithoutOrganizationInput
     photos?: PhotoCreateNestedManyWithoutOrganizationInput
+    handle?: HandleCreateNestedOneWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutProfileDataInput = {
@@ -63755,6 +65837,7 @@ export namespace Prisma {
     offers?: OfferUncheckedCreateNestedManyWithoutOrganizationInput
     drafts?: ProfileDraftUncheckedCreateNestedManyWithoutOrganizationInput
     photos?: PhotoUncheckedCreateNestedManyWithoutOrganizationInput
+    handle?: HandleUncheckedCreateNestedOneWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutProfileDataInput = {
@@ -63792,6 +65875,7 @@ export namespace Prisma {
   export type ResumeLinkCreateWithoutProfileDataInput = {
     id?: string
     code: string
+    name?: string | null
     hidden?: ResumeLinkCreatehiddenInput | string[]
     anonymous?: boolean
     alias?: string
@@ -63802,6 +65886,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     createdBy: UserCreateNestedOneWithoutResumeLinksInput
+    handle?: HandleCreateNestedOneWithoutLinksInput
     tickets?: PageTicketCreateNestedManyWithoutLinkInput
     jobs?: JobCreateNestedManyWithoutLinkInput
   }
@@ -63809,6 +65894,8 @@ export namespace Prisma {
   export type ResumeLinkUncheckedCreateWithoutProfileDataInput = {
     id?: string
     code: string
+    handleName?: string | null
+    name?: string | null
     hidden?: ResumeLinkCreatehiddenInput | string[]
     anonymous?: boolean
     alias?: string
@@ -64111,6 +66198,7 @@ export namespace Prisma {
     vacancies?: VacancyUpdateManyWithoutUserNestedInput
     experience?: ExperienceUpdateOneWithoutUserNestedInput
     photos?: PhotoUpdateManyWithoutUserNestedInput
+    handle?: HandleUpdateOneWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutProfileDataInput = {
@@ -64133,6 +66221,7 @@ export namespace Prisma {
     vacancies?: VacancyUncheckedUpdateManyWithoutUserNestedInput
     experience?: ExperienceUncheckedUpdateOneWithoutUserNestedInput
     photos?: PhotoUncheckedUpdateManyWithoutUserNestedInput
+    handle?: HandleUncheckedUpdateOneWithoutUserNestedInput
   }
 
   export type OrganizationUpsertWithoutProfileDataInput = {
@@ -64162,6 +66251,7 @@ export namespace Prisma {
     offers?: OfferUpdateManyWithoutOrganizationNestedInput
     drafts?: ProfileDraftUpdateManyWithoutOrganizationNestedInput
     photos?: PhotoUpdateManyWithoutOrganizationNestedInput
+    handle?: HandleUpdateOneWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutProfileDataInput = {
@@ -64180,6 +66270,7 @@ export namespace Prisma {
     offers?: OfferUncheckedUpdateManyWithoutOrganizationNestedInput
     drafts?: ProfileDraftUncheckedUpdateManyWithoutOrganizationNestedInput
     photos?: PhotoUncheckedUpdateManyWithoutOrganizationNestedInput
+    handle?: HandleUncheckedUpdateOneWithoutOrganizationNestedInput
   }
 
   export type EmployeeUpsertWithoutProfileDataInput = {
@@ -64450,6 +66541,7 @@ export namespace Prisma {
     vacancies?: VacancyCreateNestedManyWithoutUserInput
     experience?: ExperienceCreateNestedOneWithoutUserInput
     photos?: PhotoCreateNestedManyWithoutUserInput
+    handle?: HandleCreateNestedOneWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutRevisionsInput = {
@@ -64472,6 +66564,7 @@ export namespace Prisma {
     vacancies?: VacancyUncheckedCreateNestedManyWithoutUserInput
     experience?: ExperienceUncheckedCreateNestedOneWithoutUserInput
     photos?: PhotoUncheckedCreateNestedManyWithoutUserInput
+    handle?: HandleUncheckedCreateNestedOneWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutRevisionsInput = {
@@ -64565,6 +66658,7 @@ export namespace Prisma {
     vacancies?: VacancyUpdateManyWithoutUserNestedInput
     experience?: ExperienceUpdateOneWithoutUserNestedInput
     photos?: PhotoUpdateManyWithoutUserNestedInput
+    handle?: HandleUpdateOneWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutRevisionsInput = {
@@ -64587,6 +66681,7 @@ export namespace Prisma {
     vacancies?: VacancyUncheckedUpdateManyWithoutUserNestedInput
     experience?: ExperienceUncheckedUpdateOneWithoutUserNestedInput
     photos?: PhotoUncheckedUpdateManyWithoutUserNestedInput
+    handle?: HandleUncheckedUpdateOneWithoutUserNestedInput
   }
 
   export type OrganizationCreateWithoutDraftsInput = {
@@ -64605,6 +66700,7 @@ export namespace Prisma {
     clientNames?: ClientNameCreateNestedManyWithoutOrganizationInput
     offers?: OfferCreateNestedManyWithoutOrganizationInput
     photos?: PhotoCreateNestedManyWithoutOrganizationInput
+    handle?: HandleCreateNestedOneWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutDraftsInput = {
@@ -64623,6 +66719,7 @@ export namespace Prisma {
     clientNames?: ClientNameUncheckedCreateNestedManyWithoutOrganizationInput
     offers?: OfferUncheckedCreateNestedManyWithoutOrganizationInput
     photos?: PhotoUncheckedCreateNestedManyWithoutOrganizationInput
+    handle?: HandleUncheckedCreateNestedOneWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutDraftsInput = {
@@ -64761,6 +66858,7 @@ export namespace Prisma {
     clientNames?: ClientNameUpdateManyWithoutOrganizationNestedInput
     offers?: OfferUpdateManyWithoutOrganizationNestedInput
     photos?: PhotoUpdateManyWithoutOrganizationNestedInput
+    handle?: HandleUpdateOneWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutDraftsInput = {
@@ -64779,6 +66877,7 @@ export namespace Prisma {
     clientNames?: ClientNameUncheckedUpdateManyWithoutOrganizationNestedInput
     offers?: OfferUncheckedUpdateManyWithoutOrganizationNestedInput
     photos?: PhotoUncheckedUpdateManyWithoutOrganizationNestedInput
+    handle?: HandleUncheckedUpdateOneWithoutOrganizationNestedInput
   }
 
   export type EmployeeUpsertWithoutDraftsInput = {
@@ -64905,6 +67004,7 @@ export namespace Prisma {
     vacancies?: VacancyCreateNestedManyWithoutUserInput
     experience?: ExperienceCreateNestedOneWithoutUserInput
     photos?: PhotoCreateNestedManyWithoutUserInput
+    handle?: HandleCreateNestedOneWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutNotificationsInput = {
@@ -64927,6 +67027,7 @@ export namespace Prisma {
     vacancies?: VacancyUncheckedCreateNestedManyWithoutUserInput
     experience?: ExperienceUncheckedCreateNestedOneWithoutUserInput
     photos?: PhotoUncheckedCreateNestedManyWithoutUserInput
+    handle?: HandleUncheckedCreateNestedOneWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutNotificationsInput = {
@@ -65053,6 +67154,7 @@ export namespace Prisma {
     vacancies?: VacancyUpdateManyWithoutUserNestedInput
     experience?: ExperienceUpdateOneWithoutUserNestedInput
     photos?: PhotoUpdateManyWithoutUserNestedInput
+    handle?: HandleUpdateOneWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutNotificationsInput = {
@@ -65075,6 +67177,7 @@ export namespace Prisma {
     vacancies?: VacancyUncheckedUpdateManyWithoutUserNestedInput
     experience?: ExperienceUncheckedUpdateOneWithoutUserNestedInput
     photos?: PhotoUncheckedUpdateManyWithoutUserNestedInput
+    handle?: HandleUncheckedUpdateOneWithoutUserNestedInput
   }
 
   export type ProfileDataUpsertWithoutNotificationsInput = {
@@ -65197,6 +67300,7 @@ export namespace Prisma {
     vacancies?: VacancyCreateNestedManyWithoutUserInput
     experience?: ExperienceCreateNestedOneWithoutUserInput
     photos?: PhotoCreateNestedManyWithoutUserInput
+    handle?: HandleCreateNestedOneWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutResumeLinksInput = {
@@ -65219,6 +67323,7 @@ export namespace Prisma {
     vacancies?: VacancyUncheckedCreateNestedManyWithoutUserInput
     experience?: ExperienceUncheckedCreateNestedOneWithoutUserInput
     photos?: PhotoUncheckedCreateNestedManyWithoutUserInput
+    handle?: HandleUncheckedCreateNestedOneWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutResumeLinksInput = {
@@ -65273,6 +67378,23 @@ export namespace Prisma {
   export type ProfileDataCreateOrConnectWithoutLinksInput = {
     where: ProfileDataWhereUniqueInput
     create: XOR<ProfileDataCreateWithoutLinksInput, ProfileDataUncheckedCreateWithoutLinksInput>
+  }
+
+  export type HandleCreateWithoutLinksInput = {
+    name: string
+    user?: UserCreateNestedOneWithoutHandleInput
+    organization?: OrganizationCreateNestedOneWithoutHandleInput
+  }
+
+  export type HandleUncheckedCreateWithoutLinksInput = {
+    name: string
+    userId?: string | null
+    organizationId?: string | null
+  }
+
+  export type HandleCreateOrConnectWithoutLinksInput = {
+    where: HandleWhereUniqueInput
+    create: XOR<HandleCreateWithoutLinksInput, HandleUncheckedCreateWithoutLinksInput>
   }
 
   export type PageTicketCreateWithoutLinkInput = {
@@ -65410,6 +67532,7 @@ export namespace Prisma {
     vacancies?: VacancyUpdateManyWithoutUserNestedInput
     experience?: ExperienceUpdateOneWithoutUserNestedInput
     photos?: PhotoUpdateManyWithoutUserNestedInput
+    handle?: HandleUpdateOneWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutResumeLinksInput = {
@@ -65432,6 +67555,7 @@ export namespace Prisma {
     vacancies?: VacancyUncheckedUpdateManyWithoutUserNestedInput
     experience?: ExperienceUncheckedUpdateOneWithoutUserNestedInput
     photos?: PhotoUncheckedUpdateManyWithoutUserNestedInput
+    handle?: HandleUncheckedUpdateOneWithoutUserNestedInput
   }
 
   export type ProfileDataUpsertWithoutLinksInput = {
@@ -65487,6 +67611,29 @@ export namespace Prisma {
     notifications?: NotificationUncheckedUpdateManyWithoutProfileDataNestedInput
     basedDrafts?: ProfileDraftUncheckedUpdateManyWithoutBasedOnNestedInput
     vacancies?: VacancyProfileUncheckedUpdateManyWithoutProfileNestedInput
+  }
+
+  export type HandleUpsertWithoutLinksInput = {
+    update: XOR<HandleUpdateWithoutLinksInput, HandleUncheckedUpdateWithoutLinksInput>
+    create: XOR<HandleCreateWithoutLinksInput, HandleUncheckedCreateWithoutLinksInput>
+    where?: HandleWhereInput
+  }
+
+  export type HandleUpdateToOneWithWhereWithoutLinksInput = {
+    where?: HandleWhereInput
+    data: XOR<HandleUpdateWithoutLinksInput, HandleUncheckedUpdateWithoutLinksInput>
+  }
+
+  export type HandleUpdateWithoutLinksInput = {
+    name?: StringFieldUpdateOperationsInput | string
+    user?: UserUpdateOneWithoutHandleNestedInput
+    organization?: OrganizationUpdateOneWithoutHandleNestedInput
+  }
+
+  export type HandleUncheckedUpdateWithoutLinksInput = {
+    name?: StringFieldUpdateOperationsInput | string
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+    organizationId?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
   export type PageTicketUpsertWithWhereUniqueWithoutLinkInput = {
@@ -65551,6 +67698,7 @@ export namespace Prisma {
     clientNames?: ClientNameCreateNestedManyWithoutOrganizationInput
     drafts?: ProfileDraftCreateNestedManyWithoutOrganizationInput
     photos?: PhotoCreateNestedManyWithoutOrganizationInput
+    handle?: HandleCreateNestedOneWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutOffersInput = {
@@ -65569,6 +67717,7 @@ export namespace Prisma {
     clientNames?: ClientNameUncheckedCreateNestedManyWithoutOrganizationInput
     drafts?: ProfileDraftUncheckedCreateNestedManyWithoutOrganizationInput
     photos?: PhotoUncheckedCreateNestedManyWithoutOrganizationInput
+    handle?: HandleUncheckedCreateNestedOneWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutOffersInput = {
@@ -65596,6 +67745,7 @@ export namespace Prisma {
     vacancies?: VacancyCreateNestedManyWithoutUserInput
     experience?: ExperienceCreateNestedOneWithoutUserInput
     photos?: PhotoCreateNestedManyWithoutUserInput
+    handle?: HandleCreateNestedOneWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutOffersInput = {
@@ -65618,6 +67768,7 @@ export namespace Prisma {
     vacancies?: VacancyUncheckedCreateNestedManyWithoutUserInput
     experience?: ExperienceUncheckedCreateNestedOneWithoutUserInput
     photos?: PhotoUncheckedCreateNestedManyWithoutUserInput
+    handle?: HandleUncheckedCreateNestedOneWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutOffersInput = {
@@ -65698,6 +67849,7 @@ export namespace Prisma {
     clientNames?: ClientNameUpdateManyWithoutOrganizationNestedInput
     drafts?: ProfileDraftUpdateManyWithoutOrganizationNestedInput
     photos?: PhotoUpdateManyWithoutOrganizationNestedInput
+    handle?: HandleUpdateOneWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutOffersInput = {
@@ -65716,6 +67868,7 @@ export namespace Prisma {
     clientNames?: ClientNameUncheckedUpdateManyWithoutOrganizationNestedInput
     drafts?: ProfileDraftUncheckedUpdateManyWithoutOrganizationNestedInput
     photos?: PhotoUncheckedUpdateManyWithoutOrganizationNestedInput
+    handle?: HandleUncheckedUpdateOneWithoutOrganizationNestedInput
   }
 
   export type UserUpsertWithoutOffersInput = {
@@ -65749,6 +67902,7 @@ export namespace Prisma {
     vacancies?: VacancyUpdateManyWithoutUserNestedInput
     experience?: ExperienceUpdateOneWithoutUserNestedInput
     photos?: PhotoUpdateManyWithoutUserNestedInput
+    handle?: HandleUpdateOneWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutOffersInput = {
@@ -65771,6 +67925,7 @@ export namespace Prisma {
     vacancies?: VacancyUncheckedUpdateManyWithoutUserNestedInput
     experience?: ExperienceUncheckedUpdateOneWithoutUserNestedInput
     photos?: PhotoUncheckedUpdateManyWithoutUserNestedInput
+    handle?: HandleUncheckedUpdateOneWithoutUserNestedInput
   }
 
   export type OfferPersonUpsertWithWhereUniqueWithoutOfferInput = {
@@ -66128,6 +68283,7 @@ export namespace Prisma {
   export type ResumeLinkCreateWithoutTicketsInput = {
     id?: string
     code: string
+    name?: string | null
     hidden?: ResumeLinkCreatehiddenInput | string[]
     anonymous?: boolean
     alias?: string
@@ -66139,12 +68295,15 @@ export namespace Prisma {
     updatedAt?: Date | string
     createdBy: UserCreateNestedOneWithoutResumeLinksInput
     profileData: ProfileDataCreateNestedOneWithoutLinksInput
+    handle?: HandleCreateNestedOneWithoutLinksInput
     jobs?: JobCreateNestedManyWithoutLinkInput
   }
 
   export type ResumeLinkUncheckedCreateWithoutTicketsInput = {
     id?: string
     code: string
+    handleName?: string | null
+    name?: string | null
     profileDataId: string
     hidden?: ResumeLinkCreatehiddenInput | string[]
     anonymous?: boolean
@@ -66219,6 +68378,7 @@ export namespace Prisma {
   export type ResumeLinkUpdateWithoutTicketsInput = {
     id?: StringFieldUpdateOperationsInput | string
     code?: StringFieldUpdateOperationsInput | string
+    name?: NullableStringFieldUpdateOperationsInput | string | null
     hidden?: ResumeLinkUpdatehiddenInput | string[]
     anonymous?: BoolFieldUpdateOperationsInput | boolean
     alias?: StringFieldUpdateOperationsInput | string
@@ -66230,12 +68390,15 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     createdBy?: UserUpdateOneRequiredWithoutResumeLinksNestedInput
     profileData?: ProfileDataUpdateOneRequiredWithoutLinksNestedInput
+    handle?: HandleUpdateOneWithoutLinksNestedInput
     jobs?: JobUpdateManyWithoutLinkNestedInput
   }
 
   export type ResumeLinkUncheckedUpdateWithoutTicketsInput = {
     id?: StringFieldUpdateOperationsInput | string
     code?: StringFieldUpdateOperationsInput | string
+    handleName?: NullableStringFieldUpdateOperationsInput | string | null
+    name?: NullableStringFieldUpdateOperationsInput | string | null
     profileDataId?: StringFieldUpdateOperationsInput | string
     hidden?: ResumeLinkUpdatehiddenInput | string[]
     anonymous?: BoolFieldUpdateOperationsInput | boolean
@@ -66317,6 +68480,7 @@ export namespace Prisma {
     vacancies?: VacancyCreateNestedManyWithoutUserInput
     experience?: ExperienceCreateNestedOneWithoutUserInput
     photos?: PhotoCreateNestedManyWithoutUserInput
+    handle?: HandleCreateNestedOneWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutJobsInput = {
@@ -66339,6 +68503,7 @@ export namespace Prisma {
     vacancies?: VacancyUncheckedCreateNestedManyWithoutUserInput
     experience?: ExperienceUncheckedCreateNestedOneWithoutUserInput
     photos?: PhotoUncheckedCreateNestedManyWithoutUserInput
+    handle?: HandleUncheckedCreateNestedOneWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutJobsInput = {
@@ -66362,6 +68527,7 @@ export namespace Prisma {
     offers?: OfferCreateNestedManyWithoutOrganizationInput
     drafts?: ProfileDraftCreateNestedManyWithoutOrganizationInput
     photos?: PhotoCreateNestedManyWithoutOrganizationInput
+    handle?: HandleCreateNestedOneWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutJobsInput = {
@@ -66380,6 +68546,7 @@ export namespace Prisma {
     offers?: OfferUncheckedCreateNestedManyWithoutOrganizationInput
     drafts?: ProfileDraftUncheckedCreateNestedManyWithoutOrganizationInput
     photos?: PhotoUncheckedCreateNestedManyWithoutOrganizationInput
+    handle?: HandleUncheckedCreateNestedOneWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutJobsInput = {
@@ -66390,6 +68557,7 @@ export namespace Prisma {
   export type ResumeLinkCreateWithoutJobsInput = {
     id?: string
     code: string
+    name?: string | null
     hidden?: ResumeLinkCreatehiddenInput | string[]
     anonymous?: boolean
     alias?: string
@@ -66401,12 +68569,15 @@ export namespace Prisma {
     updatedAt?: Date | string
     createdBy: UserCreateNestedOneWithoutResumeLinksInput
     profileData: ProfileDataCreateNestedOneWithoutLinksInput
+    handle?: HandleCreateNestedOneWithoutLinksInput
     tickets?: PageTicketCreateNestedManyWithoutLinkInput
   }
 
   export type ResumeLinkUncheckedCreateWithoutJobsInput = {
     id?: string
     code: string
+    handleName?: string | null
+    name?: string | null
     profileDataId: string
     hidden?: ResumeLinkCreatehiddenInput | string[]
     anonymous?: boolean
@@ -66714,6 +68885,7 @@ export namespace Prisma {
     vacancies?: VacancyUpdateManyWithoutUserNestedInput
     experience?: ExperienceUpdateOneWithoutUserNestedInput
     photos?: PhotoUpdateManyWithoutUserNestedInput
+    handle?: HandleUpdateOneWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutJobsInput = {
@@ -66736,6 +68908,7 @@ export namespace Prisma {
     vacancies?: VacancyUncheckedUpdateManyWithoutUserNestedInput
     experience?: ExperienceUncheckedUpdateOneWithoutUserNestedInput
     photos?: PhotoUncheckedUpdateManyWithoutUserNestedInput
+    handle?: HandleUncheckedUpdateOneWithoutUserNestedInput
   }
 
   export type OrganizationUpsertWithoutJobsInput = {
@@ -66765,6 +68938,7 @@ export namespace Prisma {
     offers?: OfferUpdateManyWithoutOrganizationNestedInput
     drafts?: ProfileDraftUpdateManyWithoutOrganizationNestedInput
     photos?: PhotoUpdateManyWithoutOrganizationNestedInput
+    handle?: HandleUpdateOneWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutJobsInput = {
@@ -66783,6 +68957,7 @@ export namespace Prisma {
     offers?: OfferUncheckedUpdateManyWithoutOrganizationNestedInput
     drafts?: ProfileDraftUncheckedUpdateManyWithoutOrganizationNestedInput
     photos?: PhotoUncheckedUpdateManyWithoutOrganizationNestedInput
+    handle?: HandleUncheckedUpdateOneWithoutOrganizationNestedInput
   }
 
   export type ResumeLinkUpsertWithoutJobsInput = {
@@ -66799,6 +68974,7 @@ export namespace Prisma {
   export type ResumeLinkUpdateWithoutJobsInput = {
     id?: StringFieldUpdateOperationsInput | string
     code?: StringFieldUpdateOperationsInput | string
+    name?: NullableStringFieldUpdateOperationsInput | string | null
     hidden?: ResumeLinkUpdatehiddenInput | string[]
     anonymous?: BoolFieldUpdateOperationsInput | boolean
     alias?: StringFieldUpdateOperationsInput | string
@@ -66810,12 +68986,15 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     createdBy?: UserUpdateOneRequiredWithoutResumeLinksNestedInput
     profileData?: ProfileDataUpdateOneRequiredWithoutLinksNestedInput
+    handle?: HandleUpdateOneWithoutLinksNestedInput
     tickets?: PageTicketUpdateManyWithoutLinkNestedInput
   }
 
   export type ResumeLinkUncheckedUpdateWithoutJobsInput = {
     id?: StringFieldUpdateOperationsInput | string
     code?: StringFieldUpdateOperationsInput | string
+    handleName?: NullableStringFieldUpdateOperationsInput | string | null
+    name?: NullableStringFieldUpdateOperationsInput | string | null
     profileDataId?: StringFieldUpdateOperationsInput | string
     hidden?: ResumeLinkUpdatehiddenInput | string[]
     anonymous?: BoolFieldUpdateOperationsInput | boolean
@@ -67137,6 +69316,7 @@ export namespace Prisma {
     skillGroups?: SkillGroupCreateNestedManyWithoutUserInput
     experience?: ExperienceCreateNestedOneWithoutUserInput
     photos?: PhotoCreateNestedManyWithoutUserInput
+    handle?: HandleCreateNestedOneWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutVacanciesInput = {
@@ -67159,6 +69339,7 @@ export namespace Prisma {
     skillGroups?: SkillGroupUncheckedCreateNestedManyWithoutUserInput
     experience?: ExperienceUncheckedCreateNestedOneWithoutUserInput
     photos?: PhotoUncheckedCreateNestedManyWithoutUserInput
+    handle?: HandleUncheckedCreateNestedOneWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutVacanciesInput = {
@@ -67291,6 +69472,7 @@ export namespace Prisma {
     skillGroups?: SkillGroupUpdateManyWithoutUserNestedInput
     experience?: ExperienceUpdateOneWithoutUserNestedInput
     photos?: PhotoUpdateManyWithoutUserNestedInput
+    handle?: HandleUpdateOneWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutVacanciesInput = {
@@ -67313,6 +69495,7 @@ export namespace Prisma {
     skillGroups?: SkillGroupUncheckedUpdateManyWithoutUserNestedInput
     experience?: ExperienceUncheckedUpdateOneWithoutUserNestedInput
     photos?: PhotoUncheckedUpdateManyWithoutUserNestedInput
+    handle?: HandleUncheckedUpdateOneWithoutUserNestedInput
   }
 
   export type JobUpsertWithWhereUniqueWithoutVacancyInput = {
@@ -67564,6 +69747,8 @@ export namespace Prisma {
   export type ResumeLinkCreateManyCreatedByInput = {
     id?: string
     code: string
+    handleName?: string | null
+    name?: string | null
     profileDataId: string
     hidden?: ResumeLinkCreatehiddenInput | string[]
     anonymous?: boolean
@@ -67813,6 +69998,7 @@ export namespace Prisma {
   export type ResumeLinkUpdateWithoutCreatedByInput = {
     id?: StringFieldUpdateOperationsInput | string
     code?: StringFieldUpdateOperationsInput | string
+    name?: NullableStringFieldUpdateOperationsInput | string | null
     hidden?: ResumeLinkUpdatehiddenInput | string[]
     anonymous?: BoolFieldUpdateOperationsInput | boolean
     alias?: StringFieldUpdateOperationsInput | string
@@ -67823,6 +70009,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     profileData?: ProfileDataUpdateOneRequiredWithoutLinksNestedInput
+    handle?: HandleUpdateOneWithoutLinksNestedInput
     tickets?: PageTicketUpdateManyWithoutLinkNestedInput
     jobs?: JobUpdateManyWithoutLinkNestedInput
   }
@@ -67830,6 +70017,8 @@ export namespace Prisma {
   export type ResumeLinkUncheckedUpdateWithoutCreatedByInput = {
     id?: StringFieldUpdateOperationsInput | string
     code?: StringFieldUpdateOperationsInput | string
+    handleName?: NullableStringFieldUpdateOperationsInput | string | null
+    name?: NullableStringFieldUpdateOperationsInput | string | null
     profileDataId?: StringFieldUpdateOperationsInput | string
     hidden?: ResumeLinkUpdatehiddenInput | string[]
     anonymous?: BoolFieldUpdateOperationsInput | boolean
@@ -67847,6 +70036,8 @@ export namespace Prisma {
   export type ResumeLinkUncheckedUpdateManyWithoutCreatedByInput = {
     id?: StringFieldUpdateOperationsInput | string
     code?: StringFieldUpdateOperationsInput | string
+    handleName?: NullableStringFieldUpdateOperationsInput | string | null
+    name?: NullableStringFieldUpdateOperationsInput | string | null
     profileDataId?: StringFieldUpdateOperationsInput | string
     hidden?: ResumeLinkUpdatehiddenInput | string[]
     anonymous?: BoolFieldUpdateOperationsInput | boolean
@@ -68247,6 +70438,7 @@ export namespace Prisma {
     vacancies?: VacancyUpdateManyWithoutUserNestedInput
     experience?: ExperienceUpdateOneWithoutUserNestedInput
     photos?: PhotoUpdateManyWithoutUserNestedInput
+    handle?: HandleUpdateOneWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutOrganizationInput = {
@@ -68269,6 +70461,7 @@ export namespace Prisma {
     vacancies?: VacancyUncheckedUpdateManyWithoutUserNestedInput
     experience?: ExperienceUncheckedUpdateOneWithoutUserNestedInput
     photos?: PhotoUncheckedUpdateManyWithoutUserNestedInput
+    handle?: HandleUncheckedUpdateOneWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateManyWithoutOrganizationInput = {
@@ -68635,6 +70828,78 @@ export namespace Prisma {
     usedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type ResumeLinkCreateManyHandleInput = {
+    id?: string
+    code: string
+    name?: string | null
+    profileDataId: string
+    hidden?: ResumeLinkCreatehiddenInput | string[]
+    anonymous?: boolean
+    alias?: string
+    access: $Enums.LinkAccess
+    followsProfile?: boolean
+    templateId: string
+    settings?: JsonNullValueInput | InputJsonValue
+    createdById: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type ResumeLinkUpdateWithoutHandleInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    code?: StringFieldUpdateOperationsInput | string
+    name?: NullableStringFieldUpdateOperationsInput | string | null
+    hidden?: ResumeLinkUpdatehiddenInput | string[]
+    anonymous?: BoolFieldUpdateOperationsInput | boolean
+    alias?: StringFieldUpdateOperationsInput | string
+    access?: EnumLinkAccessFieldUpdateOperationsInput | $Enums.LinkAccess
+    followsProfile?: BoolFieldUpdateOperationsInput | boolean
+    templateId?: StringFieldUpdateOperationsInput | string
+    settings?: JsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdBy?: UserUpdateOneRequiredWithoutResumeLinksNestedInput
+    profileData?: ProfileDataUpdateOneRequiredWithoutLinksNestedInput
+    tickets?: PageTicketUpdateManyWithoutLinkNestedInput
+    jobs?: JobUpdateManyWithoutLinkNestedInput
+  }
+
+  export type ResumeLinkUncheckedUpdateWithoutHandleInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    code?: StringFieldUpdateOperationsInput | string
+    name?: NullableStringFieldUpdateOperationsInput | string | null
+    profileDataId?: StringFieldUpdateOperationsInput | string
+    hidden?: ResumeLinkUpdatehiddenInput | string[]
+    anonymous?: BoolFieldUpdateOperationsInput | boolean
+    alias?: StringFieldUpdateOperationsInput | string
+    access?: EnumLinkAccessFieldUpdateOperationsInput | $Enums.LinkAccess
+    followsProfile?: BoolFieldUpdateOperationsInput | boolean
+    templateId?: StringFieldUpdateOperationsInput | string
+    settings?: JsonNullValueInput | InputJsonValue
+    createdById?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    tickets?: PageTicketUncheckedUpdateManyWithoutLinkNestedInput
+    jobs?: JobUncheckedUpdateManyWithoutLinkNestedInput
+  }
+
+  export type ResumeLinkUncheckedUpdateManyWithoutHandleInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    code?: StringFieldUpdateOperationsInput | string
+    name?: NullableStringFieldUpdateOperationsInput | string | null
+    profileDataId?: StringFieldUpdateOperationsInput | string
+    hidden?: ResumeLinkUpdatehiddenInput | string[]
+    anonymous?: BoolFieldUpdateOperationsInput | boolean
+    alias?: StringFieldUpdateOperationsInput | string
+    access?: EnumLinkAccessFieldUpdateOperationsInput | $Enums.LinkAccess
+    followsProfile?: BoolFieldUpdateOperationsInput | boolean
+    templateId?: StringFieldUpdateOperationsInput | string
+    settings?: JsonNullValueInput | InputJsonValue
+    createdById?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type ProfileDataCreateManyEmployeeInput = {
     id?: string
     title: string
@@ -68846,6 +71111,8 @@ export namespace Prisma {
   export type ResumeLinkCreateManyProfileDataInput = {
     id?: string
     code: string
+    handleName?: string | null
+    name?: string | null
     hidden?: ResumeLinkCreatehiddenInput | string[]
     anonymous?: boolean
     alias?: string
@@ -68938,6 +71205,7 @@ export namespace Prisma {
   export type ResumeLinkUpdateWithoutProfileDataInput = {
     id?: StringFieldUpdateOperationsInput | string
     code?: StringFieldUpdateOperationsInput | string
+    name?: NullableStringFieldUpdateOperationsInput | string | null
     hidden?: ResumeLinkUpdatehiddenInput | string[]
     anonymous?: BoolFieldUpdateOperationsInput | boolean
     alias?: StringFieldUpdateOperationsInput | string
@@ -68948,6 +71216,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     createdBy?: UserUpdateOneRequiredWithoutResumeLinksNestedInput
+    handle?: HandleUpdateOneWithoutLinksNestedInput
     tickets?: PageTicketUpdateManyWithoutLinkNestedInput
     jobs?: JobUpdateManyWithoutLinkNestedInput
   }
@@ -68955,6 +71224,8 @@ export namespace Prisma {
   export type ResumeLinkUncheckedUpdateWithoutProfileDataInput = {
     id?: StringFieldUpdateOperationsInput | string
     code?: StringFieldUpdateOperationsInput | string
+    handleName?: NullableStringFieldUpdateOperationsInput | string | null
+    name?: NullableStringFieldUpdateOperationsInput | string | null
     hidden?: ResumeLinkUpdatehiddenInput | string[]
     anonymous?: BoolFieldUpdateOperationsInput | boolean
     alias?: StringFieldUpdateOperationsInput | string
@@ -68972,6 +71243,8 @@ export namespace Prisma {
   export type ResumeLinkUncheckedUpdateManyWithoutProfileDataInput = {
     id?: StringFieldUpdateOperationsInput | string
     code?: StringFieldUpdateOperationsInput | string
+    handleName?: NullableStringFieldUpdateOperationsInput | string | null
+    name?: NullableStringFieldUpdateOperationsInput | string | null
     hidden?: ResumeLinkUpdatehiddenInput | string[]
     anonymous?: BoolFieldUpdateOperationsInput | boolean
     alias?: StringFieldUpdateOperationsInput | string

@@ -2397,13 +2397,23 @@
             }
           },
           "400": {
-            "description": "Invalid body or template"
+            "description": "Invalid body or template, or a name with no letter or digit for an address"
           },
           "403": {
             "description": "The user is stopped from sharing (`SHARING_BLOCKED`), and a colleague made the link"
           },
           "404": {
             "description": "Link not found"
+          },
+          "409": {
+            "description": "Another link of the user or the company has this name",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LinkNameTakenDto"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -9151,6 +9161,16 @@
             "type": "string",
             "description": "The secret part of the address of the page"
           },
+          "handleName": {
+            "type": "string",
+            "nullable": true,
+            "description": "With `name`, the other address of the page: `/r/<handleName>/<name>`"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true,
+            "description": "null for a link without a name"
+          },
           "access": {
             "type": "string",
             "enum": [
@@ -9215,6 +9235,8 @@
           "mine",
           "opens",
           "code",
+          "handleName",
+          "name",
           "access",
           "hidden",
           "anonymous",
@@ -9232,6 +9254,12 @@
       "ResumeLinkPageDto": {
         "type": "object",
         "properties": {
+          "handleName": {
+            "type": "string",
+            "nullable": true,
+            "example": "maksim-kabanov",
+            "description": "What the addresses of named links start with; null for who makes no links"
+          },
           "items": {
             "type": "array",
             "items": {
@@ -9249,6 +9277,7 @@
           }
         },
         "required": [
+          "handleName",
           "items",
           "nextCursor",
           "blocked"
@@ -9380,8 +9409,28 @@
           "followsProfile": {
             "type": "boolean",
             "description": "Whether readers get the look saved with the profile. A change of templateId or settings alone makes it false"
+          },
+          "name": {
+            "type": "string",
+            "example": "Backend for a bank",
+            "maxLength": 100,
+            "description": "Name of the link in its address, in any alphabet: it is written in Latin letters. Empty takes the name away; the address with the code works either way"
           }
         }
+      },
+      "LinkNameTakenDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "LINK_NAME_TAKEN"
+            ]
+          }
+        },
+        "required": [
+          "code"
+        ]
       },
       "SharedResumeDto": {
         "type": "object",

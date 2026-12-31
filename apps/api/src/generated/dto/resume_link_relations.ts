@@ -1,8 +1,9 @@
 import { User } from './user';
 import { ProfileData } from './profile_data';
+import { Handle } from './handle';
 import { PageTicket } from './page_ticket';
 import { Job } from './job';
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class ResumeLinkRelations {
   @ApiProperty({ type: () => User })
@@ -10,6 +11,9 @@ export class ResumeLinkRelations {
 
   @ApiProperty({ type: () => ProfileData })
   profileData: ProfileData;
+
+  @ApiPropertyOptional({ type: () => Handle })
+  handle?: Handle;
 
   @ApiProperty({ isArray: true, type: () => PageTicket })
   tickets: PageTicket[];
