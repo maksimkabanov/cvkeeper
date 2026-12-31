@@ -9,12 +9,14 @@ import { statusOf } from "../../profile-data/api";
 import { CheckNames } from "../../company/client-names";
 import { useProfileT } from "../../profile-data/i18n";
 import { hiddenChange, linkAddress, type LinkOptions, type Look, type ResumeLink } from "../api";
+import { LinkName } from "./link-name";
 import { ChangeLookButton } from "./change-look-button";
 import { LinkOptionsFields } from "./link-options";
 
 /** One link: its address, and its options, which are saved as they are changed. */
 export function LinkCard({
   link,
+  handleName,
   mayAnonymize,
   photo,
   templateName,
@@ -23,6 +25,7 @@ export function LinkCard({
   onStale,
 }: {
   link: ResumeLink;
+  handleName: string | null;
   mayAnonymize: boolean;
   photo: Parameters<typeof LinkOptionsFields>[0]["photo"];
   templateName: string;
@@ -32,7 +35,7 @@ export function LinkCard({
 }) {
   const { tr } = useProfileT();
   const [deleting, setDeleting] = useState(false);
-  const address = linkAddress(link.code);
+  const address = linkAddress(link);
 
   const onError = (error: unknown) => {
     // Deleted on another device
@@ -73,6 +76,16 @@ export function LinkCard({
             {tr("share.open")}
           </Button>
         </AddressToCopy>
+        {handleName && (
+          <LinkName
+            // What a colleague or another device has changed shows here too
+            key={link.name}
+            link={link}
+            handleName={handleName}
+            onChange={onChange}
+            onStale={onStale}
+          />
+        )}
         <LinkOptionsFields
           value={link}
           disabled={busy}

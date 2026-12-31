@@ -2,7 +2,7 @@
 import { MantineProvider } from "@mantine/core";
 import { ModalsProvider } from "@mantine/modals";
 import { I18nProvider } from "@repo/i18n";
-import { ResumeLinksService } from "@repo/api-client";
+import { ApiError, ResumeLinksService } from "@repo/api-client";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
@@ -30,12 +30,15 @@ let deleted: Set<string>;
 let blocked: boolean;
 const find = vi.spyOn(ResumeLinksService, "resumeLinksControllerFindPage");
 const create = vi.spyOn(ResumeLinksService, "resumeLinksControllerCreate");
+const update = vi.spyOn(ResumeLinksService, "resumeLinksControllerUpdate");
 const remove = vi.spyOn(ResumeLinksService, "resumeLinksControllerRemove");
 
 const linkTo = (profile: string, number = 1) =>
   ({
     id: `${profile}-${number}`,
     code: `code-${profile}-${number}`,
+    handleName: null,
+    name: null,
     profileDataId: profile,
     profileDataTitle: `CV ${profile}`,
     employeeName: null,
@@ -60,7 +63,7 @@ beforeEach(() => {
       (link) => !deleted.has(link.id) && link.profileDataTitle.toLowerCase().includes(q.toLowerCase()) && (!profileId || link.profileDataId === profileId),
     );
     const next = found[PAGE];
-    return { items: found.slice(0, PAGE), nextCursor: next ? String(stored.indexOf(next)) : null, blocked };
+    return { items: found.slice(0, PAGE), nextCursor: next ? String(stored.indexOf(next)) : null, handleName: "jane-doe", blocked };
   }) as never);
   create.mockReset().mockImplementation((async ({ profileDataId }: { profileDataId: string }) => {
     const link = linkTo(profileDataId, 9);
@@ -147,6 +150,48 @@ it("asks only for the links of the profile, and marks its card when one is made"
   await waitFor(() => expect(within(card).queryByRole("button", { name: en.share.mark })).toBeTruthy());
   expect(await screen.findByDisplayValue(/code-b-9/)).toBeTruthy();
   expect(new Set(find.mock.calls.map(([, , , profileId]) => profileId))).toEqual(new Set(["b"]));
+});
+
+it("names a link in any alphabet and shows its address before and after", async () => {
+  stored = [linkTo("a")];
+  update.mockReset().mockImplementation((async (_id: string, { name }: { name: string }) => ({
+    ...linkTo("a"),
+    handleName: "jane-doe",
+    name,
+  })) as never);
+  show(<Cards />);
+  fireEvent.click(within(await screen.findByTestId("a")).getByRole("button", { name: en.share.mark }));
+  const field = await screen.findByRole("textbox", { name: en.share.name.label });
+  expect(screen.queryByRole("button", { name: en.share.name.save })).toBeNull();
+
+  fireEvent.change(field, { target: { value: "李" } });
+  expect(screen.getByText(en.share.name.unusable)).toBeTruthy();
+  expect(screen.queryByRole("button", { name: en.share.name.save })).toBeNull();
+
+  fireEvent.change(field, { target: { value: "Бэкенд для банка" } });
+  expect(screen.getByRole("status").textContent).toContain("/r/jane-doe/bekend-dlya-banka");
+  fireEvent.click(screen.getByRole("button", { name: en.share.name.save }));
+  expect(await screen.findByDisplayValue(/\/r\/jane-doe\/bekend-dlya-banka$/)).toBeTruthy();
+  expect(update).toHaveBeenCalledWith("a-1", { name: "bekend-dlya-banka" });
+});
+
+it("says that another link has the name, until another one is typed", async () => {
+  stored = [linkTo("a")];
+  update.mockReset().mockRejectedValue(
+    new ApiError(
+      { method: "PATCH", url: "" },
+      { url: "", ok: false, status: 409, statusText: "", body: { code: "LINK_NAME_TAKEN" } },
+      "",
+    ),
+  );
+  show(<Cards />);
+  fireEvent.click(within(await screen.findByTestId("a")).getByRole("button", { name: en.share.mark }));
+  const field = await screen.findByRole("textbox", { name: en.share.name.label });
+  fireEvent.change(field, { target: { value: "cv" } });
+  fireEvent.click(screen.getByRole("button", { name: en.share.name.save }));
+  await screen.findByText(en.share.name.taken);
+  fireEvent.change(field, { target: { value: "cv 2" } });
+  expect(screen.queryByText(en.share.name.taken)).toBeNull();
 });
 
 it("takes the mark off the card when the last link is deleted", async () => {

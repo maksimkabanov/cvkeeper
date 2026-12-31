@@ -93,8 +93,8 @@ function LinkRow({ link }: { link: ResumeLink }) {
   const { share } = useResumeLinks();
   const { removed, reload } = useLinkChanges();
   const clipboard = useClipboard();
-  const { id, code, profileDataId, profileDataTitle: title, employeeName, anonymous, alias } = link;
-  const address = linkAddress(code);
+  const { id, profileDataId, profileDataTitle: title, employeeName, anonymous, alias } = link;
+  const address = linkAddress(link);
   const changed = new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(new Date(link.updatedAt));
 
   const remove = async () => {
@@ -125,7 +125,7 @@ function LinkRow({ link }: { link: ResumeLink }) {
           {employeeName ?? title}
         </Text>
         <Text size="sm" c="dimmed" className="wrap-anywhere">
-          {[employeeName && title, tr("links.changed", { date: changed })].filter(Boolean).join(" · ")}
+          {[employeeName && title, link.name && `/${link.name}`, tr("links.changed", { date: changed })].filter(Boolean).join(" · ")}
         </Text>
         <Group gap={6} mt={6}>
           <Badge variant="light" tt="none">

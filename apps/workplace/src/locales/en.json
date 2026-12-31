@@ -1775,6 +1775,17 @@
       "text": "Your links open for nobody, and you cannot make new ones."
     },
     "address": "Address",
+    "name": {
+      "label": "Name in the address",
+      "hint": "If you like, name the link in any language. Such an address can be guessed, unlike the one with a random code, which also goes on working.",
+      "anonymousHint": "If you like, name the link in any language, but do not write whose resume it is. Such an address can be guessed, unlike the one with a random code, which also goes on working.",
+      "example": "Backend developer",
+      "save": "Save the name",
+      "address": "The new address: {address}",
+      "stops": "The address with the name “{name}” will stop working.",
+      "taken": "Another link has this name. Choose another one.",
+      "unusable": "Use at least one letter or digit that can be written in Latin."
+    },
     "copy": "Copy",
     "copied": "Copied",
     "open": "Open",

@@ -11,6 +11,8 @@ const FOUND = ["links", "found"];
 const OF_PROFILES = ["links", "of-profile"];
 /** Whether an admin stopped the user from sharing: every page of links says it. */
 const BLOCKED = ["links", "blocked"];
+/** What the addresses of named links start with: every page says it too. */
+const HANDLE = ["links", "handle"];
 
 type Asked = { query?: string; profileId?: string };
 
@@ -19,7 +21,7 @@ function useLinks(queryKey: QueryKey, { query, profileId }: Asked, options?: { k
   const list = useInfiniteList<ResumeLink>(
     queryKey,
     async (cursor, signal) => {
-      const { blocked, ...page } = await ResumeLinksService.resumeLinksControllerFindPage(
+      const { blocked, handleName, ...page } = await ResumeLinksService.resumeLinksControllerFindPage(
         undefined,
         cursor,
         query || undefined,
@@ -27,12 +29,14 @@ function useLinks(queryKey: QueryKey, { query, profileId }: Asked, options?: { k
         signal,
       );
       client.setQueryData(BLOCKED, blocked);
+      client.setQueryData(HANDLE, handleName ?? null);
       return page;
     },
     options,
   );
   const { data: blocked = false } = useQuery<boolean>({ queryKey: BLOCKED, queryFn: skipToken });
-  return { ...list, blocked };
+  const { data: handleName = null } = useQuery<string | null>({ queryKey: HANDLE, queryFn: skipToken });
+  return { ...list, blocked, handleName };
 }
 
 /** The links the user answers for, in a company those of all managers, found by the words of `query`. */

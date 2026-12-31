@@ -364,6 +364,8 @@ holds only what is easy to break without noticing; how a feature works is in the
   leaves the photo out or it is a link to another site. Say so wherever a switch or a preview promises a photo.
 - Neither a user stopped from sharing (403 with `SHARING_BLOCKED`) nor one at the limit of links is led to the offer of
   plans: no plan in it raises that limit.
+- A named link (`link-name.tsx`) has the address `linkAddress` makes; what the api will make of a typed name is shown with the same
+  `addressName` (`@repo/same-person`). Give no link a name by itself: a name can be guessed, a code cannot.
 - Readers see the saved profile: where a form has unsaved changes, pass `unsaved` to `share`.
 - A link shows the look saved with its profile (`followsProfile`) unless one is chosen for it (`LinkLookDialog`), which changes neither
   the profile nor the preference `print`. Links made before looks were saved have their own. The window of the links is in the main bundle, so that dialog is imported only dynamically.

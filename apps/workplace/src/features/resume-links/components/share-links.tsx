@@ -49,7 +49,7 @@ function LoadedLinks({
   links,
 }: ShareRequest & { list: ReturnType<typeof useLinksOf>; links: ResumeLink[] }) {
   const { tr, locale } = useProfileT();
-  const { blocked, hasMore, loading, loadMore } = list;
+  const { blocked, handleName, hasMore, loading, loadMore } = list;
   const { added, changed, removed, reload } = useLinkChanges();
   const { chosen, failed, retry } = useTemplateChoice();
   const [options, setOptions] = useState<LinkOptions>(() =>
@@ -104,6 +104,7 @@ function LoadedLinks({
         <LinkCard
           key={link.id}
           link={link}
+          handleName={handleName}
           mayAnonymize={mayAnonymize}
           photo={photoIn(link)}
           templateName={nameOf(link.templateId)}
