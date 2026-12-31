@@ -89,6 +89,8 @@ One call gives both the vacancy as JSON and the edits: the vacancy is read once,
 - The vacancy and the edits are written in their own languages: edits in the language of the profile even when the
   vacancy is in another one; `reason` and `notes` in the language of the interface.
 - About 15 edits at most, the most useful first.
+- The headline and the summary are written anew for each vacancy the profile fits, without what the employer did not ask about: they are
+  read first. When the profile proves little of what is asked, both stay.
 
 ## Keeping the model from inventing
 
@@ -102,7 +104,9 @@ The prompt forbids new facts, but the guarantees are in code. `api` drops an edi
 - adds a keyword found nowhere in the profile (synonyms aside);
 - breaks the length limits of `JsonResumeDto`.
 
-An edit with a number, or with a technology from the vacancy, that its evidence lacks is dropped too. Other invented
+An edit with a number, or with a technology from the vacancy, that its evidence lacks is dropped too. In the headline and
+the summary, which are about all jobs at once, `api` looks for a technology the model gave no evidence of in the jobs, projects,
+skills and certificates, and adds the place to the evidence. Other invented
 claims ("led", "designed") cannot be found by code: the card shows the evidence beside the new text, and the user decides.
 
 ## How it is built
@@ -116,8 +120,8 @@ claims ("led", "designed") cannot be found by code: the card shows the evidence 
   "Vacancies" (`/vacancies`) lists them and starts edits or a letter from one. Decided on
   2026-12-29: no statuses of an application and no reminders until people ask, as there are whole services for that.
 - **Limits:** a metric of its own, AI actions, 3 in 30 days on Free as a first draft, plus a daily cap on attempts.
-- **Model:** Claude Sonnet 5.6. On 20 made-up pairs of profile and vacancy (`pnpm --filter api compare:tailoring`) neither it nor
-  Claude Haiku 5.5 claimed a fact the profile lacks. Sonnet brought out 20 of 21 facts that were easy to miss, Haiku 16, and
+- **Model:** Claude Sonnet 5.6. On 21 made-up pairs of profile and vacancy (`pnpm --filter api compare:tailoring`) neither it nor
+  Claude Haiku 5.5 claimed a fact the profile lacks. Sonnet brought out 22 of 22 facts that were easy to miss, Haiku 19, and
   Haiku overstated more ("helped" became "mentored") and made mistakes in Russian and Spanish. Both take about 9 seconds, 15 at most.
 - **The privacy policy** names this use of the model, what is sent and how long it is kept. The page also says before
   sending what goes to the model.
@@ -161,4 +165,7 @@ privacy policy are done. Both are off unless `api` has a key of the model: the p
 the site (`home`, `tailoring`, `about` and the features) name them as something one can use.
 
 1. The limit of AI actions opens the plans, as the limit of files does: `PlanRequestSource` needs a value of its own for it.
-2. Later, by what people do: reordering bullets and sections.
+2. Order and leaving out, agreed on 2026-12-31: edits that move a bullet up, hide a bullet and order the skills. They bring no
+   new facts, so they are safe, and without them a resume cannot get shorter or open a job with what matters.
+3. Skills anyone in the profession has, such as Git or HTML, agreed on 2026-12-31: one click adds a missing one to the skills, without
+   choosing a place and typing.

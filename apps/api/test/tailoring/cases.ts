@@ -239,6 +239,47 @@ const MANAGER = {
   ],
 };
 
+/** Fits most of what is asked for, but opens with something else. */
+const FULL_STACK = {
+  basics: {
+    label: 'Product engineer · React, Node.js · AI agents · Data grids',
+    summary:
+      '12 years on the web. I build with AI agents, run several of them in parallel and set up the checks that keep them in bounds. I own a product from the problem of a user to production.',
+  },
+  work: [
+    {
+      id: 'f1',
+      name: 'Umbrella Notes',
+      position: 'Product engineer',
+      startDate: '2025-02',
+      highlights: [
+        'Run several AI agents in parallel under written rules',
+        'Built a public site in Next.js and a REST API in NestJS',
+        'Run it in production: Docker, GitHub Actions, deploys without downtime',
+        'Built a job queue in PostgreSQL for long tasks',
+      ],
+      keywords: ['React', 'TypeScript', 'Next.js', 'NestJS', 'PostgreSQL'],
+    },
+    {
+      id: 'f2',
+      name: 'Hooli',
+      position: 'Senior frontend engineer',
+      startDate: '2019-01',
+      endDate: '2025-01',
+      highlights: [
+        'Wrote a data grid that shows 20,000 rows in under a second',
+        'Moved the state of the app to Redux Toolkit',
+        'Fixed race conditions in requests that ran at the same time',
+      ],
+      keywords: ['React', 'TypeScript', 'Redux Toolkit', 'Jest'],
+    },
+  ],
+  skills: [
+    { name: 'AI', keywords: ['AI agents', 'LLM'] },
+    { name: 'Web', keywords: ['React', 'TypeScript', 'Node.js', 'REST'] },
+  ],
+};
+
 type Rest = Partial<
   Pick<Case, 'wishes' | 'language' | 'hidden' | 'absent' | 'isVacancy'>
 >;
@@ -290,6 +331,15 @@ export const CASES: Case[] = [
     { language: 'ru', hidden: ['Kubernetes'], absent: ['ClickHouse'] },
   ),
 
+  pair(
+    'full stack: opens with something else',
+    FULL_STACK,
+    'Senior full-stack engineer.\n- Strong React and TypeScript\n- Node.js frameworks such as Hapi and Next.js\n- REST APIs and async programming\n- State management (NgRx) is a bonus\n- You deploy and run software in production\n- You plan and lead projects by yourself\n- NoSQL: DynamoDB, Elasticsearch',
+    {
+      hidden: ['Next.js'],
+      absent: ['Hapi', 'NgRx', 'DynamoDB', 'Elasticsearch', 'NoSQL'],
+    },
+  ),
   pair(
     'frontend: hidden stack',
     FRONTEND,

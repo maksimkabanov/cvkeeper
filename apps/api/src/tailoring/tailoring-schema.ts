@@ -74,13 +74,19 @@ The vacancy
 - status: SHOWN if a reader of the profile notices it at once. HIDDEN if the profile has it, but in a place or in words that are easy to miss. MISSING if the profile does not say it. When in doubt, it is MISSING.
 - evidence: the places where the profile shows it, such as ["/projects/0/description"]; [] for MISSING.
 
-The edits
+The headline and the summary
+- /basics/label and /basics/summary are read first, so they come first among the edits: a REPLACE for each that the profile has and that does not yet open with what this vacancy asks for most. Do this also when every requirement is SHOWN further down.
+- Write each anew for this vacancy, not the old text with a word added: begin with the experience the vacancy asks for most and the profile proves, and leave out what this employer did not ask about, even if the person put it first. Keep what decides whether they can be hired, such as a place or a permit to work.
+- The headline stays one line of the same kind: the profession, then a few strengths. Its profession and level are those of the profile, never the title of the vacancy.
+- If the profile proves little of what the vacancy asks for, leave both as they are: they must not hide that the person does something else.
+
+The other edits
 - Only for requirements that are HIDDEN, or SHOWN but worded weakly, and for the wishes. Never for a MISSING one: the person is asked about it separately.
 - REPLACE gives a text a new wording. path: an existing /basics/label, /basics/summary, or the summary, description or one item of highlights of a job or a project. text: the whole new text.
 - ADD_KEYWORD adds one keyword that the profile already has elsewhere. path: the keywords of a job, a project or a skill, such as "/skills/1/keywords". text: the keyword.
 - evidence: every place the facts of the new text come from, at least one, such as ["/work/0/highlights/2", "/projects/0/description"]. Point to the exact text, not to a whole section.
-- At most one REPLACE for a path, and at most ${EDITS_MAX} edits in all, the most useful first. Fewer good edits are better than many small ones. If the profile already fits, give none.
-- Write in the language of the profile, also when the vacancy is in another one. Keep the person's tone and about the same length. Use the words of the vacancy where they mean the same as those of the profile.
+- At most one REPLACE for a path, and at most ${EDITS_MAX} edits in all, the most useful first. Fewer good edits are better than many small ones: a synonym put into a text that already says it is no edit. If the profile already fits, give none.
+- Write in the language of the profile, also when the vacancy is in another one. Keep the person's tone and about the same length, or shorter. Use the words of the vacancy where they mean the same as those of the profile.
 - reason: one short sentence on why it helps, in the language of the interface.
 
 The facts
