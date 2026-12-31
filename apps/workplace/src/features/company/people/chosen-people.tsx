@@ -1,31 +1,47 @@
 import { useState } from "react";
 import { Alert, Button, Stack, Text } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
-import { Handshake, Plus } from "lucide-react";
-import { useNavigate } from "react-router";
+import { Columns3, Handshake, Plus } from "lucide-react";
+import { useLocation, useNavigate } from "react-router";
 import { OffersService } from "@repo/api-client";
 import { ListSearch, useListSearch } from "../../lists/list-search";
 import { LoadMore } from "../../lists/load-more";
 import { SelectionBar } from "../../lists/selection-bar";
 import { useProfileT } from "../../profile-data/i18n";
 import { Modal } from "../../windows/windows";
+import { comparisonAddress, FROM_SEARCH } from "../comparison/comparison";
 import { NewOffer, StateBadge, useFoundOffers } from "../offers/offer-list";
 import { offerProblemOf } from "../offers/offers";
 
-/** The bar with those chosen and the way to put them into an offer, always in sight. */
+/** The profiles chosen, each with the id of its employee, if it has one. */
+export type Chosen = ReadonlyMap<string, string | undefined>;
+
+/** Those chosen before a comparison was opened, from the state of the page. */
+export const chosenBefore = (state: unknown): Chosen =>
+  new Map((state as { chosen?: [string, string | undefined][] } | null)?.chosen ?? []);
+
+/** The bar with those chosen and what can be done with them, always in sight. */
 export function ChosenPeople({
-  profileDataIds,
+  chosen,
+  skills,
   hidden,
   onClear,
 }: {
-  profileDataIds: string[];
+  chosen: Chosen;
+  /** The technologies of the search, by which they are compared. */
+  skills: string[];
   /** How many of them the last search did not find. */
   hidden: number;
   onClear: () => void;
 }) {
   const { tr } = useProfileT();
   const [opened, setOpened] = useState(false);
-  const count = profileDataIds.length;
+  const navigate = useNavigate();
+  const { search } = useLocation();
+  const profileDataIds = [...chosen.keys()];
+  // Levels are of employees: a profile of nobody has none to compare
+  const employeeIds = [...new Set([...chosen.values()].flatMap((id) => id ?? []))];
+  const count = chosen.size;
   return (
     <>
       <ToOffer opened={opened} onClose={() => setOpened(false)} profileDataIds={profileDataIds} />
@@ -40,6 +56,17 @@ export function ChosenPeople({
             icon: <Handshake size={16} />,
             fits: count,
             onStart: () => setOpened(true),
+          },
+          {
+            key: "compare",
+            label: tr("company.compare.open"),
+            icon: <Columns3 size={16} />,
+            fits: employeeIds.length,
+            onStart: () => {
+              // "Back" brings those chosen again
+              void navigate({ search }, { replace: true, state: { chosen: [...chosen] } });
+              void navigate(comparisonAddress({ employeeIds, ...(skills.length > 0 && { skills }) }), { state: FROM_SEARCH });
+            },
           },
         ]}
       />

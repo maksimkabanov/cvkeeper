@@ -150,6 +150,8 @@ holds only what is easy to break without noticing; how a feature works is in the
 - The search of people (`features/company/people`) keeps what was asked in the address of its page, so "back" from a profile leads to the
   same people. A new part of the search goes through `readSearch` and `writeSearch`, which drop what the api would refuse.
   Only the profile that fits best of each person can be chosen for an offer.
+- The table that compares employees (`features/company/comparison`) keeps who and what in its address (`comparisonAddress`), by ids and never
+  by names. A level nobody has set is said in words, never shown as a low one, and a proposed one stands apart from the approved.
 - Many resumes of a company (`features/company/uploads`) are one list for all its managers, kept by the api: another manager
   may decide on a file at any time (404: load the list again). Files go one request each, so a refused one stops no other
   (`sender.ts`). Whose resume it is, is only suggested (`@repo/same-person`, names in Latin and Cyrillic letters): with

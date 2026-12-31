@@ -27,7 +27,7 @@ export type Asked = {
 };
 
 /** A skill the api takes: one with a letter or a digit. */
-const isSkill = (name: string) => /[\p{L}\p{N}]/u.test(name);
+export const isSkill = (name: string) => /[\p{L}\p{N}]/u.test(name);
 
 /** "Go, Kubernetes" are two skills; one named twice counts once. */
 export const skillsOf = (typed: string): string[] => insertTags([], splitTags(typed).filter(isSkill), 0, {}).tags;
