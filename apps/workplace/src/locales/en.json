@@ -274,6 +274,8 @@
     "nothingFound": "There is nothing to suggest: the profile does not show anything this vacancy asks for yet.",
     "finishFirst": "Accept or cancel the text you are changing first",
     "addKeyword": "New keyword",
+    "putFirst": "Put first",
+    "leaveOut": "Leave out. A copy leaves the original as it is.",
     "newText": "New text",
     "asksFor": "The vacancy asks for: {requirements}",
     "evidence": "From your profile: {evidence}",

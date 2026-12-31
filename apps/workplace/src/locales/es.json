@@ -274,6 +274,8 @@
     "nothingFound": "No hay nada que proponer: el perfil todavía no muestra nada de lo que pide esta vacante.",
     "finishFirst": "Primero acepta o cancela el texto que estás cambiando",
     "addKeyword": "Nueva palabra clave",
+    "putFirst": "Poner primero",
+    "leaveOut": "Quitar. Si guardas una copia, el original no cambia.",
     "newText": "Texto nuevo",
     "asksFor": "La vacante pide: {requirements}",
     "evidence": "De tu perfil: {evidence}",
