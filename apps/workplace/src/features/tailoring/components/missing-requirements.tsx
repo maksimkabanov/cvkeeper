@@ -4,7 +4,7 @@ import { Anchor, Button, Card, Group, NativeSelect, Stack, Text, Textarea, Title
 import { Plus } from "lucide-react";
 import { useProfileT } from "../../profile-data/i18n";
 import type { JsonResume } from "../../profile-data/model/types";
-import { isComplete, placeOf, placesOf, type Answer, type Answers, type Place } from "../model/answers";
+import { commonAnswer, isComplete, placeOf, placesOf, type Answer, type Answers, type Place } from "../model/answers";
 import type { Requirement } from "../model/edits";
 import { isOffered } from "../model/wording";
 
@@ -15,6 +15,8 @@ type Props = {
   profileId: string;
   content: JsonResume;
   requirements: Requirement[];
+  /** The profile was saved since: a group of skills may be another one by now. */
+  changed: boolean;
   answers: Answers;
   /** What the model made of the answers, to take or to leave. */
   worded: Answers;
@@ -27,7 +29,7 @@ type Props = {
 
 /** What the vacancy asks for and the profile does not say: the person may know better. */
 export function MissingRequirements(props: Props) {
-  const { profileId, content, requirements, answers, worded, onAnswer, disabled, action } = props;
+  const { profileId, content, requirements, changed, answers, worded, onAnswer, disabled, action } = props;
   const { tr } = useProfileT();
   const places = placesOf(content);
 
@@ -43,11 +45,12 @@ export function MissingRequirements(props: Props) {
         </Anchor>
       </Text>
       <Stack gap="xs">
-        {requirements.map(({ id, text }) => (
+        {requirements.map(({ id, text, common }) => (
           <Card key={id} component="article" withBorder radius="lg" padding="sm" aria-label={text}>
             <MissingRequirement
               text={text}
               places={places}
+              common={changed ? undefined : commonAnswer(places, { common })}
               answer={answers[id]}
               onAnswer={(answer) => onAnswer(id, answer)}
               disabled={disabled}
@@ -95,12 +98,14 @@ function Worded({ answer, place, disabled, onTake }: WordedProps) {
 type RowProps = {
   text: string;
   places: Place[];
+  /** What one click adds to the skills. */
+  common?: Answer;
   answer?: Answer;
   onAnswer: (answer?: Answer) => void;
   disabled: boolean;
 };
 
-function MissingRequirement({ text, places, answer, onAnswer, disabled }: RowProps) {
+function MissingRequirement({ text, places, common, answer, onAnswer, disabled }: RowProps) {
   const { tr } = useProfileT();
   const place = answer && placeOf(places, answer);
 
@@ -110,6 +115,18 @@ function MissingRequirement({ text, places, answer, onAnswer, disabled }: RowPro
         <Text size="sm" className="min-w-0 flex-1 basis-52 [overflow-wrap:anywhere]">
           {text}
         </Text>
+        {common && (
+          <Button
+            size="sm"
+            className={`${TOUCH} max-w-full`}
+            variant="light"
+            leftSection={<Plus size={15} />}
+            disabled={disabled}
+            onClick={() => onAnswer(common)}
+          >
+            {tr("tailor.addSkills", { skills: common.text })}
+          </Button>
+        )}
         {places.length > 0 && (
           <Button
             size="sm"
@@ -142,15 +159,17 @@ function MissingRequirement({ text, places, answer, onAnswer, disabled }: RowPro
           </Text>
         </div>
         <Group gap="xs">
-          <Button
-            size="sm"
-            className={TOUCH}
-            variant="default"
-            disabled={disabled}
-            onClick={() => onAnswer({ ...answer, added: false })}
-          >
-            {tr("tailor.edit")}
-          </Button>
+          {!answer.keywords && (
+            <Button
+              size="sm"
+              className={TOUCH}
+              variant="default"
+              disabled={disabled}
+              onClick={() => onAnswer({ ...answer, added: false })}
+            >
+              {tr("tailor.edit")}
+            </Button>
+          )}
           <Button size="sm" className={TOUCH} variant="default" disabled={disabled} onClick={() => onAnswer()}>
             {tr("tailor.remove")}
           </Button>

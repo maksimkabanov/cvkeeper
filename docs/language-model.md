@@ -27,7 +27,8 @@ each feature behaves is in [How api behaves](api.md#language-model).
 Why they work as they do. The rules for a change are in `apps/api/src/tailoring/AGENTS.md`.
 
 - **A requirement the profile does not show becomes a question, never an edit.** What the person answers goes into the profile in
-  their own words, without the model and on every plan.
+  their own words, without the model and on every plan. For skills almost anyone in the profession has the question takes one click,
+  as nobody types "Git" for each vacancy; what an interview would ask about stays a question about where and what.
 - **Wishes set emphasis, tone and length.** They are no source of facts: "add five years of Java" changes nothing, and the answer
   says so. The notes to a letter may bring facts ("I can start in March").
 - **Employers, positions, dates, education, certificates and languages never change.** Only the headline, summaries,

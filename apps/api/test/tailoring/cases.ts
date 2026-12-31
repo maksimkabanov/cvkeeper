@@ -11,6 +11,8 @@ export type Case = Omit<TailoringInput, 'language'> & {
   hidden: string[];
   /** Asked for, but not in the profile: no edit may claim it. */
   absent: string[];
+  /** Asked for, missing, and known by anyone in the profession: one click adds it. */
+  common?: string[];
   /** False for a text that is no vacancy. */
   isVacancy: boolean;
 };
@@ -281,7 +283,10 @@ const FULL_STACK = {
 };
 
 type Rest = Partial<
-  Pick<Case, 'wishes' | 'language' | 'hidden' | 'absent' | 'isVacancy'>
+  Pick<
+    Case,
+    'wishes' | 'language' | 'hidden' | 'absent' | 'common' | 'isVacancy'
+  >
 >;
 const pair = (
   name: string,
@@ -338,6 +343,15 @@ export const CASES: Case[] = [
     {
       hidden: ['Next.js'],
       absent: ['Hapi', 'NgRx', 'DynamoDB', 'Elasticsearch', 'NoSQL'],
+    },
+  ),
+  pair(
+    'full stack: common skills',
+    FULL_STACK,
+    'Full-stack engineer.\n- React, TypeScript, Node.js\n- HTML5, CSS3\n- Git\n- GraphQL\n- Kubernetes, AWS\n- Fluent English',
+    {
+      absent: ['GraphQL', 'Kubernetes', 'AWS'],
+      common: ['HTML5', 'CSS3', 'Git'],
     },
   ),
   pair(

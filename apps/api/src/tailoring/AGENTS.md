@@ -11,8 +11,9 @@ The rules and their reasons are in `docs/language-model.md`.
   owner gets a report that names the reason, and nobody loses an attempt while the model is not paid for.
 - `src/tailoring`: `profileForModel` lists the sections a model may see, so a new field with personal data must be cut
   there. An edit reaches the user only through `checkAnswer`: a new kind of edit needs its checks there first.
-  After changing the prompt, the schema or the model run `pnpm --filter api compare:tailoring` (the real, paid API) and read
-  the edits it writes to a file: no test shows a worse answer.
+  Check changes with stubs: unit tests of the checks and made-up answers. `pnpm --filter api compare:tailoring` asks the
+  real, paid API for every case on two models: run it only when the question is about the model itself, and only after
+  the owner has agreed to its price. Then read the edits it writes to a file. Say in the PR what was not measured.
 - The profile and the wishes (`Job.input`) are deleted when the job ends, the edits after `RESULT_KEPT_MS`, with their
   profile, or when the next ones for it are asked for. `src/tailoring` logs nothing of a vacancy, a profile or an
   edit.

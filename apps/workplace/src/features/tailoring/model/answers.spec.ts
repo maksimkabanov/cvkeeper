@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { JsonResume } from "../../profile-data/model/types";
-import { applyAnswers, hasOpenAnswer, placesOf, type Answer } from "./answers";
+import { applyAnswers, commonAnswer, hasOpenAnswer, placesOf, type Answer } from "./answers";
 
 const CONTENT = {
   work: [
@@ -50,6 +50,27 @@ describe("applyAnswers", () => {
     expect(applyAnswers(reordered, answers)).toEqual({ content: reordered, count: 0 });
     // The person is asked for the place again instead of losing the text
     expect(hasOpenAnswer(reordered, answers)).toBe(true);
+  });
+});
+
+describe("commonAnswer", () => {
+  const common = { path: "/skills/0/keywords", keywords: ["Git", "HTML5"] };
+
+  it("adds each skill to its group as a keyword of its own", () => {
+    const taken = commonAnswer(placesOf(CONTENT), { common })!;
+
+    const { content, count } = applyAnswers(CONTENT, { r1: taken, r2: answer("Backend", "git") });
+
+    expect(count).toBe(2);
+    expect(content.skills![0].keywords).toEqual(["Go", "Git", "HTML5"]);
+    expect(hasOpenAnswer(CONTENT, { r1: taken })).toBe(false);
+  });
+
+  it.each([
+    ["nothing is offered", undefined],
+    ["the group is gone", { ...common, path: "/skills/4/keywords" }],
+  ])("is nothing when %s", (_name, offered) => {
+    expect(commonAnswer(placesOf(CONTENT), { common: offered })).toBeUndefined();
   });
 });
 
