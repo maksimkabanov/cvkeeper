@@ -24,6 +24,8 @@ import { CompaniesGuard } from './companies.guard';
 import {
   AddedEmployeesDto,
   AlikeEmployeesDto,
+  AllEmployeesDto,
+  AllEmployeesQueryDto,
   AssignedProfilesDto,
   ComparedPeopleDto,
   CreateEmployeeDto,
@@ -57,6 +59,19 @@ export class EmployeesController {
     @Query() query: EmployeeQueryDto,
   ): Promise<EmployeeListDto> {
     return this.employees.findPage(userId, query);
+  }
+
+  @Get('all')
+  @ApiOperation({
+    summary: 'All employees a search finds, by name, to select them',
+  })
+  @ApiResponse({ status: 200, type: AllEmployeesDto })
+  @ApiResponse({ status: 403, description: 'The user manages no company' })
+  findAll(
+    @CurrentUserId() userId: string,
+    @Query() query: AllEmployeesQueryDto,
+  ): Promise<AllEmployeesDto> {
+    return this.employees.findAll(userId, query);
   }
 
   @Get('tailoring')

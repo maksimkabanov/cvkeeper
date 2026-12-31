@@ -1,9 +1,7 @@
 import { PEOPLE_MAX } from "../../company/offers/offers";
 import { FROM_PROFILES_ROUTE } from "../../company/from-profiles/route";
 import { TAILOR_MANY_ROUTE } from "../../company/tailoring/route";
-import { groupKeyOf, type ProfileGroup } from "./arrange";
 import { requestSchema } from "./schema";
-import type { ProfileDataSummary } from "./types";
 
 type Choice = {
   /** What the list calls it. */
@@ -60,10 +58,10 @@ export type ChoiceAction = keyof typeof CHOICES;
 
 export const choiceOf = (action: ChoiceAction): Choice => CHOICES[action];
 
-/** Whose resume each profile of the list is; a profile it has not shown yet is missing. */
+/** Whose resume each profile of the list is; a profile neither shown nor chosen with all is missing. */
 export type Employees = ReadonlyMap<string, string | undefined>;
 
-/** Those of the chosen profiles an action can be done with. One the list has not shown yet is taken: the api checks it. */
+/** Those of the chosen profiles an action can be done with. One that is not known is taken: the api checks it. */
 export function fitting(action: ChoiceAction, chosen: Iterable<string>, employees: Employees): string[] {
   const { employee } = choiceOf(action);
   return [...chosen].filter(
@@ -100,10 +98,4 @@ export const choiceState = (chosen: Iterable<string>) => ({ profileIds: [...chos
 export function chosenOf(state: unknown): string[] {
   const { profileIds } = (typeof state === "object" && state !== null ? state : {}) as { profileIds?: unknown };
   return Array.isArray(profileIds) ? profileIds.filter((id) => typeof id === "string") : [];
-}
-
-/** Whether arranged profiles have the whole group: another one comes after it. */
-export function hasWholeGroup(profiles: ProfileDataSummary[], group: ProfileGroup, key: string): boolean {
-  const last = profiles[profiles.length - 1];
-  return last !== undefined && groupKeyOf(last, group) !== key;
 }

@@ -44,6 +44,8 @@ import {
   FreeTitleDto,
   FreeTitleQueryDto,
   ProfileDataQueryDto,
+  ProfileIdsDto,
+  ProfileIdsQueryDto,
   ProfileDataSummaryDto,
   SUMMARY_TEXT_LENGTH,
 } from './dto/profile-data-summary.dto';
@@ -58,6 +60,7 @@ import {
   orderSql,
   Position,
   PROFILE_SORTS,
+  type ProfileGroup,
   sortKeyOf,
 } from './profile-order';
 
@@ -150,6 +153,35 @@ const editsReady = (userId: string) => Prisma.sql`EXISTS (SELECT 1 FROM "Job"
 const BLANKS = Prisma.raw(String.raw`E' \t\r\n'`);
 const SUMMARY_LENGTH = Prisma.raw(String(SUMMARY_TEXT_LENGTH));
 
+/** Which records of a scope a query is of; `hideProject` for who must not learn the notes, see `hidesNotes`. */
+type Matching = {
+  scope: Prisma.Sql;
+  q?: string;
+  employeeId?: string;
+  hideProject?: boolean;
+};
+
+/** `FROM` and `WHERE` of these records; in a group, with its "groupKey". */
+function recordsSql(
+  { scope, q, employeeId, hideProject }: Matching,
+  group: ProfileGroup | undefined,
+): Prisma.Sql {
+  // Worked out once per row (OFFSET 0), though the order and the cursor use it
+  const groups = group
+    ? Prisma.sql`CROSS JOIN LATERAL (
+        SELECT ${groupKeySql(group)} AS "groupKey" OFFSET 0) AS grouped`
+    : Prisma.empty;
+  return Prisma.sql`FROM "ProfileData" ${groups}
+    WHERE ${scope}
+      ${
+        q
+          ? Prisma.sql`AND (title ILIKE ${likePattern(q)} ${hideProject ? Prisma.empty : Prisma.sql`OR project ILIKE ${likePattern(q)}`}
+        OR ${EMPLOYEE_NAME} ILIKE ${likePattern(q)})`
+          : Prisma.empty
+      }
+      ${employeeId ? Prisma.sql`AND "employeeId" = ${employeeId}` : Prisma.empty}`;
+}
+
 /**
  * Summaries of the records in `scope` in the order of `arrangement`, read field by
  * field from the document in the database: neither the document nor an
@@ -170,11 +202,7 @@ export function summaryQuery(
   hideProject = false,
   onlyRevised = false,
 ): Prisma.Sql {
-  // Worked out once per row (OFFSET 0), though the order and the cursor use it
-  const groups = arrangement.group
-    ? Prisma.sql`CROSS JOIN LATERAL (
-        SELECT ${groupKeySql(arrangement.group)} AS "groupKey" OFFSET 0) AS grouped`
-    : Prisma.empty;
+  const records = { scope, q, employeeId, hideProject };
   const image = Prisma.sql`doc #>> '{basics,image}'`;
   return Prisma.sql`
     SELECT id, title, ${hideProject ? Prisma.sql`'' AS project, false AS "isMain"` : Prisma.sql`project, "isMain"`}, "createdAt", "updatedAt",
@@ -192,15 +220,7 @@ export function summaryQuery(
       doc #>> '{work,0,name}' AS "workName"
     FROM (
       SELECT id ${arrangement.group ? Prisma.sql`, "groupKey"` : Prisma.empty}
-      FROM "ProfileData" ${groups}
-    WHERE ${scope}
-      ${
-        q
-          ? Prisma.sql`AND (title ILIKE ${likePattern(q)} ${hideProject ? Prisma.empty : Prisma.sql`OR project ILIKE ${likePattern(q)}`}
-        OR ${EMPLOYEE_NAME} ILIKE ${likePattern(q)})`
-          : Prisma.empty
-      }
-      ${employeeId ? Prisma.sql`AND "employeeId" = ${employeeId}` : Prisma.empty}
+      ${recordsSql(records, arrangement.group)}
       ${onlyRevised ? Prisma.sql`AND ${HAS_REVISION}` : Prisma.empty}
       ${after ? Prisma.sql`AND ${afterSql(arrangement, after)}` : Prisma.empty}
       ORDER BY ${orderSql(arrangement)}
@@ -439,6 +459,36 @@ export class ProfileDataService {
             })
           : null,
     };
+  }
+
+  /** All records a list would show page by page, or one group of them, in its order. */
+  async findIds(
+    userId: string,
+    {
+      q,
+      employeeId,
+      sort = PROFILE_SORTS[0],
+      group,
+      groupKey,
+    }: ProfileIdsQueryDto,
+  ): Promise<ProfileIdsDto> {
+    const scope = await this.access.readable(userId);
+    const hideProject = hidesNotes(scope);
+    const hidden = hideProject && group === 'project';
+    // To them no record has a project
+    if (hidden && groupKey) return { items: [] };
+    const arrangement = { sort, group: hidden ? undefined : group };
+    const records = {
+      scope: scopeSql(scope),
+      q: q?.trim(),
+      employeeId,
+      hideProject,
+    };
+    const items = await this.prisma.$queryRaw<ProfileIdsDto['items']>`
+      SELECT id, "employeeId" ${recordsSql(records, arrangement.group)}
+      ${arrangement.group && groupKey !== undefined ? Prisma.sql`AND "groupKey" = ${groupKey}` : Prisma.empty}
+      ORDER BY ${orderSql(arrangement)}`;
+    return { items };
   }
 
   /** A title for a new record that no other of the same employee has, or of nobody. */

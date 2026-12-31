@@ -102,35 +102,3 @@ it("shows nothing of the old search while a new one loads", async () => {
   expect(result.current.items).toBeUndefined();
   expect(result.current.loading).toBe(true);
 });
-
-it("loads pages until there are enough, also from before the first one", async () => {
-  const fetchPage = vi.fn(answer);
-  const { result } = open(fetchPage);
-  const loaded = await act(() => result.current.loadUntil((items) => items.length >= 2));
-  expect(ids(loaded as Item[])).toEqual(["a", "b"]);
-  expect(fetchPage).toHaveBeenCalledTimes(2);
-});
-
-it.each([
-  ["another search", "x", "reset"],
-  ["a failed page", "", "failed"],
-])("tells that loading ended with %s", async (_, search, outcome) => {
-  const fetchPage = vi.fn(answer);
-  const { result, rerender } = open(fetchPage);
-  await waitFor(() => expect(result.current.hasMore).toBe(true));
-  let end!: () => void;
-  fetchPage.mockImplementation(
-    () =>
-      new Promise((resolve, reject) => {
-        end = () => (search ? resolve(pages.b as Page<Item>) : reject(new Error("away")));
-      }),
-  );
-  let loading!: Promise<unknown>;
-  act(() => void (loading = result.current.loadUntil(() => false)));
-  await waitFor(() => expect(fetchPage).toHaveBeenCalledTimes(2));
-  const endFirst = end;
-  if (search) rerender({ search });
-  fetchPage.mockRejectedValue(new Error("away"));
-  await act(async () => endFirst());
-  expect(await act(() => loading)).toBe(outcome);
-});

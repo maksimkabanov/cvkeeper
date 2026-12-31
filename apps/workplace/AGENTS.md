@@ -72,8 +72,8 @@ holds only what is easy to break without noticing; how a feature works is in the
 - A record is chosen in a dropdown with `PagedSelect` (`features/lists`), which asks the server for pages and lets it search.
   Nothing new may count on having a whole list: names, counts and matches of records come from the api. A mark on a card
   is a field of its record (`isShared`, `editsReady`), never looked up in another list, and what it opens is asked for
-  then. What changes while the list is open is shown with `markProfile`.
-
+  then. What changes while the list is open is shown with `markProfile`. "Select all" asks the api who all are
+  (`useSelectAll`), it does not load the pages.
 - Ordinary users must not notice that admin pages exist, and nothing they download may name an address or a text of them.
   All of it is in lazy chunks only an admin downloads (`useAuth().isAdmin`): the switch in the shell
   (`features/admin/admin-switch.tsx`), the routes with a menu of their own in place of the user's (`admin-routes.tsx`,

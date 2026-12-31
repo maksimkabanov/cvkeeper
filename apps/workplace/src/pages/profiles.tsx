@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router";
 import { Anchor, Button, Card, Checkbox, Group, SimpleGrid, Stack, Text, TextInput, Title } from "@mantine/core";
 import { useDebouncedValue } from "@mantine/hooks";
 import { notifications } from "@mantine/notifications";
+import { ProfileDataService } from "@repo/api-client";
 import { Search } from "lucide-react";
 import { LoadFailed } from "../components/load-failed";
 import { PageLoader } from "../components/page-loader";
@@ -19,7 +20,7 @@ import { useAddingProfiles } from "../features/profile-list/use-adding-profiles"
 import { useProfileActions } from "../features/profile-list/use-profile-actions";
 import { WaysToStart } from "../features/profile-list/ways-to-start";
 import { SelectButton } from "../features/lists/select-button";
-import { boxOver, hiddenOf } from "../features/lists/selection";
+import { hiddenOf } from "../features/lists/selection";
 import { SelectionBar } from "../features/lists/selection-bar";
 import { usePageTitle } from "../features/page-title/use-page-title";
 import { useNameDialog } from "../features/profile-data/components/name-dialog";
@@ -34,8 +35,8 @@ import { useArrangedProfiles } from "../features/profile-data/components/use-arr
 import { useProfileT } from "../features/profile-data/i18n";
 import { OfferedSection } from "../features/company/offered-section";
 import { RevisedSection } from "../features/company/revised-section";
-import { groupKeyOf, groupsOf, MAIN_KEY } from "../features/profile-data/model/arrange";
-import { choiceOf, fitting, hasWholeGroup, type ChoiceAction, type Employees } from "../features/profile-data/model/choice";
+import { groupsOf, MAIN_KEY } from "../features/profile-data/model/arrange";
+import { choiceOf, fitting, type ChoiceAction, type Employees } from "../features/profile-data/model/choice";
 import { useJsonTools } from "../features/profile-json/use-json-tools";
 import type { ProfileDataSummary } from "../features/profile-data/model/types";
 import { useResumeLinks } from "../features/resume-links/links-context";
@@ -85,18 +86,30 @@ export function ProfilesPage() {
       const { company, readers } = choiceOf(action);
       return company ? manages : mayEdit || readers === true;
     },
-    loadUntil: list.loadUntil,
+    scope: JSON.stringify([filter.employeeId, query]),
     onFail: fail,
   });
   /** The action that goes on in a window over the list, and the profiles it is done with. */
   const [goingOn, setGoingOn] = useState<{ action: ChoiceAction; profileIds: string[] }>();
   const [sending, setSending] = useState(false);
-  /** Whose resumes the list has shown, also those that another filter hides now. */
+  /** Whose resumes those are that the list has shown or the api has found, also those that another filter hides now. */
   const [employeeOf, setEmployeeOf] = useState<Employees>(new Map());
   useEffect(() => {
     if (!profiles) return;
     setEmployeeOf((known) => new Map([...known, ...profiles.map(({ id, employee }) => [id, employee?.id] as const)]));
   }, [profiles]);
+  /** All that the list has, or one group of it, also what is on pages that are not loaded. */
+  const findAll = async (groupKey?: string) => {
+    const found = await ProfileDataService.profileDataControllerFindIds(
+      query || undefined,
+      arrangement.sort,
+      group,
+      filter.employeeId,
+      groupKey,
+    );
+    setEmployeeOf((known) => new Map([...known, ...found.items.map(({ id, employeeId }) => [id, employeeId ?? undefined] as const)]));
+    return found;
+  };
   const single = profiles?.length === 1 && !list.hasMore && !filter.employeeId && !query;
   /** The most used first: only some have a button of their own in the bar. */
   const actions: ChoiceAction[] = [
@@ -196,6 +209,8 @@ export function ProfilesPage() {
   );
   const { choosing } = choice;
   const idsOf = (items: ProfileDataSummary[]) => items.map(({ id }) => id);
+  const everything = { shown: idsOf(profiles ?? []), whole: !list.hasMore };
+  const all = choice.known(everything);
   const choiceBusy = choice.filling || sending || savedPdf.busy;
 
   return (
@@ -347,19 +362,19 @@ export function ProfilesPage() {
         <Stack gap="xl">
           {choosing && (
             <Checkbox
-              label={list.hasMore ? tr("profiles.choice.all") : tr("lists.selectAll", { count: profiles.length })}
-              {...boxOver(choice.chosen, idsOf(profiles), !list.hasMore)}
+              label={all.complete ? tr("lists.selectAll", { count: all.ids.length }) : tr("profiles.choice.all")}
+              {...choice.boxOver(everything)}
               disabled={choice.filling}
               onChange={({ currentTarget: { checked } }) =>
-                checked
-                  ? void choice.fill(() => true, () => false)
-                  : choice.choose(idsOf(profiles), false)
+                checked && !all.complete ? void choice.fill(() => findAll()) : choice.choose(all.ids, checked)
               }
             />
           )}
           {groupsOf(profiles, group).map(({ key, title, items, last }) => {
             // The last group may go on with the next page
             const whole = !(last && list.hasMore);
+            const over = { key: `${group}:${key}`, shown: idsOf(items), whole };
+            const members = choice.known(over);
             const none = manages && group === "project" ? "company.client.none" : `profiles.arrange.ungrouped.${group}`;
             const heading = group && (title || tr(key === MAIN_KEY ? "company.main.group" : none));
             return (
@@ -369,15 +384,12 @@ export function ProfilesPage() {
                     {choosing ? (
                       <GroupBox
                         title={heading}
-                        box={boxOver(choice.chosen, idsOf(items), whole)}
+                        box={choice.boxOver(over)}
                         disabled={choice.filling}
                         onChange={(checked) =>
-                          checked
-                            ? void choice.fill(
-                                (profile) => groupKeyOf(profile, group) === key,
-                                (loaded) => whole || hasWholeGroup(loaded, group, key),
-                              )
-                            : choice.choose(idsOf(items), false)
+                          checked && !members.complete
+                            ? void choice.fill(() => findAll(key), over.key)
+                            : choice.choose(members.ids, checked)
                         }
                       />
                     ) : (

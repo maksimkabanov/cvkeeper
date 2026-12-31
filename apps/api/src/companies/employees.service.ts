@@ -31,6 +31,8 @@ import {
 import {
   AddedEmployeesDto,
   AlikeEmployeesDto,
+  AllEmployeesDto,
+  AllEmployeesQueryDto,
   AssignedProfilesDto,
   ComparedPeopleDto,
   CreateEmployeeDto,
@@ -81,6 +83,17 @@ export class EmployeesService {
       total: statuses.reduce((sum, { count }) => sum + count, 0),
       statuses,
       limit,
+    };
+  }
+
+  async findAll(
+    userId: string,
+    { q: search, status }: AllEmployeesQueryDto,
+  ): Promise<AllEmployeesDto> {
+    const { organizationId, owns } = await managerOf(this.prisma, userId);
+    const wanted = { search, status };
+    return {
+      items: await this.shown(this.prisma, organizationId, owns, wanted),
     };
   }
 

@@ -189,6 +189,95 @@
         ]
       }
     },
+    "/api/profile-data/ids": {
+      "get": {
+        "description": "In the order of the list, without pages.",
+        "operationId": "ProfileDataController_findIds",
+        "parameters": [
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "Only records whose title, project or name of the employee contains this text, case ignored",
+            "schema": {
+              "maxLength": 200,
+              "type": "string"
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "description": "The order of the list, or within each group; updated_desc when not given. A cursor belongs to the sort and the group it was made with",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "updated_desc",
+                "created_desc",
+                "title_asc",
+                "title_desc"
+              ]
+            }
+          },
+          {
+            "name": "group",
+            "required": false,
+            "in": "query",
+            "description": "Keeps records with the same project, basics.label, basics.name or name of the employee together, case and extra spaces ignored: groups by name, records without a value last. By project, the main records are a group of their own, before the others",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "project",
+                "label",
+                "name",
+                "employee"
+              ]
+            }
+          },
+          {
+            "name": "employeeId",
+            "required": false,
+            "in": "query",
+            "description": "Only records of this employee of the company",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "groupKey",
+            "required": false,
+            "in": "query",
+            "description": "Only records of this group of `group`: its value in lower case without extra spaces, empty for those without one, a space for the main records",
+            "schema": {
+              "maxLength": 1000,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileIdsDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "All records of a list or of one of its groups, to choose them",
+        "tags": [
+          "profile-data"
+        ]
+      }
+    },
     "/api/profile-data/free-title": {
       "get": {
         "operationId": "ProfileDataController_freeTitle",
@@ -1317,6 +1406,62 @@
           }
         ],
         "summary": "Add an employee",
+        "tags": [
+          "employees"
+        ]
+      }
+    },
+    "/api/company/employees/all": {
+      "get": {
+        "operationId": "EmployeesController_findAll",
+        "parameters": [
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "Only those whose name or email has every word of this text, in any order, case and accents ignored",
+            "schema": {
+              "maxLength": 254,
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "none",
+                "noAccount",
+                "invited",
+                "active",
+                "stopped"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AllEmployeesDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The user manages no company"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "All employees a search finds, by name, to select them",
         "tags": [
           "employees"
         ]
@@ -6952,6 +7097,37 @@
           "nextCursor"
         ]
       },
+      "ProfileIdDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "employeeId": {
+            "type": "string",
+            "nullable": true,
+            "description": "Whose resume it is, in a company"
+          }
+        },
+        "required": [
+          "id",
+          "employeeId"
+        ]
+      },
+      "ProfileIdsDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProfileIdDto"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
       "FreeTitleDto": {
         "type": "object",
         "properties": {
@@ -7870,6 +8046,20 @@
           "total",
           "statuses",
           "limit"
+        ]
+      },
+      "AllEmployeesDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EmployeeDto"
+            }
+          }
+        },
+        "required": [
+          "items"
         ]
       },
       "TailoringShareDto": {

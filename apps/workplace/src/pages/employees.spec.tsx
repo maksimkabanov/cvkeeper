@@ -16,20 +16,24 @@ import { EmployeesPage } from "./employees";
 const PAGE = 2;
 let employees: Employee[];
 const findPage = vi.spyOn(EmployeesService, "employeesControllerFindPage");
+const findAll = vi.spyOn(EmployeesService, "employeesControllerFindAll");
 const tailoring = vi.spyOn(EmployeesService, "employeesControllerTailoring");
 const send = vi.spyOn(AuthService, "companyInvitationsControllerSend");
 const cancel = vi.spyOn(AuthService, "companyInvitationsControllerCancel");
 const findOne = vi.spyOn(EmployeesService, "employeesControllerFindOne");
 const uploads = vi.spyOn(ResumeUploadsService, "uploadsControllerList");
+const foundBy = (q: string, status?: string) =>
+  employees.filter((one) => one.fullName.toLowerCase().includes(q.toLowerCase()) && (!status || one.status === status));
 
 beforeEach(() => {
   employees = [];
   tailoring.mockReset().mockRejectedValue(new Error("off"));
   uploads.mockReset().mockRejectedValue(new Error("off"));
   send.mockReset().mockResolvedValue(undefined as never);
+  findAll.mockReset().mockImplementation((async (q = "", status?: string) => ({ items: foundBy(q, status) })) as never);
   // The cursor is the number of those before the page
   findPage.mockReset().mockImplementation((async (limit = PAGE, cursor = "0", q = "", status?: string) => {
-    const found = employees.filter((one) => one.fullName.toLowerCase().includes(q.toLowerCase()) && (!status || one.status === status));
+    const found = foundBy(q, status);
     const end = Number(cursor) + limit;
     const statuses = [...new Set(employees.map((one) => one.status))].map((status) => ({
       status,
@@ -120,8 +124,9 @@ describe("EmployeesPage", () => {
     employees = [withEmail("Ada"), withEmail("Bob", "active"), withEmail("Cat"), withEmail("Dan"), withEmail("Eve")];
     show(owner);
     fireEvent.click(await screen.findByRole("button", { name: /4/ }));
-    await screen.findByText("Eve");
     await waitFor(() => expect(screen.getAllByRole<HTMLInputElement>("checkbox").every(({ checked }) => checked)).toBe(true));
+    // They are selected without being loaded
+    expect(screen.queryByText("Eve")).toBeNull();
     expect(screen.queryByText("Bob")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: new RegExp(en.company.selected.invite) }));
     const dialog = await screen.findByRole("dialog");
@@ -134,15 +139,18 @@ describe("EmployeesPage", () => {
     show(owner);
     await screen.findByText("Ada");
     let late!: () => void;
-    const answer = findPage.getMockImplementation()!;
-    findPage.mockImplementationOnce(((...query: Parameters<typeof answer>) =>
+    const answer = findAll.getMockImplementation()!;
+    findAll.mockImplementationOnce(((...query: Parameters<typeof answer>) =>
       new Promise((resolve) => (late = () => resolve(answer(...query) as never)))) as never);
     fireEvent.click(screen.getByRole("button", { name: /3/ }));
     const boxes = () => screen.getAllByRole<HTMLInputElement>("checkbox");
     await waitFor(() => expect(late).toBeDefined());
     expect(boxes().every(({ disabled }) => disabled)).toBe(true);
     late();
-    await waitFor(() => expect(boxes().map(({ checked, disabled }) => checked && !disabled)).toEqual([true, true, true, true]));
+    await waitFor(() => expect(boxes().map(({ checked, disabled }) => checked && !disabled)).toEqual([true, true, true]));
+    fireEvent.click(boxes()[0]!);
+    expect(screen.getByRole("button", { name: new RegExp(`^${en.company.selected.invite}`) }).hasAttribute("disabled")).toBe(true);
+    expect(boxes().some(({ checked }) => checked)).toBe(false);
   });
 
   it("leaves selected those an action failed for, as they are now and without the gone", async () => {

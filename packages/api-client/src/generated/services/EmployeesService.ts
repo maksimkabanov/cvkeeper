@@ -159,6 +159,71 @@ export class EmployeesService {
         });
     }
     /**
+     * All employees a search finds, by name, to select them
+     * @param q Only those whose name or email has every word of this text, in any order, case and accents ignored
+     * @param status
+     * @param signal Stops the request
+     * @returns any
+     * @throws ApiError
+     */
+    public static employeesControllerFindAll(
+        q?: string,
+        status?: 'none' | 'noAccount' | 'invited' | 'active' | 'stopped',
+        signal?: AbortSignal,
+    ): Promise<{
+        items: Array<{
+            id: string;
+            fullName: string;
+            email: string | null;
+            createdAt: string;
+            /**
+             * How many profiles the company has of them
+             */
+            profiles: number;
+            /**
+             * How often they have tailored at the cost of the company in their running period
+             */
+            tailored: number;
+            /**
+             * Whether the company made an account for them
+             */
+            hasAccount: boolean;
+            /**
+             * Whether they work on the profiles of the company
+             */
+            manages: boolean;
+            /**
+             * Of their account. For who is not the owner only `active` and `noAccount`
+             */
+            status: 'none' | 'noAccount' | 'invited' | 'active' | 'stopped';
+            /**
+             * The email of the open invitation or of the account. Only for the owner
+             */
+            accountEmail: string | null;
+            /**
+             * The email of a stopped account: only this one can be invited back. Only for the owner
+             */
+            fixedEmail: string | null;
+            /**
+             * Until when the invitation can be accepted. Only for the owner
+             */
+            invitedUntil: string | null;
+        }>;
+    }> {
+        return __request({
+            method: 'GET',
+            url: '/api/company/employees/all',
+            query: {
+                'q': q,
+                'status': status,
+            },
+            errors: {
+                403: `The user manages no company`,
+            },
+            signal,
+        });
+    }
+    /**
      * How much employees may tailor, and have
      * @param signal Stops the request
      * @returns any

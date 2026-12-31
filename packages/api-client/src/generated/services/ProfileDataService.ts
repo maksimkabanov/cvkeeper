@@ -458,6 +458,47 @@ export class ProfileDataService {
         });
     }
     /**
+     * All records of a list or of one of its groups, to choose them
+     * In the order of the list, without pages.
+     * @param q Only records whose title, project or name of the employee contains this text, case ignored
+     * @param sort The order of the list, or within each group; updated_desc when not given. A cursor belongs to the sort and the group it was made with
+     * @param group Keeps records with the same project, basics.label, basics.name or name of the employee together, case and extra spaces ignored: groups by name, records without a value last. By project, the main records are a group of their own, before the others
+     * @param employeeId Only records of this employee of the company
+     * @param groupKey Only records of this group of `group`: its value in lower case without extra spaces, empty for those without one, a space for the main records
+     * @param signal Stops the request
+     * @returns any
+     * @throws ApiError
+     */
+    public static profileDataControllerFindIds(
+        q?: string,
+        sort?: 'updated_desc' | 'created_desc' | 'title_asc' | 'title_desc',
+        group?: 'project' | 'label' | 'name' | 'employee',
+        employeeId?: string,
+        groupKey?: string,
+        signal?: AbortSignal,
+    ): Promise<{
+        items: Array<{
+            id: string;
+            /**
+             * Whose resume it is, in a company
+             */
+            employeeId: string | null;
+        }>;
+    }> {
+        return __request({
+            method: 'GET',
+            url: '/api/profile-data/ids',
+            query: {
+                'q': q,
+                'sort': sort,
+                'group': group,
+                'employeeId': employeeId,
+                'groupKey': groupKey,
+            },
+            signal,
+        });
+    }
+    /**
      * Suggest a title for a new record
      * @param title
      * @param employeeId Whose resume it will be; left out when of nobody
