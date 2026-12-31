@@ -1602,6 +1602,29 @@
       "employeeHint": "Your company pays for this. It sees how often you use it, but not the vacancy or the edits. The result becomes a new profile that only you see until you send it to the company.",
       "save": "Save as my new profile",
       "saved": "Saved. Only you see it until you send it to the company."
+    },
+    "skillLevels": {
+      "open": "Skill levels",
+      "title": "Skill levels: {name}",
+      "ownTitle": "My skill levels",
+      "description": "Skills come from the profiles. Only managers and the employee see the levels; they are not in resumes, links and offers.",
+      "ownDescription": "Skills come from the profiles shared with you. Set your levels: a manager approves them.",
+      "empty": "The profiles name no skills yet.",
+      "ownEmpty": "The profiles shared with you name no skills yet.",
+      "levelOf": "{skill}: {level}",
+      "proposes": "The employee proposes: {level}",
+      "waits": "Waits for approval",
+      "approve": "Approve",
+      "approveOf": "Approve {skill}: {level}",
+      "approveAll": "Approve all: {count}",
+      "refuse": "Refuse",
+      "refuseOf": "Refuse {skill}: {level}",
+      "waiting": "Waiting: {count}",
+      "listTitle": "Skill levels to approve",
+      "loadFailed": "Could not load the skill levels",
+      "failed": "Could not save the level. Please try again.",
+      "changed": "The employee has changed the level, or another manager has decided. Please look again.",
+      "waitsBeside": "Waits for approval. Approved now: {level}"
     }
   },
   "print": {
