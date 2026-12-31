@@ -43,6 +43,10 @@ export class ProfileDraftsService {
          */
         nextCursor: string | null;
         /**
+         * How many there are on all pages
+         */
+        total: number;
+        /**
          * How many an employee may have at a time
          */
         limit: number;
