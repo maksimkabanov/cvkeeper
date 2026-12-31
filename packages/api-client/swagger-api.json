@@ -2016,6 +2016,47 @@
         ]
       }
     },
+    "/api/company/people/compare": {
+      "post": {
+        "description": "Reads all profiles of each. An employee who is not of the company is left out.",
+        "operationId": "PeopleController_compare",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ComparePeopleDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ComparisonDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The user manages no company"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Compare employees of the company by technologies",
+        "tags": [
+          "people"
+        ]
+      }
+    },
     "/api/company/brand": {
       "get": {
         "operationId": "AnonymousResumesController_brand",
@@ -8923,6 +8964,125 @@
           "total",
           "withoutLevel",
           "withoutLevelTotal"
+        ]
+      },
+      "ComparePeopleDto": {
+        "type": "object",
+        "properties": {
+          "employeeIds": {
+            "minItems": 1,
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "skills": {
+            "maxItems": 20,
+            "description": "Without it the 8 technologies most of them name",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "employeeIds"
+        ]
+      },
+      "ComparedSkillDto": {
+        "type": "object",
+        "properties": {
+          "level": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Set or approved by a manager"
+          },
+          "proposedLevel": {
+            "type": "integer",
+            "nullable": true,
+            "description": "What the employee proposes until a manager decides"
+          },
+          "named": {
+            "type": "boolean",
+            "description": "Whether any of their profiles names it"
+          },
+          "months": {
+            "type": "number",
+            "description": "Months in the jobs and projects of all profiles, overlapping ones counted once; 0 when none has dates"
+          },
+          "current": {
+            "type": "boolean",
+            "description": "Used in a job or a project that goes on"
+          },
+          "lastUsed": {
+            "type": "string",
+            "nullable": true,
+            "example": "2022-03",
+            "description": "The end of the last job or project; a year may stand alone"
+          }
+        },
+        "required": [
+          "level",
+          "proposedLevel",
+          "named",
+          "months",
+          "current",
+          "lastUsed"
+        ]
+      },
+      "ComparedPersonDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "skills": {
+            "description": "In the order of `skills` of the comparison",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ComparedSkillDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "fullName",
+          "skills"
+        ]
+      },
+      "ComparisonDto": {
+        "type": "object",
+        "properties": {
+          "skills": {
+            "description": "The columns; of two spellings of one technology the first",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "others": {
+            "description": "Other technologies of these people, the most common first",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "people": {
+            "description": "In the order they were asked for",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ComparedPersonDto"
+            }
+          }
+        },
+        "required": [
+          "skills",
+          "others",
+          "people"
         ]
       },
       "CompanyBrandDto": {

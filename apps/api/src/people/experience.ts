@@ -33,3 +33,31 @@ export function monthsCovered(periods: readonly Period[], now: Date): number {
   }
   return months;
 }
+
+/**
+ * When something was used last, as the resume writes it ("2022" or "2022-03").
+ * What goes on is `current`. As above, a period without a start does not count,
+ * nor one that has not begun.
+ */
+export function lastUse(
+  periods: readonly Period[],
+  now: Date,
+): { current: boolean; date: string | null } {
+  const present = now.getUTCFullYear() * 12 + now.getUTCMonth();
+  let date: string | null = null;
+  let latest = -Infinity;
+  for (const { startDate, endDate } of periods) {
+    const start = monthOf(startDate, 1);
+    if (start === undefined || start > present) continue;
+    const end = monthOf(endDate, 12);
+    // A year alone may be over or not: only a later one is sure to go on
+    if (end === undefined || (monthOf(endDate, 1) ?? 0) > present) {
+      return { current: true, date: null };
+    }
+    if (end > latest) {
+      latest = end;
+      date = DATE.exec(endDate ?? '')?.[0] ?? null;
+    }
+  }
+  return { current: false, date };
+}

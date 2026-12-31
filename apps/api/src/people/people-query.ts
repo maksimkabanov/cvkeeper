@@ -100,3 +100,28 @@ export function peopleQuery(
     ) AS searched
     WHERE true ${conditions.length > 0 ? Prisma.join(conditions, ' ') : Prisma.empty}`;
 }
+
+/** All that the profiles of an employee say of technologies. */
+export type EmployeeProfileRow = {
+  employeeId: string;
+  skills: unknown;
+  entries: EntryRow[] | null;
+};
+
+/**
+ * What the profiles of these employees say of technologies. It finds them by
+ * the index of `employeeId`, so it costs as much as they have, whatever the
+ * size of the company.
+ */
+export const employeeProfilesQuery = (employeeIds: string[]): Prisma.Sql =>
+  Prisma.sql`
+    SELECT "employeeId", doc -> 'skills' AS skills, ${ENTRIES} AS entries
+    FROM (
+      SELECT id, "employeeId", "createdAt",
+        -- Unpacked once, here
+        content #- '{basics}' AS doc
+      FROM "ProfileData"
+      WHERE "employeeId" IN (${Prisma.join(employeeIds)})
+      OFFSET 0
+    ) AS chosen
+    ORDER BY "createdAt", id`;

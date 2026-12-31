@@ -7,7 +7,7 @@ import { ProfileAccess } from '../access/profile-access';
 import { Prisma } from '../generated/client';
 import { PrismaService } from '../prisma.service';
 import { monthsCovered } from './experience';
-import { skillKey, skillPattern } from './patterns';
+import { skillPattern } from './patterns';
 import { EntryRow, peopleQuery, PersonRow } from './people-query';
 import {
   AskedLanguageDto,
@@ -21,6 +21,7 @@ import {
   PeopleFoundDto,
   PeopleSearchDto,
 } from './people.dto';
+import { highest, type Rated, ratedFinder } from './rated-skills';
 import { languageMatcher, levelOf, reaches } from './spoken-languages';
 
 /** Finds a skill in the entries of a profile and counts the time in them. */
@@ -61,19 +62,13 @@ function languageFinder({ name, level }: AskedLanguageDto) {
   };
 }
 
-type Rated = { key: string; name: string; level: number | null };
-
-/** The level of a skill as it is asked for: "Java" is also in "Java 17", but a level of its own comes first. */
+/** The level of a skill as it is asked for. */
 function levelFinder({ name }: AskedSkillDto) {
-  const key = skillKey(name);
-  const pattern = new RegExp(skillPattern(name), 'i');
-  return (rated: Rated[]): FoundLevelDto => {
-    const own = rated.filter((skill) => skill.key === key);
-    const found =
-      own.length > 0 ? own : rated.filter((skill) => pattern.test(skill.name));
-    const levels = found.flatMap(({ level }) => level ?? []);
-    return { name, level: levels.length > 0 ? Math.max(...levels) : null };
-  };
+  const findRated = ratedFinder(name);
+  return (rated: Rated[]): FoundLevelDto => ({
+    name,
+    level: highest(findRated(rated).map(({ level }) => level)),
+  });
 }
 
 const monthsOf = ({ skills }: FoundProfileDto) =>

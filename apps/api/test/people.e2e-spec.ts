@@ -6,10 +6,12 @@ import request from 'supertest';
 import { AppModule } from '../src/app.module';
 import { configureApp } from '../src/configure-app';
 import type { Prisma } from '../src/generated/client';
+import type { ComparisonDto } from '../src/people/comparison.dto';
 import type { PeopleFoundDto } from '../src/people/people.dto';
 import { PrismaService } from '../src/prisma.service';
 
 const SEARCH = '/api/company/people/search';
+const COMPARE = '/api/company/people/compare';
 const PHOTO = 'data:image/png;base64,iVBORw0KGgo=';
 const STORED_PHOTO = '/api/photos/0b1f5c52-3c0e-4c39-9a4e-0d8b6a1f7a11';
 
@@ -81,6 +83,7 @@ describe('search of people (e2e)', () => {
             },
           });
         }
+        return employeeId;
       },
     };
   };
@@ -385,6 +388,92 @@ describe('search of people (e2e)', () => {
       await company
         .send('post', SEARCH, { skills: [{ name: 'Go', level }] })
         .expect(400);
+    });
+  });
+
+  describe('compared', () => {
+    it('reads all profiles of each, with approved and proposed levels', async () => {
+      const company = await newCompany();
+      const ada = await company.add(
+        'Ada',
+        { work: [job(['Golang'], '2018-01', '2019-12')] },
+        { projects: [job(['Go'], '2019-01', '2020-06')] },
+      );
+      const bob = await company.add('Bob', { skills: [{ name: 'Go' }] });
+      const cy = await company.add('Cy');
+      await prisma.employeeSkill.createMany({
+        data: [
+          { employeeId: ada, key: 'go', name: 'Go', level: 4 },
+          { employeeId: bob, key: 'go', name: 'Go', proposedLevel: 5 },
+        ],
+      });
+
+      const { body } = await company
+        .send('post', COMPARE, {
+          employeeIds: [cy, ada, bob, ada],
+          skills: ['Go', 'golang'],
+        })
+        .expect(200);
+
+      const nothing = {
+        level: null,
+        proposedLevel: null,
+        named: false,
+        months: 0,
+        current: false,
+        lastUsed: null,
+      };
+      expect(body).toEqual({
+        skills: ['Go'],
+        others: [],
+        people: [
+          { id: cy, fullName: 'Cy', skills: [nothing] },
+          {
+            id: ada,
+            fullName: 'Ada',
+            skills: [
+              {
+                ...nothing,
+                level: 4,
+                named: true,
+                months: 30,
+                lastUsed: '2020-06',
+              },
+            ],
+          },
+          {
+            id: bob,
+            fullName: 'Bob',
+            skills: [{ ...nothing, proposedLevel: 5, named: true }],
+          },
+        ],
+      });
+    });
+
+    it('is for managers only, and tells nothing of other companies', async () => {
+      const company = await newCompany();
+      const other = await newCompany();
+      const ada = await company.add('Ada', { skills: [{ name: 'Go' }] });
+      const asked = { employeeIds: [ada] };
+
+      const { body } = await other.send('post', COMPARE, asked).expect(200);
+      expect(body as ComparisonDto).toEqual({
+        skills: [],
+        others: [],
+        people: [],
+      });
+      const employee = await newAccount(company.organizationId);
+      await employee.send('post', COMPARE, asked).expect(403);
+    });
+
+    it.each([
+      ['nobody', { employeeIds: [] }],
+      ['too many people', { employeeIds: Array<string>(51).fill('a') }],
+      ['too many skills', { employeeIds: ['a'], skills: Array(21).fill('Go') }],
+      ['a skill of signs only', { employeeIds: ['a'], skills: ['--'] }],
+    ])('refuses %s', async (_, asked) => {
+      const company = await newCompany();
+      await company.send('post', COMPARE, asked).expect(400);
     });
   });
 });
