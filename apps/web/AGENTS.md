@@ -31,16 +31,15 @@ This version has breaking changes — APIs, conventions, and file structure may 
 - Plain words on the home page: "version", not "profile" (a note there says that the app calls it so), and no "ATS"
   without an explanation. No promo page names JSON Resume: only an admin is offered it (`apps/workplace/AGENTS.md`), and
   the others download their data as one file.
-- The home page shows a few templates as small pictures in its last function, never on the first screen: pictures of templates
-  there made the product look like a gallery. All of them, and their colours, are on `/templates`.
-- For companies the home page has one line on the first screen and one short block near the end; both lead to `/business`.
+- The home page shows a few templates in its last function, never on the first screen: there they made the product
+  look like a gallery.
 - The way in is quiet but always clear: "My account" in the header of every page, a small outlined "Sign up" with
   "Already have an account? Sign in" after it on the first screen of the home page, and `StartHint` (what to do next, in a sentence) at the end of the home
   page, `/tailoring`, `/templates`, `/about` and `/faq`. The pages for companies lead to their form instead.
   No large or bright button to the sign-up or to the request, no dark strip with an appeal. But when an appeal goes, a
   visitor who knows nothing must still see what to do next.
-- Changing the language keeps the page and the place on it (`LanguageLinks`: a small menu in the header, the
-  mobile menu and the footer). The header is one row: put no line above it.
+- Changing the language keeps the page and the place on it (`LanguageLinks`). The header is one row: put no line above
+  it.
 - The site remembers no language: the one a visitor chose is in the address, so every link of a page must keep it, also
   those to the workplace (`getLocalizedHref`, `signUpPath`). Do not bring back a cookie for it: links are loaded ahead,
   and a shared link would change the reader's language.
@@ -73,17 +72,14 @@ This version has breaking changes — APIs, conventions, and file structure may 
   `assets/templates/index.ts` is generated. The sharing pictures (`assets/social/`) are drawn from `home.hero` by
   `pnpm --filter web draw:social`: run it when the title or the example changes.
 - Import pictures from `assets/`: there is no `public/` folder, and the Docker image would not copy one.
-- "My account" leads to `/workplace/login` (`signInPath`), "Sign up" and the small "Create a resume" of a shared
-  resume to `/workplace/register` (`signUpPath`). Both send a signed-in user on to the profiles.
 - A new language also needs a sample resume, `LOCALES` of `scripts/capture-templates.mjs` (then draw the pictures), the
   sharing picture and `OG_LOCALES` in `lib/site.ts`, the pattern in `next.config.mjs`, and the texts that list the
   languages (`templates`, `about`, `content/features`).
 
 ## Pages behind a link
 
-- `/r/<code>` (a resume) and `/o/<code>` (an offer of a company) are one page each for all links: `proxy.ts` rewrites the
-  address and forbids indexing, the browser reads the code from the address. Their common parts are in
-  `components/shared-page.tsx`.
+- `/r/<code>` (a resume) and `/o/<code>` (an offer) are one page each for all links: `proxy.ts` rewrites the address
+  and forbids indexing. Their common parts are in `components/shared-page.tsx`.
 - The code is the key to the page: never in a query, a log or a `Referer`. The link preview of an offer tells nothing of it.
 - What a stranger wrote is shown as text, and a resume only in the sandboxed `DocumentFrame`.
 
@@ -124,10 +120,6 @@ This version has breaking changes — APIs, conventions, and file structure may 
   workplace and Swagger UI (through the gateway) show these files: do not add an icon to another app.
 - Emails show `/apple-icon.png`, and mail programs may show `/bimi.svg` (`app/bimi.svg/route.ts`, the sign redrawn by hand in
   SVG Tiny PS) next to the sender: keep both addresses, and change the second with the icon.
-- A messenger sends no cookie, so the language of a preview comes from the address alone. An address without
-  a locale has a preview in the language the messenger asks for, mostly English; share one with a locale to fix it.
-- `/social/<locale>.jpg` are the sharing pictures at fixed addresses, for the workplace. The site's own pages use the
-  hashed ones.
 
 ## Legal pages
 
