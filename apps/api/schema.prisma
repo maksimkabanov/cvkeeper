@@ -330,7 +330,6 @@ model ProfileData {
   offered       OfferPerson[]
   revision      ProfileRevision?
   notifications Notification[]
-  searched      SearchedProfile?
   basedDrafts   ProfileDraft[]
   vacancies     VacancyProfile[]
 
@@ -338,15 +337,6 @@ model ProfileData {
   @@index([createdById, updatedAt(sort: Desc), id(sort: Desc)])
   @@index([organizationId, updatedAt(sort: Desc), id(sort: Desc)])
   @@index([employeeId])
-}
-
-/// Read by nothing any more: to be dropped with its trigger
-/// ("keepSearchedProfile" in the migrations) in the release after this one.
-model SearchedProfile {
-  profileDataId String @id
-  content       Json   @db.JsonB
-
-  profileData ProfileData @relation(fields: [profileDataId], references: [id], onDelete: Cascade)
 }
 
 enum RevisionStatus {
