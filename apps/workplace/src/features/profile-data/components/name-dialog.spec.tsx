@@ -88,3 +88,65 @@ it("suggests a title that is free among the profiles of the chosen employee, unt
   fireEvent.click(await screen.findByRole("option", { name: en.company.employees.nobody }));
   expect(title().value).toBe("Mine");
 });
+
+it("asks for the last of two names wanted at once, and renames without a number", async () => {
+  const late: (() => void)[] = [];
+  vi.spyOn(ProfileDataService, "profileDataControllerFreeTitle").mockImplementation(
+    ((title: string) => new Promise((resolve) => late.push(() => resolve({ title: `${title} 2` })))) as never,
+  );
+  let ask!: ReturnType<typeof useNameDialog>["ask"];
+  const Page = () => {
+    const names = useNameDialog();
+    ask = names.ask;
+    return names.dialog;
+  };
+  render(
+    <MantineProvider env="test">
+      <I18nProvider initialDictionary={en} loadDictionary={async () => en} initialLocale="en">
+        <QueryProvider>
+          <CompanyContext.Provider value={{ manages: false } as CompanyContextValue}>
+            <Page />
+          </CompanyContext.Provider>
+        </QueryProvider>
+      </I18nProvider>
+    </MantineProvider>,
+  );
+  const title = () => screen.getByLabelText<HTMLInputElement>(en.profiles.titleLabel).value;
+
+  const first = ask({ heading: "Copy", confirm: "Create", title: "A", newFor: null });
+  const second = ask({ heading: "Copy", confirm: "Create", title: "B", newFor: null });
+  await waitFor(() => expect(late).toHaveLength(2));
+  await act(async () => late.forEach((answer) => answer()));
+  expect(await first).toBeNull();
+  await screen.findByRole("button", { name: "Create" });
+  expect(title()).toBe("B 2");
+  fireEvent.click(screen.getByRole("button", { name: "Create" }));
+  expect(await second).toMatchObject({ title: "B 2" });
+
+  act(() => void ask({ heading: "Rename", confirm: "Rename", title: "B" }));
+  await screen.findByRole("button", { name: "Rename" });
+  expect(title()).toBe("B");
+});
+
+it("opens without waiting long for a free title", async () => {
+  vi.spyOn(ProfileDataService, "profileDataControllerFreeTitle").mockReturnValue(new Promise(() => {}) as never);
+  let ask!: () => void;
+  const Page = () => {
+    const names = useNameDialog();
+    ask = () => void names.ask({ heading: "New", confirm: "Create", title: "CV", newFor: null });
+    return names.dialog;
+  };
+  render(
+    <MantineProvider env="test">
+      <I18nProvider initialDictionary={en} loadDictionary={async () => en} initialLocale="en">
+        <QueryProvider>
+          <CompanyContext.Provider value={{ manages: false } as CompanyContextValue}>
+            <Page />
+          </CompanyContext.Provider>
+        </QueryProvider>
+      </I18nProvider>
+    </MantineProvider>,
+  );
+  act(() => ask());
+  await screen.findByRole("button", { name: "Create" }, { timeout: 3_000 });
+});

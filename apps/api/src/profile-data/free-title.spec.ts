@@ -18,3 +18,9 @@ describe('freeTitle', () => {
     }
   });
 });
+
+it('looks for alike titles without the half of an emoji', () => {
+  expect(startOfNumbered(`${'x'.repeat(189)}🚀 and more`)).toBe(
+    'x'.repeat(189),
+  );
+});
