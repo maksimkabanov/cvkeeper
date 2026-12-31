@@ -1,4 +1,4 @@
-import { ExperienceService, MyDataService, SkillsService } from "@repo/api-client";
+import { EmployeeSkillsService, ExperienceService, MyDataService, SkillsService } from "@repo/api-client";
 import { statusOf } from "../profile-data/api";
 import { cleanResume } from "../profile-data/model/document";
 
@@ -58,6 +58,17 @@ export async function collectMyData(account: { name: string; email: string }, no
     groups: list.groups.filter(({ skillIds }) => skillIds.includes(id)).map((group) => group.name),
   }));
 
+  // Of an employee; nobody else has them, and they are not there while companies are off
+  const own = list
+    ? undefined
+    : await paced(() => EmployeeSkillsService.employeeSkillsControllerFindOwn()).catch((error: unknown) => {
+        if (![403, 404].includes(statusOf(error) ?? 0)) throw error;
+        return undefined;
+      });
+  const employeeSkills = own?.skills
+    .filter(({ level, proposedLevel }) => level !== null || proposedLevel !== null)
+    .map(({ name, level, proposedLevel }) => ({ name, level, proposedLevel }));
+
   const { content: experience } = await paced(() => ExperienceService.experienceControllerFind());
 
   const vacancies = await all((cursor) => MyDataService.myDataControllerVacancies(cursor));
@@ -67,6 +78,7 @@ export async function collectMyData(account: { name: string; email: string }, no
     profiles,
     ...(Object.keys(experience).length > 0 && { experience }),
     ...(skills && skills.length > 0 && { skills }),
+    ...(employeeSkills && employeeSkills.length > 0 && { employeeSkills }),
     ...(offeredProfiles.length > 0 && { offeredProfiles }),
     ...(vacancies.length > 0 && { vacancies }),
   };

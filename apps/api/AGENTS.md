@@ -98,7 +98,10 @@ of emoji, but for fields named `...password`, which are only hashed. A text that
   remembers its `formerNames`: resumes go on naming it so. All profiles of the account count, whoever they are of.
 - A link that shows levels sends them to the renderer apart from the document (`levels-in-links.ts`), and its row gets a new
   `updatedAt` when one changes, as pages and PDFs of links are kept by it. The user's own previews and prints get them from the workplace.
-- Only for individuals: in a company the list will belong to the `Employee` (`docs/roadmap/35-skills-of-a-person.md`).
+- That list is only for individuals. In a company a level belongs to the `Employee` (`employee-skills.service.ts`): a manager
+  sets it, an employee with an account proposes one (`proposedLevel`), which counts nowhere before a manager decides. A decision names
+  the proposal the manager has seen (409 when it is another one by now). `EmployeeSkill` has a row only for a skill with either; the others are read
+  from the profiles. An employee is told only of skills in the profiles shared with them, also when others have a level.
 
 ## My experience
 

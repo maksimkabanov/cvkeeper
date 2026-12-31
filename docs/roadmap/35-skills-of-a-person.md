@@ -35,14 +35,18 @@ Agreed on 2026-12-26, how resumes show levels on 2026-12-29.
 - A skill has a name, a level (may be unset) and, if the person likes, whether they want to work with it.
 - Spellings of one technology are one skill, by the same rules as the search of people (`SPELLINGS` of `api`).
 - Years and the last use are not typed: they are counted from jobs and projects, as the search does.
-- In a company the level is what the employee says of themselves, and a manager may confirm it. The two are
-  shown apart, as people judge themselves differently. A changed level is no longer confirmed.
+- In a company an employee with an account proposes a level and a manager approves or changes it from the profile; a manager also sets
+  levels at once, as many employees have no account (decided on 2026-12-31). The search knows only approved levels. The employee sees
+  both, the proposed one and the approved one.
 
 ## Comparing people
 
 For managers of a company: people in rows, the chosen technologies in columns. A cell shows the level, whether it is
 confirmed, the years and the last use. The search of people gets "at least this level". It has no "at least so many years"
 (taken out on 2026-12-30): that dropped, unseen, whoever names a technology only in the list of skills. A person without a level is shown as such, never as a low one.
+
+In the search each technology may ask for a level of its own. Those whose level is not set are a second list below those who
+fit, where a manager may set it at once; those with a lower level are left out. A profile without an employee has no level.
 
 ## Facts
 
@@ -57,12 +61,12 @@ Replaced on 2026-12-29 by [My experience](39-my-experience.md): one full profile
 
 Each is useful without the next one.
 
-1. For companies: skills of an employee, levels in the search, the table, confirmation by a manager.
-2. Skills in tailoring.
+1. For companies: levels employees propose and managers approve, then levels in the search (in work since 2026-12-31).
+2. The table to compare people.
+3. Skills in tailoring.
 
 ## Open questions
 
 - Whether a company may describe the five levels in its own words.
-- Whether an employee sees that a level was confirmed or changed by a manager, and who else in the company sees levels.
 - Whether levels need a reminder to look at them again, and how often.
 - What happens to the skills of an individual who makes a company: their profiles move into it.
