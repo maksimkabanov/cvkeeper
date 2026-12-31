@@ -219,6 +219,12 @@ export class EmployeeDto {
   @ApiProperty({ description: 'How many profiles the company has of them' })
   profiles: number;
 
+  @ApiProperty({
+    description:
+      'How often they have tailored at the cost of the company in their running period',
+  })
+  tailored: number;
+
   @ApiProperty({ description: 'Whether the company made an account for them' })
   hasAccount: boolean;
 
@@ -385,14 +391,6 @@ export class TailoringShareDto {
   used: number;
 }
 
-export class EmployeeUseDto {
-  @ApiProperty({ description: 'The employee' })
-  id: string;
-
-  @ApiProperty()
-  used: number;
-}
-
 export class EmployeeTailoringDto {
   @ApiProperty({
     description:
@@ -408,10 +406,4 @@ export class EmployeeTailoringDto {
     description: 'What all employees together may use of the AI actions',
   })
   together: TailoringShareDto;
-
-  @ApiProperty({
-    type: () => [EmployeeUseDto],
-    description: 'Who has used it in their running period, and how often',
-  })
-  employees: EmployeeUseDto[];
 }

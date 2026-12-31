@@ -23,7 +23,6 @@ import {
   countUse,
   employeeCounter,
   employeesCounter,
-  endOf,
   giveBackUse,
   lockAllCounters,
   lockCounters,
@@ -155,15 +154,14 @@ export class Entitlements {
     return (await this.employeeShare(account, db)) !== undefined;
   }
 
-  /** How much employees may tailor, and how much each of them has. */
+  /** How much employees may tailor, and how much all of them have. */
   async employeeTailoringOf(organizationId: string) {
-    const { limitsId, employeeTailorings, employees } =
+    const { limitsId, employeeTailorings } =
       await this.prisma.organization.findUniqueOrThrow({
         where: { id: organizationId },
         select: {
           limitsId: true,
           employeeTailorings: true,
-          employees: { select: { id: true } },
         },
       });
     const { aiActions } = await companyLimits(limitsId, this.prisma);
@@ -181,18 +179,6 @@ export class Entitlements {
       ],
       metric,
     );
-    const rows = await this.prisma.usageCounter.findMany({
-      where: {
-        metric,
-        userId: { in: employees.map(({ id }) => employeeCounter(id)) },
-      },
-    });
-    const { days } = forEachEmployee(employeeTailorings).aiActions;
-    const used = new Map(
-      rows
-        .filter((row) => endOf(row, days))
-        .map(({ userId, value }) => [userId, value]),
-    );
     return {
       available: await hasCompanyPlan(limitsId, this.prisma),
       perEmployee: employeeTailorings,
@@ -200,10 +186,6 @@ export class Entitlements {
         ...together,
         used: ofAll?.value ?? 0,
       },
-      employees: employees.flatMap(({ id }) => {
-        const value = used.get(employeeCounter(id));
-        return value ? [{ id, used: value }] : [];
-      }),
     };
   }
 

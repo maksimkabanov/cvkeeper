@@ -122,6 +122,7 @@ export type SummaryRow = {
   employeeAccess: EmployeeAccess;
   hasRevision: boolean;
   isShared: boolean;
+  editsReady: boolean;
   employeeId: string | null;
   employeeName: string | null;
   /** The start of basics.summary; null when it is blank. */
@@ -137,6 +138,11 @@ const HAS_REVISION = Prisma.sql`EXISTS (SELECT 1 FROM "ProfileRevision"
 const IS_SHARED = Prisma.sql`EXISTS (SELECT 1 FROM "ResumeLink"
   WHERE "profileDataId" = "ProfileData".id)`;
 
+/** The user's own request for edits is done, and they have not looked at them (`WaitingResultsService.see`). */
+const editsReady = (userId: string) => Prisma.sql`EXISTS (SELECT 1 FROM "Job"
+  WHERE "profileDataId" = "ProfileData".id AND "createdById" = ${userId}
+    AND type = 'TAILOR' AND status = 'DONE' AND "seenAt" IS NULL)`;
+
 /** Constants of the query as SQL literals: no parameters for them. */
 const BLANKS = Prisma.raw(String.raw`E' \t\r\n'`);
 const SUMMARY_LENGTH = Prisma.raw(String(SUMMARY_TEXT_LENGTH));
@@ -144,10 +150,11 @@ const SUMMARY_LENGTH = Prisma.raw(String(SUMMARY_TEXT_LENGTH));
 /**
  * Summaries of the records in `scope` in the order of `arrangement`, read field by
  * field from the document in the database: neither the document nor an
- * uploaded photo leaves it.
+ * uploaded photo leaves it. `userId` is who looks at them.
  */
 export function summaryQuery(
   scope: Prisma.Sql,
+  userId: string,
   take: number,
   after: Position | undefined,
   q: string | undefined,
@@ -166,6 +173,7 @@ export function summaryQuery(
     SELECT id, title, ${hideProject ? Prisma.sql`'' AS project, false AS "isMain"` : Prisma.sql`project, "isMain"`}, "createdAt", "updatedAt",
       visibility, "employeeAccess", ${HAS_REVISION} AS "hasRevision",
       ${hideProject ? Prisma.sql`false` : IS_SHARED} AS "isShared",
+      ${editsReady(userId)} AS "editsReady",
       "employeeId", ${EMPLOYEE_NAME} AS "employeeName",
       ${arrangement.group ? Prisma.sql`"groupKey",` : Prisma.empty}
       content #>> '{basics,name}' AS name,
@@ -206,6 +214,7 @@ function toSummary(row: SummaryRow): ProfileDataSummaryDto {
     employeeAccess: row.employeeAccess,
     hasRevision: row.hasRevision,
     isShared: row.isShared,
+    editsReady: row.editsReady,
     name: row.name,
     label: row.label,
     imageUrl: row.hasPhoto ? photoPath(row.id, row.updatedAt) : row.imageLink,
@@ -391,6 +400,7 @@ export class ProfileDataService {
       // One row more tells whether there is a next page
       summaryQuery(
         scopeSql(scope),
+        userId,
         limit + 1,
         after,
         q || undefined,

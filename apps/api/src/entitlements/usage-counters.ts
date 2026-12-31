@@ -1,4 +1,4 @@
-import type { Prisma } from '../generated/client';
+import { Prisma } from '../generated/client';
 import { DAY_MS } from '../durations';
 import { LimitReachedException } from './limit-reached';
 import type { FlowLimit, FlowMetric } from './plans';
@@ -204,6 +204,17 @@ export function allowanceOf(
 /** The counters a use of an employee took besides the one of the company. */
 export const sharesOf = (limitsId: string, shareOfId: string | undefined) =>
   shareOfId ? [employeesCounter(limitsId), employeeCounter(shareOfId)] : [];
+
+/** What a counter holds in its period of `days`, 0 when none runs: `endOf` for a query in SQL. Change both together. */
+export const usedSql = (
+  counter: Prisma.Sql,
+  metric: FlowMetric,
+  days: number,
+) =>
+  Prisma.sql`coalesce((SELECT u.value FROM "UsageCounter" u
+    WHERE u."userId" = ${counter} AND u.metric = ${metric}
+      AND coalesce(u.days, ${days}::int) = ${days}::int
+      AND u."periodStart" > (now() AT TIME ZONE 'UTC') - make_interval(days => ${days}::int)), 0)`;
 
 /** The end of the period of a counter; undefined when none of `days` runs. */
 export function endOf(

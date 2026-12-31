@@ -1,5 +1,7 @@
 import { BadRequestException } from '@nestjs/common';
 import { employeeAccounts, type EmployeeStatus } from '../auth';
+import { forEachEmployee } from '../entitlements/plans';
+import { employeeCounter, usedSql } from '../entitlements/usage-counters';
 import { Prisma } from '../generated/client';
 
 /** The position after the last employee of a page. */
@@ -45,6 +47,12 @@ const TEXT = Prisma.sql`lower(regexp_replace(
   normalize(e."fullName" || ' ' || coalesce(e.email, ''), NFD), ${Prisma.raw(`'${MARKS}'`)}, '', 'g')
   COLLATE "natural_order")`;
 
+const TAILORED = usedSql(
+  Prisma.sql`${employeeCounter('')} || e.id`,
+  'aiActions',
+  forEachEmployee(0).aiActions.days,
+);
+
 /** Which employees a query is of; without a part, whatever it is. */
 export type Wanted = {
   /** Every word is in the name or the email, in any order. */
@@ -76,6 +84,7 @@ export function employeesQuery(
   return Prisma.sql`
     SELECT e.id, e."fullName", e.email, e."createdAt",
       (SELECT count(*)::int FROM "ProfileData" p WHERE p."employeeId" = e.id) AS profiles,
+      ${TAILORED} AS tailored,
       e."userId" IS NOT NULL AS "hasAccount",
       EXISTS (SELECT 1 FROM "OrganizationManager" m WHERE m."userId" = e."userId") AS manages,
       ${account.status} AS status, ${account.columns}

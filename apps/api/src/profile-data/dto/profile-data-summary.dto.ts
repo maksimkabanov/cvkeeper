@@ -122,6 +122,12 @@ export class ProfileDataSummaryDto {
   })
   isShared: boolean;
 
+  @ApiProperty({
+    description:
+      'Edits for a vacancy the user asked for are ready, and the user has not seen them',
+  })
+  editsReady: boolean;
+
   @ApiProperty({ type: String, nullable: true, description: 'basics.name' })
   name: string | null;
 

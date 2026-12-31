@@ -88,6 +88,7 @@ describe('summaries of profiles (e2e)', () => {
       employeeAccess: 'READ',
       hasRevision: false,
       isShared: false,
+      editsReady: false,
       name: 'Jane Doe',
       label: 'Engineer',
       imageUrl: 'https://example.com/me.png',
@@ -144,6 +145,7 @@ describe('summaries of profiles (e2e)', () => {
     const rows = await prisma.$queryRaw<SummaryRow[]>(
       summaryQuery(
         await new ProfileAccess(prisma).readableSql(userId),
+        userId,
         1,
         undefined,
         undefined,

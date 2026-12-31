@@ -19,9 +19,11 @@ const manager = {
 } as unknown as CompanyContextValue;
 
 let count: number;
-const answer = (limit = 50, cursor = "0") => {
+/** How many an employee may have. */
+const limit = 6;
+const answer = (size = 50, cursor = "0") => {
   const start = Number(cursor);
-  const next = Math.min(start + limit, count);
+  const next = Math.min(start + size, count);
   const items = Array.from({ length: next - start }, (_, index) => ({
     id: String(start + index),
     title: `CV ${start + index}`,
@@ -29,7 +31,7 @@ const answer = (limit = 50, cursor = "0") => {
     status: "PENDING",
     employee: { id: "ada", fullName: "Ada" },
   }));
-  return Promise.resolve({ items, nextCursor: next < count ? String(next) : null, limit: 3 });
+  return Promise.resolve({ items, nextCursor: next < count ? String(next) : null, total: count, limit });
 };
 const profiles = vi.spyOn(ProfileDataService, "profileDataControllerFindPage");
 const drafts = vi.spyOn(ProfileDraftsService, "profileDraftsControllerList");
@@ -39,13 +41,15 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
-const show = (section: ReactNode) =>
+const employee = { ...manager, status: { enabled: true, company: { role: null } }, manages: false, onlyReads: true } as unknown as CompanyContextValue;
+
+const show = (section: ReactNode, company = manager) =>
   render(
     <MantineProvider env="test">
       <I18nProvider initialDictionary={en} loadDictionary={async () => en} initialLocale="en">
         <QueryProvider>
           <MemoryRouter>
-            <CompanyContext.Provider value={manager}>{section}</CompanyContext.Provider>
+            <CompanyContext.Provider value={company}>{section}</CompanyContext.Provider>
           </MemoryRouter>
         </QueryProvider>
       </I18nProvider>
@@ -64,6 +68,13 @@ it.each([
   await waitFor(() => expect(links()).toHaveLength(6));
   expect(links().at(-1)?.getAttribute("href")).toBe(last);
   expect(screen.queryByRole("button", { name: en.lists.loadMore })).toBeNull();
+});
+
+it.each([5, 6])("offers an employee another new profile only below the limit, whatever is loaded: %s", async (has) => {
+  count = has;
+  show(<OfferedSection profiles={[]} />, employee);
+  await waitFor(() => expect(links()).toHaveLength(4));
+  expect(screen.queryByRole("button", { name: en.company.offered.start }) !== null).toBe(has < limit);
 });
 
 it("says that the proposed changes did not load", async () => {

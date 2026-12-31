@@ -7,7 +7,10 @@ import request from 'supertest';
 import { App } from 'supertest/types';
 import { AppModule } from '../src/app.module';
 import { configureApp } from '../src/configure-app';
-import type { EmployeeTailoringDto } from '../src/companies/employees.dto';
+import type {
+  EmployeeListDto,
+  EmployeeTailoringDto,
+} from '../src/companies/employees.dto';
 import { Entitlements } from '../src/entitlements/entitlements.service';
 import { SERVICE_LIMITS_ID } from '../src/entitlements/usage-counters';
 import { COMPANY_PLANS, FREE_PLAN } from '../src/entitlements/plans';
@@ -306,7 +309,8 @@ describe('the queue of vacancies (e2e)', () => {
 
   describe('for employees of a company', () => {
     const PER_EMPLOYEE = 2;
-    const SETTING = '/api/company/employees/tailoring';
+    const EMPLOYEES = '/api/company/employees';
+    const SETTING = `${EMPLOYEES}/tailoring`;
 
     const newTeam = async (plan?: PlanCode, perEmployee = PER_EMPLOYEE) => {
       const owner = await newPerson();
@@ -389,7 +393,7 @@ describe('the queue of vacancies (e2e)', () => {
     };
 
     it('is paid by the company, up to what the owner allows each', async () => {
-      const { owner, newEmployee, use } = await newTeam('COMPANY_25');
+      const { owner, as, newEmployee, use } = await newTeam('COMPANY_25');
       const [ada, bob] = [await newEmployee(), await newEmployee()];
       const { limit } = COMPANY_PLANS.COMPANY_25.aiActions;
       expect(await ada.status()).toMatchObject({
@@ -411,8 +415,24 @@ describe('the queue of vacancies (e2e)', () => {
         available: true,
         perEmployee: PER_EMPLOYEE,
         together: { limit: limit / 2, days: 30, used: PER_EMPLOYEE },
-        employees: [{ id: ada.employeeId, used: PER_EMPLOYEE }],
       });
+      const tailored = async () => {
+        const { body } = await as(owner)('get', EMPLOYEES).expect(200);
+        const { items } = body as EmployeeListDto;
+        return new Map(items.map((one) => [one.id, one.tailored]));
+      };
+      expect(await tailored()).toEqual(
+        new Map([
+          [ada.employeeId, PER_EMPLOYEE],
+          [bob.employeeId, 0],
+        ]),
+      );
+      // Their period is over
+      await prisma.usageCounter.updateMany({
+        where: { userId: `employee:${ada.employeeId}` },
+        data: { periodStart: new Date(Date.now() - 31 * 24 * 60 * 60 * 1000) },
+      });
+      expect((await tailored()).get(ada.employeeId)).toBe(0);
       // The managers see how often, and not for what
       const { job } = await ada.status();
       await ada.edits(job!.id).expect(200);
@@ -482,10 +502,7 @@ describe('the queue of vacancies (e2e)', () => {
       await worker.runNext();
 
       expect((await ada.status()).remaining).toBe(PER_EMPLOYEE);
-      expect(await use()).toMatchObject({
-        together: { used: 0 },
-        employees: [],
-      });
+      expect(await use()).toMatchObject({ together: { used: 0 } });
       const counters = await prisma.usageCounter.findMany({
         where: {
           userId: {

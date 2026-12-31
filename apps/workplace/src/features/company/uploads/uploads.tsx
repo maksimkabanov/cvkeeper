@@ -142,6 +142,7 @@ export function Uploads() {
           email: null,
           createdAt: new Date().toISOString(),
           profiles: 1,
+          tailored: 0,
           hasAccount: false,
           manages: false,
           status: "none",

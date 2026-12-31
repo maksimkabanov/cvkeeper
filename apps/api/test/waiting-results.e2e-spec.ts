@@ -9,6 +9,7 @@ import { AppModule } from '../src/app.module';
 import { configureApp } from '../src/configure-app';
 import type { JobStatus, JobType } from '../src/generated/client';
 import { PrismaService } from '../src/prisma.service';
+import type { ProfileDataPageDto } from '../src/profile-data/dto/profile-data-summary.dto';
 import type { WaitingResultsDto } from '../src/waiting-results/waiting-results.dto';
 
 const URL = '/api/waiting-results';
@@ -64,6 +65,16 @@ describe('the results that wait for a user (e2e)', () => {
         prisma.profileData.create({
           data: { title, content: {}, createdById: userId },
         }),
+      /** The profiles whose cards say that edits are ready. */
+      marked: async () => {
+        const { body } = await request(app.getHttpServer())
+          .get('/api/profile-data')
+          .set('Authorization', `Bearer ${token}`)
+          .expect(200);
+        return (body as ProfileDataPageDto).items
+          .filter(({ editsReady }) => editsReady)
+          .map(({ title }) => title);
+      },
       waiting: async () =>
         (await send('get').expect(200)).body as WaitingResultsDto,
       see: (...ids: string[]) =>
@@ -117,6 +128,8 @@ describe('the results that wait for a user (e2e)', () => {
     ];
     expect(await person.waiting()).toEqual({ tailorings: both });
     expect(await stranger.waiting()).toEqual({ tailorings: [] });
+    // The other one is still being worked on
+    expect(await person.marked()).toEqual(['CV']);
 
     // Neither those of somebody else nor those that go on
     await stranger.see(done.id);
@@ -125,7 +138,28 @@ describe('the results that wait for a user (e2e)', () => {
 
     await person.see(done.id, running.id);
     expect((await person.waiting()).tailorings).toEqual([both[0]]);
+    expect(await person.marked()).toEqual([]);
     expect(await prisma.job.count({ where: { id: done.id } })).toBe(1);
+  });
+
+  it('marks edits only for who asked for them in a company', async () => {
+    const { id: organizationId } = await prisma.organization.create({
+      data: { name: 'Acme', limitsId: newId() },
+    });
+    const ada = await newPerson(organizationId, true);
+    const bob = await newPerson(organizationId, true);
+    const { id: profileDataId } = await prisma.profileData.create({
+      data: {
+        title: 'CV',
+        content: {},
+        createdById: ada.userId,
+        organizationId,
+      },
+    });
+    await ada.addJob('TAILOR', 'DONE', { profileDataId });
+
+    expect(await ada.marked()).toEqual(['CV']);
+    expect(await bob.marked()).toEqual([]);
   });
 
   it('names letters apart from edits until their end was seen', async () => {

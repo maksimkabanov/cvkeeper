@@ -164,6 +164,7 @@ describe('profiles employees offer (e2e)', () => {
     const first = await page('');
     const last = await page(`&cursor=${first.nextCursor}`);
     expect(last.nextCursor).toBeNull();
+    expect([first.total, last.total]).toEqual([3, 3]);
     const titles = [first, last].map(({ items }) =>
       items.map(({ title }) => title),
     );

@@ -29,11 +29,11 @@ function Offered({ profiles }: { profiles: ProfileDataSummary[] }) {
   const { tr } = useProfileT();
   const { status, onlyReads } = useCompany();
   const role = status?.company?.role;
-  /** How many an employee may have at a time; they are all on the first page. */
-  const [limit, setLimit] = useState(0);
+  /** How many there are, and how many an employee may have at a time. */
+  const [{ total, limit }, setRoom] = useState({ total: 0, limit: 0 });
   const { items, hasMore, loading, failed, loadMore, reload } = useInfiniteList(["company", "offered"], async (cursor, signal) => {
     const page = await ProfileDraftsService.profileDraftsControllerList(firstFew(cursor), cursor, signal);
-    setLimit(page.limit);
+    setRoom({ total: page.total, limit: page.limit });
     return page;
   });
   const [starting, setStarting] = useState(false);
@@ -64,7 +64,7 @@ function Offered({ profiles }: { profiles: ProfileDataSummary[] }) {
   }
   // A manager hears of it only when there is something to decide
   if (!items || (!onlyReads && items.length === 0)) return null;
-  const full = items.length >= limit;
+  const full = total >= limit;
 
   return (
     <section>
