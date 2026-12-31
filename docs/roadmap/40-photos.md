@@ -1,6 +1,6 @@
 # 40. Photos
 
-A photo was written into the document of a profile, so every save sent and stored it again, and so did every copy. It is also
+A photo was written into the document of a profile, so every save sent and stored it again, and so did every copy. It was also
 cropped without asking: from the top of a portrait and the left of a landscape picture.
 
 ## Decided
@@ -15,10 +15,7 @@ Agreed on 2026-12-31.
   offer to upload the file.
 - **Not planned:** photos taken from imported files, removing the background, improving a photo with a model.
 
-## Steps
+## Left
 
-The api takes the photo out of every document it stores, and the editor goes on with the address. Left:
-
-1. A window to crop a photo: move and zoom with a mouse, a finger or the keyboard, with a circle and an upright frame as
-   templates show it. 360 px instead of 240. Old photos stay as they are.
-2. Measure whether `SearchedProfile` is still needed, and remove it if not.
+The api takes the photo out of every document it stores, and the person chooses its part in a window. Left to measure is
+whether `SearchedProfile`, the copy of the documents without photos, is still needed; remove it if not.

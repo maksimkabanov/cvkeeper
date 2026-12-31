@@ -1,16 +1,17 @@
+import { startCrop, type Crop } from "./crop";
 import { setAt } from "./document";
 import type { JsonResume } from "./types";
 
 /**
- * Side of the square resume photo after shrinking, in pixels: about 200 dpi
+ * Side of the square resume photo after shrinking, in pixels: about 300 dpi
  * at the largest size a template prints it (30 mm).
  */
-const PHOTO_MAX_SIDE = 240;
+const PHOTO_MAX_SIDE = 360;
 
 const JPEG_QUALITY = 0.82;
 
 /** A stored photo with a longer `data:` URL is made smaller on export. */
-const COMPACT_PHOTO_LENGTH = 60_000;
+const COMPACT_PHOTO_LENGTH = 120_000;
 
 /** The photo is not shrunk below this side to fit the limit, in pixels. */
 const PHOTO_MIN_SIDE = 100;
@@ -54,6 +55,11 @@ type DecodedImage = CanvasImageSource & {
   naturalWidth: number;
   naturalHeight: number;
 };
+
+export const sizeOf = ({ naturalWidth, naturalHeight }: Pick<DecodedImage, "naturalWidth" | "naturalHeight">) => ({
+  width: naturalWidth,
+  height: naturalHeight,
+});
 
 const megabytes = (bytes: number) => Math.round((bytes / 1024 / 1024) * 10) / 10;
 
@@ -118,22 +124,9 @@ async function decodePhoto(file: File): Promise<HTMLImageElement> {
   }
 }
 
-/** The part of an image that is kept: a square, a rectangle in source pixels. */
-type CropArea = { x: number; y: number; side: number };
-
-/**
- * The square cut out of a `width` × `height` image: as big as the shorter
- * side, from the top of a portrait image (where the face usually is) and
- * from the left of a landscape one.
- */
-export function squareCrop(width: number, height: number): CropArea {
-  return { x: 0, y: 0, side: Math.min(width, height) };
-}
-
 /** Draws the kept square of an image as a JPEG `data:` URL of at most `maxLength`, if it can fit. */
-function drawPhoto(image: DecodedImage, maxLength: number): string | undefined {
-  const crop = squareCrop(image.naturalWidth, image.naturalHeight);
-  let side = Math.min(PHOTO_MAX_SIDE, crop.side);
+function drawPhoto(image: DecodedImage, crop: Crop, maxLength: number): string | undefined {
+  let side = Math.min(PHOTO_MAX_SIDE, Math.round(crop.side));
   for (;;) {
     const canvas = document.createElement("canvas");
     canvas.width = side;
@@ -153,28 +146,26 @@ function drawPhoto(image: DecodedImage, maxLength: number): string | undefined {
   }
 }
 
-/**
- * Turns an image file into a square JPEG `data:` URL that fits `maxLength`:
- * cropped with `squareCrop`, scaled down to `PHOTO_MAX_SIDE` and made
- * smaller until it fits. Fails with a `PhotoError` that says what is wrong
- * with the file.
- */
-export async function photoToDataUrl(
+/** Opens the file of a photo. Fails with a `PhotoError` that says what is wrong with it. */
+export async function openPhoto(
   file: File,
-  maxLength: number,
-  decode: (file: File) => Promise<DecodedImage> = decodePhoto,
-): Promise<string> {
+  decode: (file: File) => Promise<HTMLImageElement> = decodePhoto,
+): Promise<HTMLImageElement> {
   const problem = checkPhotoFile(file);
   if (problem) throw new PhotoError(problem);
-
-  let image: DecodedImage;
   try {
-    image = await decode(file);
+    return await decode(file);
   } catch {
     throw new PhotoError({ kind: "unreadable" });
   }
+}
 
-  const url = drawPhoto(image, maxLength);
+/**
+ * The chosen square of an image as a JPEG `data:` URL that fits `maxLength`: scaled down to `PHOTO_MAX_SIDE` and made
+ * smaller until it fits. Fails with a `PhotoError` when it cannot.
+ */
+export function cropPhoto(image: DecodedImage, crop: Crop, maxLength: number): string {
+  const url = drawPhoto(image, crop, maxLength);
   if (!url) throw new PhotoError({ kind: "cannotShrink" });
   return url;
 }
@@ -191,7 +182,8 @@ export async function withCompactPhoto(
   if (!image?.startsWith("data:") || image.length <= COMPACT_PHOTO_LENGTH) return content;
   try {
     const blob = await (await fetch(image)).blob();
-    const smaller = drawPhoto(await decode(blob), image.length - 1);
+    const decoded = await decode(blob);
+    const smaller = drawPhoto(decoded, startCrop(sizeOf(decoded)), image.length - 1);
     return smaller ? setAt(content, ["basics", "image"], smaller) : content;
   } catch {
     return content;

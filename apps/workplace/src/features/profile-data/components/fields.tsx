@@ -8,21 +8,17 @@ import {
   Textarea,
   TextInput,
 } from "@mantine/core";
-import { ImageUp, Link2, Trash2 } from "lucide-react";
-import {
-  PHOTO_ACCEPT,
-  PhotoError,
-  photoToDataUrl,
-  type PhotoProblem,
-} from "../model/image";
+import { ImageUp, Trash2 } from "lucide-react";
+import type { Crop } from "../model/crop";
+import { cropPhoto, openPhoto, PHOTO_ACCEPT, PhotoError, type PhotoProblem } from "../model/image";
 import { PickFile } from "../../../components/pick-file";
 import { normalizeDateInput } from "../model/dates";
 import { splitListItems } from "../model/lines";
 import { schemaAt } from "../model/schema";
-import { isStoredPhoto } from "../model/stored-photo";
 import type { Path } from "../model/types";
 import { useProfileT } from "../i18n";
 import { ArrayEditor } from "./array-editor";
+import { CropPhoto } from "./crop-photo";
 import { fieldMark } from "./focus-field";
 import { useResumeField } from "./resume-form";
 
@@ -213,24 +209,37 @@ export function ImageField({ path, label }: FieldProps) {
   const shown = useShownError(path);
   const maxLength = schemaAt(path)?.maxLength ?? 0;
   const value = field.value ?? "";
-  const isData = value.startsWith("data:") || isStoredPhoto(value);
-  const [linkMode, setLinkMode] = useState(value !== "" && !isData);
+  const isLink = /^https?:/i.test(value);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string>();
+  /** The opened file, while the user chooses its part. */
+  const [opened, setOpened] = useState<HTMLImageElement>();
 
-  const upload = async (file: File) => {
+  const tell = (error: unknown) => {
+    const problem: PhotoProblem =
+      error instanceof PhotoError ? error.problem : { kind: "unreadable" };
+    if (!(error instanceof PhotoError)) console.error(error);
+    setProblem(tr(`profileEditor.photo.problems.${problem.kind}`, problem));
+  };
+
+  const open = async (file: File) => {
     setBusy(true);
     setProblem(undefined);
     try {
-      field.set(await photoToDataUrl(file, maxLength));
-      setLinkMode(false);
+      setOpened(await openPhoto(file));
     } catch (error) {
-      const problem: PhotoProblem =
-        error instanceof PhotoError ? error.problem : { kind: "unreadable" };
-      if (!(error instanceof PhotoError)) console.error(error);
-      setProblem(tr(`profileEditor.photo.problems.${problem.kind}`, problem));
+      tell(error);
     } finally {
       setBusy(false);
+    }
+  };
+
+  const keep = (image: HTMLImageElement, crop: Crop) => {
+    setOpened(undefined);
+    try {
+      field.set(cropPhoto(image, crop, maxLength));
+    } catch (error) {
+      tell(error);
     }
   };
 
@@ -243,7 +252,7 @@ export function ImageField({ path, label }: FieldProps) {
         <Avatar src={value || null} size={88} radius="md" />
         <Stack gap={6}>
           <Group gap="xs">
-            <PickFile onPick={upload} accept={PHOTO_ACCEPT}>
+            <PickFile onPick={open} accept={PHOTO_ACCEPT}>
               {(props) => (
                 <Button
                   {...props}
@@ -256,15 +265,6 @@ export function ImageField({ path, label }: FieldProps) {
                 </Button>
               )}
             </PickFile>
-            <Button
-              size="xs"
-              variant="subtle"
-              color="gray"
-              leftSection={<Link2 size={14} />}
-              onClick={() => setLinkMode((current) => !current)}
-            >
-              {tr("profileEditor.photo.link")}
-            </Button>
             {value && (
               <Button
                 size="xs"
@@ -280,20 +280,12 @@ export function ImageField({ path, label }: FieldProps) {
               </Button>
             )}
           </Group>
-          <Text size="xs" c={problem ? "red" : "dimmed"}>
-            {problem ?? tr("profileEditor.photo.hint")}
+          <Text size="xs" c={problem || shown.error ? "red" : "dimmed"}>
+            {problem ?? shown.error ?? tr(isLink ? "profileEditor.page.photoLink" : "profileEditor.photo.hint")}
           </Text>
         </Stack>
       </Group>
-      {linkMode && (
-        <TextInput
-          placeholder="https://example.com/photo.jpg"
-          value={isData ? "" : value}
-          onChange={(event) => field.set(event.currentTarget.value)}
-          type="url"
-          {...shown}
-        />
-      )}
+      <CropPhoto image={opened} onCrop={keep} onClose={() => setOpened(undefined)} />
     </Stack>
   );
 }
