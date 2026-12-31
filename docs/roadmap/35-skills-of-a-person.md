@@ -6,8 +6,8 @@ has done is [item 39](39-my-experience.md).
 
 **Today** a person has one list of skills with levels and groups in `api` (`src/skills`) and keeps it on the page "My skills".
 The editor puts single skills or whole groups of it into a resume, which shows their levels if the person wants it.
-The search of people sorts by the years of a technology, counted from jobs and projects, but knows no levels, and there is
-no table to compare people.
+In a company an employee proposes levels, a manager approves or sets them, and the search of people asks for the least level of
+each technology. There is no table to compare people.
 
 ## Decided
 
@@ -61,9 +61,8 @@ Replaced on 2026-12-29 by [My experience](39-my-experience.md): one full profile
 
 Each is useful without the next one.
 
-1. For companies: levels employees propose and managers approve, then levels in the search (in work since 2026-12-31).
-2. The table to compare people.
-3. Skills in tailoring.
+1. The table to compare people.
+2. Skills in tailoring.
 
 ## Open questions
 

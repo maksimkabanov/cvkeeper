@@ -299,4 +299,92 @@ describe('search of people (e2e)', () => {
     const company = await newCompany();
     await company.send('post', SEARCH, asked).expect(400);
   });
+
+  describe('by level', () => {
+    const REACT = { skills: [{ name: 'React' }, { name: 'Go' }] };
+    /** Adds an employee with these approved levels. */
+    const addRated = async (
+      company: Awaited<ReturnType<typeof newCompany>>,
+      fullName: string,
+      levels: Record<string, number>,
+      proposedLevel?: number,
+    ) => {
+      await company.add(fullName, REACT);
+      const { id: employeeId } = await prisma.employee.findFirstOrThrow({
+        where: { fullName, organizationId: company.organizationId },
+      });
+      for (const [name, level] of Object.entries(levels)) {
+        await prisma.employeeSkill.create({
+          data: { employeeId, key: name.toLowerCase(), name, level },
+        });
+      }
+      if (proposedLevel) {
+        await prisma.employeeSkill.create({
+          data: { employeeId, key: 'react', name: 'React', proposedLevel },
+        });
+      }
+    };
+    const namesOf = (people: PeopleFoundDto['items']) =>
+      people.map(({ employee }) => employee?.fullName).sort();
+
+    it('tells who has the level from who has none, and leaves out who has less', async () => {
+      const company = await newCompany();
+      await addRated(company, 'Expert', { React: 5 });
+      await addRated(company, 'Advanced', { React: 4 });
+      await addRated(company, 'Beginner', { React: 1 });
+      await addRated(company, 'Unknown', {});
+      await addRated(company, 'Proposes', {}, 5);
+
+      const found = await company.search({
+        skills: [{ name: 'react.js', level: 4 }],
+      });
+
+      expect(namesOf(found.items)).toEqual(['Advanced', 'Expert']);
+      expect(found.total).toBe(2);
+      expect(namesOf(found.withoutLevel)).toEqual(['Proposes', 'Unknown']);
+      expect(found.withoutLevelTotal).toBe(2);
+    });
+
+    it('asks each skill for a level of its own', async () => {
+      const company = await newCompany();
+      await addRated(company, 'Both', { React: 4, Go: 2 });
+      await addRated(company, 'Little Go', { React: 5, Go: 1 });
+      await addRated(company, 'Little React', { React: 1 });
+
+      const found = await company.search({
+        skills: [
+          { name: 'React', level: 4 },
+          { name: 'Go', level: 2 },
+        ],
+      });
+
+      expect(namesOf(found.items)).toEqual(['Both']);
+      // Too low in one is no matter of a level that is not set
+      expect(found.withoutLevel).toEqual([]);
+    });
+
+    it('shows levels without asking for one, and finds that of a version', async () => {
+      const company = await newCompany();
+      await company.add('Ada', { skills: [{ name: 'Java 17' }] });
+      const { id: employeeId } = await prisma.employee.findFirstOrThrow({
+        where: { organizationId: company.organizationId },
+      });
+      await prisma.employeeSkill.create({
+        data: { employeeId, key: 'java17', name: 'Java 17', level: 3 },
+      });
+
+      const { items } = await company.search({ skills: [{ name: 'Java' }] });
+
+      expect(items.map(({ levels }) => levels)).toEqual([
+        [{ name: 'Java', level: 3 }],
+      ]);
+    });
+
+    it.each([0, 6, 2.5])('refuses the level %s', async (level) => {
+      const company = await newCompany();
+      await company
+        .send('post', SEARCH, { skills: [{ name: 'Go', level }] })
+        .expect(400);
+    });
+  });
 });

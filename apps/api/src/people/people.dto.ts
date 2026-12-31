@@ -4,14 +4,18 @@ import {
   ArrayMaxSize,
   IsArray,
   IsIn,
+  IsInt,
   IsNotEmpty,
   IsOptional,
   IsString,
   Matches,
+  Max,
   MaxLength,
+  Min,
   ValidateNested,
 } from 'class-validator';
 import { ProfileEmployeeDto } from '../profile-data/dto/profile-data.dto';
+import { SKILL_LEVEL_MAX } from '../skills/skills.dto';
 import { LANGUAGE_LEVELS, type LanguageLevel } from './spoken-languages';
 
 export const SKILLS_MAX = 10;
@@ -30,6 +34,19 @@ export class AskedSkillDto {
   @MaxLength(SKILL_MAX_LENGTH)
   @Matches(/[\p{L}\p{N}]/u, { message: 'name must hold a letter or a digit' })
   name: string;
+
+  @ApiPropertyOptional({
+    type: 'integer',
+    minimum: 1,
+    maximum: SKILL_LEVEL_MAX,
+    description:
+      'At least this level; who has none that is approved is in `withoutLevel`',
+  })
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Max(SKILL_LEVEL_MAX)
+  level?: number;
 }
 
 export class AskedLanguageDto {
@@ -166,6 +183,18 @@ export class FoundProfileDto {
   language: FoundLanguageDto | null;
 }
 
+export class FoundLevelDto {
+  @ApiProperty({ description: 'The skill as it was asked for' })
+  name: string;
+
+  @ApiProperty({
+    type: 'integer',
+    nullable: true,
+    description: 'Set or approved by a manager',
+  })
+  level: number | null;
+}
+
 export class FoundPersonDto {
   @ApiProperty({
     type: () => ProfileEmployeeDto,
@@ -173,6 +202,12 @@ export class FoundPersonDto {
     description: 'Null for a profile nobody is chosen for',
   })
   employee: ProfileEmployeeDto | null;
+
+  @ApiProperty({
+    type: () => [FoundLevelDto],
+    description: 'Of the skills, in the order they were asked for',
+  })
+  levels: FoundLevelDto[];
 
   @ApiProperty({
     type: () => [FoundProfileDto],
@@ -192,4 +227,15 @@ export class PeopleFoundDto {
 
   @ApiProperty({ description: 'How many people fit in all' })
   total: number;
+
+  @ApiProperty({
+    type: () => [FoundPersonDto],
+    maxItems: PEOPLE_MAX,
+    description:
+      'Those who fit but for a level nobody has set, in the same order',
+  })
+  withoutLevel: FoundPersonDto[];
+
+  @ApiProperty({ description: 'How many these are in all' })
+  withoutLevelTotal: number;
 }

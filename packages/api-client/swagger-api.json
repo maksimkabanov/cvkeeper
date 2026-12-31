@@ -8633,6 +8633,12 @@
             "type": "string",
             "example": "Go",
             "maxLength": 100
+          },
+          "level": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5,
+            "description": "At least this level; who has none that is approved is in `withoutLevel`"
           }
         },
         "required": [
@@ -8690,6 +8696,24 @@
             "description": "Words that stand anywhere in the resume"
           }
         }
+      },
+      "FoundLevelDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The skill as it was asked for"
+          },
+          "level": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Set or approved by a manager"
+          }
+        },
+        "required": [
+          "name",
+          "level"
+        ]
       },
       "SkillEntryDto": {
         "type": "object",
@@ -8835,6 +8859,13 @@
               }
             ]
           },
+          "levels": {
+            "description": "Of the skills, in the order they were asked for",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FoundLevelDto"
+            }
+          },
           "profiles": {
             "description": "Their profiles that fit, the most fitting first",
             "type": "array",
@@ -8845,6 +8876,7 @@
         },
         "required": [
           "employee",
+          "levels",
           "profiles"
         ]
       },
@@ -8862,11 +8894,25 @@
           "total": {
             "type": "number",
             "description": "How many people fit in all"
+          },
+          "withoutLevel": {
+            "maxItems": 50,
+            "description": "Those who fit but for a level nobody has set, in the same order",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FoundPersonDto"
+            }
+          },
+          "withoutLevelTotal": {
+            "type": "number",
+            "description": "How many these are in all"
           }
         },
         "required": [
           "items",
-          "total"
+          "total",
+          "withoutLevel",
+          "withoutLevelTotal"
         ]
       },
       "CompanyBrandDto": {

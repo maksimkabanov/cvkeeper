@@ -14,6 +14,10 @@ export class PeopleService {
         requestBody: {
             skills?: Array<{
                 name: string;
+                /**
+                 * At least this level; who has none that is approved is in `withoutLevel`
+                 */
+                level?: number;
             }>;
             /**
              * Words of one job title, now or before, in any order
@@ -47,6 +51,19 @@ export class PeopleService {
                 id: string;
                 fullName: string;
             } | null;
+            /**
+             * Of the skills, in the order they were asked for
+             */
+            levels: Array<{
+                /**
+                 * The skill as it was asked for
+                 */
+                name: string;
+                /**
+                 * Set or approved by a manager
+                 */
+                level: number | null;
+            }>;
             /**
              * Their profiles that fit, the most fitting first
              */
@@ -99,6 +116,82 @@ export class PeopleService {
          * How many people fit in all
          */
         total: number;
+        /**
+         * Those who fit but for a level nobody has set, in the same order
+         */
+        withoutLevel: Array<{
+            /**
+             * Null for a profile nobody is chosen for
+             */
+            employee: {
+                id: string;
+                fullName: string;
+            } | null;
+            /**
+             * Of the skills, in the order they were asked for
+             */
+            levels: Array<{
+                /**
+                 * The skill as it was asked for
+                 */
+                name: string;
+                /**
+                 * Set or approved by a manager
+                 */
+                level: number | null;
+            }>;
+            /**
+             * Their profiles that fit, the most fitting first
+             */
+            profiles: Array<{
+                id: string;
+                title: string;
+                project: string;
+                /**
+                 * basics.name
+                 */
+                name: string | null;
+                /**
+                 * basics.label
+                 */
+                label: string | null;
+                updatedAt: string;
+                /**
+                 * In the order they were asked for
+                 */
+                skills: Array<{
+                    /**
+                     * As it was asked for
+                     */
+                    name: string;
+                    /**
+                     * Months in the entries, overlapping ones counted once; 0 when only the section of skills names it
+                     */
+                    months: number;
+                    entries: Array<{
+                        section: 'work' | 'projects';
+                        name: string | null;
+                        /**
+                         * Of a job
+                         */
+                        position: string | null;
+                        /**
+                         * Without it the entry does not count
+                         */
+                        startDate: string | null;
+                        endDate: string | null;
+                    }>;
+                }>;
+                language: {
+                    language: string;
+                    fluency: string | null;
+                } | null;
+            }>;
+        }>;
+        /**
+         * How many these are in all
+         */
+        withoutLevelTotal: number;
     }> {
         return __request({
             method: 'POST',

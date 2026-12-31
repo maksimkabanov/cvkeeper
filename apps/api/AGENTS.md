@@ -188,6 +188,9 @@ of emoji, but for fields named `...password`, which are only hashed. A text that
 - Years come from entries with a start that name the technology in `keywords`, counted as the renderer counts the experience of a
   resume (`totalMonths`): change both together.
 
+- A level is asked for each skill apart and compared with the approved one of the employee, never with a proposed one. Who has none is
+  told apart (`withoutLevel`), as at first most have none; so is a profile without an employee.
+
 ## Anonymous resumes
 
 - `src/anonymous-resumes`: for managers of a company, resumes that do not name the person. `anonymize` is the only place that

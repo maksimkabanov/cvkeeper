@@ -1463,7 +1463,13 @@
       "choose": "Elegir para una oferta: {name}",
       "toOffer": "Añadir a una oferta",
       "whichOffer": "¿A qué oferta?",
-      "offerEmpty": "Aún no hay ofertas. Crea la primera."
+      "offerEmpty": "Aún no hay ofertas. Crea la primera.",
+      "levels": "Niveles mínimos",
+      "leastOf": "Nivel mínimo de {skill}",
+      "least": "Mínimo: {level}",
+      "anySkillLevel": "Cualquier nivel",
+      "withoutLevel": "Sin nivel indicado: {count}",
+      "withoutLevelHint": "Cumplen todo lo demás. Indica aquí el nivel y la búsqueda lo tendrá en cuenta."
     },
     "uploads": {
       "title": "Subir currículums",
@@ -1604,6 +1610,29 @@
       "employeeHint": "Lo paga tu empresa. Ve cuántas veces lo usas, pero no la oferta ni las modificaciones. El resultado es un perfil nuevo que solo ves tú hasta que lo envíes a la empresa.",
       "save": "Guardar como perfil nuevo mío",
       "saved": "Guardado. Solo lo ves tú hasta que lo envíes a la empresa."
+    },
+    "skillLevels": {
+      "open": "Niveles de habilidades",
+      "title": "Niveles de habilidades: {name}",
+      "ownTitle": "Mis niveles de habilidades",
+      "description": "Las habilidades salen de los perfiles. Solo los gestores y el empleado ven los niveles; no aparecen en currículums, enlaces ni ofertas.",
+      "ownDescription": "Las habilidades salen de los perfiles compartidos contigo. Indica tus niveles: un gestor los aprueba.",
+      "empty": "Los perfiles aún no nombran habilidades.",
+      "ownEmpty": "Los perfiles compartidos contigo aún no nombran habilidades.",
+      "levelOf": "{skill}: {level}",
+      "proposes": "El empleado propone: {level}",
+      "waits": "Pendiente de aprobación",
+      "approve": "Aprobar",
+      "approveOf": "Aprobar {skill}: {level}",
+      "approveAll": "Aprobar todos: {count}",
+      "refuse": "Rechazar",
+      "refuseOf": "Rechazar {skill}: {level}",
+      "waiting": "Pendientes: {count}",
+      "listTitle": "Niveles de habilidades por aprobar",
+      "loadFailed": "No se pudieron cargar los niveles",
+      "failed": "No se pudo guardar el nivel. Inténtalo de nuevo.",
+      "changed": "El empleado ha cambiado el nivel u otro gestor ya ha decidido. Vuelve a comprobarlo.",
+      "waitsBeside": "Pendiente de aprobación. Aprobado ahora: {level}"
     }
   },
   "print": {

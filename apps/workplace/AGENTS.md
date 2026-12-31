@@ -132,6 +132,8 @@ holds only what is easy to break without noticing; how a feature works is in the
   changes marked on it (`revision-marks.ts`), are in `ReviewPanes`: compare and render the same `comparedResume`, as the marks count its entries.
 - The bell (`notification-bell.tsx`) is only for accounts of a company. A new kind of notification needs a text in
   `company.bell.types` and an address in `targetOf`.
+- Levels of skills of employees (`features/company/skill-levels`) are one window for managers, who set and approve them, and for
+  employees, who propose them. A decision sends the proposal that is on the screen; after a 409 show the list anew.
 - Over the list of employees stand only "Find by skills", "Add employee" and `OtherWaysMenu`, where a new way to add goes, and one
   row with the search. A setting for all employees is a line beside their number that opens a window.
 - An employee comes with the `status` of their account; its emails and the invitation are told only to the owner. `/api/auth` makes, stops and

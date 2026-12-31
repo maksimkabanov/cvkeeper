@@ -35,6 +35,8 @@ import { useArrangedProfiles } from "../features/profile-data/components/use-arr
 import { useProfileT } from "../features/profile-data/i18n";
 import { OfferedSection } from "../features/company/offered-section";
 import { RevisedSection } from "../features/company/revised-section";
+import { SkillLevelsButton } from "../features/company/skill-levels/skill-levels-button";
+import { SkillProposalsSection } from "../features/company/skill-levels/skill-proposals-section";
 import { groupsOf, MAIN_KEY } from "../features/profile-data/model/arrange";
 import { choiceOf, fitting, type ChoiceAction, type Employees } from "../features/profile-data/model/choice";
 import { useJsonTools } from "../features/profile-json/use-json-tools";
@@ -282,6 +284,7 @@ export function ProfilesPage() {
                 {pdfAction.label}
               </Button>
             )}
+            {onlyReads && <SkillLevelsButton size="sm" />}
             {mayEdit && !choosing && (
               <NewProfileMenu
                 pdf={pdfAction?.pending ? undefined : pdfAction}
@@ -331,6 +334,7 @@ export function ProfilesPage() {
       {!onlyReads && !choosing && !filter.employeeId && !query && (
         <>
           {manages && <RevisedSection />}
+          {manages && <SkillProposalsSection />}
           <OfferedSection />
         </>
       )}

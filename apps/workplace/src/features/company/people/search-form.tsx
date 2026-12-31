@@ -3,6 +3,7 @@ import { Controller, useForm, useWatch } from "react-hook-form";
 import { Autocomplete, Button, Collapse, Paper, Select, SimpleGrid, Stack, Text, TextInput } from "@mantine/core";
 import { ChevronDown, Search } from "lucide-react";
 import { useProfileT } from "../../profile-data/i18n";
+import { SKILL_LEVELS } from "../../skills/model";
 import {
   languageNames,
   LEVELS,
@@ -17,7 +18,7 @@ import {
 } from "./search";
 
 /** The technologies are one text, as they are typed. */
-type SearchFields = Omit<Asked, "skills" | "level"> & { skills: string; level: Asked["level"] | null };
+type SearchFields = Omit<Asked, "skills" | "levels" | "level"> & { skills: string; level: Asked["level"] | null };
 
 /** What a manager looks for. It starts with what was asked last. */
 export function SearchForm({
@@ -30,16 +31,20 @@ export function SearchForm({
   onSearch: (search: URLSearchParams) => void;
 }) {
   const { tr, locale } = useProfileT();
+  const { levels: askedLevels, ...others } = asked;
   const { register, handleSubmit, control, setError, formState } = useForm<SearchFields>({
-    defaultValues: { ...asked, skills: asked.skills.join(", "), level: asked.level ?? null },
+    defaultValues: { ...others, skills: asked.skills.join(", "), level: asked.level ?? null },
   });
-  const [title, text, language] = useWatch({ control, name: ["title", "text", "language"] });
+  /** By the name; not a field of the form, which would take "Node.js" for a path. */
+  const [levels, setLevels] = useState(askedLevels);
+  const [title, text, language, typed] = useWatch({ control, name: ["title", "text", "language", "skills"] });
+  const named = skillsOf(typed).slice(0, SKILLS_MAX);
   const more = [title, text, language].filter((value) => value.trim()).length;
   const [open, setOpen] = useState(more > 0);
   const moreId = useId();
 
   const submit = handleSubmit(({ skills, level, ...rest }) => {
-    const search = writeSearch({ ...rest, skills: skillsOf(skills), level: level ?? undefined });
+    const search = writeSearch({ ...rest, skills: skillsOf(skills), levels, level: level ?? undefined });
     if (requestOf(readSearch(search))) onSearch(search);
     else setError("root", { message: tr("company.search.empty") });
   });
@@ -59,6 +64,28 @@ export function SearchForm({
               skillsOf(typed).length <= SKILLS_MAX || tr("company.search.tooMany", { count: SKILLS_MAX }),
           })}
         />
+        {named.length > 0 && (
+          <Stack component="ul" gap="xs" aria-label={tr("company.search.levels")}>
+            {named.map((name) => (
+              <li key={name} className="flex items-center justify-between gap-3">
+                <Text className="min-w-0 wrap-anywhere">{name}</Text>
+                <Select
+                  aria-label={tr("company.search.leastOf", { skill: name })}
+                  placeholder={tr("company.search.anySkillLevel")}
+                  data={SKILL_LEVELS.map((level) => ({
+                    value: String(level),
+                    label: tr("company.search.least", { level: tr(`skills.levels.${level}`) }),
+                  }))}
+                  clearable
+                  allowDeselect
+                  value={levels[name] ? String(levels[name]) : null}
+                  onChange={(level) => setLevels((now) => ({ ...now, [name]: Number(level) }))}
+                  className="w-56 shrink-0"
+                />
+              </li>
+            ))}
+          </Stack>
+        )}
         <Button
           variant="subtle"
           className="-ml-3 self-start pointer-coarse:h-10"
