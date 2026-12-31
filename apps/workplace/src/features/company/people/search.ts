@@ -18,6 +18,8 @@ export const TEXT_MAX_LENGTH = 200;
 /** What is in the form; an empty part is not asked for. */
 export type Asked = {
   skills: string[];
+  /** The least level of a skill, by its name; one without is not asked for a level. */
+  levels: Record<string, number>;
   title: string;
   language: string;
   level?: LanguageLevel;
@@ -33,12 +35,19 @@ export const skillsOf = (typed: string): string[] => insertTags([], splitTags(ty
 /** The search in an address, so that "back" from a profile leads to the same people. Whatever does not fit is left out. */
 export function readSearch(params: URLSearchParams): Asked {
   const text = (name: string) => (params.get(name) ?? "").trim().slice(0, TEXT_MAX_LENGTH);
+  const skills = params
+    .getAll("skill")
+    .map((name) => name.trim().slice(0, SKILL_MAX_LENGTH))
+    .filter(isSkill)
+    .slice(0, SKILLS_MAX);
+  // "4:React"
+  const levels = params.getAll("least").flatMap((value) => {
+    const [, level, name] = /^([1-5]):(.+)$/.exec(value) ?? [];
+    return name && skills.includes(name) ? [[name, Number(level)] as const] : [];
+  });
   return {
-    skills: params
-      .getAll("skill")
-      .map((name) => name.trim().slice(0, SKILL_MAX_LENGTH))
-      .filter(isSkill)
-      .slice(0, SKILLS_MAX),
+    skills,
+    levels: Object.fromEntries(levels),
     title: text("title"),
     language: text("language").slice(0, SKILL_MAX_LENGTH),
     level: LEVELS.find((level) => level === params.get("level")),
@@ -46,9 +55,10 @@ export function readSearch(params: URLSearchParams): Asked {
   };
 }
 
-export function writeSearch({ skills, title, language, level, text }: Asked): URLSearchParams {
+export function writeSearch({ skills, levels, title, language, level, text }: Asked): URLSearchParams {
   const params = new URLSearchParams();
   for (const name of skills) params.append("skill", name);
+  for (const name of skills) if (levels[name]) params.append("least", `${levels[name]}:${name}`);
   if (title.trim()) params.set("title", title.trim());
   if (language.trim()) {
     params.set("language", language.trim());
@@ -59,10 +69,10 @@ export function writeSearch({ skills, title, language, level, text }: Asked): UR
 }
 
 /** What to send; undefined when nothing is asked for. */
-export function requestOf({ skills, title, language, level, text }: Asked): Request | undefined {
+export function requestOf({ skills, levels, title, language, level, text }: Asked): Request | undefined {
   if (skills.length === 0 && !title && !language && !text) return undefined;
   return {
-    ...(skills.length > 0 && { skills: skills.map((name) => ({ name })) }),
+    ...(skills.length > 0 && { skills: skills.map((name) => ({ name, ...(levels[name] && { level: levels[name] }) })) }),
     ...(title && { title }),
     ...(language && { language: { name: language, ...(level && { level }) } }),
     ...(text && { text }),

@@ -2,6 +2,8 @@ import { Card, Checkbox, Group, Stack, Text } from "@mantine/core";
 import { Link } from "react-router";
 import { useProfileT } from "../../profile-data/i18n";
 import { profileHeading } from "../../profile-data/model/names";
+import { LevelButton } from "../skill-levels/skill-levels-window";
+import { useSetSkillLevel } from "../skill-levels/skill-levels-query";
 import { dateOf, lengthOf, type FoundPerson, type FoundProfile, type FoundSkill } from "./search";
 
 /** The name of a profile and the parts below it, as the lists of a company show them. */
@@ -10,7 +12,7 @@ const headingOf = (profile: FoundProfile, employee: FoundPerson["employee"]) =>
 
 /** Somebody who was found: the profile that fits best, why it does, and their other ones. */
 export function PersonCard({
-  person: { employee, profiles },
+  person: { employee, levels, profiles },
   chosen,
   onChoose,
 }: {
@@ -21,6 +23,7 @@ export function PersonCard({
   onChoose: ((chosen: boolean) => void) | undefined;
 }) {
   const { tr } = useProfileT();
+  const setLevel = useSetSkillLevel(employee?.id);
   const [best, ...others] = profiles;
   const { main, details } = headingOf(best, employee);
   return (
@@ -49,8 +52,20 @@ export function PersonCard({
             {[best.language.language, best.language.fluency].filter(Boolean).join(": ")}
           </Text>
         )}
-        {best.skills.map((skill) => (
-          <SkillFound key={skill.name} skill={skill} />
+        {best.skills.map((skill, index) => (
+          <div key={skill.name} className="flex items-start justify-between gap-3">
+            <div className="min-w-0 pt-1">
+              <SkillFound skill={skill} />
+            </div>
+            {/* A level is of a person, and nobody is chosen for some profiles */}
+            {setLevel && (
+              <LevelButton
+                name={skill.name}
+                level={levels[index]?.level ?? null}
+                onLevel={(level) => setLevel(skill.name, level)}
+              />
+            )}
+          </div>
         ))}
         {others.length > 0 && (
           <Text size="sm" c="dimmed" className="wrap-anywhere">

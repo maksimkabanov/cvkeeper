@@ -7,11 +7,13 @@ import { ProfileAccess } from '../access/profile-access';
 import { Prisma } from '../generated/client';
 import { PrismaService } from '../prisma.service';
 import { monthsCovered } from './experience';
-import { skillPattern } from './patterns';
+import { skillKey, skillPattern } from './patterns';
 import { EntryRow, peopleQuery, PersonRow } from './people-query';
 import {
   AskedLanguageDto,
+  AskedSkillDto,
   FoundLanguageDto,
+  FoundLevelDto,
   FoundPersonDto,
   FoundProfileDto,
   FoundSkillDto,
@@ -56,6 +58,21 @@ function languageFinder({ name, level }: AskedLanguageDto) {
           isAsked(language) &&
           (!level || reaches(levelOf(fluency ?? ''), level)),
       );
+  };
+}
+
+type Rated = { key: string; name: string; level: number | null };
+
+/** The level of a skill as it is asked for: "Java" is also in "Java 17", but a level of its own comes first. */
+function levelFinder({ name }: AskedSkillDto) {
+  const key = skillKey(name);
+  const pattern = new RegExp(skillPattern(name), 'i');
+  return (rated: Rated[]): FoundLevelDto => {
+    const own = rated.filter((skill) => skill.key === key);
+    const found =
+      own.length > 0 ? own : rated.filter((skill) => pattern.test(skill.name));
+    const levels = found.flatMap(({ level }) => level ?? []);
+    return { name, level: levels.length > 0 ? Math.max(...levels) : null };
   };
 }
 
@@ -120,14 +137,55 @@ export class PeopleService {
             employeeId && employeeName
               ? { id: employeeId, fullName: employeeName }
               : null,
+          levels: [],
           profiles: [profile],
         });
       }
     }
 
-    const items = [...people.values()];
-    for (const { profiles } of items) profiles.sort(mostFitting);
-    items.sort((a, b) => mostFitting(a.profiles[0], b.profiles[0]));
-    return { items: items.slice(0, PEOPLE_MAX), total: items.length };
+    const found = [...people.values()];
+    await this.addLevels(found, skills);
+    for (const { profiles } of found) profiles.sort(mostFitting);
+    found.sort((a, b) => mostFitting(a.profiles[0], b.profiles[0]));
+    /** Whether the level of every skill is enough; undefined when one is not set. */
+    const fits = ({ levels }: FoundPersonDto): boolean | undefined => {
+      const asked = skills.flatMap(({ level: least }, index) =>
+        least ? [{ least, level: levels[index].level }] : [],
+      );
+      if (asked.some(({ least, level }) => level !== null && level < least)) {
+        return false;
+      }
+      return asked.some(({ level }) => level === null) ? undefined : true;
+    };
+    const items = found.filter((person) => fits(person) === true);
+    const withoutLevel = found.filter((person) => fits(person) === undefined);
+    return {
+      items: items.slice(0, PEOPLE_MAX),
+      total: items.length,
+      withoutLevel: withoutLevel.slice(0, PEOPLE_MAX),
+      withoutLevelTotal: withoutLevel.length,
+    };
+  }
+
+  private async addLevels(
+    people: FoundPersonDto[],
+    skills: AskedSkillDto[],
+  ): Promise<void> {
+    if (skills.length === 0) return;
+    const employees = await this.prisma.employee.findMany({
+      where: {
+        id: { in: people.flatMap(({ employee }) => employee?.id ?? []) },
+      },
+      select: {
+        id: true,
+        skills: { select: { key: true, name: true, level: true } },
+      },
+    });
+    const rated = new Map(employees.map(({ id, skills }) => [id, skills]));
+    const finders = skills.map(levelFinder);
+    for (const person of people) {
+      const own = rated.get(person.employee?.id ?? '') ?? [];
+      person.levels = finders.map((find) => find(own));
+    }
   }
 }

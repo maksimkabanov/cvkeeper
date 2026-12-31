@@ -1,13 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { dateOf, lengthOf, readSearch, requestOf, skillsOf, writeSearch, type Asked } from "./search";
 
-const asked = (part: Partial<Asked>): Asked => ({ skills: [], title: "", language: "", text: "", ...part });
+const asked = (part: Partial<Asked>): Asked => ({ skills: [], levels: {}, title: "", language: "", text: "", ...part });
 const again = (part: Partial<Asked>) => readSearch(new URLSearchParams(writeSearch(asked(part)).toString()));
 
 describe("the search in the address", () => {
   it.each<[string, Partial<Asked>]>([
     ["skills", { skills: ["C++", "Go", "R&D"] }],
     ["everything else", { title: "Backend & more", language: "English", level: "B2", text: "банк" }],
+    ["levels of single skills", { skills: ["Node.js", "C++", "Go"], levels: { "Node.js": 4, "C++": 2 } }],
     ["nothing", {}],
   ])("keeps %s", (_, part) => {
     expect(again(part)).toEqual({ ...asked({}), level: undefined, ...part });
@@ -23,6 +24,8 @@ describe("the search in the address", () => {
     );
     expect(skills).toEqual(["Go", "Java"]);
     expect(level).toBeUndefined();
+    const { levels } = readSearch(new URLSearchParams("skill=Go&least=9:Go&least=Go&least=3:Rust"));
+    expect(levels).toEqual({});
   });
 
   it("asks for a level only with a language", () => {
@@ -37,6 +40,7 @@ describe("requestOf", () => {
     [asked({ text: "bank" }), { text: "bank" }],
     [asked({ language: "English", level: "B2" }), { language: { name: "English", level: "B2" } }],
     [asked({ skills: ["Go"] }), { skills: [{ name: "Go" }] }],
+    [asked({ skills: ["Go", "C"], levels: { Go: 3 } }), { skills: [{ name: "Go", level: 3 }, { name: "C" }] }],
   ])("%j is sent as %j", (search, request) => {
     expect(requestOf(search)).toEqual(request);
   });

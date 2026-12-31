@@ -39,6 +39,10 @@ describe("PeopleSearchPage", () => {
 describe("PersonCard", () => {
   const person: FoundPerson = {
     employee: { id: "e1", fullName: "Ada Lovelace" },
+    levels: [
+      { name: "Go", level: 5 },
+      { name: "Redis", level: null },
+    ],
     profiles: [
       {
         id: "p1",
@@ -71,6 +75,8 @@ describe("PersonCard", () => {
       "Backend developer · Resume",
       "English: C1",
       "3 years 2 months",
+      "Go: Expert",
+      "Redis: No level",
       "Developer, Bank",
       "Jan 2020 – now",
       en.company.search.notCounted,
