@@ -1460,7 +1460,7 @@
       "noDates": "no dates",
       "notCounted": "no start date, not counted",
       "now": "now",
-      "choose": "Choose for an offer: {name}",
+      "choose": "Choose: {name}",
       "toOffer": "Add to an offer",
       "whichOffer": "Which offer?",
       "offerEmpty": "There are no offers yet. Make the first one.",
@@ -1470,6 +1470,19 @@
       "anySkillLevel": "Any level",
       "withoutLevel": "Level not set: {count}",
       "withoutLevelHint": "They fit all the rest. Set a level here, and the search takes it into account."
+    },
+    "compare": {
+      "open": "Compare",
+      "heading": "Compare people",
+      "description": "Years and the last use come from all profiles of a person. Press a name to set levels or to approve those the employee proposes.",
+      "person": "Employee",
+      "skillsHint": "Up to {count}. At first these are the most common ones of the people chosen.",
+      "nobody": "Nobody is chosen. Select people in the list of employees or in the search.",
+      "noSkills": "Add a technology to compare people by it.",
+      "failed": "Could not compare the people",
+      "noLevel": "Level not set",
+      "proposed": "Proposes: {level}",
+      "notNamed": "Not in the profiles"
     },
     "uploads": {
       "title": "Upload resumes",

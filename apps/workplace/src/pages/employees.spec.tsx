@@ -119,6 +119,18 @@ describe("EmployeesPage", () => {
     expect(screen.queryByText("Ada")).toBeNull();
   });
 
+  it("lets every manager compare several, but only the owner touch their accounts", async () => {
+    employees = [testEmployee("Ada", { email: "ada@a.co" }), testEmployee("Bob")];
+    show({ manages: true });
+    await screen.findByText("Ada");
+    fireEvent.click(screen.getByRole("button", { name: en.lists.select }));
+    const compare = screen.getByRole<HTMLButtonElement>("button", { name: en.company.compare.open });
+    expect(compare.disabled).toBe(true);
+    fireEvent.click(screen.getAllByRole("checkbox")[1]!);
+    expect(compare.disabled).toBe(false);
+    expect(screen.queryByRole("button", { name: new RegExp(en.company.selected.stop) })).toBeNull();
+  });
+
   it("invites all who were not, also those whose page is not loaded", async () => {
     const withEmail = (name: string, status: Employee["status"] = "none") => testEmployee(name, { email: `${name}@a.co`, status });
     employees = [withEmail("Ada"), withEmail("Bob", "active"), withEmail("Cat"), withEmail("Dan"), withEmail("Eve")];

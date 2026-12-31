@@ -20,6 +20,7 @@ import { modals } from "@mantine/modals";
 import { notifications } from "@mantine/notifications";
 import {
   FilePlus,
+  Columns3,
   Gauge,
   MailPlus,
   MailX,
@@ -52,6 +53,7 @@ import { Modal } from "../windows/windows";
 import { EmployeeForm } from "./employee-form";
 import { EmployeeTailoringSetting, useEmployeeTailoring } from "./employee-tailoring";
 import { employeeQuery, useEmployeeCounts, useEmployeesChanged } from "./employee-queries";
+import { COMPARED_PEOPLE_MAX, comparisonAddress } from "./comparison/comparison";
 import { EMPLOYEE_CHANGE } from "./employees";
 import { InviteForm } from "./invite-form";
 import { InviteMany } from "./invite-many";
@@ -365,6 +367,33 @@ export function EmployeeList() {
   };
   const selectNobodyOf = (ids: string[]) =>
     setSelected((before) => new Map([...(before ?? [])].filter(([id]) => !ids.includes(id))));
+  /** What the owner does with the accounts of those selected. */
+  const accountsOfMany = [
+    {
+      key: "invite",
+      label: tr("company.selected.invite"),
+      icon: <Mails size={16} />,
+      fits: invitees.length,
+      onStart: openInviteMany,
+    },
+    {
+      key: "cancel",
+      label: tr("company.selected.cancel"),
+      icon: <MailX size={16} />,
+      fits: withInvitation.length,
+      onStart: () =>
+        askForMany("cancel", withInvitation, ({ id }) => AuthService.companyInvitationsControllerCancel(id)),
+    },
+    {
+      key: "stop",
+      label: tr("company.selected.stop"),
+      icon: <UserX size={16} />,
+      fits: active.length,
+      danger: true,
+      onStart: () =>
+        askForMany("stop", active, ({ id }) => AuthService.companyAccountsControllerDeactivate(id)),
+    },
+  ];
   const addButton = (
     <Button leftSection={<Plus size={16} />} onClick={() => openForm(null)} className="max-md:grow">
       {tr("company.employees.add")}
@@ -483,13 +512,10 @@ export function EmployeeList() {
               onChange={(event) => setSearch(event.currentTarget.value)}
               className="min-w-52 flex-1"
             />
-            {/* All that can be done with several of them concerns their accounts, which only the owner has */}
-            {owns && (
-              <SelectButton
-                selecting={selecting}
-                onClick={() => !working && select(selecting ? undefined : new Map())}
-              />
-            )}
+            <SelectButton
+              selecting={selecting}
+              onClick={() => !working && select(selecting ? undefined : new Map())}
+            />
             {statuses.length > 1 && (
               <Select
                 aria-label={tr("company.employees.status")}
@@ -576,30 +602,16 @@ export function EmployeeList() {
               busy={working || filling}
               onClear={() => select(new Map())}
               onCancel={() => select(undefined)}
+              // Accounts are for the owner only
               actions={[
+                ...(owns ? accountsOfMany : []),
                 {
-                  key: "invite",
-                  label: tr("company.selected.invite"),
-                  icon: <Mails size={16} />,
-                  fits: invitees.length,
-                  onStart: openInviteMany,
-                },
-                {
-                  key: "cancel",
-                  label: tr("company.selected.cancel"),
-                  icon: <MailX size={16} />,
-                  fits: withInvitation.length,
-                  onStart: () =>
-                    askForMany("cancel", withInvitation, ({ id }) => AuthService.companyInvitationsControllerCancel(id)),
-                },
-                {
-                  key: "stop",
-                  label: tr("company.selected.stop"),
-                  icon: <UserX size={16} />,
-                  fits: active.length,
-                  danger: true,
-                  onStart: () =>
-                    askForMany("stop", active, ({ id }) => AuthService.companyAccountsControllerDeactivate(id)),
+                  key: "compare",
+                  label: tr("company.compare.open"),
+                  icon: <Columns3 size={16} />,
+                  fits: ticked.length,
+                  max: COMPARED_PEOPLE_MAX,
+                  onStart: () => navigate(comparisonAddress({ employeeIds: ticked.map(({ id }) => id) })),
                 },
               ]}
             />
