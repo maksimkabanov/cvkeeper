@@ -29,10 +29,6 @@ export class ProfileDraftsService {
              */
             comment: string;
             updatedAt: string;
-            /**
-             * While a manager reviews it: the employee cannot change it, at most until then
-             */
-            reviewedUntil: string | null;
             employee: {
                 id: string;
                 fullName: string;
@@ -280,10 +276,6 @@ export class ProfileDraftsService {
          */
         comment: string;
         updatedAt: string;
-        /**
-         * While a manager reviews it: the employee cannot change it, at most until then
-         */
-        reviewedUntil: string | null;
         employee: {
             id: string;
             fullName: string;
@@ -506,10 +498,6 @@ export class ProfileDraftsService {
          */
         comment: string;
         updatedAt: string;
-        /**
-         * While a manager reviews it: the employee cannot change it, at most until then
-         */
-        reviewedUntil: string | null;
         employee: {
             id: string;
             fullName: string;
@@ -934,10 +922,6 @@ export class ProfileDraftsService {
          */
         comment: string;
         updatedAt: string;
-        /**
-         * While a manager reviews it: the employee cannot change it, at most until then
-         */
-        reviewedUntil: string | null;
         employee: {
             id: string;
             fullName: string;
@@ -1196,10 +1180,6 @@ export class ProfileDraftsService {
          */
         comment: string;
         updatedAt: string;
-        /**
-         * While a manager reviews it: the employee cannot change it, at most until then
-         */
-        reviewedUntil: string | null;
         employee: {
             id: string;
             fullName: string;
@@ -1433,10 +1413,6 @@ export class ProfileDraftsService {
          */
         comment: string;
         updatedAt: string;
-        /**
-         * While a manager reviews it: the employee cannot change it, at most until then
-         */
-        reviewedUntil: string | null;
         employee: {
             id: string;
             fullName: string;
@@ -1639,64 +1615,6 @@ export class ProfileDraftsService {
             errors: {
                 403: `Not of a company`,
                 404: `No such draft for the user`,
-            },
-            signal,
-        });
-    }
-    /**
-     * Keep a sent draft as it is while a manager reviews it
-     * For a few minutes: ask again while it is on the screen.
-     * @param id
-     * @param requestBody
-     * @param signal Stops the request
-     * @returns any
-     * @throws ApiError
-     */
-    public static profileDraftsControllerStartReview(
-        id: string,
-        requestBody: {
-            /**
-             * `updatedAt` of the text on the screen. Changed since: 409
-             */
-            updatedAt: string;
-        },
-        signal?: AbortSignal,
-    ): Promise<{
-        /**
-         * Until then the employee cannot change it. Ask again before, while it is read
-         */
-        reviewedUntil: string;
-    }> {
-        return __request({
-            method: 'PUT',
-            url: '/api/profile-drafts/{id}/review',
-            path: {
-                'id': id,
-            },
-            body: requestBody,
-            mediaType: 'application/json',
-            errors: {
-                403: `Only managers review`,
-            },
-            signal,
-        });
-    }
-    /**
-     * Let the employee change it again
-     * @param id
-     * @param signal Stops the request
-     * @returns void
-     * @throws ApiError
-     */
-    public static profileDraftsControllerStopReview(
-        id: string,
-        signal?: AbortSignal,
-    ): Promise<void> {
-        return __request({
-            method: 'DELETE',
-            url: '/api/profile-drafts/{id}/review',
-            path: {
-                'id': id,
             },
             signal,
         });

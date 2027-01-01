@@ -24,12 +24,6 @@ export class ProfileDraft {
   status: DraftStatus = DraftStatus.DRAFT;
 
   @ApiPropertyOptional({ type: String })
-  reviewedById?: string;
-
-  @ApiPropertyOptional({ type: Date })
-  reviewedUntil?: Date;
-
-  @ApiPropertyOptional({ type: String })
   basedOnId?: string;
 
   @ApiProperty({ type: String })

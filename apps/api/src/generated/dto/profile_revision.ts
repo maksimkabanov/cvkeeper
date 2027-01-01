@@ -24,12 +24,6 @@ export class ProfileRevision {
   content?: object;
 
   @ApiPropertyOptional({ type: String })
-  reviewedById?: string;
-
-  @ApiPropertyOptional({ type: Date })
-  reviewedUntil?: Date;
-
-  @ApiPropertyOptional({ type: String })
   decidedById?: string;
 
   @ApiPropertyOptional({ type: Date })
