@@ -135,7 +135,7 @@
       "price": "{price} al mes sin IVA",
       "tasks": {
         "ONE_STYLE": "Todos los currículums con un mismo estilo",
-        "CLIENT_OFFERS": "Presentar personas a clientes",
+        "CLIENT_OFFERS": "Currículums para licitaciones",
         "TAILORING": "Currículums para la petición de un cliente",
         "RECRUITING": "Currículums de candidatos",
         "OTHER": "Otra cosa"

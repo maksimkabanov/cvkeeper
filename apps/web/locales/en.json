@@ -11,12 +11,12 @@
       "description": "Six steps to fit a resume to a vacancy by hand, and an example of what AI suggests: the edits, where they come from and what it does not make up."
     },
     "business": {
-      "title": "Resumes without names, in one style, for companies",
-      "description": "A client asks for people: find who fits, tailor their resumes to the request with AI, hide the names and send everyone in your style by one link. From €29 a month for the whole company."
+      "title": "Resumes of your team for a contract bid: for outsourcing companies",
+      "description": "For outsourcing companies: choose people for the requirements of a tender, tailor their resumes with AI, give them one style, with or without names, and download the PDFs. From €29 a month for the whole company."
     },
     "businessFeatures": {
       "title": "All features for companies",
-      "description": "What a company can do in cvkeeper: upload many resumes, hide names, keep one style, tailor copies with AI, find and replace, search by skills, offers to clients, changes of employees."
+      "description": "What an outsourcing company can do in cvkeeper: upload many resumes, find and compare people, tailor resumes with AI, keep one style, hide names, find and replace, approve changes of employees."
     },
     "templates": {
       "title": "Resume templates",
@@ -101,7 +101,7 @@
   "nav": {
     "templates": "Templates",
     "tailoring": "For a vacancy",
-    "business": "For companies",
+    "business": "For outsourcing",
     "about": "Why cvkeeper",
     "faq": "Features",
     "signIn": "Sign in",
@@ -129,13 +129,13 @@
         "title": "I am looking for a job",
         "text": "A version and a letter for every vacancy"
       },
-      "clients": {
-        "title": "We send resumes to clients",
-        "text": "No names, one style, one link"
-      },
       "simple": {
         "title": "I just need a resume",
         "text": "From an old file or from scratch"
+      },
+      "business": {
+        "question": "An outsourcing company?",
+        "link": "We prepare your team’s resumes for a bid"
       }
     },
     "vacancies": {
@@ -316,11 +316,6 @@
         "periodValue": "Apr 2021 – present"
       }
     },
-    "business": {
-      "title": "A client asks for your people? Answer with one link",
-      "text": "Find who fits, tailor their resumes to the request, hide the names and send everyone in your style. The planned price is from €29 a month for the whole company, not for each person.",
-      "link": "See how it works for companies"
-    },
     "price": {
       "title": "Free. And a month with AI when you apply a lot",
       "plans": [
@@ -434,43 +429,47 @@
     "limit": "3 tailored resumes or cover letters in 30 days are free. By hand, you can make as many versions as fit into 5 profiles."
   },
   "business": {
-    "title": "A client asks for people.",
-    "titleAccent": "Answer with one link.",
-    "intro": "Find who fits, tailor their resumes to the request, hide the names and send everyone in your style. The resumes of the whole company are in one place, so nobody collects them from mail and folders.",
+    "title": "We prepare your team’s resumes",
+    "titleAccent": "for a contract bid.",
+    "intro": "For outsourcing companies. Choose people for the client’s requirements. AI tailors their resumes, all of them get one style, and you check them and attach them to your bid.",
     "cta": "Request access",
     "more": "See all features",
     "status": "Companies join by request for now. We answer by email.",
     "priceLine": "From {price} a month for the whole company. The first companies get a month for free.",
-    "request": {
-      "client": "Your client",
-      "message": "We need a team for a payment service from February: a Go lead, a backend developer and a test engineer. Whom can you offer?",
-      "answer": "You",
-      "open": "Open the resumes"
+    "tender": {
+      "label": "What the client requires",
+      "items": [
+        "Lead: Go, 5 years or more",
+        "Backend: PostgreSQL under load",
+        "Test engineer: API tests"
+      ],
+      "answer": "Resumes of your team",
+      "download": "Download PDFs: 3"
     },
     "story": {
-      "title": "One request, from the letter to the link",
+      "title": "One bid, step by step",
       "steps": [
         {
-          "title": "Find who fits",
-          "text": "Search your people by technology and level, and put those who fit side by side in one table. Who worked with it longest comes first."
+          "title": "Choose people for the requirements",
+          "text": "Search your team by technology, level and language. Who worked with it longest comes first. Put those who fit side by side in one table, and download it for Excel if you need to."
         },
         {
-          "title": "Tailor their resumes",
-          "text": "Paste the request once, for up to 10 resumes at a time. AI suggests edits and shows where in the resume each comes from. You accept what is true, and the originals stay as they were."
+          "title": "Tailor each resume",
+          "text": "Paste the requirements once, for up to 10 resumes at a time. AI suggests edits and shows where in the resume each comes from. You accept what is true, and the originals stay as they were."
         },
         {
-          "title": "Hide the names",
-          "text": "One switch puts a code in place of the name, photo and contacts, and a description in place of a past client. Look through the pages before you send them."
+          "title": "Give them one look",
+          "text": "One template, colour and logo for everybody. If names must not be shown, one switch puts a code in place of the name, photo and contacts, and a description in place of a past client. Look through the pages before you send them."
         },
         {
-          "title": "Send the link",
-          "text": "The client opens one page: people, dates and resumes, each of them in the same style. The link closes on the day you choose."
+          "title": "Attach the PDFs to your bid",
+          "text": "Mark the resumes and download them as one file. Resumes without names are downloaded one by one. If the client likes it better, send a link to a page with all the people instead."
         }
       ]
     },
     "ready": {
-      "title": "The next request finds everything ready",
-      "text": "Between requests the resumes do not go stale, and nobody rewrites them the night before a call.",
+      "title": "The next bid finds everything ready",
+      "text": "Between bids the resumes do not go stale, and nobody rewrites them the night before the deadline.",
       "items": [
         {
           "title": "One look for everybody",
@@ -478,7 +477,7 @@
         },
         {
           "title": "People keep their resumes fresh",
-          "text": "An employee adds the last project, a manager accepts the change. Until then nothing changes for clients."
+          "text": "An employee adds the last project, a manager accepts the change. Until then the company’s resume stays as it was."
         },
         {
           "title": "You see who knows what",
@@ -504,7 +503,7 @@
         },
         {
           "title": "Your logo and colour",
-          "text": "Add them once, and they are on every page for a client."
+          "text": "Set them once for all resumes."
         },
         {
           "title": "Our help",
@@ -538,25 +537,16 @@
     },
     "style": {
       "before": "As your people wrote them",
-      "after": "As your client gets them",
+      "after": "As the client gets them",
       "names": [
         "Alex Morgan",
         "Dana Reyes",
         "Sam Lee"
       ],
-      "people": [
-        {
-          "code": "DEV-14",
-          "role": "Go developer"
-        },
-        {
-          "code": "DEV-08",
-          "role": "Backend"
-        },
-        {
-          "code": "QA-03",
-          "role": "Test automation"
-        }
+      "roles": [
+        "Go developer",
+        "Backend",
+        "Test automation"
       ]
     },
     "names": {
@@ -579,7 +569,7 @@
       },
       "ai": {
         "mock": {
-          "asksFor": "The request asks for: payments",
+          "asksFor": "In the requirements: payments",
           "before": "Worked on the billing module",
           "after": "Built the billing module that takes card payments in 12 countries",
           "evidence": "From the resume: “Billing” project, card payments, 12 countries",
@@ -637,11 +627,12 @@
       "until": "Valid until 31 January"
     },
     "notYet": {
-      "title": "What is not there yet",
-      "text": "Better to know before you write to us:",
+      "title": "Need something else?",
+      "text": "Write to us, and we will do our best to solve it in the shortest time.",
+      "list": "This is what is not there yet:",
       "items": [
         "Connection to an HR system: people come from a CSV file, by hand or with their resumes",
-        "Download as Word: resumes are read from PDF and Word files and leave as PDF",
+        "Download as Word and forms of a client: resumes are read from PDF and Word files and leave as PDF, in our templates",
         "Templates of your own: there are five, with your colour and logo"
       ]
     },
@@ -663,10 +654,9 @@
       },
       "tasksTitle": "What do you need it for?",
       "tasks": {
+        "CLIENT_OFFERS": "Prepare resumes for bids",
+        "TAILORING": "Tailor resumes to requirements",
         "ONE_STYLE": "All resumes in one style",
-        "CLIENT_OFFERS": "Offer people to clients",
-        "TAILORING": "Fit resumes to requests",
-        "RECRUITING": "Resumes of candidates",
         "OTHER": "Something else"
       },
       "name": "Your name",
@@ -676,7 +666,7 @@
       "website": "Company website",
       "optional": "optional",
       "comment": "Anything we should know",
-      "commentHint": "For example: where the resumes are now, how many you send a month, when you want to start.",
+      "commentHint": "For example: what your clients require of resumes, how many you send a month, what you lack, when you want to start.",
       "submit": "Send the request",
       "sending": "Sending…",
       "privacy": "We use this only to answer you and delete it after a year.",
@@ -706,17 +696,13 @@
         {
           "question": "What does AI get to see?",
           "answer": "Only what you send it: the file you upload, or the texts of a profile and the request when you tailor it. For tailoring, the fields with the name, contacts, photo and links are left out. Anthropic, whose model it is, does not train on this data."
-        },
-        {
-          "question": "We recruit for others. Does it suit us?",
-          "answer": "The resumes of candidates can be kept in a company account, with the search and the links for clients. There are no stages of hiring or notes on candidates."
         }
       ]
     },
     "features": {
       "nav": "Features for companies",
       "title": "Everything cvkeeper does for a company",
-      "intro": "From a pile of different resumes to pages in one style without names, and what helps to keep them up to date and to answer clients.",
+      "intro": "From a folder of different resumes to a set for a bid: choose people, tailor the texts, give them one look. And what keeps the resumes up to date between bids.",
       "contents": "On this page",
       "sections": [
         {
@@ -832,9 +818,9 @@
         },
         {
           "id": "offers",
-          "title": "One link for the client",
+          "title": "A link instead of files",
           "text": [
-            "An offer is a page with the people you propose: a role, why the person fits, when they are free, the share of full time and, if you like, the rate."
+            "If the client likes a page better than files, make an offer: the people you propose, with a role, why the person fits, when they are free, the share of full time and, if you like, the rate."
           ],
           "points": [
             "Up to 20 people in an offer. The client opens each resume or downloads all of them in one file",
@@ -1029,7 +1015,7 @@
   },
   "about": {
     "title": "Keep everything in one place. Send each company its own version.",
-    "intro": "cvkeeper is an online system for resumes. It keeps your experience, the vacancies you answer and the version of the resume made for each of them. AI suggests edits for a vacancy and writes a cover letter, you accept what is true and download a PDF or send a link. If you need just one resume, it is a free resume builder. Companies keep the resumes of their people in it and answer requests of their clients.",
+    "intro": "cvkeeper is an online system for resumes. It keeps your experience, the vacancies you answer and the version of the resume made for each of them. AI suggests edits for a vacancy and writes a cover letter, you accept what is true and download a PDF or send a link. If you need just one resume, it is a free resume builder. Outsourcing companies prepare the resumes of their team for contract bids in it.",
     "contents": "On this page",
     "blocks": [
       {
@@ -1093,11 +1079,11 @@
       },
       {
         "id": "companies",
-        "title": "cvkeeper for a company",
+        "title": "cvkeeper for an outsourcing company",
         "paragraphs": [
-          "A company that offers its people to clients gets their resumes in different styles, with names and contacts, and has to send them in one style and often without names. In a company account many PDF and Word files can be uploaded at once. All resumes take the same template with the company’s logo, and one switch puts a code in place of the name, hides the photo and contacts and replaces former clients with descriptions.",
-          "For each request a company makes copies: AI suggests edits for up to 10 resumes at a time, find and replace changes a word in many of them, and the originals stay as they were. People are found by technology and level, the most experienced first, and compared in one table. A client gets one link with the chosen people. Employees see the resumes shared with them and propose changes; a manager decides on each proposal.",
-          "Companies join by request for now, on the page “For companies”. Without a plan a company has up to 5 employees. Planned plans are for up to 25, 100 and 300 employees, at €29, €89 and €219 a month without VAT. The first companies get a month for free."
+          "An outsourcing company that bids for a contract has to send the resumes of its team: fitted to the requirements, in one style and sometimes without names. It gets them from its people in different styles. In a company account many PDF and Word files can be uploaded at once. All resumes take the same template with the company’s logo, and one switch puts a code in place of the name, hides the photo and contacts and replaces former clients with descriptions.",
+          "For each bid a company makes copies: AI suggests edits for up to 10 resumes at a time, find and replace changes a word in many of them, and the originals stay as they were. People are found by technology and level, the most experienced first, and compared in one table. The finished resumes are downloaded as PDFs; a client can get a link to a page with them instead. Employees see the resumes shared with them and propose changes; a manager decides on each proposal.",
+          "Companies join by request for now, on the page “For outsourcing”. Without a plan a company has up to 5 employees. Planned plans are for up to 25, 100 and 300 employees, at €29, €89 and €219 a month without VAT. The first companies get a month for free."
         ]
       },
       {
@@ -1216,8 +1202,8 @@
           "value": "5 profiles, 5 links to resumes; in 30 days 20 PDFs, 3 imported files and 3 tailored resumes or cover letters"
         },
         {
-          "label": "For companies",
-          "value": "By request: resumes without names in one style, copies for a request with AI edits, search by skills, one link for a client"
+          "label": "For outsourcing companies",
+          "value": "By request: resumes of a team for a contract bid, tailored with AI edits, in one style, without names if needed, and search by skills"
         },
         {
           "label": "What is kept",
@@ -1308,7 +1294,7 @@
           "Profiles and resumes: everything you enter or import, such as contacts, photo, work history and education, the settings of your resumes, how you last arranged the list of profiles and printed, the list of your skills with the levels and groups you give them, and the history of all you have done, if you keep one. A file you import is stored only until it is read, and its name and the text read from it until you save them as a profile or delete them. When you ask to tailor a profile to a vacancy, your wishes and a copy of the profile without your name, contacts, photo, links and references are stored only until the AI has answered; the suggested edits, what the vacancy asks for and the AI’s notes on wishes it could not follow, for up to 7 days. When you ask the AI to choose from your experience what suits a vacancy, the same goes for your wishes, a copy of your whole history without links and references, and what it chooses. When you ask for a cover letter, what you want to mention and the copy of the profile with your name are stored only until the AI has answered; the letter, with your changes, for up to 30 days. The same goes for your answers about requirements your profile lacks, if you ask the AI to word them, and for the texts it makes of them. Every vacancy the AI has read for you is kept with its text, title and company and with the profiles you saved for it, so that you can come back to it; only you see it. When you print a resume, a copy of it is stored until it is printed, and the finished PDF for up to 7 days, so that you can download it again.",
           "Sign-in sessions and one-time email codes, as hashes with their dates. While you change your email, the new address is kept with its code.",
           "Requests for a paid plan, if you leave one: the plan, the price shown, the date and whether you came from a limit or from the Account page, and when we answered it with a plan.",
-          "Requests of companies for a plan, sent from the page “For companies”: your name, work email, company and what else you fill in (its website, your role, the size of the team, what you need and your comment), the price shown, the language of the page, the date and when we answered.",
+          "Requests of companies for a plan, sent from the page “For outsourcing”: your name, work email, company and what else you fill in (its website, your role, the size of the team, what you need and your comment), the price shown, the language of the page, the date and when we answered.",
           "Your plan, if we gave you one: which one and until when, and which invitations to a plan you accepted and when, and when you closed the message about your plan.",
           "Messages you send with the feedback button: the text, its kind, the date, the page you were on, the app version, the language, the window size and the browser type.",
           "Technical logs: the time, requested address, result and browser type of requests, and errors. IP addresses are used to limit sign-in attempts and how often shared resumes are opened; our services hold them in memory for about a minute."

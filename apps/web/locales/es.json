@@ -11,12 +11,12 @@
       "description": "Seis pasos para adaptar el currículum a una oferta a mano y un ejemplo de lo que propone la IA: los cambios, de dónde salen y qué no se inventa."
     },
     "business": {
-      "title": "Currículums sin nombres y con un mismo estilo, para empresas",
-      "description": "Un cliente pide gente: encuentra a quien encaja, adapta los currículums a la petición con IA, oculta los nombres y envíalos con vuestro estilo en un enlace. Desde 29 € al mes por toda la empresa."
+      "title": "Currículums de tu equipo para una licitación: para empresas de outsourcing",
+      "description": "Para empresas de outsourcing: elige a las personas según los requisitos, adapta sus currículums con IA, dales un mismo estilo, con o sin nombres, y descarga los PDF. Desde 29 € al mes por toda la empresa."
     },
     "businessFeatures": {
       "title": "Todas las funciones para empresas",
-      "description": "Lo que una empresa puede hacer en cvkeeper: subir muchos currículums, ocultar nombres, mantener un estilo, adaptar copias con IA, buscar y reemplazar, buscar por habilidades, enviar ofertas y aprobar cambios."
+      "description": "Lo que una empresa de outsourcing puede hacer en cvkeeper: subir muchos currículums, buscar y comparar personas, adaptar currículums con IA, mantener un estilo, ocultar nombres, buscar y reemplazar y aprobar cambios."
     },
     "templates": {
       "title": "Plantillas de currículum",
@@ -101,7 +101,7 @@
   "nav": {
     "templates": "Plantillas",
     "tailoring": "Para una oferta",
-    "business": "Para empresas",
+    "business": "Para outsourcing",
     "about": "Por qué cvkeeper",
     "faq": "Funciones",
     "signIn": "Entrar",
@@ -129,13 +129,13 @@
         "title": "Busco trabajo",
         "text": "Una versión y una carta para cada oferta"
       },
-      "clients": {
-        "title": "Enviamos currículums a clientes",
-        "text": "Sin nombres, un estilo, un enlace"
-      },
       "simple": {
         "title": "Solo necesito un currículum",
         "text": "Desde un archivo antiguo o desde cero"
+      },
+      "business": {
+        "question": "¿Empresa de outsourcing?",
+        "link": "Preparamos los currículums de tu equipo para una licitación"
       }
     },
     "vacancies": {
@@ -316,11 +316,6 @@
         "periodValue": "abr 2021 – actualidad"
       }
     },
-    "business": {
-      "title": "¿Un cliente te pide gente? Responde con un enlace",
-      "text": "Encuentra a quien encaja, adapta los currículums a la petición, oculta los nombres y envíalos todos con vuestro estilo. El precio previsto es desde 29 € al mes por toda la empresa, no por persona.",
-      "link": "Cómo funciona para empresas"
-    },
     "price": {
       "title": "Gratis. Y un mes con IA si envías muchas candidaturas",
       "plans": [
@@ -434,43 +429,47 @@
     "limit": "3 currículums adaptados o cartas de presentación cada 30 días son gratis. A mano puedes hacer tantas versiones como quepan en 5 perfiles."
   },
   "business": {
-    "title": "Un cliente pide gente.",
-    "titleAccent": "Responde con un enlace.",
-    "intro": "Encuentra a quien encaja, adapta los currículums a la petición, oculta los nombres y envíalos todos con vuestro estilo. Los currículums de toda la empresa están en un solo lugar, y nadie los busca por correos y carpetas.",
+    "title": "Preparamos los currículums de tu equipo",
+    "titleAccent": "para una licitación.",
+    "intro": "Para empresas de outsourcing. Elige a las personas según los requisitos del cliente. La IA adapta sus currículums, todos toman un mismo estilo, y tú los revisas y los adjuntas a tu propuesta.",
     "cta": "Solicitar acceso",
     "more": "Ver todas las funciones",
     "status": "Por ahora damos acceso a las empresas por solicitud. Respondemos por correo.",
     "priceLine": "Desde {price} al mes por toda la empresa. Las primeras empresas tienen un mes gratis.",
-    "request": {
-      "client": "Tu cliente",
-      "message": "Necesitamos un equipo para un servicio de pagos desde febrero: liderazgo en Go, desarrollo backend y pruebas. ¿A quién podéis ofrecer?",
-      "answer": "Tú",
-      "open": "Abrir los currículums"
+    "tender": {
+      "label": "Lo que exige el cliente",
+      "items": [
+        "Líder: Go, 5 años o más",
+        "Backend: PostgreSQL con mucha carga",
+        "QA: pruebas de API"
+      ],
+      "answer": "Currículums de tu equipo",
+      "download": "Descargar PDF: 3"
     },
     "story": {
-      "title": "Una petición, del correo al enlace",
+      "title": "Una licitación, paso a paso",
       "steps": [
         {
-          "title": "Encuentra a quien encaja",
-          "text": "Busca a tu gente por tecnología y nivel y compara en una tabla a quienes encajan. Primero aparece quien más tiempo ha trabajado con ella."
+          "title": "Elige a las personas según los requisitos",
+          "text": "Busca en tu equipo por tecnología, nivel e idioma. Primero aparece quien más tiempo ha trabajado con ella. Compara en una tabla a quienes encajan y, si hace falta, descárgala para Excel."
         },
         {
-          "title": "Adapta sus currículums",
-          "text": "Pega la petición una vez, para hasta 10 currículums a la vez. La IA propone cambios y muestra de qué parte del currículum sale cada uno. Aceptas lo que es cierto y los originales se quedan como estaban."
+          "title": "Adapta cada currículum",
+          "text": "Pega los requisitos una vez, para hasta 10 currículums a la vez. La IA propone cambios y muestra de qué parte del currículum sale cada uno. Aceptas lo que es cierto y los originales se quedan como estaban."
         },
         {
-          "title": "Oculta los nombres",
-          "text": "Un interruptor pone un código en lugar del nombre, la foto y los contactos, y una descripción en lugar de un cliente anterior. Revisa las páginas antes de enviarlas."
+          "title": "Dales un mismo aspecto",
+          "text": "Una plantilla, un color y un logotipo para todos. Si no se pueden mostrar los nombres, un interruptor pone un código en lugar del nombre, la foto y los contactos, y una descripción en lugar de un cliente anterior. Revisa las páginas antes de enviarlas."
         },
         {
-          "title": "Envía el enlace",
-          "text": "El cliente abre una página: personas, fechas y currículums, todos con el mismo estilo. El enlace se cierra el día que elijas."
+          "title": "Adjunta los PDF a tu propuesta",
+          "text": "Marca los currículums y descárgalos en un solo archivo. Los que van sin nombre se descargan uno a uno. Si el cliente lo prefiere, envíale un enlace a una página con todas las personas."
         }
       ]
     },
     "ready": {
-      "title": "La próxima petición lo encuentra todo listo",
-      "text": "Entre peticiones los currículums no se quedan viejos, y nadie los reescribe la noche antes de una llamada.",
+      "title": "La próxima licitación lo encuentra todo listo",
+      "text": "Entre licitaciones los currículums no se quedan anticuados, y nadie los reescribe la noche antes de la entrega.",
       "items": [
         {
           "title": "Un mismo aspecto para todos",
@@ -478,7 +477,7 @@
         },
         {
           "title": "Cada persona mantiene el suyo al día",
-          "text": "Un empleado añade su último proyecto y un gestor acepta el cambio. Hasta entonces, nada cambia para los clientes."
+          "text": "Un empleado añade el último proyecto y un gestor acepta el cambio. Hasta entonces, el currículum de la empresa se queda como estaba."
         },
         {
           "title": "Se ve quién sabe qué",
@@ -504,7 +503,7 @@
         },
         {
           "title": "Vuestro logotipo y color",
-          "text": "Añádelos una vez y estarán en cada página para un cliente."
+          "text": "Configúralos una vez para todos los currículums."
         },
         {
           "title": "Nuestra ayuda",
@@ -538,25 +537,16 @@
     },
     "style": {
       "before": "Como los escribió tu equipo",
-      "after": "Como los recibe tu cliente",
+      "after": "Como los recibe el cliente",
       "names": [
         "Alex Morgan",
         "Dana Reyes",
         "Sam Lee"
       ],
-      "people": [
-        {
-          "code": "DEV-14",
-          "role": "Desarrollo Go"
-        },
-        {
-          "code": "DEV-08",
-          "role": "Backend"
-        },
-        {
-          "code": "QA-03",
-          "role": "Pruebas"
-        }
+      "roles": [
+        "Desarrollo Go",
+        "Backend",
+        "Pruebas"
       ]
     },
     "names": {
@@ -579,7 +569,7 @@
       },
       "ai": {
         "mock": {
-          "asksFor": "La petición pide: pagos",
+          "asksFor": "En los requisitos: pagos",
           "before": "Trabajo en el módulo de facturación",
           "after": "Desarrollo del módulo de facturación, que cobra con tarjeta en 12 países",
           "evidence": "Del currículum: proyecto «Facturación», pagos con tarjeta, 12 países",
@@ -637,11 +627,12 @@
       "until": "Válida hasta el 31 de enero"
     },
     "notYet": {
-      "title": "Lo que todavía no hay",
-      "text": "Mejor saberlo antes de escribirnos:",
+      "title": "¿Necesitas algo más?",
+      "text": "Escríbenos y haremos lo posible por resolverlo cuanto antes.",
+      "list": "Esto es lo que todavía no hay:",
       "items": [
         "Conexión con un sistema de RR. HH.: las personas se añaden desde un archivo CSV, a mano o con su currículum",
-        "Descarga en Word: los currículums se leen de archivos PDF y Word y se descargan en PDF",
+        "Descarga en Word y formularios del cliente: los currículums se leen de archivos PDF y Word y se descargan en PDF, con nuestras plantillas",
         "Plantillas propias: hay cinco, con tu color y tu logotipo"
       ]
     },
@@ -663,10 +654,9 @@
       },
       "tasksTitle": "¿Para qué lo necesitas?",
       "tasks": {
+        "CLIENT_OFFERS": "Preparar currículums para licitaciones",
+        "TAILORING": "Adaptar currículums a los requisitos",
         "ONE_STYLE": "Todos los currículums con un mismo estilo",
-        "CLIENT_OFFERS": "Ofrecer personas a clientes",
-        "TAILORING": "Adaptar currículums a peticiones",
-        "RECRUITING": "Currículums de candidatos",
         "OTHER": "Otra cosa"
       },
       "name": "Tu nombre",
@@ -676,7 +666,7 @@
       "website": "Web de la empresa",
       "optional": "opcional",
       "comment": "Algo que debamos saber",
-      "commentHint": "Por ejemplo: dónde están ahora los currículums, cuántos envías al mes, cuándo quieres empezar.",
+      "commentHint": "Por ejemplo: qué exigen los clientes en los currículums, cuántos envías al mes, qué echas en falta, cuándo quieres empezar.",
       "submit": "Enviar la solicitud",
       "sending": "Enviando…",
       "privacy": "Usamos estos datos solo para responderte y los eliminamos al cabo de un año.",
@@ -706,17 +696,13 @@
         {
           "question": "¿Qué ve la IA?",
           "answer": "Solo lo que le envías: el archivo que subes, o los textos de un perfil y la petición cuando lo adaptas. Al adaptar no se envían los campos con el nombre, los contactos, la foto y los enlaces. El modelo es de Anthropic, que no lo entrena con estos datos."
-        },
-        {
-          "question": "Seleccionamos personal para otros. ¿Nos sirve?",
-          "answer": "Puedes guardar los currículums de candidatos en una cuenta de empresa, con la búsqueda y los enlaces para clientes. No hay fases de selección ni notas sobre candidatos."
         }
       ]
     },
     "features": {
       "nav": "Funciones para empresas",
       "title": "Todo lo que cvkeeper hace por una empresa",
-      "intro": "De un montón de currículums distintos a páginas con un mismo estilo y sin nombres, y lo que ayuda a tenerlos al día y a responder a los clientes.",
+      "intro": "De una carpeta de currículums distintos a un conjunto para una licitación: elegir a las personas, adaptar los textos y darles un mismo aspecto. Y cómo mantenerlos al día entre una licitación y otra.",
       "contents": "En esta página",
       "sections": [
         {
@@ -832,9 +818,9 @@
         },
         {
           "id": "offers",
-          "title": "Un solo enlace para el cliente",
+          "title": "Un enlace en lugar de archivos",
           "text": [
-            "Una oferta es una página con las personas que propones: el papel, por qué encaja cada una, cuándo está disponible, su dedicación y, si quieres, la tarifa."
+            "Si el cliente prefiere una página a los archivos, prepara una oferta: las personas que propones, con su puesto, por qué encajan, cuándo están libres, su dedicación y, si quieres, la tarifa."
           ],
           "points": [
             "Hasta 20 personas en una oferta. El cliente abre cada currículum o los descarga todos en un archivo",
@@ -1029,7 +1015,7 @@
   },
   "about": {
     "title": "Todo en un solo lugar. A cada empresa, su versión.",
-    "intro": "cvkeeper es un sistema en línea para currículums. Guarda tu experiencia, las ofertas a las que respondes y la versión del currículum hecha para cada una. La IA propone cambios para una oferta y escribe una carta de presentación, tú aceptas lo que es cierto y descargas un PDF o envías un enlace. Si solo necesitas un currículum, es un creador de currículums gratuito. Las empresas guardan aquí los currículums de su gente y responden a las peticiones de sus clientes.",
+    "intro": "cvkeeper es un sistema en línea para currículums. Guarda tu experiencia, las ofertas a las que respondes y la versión del currículum hecha para cada una. La IA propone cambios para una oferta y escribe una carta de presentación, tú aceptas lo que es cierto y descargas un PDF o envías un enlace. Si solo necesitas un currículum, es un creador de currículums gratuito. Las empresas de outsourcing preparan aquí los currículums de su equipo para licitaciones.",
     "contents": "En esta página",
     "blocks": [
       {
@@ -1093,11 +1079,11 @@
       },
       {
         "id": "companies",
-        "title": "cvkeeper para una empresa",
+        "title": "cvkeeper para una empresa de outsourcing",
         "paragraphs": [
-          "Una empresa que ofrece a sus profesionales a clientes recibe currículums con estilos distintos, con nombres y contactos, y tiene que enviarlos con un mismo estilo y a menudo sin nombres. En una cuenta de empresa se pueden subir muchos archivos PDF y Word a la vez. Todos los currículums toman la misma plantilla con el logotipo de la empresa, y un interruptor pone un código en lugar del nombre, oculta la foto y los contactos y sustituye a los clientes anteriores por descripciones.",
-          "Para cada petición la empresa hace copias: la IA sugiere cambios para hasta 10 currículums a la vez, buscar y reemplazar cambia una palabra en muchos de ellos, y los originales se quedan como estaban. Se puede buscar a las personas por tecnología y nivel, primero las de más experiencia, y compararlas en una tabla. El cliente recibe un enlace con las elegidas. Los empleados ven los currículums que se comparten con ellos y proponen cambios; un gestor decide sobre cada propuesta.",
-          "Por ahora las empresas entran por solicitud, en la página «Para empresas». Sin plan, una empresa puede tener hasta 5 empleados. Hay planes previstos para hasta 25, 100 y 300 empleados, por 29, 89 y 219 € al mes sin IVA. Las primeras empresas tienen un mes gratis."
+          "Una empresa de outsourcing que se presenta a una licitación tiene que enviar los currículums de su equipo: adaptados a los requisitos, con un mismo estilo y a veces sin nombres. De su gente los recibe con estilos distintos. En una cuenta de empresa se pueden subir muchos archivos PDF y Word a la vez. Todos los currículums toman la misma plantilla con el logotipo de la empresa, y un interruptor pone un código en lugar del nombre, oculta la foto y los contactos y sustituye a los clientes anteriores por descripciones.",
+          "Para cada licitación la empresa hace copias: la IA sugiere cambios para hasta 10 currículums a la vez, buscar y reemplazar cambia una palabra en muchos de ellos, y los originales se quedan como estaban. Se puede buscar a las personas por tecnología y nivel, primero las de más experiencia, y compararlas en una tabla. Los currículums terminados se descargan en PDF; si el cliente lo prefiere, recibe un enlace a una página con ellos. Los empleados ven los currículums que se comparten con ellos y proponen cambios; un gestor decide sobre cada propuesta.",
+          "Por ahora las empresas entran por solicitud, en la página «Para outsourcing». Sin plan, una empresa puede tener hasta 5 empleados. Hay planes previstos para hasta 25, 100 y 300 empleados, por 29, 89 y 219 € al mes sin IVA. Las primeras empresas tienen un mes gratis."
         ]
       },
       {
@@ -1216,8 +1202,8 @@
           "value": "5 perfiles, 5 enlaces a currículums; cada 30 días, 20 PDF, 3 archivos importados y 3 currículums adaptados o cartas de presentación"
         },
         {
-          "label": "Para empresas",
-          "value": "Por solicitud: currículums sin nombres con un mismo estilo, copias para cada petición con cambios de la IA, búsqueda por habilidades, un enlace para el cliente"
+          "label": "Para empresas de outsourcing",
+          "value": "Por solicitud: currículums del equipo para una licitación, adaptados con cambios de la IA, con un mismo estilo y sin nombres si hace falta, y búsqueda por habilidades"
         },
         {
           "label": "Qué se guarda",
@@ -1308,7 +1294,7 @@
           "Perfiles y currículums: todo lo que introduces o importas, como contactos, foto, experiencia laboral y formación, los ajustes de tus currículums, cómo ordenaste la lista de perfiles e imprimiste por última vez, la lista de tus habilidades con los niveles y grupos que les des, y el historial de todo lo que has hecho, si lo llevas. Un archivo que importes se guarda solo hasta que se lee, y su nombre y el texto leído, hasta que los guardes como perfil o los elimines. Cuando pides adaptar un perfil a una vacante, tus preferencias y una copia del perfil sin tu nombre, contactos, foto, enlaces ni referencias se guardan solo hasta que la IA responde; los cambios propuestos, lo que pide la vacante y las notas de la IA sobre las preferencias que no pudo seguir, hasta 7 días. Cuando pides a la IA que elija de tu experiencia lo que encaja con una vacante, lo mismo vale para tus preferencias, una copia de todo tu historial sin enlaces ni referencias y lo que ella elige. Cuando pides una carta de presentación, lo que quieres mencionar y la copia del perfil con tu nombre se guardan solo hasta que la IA responde; la carta, con tus cambios, hasta 30 días. Lo mismo vale para tus respuestas sobre requisitos que faltan en tu perfil, si pides a la IA que las redacte, y para los textos que ella propone. Cada vacante que la IA ha leído para ti se guarda con su texto, puesto y empresa y con los perfiles que guardaste para ella, para que puedas volver a ella; solo la ves tú. Cuando imprimes un currículum, se guarda una copia hasta que se imprime, y el PDF terminado, hasta 7 días, para que puedas volver a descargarlo.",
           "Sesiones y códigos de un solo uso enviados por correo, en forma de hash y con sus fechas. Mientras cambias tu email, la nueva dirección se guarda junto a su código.",
           "Solicitudes de un plan de pago, si dejas alguna: el plan, el precio mostrado, la fecha y si llegaste por un límite o desde la página Cuenta, y cuándo respondimos con un plan.",
-          "Solicitudes de un plan para empresas, enviadas desde la página «Para empresas»: tu nombre, correo de trabajo, empresa y lo demás que rellenes (su web, tu puesto, el tamaño del equipo, para qué lo necesitas y tu comentario), el precio mostrado, el idioma de la página, la fecha y cuándo respondimos.",
+          "Solicitudes de un plan para empresas, enviadas desde la página «Para outsourcing»: tu nombre, correo de trabajo, empresa y lo demás que rellenes (su web, tu puesto, el tamaño del equipo, para qué lo necesitas y tu comentario), el precio mostrado, el idioma de la página, la fecha y cuándo respondimos.",
           "Tu plan, si te dimos uno: cuál y hasta cuándo, y qué invitaciones a un plan aceptaste y cuándo, y cuándo cerraste el mensaje sobre tu plan.",
           "Mensajes que envías con el botón de comentarios: el texto, su tipo, la fecha, la página en la que estabas, la versión de la aplicación, el idioma, el tamaño de la ventana y el tipo de navegador.",
           "Registros técnicos: la hora, la dirección solicitada, el resultado y el tipo de navegador de las peticiones, y los errores. Las direcciones IP sirven para limitar los intentos de acceso y la frecuencia con la que se abren los currículums compartidos; nuestros servicios las mantienen en memoria alrededor de un minuto."
