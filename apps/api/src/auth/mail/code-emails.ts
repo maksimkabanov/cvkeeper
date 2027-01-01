@@ -83,19 +83,39 @@ export function companyInvitationEmail(
   };
 }
 
+/** What waits for an answer of ours, each with its admin page. */
+const ADMIN_NOTICES = {
+  businessRequest: {
+    title: 'A company asks for a plan',
+    text: 'A new request came from the page for companies.',
+    button: 'Open the requests',
+    page: '/admin/business-requests',
+  },
+  planRequest: {
+    title: 'A user asks for a plan',
+    text: 'A new request for a paid plan came from the workplace.',
+    button: 'Open the requests',
+    page: '/admin/plan-requests',
+  },
+  feedback: {
+    title: 'New feedback',
+    text: 'A user has written with the feedback button.',
+    button: 'Open the feedback',
+    page: '/admin/feedback',
+  },
+};
+export type AdminNotice = keyof typeof ADMIN_NOTICES;
+
 /**
- * Tells us that a company has asked for a plan. Who it is only the page shows:
- * what they wrote is a stranger's text, and mail is no place to keep it.
+ * Tells us that something new waits in the admin pages. Who it is from and what
+ * they wrote only the page shows: it is a user's or a stranger's text, and mail
+ * is no place to keep it.
  */
-export function businessRequestEmail(): MailMessage {
-  const title = 'A company asks for a plan';
+export function adminNoticeEmail(notice: AdminNotice): MailMessage {
+  const { title, text, button, page } = ADMIN_NOTICES[notice];
   const blocks: EmailBlock[] = [
-    { type: 'text', text: 'A new request came from the page for companies.' },
-    {
-      type: 'button',
-      text: 'Open the requests',
-      url: workplaceUrl('/admin/business-requests'),
-    },
+    { type: 'text', text },
+    { type: 'button', text: button, url: workplaceUrl(page) },
   ];
   return {
     to: CONTACT_EMAIL,

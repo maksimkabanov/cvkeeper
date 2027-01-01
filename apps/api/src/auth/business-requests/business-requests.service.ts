@@ -61,7 +61,7 @@ export class BusinessRequestsService {
         language,
       },
     });
-    this.mail.sendBusinessRequestNotice();
+    this.mail.sendAdminNotice('businessRequest');
   }
 
   /** A page of the requests for the admin, newest first. */

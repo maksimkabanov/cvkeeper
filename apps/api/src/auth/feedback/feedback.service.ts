@@ -7,6 +7,7 @@ import {
 import { pageArgs, toPage } from '../admin/paging';
 import { FeedbackType } from '../../generated/client';
 import { LimitReachedException } from '../limit-reached';
+import { CodeMailService } from '../mail/code-mail.service';
 import { PrismaService } from '../../prisma.service';
 import { findActiveUser, idsWithLimitsOf } from '../users';
 import { DAY_MS } from '../../durations';
@@ -23,7 +24,10 @@ const BROWSER_MAX_LENGTH = 300;
 /** What users write to us from the workplace, and the admin's list of it. */
 @Injectable()
 export class FeedbackService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly mail: CodeMailService,
+  ) {}
 
   async add(
     userId: string,
@@ -65,6 +69,7 @@ export class FeedbackService {
         browser: browser.slice(0, BROWSER_MAX_LENGTH),
       },
     });
+    this.mail.sendAdminNotice('feedback');
   }
 
   /** A page of the feedback for the admin, newest first, with who wrote it. */

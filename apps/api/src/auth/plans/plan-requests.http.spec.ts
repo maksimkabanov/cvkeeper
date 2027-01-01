@@ -1,6 +1,7 @@
 import request from 'supertest';
 
 import { cookiesOf, useAuthApp } from '../../../test/auth/auth-app';
+import { CONTACT_EMAIL } from '../mail/email-layout';
 
 describe('Requests for paid plans', () => {
   const auth = useAuthApp();
@@ -122,6 +123,23 @@ describe('Requests for paid plans', () => {
       ['PLUS', 'PARSES'],
       ['AI', 'ACCOUNT'],
     ]);
+  });
+
+  it('tells us by an email of a new request, not of a repeated one', async () => {
+    const user = await signedIn('told-plan@example.com');
+    const before = auth.mailTo(CONTACT_EMAIL).length;
+    const mails = () => auth.mailTo(CONTACT_EMAIL).slice(before);
+
+    await user.ask({ plan: 'PLUS', source: 'PARSES' }).expect(200);
+    await user.ask({ plan: 'PLUS', source: 'ACCOUNT' }).expect(200);
+    expect(mails()).toHaveLength(1);
+    expect(mails()[0].text).toContain('/workplace/admin/plan-requests');
+    expect(mails()[0].html).not.toContain('told-plan@example.com');
+
+    // Closed by a plan, then asked for anew
+    fake.planRequest.rows[0].closedAt = new Date();
+    await user.ask({ plan: 'PLUS', source: 'ACCOUNT' }).expect(200);
+    expect(mails()).toHaveLength(2);
   });
 
   it('keeps a request for a plan of a company only from its people', async () => {
