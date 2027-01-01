@@ -17,7 +17,7 @@ const resultsQuery = queryOptions({
 
 const goesOn = (results: Results | undefined) =>
   results !== undefined &&
-  (isActive(results.import) || results.tailorings.some(isActive) || results.letters?.some(isActive) || (results.uploads?.reading ?? 0) > 0);
+  (isActive(results.import) || isActive(results.pick) || results.tailorings.some(isActive) || results.letters?.some(isActive) || (results.uploads?.reading ?? 0) > 0);
 
 /**
  * What the api does for the user, or has done and keeps for them. Asked for with every page, as what is sent from one
@@ -58,6 +58,7 @@ export function WaitingResultsProvider({ children }: { children: ReactNode }) {
         (current) =>
           current && {
             ...current,
+            pick: current.pick && unseen(current.pick) ? current.pick : undefined,
             tailorings: current.tailorings.filter(unseen),
             letters: current.letters?.filter(unseen),
           },

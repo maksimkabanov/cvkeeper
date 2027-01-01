@@ -209,6 +209,11 @@ holds only what is easy to break without noticing; how a feature works is in the
 - "From my experience" of the editor copies into the resume and never back. It is for resumes of one's own (`owns`) in
   personal accounts (`useHasSkills`).
 - New entries may be ticked beforehand. What is missing in an entry that is there never is: it often says the same in other words.
+- A resume for a vacancy is picked from the history in `pages/experience-pick.tsx`: the model only names places, and
+  `model/for-vacancy.ts` finds them by their texts when the history was saved since. Name, contacts, look, headline, summary
+  and skills come from a resume the person chooses. A job left out that makes a gap in the dates is always named (`gapsOf`).
+- After making such a resume the page names it to its vacancy (`addProfile`): by this the api knows that its first edits
+  are paid for (`coveredVacancyId`), and the form of the edits then asks for no limit.
 
 ## Tailoring to a vacancy
 

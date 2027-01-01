@@ -37,7 +37,7 @@ export function tailoringProblemOf(error: unknown): TailoringProblem {
   if (!(error instanceof ApiError)) return { key: "failed" };
   const body = (error.body ?? {}) as Body;
   if (error.status === 403 && body.code === "LIMIT_REACHED") return limitProblemOf(body);
-  if (error.status === 409 && body.code === "TAILORING_RUNNING") return { key: "running" };
+  if (error.status === 409 && (body.code === "TAILORING_RUNNING" || body.code === "PICK_RUNNING")) return { key: "running" };
   const time = at(body);
   if (error.status === 503 && body.code === "SERVICE_LIMIT_REACHED" && time) {
     return { key: "serviceLimit", ...time };

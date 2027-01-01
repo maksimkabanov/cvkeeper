@@ -97,10 +97,15 @@ function ProfileTailor({ id }: { id: string }) {
   const doneId = job?.status === "DONE" ? job.id : undefined;
 
   // Not over edits that are there: another vacancy is asked for then
+  // The vacancy this resume was picked for, whose first edits are paid for
+  const coveredId = status?.coveredVacancyId;
+  const startsWith = vacancyId ?? coveredId;
   const lastVacancy = useLastVacancy(
-    status !== undefined && (vacancyId !== undefined || !job || job.status === "FAILED"),
-    vacancyId,
+    status !== undefined && (startsWith !== undefined || !job || job.status === "FAILED"),
+    startsWith,
   );
+  const isCovered =
+    coveredId !== undefined && coveredId === startsWith && lastVacancy !== undefined && asked.vacancy.trim() === lastVacancy.trim();
   useEffect(() => {
     if (lastVacancy) setAsked((current) => (current.vacancy ? current : { ...current, vacancy: lastVacancy }));
   }, [lastVacancy]);
@@ -503,7 +508,7 @@ function ProfileTailor({ id }: { id: string }) {
       );
     }
     const failure = !problem && job?.status === "FAILED" ? jobProblemOf(job) : undefined;
-    const refusal = status.refusal && limitProblemOf(status.refusal);
+    const refusal = isCovered ? undefined : status.refusal && limitProblemOf(status.refusal);
     return (
       <VacancyForm
         value={asked}
@@ -513,6 +518,7 @@ function ProfileTailor({ id }: { id: string }) {
         problem={problem && problemText(problem)}
         refusal={refusal && problemText(refusal)}
         raise={mayEdit && refusal?.key === "limit" && <MoreUses reason={problemText(refusal)} />}
+        covered={isCovered ? tr("tailor.covered") : undefined}
         sending={busy === "send"}
         onSend={() => void send()}
         onCancel={tailoring && (() => setAskingAgain(false))}

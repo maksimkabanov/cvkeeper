@@ -1,5 +1,8 @@
 import type { WaitingResultsService } from "@repo/api-client";
 
+/** The page that picks a resume for a vacancy from the history of the person. */
+export const PICK_ROUTE = "/experience/pick";
+
 export type Results = Awaited<ReturnType<typeof WaitingResultsService.waitingResultsControllerFind>>;
 
 export type LineState = "active" | "ready" | "failed";
@@ -8,7 +11,7 @@ export type LineState = "active" | "ready" | "failed";
 export type Line = {
   /** The same while it goes on and when it is over. */
   key: string;
-  kind: "import" | "tailoring" | "letter" | "tailorings" | "uploads";
+  kind: "import" | "tailoring" | "letter" | "tailorings" | "uploads" | "pick";
   state: LineState;
   /** Whose edits, or whose letter. */
   name?: string;
@@ -43,9 +46,10 @@ const stateOfAll = (jobs: Job[]): LineState => {
  * and see them together there.
  */
 export function linesOf(results: Results, routes: { uploads: string; tailorMany?: string }): Line[] {
-  const { import: file, tailorings, letters, uploads } = results;
+  const { import: file, pick, tailorings, letters, uploads } = results;
   const lines: Line[] = [];
   if (file) lines.push({ key: "import", kind: "import", state: stateOf(file), to: "/profiles", opens: askForImport() });
+  if (pick) lines.push({ key: pick.id, kind: "pick", state: stateOf(pick), to: PICK_ROUTE });
   if (tailorings.length > 1 && routes.tailorMany) {
     lines.push({ key: "tailorings", kind: "tailorings", state: stateOfAll(tailorings), to: routes.tailorMany });
   } else {
