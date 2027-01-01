@@ -1,14 +1,12 @@
 import { Module } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
 import { EntitlementsModule } from '../entitlements/entitlements.module';
-import { ProductStepsModule } from '../product-steps/product-steps.module';
 import { UsersModule } from '../users/users.module';
 import { AccountErasure } from './account/account-erasure.service';
 import { AccountService } from './account/account.service';
 import { AdminController } from './admin/admin.controller';
 import { AdminGuard } from './admin/admin.guard';
 import { AdminService } from './admin/admin.service';
-import { StepsService } from './admin/steps/steps.service';
 import { AuthController } from './auth.controller';
 import { CompanyAccountsController } from './company/company-accounts.controller';
 import { CompanyAccountsService } from './company/company-accounts.service';
@@ -43,7 +41,6 @@ import { TokenService } from './tokens/token.service';
     CommonAuthModule,
     UsersModule,
     EntitlementsModule,
-    ProductStepsModule,
   ],
   controllers: [
     AuthController,
@@ -63,7 +60,6 @@ import { TokenService } from './tokens/token.service';
     BusinessRequestsService,
     AdminGuard,
     AdminService,
-    StepsService,
     AccountPlansService,
     PlanInvitationsService,
     PlanRequestsService,

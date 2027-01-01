@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect } from "react";
-import { countVisit } from "@repo/api-client/site-counts";
+import { loadCloudflareAnalytics } from "../lib/cloudflare-analytics";
 
-/** Shows nothing. In the browser, as a page kept by a cache reaches no server of ours. */
+/** Counts the visit and shows nothing. */
 export function VisitCount() {
-  useEffect(countVisit, []);
+  useEffect(loadCloudflareAnalytics, []);
   return null;
 }

@@ -13,7 +13,6 @@ import { flushSync } from "react-dom";
 import { Navigate, useLocation, useNavigate } from "react-router";
 import { AuthService } from "@repo/api-client";
 import { onSessionLost } from "@repo/api-client/refresh-on-unauthorized";
-import { countSignUpForm } from "@repo/api-client/site-counts";
 import {
   AuthCard,
   type AuthPage,
@@ -484,11 +483,6 @@ export function AuthGuard({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (toResume) window.location.replace(sharedResume);
   }, [toResume, sharedResume]);
-
-  const showsSignUp = session === "signedOut" && authPage === "register";
-  useEffect(() => {
-    if (showsSignUp) countSignUpForm();
-  }, [showsSignUp]);
 
   // Before anything reads the address: the form goes on as if it had not been left
   if (back) return <Navigate to={AUTH_PATHS.login} state={back.state} replace />;

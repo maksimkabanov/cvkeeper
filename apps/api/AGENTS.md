@@ -208,14 +208,6 @@ of emoji, but for fields named `...password`, which are only hashed. A text that
 - Templates live in the renderer only. A link asks it whether the `templateId` exists before storing it; preferences
   store any id of the right form.
 
-## Counts of the site
-
-- `src/site-counts` holds totals by day (UTC): visits by source and openings of the sign-up form. The privacy policy says
-  exactly this: no row, column or log may tell about a visitor, a resume or a page. A new event or source goes into the
-  lists of `site-events.ts`, which also bound the rows of a day, and into the policy when it tells something new.
-- The browser decides what a visit is and names its source (`@repo/api-client/site-counts`), so that no address of
-  a page or of a referrer is sent. Pages are kept by caches: a count on the server would miss them.
-
 ## Printing
 
 - Every print goes through the queue: `PrintQueue` counts it (`prints`) and holds it in the table `Job`, `PrintWorker` asks

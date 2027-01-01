@@ -16,14 +16,12 @@ import { PrismaModule } from './prisma.module';
 import { PhotosModule } from './photos/photos.module';
 import { PreferencesModule } from './preferences/preferences.module';
 import { PrintsModule } from './prints/prints.module';
-import { ProductStepsModule } from './product-steps/product-steps.module';
 import { ProfileDraftsModule } from './profile-drafts/profile-drafts.module';
 import { ProfileDataModule } from './profile-data/profile-data.module';
 import { ResumeImportModule } from './resume-import/resume-import.module';
 import { ResumeLinksModule } from './resume-links/resume-links.module';
 import { ResumeUploadsModule } from './resume-uploads/resume-uploads.module';
 import { RevisionsModule } from './revisions/revisions.module';
-import { SiteCountsModule } from './site-counts/site-counts.module';
 import { SkillsModule } from './skills/skills.module';
 import { VacanciesModule } from './vacancies/vacancies.module';
 import { TailoringModule } from './tailoring/tailoring.module';
@@ -57,8 +55,6 @@ import { UsersModule } from './users/users.module';
     VacanciesModule,
     MyDataModule,
     ClientErrorsModule,
-    SiteCountsModule,
-    ProductStepsModule,
     AuthModule,
   ],
   controllers: [AppController, HealthController],

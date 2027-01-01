@@ -6,9 +6,9 @@ import socialEs from "../assets/social/es.jpg";
 import socialRu from "../assets/social/ru.jpg";
 import { getTranslations, resources } from "./i18n";
 import { readSharedPreview } from "./shared-preview";
+import { SITE_URL } from "./site-url";
 
-/** Public address of the site, for links that must be absolute. */
-export const SITE_URL = "https://cvkeeper.maxkab.com";
+export { SITE_URL };
 export const SITE_NAME = "cvkeeper";
 
 /** Pages of the site without the locale, in the order of the sitemap. */

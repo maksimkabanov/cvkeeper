@@ -276,10 +276,6 @@ export function createFakePrisma() {
         }));
       },
     },
-    unconfirmedAccounts: table(
-      (data) => ({ id: id('day'), count: 0, ...data }),
-      ['day'],
-    ),
     /** What the rest of the api keeps of the same person. */
     user: {
       ...users,
@@ -310,7 +306,6 @@ export function createFakePrisma() {
           }),
         ),
     },
-    siteCount: table((data) => ({ id: id('site-count'), ...data })),
     usageCounter: table((data) => ({ id: id('usage'), ...data })),
     // Never filled: deleting the data of a user looks into each
     ...Object.fromEntries(
