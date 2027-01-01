@@ -107,8 +107,8 @@ export type SkillInGroup = $Result.DefaultSelection<Prisma.$SkillInGroupPayload>
 export type UsageCounter = $Result.DefaultSelection<Prisma.$UsageCounterPayload>
 /**
  * Model SiteCount
- * How often something happened on the public site in a day, see
- * src/site-counts. Only totals: no row and no column tells about a person.
+ * Not used any more. Kept for one release, as the previous one still writes
+ * to it during a rolling deploy; drop it in the next.
  */
 export type SiteCount = $Result.DefaultSelection<Prisma.$SiteCountPayload>
 /**
@@ -192,9 +192,7 @@ export type Account = $Result.DefaultSelection<Prisma.$AccountPayload>
 export type CompanyInvitation = $Result.DefaultSelection<Prisma.$CompanyInvitationPayload>
 /**
  * Model UnconfirmedAccounts
- * Accounts deleted because nobody confirmed their email, by the day they were
- * made: the admin sees how many sign-ups stop there (see src/admin/steps).
- * Only totals.
+ * Not used any more, to be dropped with `SiteCount`.
  */
 export type UnconfirmedAccounts = $Result.DefaultSelection<Prisma.$UnconfirmedAccountsPayload>
 /**
@@ -22567,13 +22565,7 @@ export namespace Prisma {
        * In UTC.
        */
       day: Date
-      /**
-       * One of SITE_EVENTS.
-       */
       event: string
-      /**
-       * Of a visit: one of VISIT_SOURCES. Empty in other events.
-       */
       source: string
       count: number
     }, ExtArgs["result"]["siteCount"]>
