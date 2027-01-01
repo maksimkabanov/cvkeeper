@@ -1,5 +1,5 @@
 /**
- * Which of the example's facts and skills (`home.hero.example` of the dictionaries, the same order in every language) a
+ * Which of the example's facts and skills (`home.example` of the dictionaries, the same order in every language) a
  * version for each of its jobs shows, the first ones first. Those the vacancy asks for come first: `MATCHED` of them.
  */
 export const VERSION_ORDER = [
