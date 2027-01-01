@@ -306,18 +306,6 @@ model UsageCounter {
   @@id([userId, metric])
 }
 
-/// Not used any more. Kept for one release, as the previous one still writes
-/// to it during a rolling deploy; drop it in the next.
-model SiteCount {
-  /// In UTC.
-  day    DateTime @db.Date
-  event  String
-  source String   @default("")
-  count  Int      @default(0)
-
-  @@id([day, event, source])
-}
-
 enum ProfileVisibility {
   /// Only the managers of the company see it.
   INTERNAL
@@ -884,13 +872,6 @@ enum Role {
 enum Feature {
   /// Import and export of a profile as JSON.
   PROFILE_JSON
-}
-
-/// Not used any more, to be dropped with `SiteCount`.
-model UnconfirmedAccounts {
-  /// In UTC.
-  day   DateTime @id @db.Date
-  count Int      @default(0)
 }
 
 model RefreshToken {
