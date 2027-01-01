@@ -192,6 +192,8 @@ describe("error reports", () => {
     );
     const [event] = await events();
     expect(event).toMatchObject({
+      // Of the page that failed, not of this service
+      release: "workplace@1.4.0",
       tags: {
         service: "workplace",
         route: "/profiles/:id",
@@ -207,6 +209,7 @@ describe("error reports", () => {
               frames: [
                 {
                   filename: "/workplace/assets/index-abc.js",
+                  abs_path: "app:///workplace/assets/index-abc.js",
                   in_app: true,
                 },
               ],

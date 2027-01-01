@@ -19,6 +19,12 @@ ARG VITE_APP_VERSION=
 ENV VITE_APP_VERSION=$VITE_APP_VERSION
 # pnpm, not turbo: the root turbo.json names packages the pruned repo lacks.
 RUN pnpm --filter "workplace..." run build
+# The source maps are for Sentry only: nobody may download them, so they go no further than the stage `maps`.
+RUN cp -r apps/workplace/dist/assets /maps && find apps/workplace/dist -name "*.map" -delete
+
+# The scripts with their maps, which CI takes out with `--target maps` and uploads to Sentry. Not a part of the image.
+FROM scratch AS maps
+COPY --from=builder /maps /
 
 # 3. Static files only; nginx answers every app route with index.html.
 FROM nginxinc/nginx-unprivileged:1.27-alpine AS runner

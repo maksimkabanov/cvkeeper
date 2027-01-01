@@ -291,7 +291,18 @@ Publish the privacy policy that names Sentry before turning it on. Set up once:
    browsers go to `cvkeeper-server`.
 
 Every event has the tags `service`, `route` and `method`, or `operation` for work outside a request, and `codes` (such as
-Prisma's `P2002`). The release is the image tag, `sha-<commit>`.
+Prisma's `P2002`). The release is the image tag, `sha-<commit>`; for errors in browsers it is the app with the number of
+the last pull request in it, such as `workplace@531`, as a tab may be older than the services.
+
+**Readable calls.** CI uploads the source maps of the workplace and the site to `cvkeeper-workplace` with each push to
+`main`, and says so in a notice when it skips them for lack of a token. Set up once:
+
+1. In Sentry, Settings > Developer Settings > Organization Tokens > **Create New Token**. Such a token can only
+   create releases and upload source maps (`org:ci`), and is shown once.
+2. In GitHub, the repository's Settings > Secrets and variables > Actions > **New repository secret**: the name
+   `SENTRY_AUTH_TOKEN`, the value is the token. It is used by CI only and does not belong in `deploy/.env`.
+3. The next merge uploads the maps: the jobs `images (web)` and `images (workplace)` show the step, and Sentry lists them under
+   the project's Settings > Source Maps. Errors that came before stay as they were.
 
 ## Disk space
 

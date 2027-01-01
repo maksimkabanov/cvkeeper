@@ -180,12 +180,19 @@ export function reportClientError(
       type: /^\w{1,60}$/.test(error.type) ? error.type : "Error",
       message: safeMessage(error.message),
       codes: [],
-      frames: error.frames
-        .slice(-MAX_FRAMES)
-        .map((frame) => ({ ...frame, in_app: true })),
+      frames: error.frames.slice(-MAX_FRAMES).map((frame) => ({
+        ...frame,
+        // The name CI uploads the source map under (`ci.yml`)
+        abs_path: `app://${frame.filename}`,
+        in_app: true,
+      })),
     },
     { service: app, ...context },
-    () => takesAnother(app, maxPerDay),
+    {
+      // Of the page, not of this service: a tab may be older, and its files have maps of their own
+      release: context.version && `${app}@${context.version}`,
+      isAllowed: () => takesAnother(app, maxPerDay),
+    },
   );
 }
 
@@ -193,7 +200,10 @@ function send(
   target: ServerRuntimeClient,
   { type, message, codes, frames }: ErrorFacts,
   tags: Record<string, string | undefined>,
-  isAllowed: () => boolean = () => true,
+  {
+    release,
+    isAllowed = () => true,
+  }: { release?: string; isAllowed?: () => boolean } = {},
 ): void {
   const last = frames.filter((frame) => frame.in_app).at(-1) ?? frames.at(-1);
   const place = last ? `${last.filename}:${last.lineno}` : "";
@@ -205,6 +215,7 @@ function send(
   target.captureEvent(
     {
       level: "error",
+      ...(release && { release }),
       exception: {
         values: [{ type, value: message, stacktrace: { frames } }],
       },
