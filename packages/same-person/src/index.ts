@@ -70,7 +70,8 @@ function sameWords(a: string[], b: string[]): boolean {
 const sameName = (a: string | undefined, b: string | undefined) =>
   sameWords(knownWordsOf(a ?? ""), knownWordsOf(b ?? ""));
 
-const sameEmail = (a: string | null | undefined, b: string | null | undefined) =>
+/** Whether both have an email and it is the same one. */
+export const sameEmail = (a: string | null | undefined, b: string | null | undefined) =>
   Boolean(a?.trim()) && a?.trim().toLowerCase() === b?.trim().toLowerCase();
 
 /** Whether two resumes seem to be of one person. */
