@@ -1,7 +1,6 @@
 import { type ComponentType, lazy } from "react";
 import {
   Building2,
-  ChartNoAxesColumn,
   CreditCard,
   Gift,
   type LucideIcon,
@@ -26,12 +25,6 @@ const page = (load: () => Promise<{ default: ComponentType }>) => lazy(() => loa
 
 /** The admin pages in the order of the menu. `/admin` opens the first. */
 export const ADMIN_SECTIONS: AdminSection[] = [
-  {
-    path: "steps",
-    title: "admin.steps.title",
-    icon: ChartNoAxesColumn,
-    Page: page(() => import("../../pages/admin-steps")),
-  },
   { path: "users", title: "admin.users.title", icon: Users, Page: page(() => import("../../pages/admin-users")) },
   {
     path: "business-requests",

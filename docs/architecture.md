@@ -114,10 +114,9 @@ with the document, and that photos no document names have to be found and delete
 statement; a stale version gets a 409 and the editor lets the user choose. This is simpler than merging documents, which
 nobody has needed so far.
 
-**Visits are counted by ourselves, as totals of a day.** A tool of another company would see every visitor and need a
-place in the privacy policy. A counter needs neither a cookie nor a consent banner: the browser says where the visit
-came from in one word of a fixed list. The price is that nobody knows how many people the visits are, nor which visit
-became an account.
+**Visits are counted by Cloudflare Web Analytics.** It carries the traffic of the site already, sets no cookie, needs no consent
+banner and costs us no code. It runs on the public pages only, never where an address is a key to a resume. The price is that
+nobody knows which visit became an account.
 
 **Next.js for the site, Vite for the app.** The public pages need static HTML, metadata and languages in the address.
 The editor is a client-side app behind a login, where server rendering would only add a server to run. They deploy

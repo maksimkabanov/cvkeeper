@@ -1076,8 +1076,7 @@
           "Requests of companies for a plan, sent from the page “For companies”: your name, work email, company and what else you fill in (its website, your role, the size of the team, what you need and your comment), the price shown, the language of the page, the date and when we answered.",
           "Your plan, if we gave you one: which one and until when, and which invitations to a plan you accepted and when, and when you closed the message about your plan.",
           "Messages you send with the feedback button: the text, its kind, the date, the page you were on, the app version, the language, the window size and the browser type.",
-          "Technical logs: the time, requested address, result and browser type of requests, and errors. IP addresses are used to limit sign-in attempts, how often shared resumes are opened, and how many visits one IP address may add to the counts below; our services hold them in memory for about a minute.",
-          "Counts of visits: for each day, how many times the site was visited, from which kind of source (such as Google, LinkedIn or “other”), and how many times the sign-up form was opened. These are only totals. With them we store nothing about the visitor: no identifier, no IP address and no browser type. Opening a shared resume is not counted."
+          "Technical logs: the time, requested address, result and browser type of requests, and errors. IP addresses are used to limit sign-in attempts and how often shared resumes are opened; our services hold them in memory for about a minute."
         ]
       },
       {
@@ -1133,7 +1132,7 @@
           "To answer a request of a company for a plan and agree on it (steps at your request before a contract, Article 6(1)(b) GDPR, and our legitimate interest in answering companies, Article 6(1)(f) GDPR).",
           "To read your feedback, fix problems and answer you (our legitimate interest, Article 6(1)(f) GDPR).",
           "To keep the service secure and working: logs, limits on attempts and use, the bot check at sign-up and backups (our legitimate interest, Article 6(1)(f) GDPR).",
-          "To see how many people find the service and where they stop, so that we can improve it: the counts of visits, and totals from the accounts, such as how many confirmed their email or made a profile (our legitimate interest, Article 6(1)(f) GDPR)."
+          "To see how many people find the service and where they stop, so that we can improve it: the visits Cloudflare counts, and totals from the accounts, such as how many confirmed their email or made a profile (our legitimate interest, Article 6(1)(f) GDPR)."
         ]
       },
       {
@@ -1146,6 +1145,7 @@
           "Contabo: runs that server, so everything we store is on its disks. It also keeps daily copies of the whole server for 10 days to restore it after a failure; until they expire, they still hold data you have deleted, an imported file or a printed PDF included.",
           "Cloudflare: all traffic between your browser and our server passes through its network, which also protects the site from attacks. It also stores our backups in the European Union, encrypted so that it cannot read them.",
           "Cloudflare Turnstile: when you open the sign-up form or start to fill in a request of a company, it checks that you are not a bot. For this Cloudflare receives your IP address and technical details of your browser. We get only the result.",
+          "Cloudflare Web Analytics: counts visits to the public pages, such as the home page and the templates, so that we see which pages people open, from which sites and countries, and with which browsers and devices. For this your browser sends Cloudflare the address of the page, the address of the one you came from, the loading times and technical details of the browser; like any request, this one carries your IP address. We see only totals. It does not run in the app or on shared resumes and offers, and we do not turn it on when you come to a public page from one of these.",
           "Resend: delivers sign-up codes, so it receives your email address and the text of that email. Other emails go from our own mail server straight to yours.",
           "Sentry: receives technical reports of errors in our services and in the app in your browser, stored in the European Union: the kind of error, the place in our code, the kind of request or the page, and the app version. We leave out your name, email address, IP address and the contents of your resumes.",
           "Anthropic: its AI model Claude works for you only in three cases, and only when you ask for it. When you import a resume file, it reads the file and returns the text for your profile; Anthropic receives the whole file if it is a PDF, and the text of the file with the addresses of its links if it is a Word document. When you tailor a profile to a vacancy, it suggests edits; Anthropic receives the text of the vacancy, your wishes and the text of the profile without the fields for your name, contacts, photo and links and without references. If you then ask it to word what you say about requirements your profile lacks, Anthropic receives these requirements, your answers and the texts of the jobs and projects they are about. When you ask for a cover letter, it writes one; Anthropic receives the text of the vacancy, what you want to mention and the text of the profile without the same fields, and we add your name to the letter ourselves. What you wrote in other texts of the profile, such as a name in a job description, is sent as it is. In none of these cases does Anthropic receive your account details. It does not train its models on this data and deletes it within 30 days, or keeps it longer if the law or the enforcement of its usage policy requires that."
@@ -1154,7 +1154,7 @@
       {
         "title": "Cookies",
         "paragraphs": [
-          "We use only cookies the site needs, so there is no consent banner. We do not track you: to count visits, your browser sends us one word for the source and nothing that identifies you, and no other analytics company takes part. For this we set no cookie and keep nothing in your browser.",
+          "We use only cookies the site needs, so there is no consent banner. We do not follow you from site to site. Cloudflare Web Analytics counts the pages opened, as described above, without a cookie and without keeping anything in your browser.",
           "The app also remembers its language in the browser tab, not in a cookie, until you close the tab. When you open a shared resume, the tab also keeps a random number that holds your place in the queue; it is removed when the resume opens. While a PDF is being made, it keeps the number and the file name of that print. While you edit a profile, the tab keeps your unsaved changes, so that a reload does not lose them. They are removed when you save or discard them or sign out, and go when you close the tab. When you leave for Google to sign in, the tab keeps the address of the page to return to until you are signed in."
         ],
         "items": [

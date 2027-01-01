@@ -119,8 +119,6 @@ After a dump is restored, `src/delete-accounts-again.ts` deletes again the accou
 - `Account.features` holds the rare tools an admin gave the account (`Feature`), as JSON of a profile; an admin has none by the role
   alone. `GET /api/auth/me` names them for the workplace. They only decide what it shows: what must be refused to the
   others needs a check in the service that holds the data.
-- `admin/steps` counts how far people get, with totals alone: it records nothing about a person for it. What the
-  database does not keep is not seen, such as a deleted profile: say so on the page.
 
 ## Plans
 

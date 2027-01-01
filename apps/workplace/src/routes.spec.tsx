@@ -64,7 +64,6 @@ describe("WorkplaceRoutes", () => {
     "/admin/plan-requests",
     "/admin/business-requests",
     "/admin/feedback",
-    "/admin/steps",
   ])(
     "treats %s as an unknown address unless the user is an admin",
     (address) => {
@@ -103,7 +102,6 @@ describe("an unknown address", () => {
 
 describe("AdminRoutes", () => {
   it.each([
-    ["steps", adminTexts.admin.steps.title],
     ["users", adminTexts.admin.users.title],
     ["plan-invitations", adminTexts.admin.invitations.title],
     ["plan-requests", adminTexts.admin.planRequests.title],

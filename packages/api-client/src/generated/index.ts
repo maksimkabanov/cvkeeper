@@ -31,7 +31,6 @@ export { ResumeUploadsService } from './services/ResumeUploadsService';
 export { RevisionsService } from './services/RevisionsService';
 export { SharedOffersService } from './services/SharedOffersService';
 export { SharedResumesService } from './services/SharedResumesService';
-export { SiteCountsService } from './services/SiteCountsService';
 export { SkillsService } from './services/SkillsService';
 export { TailoringService } from './services/TailoringService';
 export { VacanciesService } from './services/VacanciesService';

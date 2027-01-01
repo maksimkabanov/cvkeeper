@@ -93,9 +93,12 @@ This version has breaking changes — APIs, conventions, and file structure may 
 
 ## Counting visits
 
-- `VisitCount` in the layout of `(site)` counts a visit in the browser (`apps/api/AGENTS.md`, Counts of the site). Keep it out
-  of the pages behind a link: the privacy policy says that opening one is not counted.
-- No cookie, storage or script of another company for it.
+- Visits, pages, sources, countries and devices are counted by Cloudflare Web Analytics (`VisitCount` in the layout of `(site)`,
+  `lib/cloudflare-analytics.ts`). Do not write a counter of our own for what it can show.
+- It runs only in production, never on the pages behind a link, and never for a visitor who came from them or from the app: the script
+  sends the address of the page before.
+- In Cloudflare keep "Enable with JS Snippet installation": the automatic modes add it to the whole domain.
+- It needs no cookie and no storage. Anything that does needs a consent banner.
 
 ## Shared resumes
 
