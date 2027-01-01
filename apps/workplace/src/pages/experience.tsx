@@ -11,6 +11,7 @@ import { PageLoader } from "../components/page-loader";
 import { useCompany } from "../features/company/use-company";
 import { AddFromProfiles } from "../features/experience/add-from-profiles";
 import { ExperienceHeading } from "../features/experience/experience-heading";
+import { OpenPick } from "../features/experience/open-pick";
 import { EXPERIENCE_SECTIONS, type ExperienceSection, experienceOf } from "../features/experience/model/sections";
 import { useExperience } from "../features/experience/use-experience";
 import { TOOLBAR_ID } from "../features/page-editor/toolbar-height";
@@ -187,6 +188,8 @@ function Editor({
         onOverwrite={() => conflict?.overwrite()}
         onClose={() => conflict?.close()}
       />
+      {/* Not in the bar: that stays in sight, and a phone has no room for more */}
+      <OpenPick />
       <Paper id={TOOLBAR_ID} withBorder radius="lg" p="sm" className="sticky top-0 z-20 bg-background/95 backdrop-blur">
         <Group gap="xs">
           <Button variant="default" leftSection={<ListPlus size={16} />} onClick={onAddFromProfiles}>

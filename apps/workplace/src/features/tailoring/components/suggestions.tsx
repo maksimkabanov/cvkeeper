@@ -28,6 +28,8 @@ type Props = {
   onDraft: (index: number, draft?: string) => void;
   answers: Answers;
   onAnswer: (requirementId: string, answer?: Answer) => void;
+  /** See `MissingRequirements`. */
+  keepsAnswers?: boolean;
   /** What the model made of the answers. */
   worded: Answers;
   wordAction: ReactNode;
@@ -38,7 +40,7 @@ type Props = {
 
 /** The last step: what the vacancy asks for and the edits to decide on. */
 export function Suggestions(props: Props) {
-  const { profileId, content, tailoring, changed, decisions, onDecide, drafts, onDraft, answers, onAnswer, disabled, action } =
+  const { profileId, content, tailoring, changed, decisions, onDecide, drafts, onDraft, answers, onAnswer, keepsAnswers, disabled, action } =
     props;
   const { worded, wordAction } = props;
   const { tr } = useProfileT();
@@ -107,6 +109,7 @@ export function Suggestions(props: Props) {
           worded={worded}
           action={wordAction}
           onAnswer={onAnswer}
+          keepsAnswers={keepsAnswers}
           disabled={disabled}
         />
       )}

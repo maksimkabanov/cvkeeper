@@ -2,19 +2,19 @@
   "en": {
     "title": "Keep every vacancy with what was made for it",
     "question": "Which resume did I send them?",
-    "answer": "Every vacancy you tailored a resume to or asked a letter for is kept under “Vacancies”, with its text and links to the resumes made for it, until you delete it. The text stays even when the site takes the vacancy down. From there you can tailor another resume or write a letter without pasting it again.",
+    "answer": "Every vacancy you made a resume or a letter for is kept under “Vacancies”, with its text and links to the resumes made for it, until you delete it. The text stays even when the site takes the vacancy down. From there you can tailor another resume, build one from your experience or write a letter without pasting it again.",
     "search": "history applications applied job tracker list saved postings archive remember interview call back closed expired removed"
   },
   "ru": {
     "title": "Хранить каждую вакансию с тем, что для неё сделано",
     "question": "Какое резюме я им отправлял?",
-    "answer": "Каждая вакансия, под которую вы правили резюме или просили письмо, хранится в разделе «Вакансии»: её текст и ссылки на резюме для неё остаются, пока вы их не удалите. Текст остаётся, даже если сайт снял вакансию. Оттуда можно подогнать другое резюме или написать письмо, не вставляя текст заново.",
+    "answer": "Каждая вакансия, под которую вы делали резюме или письмо, хранится в разделе «Вакансии»: её текст и ссылки на резюме для неё остаются, пока вы их не удалите. Текст остаётся, даже если сайт снял вакансию. Оттуда можно подогнать другое резюме, собрать новое из своего опыта или написать письмо, не вставляя текст заново.",
     "search": "история отклики отклик трекер список сохранённые архив вспомнить собеседование перезвонили закрыта снята удалена hh"
   },
   "es": {
     "title": "Guardar cada oferta con lo que se hizo para ella",
     "question": "¿Qué currículum les envié?",
-    "answer": "Cada oferta para la que adaptaste un currículum o pediste una carta se guarda en «Vacantes», con su texto y enlaces a los currículums hechos para ella, hasta que la borres. El texto se queda aunque la web retire la oferta. Desde ahí puedes adaptar otro currículum o escribir una carta sin volver a pegarla.",
+    "answer": "Cada oferta para la que hiciste un currículum o una carta se guarda en «Vacantes», con su texto y enlaces a los currículums hechos para ella, hasta que la borres. El texto se queda aunque la web retire la oferta. Desde ahí puedes adaptar otro currículum, crear uno desde tu experiencia o escribir una carta sin volver a pegarla.",
     "search": "historial candidaturas seguimiento lista guardadas archivo recordar entrevista llamada cerrada caducada retirada vacantes"
   }
 }

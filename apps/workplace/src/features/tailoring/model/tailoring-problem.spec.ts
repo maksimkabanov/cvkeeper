@@ -19,6 +19,7 @@ describe("tailoringProblemOf", () => {
 
   it.each([
     ["another vacancy", 409, { code: "TAILORING_RUNNING" }, "running"],
+    ["another vacancy for the history", 409, { code: "PICK_RUNNING" }, "running"],
     ["a profile saved at the same moment", 409, { code: "PROFILE_CHANGED" }, "failed"],
     ["a limit without a time", 403, { code: "LIMIT_REACHED", metric: "aiActions" }, "failed"],
     ["the gateway", 502, "Bad gateway", "failed"],

@@ -11,9 +11,8 @@ things work is in the other documents: [architecture](architecture.md), [`api`](
 
 | | Item | What is left | Why here |
 | --- | --- | --- | --- |
-| 1 | [39. My experience](roadmap/39-my-experience.md) | Picking a resume for a vacancy | What a chat with an AI does not do: it keeps no history ready for the next vacancy |
-| 2 | [35. Skills of a person](roadmap/35-skills-of-a-person.md) | Skills in tailoring | Uses the levels people have already set |
-| 3 | [39. My experience](roadmap/39-my-experience.md) | Telling it freely | Fills the history faster, once there is a use for it (1) |
+| 1 | [35. Skills of a person](roadmap/35-skills-of-a-person.md) | Skills in tailoring | Uses the levels people have already set |
+| 2 | [39. My experience](roadmap/39-my-experience.md) | Telling it freely | A quicker way to fill the history that resumes for vacancies are picked from |
 
 What visitors and new users do (Cloudflare Web Analytics, the accounts in the admin pages) may change the order:
 

@@ -34,6 +34,7 @@ describe("results that wait", () => {
       PERSON,
       ["a ready /profiles/p-a/tailor", "b active /profiles/p-b/letter"],
     ],
+    ["what was picked from the history", { pick: { id: "k", status: "DONE" } }, PERSON, ["k ready /experience/pick"]],
     ["files being read", { uploads: { reading: 1, ready: 2, failed: 1 } }, MANAGER, ["uploads active /up"]],
     ["files to decide on", { uploads: { reading: 0, ready: 2, failed: 1 } }, MANAGER, ["uploads ready /up"]],
     ["files that were not read", { uploads: { reading: 0, ready: 0, failed: 2 } }, MANAGER, ["uploads failed /up"]],

@@ -31,14 +31,16 @@ type Props = {
   /** The vacancy is the one sent last, which the user has not touched: empties the form for another one. */
   onClear?: () => void;
   /** What is asked for. */
-  texts?: "tailor" | "letter";
+  texts?: "tailor" | "letter" | "pick";
   /** What the new edits replace; without it, those of the one profile. */
   replaces?: string;
+  /** Paid for already: no limit is asked. */
+  covered?: string;
 };
 
 /** The first step: the text of the vacancy and what the user wants besides. */
 export function VacancyForm(props: Props) {
-  const { value, onChange, status, failure, problem, refusal, raise, sending, onSend, onCancel, onClear, many } = props;
+  const { value, onChange, status, failure, problem, refusal, raise, sending, onSend, onCancel, onClear, many, covered } = props;
   const { texts = "tailor" } = props;
   const { tr, locale } = useProfileT();
   const uses = many?.count ?? 1;
@@ -119,15 +121,19 @@ export function VacancyForm(props: Props) {
         <Group justify="space-between" gap="sm">
           <Text size="sm">
             {many && `${tr("company.search.chosen", { count: uses })}. `}
-            {tr("tailor.remaining", { remaining: status.remaining, limit: status.limit })}{" "}
-            {status.renewsAt
-              ? tr("tailor.renewsAt", { date: dateText(status.renewsAt) })
-              : tr("tailor.renews", { days: status.days })}
+            {covered ?? (
+              <>
+                {tr("tailor.remaining", { remaining: status.remaining, limit: status.limit })}{" "}
+                {status.renewsAt
+                  ? tr("tailor.renewsAt", { date: dateText(status.renewsAt) })
+                  : tr("tailor.renews", { days: status.days })}
+              </>
+            )}
           </Text>
           <Group gap="sm">
             {onCancel && (
               <Button variant="default" onClick={onCancel} disabled={sending}>
-                {tr(texts === "letter" ? "letter.back" : "tailor.backToEdits")}
+                {tr(texts === "tailor" ? "tailor.backToEdits" : `${texts}.back`)}
               </Button>
             )}
             <Button type="submit" leftSection={<Sparkles size={16} />} loading={sending} disabled={!ready}>

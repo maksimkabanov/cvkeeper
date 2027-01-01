@@ -1,7 +1,7 @@
 import { useId, useState, type ReactNode } from "react";
 import { Link } from "react-router";
 import { ActionIcon, Anchor, Button, Group, Loader, Text } from "@mantine/core";
-import { ChevronDown, FileText, Sparkles, Trash2 } from "lucide-react";
+import { ChevronDown, FileText, History, Sparkles, Trash2 } from "lucide-react";
 import { VacanciesService } from "@repo/api-client";
 import { useProfileT } from "../profile-data/i18n";
 import { opensLetter } from "../tailoring/model/letter";
@@ -13,11 +13,13 @@ type Props = {
   /** Each asks which profile it is for; without one it is not offered. */
   onTailor?: () => void;
   onLetter?: () => void;
+  /** Picks a new resume for it from the history of the person. */
+  onPick?: () => void;
   onDelete: () => void;
 };
 
 /** A vacancy with what was made for it and what can be made next. */
-export function VacancyRow({ vacancy, onTailor, onLetter, onDelete }: Props) {
+export function VacancyRow({ vacancy, onTailor, onLetter, onPick, onDelete }: Props) {
   const { tr, locale } = useProfileT();
   const { id, profiles, tailorings, letters } = vacancy;
   const name = projectOf(vacancy) || tr("letter.untitled");
@@ -105,6 +107,18 @@ export function VacancyRow({ vacancy, onTailor, onLetter, onDelete }: Props) {
               onClick={onTailor}
             >
               {tr("vacancies.tailor")}
+            </Button>
+          )}
+          {onPick && (
+            <Button
+              size="xs"
+              variant="default"
+              className="pointer-coarse:h-10"
+              leftSection={<History size={14} />}
+              aria-label={named(tr("pick.open"))}
+              onClick={onPick}
+            >
+              {tr("pick.open")}
             </Button>
           )}
           {onLetter && (

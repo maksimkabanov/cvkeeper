@@ -7,16 +7,19 @@ import { VacanciesService } from "@repo/api-client";
 import { LoadFailed } from "../components/load-failed";
 import { PageLoader } from "../components/page-loader";
 import { useCompany } from "../features/company/use-company";
+import { OpenPick } from "../features/experience/open-pick";
 import { useInfiniteList } from "../features/lists/infinite-list";
 import { ListSearch, useListSearch } from "../features/lists/list-search";
 import { LoadMore } from "../features/lists/load-more";
 import { usePageTitle } from "../features/page-title/use-page-title";
 import { statusOf } from "../features/profile-data/api";
 import { useProfileT } from "../features/profile-data/i18n";
+import { useHasSkills } from "../features/skills/use-has-skills";
 import { useTailoringEnabled } from "../features/tailoring/use-tailoring-enabled";
 import { ChooseProfile } from "../features/vacancies/choose-profile";
 import { forVacancy, type Vacancy } from "../features/vacancies/model";
 import { VacancyRow } from "../features/vacancies/vacancy-row";
+import { PICK_ROUTE } from "../features/waiting-results/model/results";
 
 type Action = "tailor" | "letter";
 
@@ -27,6 +30,7 @@ export function VacanciesPage() {
   const navigate = useNavigate();
   const { mayEdit } = useCompany();
   const enabled = useTailoringEnabled();
+  const hasHistory = useHasSkills();
   const search = useListSearch();
   const { query } = search;
   const { items, hasMore, loading, failed, loadMore, reload, update } = useInfiniteList<Vacancy>(
@@ -74,6 +78,7 @@ export function VacanciesPage() {
           {tr("vacancies.description")}
         </Text>
       </div>
+      <OpenPick />
       <ListSearch label={tr("vacancies.search")} search={search} list={{ items, hasMore }} />
       {!items ? (
         failed ? <LoadFailed title={tr("vacancies.loadFailed")} onRetry={reload} /> : <PageLoader />
@@ -99,6 +104,7 @@ export function VacanciesPage() {
                 vacancy={vacancy}
                 onTailor={enabled ? () => choose(vacancy.id, "tailor") : undefined}
                 onLetter={enabled && mayEdit ? () => choose(vacancy.id, "letter") : undefined}
+                onPick={enabled && hasHistory ? () => navigate(PICK_ROUTE, { state: forVacancy(vacancy.id) }) : undefined}
                 onDelete={() => askToRemove(vacancy.id)}
               />
             ))}

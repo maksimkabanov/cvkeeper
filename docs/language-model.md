@@ -44,6 +44,16 @@ Why they work as they do. The rules for a change are in `apps/api/src/tailoring/
   overstated more ("helped" became "mentored") and made mistakes in Russian and Spanish.
 - **What code cannot find:** an overstated word, or a number written as a word. So the person sees every text beside its evidence.
 
+A resume can also start from "My experience" instead of a profile:
+
+- **The model only names places of the history** and the requirements each one shows. It writes nothing, so it can invent nothing,
+  and the person ticks and unticks before a resume is made.
+- **A job left out is named when it leaves a gap in the dates.** Code finds the gap as the ticks change, not the model.
+- **Picking and the first edits for the same vacancy are one use,** as one resume comes of both.
+- **What a person answers about a job or a project goes into the history too,** in the words they saved, so the next vacancy
+  does not ask again. It is added to the version stored at that moment, never written over a newer one.
+- **A history is as long as a profile may be for tailoring.** A longer one is refused with a message, not cut without a word.
+
 Left out on purpose:
 
 - A link to the vacancy instead of its text: job sites refuse such requests, and fetching addresses of users is a risk for

@@ -57,10 +57,12 @@ describe("VacancyRow", () => {
 
   it("offers new edits and letters only where they are allowed, and deleting always", () => {
     const name = "Backend developer, Acme";
-    const all = row({ onTailor: () => {}, onLetter: () => {} });
+    const all = row({ onTailor: () => {}, onLetter: () => {}, onPick: () => {} });
     expect(all).toContain(`${en.vacancies.tailor}: ${name}`);
     expect(all).toContain(`${en.vacancies.letter}: ${name}`);
+    expect(all).toContain(`${en.pick.open}: ${name}`);
     const none = row({});
+    expect(none).not.toContain(en.pick.open);
     expect(none).not.toContain(en.vacancies.tailor);
     expect(none).not.toContain(en.vacancies.letter);
     expect(none).toContain(`${en.vacancies.delete}: ${name}`);
