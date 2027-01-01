@@ -20,7 +20,6 @@ import { NotificationRelations as _NotificationRelations } from './notification_
 import { ResumeLinkRelations as _ResumeLinkRelations } from './resume_link_relations';
 import { OfferRelations as _OfferRelations } from './offer_relations';
 import { OfferPersonRelations as _OfferPersonRelations } from './offer_person_relations';
-import { PageTicketRelations as _PageTicketRelations } from './page_ticket_relations';
 import { JobRelations as _JobRelations } from './job_relations';
 import { VacancyRelations as _VacancyRelations } from './vacancy_relations';
 import { VacancyProfileRelations as _VacancyProfileRelations } from './vacancy_profile_relations';
@@ -56,7 +55,6 @@ import { Notification as _Notification } from './notification';
 import { ResumeLink as _ResumeLink } from './resume_link';
 import { Offer as _Offer } from './offer';
 import { OfferPerson as _OfferPerson } from './offer_person';
-import { PageTicket as _PageTicket } from './page_ticket';
 import { Job as _Job } from './job';
 import { Vacancy as _Vacancy } from './vacancy';
 import { VacancyProfile as _VacancyProfile } from './vacancy_profile';
@@ -94,7 +92,6 @@ export namespace PrismaModel {
   export class ResumeLinkRelations extends _ResumeLinkRelations {}
   export class OfferRelations extends _OfferRelations {}
   export class OfferPersonRelations extends _OfferPersonRelations {}
-  export class PageTicketRelations extends _PageTicketRelations {}
   export class JobRelations extends _JobRelations {}
   export class VacancyRelations extends _VacancyRelations {}
   export class VacancyProfileRelations extends _VacancyProfileRelations {}
@@ -130,7 +127,6 @@ export namespace PrismaModel {
   export class ResumeLink extends _ResumeLink {}
   export class Offer extends _Offer {}
   export class OfferPerson extends _OfferPerson {}
-  export class PageTicket extends _PageTicket {}
   export class Job extends _Job {}
   export class Vacancy extends _Vacancy {}
   export class VacancyProfile extends _VacancyProfile {}
@@ -168,7 +164,6 @@ export namespace PrismaModel {
     ResumeLinkRelations,
     OfferRelations,
     OfferPersonRelations,
-    PageTicketRelations,
     JobRelations,
     VacancyRelations,
     VacancyProfileRelations,
@@ -204,7 +199,6 @@ export namespace PrismaModel {
     ResumeLink,
     Offer,
     OfferPerson,
-    PageTicket,
     Job,
     Vacancy,
     VacancyProfile,

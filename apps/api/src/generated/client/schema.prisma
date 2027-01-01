@@ -508,10 +508,9 @@ model ResumeLink {
   createdAt      DateTime   @default(now())
   updatedAt      DateTime   @updatedAt
 
-  createdBy   User         @relation(fields: [createdById], references: [id], onDelete: Restrict)
-  profileData ProfileData  @relation(fields: [profileDataId], references: [id], onDelete: Cascade)
-  handle      Handle?      @relation(fields: [handleName], references: [name], onDelete: SetNull)
-  tickets     PageTicket[]
+  createdBy   User        @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  profileData ProfileData @relation(fields: [profileDataId], references: [id], onDelete: Cascade)
+  handle      Handle?     @relation(fields: [handleName], references: [name], onDelete: SetNull)
   jobs        Job[]
 
   @@unique([handleName, name])
@@ -591,40 +590,12 @@ model OfferPerson {
   /// by it.
   version       Int       @default(0)
 
-  offer       Offer        @relation(fields: [offerId], references: [id], onDelete: Cascade)
-  profileData ProfileData  @relation(fields: [profileDataId], references: [id], onDelete: Cascade)
-  tickets     PageTicket[]
+  offer       Offer       @relation(fields: [offerId], references: [id], onDelete: Cascade)
+  profileData ProfileData @relation(fields: [profileDataId], references: [id], onDelete: Cascade)
   jobs        Job[]
 
   @@unique([offerId, profileDataId])
   @@index([profileDataId])
-}
-
-/// Not used any more: the line of readers is in memory (src/resume-links/page-queue.ts).
-/// Kept for one release, as the previous one still writes it.
-model PageTicket {
-  /// The link and the random id the browser tab of the reader made up.
-  id            String    @id
-  /// One of the two: what the page is of.
-  linkId        String?
-  offerPersonId String?
-  /// The version of the page the reader waits for: a page is made once for all.
-  page          String
-  /// The last request with this ticket: an older one that ends late must not
-  /// take the place from it.
-  request       String
-  createdAt     DateTime
-  /// The reader has left for good when they have not asked again by then.
-  keptUntil     DateTime
-  /// The page is being made; when it passes, whoever made it has died.
-  lockedUntil   DateTime?
-
-  link        ResumeLink?  @relation(fields: [linkId], references: [id], onDelete: Cascade)
-  offerPerson OfferPerson? @relation(fields: [offerPersonId], references: [id], onDelete: Cascade)
-
-  @@index([createdAt, id])
-  @@index([linkId])
-  @@index([offerPersonId])
 }
 
 enum JobType {
