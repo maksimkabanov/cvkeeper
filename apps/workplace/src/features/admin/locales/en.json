@@ -46,7 +46,7 @@
       "failed": "Could not save. Try again.",
       "PROFILE_JSON": {
         "name": "JSON of a profile",
-        "text": "Import, export and editing of a profile as JSON"
+        "text": "Import and export of a profile as JSON"
       }
     },
     "plans": {
