@@ -27,8 +27,6 @@ type ResumeFormValue = {
   restore: RefObject<Update>;
   /** Issues keyed by path, e.g. `work[2].name`. */
   issues: ReadonlyMap<string, ResumeIssue>;
-  /** Counts a JSON editor with text not put into the document yet; returns how to take it back. */
-  trackJsonDraft: () => () => void;
   /** Where to put the cursor: an entry added from outside of its list, or a field with an issue. */
   target?: Path;
   /** Called when the cursor is there. */
@@ -42,7 +40,6 @@ export function ResumeFormProvider({
   change,
   update,
   issues,
-  trackJsonDraft,
   target,
   onReached,
   replaced,
@@ -52,7 +49,6 @@ export function ResumeFormProvider({
   change: (path: Path, value: unknown) => void;
   update: (edit: (content: JsonResume) => JsonResume) => void;
   issues: readonly ResumeIssue[];
-  trackJsonDraft: () => () => void;
   target?: Path;
   onReached: () => void;
   /** Changes when the document is replaced as a whole. */
@@ -76,11 +72,10 @@ export function ResumeFormProvider({
       offerUndo,
       restore,
       issues: new Map(issues.map((issue) => [issue.path, issue])),
-      trackJsonDraft,
       target,
       onReached,
     }),
-    [content, change, update, latest, offerUndo, issues, trackJsonDraft, target, onReached],
+    [content, change, update, latest, offerUndo, issues, target, onReached],
   );
   return (
     <ResumeFormContext.Provider value={value}>
@@ -128,12 +123,6 @@ export function useRestoreThrough(change: Update) {
 export function useTarget() {
   const { target, onReached } = useResumeForm();
   return { target, onReached };
-}
-
-/** Marks the document as having unfinished JSON edits while `dirty`. */
-export function useJsonDraft(dirty: boolean) {
-  const { trackJsonDraft } = useResumeForm();
-  useEffect(() => (dirty ? trackJsonDraft() : undefined), [dirty, trackJsonDraft]);
 }
 
 /** Whether anything at or below any of `paths` has an issue. */

@@ -46,7 +46,7 @@
       "failed": "No se pudo guardar. Inténtalo de nuevo.",
       "PROFILE_JSON": {
         "name": "JSON del perfil",
-        "text": "Importar, exportar y editar un perfil en formato JSON"
+        "text": "Importar y exportar un perfil en formato JSON"
       }
     },
     "plans": {

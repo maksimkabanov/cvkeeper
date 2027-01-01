@@ -18,12 +18,11 @@ const Z_INDEX = 350;
 type Props = {
   /** The resume as it is on the screen. */
   into: JsonResume;
-  disabled?: boolean;
   onAdd: (content: JsonResume) => void;
 };
 
 /** The button of the editor that copies entries, or single points of them, from the history into the resume. */
-export function FromExperience({ into, disabled, onAdd }: Props) {
+export function FromExperience({ into, onAdd }: Props) {
   const { tr } = useProfileT();
   const [opened, setOpened] = useState(false);
   const close = () => setOpened(false);
@@ -33,7 +32,6 @@ export function FromExperience({ into, disabled, onAdd }: Props) {
         variant="default"
         size="xs"
         leftSection={<History size={14} />}
-        disabled={disabled}
         onClick={() => {
           // What is being typed belongs to the resume the history is compared with
           finishTyping();
@@ -57,7 +55,7 @@ export function FromExperience({ into, disabled, onAdd }: Props) {
   );
 }
 
-function PickFromHistory({ into, onAdd, onClose }: Omit<Props, "disabled"> & { onClose: () => void }) {
+function PickFromHistory({ into, onAdd, onClose }: Props & { onClose: () => void }) {
   const { tr } = useProfileT();
   const [history, setHistory] = useState<JsonResume>();
   const [failed, setFailed] = useState(false);

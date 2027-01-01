@@ -18,7 +18,6 @@ import { CSS } from "@dnd-kit/utilities";
 import {
   ActionIcon,
   Badge,
-  Box,
   Button,
   Collapse,
   Group,
@@ -46,7 +45,6 @@ import { schemaAt } from "../model/schema";
 import { isWithin, pathKey, type Path } from "../model/types";
 import { useDragAccessibility } from "../../sortable/use-drag-accessibility";
 import { useProfileT } from "../i18n";
-import { useJsonMode, type JsonMode } from "./json-mode";
 import { TEXT_INPUTS } from "./first-input";
 import { focusField } from "./focus-field";
 import { useHasIssuesBelow, useResumeField, useTarget } from "./resume-form";
@@ -298,13 +296,7 @@ function SortableItem({
 }: SortableItemProps) {
   const { tr } = useProfileT();
   const hasIssues = useHasIssuesBelow(path, ...issuePaths);
-  const json = useJsonMode(path);
-  // A card with a JSON editor inside stays open, as closing it would lose the text
-  const expanded = !collapsed || json.busy;
-  const openJson = () => {
-    if (collapsed) onToggle();
-    json.open();
-  };
+  const expanded = !collapsed;
   const {
     attributes,
     listeners,
@@ -339,8 +331,7 @@ function SortableItem({
       else reach();
     };
   });
-  // Again when the JSON editor has made way for the fields
-  useEffect(() => show.current(), [target, json.busy]);
+  useEffect(() => show.current(), [target]);
 
   const style = {
     transform: CSS.Translate.toString(transform),
@@ -369,15 +360,8 @@ function SortableItem({
 
   const controls = (
     <Group gap={0} wrap="nowrap" className="shrink-0">
-      {/* Moving a card to another list would lose the text of its JSON editor */}
-      {!json.busy && actions}
-      {heading && (
-        <Box visibleFrom="sm">
-          {json.tools && <json.tools.JsonModeButton mode={{ ...json, open: openJson }} />}
-        </Box>
-      )}
+      {actions}
       <ItemControls
-        json={heading && { ...json, open: openJson }}
         index={index}
         count={count}
         onMove={onMove}
@@ -421,7 +405,7 @@ function SortableItem({
       <Group gap={6} wrap="nowrap" px="xs" py={6}>
         {handle}
         <UnstyledButton
-          onClick={json.busy ? undefined : onToggle}
+          onClick={onToggle}
           style={{ flex: 1, minWidth: 0 }}
           aria-expanded={expanded}
         >
@@ -451,21 +435,18 @@ function SortableItem({
         {controls}
       </Group>
       <Collapse expanded={expanded} keepMounted={false} onTransitionEnd={reach}>
-        <div className="border-t border-border/60 p-3">{json.render(children)}</div>
+        <div className="border-t border-border/60 p-3">{children}</div>
       </Collapse>
     </Paper>
   );
 }
 
 function ItemControls({
-  json,
   index,
   count,
   onMove,
   onRemove,
 }: {
-  /** The JSON editor of a card; compact rows have none. */
-  json?: JsonMode;
   index: number;
   count: number;
   onMove: (to: number) => void;
@@ -540,7 +521,6 @@ function ItemControls({
               {label}
             </Menu.Item>
           ))}
-          {json?.tools && <json.tools.EditItem mode={json} />}
           <Menu.Divider />
           <Menu.Item color="red" leftSection={<Trash2 size={14} />} onClick={onRemove}>
             {removeLabel}

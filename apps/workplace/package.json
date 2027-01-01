@@ -11,18 +11,10 @@
     "lint": "eslint . --max-warnings 0"
   },
   "dependencies": {
-    "@codemirror/commands": "^6.11.2",
-    "@codemirror/lang-json": "^6.0.2",
-    "@codemirror/language": "^6.13.1",
-    "@codemirror/lint": "^6.9.8",
-    "@codemirror/state": "^6.7.6",
-    "@codemirror/view": "^6.44.3",
     "@dnd-kit/core": "^6.3.1",
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",
     "@fontsource-variable/geist": "^5.3.1",
-    "@lezer/common": "^1.5.7",
-    "@lezer/json": "^1.0.3",
     "@mantine/core": "^9.9.1",
     "@mantine/hooks": "^9.9.1",
     "@mantine/modals": "^9.9.1",

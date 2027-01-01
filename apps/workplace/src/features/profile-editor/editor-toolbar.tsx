@@ -137,7 +137,6 @@ const STATES = {
 export function EditorActions({
   state,
   proposes,
-  jsonDirty,
   issues,
   saving,
   onSave,
@@ -156,7 +155,6 @@ export function EditorActions({
   /** Undefined: nothing to say, of a copy the employee has not touched. */
   state: keyof typeof STATES | undefined;
   proposes: boolean;
-  jsonDirty: boolean;
   /** How many fields are to be fixed. */
   issues: number;
   saving: boolean;
@@ -173,9 +171,8 @@ export function EditorActions({
   onExport: () => void;
   onDiscard: (() => void) | undefined;
 }) {
-  const { tr, locale } = useProfileT();
+  const { tr } = useProfileT();
   const jsonTools = useJsonTools();
-  const jsonText = jsonTools?.jsonTexts(locale);
 
   return (
     <Group gap={6} wrap="nowrap" ml="auto" className="min-w-0 max-w-full">
@@ -206,7 +203,7 @@ export function EditorActions({
                 </Menu.Item>
               )}
               {onPrintAnonymous && (
-                <Menu.Item leftSection={<EyeOff size={14} />} onClick={onPrintAnonymous} disabled={jsonDirty}>
+                <Menu.Item leftSection={<EyeOff size={14} />} onClick={onPrintAnonymous}>
                   {tr("company.anonymous.open")}
                 </Menu.Item>
               )}
@@ -236,29 +233,21 @@ export function EditorActions({
         </Button>
       )}
       {onDownload && (
-        <Tooltip label={jsonText?.("editor.finishFirst")} disabled={!jsonDirty}>
-          <Button
-            variant="default"
-            size="sm"
-            leftSection={<FileDown size={15} />}
-            onClick={onDownload}
-            disabled={!canDownload}
-            loading={downloading}
-            visibleFrom={DOWNLOAD_FROM}
-          >
-            {tr("resumeEditor.downloadPdf")}
-          </Button>
-        </Tooltip>
+        <Button
+          variant="default"
+          size="sm"
+          leftSection={<FileDown size={15} />}
+          onClick={onDownload}
+          disabled={!canDownload}
+          loading={downloading}
+          visibleFrom={DOWNLOAD_FROM}
+        >
+          {tr("resumeEditor.downloadPdf")}
+        </Button>
       )}
       <Group gap={1} wrap="nowrap" className="shrink-0">
         <Tooltip
-          label={
-            jsonDirty
-              ? jsonText?.("editor.finishFirst")
-              : issues > 0
-                ? tr("profileEditor.fixIssues", { count: issues })
-                : "⌘/Ctrl + S"
-          }
+          label={issues > 0 ? tr("profileEditor.fixIssues", { count: issues }) : "⌘/Ctrl + S"}
         >
           <Button
             size="sm"

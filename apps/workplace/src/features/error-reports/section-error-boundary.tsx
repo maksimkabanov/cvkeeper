@@ -4,16 +4,13 @@ import { useTranslation } from "@repo/i18n";
 
 type Props = {
   children: ReactNode;
-  /** Called on "Try again" before the part is shown anew, to clear what broke it. */
-  onReset?: () => void;
 };
 
 type State = { failed: boolean };
 
 /**
- * Keeps an error of one part of a page (the preview, the JSON editor) inside
- * it: the part shows a notice, the rest of the page and its unsaved edits
- * stay. React reports the error through `onCaughtError` of the root.
+ * Keeps an error of one part of a page (the preview) inside it: the part
+ * shows a notice, the rest of the page and its unsaved edits stay. React reports the error through `onCaughtError` of the root.
  */
 export class SectionErrorBoundary extends Component<Props, State> {
   state: State = { failed: false };
@@ -23,7 +20,6 @@ export class SectionErrorBoundary extends Component<Props, State> {
   }
 
   private retry = () => {
-    this.props.onReset?.();
     this.setState({ failed: false });
   };
 

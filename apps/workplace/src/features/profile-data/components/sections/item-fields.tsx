@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 import { Group, SimpleGrid, Stack, Text, Title } from "@mantine/core";
 import { PickSkillsFor } from "../../../skills/pick-skills";
 import { fieldRows, isFullRow, type FieldDef } from "../../model/field-rows";
@@ -119,7 +118,7 @@ export function ItemFields({
   );
 }
 
-export function SectionHeader({ id, action }: { id: SectionId; action?: ReactNode }) {
+export function SectionHeader({ id }: { id: SectionId }) {
   const { tr } = useProfileT();
   return (
     <Group justify="space-between" align="flex-start" gap="xs" wrap="nowrap">
@@ -129,7 +128,6 @@ export function SectionHeader({ id, action }: { id: SectionId; action?: ReactNod
           {tr(`profileEditor.sections.${id}.description`)}
         </Text>
       </div>
-      {action}
     </Group>
   );
 }
