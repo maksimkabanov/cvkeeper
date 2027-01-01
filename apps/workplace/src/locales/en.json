@@ -326,7 +326,8 @@
       "running": "Another vacancy is being read, maybe for another profile. Wait until it is done.",
       "failed": "The edits could not be made now. Please try again later.",
       "companyLimit": "Your company has no uses left for now. The next vacancy can be read from {date}."
-    }
+    },
+    "covered": "These edits are included: your use for picking the resume covers them."
   },
   "letter": {
     "title": "Cover letter",
@@ -413,7 +414,12 @@
       "failed": "Uploaded files not read: {count}"
     },
     "open": "Open",
-    "mark": "Edits for a vacancy are ready"
+    "mark": "Edits for a vacancy are ready",
+    "pick": {
+      "active": "Picking from your experience…",
+      "ready": "The picks for the vacancy are ready",
+      "failed": "Nothing was picked for the vacancy"
+    }
   },
   "guide": {
     "intro": "Fill in what you can, skip the rest. You can change everything later.",
@@ -1692,7 +1698,7 @@
     "nothing": "No vacancy matches the search.",
     "more": "Only the latest are shown here. The rest is in the profiles.",
     "title": "Vacancies",
-    "description": "Every vacancy you tailored a resume to or asked a letter for, with what was made for it. Only you see them.",
+    "description": "Every vacancy you made a resume or a letter for, with what was made for it. Only you see them.",
     "empty": "Nothing here yet. Press \"Tailor\" in a profile and paste a vacancy: it will stay here.",
     "loadFailed": "The vacancies could not be loaded",
     "resumes": "Resumes:",
@@ -1760,6 +1766,41 @@
       "technologies": "Technologies: {names}",
       "add": "Add: {count}",
       "noRoom": "The list is full, so some of it was not added: {count}"
+    }
+  },
+  "pick": {
+    "title": "Resume for a vacancy",
+    "open": "Build from my experience",
+    "openHere": "Build a resume for a vacancy",
+    "description": "Paste a vacancy, and AI ticks the jobs, projects and points of your experience that suit it. You correct the choice and get a new resume. Its first edits for this vacancy are included in the same use.",
+    "wishes": "Your wishes (optional)",
+    "wishesHint": "What to stress and how long the resume may be.",
+    "wishesExample": "Stress team leadership, one page",
+    "privacy": "The vacancy, your wishes and your experience are sent to Anthropic, whose AI picks from it. Links and references are not sent, but what you wrote in other texts is. Your name, contacts and photo are not part of your experience and are added here, without AI. We keep the picks for up to 7 days, and the vacancy until you delete it.",
+    "start": "Pick what suits",
+    "replaces": "New picks will replace the ones you have.",
+    "back": "Back to the picks",
+    "reading": "Reading the vacancy and your experience. This usually takes 10–20 seconds.",
+    "canLeave": "You can leave this page. The menu will tell when the picks are ready, and they will wait for you in “Resume for a vacancy” of “My experience” for 7 days.",
+    "loadFailed": "Could not load the picks",
+    "empty": "Your experience is empty so far. Fill it in from the resumes you have: then a resume for any vacancy can be picked from it.",
+    "fill": "Fill in my experience",
+    "changed": "Your experience has changed since. What is no longer there is not ticked, and what is new was not looked at: check the choice.",
+    "check": "AI only picks and rewrites nothing. Tick what it missed, and untick what does not belong here.",
+    "answers": "Answers: {requirements}",
+    "unanswered": "Nothing that is ticked answers these requirements:",
+    "unansweredHint": "If you have worked with any of this, you can say so in the next step.",
+    "base": "Who you are and how it looks",
+    "baseHint": "The name, contacts, headline, summary, skills and look come from this resume.",
+    "noBase": "This is your first resume: it takes the name and email of your account and the skills of your list. You can add the rest later.",
+    "gaps": "Jobs left out that leave a gap in the dates: {count}. An employer may ask about it.",
+    "gap": "Left out, this leaves a gap: {from} — {to}",
+    "chosen": "Chosen: {count}",
+    "create": "Create the resume",
+    "problems": {
+      "TOO_LONG": "The vacancy and your experience are too long to be read together. Leave only the text of the vacancy. If that does not help, your experience itself is too long for this: pick from it by hand in the editor of a resume.",
+      "running": "Another vacancy is being read. Wait until it is done.",
+      "failed": "Nothing could be picked now. Please try again later."
     }
   },
   "skills": {
