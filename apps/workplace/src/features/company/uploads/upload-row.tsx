@@ -36,7 +36,7 @@ export const UploadRow = memo(function UploadRow({
 }: Props) {
   const { tr, locale } = useProfileT();
   const { id, fileName, name, email, label, keptUntil } = upload;
-  const { person, several, sameAs, replaces, shared } = decision;
+  const { person, several, match, sameAs, needsCheck, replaces, shared } = decision;
   const isNew = "newName" in person;
   return (
     <Card component="li" withBorder radius="lg" padding="md">
@@ -84,11 +84,34 @@ export const UploadRow = memo(function UploadRow({
               disabled={busy}
             />
           )}
+          {match && !isNew && (
+            <Text size="sm" className="wrap-anywhere">
+              {match.file === undefined
+                ? tr(`company.uploads.match.${match.by}`)
+                : tr(`company.uploads.matchFile.${match.by}`, { file: match.file })}
+            </Text>
+          )}
+          {match?.by === "name" && !isNew && (
+            <Checkbox
+              label={tr("company.uploads.samePerson")}
+              checked={!needsCheck}
+              onChange={(event) =>
+                onChange(id, event.currentTarget.checked ? { person } : { person: undefined, sameAs: undefined })
+              }
+            />
+          )}
           {sameAs !== undefined && isNew && (
             <Group gap="xs">
               <Text size="sm" className="wrap-anywhere">
-                {tr("company.uploads.sameAs", { file: sameAs })}
+                {tr(`company.uploads.sameAs.${sameAs.by}`, { file: sameAs.file })}
               </Text>
+              {sameAs.by === "name" && (
+                <Checkbox
+                  label={tr("company.uploads.samePerson")}
+                  checked={!needsCheck}
+                  onChange={(event) => onChange(id, { sameAs: event.currentTarget.checked ? sameAs.id : undefined })}
+                />
+              )}
               <Button
                 variant="subtle"
                 size="compact-sm"
