@@ -31,8 +31,9 @@ The rest of the app, also what everybody sees of companies, is in `apps/workplac
   by names. A level nobody has set is said in words, never shown as a low one, and a proposed one stands apart from the approved.
 - Many resumes of a company (`features/company/uploads`) are one list for all its managers: another manager may decide
   on a file at any time (404: load the list again). Whose resume it is, is only suggested (`@repo/same-person`): with
-  several candidates nobody is, and nothing is saved before the manager confirms. The email of a resume never becomes
-  the work email of an employee.
+  several candidates nobody is, and nothing is saved before the manager confirms. A row says what matched, and one
+  matched by the name alone (`needsCheck`) is never confirmed with the others before the manager has checked it. The
+  email of a resume never becomes the work email of an employee.
 - That is so except in `features/company/from-profiles`, where an employee is made of a profile: the email of the resume
   is put into the field, as the manager sees it first. Who is alike is offered first; with several, none is suggested
   and the row is not ticked.

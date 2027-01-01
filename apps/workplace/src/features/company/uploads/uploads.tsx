@@ -25,13 +25,13 @@ import { fetchAnew } from "../../queries/query-changes";
 import { isActive } from "../../waiting/use-wait-notice";
 import { employeeQuery, useEmployeesChanged, useHasEmployees } from "../employee-queries";
 import { useAlike } from "../use-alike";
-import { decide, isReady, withAdded, type Choice, type Confirmed, type Decision, type Upload } from "./decisions";
+import { decide, isReady, isReadyWithOthers, withAdded, type Choice, type Confirmed, type Decision, type Upload } from "./decisions";
 import { canRetry, fileKind, isOnItsWay, type SendProblem } from "./sender";
 import { UploadRow } from "./upload-row";
 import { useUploads } from "./use-uploads";
 
 /** What became of a file on this page. */
-type Made = Confirmed & { uploadId: string; profileId: string; fileName: string; employee: string; document: ImportedDocument };
+type Made = Confirmed & { profileId: string; employee: string; document: ImportedDocument };
 
 const changedByImport = ({ repairs, removed, linked }: ImportedDocument) => repairs.length + removed.length + linked > 0;
 
@@ -69,7 +69,10 @@ export function Uploads() {
   );
   const { employees: people, failed: notCompared, retry, isCompared } = useAlike(items && read, chosen);
   const decisions = useMemo(() => decide(read, choices, people ?? [], made), [read, choices, people, made]);
-  const ready = read.filter(({ id, name, email }) => isReady(decisions.get(id) as Decision) && isCompared({ name, email }));
+  const isShown = (fits: (decision: Decision) => boolean) => (upload: Upload) =>
+    fits(decisions.get(upload.id) as Decision) && isCompared({ name: upload.name, email: upload.email });
+  const ready = read.filter(isShown(isReadyWithOthers));
+  const toCheck = read.filter(isShown((decision) => isReady(decision) && decision.needsCheck));
 
   const dateText = (date: Date) =>
     new Intl.DateTimeFormat(locale, { dateStyle: "long", timeStyle: "short" }).format(date);
@@ -206,12 +209,12 @@ export function Uploads() {
   const { mutate: confirmAll, isPending: confirming } = useMutation({
     mutationFn: async (uploads: Upload[]) => {
       const done = [...made];
-      const added: Made[] = [];
+      const added = new Map<string, string>();
       const replaced = new Set<string>();
       let count = 0;
       for (const upload of uploads) {
         const shown = decisions.get(upload.id) as Decision;
-        const decision = withAdded(shown, upload, added);
+        const decision = withAdded(shown, added);
         if (decision.replaces && replaced.has(decision.replaces.id)) {
           setProblems((all) => ({ ...all, [upload.id]: tr("company.uploads.changed") }));
           continue;
@@ -221,7 +224,7 @@ export function Uploads() {
         if (result === "failed") continue;
         if (decision.replaces) replaced.add(decision.replaces.id);
         done.unshift(result);
-        if ("newName" in shown.person) added.push(result);
+        if ("newName" in shown.person) added.set(shown.firstFile, result.employeeId);
         count += 1;
       }
       return count;
@@ -442,13 +445,16 @@ export function Uploads() {
             <Stack gap="sm" component="section">
               {notCompared && <LoadFailed title={tr("company.employees.loadFailed")} onRetry={retry} />}
               <Group justify="space-between" align="flex-end">
-                <div>
+                <div className="flex-1 basis-80">
                   <Title order={2} size="h4">
                     {tr("company.uploads.readTitle", { count: read.length })}
                   </Title>
                   <Text size="sm" c="dimmed">
                     {tr("company.uploads.readHint")}
                   </Text>
+                  {read.length > 1 && toCheck.length > 0 && (
+                    <Text size="sm">{tr("company.uploads.toCheck", { count: toCheck.length })}</Text>
+                  )}
                 </div>
                 {read.length > 1 && (
                   <Button
