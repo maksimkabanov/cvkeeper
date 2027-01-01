@@ -43,3 +43,11 @@ Why they work as they do. The rules for a change are in `apps/api/src/tailoring/
   Claude Haiku 5.5 claimed a fact the profile lacks. Sonnet brought out 22 of 22 facts that were easy to miss, Haiku 19, and Haiku
   overstated more ("helped" became "mentored") and made mistakes in Russian and Spanish.
 - **What code cannot find:** an overstated word, or a number written as a word. So the person sees every text beside its evidence.
+
+Left out on purpose:
+
+- A link to the vacancy instead of its text: job sites refuse such requests, and fetching addresses of users is a risk for
+  the server.
+- Statuses of an application and reminders: there are whole services for that.
+- A PDF or a Word file of a letter, and a letter in several versions. For companies: letters by employees, for several
+  profiles at once and in the name of the company.

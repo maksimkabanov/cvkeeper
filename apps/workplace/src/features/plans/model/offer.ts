@@ -16,6 +16,9 @@ export const PLAN_FEATURES: Record<Exclude<PlanCode, CompanyPlanCode>, readonly 
 
 export const PERSON_PLAN_CODES = Object.keys(PLAN_FEATURES) as (keyof typeof PLAN_FEATURES)[];
 
+/** The plan to ask for to get a month for free, while the person has not had it. */
+export const freeMonthOf = (offers: Offers) => offers.plans.find(({ freeMonth }) => freeMonth);
+
 /** What a plan promises, for its card. */
 export const planFeatures = (plan: PlanCode, locale: string): Feature[] =>
   isCompanyPlan(plan)

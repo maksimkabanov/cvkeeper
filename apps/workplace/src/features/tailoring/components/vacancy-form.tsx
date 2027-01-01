@@ -17,6 +17,8 @@ type Props = {
   problem?: string;
   /** The limit that would refuse this one. */
   refusal?: string;
+  /** What raises that limit, beside it. */
+  raise?: ReactNode;
   sending: boolean;
   onSend: () => void;
   /** Goes back to the edits that are there. */
@@ -36,7 +38,7 @@ type Props = {
 
 /** The first step: the text of the vacancy and what the user wants besides. */
 export function VacancyForm(props: Props) {
-  const { value, onChange, status, failure, problem, refusal, sending, onSend, onCancel, onClear, many } = props;
+  const { value, onChange, status, failure, problem, refusal, raise, sending, onSend, onCancel, onClear, many } = props;
   const { texts = "tailor" } = props;
   const { tr, locale } = useProfileT();
   const uses = many?.count ?? 1;
@@ -96,8 +98,15 @@ export function VacancyForm(props: Props) {
             {tr("profiles.pdf.privacyLink")}
           </Anchor>
         </Text>
-        {problem && <Alert color="orange">{problem}</Alert>}
-        {refusal && refusal !== problem && <Alert color="orange">{refusal}</Alert>}
+        {problem && problem !== refusal && <Alert color="orange">{problem}</Alert>}
+        {refusal && (
+          <Alert color="orange">
+            <Group justify="space-between" gap="sm">
+              {refusal}
+              {raise}
+            </Group>
+          </Alert>
+        )}
         {tooMany && (
           <Alert color="orange" role="status">
             {tr(room < status.remaining ? "company.tailoring.tooManyToday" : "company.tailoring.tooMany", {

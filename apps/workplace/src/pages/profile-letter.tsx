@@ -8,6 +8,7 @@ import { ArrowLeft } from "lucide-react";
 import { LettersService, ProfileDataService } from "@repo/api-client";
 import { PageLoader } from "../components/page-loader";
 import { usePageTitle } from "../features/page-title/use-page-title";
+import { MoreUses } from "../features/plans/components/more-uses";
 import { statusOf } from "../features/profile-data/api";
 import { useProfileT } from "../features/profile-data/i18n";
 import { fetchAnew, putQueryData } from "../features/queries/query-changes";
@@ -218,6 +219,7 @@ function ProfileLetter({ id }: { id: string }) {
     }
     const failure = !problem && shown.failed ? jobProblemOf(shown.failed) : undefined;
     const written = letters.items.find(({ status }) => status === "DONE");
+    const refusal = letters.refusal && limitProblemOf(letters.refusal);
     return (
       <VacancyForm
         texts="letter"
@@ -226,7 +228,8 @@ function ProfileLetter({ id }: { id: string }) {
         status={letters}
         failure={failure && problemText(failure)}
         problem={problem && problemText(problem)}
-        refusal={letters.refusal && problemText(limitProblemOf(letters.refusal))}
+        refusal={refusal && problemText(refusal)}
+        raise={refusal?.key === "limit" && <MoreUses reason={problemText(refusal)} />}
         sending={sending}
         onSend={() => send({ vacancy: asked.vacancy.trim(), wishes: asked.wishes.trim() })}
         onCancel={written && (() => open({ id: written.id }))}

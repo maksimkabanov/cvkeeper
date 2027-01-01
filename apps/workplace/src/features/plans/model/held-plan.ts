@@ -12,6 +12,10 @@ const ORDER: readonly HeldPlan["plan"][] = ["FREE", ...PERSON_PLAN_CODES, ...COM
 export const hasPlan = (held: HeldPlan["plan"], plan: PlanCode): boolean =>
   ORDER.indexOf(held) >= ORDER.indexOf(plan);
 
+/** Whether no other plan gives more. */
+export const isBestPlan = (held: HeldPlan["plan"]): boolean =>
+  held === PERSON_PLAN_CODES.at(-1) || held === COMPANY_PLAN_CODES.at(-1);
+
 /**
  * What the window with the plans may show. While it is not known whose limits these are, it offers nothing: no plan of a
  * person raises those of a company, and the reverse.

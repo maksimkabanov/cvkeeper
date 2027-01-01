@@ -39,6 +39,12 @@ export class PlanOfferDto {
     description: 'When they asked; null when they do not wait for it',
   })
   requestedAt!: Date | null;
+
+  @ApiProperty({
+    description:
+      'Who asks for it gets a month for free; false once they have had it',
+  })
+  freeMonth!: boolean;
 }
 
 export class PlanOffersDto {

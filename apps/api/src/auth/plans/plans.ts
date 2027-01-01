@@ -27,6 +27,9 @@ export const COMPANY_PLANS: {
   { plan: PlanCode.COMPANY_300, employees: 300, netPriceCents: 21900 },
 ];
 
+/** Given for a month for free, by hand and once, to a person who asks for it. */
+export const FREE_MONTH_PLAN = PlanCode.AI;
+
 /** As shown to who asks: with VAT to a person, without it to a company. */
 export const priceOf = (plan: PlanCode): number =>
   PLANS.find((offer) => offer.plan === plan)?.priceCents ??

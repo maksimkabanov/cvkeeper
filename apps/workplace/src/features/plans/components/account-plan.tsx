@@ -2,12 +2,10 @@ import { useQuery } from "@tanstack/react-query";
 import { Button, Group, List, Loader, Stack, Table, Text, Title } from "@mantine/core";
 import { LoadFailed } from "../../../components/load-failed";
 import { useProfileT } from "../../profile-data/i18n";
-import { limitLines, openRequests, type HeldPlan } from "../model/held-plan";
+import { isBestPlan, limitLines, openRequests, type HeldPlan } from "../model/held-plan";
+import { freeMonthOf } from "../model/offer";
 import { usePlanOffer } from "../offer-context";
 import { heldPlanQuery, planOffersQuery } from "../plan-queries";
-
-/** Nothing is above these. */
-const BEST: readonly HeldPlan["plan"][] = ["AI", "COMPANY_300"];
 
 /**
  * The plan of the user, or of their company, on the account page: its end, what is left of the limits, and the way to the
@@ -20,6 +18,7 @@ export function AccountPlan({ onlyReads = false }: { onlyReads?: boolean }) {
   // Without it the page still works; it only does not name the requests
   const { data: offers } = useQuery({ ...planOffersQuery, enabled: !onlyReads });
 
+  const free = offers && freeMonthOf(offers);
   const requests = held && offers ? openRequests(held, offers) : [];
 
   const nameOf = ({ plan, endsAt }: Pick<HeldPlan, "plan" | "endsAt">) => {
@@ -64,9 +63,9 @@ export function AccountPlan({ onlyReads = false }: { onlyReads?: boolean }) {
           </Table>
         </>
       )}
-      {held && !onlyReads && !BEST.includes(held.plan) && (
+      {held && !onlyReads && !isBestPlan(held.plan) && (
         <>
-          <Text size="sm">{tr(held.company ? "plans.companyAccount" : "plans.account")}</Text>
+          <Text size="sm">{tr(held.company ? "plans.companyAccount" : free && !free.requested ? "plans.freeAccount" : "plans.account")}</Text>
           {requests.length > 0 && (
             <div>
               <Text size="sm" fw={600}>{tr("plans.requests")}</Text>

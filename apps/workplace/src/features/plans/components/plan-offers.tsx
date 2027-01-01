@@ -7,14 +7,14 @@ import { LoadFailed } from "../../../components/load-failed";
 import { PageLoader } from "../../../components/page-loader";
 import { useProfileT } from "../../profile-data/i18n";
 import { hasPlan, offerView } from "../model/held-plan";
-import { planFeatures, priceText, type PlanCode, type PlanSource } from "../model/offer";
+import { freeMonthOf, planFeatures, priceText, type PlanCode, type PlanSource } from "../model/offer";
 import { fetchAnew, putQueryData } from "../../queries/query-changes";
 import { heldPlanQuery, planOffersQuery } from "../plan-queries";
 
 /** How long to wait for an answer before offering another try; a late answer is still shown until then. */
 const PATIENCE_MS = 10_000;
 
-/** The paid plans for the account, or for its company, none on sale yet: one may only ask to be told when one is. */
+/** The paid plans for the account, or for its company, none on sale yet: one may only ask for a month of one of them for free, and to be told when they are. */
 export function PlanOffers({
   source,
   reason,
@@ -47,18 +47,19 @@ export function PlanOffers({
     onSuccess: (offers) => putQueryData(client, planOffersQuery.queryKey, offers),
   });
   const sending = isPending ? variables : undefined;
+  const free = plans && !held?.company ? freeMonthOf(plans) : undefined;
 
   return (
     <Stack gap="md">
       {reason && <Alert color="yellow">{reason}</Alert>}
-      {view === "plans" && <Text size="sm">{tr("plans.intro")}</Text>}
+      {view === "plans" && <Text size="sm">{tr(free && !free.requested ? "plans.freeIntro" : "plans.intro")}</Text>}
       {view === "failed" ? (
         <LoadFailed title={tr("plans.loadFailed")} onRetry={retry} />
       ) : !plans || !held ? (
         <PageLoader />
       ) : (
         <SimpleGrid cols={{ base: 1, sm: held.company ? 3 : 2 }} spacing="md">
-          {(held.company ? plans.companyPlans : plans.plans).map(({ plan, priceCents, requested }) => (
+          {(held.company ? plans.companyPlans : plans.plans).map(({ plan, priceCents, requested, freeMonth }) => (
             <Card key={plan} withBorder radius="lg" padding="md">
               <Stack gap="sm" h="100%">
                 <div>
@@ -69,6 +70,11 @@ export function PlanOffers({
                   <Text size="xs" c="dimmed">
                     {tr(held.company ? "plans.withoutVat" : "plans.vat")}
                   </Text>
+                  {freeMonth && (
+                    <Text size="sm" fw={600} c="green.8" mt={4}>
+                      {tr("plans.freeMonth")}
+                    </Text>
+                  )}
                 </div>
                 <List size="sm" spacing={6} icon={<Check size={14} aria-hidden />}>
                   {planFeatures(plan, locale).map(({ key, values }) => (
@@ -90,7 +96,7 @@ export function PlanOffers({
                     disabled={sending !== undefined && sending !== plan}
                     onClick={() => ask(plan)}
                   >
-                    {tr("plans.request")}
+                    {tr(freeMonth ? "plans.requestFree" : "plans.request")}
                   </Button>
                 )}
               </Stack>

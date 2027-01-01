@@ -22,6 +22,7 @@ describe("openRequests", () => {
     priceCents: 100,
     requested: requestedAt !== null,
     requestedAt,
+    freeMonth: false,
   });
   const asked = "2026-12-26T10:00:00.000Z";
   const offers = {
