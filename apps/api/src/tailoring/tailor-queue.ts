@@ -8,9 +8,10 @@ import type { Account } from '@repo/common-auth';
 import { managedBy } from '../access/membership';
 import { ProfileAccess } from '../access/profile-access';
 import { Entitlements } from '../entitlements/entitlements.service';
+import { type Use, SERVICE_LIMITS_ID } from '../entitlements/usage-counters';
 import { ServiceLimitReachedException } from '../entitlements/limit-reached';
 import type { FlowLimit } from '../entitlements/plans';
-import { JobStatus, JobType, Prisma } from '../generated/client';
+import { JobStatus, JobType, PickCover, Prisma } from '../generated/client';
 import { claimOldest, jobsAhead } from '../jobs/claim-oldest';
 import {
   ACTIVE,
@@ -20,7 +21,7 @@ import {
   type Run,
 } from '../jobs/job-queue';
 import { PrismaService } from '../prisma.service';
-import { storable } from '../storable-text';
+import { storable, storableText } from '../storable-text';
 import { UsersService } from '../users/users.service';
 import { DAY_MS } from '../durations';
 import { isReferenceGone } from '../prisma-errors';
@@ -31,7 +32,7 @@ import type {
   TailoringConflictDto,
   TailoringJobDto,
 } from './dto/tailoring.dto';
-import { keepVacancy } from '../vacancies/keep-vacancy';
+import { keepVacancy, vacancyHash } from '../vacancies/keep-vacancy';
 import { profileForModel } from './profile-for-model';
 import type {
   Tailoring,
@@ -72,6 +73,9 @@ export const RESULT_KEPT_MS = 7 * DAY_MS;
 const RECENT_MAX = 30;
 
 const TYPE = JobType.TAILOR;
+
+/** No period of a limit: something else has paid, so nothing is given back. */
+export const NO_USE = new Date(0);
 
 /** `updatedAt` of the profile the edits are made for. */
 type ForVersion = { profileUpdatedAt: string };
@@ -245,8 +249,7 @@ export class TailorQueue extends JobQueue {
       type: TYPE,
       profileDataId: profile.id,
     };
-    const use = await this.entitlements.spend(tx, account, 'aiActions');
-    await this.entitlements.spend(tx, account, 'aiAttempts');
+    const { use, pickId } = await this.pay(tx, account, profile.id, texts);
     // Last, so a refused user takes nothing from the others
     const { refusedUntil } = await this.entitlements.spendServiceWide(
       tx,
@@ -269,9 +272,92 @@ export class TailorQueue extends JobQueue {
         usePeriodStart: use.periodStart,
         limitsId: use.limitsId,
         shareOfId: use.shareOfId,
+        pickId,
       },
       select: { id: true },
     });
+  }
+
+  /**
+   * One AI action and one attempt. The first tailoring of a resume picked from
+   * the history for this vacancy is paid by its PICK already; another one after
+   * a failure is an attempt of the user, as with `WordingQueue`.
+   */
+  private async pay(
+    tx: Prisma.TransactionClient,
+    account: Account,
+    profileId: string,
+    { vacancy }: Texts,
+  ): Promise<{ use: Omit<Use, 'metric'>; pickId?: string }> {
+    const pick = await this.coveringPick(tx, account.userId, profileId, {
+      hash: vacancyHash(storableText(vacancy)),
+    });
+    // The user may have deleted it meanwhile
+    const { count } = pick
+      ? await tx.job.updateMany({
+          where: { id: pick.id },
+          data: { cover: PickCover.SPENT },
+        })
+      : { count: 0 };
+    if (!pick || count === 0) {
+      const use = await this.entitlements.spend(tx, account, 'aiActions');
+      await this.entitlements.spend(tx, account, 'aiAttempts');
+      return { use };
+    }
+    const { limitsId } = pick.cover
+      ? await this.entitlements.spend(tx, account, 'aiAttempts')
+      : { limitsId: SERVICE_LIMITS_ID };
+    return { use: { limitsId, periodStart: NO_USE }, pickId: pick.id };
+  }
+
+  /** The PICK that still pays for tailoring this profile, which was made after it for its vacancy. */
+  private async coveringPick(
+    db: Pick<Prisma.TransactionClient, 'job' | 'profileData'>,
+    userId: string,
+    profileId: string,
+    vacancy: Prisma.VacancyWhereInput = {},
+  ) {
+    const profile = await db.profileData.findFirst({
+      // Picking is for individuals
+      where: { id: profileId, createdById: userId, organizationId: null },
+      select: { createdAt: true },
+    });
+    if (!profile) return null;
+    return db.job.findFirst({
+      where: {
+        createdById: userId,
+        type: JobType.PICK,
+        status: JobStatus.DONE,
+        OR: [{ cover: null }, { cover: PickCover.AGAIN }],
+        finishedAt: { lte: profile.createdAt },
+        vacancy: {
+          ...vacancy,
+          profiles: { some: { profileDataId: profileId } },
+        },
+      },
+      orderBy: { finishedAt: 'desc' },
+      select: { id: true, cover: true, vacancyId: true },
+    });
+  }
+
+  /** The vacancy for which the next edits of this profile are paid already, if they may be asked for now. */
+  async coveredVacancy(
+    account: Account,
+    profileId: string,
+  ): Promise<string | undefined> {
+    const pick = await this.coveringPick(
+      this.prisma,
+      account.userId,
+      profileId,
+    );
+    // What `pay` spends then
+    if (
+      pick?.cover &&
+      (await this.entitlements.refusalOf(account, ['aiAttempts']))
+    ) {
+      return undefined;
+    }
+    return pick?.vacancyId ?? undefined;
   }
 
   /** The last request for a profile the user may still change. */

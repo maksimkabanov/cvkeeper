@@ -52,6 +52,13 @@ export class WaitingResultsDto {
   })
   import?: WaitingJobDto;
 
+  @ApiPropertyOptional({
+    type: () => WaitingJobDto,
+    description:
+      'What of the history suits a vacancy: the last request, unless the user has seen how it ended',
+  })
+  pick?: WaitingJobDto;
+
   @ApiProperty({
     type: () => [WaitingTailoringDto],
     description:

@@ -251,7 +251,7 @@ export class LetterQueue extends JobQueue {
     const failedSince = await this.prisma.job.count({
       where: {
         createdById: userId,
-        type: { in: [JobType.TAILOR, TYPE] },
+        type: { in: [JobType.TAILOR, JobType.PICK, TYPE] },
         status: JobStatus.FAILED,
         finishedAt: { gt: vacancy.usedAt },
       },

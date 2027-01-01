@@ -20,7 +20,7 @@ export class WaitingResultsService {
   ) {}
 
   async of(userId: string): Promise<WaitingResultsDto> {
-    const [file, tailorings, letters, uploads] = await Promise.all([
+    const [file, pick, tailorings, letters, uploads] = await Promise.all([
       this.prisma.job.findFirst({
         where: {
           createdById: userId,
@@ -30,12 +30,18 @@ export class WaitingResultsService {
         orderBy: { createdAt: 'desc' },
         select: { id: true, status: true },
       }),
+      this.prisma.job.findFirst({
+        where: { createdById: userId, type: JobType.PICK, seenAt: null },
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+        select: { id: true, status: true },
+      }),
       this.forProfiles(userId, JobType.TAILOR),
       this.forProfiles(userId, JobType.LETTER),
       this.uploads(userId),
     ]);
     return {
       ...(file && { import: file }),
+      ...(pick && { pick }),
       tailorings,
       ...(letters.length > 0 && { letters }),
       ...(uploads && { uploads }),
@@ -107,7 +113,7 @@ export class WaitingResultsService {
       where: {
         id: { in: ids },
         createdById: userId,
-        type: { in: [JobType.TAILOR, JobType.LETTER] },
+        type: { in: [JobType.TAILOR, JobType.LETTER, JobType.PICK] },
         status: { in: OVER },
         seenAt: null,
       },

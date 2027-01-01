@@ -1,6 +1,12 @@
 import type { Entitlements } from '../entitlements/entitlements.service';
 import type { FlowMetric } from '../entitlements/plans';
-import { JobStatus, type JobType, Prisma } from '../generated/client';
+import { SERVICE_LIMITS_ID } from '../entitlements/usage-counters';
+import {
+  JobStatus,
+  type JobType,
+  PickCover,
+  Prisma,
+} from '../generated/client';
 import type { PrismaService } from '../prisma.service';
 import { makeRoom } from './job-files';
 
@@ -211,7 +217,7 @@ export abstract class JobQueue {
         outcome.status === JobStatus.FAILED &&
         (unusedAttempt || !this.rules.failuresCount)
       ) {
-        const { createdById, limitsId, shareOfId, usePeriodStart } =
+        const { createdById, limitsId, shareOfId, usePeriodStart, pickId } =
           await tx.job.findUniqueOrThrow({
             where: { id },
             select: {
@@ -219,8 +225,17 @@ export abstract class JobQueue {
               limitsId: true,
               shareOfId: true,
               usePeriodStart: true,
+              pickId: true,
             },
           });
+        // What paid for it pays for another try, as free as this one when it was not to blame
+        if (pickId) {
+          const wasFirst = limitsId === SERVICE_LIMITS_ID;
+          await tx.job.updateMany({
+            where: { id: pickId },
+            data: { cover: unusedAttempt && wasFirst ? null : PickCover.AGAIN },
+          });
+        }
         const use = {
           limitsId: limitsId ?? createdById,
           metric: this.rules.metric,
