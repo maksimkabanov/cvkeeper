@@ -6,7 +6,6 @@ import { resources } from "../../lib/i18n";
 import { productJsonLd } from "../../lib/structured-data";
 import { Disclosure } from "../disclosure";
 import { JsonLd } from "../json-ld";
-import { Business } from "../home/business";
 import { Hero } from "../home/hero";
 import { OnePlace } from "../home/one-place";
 import { Price } from "../home/price";
@@ -27,7 +26,6 @@ export function HomePage({ locale }: { locale: Locale }) {
       <Story locale={locale} />
       <OnePlace locale={locale} />
       <SimpleResume locale={locale} />
-      <Business locale={locale} />
       <Price locale={locale} />
 
       <section className="mx-auto grid max-w-6xl gap-6 border-t border-border px-4 py-10 sm:px-6 sm:py-14 lg:grid-cols-[1fr_2fr] lg:gap-10">

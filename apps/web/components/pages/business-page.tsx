@@ -5,14 +5,15 @@ import { Minus } from "lucide-react";
 import { COMPANY_PLANS } from "../../lib/company-plans";
 import { eurosOf } from "../../lib/euros";
 import { resources } from "../../lib/i18n";
+import { CONTACT_EMAIL } from "../../lib/legal";
 import { breadcrumbJsonLd } from "../../lib/structured-data";
 import { ComparisonMock } from "../business/comparison-mock";
 import { NamesMock } from "../business/names-mock";
-import { OfferMock } from "../business/offer-mock";
+import { PdfsMock } from "../business/pdfs-mock";
 import { Prices } from "../business/prices";
 import { RequestForm } from "../business/request-form";
-import { RequestMock } from "../business/request-mock";
 import { StyleMock } from "../business/style-mock";
+import { TenderMock } from "../business/tender-mock";
 import { UploadMock } from "../business/upload-mock";
 import { Drawing } from "../drawing";
 import { FaqList } from "../faq-list";
@@ -37,7 +38,7 @@ function Text({ children }: { children: React.ReactNode }) {
   );
 }
 
-/** What cvkeeper does for a company that offers its people to clients, and the request for a plan. */
+/** What cvkeeper does for an outsourcing company that bids for a contract, and the request for a plan. */
 export function BusinessPage({ locale }: { locale: Locale }) {
   const { business } = resources[locale];
   const { notYet, form, faq } = business;
@@ -78,7 +79,7 @@ export function BusinessPage({ locale }: { locale: Locale }) {
             </p>
           </div>
           <div aria-hidden>
-            <RequestMock texts={business} />
+            <TenderMock texts={business} />
           </div>
         </div>
       </section>
@@ -88,7 +89,7 @@ export function BusinessPage({ locale }: { locale: Locale }) {
         <Timeline
           steps={business.story.steps}
           pictures={[
-            <Drawing key="find">
+            <Drawing key="choose">
               <ComparisonMock texts={business.features.comparison} />
             </Drawing>,
             <Drawing key="tailor">
@@ -97,8 +98,8 @@ export function BusinessPage({ locale }: { locale: Locale }) {
             <div key="names" aria-hidden>
               <NamesMock texts={business.names} />
             </div>,
-            <Drawing key="link" dark>
-              <OfferMock texts={business.offer} />
+            <Drawing key="pdfs">
+              <PdfsMock texts={business} />
             </Drawing>,
           ]}
         />
@@ -139,7 +140,16 @@ export function BusinessPage({ locale }: { locale: Locale }) {
             <Text>{form.text}</Text>
             <Text>{business.status}</Text>
             <h3 className="mt-10 text-lg font-semibold">{notYet.title}</h3>
-            <p className="mt-1.5 text-muted-foreground">{notYet.text}</p>
+            <p className="mt-1.5 leading-relaxed text-muted-foreground">
+              {notYet.text}
+            </p>
+            <a
+              href={`mailto:${CONTACT_EMAIL}`}
+              className="mt-1.5 inline-block font-medium text-primary underline underline-offset-4"
+            >
+              {CONTACT_EMAIL}
+            </a>
+            <p className="mt-5 text-muted-foreground">{notYet.list}</p>
             <ul className="mt-3 space-y-2.5 text-muted-foreground">
               {notYet.items.map((item) => (
                 <li key={item} className="flex gap-2.5 leading-relaxed">

@@ -67,7 +67,14 @@ export function BusinessFeaturesPage({ locale }: { locale: Locale }) {
     {
       id: "not-yet",
       title: features.notYet,
-      content: <Points items={notYet.items} />,
+      content: (
+        <>
+          <Points items={notYet.items} />
+          <p className="mt-4">
+            {notYet.title} {notYet.text}
+          </p>
+        </>
+      ),
     },
   ];
 

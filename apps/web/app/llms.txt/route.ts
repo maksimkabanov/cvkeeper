@@ -64,8 +64,9 @@ export function GET() {
       ...text,
       points.map((point) => `- ${point}`).join("\n"),
     ]),
-    `### ${business.notYet.title}`,
+    `### ${business.features.notYet}`,
     business.notYet.items.map((item) => `- ${item}`).join("\n"),
+    `${business.notYet.title} ${business.notYet.text}`,
     ...business.faq.items.flatMap(({ question, answer }) => [
       `### ${question}`,
       answer,

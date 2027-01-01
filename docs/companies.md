@@ -1,16 +1,16 @@
 # cvkeeper for companies
 
-A company that offers its people to clients gets their resumes in different styles, with names and contacts, and has to send
-them in one style and often without names. cvkeeper does that first. Then it helps with the rest: copies for each request,
-finding who fits, one link for the client and resumes that employees keep up to date.
+An outsourcing company that bids for a contract has to send the resumes of its team: fitted to the requirements, in one style and
+sometimes without names. It gets them from its people in different styles. cvkeeper helps to choose who fits, tailors the
+resumes, gives them one look and keeps them up to date between bids.
 
-![The page for companies: a request of a client, and the answer to it with people under codes instead of names](images/companies.jpg)
+![The page for outsourcing companies: requirements of a client and the resumes of a team prepared for them](images/companies.jpg)
 
 Companies join by request: the [page for companies](https://cvkeeper.maxkab.com/business) has a form, and access is given by
 hand. Everything a company can do is on the [page of features](https://cvkeeper.maxkab.com/business/features).
 An individual never needs any of this and sees nothing of it.
 
-## From a folder of resumes to an answer to the client
+## From a folder of resumes to a bid
 
 1. **Bring the team.** Names and work emails from a CSV file, which Excel and most HR services can save. A manager sees who is
    new, who is there already and who looks like somebody else before anything is saved.
@@ -18,11 +18,12 @@ An individual never needs any of this and sees nothing of it.
    of an employee, of a new one, or of nobody. Nothing becomes a profile before that.
 3. **Search and compare.** By technology (the most experienced come first), its least level, job title, language or any word. A table
    shows chosen people side by side by their technologies and is downloaded as an Excel file.
-4. **Tailor.** One vacancy or request against up to 10 profiles at once, and a cover letter for one of them if needed. The model suggests edits with evidence from the
+4. **Tailor.** One vacancy or set of requirements against up to 10 profiles at once, and a cover letter for one of them if needed. The model suggests edits with evidence from the
    resume, and a manager accepts or rejects each. The result is saved as a copy, and find and replace changes a word in
    many copies at once.
-5. **Offer.** One link with the chosen people, when they are free and, if wanted, their rates. The client opens each resume or
-   downloads all of them in one file. The link closes on a date.
+5. **Send.** Chosen resumes are downloaded as PDFs in one file; those without names one by one. Or an offer: one link with the
+   chosen people, when they are free and, if wanted, their rates. The client opens each resume or downloads all of them in one
+   file. The link closes on a date.
 
 ## Resumes without names
 
@@ -88,7 +89,7 @@ A company without a plan has up to 5 employees and small limits. The source of t
 ## What is not there yet
 
 - a connection to an HR system: employees come from a CSV file, by hand, with their resumes or from profiles that are there;
-- download as a Word file: resumes are read from PDF and DOCX, and leave as PDF;
+- download as a Word file, and filling in a form of the client: resumes are read from PDF and DOCX, and leave as PDF;
 - templates of a company's own;
 - stages of hiring and notes on candidates.
 

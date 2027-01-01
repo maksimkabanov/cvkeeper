@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ArrowDown, ArrowRight } from "lucide-react";
 import { type Locale } from "@repo/i18n";
 import { getLocalizedHref } from "@repo/ui/lib/utils";
@@ -6,25 +7,21 @@ import { signInPath, signUpPath } from "../../lib/site";
 import { VacancyList } from "./vacancy-list";
 
 /**
- * The first screen: the idea, a picture of it and the three reasons people come with, each with its own way. On a laptop
- * all of it is on screen without scrolling; on a phone the ways come before the picture.
+ * The first screen: the idea, a picture of it and the two reasons people come with, each with its own way. Companies
+ * get one line with a link and nothing else here. On a laptop all of it is on screen without scrolling; on a phone the
+ * ways come before the picture.
  */
 export function Hero({ locale }: { locale: Locale }) {
   const { home, nav, start } = resources[locale];
   const { hero } = home;
   const ways = [
-    { ...hero.job, href: "#job", Icon: ArrowDown },
-    {
-      ...hero.clients,
-      href: getLocalizedHref("business", locale),
-      Icon: ArrowRight,
-    },
-    { ...hero.simple, href: "#simple", Icon: ArrowDown },
+    { ...hero.job, href: "#job" },
+    { ...hero.simple, href: "#simple" },
   ];
 
   return (
     <section className="bg-pine text-white">
-      <div className="mx-auto grid max-w-6xl grid-cols-1 gap-x-14 gap-y-8 px-4 py-7 sm:px-6 lg:grid-cols-[1.2fr_1fr] lg:pb-5">
+      <div className="mx-auto grid max-w-6xl grid-cols-1 gap-x-14 gap-y-8 px-4 py-7 sm:px-6 lg:grid-cols-[1.2fr_1fr] lg:gap-y-4 lg:py-5">
         <div className="self-center">
           <h1 className="text-[2.1rem] leading-[1.06] font-semibold tracking-[-0.035em] sm:text-5xl">
             {hero.title}{" "}
@@ -53,8 +50,8 @@ export function Hero({ locale }: { locale: Locale }) {
         </div>
 
         <nav aria-label={hero.ways} className="lg:col-span-2 lg:row-start-2">
-          <ul className="divide-y divide-white/20 border-t border-white/20 md:grid md:grid-cols-3 md:gap-8 md:divide-y-0 md:border-t-0">
-            {ways.map(({ title, text, href, Icon }) => (
+          <ul className="divide-y divide-white/20 border-t border-white/20 md:grid md:grid-cols-2 md:gap-8 md:divide-y-0 md:border-t-0">
+            {ways.map(({ title, text, href }) => (
               <li key={href} className="md:border-t md:border-white/20">
                 <a
                   href={href}
@@ -68,7 +65,7 @@ export function Hero({ locale }: { locale: Locale }) {
                       {text}
                     </span>
                   </span>
-                  <Icon
+                  <ArrowDown
                     className="mt-1 size-5 shrink-0 text-white/60"
                     aria-hidden
                   />
@@ -76,6 +73,16 @@ export function Hero({ locale }: { locale: Locale }) {
               </li>
             ))}
           </ul>
+          <p className="border-t border-white/20 pt-3 text-white/75">
+            {hero.business.question}{" "}
+            <Link
+              href={getLocalizedHref("business", locale)}
+              className="rounded-sm font-medium text-white underline underline-offset-4 outline-none focus-visible:ring-3 focus-visible:ring-white/60"
+            >
+              {hero.business.link}
+              <ArrowRight className="ml-1.5 inline size-4" aria-hidden />
+            </Link>
+          </p>
         </nav>
 
         <div aria-hidden className="self-center lg:col-start-2 lg:row-start-1">

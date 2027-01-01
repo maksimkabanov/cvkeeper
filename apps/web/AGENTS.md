@@ -22,9 +22,9 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - The home page sells one system: experience, vacancies, versions and letters in one place, so the twentieth vacancy does not start
   from zero. It never compares itself with an AI chat, LinkedIn or another product by name: what the system does is described so
   that the reader sees the difference. No numbers, clients or hours saved that we cannot show.
-- Its first screen has the idea, a picture of it (`VacancyList`: vacancies, each with its papers) and three ways for the three
-  reasons people come with: a job search (`#job`), resumes for clients (`/business`), just a resume (`#simple`). Who needs only
-  a resume must not have to read about vacancies. At 1366x650 all of it is on screen without scrolling, at 375x660 the first
+- Its first screen has the idea, a picture of it (`VacancyList`: vacancies, each with its papers) and two ways for the two
+  reasons people come with: a job search (`#job`), just a resume (`#simple`). Who needs only a resume must not have to read about
+  vacancies. Companies get one line there with a link to `/business`, and nothing else on the page: do not mix the two audiences. At 1366x650 all of it is on screen without scrolling, at 375x660 the first
   two ways are.
 - `Story` is one vacancy by the clock, from its text to the call. Its times are an example: keep them true to the product (AI takes
   10–20 seconds). `OnePlace` says what stays for the next vacancy, with `LiveExample`: one resume that changes with the job the
@@ -56,8 +56,11 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
   slogans; the home page has the short version. Its sections have addresses (`/about#ats`): the ids are the same in every
   language and must not change, as others link to them. Name what is only planned as planned, and no numbers we lack.
   Its limits must match `apps/api/src/entitlements/plans.ts`.
-- `/business` is for a company that offers its people to clients, and is told as the home page is: one request of a client from the
-  letter to the link (`Timeline`), then what stays ready for the next one, an easy start, the prices and the form. The prices stand in
+- `/business` is for an outsourcing company that prepares resumes of its team for a contract bid, and for nobody else (no recruiters). It
+  is told as the home page is: one bid from the requirements to the PDFs (`Timeline`), then what stays ready for the next one, an easy
+  start, the prices and the form. A link for the client is one way to send the resumes, never the promise of the page. Say "we
+  prepare" only next to what a manager does: the product suggests, people of the company decide. Several resumes download as one
+  file only with names: do not promise it for those without. Who lacks something is asked to write to us. The prices stand in
   plain sight, also on the first screen. A link of an offer keeps the resumes as they were when they were added: never say that it
   updates itself, as the link of a person does. Companies join by request, so its one action is the form
   (`components/business/request-form.tsx`, `POST /api/auth/business-requests`), and the page says what is missing too. Prices
