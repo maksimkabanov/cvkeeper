@@ -294,42 +294,20 @@ describe('profiles employees offer (e2e)', () => {
     await ada.send('delete', path).expect(204);
   });
 
-  it('stay as they are while a manager reviews them', async () => {
+  it('are decided on only as the manager has seen them', async () => {
     const { ada, owner, path, version, offer, decide } = await newTeam();
-    const review = `${path}/review`;
-    await owner.send('put', review, await version()).expect(409);
     await offer();
     const seen = await version();
-    await ada.send('put', review, seen).expect(403);
-    await owner.send('put', review, seen).expect(200);
+    await ada.send('patch', path, { title: 'Later', ...seen }).expect(200);
 
-    const { body } = await ada.send('get', path).expect(200);
-    expect((body as DraftDto).reviewedUntil).toEqual(expect.any(String));
-    for (const answer of [
-      await ada.send('patch', path, { title: 'Later', ...seen }),
-      await ada.send('post', `${path}/withdraw`, seen),
-      await ada.send('delete', path),
-    ]) {
-      expect(answer.status).toBe(409);
-      expect(answer.body).toMatchObject({ code: 'UNDER_REVIEW' });
-    }
+    expect((await decide(owner, 'ACCEPTED', seen)).status).toBe(409);
+    expect((await decide(owner, 'REJECTED', seen)).status).toBe(409);
+    expect(await owner.drafts()).toEqual(['Later']);
 
-    await owner.send('delete', review).expect(204);
-    // Nor does one that ran out by itself come back with the answer
-    await prisma.profileDraft.updateMany({
-      where: { id: path.split('/').at(-1) },
-      data: { reviewedUntil: new Date(Date.now() - 1) },
-    });
-    const { body: saved } = await ada
-      .send('patch', path, { title: 'Later', ...seen })
-      .expect(200);
-    expect((saved as DraftDto).reviewedUntil).toBeNull();
-
-    await owner.send('put', review, await version()).expect(200);
-    expect((await decide(owner, 'REJECTED')).status).toBe(200);
-    await ada
-      .send('patch', path, { title: 'Last', ...(await version()) })
-      .expect(200);
+    const latest = await version();
+    await ada.send('post', `${path}/withdraw`, latest).expect(200);
+    expect((await decide(owner, 'ACCEPTED', latest)).status).toBe(409);
+    expect(await ada.drafts()).toEqual(['Later']);
   });
 
   it('name the shared profile they started from, and no other', async () => {

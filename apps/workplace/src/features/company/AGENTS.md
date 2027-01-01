@@ -10,9 +10,8 @@ The rest of the app, also what everybody sees of companies, is in `apps/workplac
 - What an employee tailors is saved only as an offered profile, and nothing offers them a plan (`mayEdit`).
 - A manager decides on the review page (`profiles/:id/review`) about the two versions on the screen: after a 409 show the
   latest ones, never resend. What accepting would undo of the company's later changes is marked (`undoes` of `revision-diff.ts`).
-- While such a page (also `profiles/offered/:id/review`) is open, `useReviewHold` keeps the employee from changing
-  what is on it. The changes and the resume with the changes marked are made of the same `comparedResume`, as the
-  marks count its entries.
+- On such a page (also `profiles/offered/:id/review`) the changes and the resume with the changes marked are made of the
+  same `comparedResume`, as the marks count its entries.
 - The bell (`notification-bell.tsx`) is only for accounts of a company. A new kind of notification needs a text in
   `company.bell.types` and an address in `targetOf`.
 - A decision about a proposed level of a skill (`features/company/skill-levels`) sends the proposal that is on the

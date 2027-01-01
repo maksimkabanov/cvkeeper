@@ -110,7 +110,6 @@ describe("a save in the editor", () => {
           owns: true,
           manages: false,
           lookToSave: () => (newLook ? { templateId: "modern", settings: {} } : undefined) as never,
-          onUnderReview: async () => {},
         }),
       { wrapper: ({ children }) => around(children) },
     );

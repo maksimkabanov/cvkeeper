@@ -90,15 +90,6 @@ export class DraftSummaryDto {
   @ApiProperty({ type: 'string', format: 'date-time' })
   updatedAt: Date;
 
-  @ApiProperty({
-    type: 'string',
-    format: 'date-time',
-    nullable: true,
-    description:
-      'While a manager reviews it: the employee cannot change it, at most until then',
-  })
-  reviewedUntil: Date | null;
-
   @ApiProperty({ type: () => DraftEmployeeDto })
   employee: DraftEmployeeDto;
 }
@@ -140,7 +131,6 @@ const DRAFT_CONFLICTS = [
   'VERSION_CHANGED',
   'NOT_PENDING',
   'TOO_MANY_DRAFTS',
-  'UNDER_REVIEW',
 ] as const;
 
 export class DraftConflictDto {
