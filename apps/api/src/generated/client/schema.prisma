@@ -954,6 +954,8 @@ enum PlanRequestSource {
   PARSES
   /// The limit of PDFs was reached.
   PRINTS
+  /// The limit of tailored resumes and letters was reached.
+  AI_ACTIONS
   /// Opened from the account page.
   ACCOUNT
   /// The limit of employees of a company was reached.
