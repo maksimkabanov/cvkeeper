@@ -1,8 +1,8 @@
 {
   "linkPreview": {
-    "title": "cvkeeper: creador de currículums gratis, con una versión para cada oferta",
-    "description": "Sube un currículum antiguo o escribe tu experiencia, haz una copia para cada oferta, cambia lo importante y descarga un PDF. Gratis.",
-    "imageAlt": "Dos páginas de currículum hechas con cvkeeper"
+    "title": "cvkeeper: creador de currículums gratis, una versión para cada oferta",
+    "description": "Pega una oferta y obtén tu currículum adaptado a ella, con una carta de presentación. Tu experiencia, las ofertas y las versiones quedan en un solo lugar. O haz solo un currículum y descarga el PDF. Gratis.",
+    "imageAlt": "Una lista de ofertas, cada una con su versión del currículum y una carta"
   },
   "common": {
     "delete": "eliminar",

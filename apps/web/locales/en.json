@@ -3,8 +3,8 @@
     "siteName": "cvkeeper",
     "tagline": "One career. A resume for every job.",
     "home": {
-      "title": "cvkeeper: a free resume builder with a version for every job",
-      "description": "Upload an old resume or type in your experience, make a copy for each job, change what matters and download a PDF. Free."
+      "title": "cvkeeper: a free resume builder, a version for every vacancy",
+      "description": "Paste a vacancy and get your resume fitted to it, with a cover letter. Your experience, vacancies and versions stay in one place. Or just make a resume and download a PDF. Free."
     },
     "tailoring": {
       "title": "How to tailor a resume to a vacancy, with an example",
@@ -30,7 +30,7 @@
       "title": "Features and answers",
       "description": "Everything cvkeeper can do, with a search: tailoring to a vacancy, import of PDF and Word files, versions, links, templates, limits, your data and companies."
     },
-    "socialAlt": "One resume and the version of it for a frontend job, with the changes highlighted"
+    "socialAlt": "A list of vacancies, each with its own version of the resume and a letter"
   },
   "notFound": {
     "title": "This page does not exist",
@@ -120,82 +120,174 @@
   },
   "home": {
     "hero": {
-      "title": "One resume.",
-      "titleAccent": "A version for every job.",
-      "subtitle": "A free resume builder. All your experience in one place, and a copy of it for every job.",
-      "imageAlt": "The same resume in the {template} template",
-      "example": {
-        "label": "Which job is this version for?",
-        "asks": "The vacancy asks for",
-        "person": "Alex Morgan",
-        "skillsTitle": "Skills",
-        "experienceTitle": "Experience",
-        "place": "Northwind Studio, 2019 – present",
-        "note": "Same person, same facts. Each version puts the ones this job needs first.",
-        "jobs": [
-          {
-            "name": "Frontend",
-            "title": "Frontend developer",
-            "asks": ["fast pages", "accessibility"]
-          },
-          {
-            "name": "Backend",
-            "title": "Backend developer",
-            "asks": ["APIs", "large databases"]
-          },
-          {
-            "name": "Team lead",
-            "title": "Team lead",
-            "asks": ["mentoring", "independent releases"]
-          }
-        ],
-        "skills": [
-          "React",
-          "Accessibility",
-          "Node.js",
-          "PostgreSQL",
-          "Mentoring",
-          "Planning"
-        ],
-        "facts": [
-          "Cut page load from 3.4 to 1.2 s",
-          "Made the app usable with a screen reader",
-          "Built the API behind three mobile apps",
-          "Moved 40 million rows to PostgreSQL without downtime",
-          "Mentored five developers",
-          "Split releases so that four teams ship on their own"
-        ]
+      "title": "All your experience in one place.",
+      "titleAccent": "A finished resume for every vacancy.",
+      "subtitle": "Paste a vacancy and get your resume fitted to it, with a cover letter. Vacancies and versions stay here, so the next one does not start from zero.",
+      "button": "Create a resume for free",
+      "ways": "What do you need?",
+      "job": {
+        "title": "I am looking for a job",
+        "text": "A version and a letter for every vacancy"
       },
-      "list": "What you can do here",
-      "business": "For companies: resumes without names, in one style"
-    },
-    "functions": {
-      "tailor": {
-        "note": "AI suggests edits, you choose",
-        "text": "Paste its text. AI shows what to bring forward and where in your resume it comes from. You accept or reject each edit."
+      "clients": {
+        "title": "We send resumes to clients",
+        "text": "No names, one style, one link"
       },
-      "pdf-import": {
-        "note": "Or from LinkedIn, in 10–20 seconds",
-        "text": "Upload a PDF or Word file, and AI fills in the fields: you only check them. A LinkedIn profile saved as a PDF works too."
-      },
-      "versions": {
-        "note": "The original stays as it was",
-        "text": "Copy the main resume and put first what this job needs. In the app each version is called a profile."
-      },
-      "share": {
-        "note": "A correction shows at once",
-        "text": "Fix it and save. Whoever opens the link sees the new version and can download a PDF."
-      },
-      "find-and-replace": {
-        "note": "You see each change before it is saved",
-        "text": "No. Replace it everywhere at once, or only in the versions you tick."
-      },
-      "templates": {
-        "note": "Five templates, your colour and photo",
-        "text": "No. Pick another template, and the pages are laid out for you."
+      "simple": {
+        "title": "I just need a resume",
+        "text": "From an old file or from scratch"
       }
     },
-    "more": "Read more",
+    "vacancies": {
+      "title": "Vacancies",
+      "resume": "Resume",
+      "letter": "Letter",
+      "rows": [
+        {
+          "title": "Frontend developer",
+          "company": "Lumen Health",
+          "date": "Today"
+        },
+        {
+          "title": "Senior frontend engineer",
+          "company": "Northwind Analytics",
+          "date": "Yesterday"
+        },
+        {
+          "title": "Team lead",
+          "company": "Harbor Logistics",
+          "date": "12 December"
+        },
+        {
+          "title": "Full-stack developer",
+          "company": "Meridian Bank",
+          "date": "28 November"
+        }
+      ]
+    },
+    "story": {
+      "title": "One vacancy, from its text to the call",
+      "steps": [
+        {
+          "time": "Monday, 19:00",
+          "title": "You paste the vacancy",
+          "text": "Copy the whole page: what matters is found by itself. There is nothing to tell about yourself, your experience is already here."
+        },
+        {
+          "time": "19:01",
+          "title": "You look through the edits",
+          "text": "Each one shows what the vacancy asks for and where in your experience it comes from. What you lack becomes a question, not an invention."
+        },
+        {
+          "time": "19:10",
+          "title": "Everything is ready to send",
+          "text": "The resume as a PDF or a link, and a letter in the language of the vacancy. Your main resume stays as it was."
+        },
+        {
+          "time": "A month later",
+          "title": "They call you",
+          "text": "The page of the vacancy is gone by now. Here you open its text and the very resume you sent, and you know what the talk is about."
+        }
+      ],
+      "paste": {
+        "label": "Text of the vacancy",
+        "parts": [
+          "We are looking for a frontend developer to make our patient portal ",
+          "faster",
+          ". You care about ",
+          "accessibility",
+          ", know React and can explain your decisions to a designer and a doctor."
+        ],
+        "button": "Suggest edits"
+      },
+      "ready": {
+        "resume": "Resume for Lumen Health",
+        "pdf": "PDF",
+        "link": "Link",
+        "letter": "Letter to Lumen Health",
+        "letterText": "Hello! Your portal has to open fast on an old phone in a waiting room. In my last project I cut the page load from 3.4 to 1.2 s and made the app usable with a screen reader."
+      },
+      "call": {
+        "gone": "This page no longer exists",
+        "site": "The site with the vacancy",
+        "here": "In cvkeeper",
+        "text": "Text of the vacancy",
+        "sent": "Resume for Lumen Health"
+      }
+    },
+    "place": {
+      "title": "The twentieth vacancy is easier than the first",
+      "text": "Whatever you did for one vacancy stays and works for the next.",
+      "items": [
+        {
+          "title": "Experience is entered once",
+          "text": "Everything you have done, even what no resume has room for. A new version takes from it what it needs."
+        },
+        {
+          "title": "Nothing gets lost",
+          "text": "What you added for one employer is there for another, and every vacancy shows what was made for it."
+        },
+        {
+          "title": "One correction for all versions",
+          "text": "A word is replaced in all the resumes you choose at once. Whoever has your link sees the new text."
+        },
+        {
+          "title": "Nothing to set up",
+          "text": "No instructions to write, no pages to lay out, no files called “final_2”."
+        }
+      ]
+    },
+    "example": {
+      "label": "Which job is this version for?",
+      "asks": "The vacancy asks for",
+      "person": "Alex Morgan",
+      "skillsTitle": "Skills",
+      "experienceTitle": "Experience",
+      "place": "Northwind Studio, 2019 – present",
+      "note": "Same person, same facts. Each version puts the ones this job needs first.",
+      "jobs": [
+        {
+          "name": "Frontend",
+          "title": "Frontend developer",
+          "asks": [
+            "fast pages",
+            "accessibility"
+          ]
+        },
+        {
+          "name": "Backend",
+          "title": "Backend developer",
+          "asks": [
+            "APIs",
+            "large databases"
+          ]
+        },
+        {
+          "name": "Team lead",
+          "title": "Team lead",
+          "asks": [
+            "mentoring",
+            "independent releases"
+          ]
+        }
+      ],
+      "skills": [
+        "React",
+        "Accessibility",
+        "Node.js",
+        "PostgreSQL",
+        "Mentoring",
+        "Planning"
+      ],
+      "facts": [
+        "Cut page load from 3.4 to 1.2 s",
+        "Made the app usable with a screen reader",
+        "Built the API behind three mobile apps",
+        "Moved 40 million rows to PostgreSQL without downtime",
+        "Mentored five developers",
+        "Split releases so that four teams ship on their own"
+      ]
+    },
     "tailoring": {
       "mock": {
         "asksFor": "The vacancy asks for: faster web pages",
@@ -207,6 +299,13 @@
         "reject": "Reject"
       }
     },
+    "simple": {
+      "title": "You just need a resume",
+      "text": "Upload the old one as a PDF or Word file, and AI fills in the fields in 10–20 seconds. A LinkedIn profile saved as a PDF works too. Nothing to upload? The app takes you through the sections one at a time.",
+      "lookTitle": "Pick a look and download a PDF",
+      "look": "Five templates, your colour and photo. The pages lay themselves out, so nothing shifts when you change the text.",
+      "templates": "See all templates"
+    },
     "pdf": {
       "file": "Resume_final_2.pdf",
       "mock": {
@@ -217,62 +316,34 @@
         "periodValue": "Apr 2021 – present"
       }
     },
-    "share": {
-      "name": "Resume for Northwind",
-      "sent": "Sent on Monday",
-      "before": "Led a team of 3",
-      "after": "Led a team of 5",
-      "saved": "Saved. The same link shows the new version"
-    },
-    "replace": {
-      "find": "Find",
-      "replacement": "Replace with",
-      "rows": [
-        {
-          "who": "For Northwind Analytics",
-          "before": "Moved 12 services to",
-          "after": ""
-        },
-        {
-          "who": "For Lumen Health",
-          "before": "Set up",
-          "after": "for the test stands"
-        },
-        {
-          "who": "Main resume",
-          "before": "Moved 12 services to",
-          "after": ""
-        }
-      ],
-      "button": "Replace: 2"
-    },
     "business": {
-      "title": "Do you send resumes of your people to clients?",
-      "text": "cvkeeper turns them into resumes without names, all in one style with your logo. Then you can fit copies to a request and send them by one link.",
-      "link": "See what it does for companies"
+      "title": "A client asks for your people? Answer with one link",
+      "text": "Find who fits, tailor their resumes to the request, hide the names and send everyone in your style. The planned price is from €29 a month for the whole company, not for each person.",
+      "link": "See how it works for companies"
     },
-    "data": {
-      "title": "Free, and your data stays yours",
-      "items": [
+    "price": {
+      "title": "Free. And a month with AI when you apply a lot",
+      "plans": [
         {
-          "title": "Free, no card needed",
-          "text": "5 versions, and in 30 days 20 PDFs, 3 imported files and 3 tailored resumes or cover letters."
+          "name": "Free",
+          "price": "No card needed",
+          "text": "5 versions and 5 links. In 30 days 20 PDFs, 3 imported files and 3 tailored resumes or letters."
         },
         {
-          "title": "Take it or delete it",
-          "text": "Download your resumes as PDF and all your data as one file. One button deletes the account with everything in it."
-        },
-        {
-          "title": "Not for sale",
-          "text": "We do not sell resumes or show them to recruiters."
+          "name": "Plus with AI",
+          "price": "A month for free if you ask",
+          "text": "100 tailored resumes or letters and 50 versions. Sign up and ask for it in your account: we turn it on by hand. It is planned to cost €11.99 a month later."
         }
       ],
-      "link": "Read the privacy policy"
+      "data": "Your resumes are not for sale, and we do not show them to recruiters. Take all your data as one file or delete the account with one button.",
+      "link": "Privacy policy"
     },
     "faq": {
       "title": "Common questions",
       "more": "All features and answers"
-    }
+    },
+    "imageAlt": "The same resume in the {template} template",
+    "more": "Read more"
   },
   "tailoring": {
     "title": "How to tailor a resume to a vacancy",
@@ -418,7 +489,11 @@
     "style": {
       "before": "As your people wrote them",
       "after": "As your client gets them",
-      "names": ["Alex Morgan", "Dana Reyes", "Sam Lee"],
+      "names": [
+        "Alex Morgan",
+        "Dana Reyes",
+        "Sam Lee"
+      ],
       "people": [
         {
           "code": "DEV-14",
@@ -446,7 +521,10 @@
       "copies": {
         "project": "Payment service",
         "original": "Originals",
-        "items": ["Alex Morgan, Go developer", "Dana Reyes, backend"],
+        "items": [
+          "Alex Morgan, Go developer",
+          "Dana Reyes, backend"
+        ],
         "mark": "copy"
       },
       "ai": {
@@ -762,7 +840,11 @@
       },
       "comparison": {
         "person": "Employee",
-        "skills": ["Go", "Kubernetes", "PostgreSQL"],
+        "skills": [
+          "Go",
+          "Kubernetes",
+          "PostgreSQL"
+        ],
         "people": [
           {
             "name": "Dana Reyes",
