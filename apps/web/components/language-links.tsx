@@ -10,6 +10,9 @@ const LANGUAGE_NAMES: Record<Locale, string> = {
   ru: "Русский",
 };
 
+/** The page of a link has no address in a language: from there the choice leads to the home page. */
+const LINK = /^\/[ro](\/|$)/;
+
 type Props = {
   current: Locale;
   className?: string;
@@ -24,7 +27,8 @@ export function LanguageLinks({
   linkClassName,
   onChoose,
 }: Props) {
-  const pathname = usePathname();
+  const address = usePathname();
+  const pathname = LINK.test(address) ? "/" : address;
 
   return (
     <ul className={className}>

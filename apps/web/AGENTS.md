@@ -76,10 +76,18 @@ This version has breaking changes — APIs, conventions, and file structure may 
   sharing picture and `OG_LOCALES` in `lib/site.ts`, the pattern in `next.config.mjs`, and the texts that list the
   languages (`templates`, `about`, `content/features`).
 
+## Missing pages
+
+- Every unknown address shows our 404 page: `[...rest]` under a language, `proxy.ts` without one, and `MISSING_FILE` of
+  `next.config.mjs` for an address with a dot. A new route at the root whose address has a dot and a parameter (as
+  `/social/[picture]`) must be left out of `MISSING_FILE`, or it answers 404.
+
 ## Pages behind a link
 
 - `/r/<code>` (a resume) and `/o/<code>` (an offer) are one page each for all links: `proxy.ts` rewrites the address
   and forbids indexing. Their common parts are in `components/shared-page.tsx`.
+- A closed or unknown link looks as any missing page of the site, with its header and footer (`MissingPage`), but keeps a text
+  of its own. The header there links to the home page in the other languages: a link has no address in a language.
 - The code is the key to the page: never in a query, a log or a `Referer`. The link preview of an offer tells nothing of it.
 - What a stranger wrote is shown as text, and a resume only in the sandboxed `DocumentFrame`.
 

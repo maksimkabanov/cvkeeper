@@ -4,6 +4,7 @@ import { PageLoader } from "./components/page-loader";
 import { EditorRoutes, KnownRole } from "./features/company/company-gate";
 import { INVITATION_ROUTE } from "./features/plans/model/invitation";
 import { loadPage } from "./features/lazy-pages/load-page";
+import { NotFoundPage } from "./pages/not-found";
 
 // Each page is a file of its own, so that the sign-in form does not wait for the editor
 const ProfilesPage = lazy(() =>
@@ -152,11 +153,15 @@ export function WorkplaceRoutes({ isAdmin, shell }: { isAdmin: boolean; shell: R
           <Route path={INVITATION_ROUTE} element={<InvitationPage />} />
           {/* The app starts with the profiles */}
           <Route index element={<Navigate to="/profiles" replace />} />
-          {!isAdmin && <Route path="*" element={<Navigate to="/profiles" replace />} />}
+          {/* Pages the app had until December 2026 */}
+          {["resumes/*", "templates"].map((path) => (
+            <Route key={path} path={path} element={<Navigate to="/profiles" replace />} />
+          ))}
+          {!isAdmin && <Route path="*" element={<NotFoundPage />} />}
         </Route>
-        {/* Unknown paths lead to the profiles too. For an admin the chunk decides, so that no address of its pages is
+        {/* For an admin the chunk tells its pages from unknown addresses, so that no address of its pages is
             named here, in what everyone downloads */}
-        {isAdmin && <Route path="*" element={<AdminRoutes />} />}
+        {isAdmin && <Route path="*" element={<AdminRoutes shell={shell} />} />}
       </Routes>
     </Suspense>
   );

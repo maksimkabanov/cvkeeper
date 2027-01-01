@@ -1,3 +1,11 @@
+/**
+ * An address with a dot that is no file of ours, such as `/old.html`. `proxy.ts` lets it through as a file, and the page
+ * `[locale]` would take its first part for a language: it goes to the page of a missing address instead. Files are
+ * looked up before, but for the pictures under `/social`, whose route takes a parameter.
+ */
+const MISSING_FILE =
+  "/:path((?!(?:_next|api|social|workplace|en|es|ru)/).*\\..*)";
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   // The tags of a link preview come in the head to everyone: the list of Next.js does not know every messenger, and the
@@ -78,6 +86,13 @@ const nextConfig = {
         source: "/:locale/workplace/:path*",
         destination: "http://localhost:3003/workplace/:path*",
       },
+
+      ...["es", "ru"].map((locale) => ({
+        source: MISSING_FILE,
+        has: [{ type: "header", key: "accept-language", value: `${locale}.*` }],
+        destination: `/${locale}/:path`,
+      })),
+      { source: MISSING_FILE, destination: "/en/:path" },
     ];
   },
 };

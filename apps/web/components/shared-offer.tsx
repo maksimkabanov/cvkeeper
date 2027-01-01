@@ -27,8 +27,10 @@ import {
   type DownloadTexts,
   Message,
   type MessageTexts,
+  MissingPage,
   type Problem,
   problemOf,
+  type SharedFrame,
   useDownloads,
   useReturn,
   type Waiting,
@@ -83,12 +85,14 @@ type Downloads = ReturnType<typeof useDownloads>;
 /** The page of an offer for the client of a company, and the resumes in it. */
 export function SharedOffer({
   logo,
+  frame,
   texts,
   locale,
   signIn,
   home,
 }: {
   logo: ReactNode;
+  frame: SharedFrame;
   texts: Texts;
   locale: Locale;
   signIn: string;
@@ -135,6 +139,10 @@ export function SharedOffer({
     window.scrollTo({ top: open ? 0 : scrolled.current, behavior: "instant" });
   }, [open]);
 
+  if (state === "missing") {
+    return <MissingPage frame={frame} texts={texts} home={home} />;
+  }
+
   return (
     <>
       <header className="border-b border-border/70">
@@ -173,6 +181,7 @@ export function SharedOffer({
           />
         )}
       </main>
+      {frame.footer}
     </>
   );
 }

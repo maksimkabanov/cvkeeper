@@ -1,6 +1,12 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import {
+  type ReactNode,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import Link from "next/link";
 import axios from "axios";
 import {
@@ -9,6 +15,7 @@ import {
 } from "@repo/api-client/refresh-on-unauthorized";
 import type { WaitNotice } from "@repo/api-client/wait-notice";
 import { buttonClass } from "./button-link";
+import { NotFoundSheet } from "./not-found-sheet";
 
 /** Height of one A4 page at 96 dpi: the frame's size until the page says its own. */
 const PAGE_HEIGHT = 1123;
@@ -175,6 +182,36 @@ export function downloadStatus(
   return making && notice !== undefined
     ? `${texts.busy} ${timeLeft(waitTexts, notice)}`
     : undefined;
+}
+
+/** The parts of the page around what is behind the link, rendered ahead by the server. */
+export type SharedFrame = {
+  /** Under what the link shows. */
+  footer: ReactNode;
+  /** The header and the footer of the site, for a link that shows nothing. */
+  siteHeader: ReactNode;
+  siteFooter: ReactNode;
+};
+
+/** The whole page of a link that is closed or never was: as any other missing page of the site, with texts of its own. */
+export function MissingPage({
+  frame,
+  texts,
+  home,
+}: {
+  frame: SharedFrame;
+  texts: MessageTexts;
+  home: string;
+}) {
+  return (
+    <>
+      {frame.siteHeader}
+      <main className="flex-1">
+        <NotFoundSheet {...texts.missing} button={texts.home} home={home} />
+      </main>
+      {frame.siteFooter}
+    </>
+  );
 }
 
 /** What is shown instead of what is behind the link. */
