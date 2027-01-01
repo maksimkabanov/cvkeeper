@@ -214,6 +214,8 @@ holds only what is easy to break without noticing; how a feature works is in the
   and skills come from a resume the person chooses. A job left out that makes a gap in the dates is always named (`gapsOf`).
 - After making such a resume the page names it to its vacancy (`addProfile`): by this the api knows that its first edits
   are paid for (`coveredVacancyId`), and the form of the edits then asks for no limit.
+- What a person adds under "I have this" to a job or a project goes into the history after the resume is saved (`keepAnswers`),
+  only when there is one. After a 409 it is added to the newer version, never saved over it.
 
 ## Tailoring to a vacancy
 
