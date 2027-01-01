@@ -10,7 +10,6 @@ import { configureApp } from '../configure-app';
 import { PrismaService } from '../prisma.service';
 import { PAGES_PER_MINUTE } from './pages-per-minute';
 import { PAGES_AT_ONCE } from './page-queue';
-import { PageTickets, type Ticket } from './page-tickets';
 import { SharedPrintQueue } from './shared-print-queue';
 
 /**
@@ -43,54 +42,6 @@ const CONTENT = {
   work: [{ name: 'Acme' }],
   references: [{ name: 'John' }],
 };
-
-/** The table of tickets; its SQL is tested in test/page-queue.e2e-spec.ts. */
-class TicketsInMemory implements Pick<PageTickets, keyof PageTickets> {
-  private readonly line = new Map<string, { page: string; made: boolean }>();
-
-  enter({ id, page }: Ticket) {
-    const place = this.line.get(id);
-    this.line.set(id, { page, made: place?.made ?? false });
-    return Promise.resolve(place ? ('known' as const) : ('new' as const));
-  }
-
-  claim(ids: string[], atOnce: number) {
-    const made = [...this.line.values()].filter((place) => place.made);
-    const next = [...this.line].find(
-      ([id, place]) =>
-        ids.includes(id) &&
-        !place.made &&
-        !made.some(({ page }) => page === place.page),
-    );
-    if (!next || made.length >= atOnce) return Promise.resolve(undefined);
-    next[1].made = true;
-    return Promise.resolve(next[0]);
-  }
-
-  missing(ids: string[]) {
-    return Promise.resolve(ids.filter((id) => !this.line.has(id)));
-  }
-
-  leave(id: string, _request: string, keptMs: number) {
-    if (keptMs === 0) this.line.delete(id);
-    return Promise.resolve();
-  }
-
-  giveBack(id: string) {
-    const place = this.line.get(id);
-    if (place) place.made = false;
-    return Promise.resolve();
-  }
-
-  remove(id: string) {
-    this.line.delete(id);
-    return Promise.resolve();
-  }
-
-  pagesAhead(id: string) {
-    return Promise.resolve([...this.line.keys()].indexOf(id));
-  }
-}
 
 describe('/api/shared-resumes/:code', () => {
   let app: INestApplication<App>;
@@ -171,8 +122,6 @@ describe('/api/shared-resumes/:code', () => {
       })
       .overrideProvider(SharedPrintQueue)
       .useValue({ find, pdf })
-      .overrideProvider(PageTickets)
-      .useValue(new TicketsInMemory())
       .compile();
     app = moduleRef.createNestApplication<NestExpressApplication>();
     configureApp(app as unknown as NestExpressApplication);
@@ -455,6 +404,24 @@ describe('/api/shared-resumes/:code', () => {
     await Promise.all(first);
     expect(renderer).toHaveBeenCalledTimes(PAGES_AT_ONCE);
   });
+
+  it('does not tell a reader to wait for a link that was closed meanwhile', async () => {
+    const { finish, load } = holdRenderer();
+    const first = codesOf(PAGES_AT_ONCE).map((code) =>
+      read(code).then(({ status }) => status),
+    );
+    await until(() => load.now === PAGES_AT_ONCE);
+    findUnique.mockClear();
+    const waiting = read(OPEN).then(({ status }) => status);
+    await until(() => findUnique.mock.calls.length > 0);
+
+    closed = true;
+    // No turn is free yet
+    expect(await waiting).toBe(404);
+    closed = false;
+    finish();
+    await Promise.all(first);
+  }, 10_000);
 
   describe('the preview of a link', () => {
     const preview = (code: string, token?: string) =>

@@ -11,7 +11,7 @@ export type OpenResume = {
   ownerId: string;
   /** Names the resume and its version: pages and PDFs are kept by it. */
   page: string;
-  /** The row its tickets and prints are deleted with. */
+  /** The row its prints are deleted with. */
   of: { linkId: string } | { offerPersonId: string };
   /**
    * Refuses (`LinkChanged`) when it is closed or has another version by now, and
