@@ -1622,12 +1622,8 @@
       "view": "Qué mostrar",
       "changes": "Qué ha cambiado",
       "whole": "Currículum completo",
-      "held": "Mientras esta página esté abierta, el empleado no puede modificarlo.",
       "unseen": "No visibles en la página: {count}. Consulta la lista de cambios.",
-      "comparedWith": "Comparado con «{title}», del que partió el empleado.",
-      "title": "La empresa lo está revisando ahora",
-      "text": "No puedes modificarlo hasta que decidan o cierren la página. No hace falta recargar esta página.",
-      "unsent": "Tus últimos cambios no se han enviado. Siguen en esta pantalla."
+      "comparedWith": "Comparado con «{title}», del que partió el empleado."
     },
     "employeeTailoring": {
       "title": "Adaptación para empleados",
