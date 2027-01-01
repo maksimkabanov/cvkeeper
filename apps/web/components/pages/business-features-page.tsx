@@ -4,6 +4,7 @@ import { getLocalizedHref } from "@repo/ui/lib/utils";
 import { resources } from "../../lib/i18n";
 import { breadcrumbJsonLd } from "../../lib/structured-data";
 import { Article, type ArticleSection } from "../article";
+import { ComparisonMock } from "../business/comparison-mock";
 import { CopiesMock } from "../business/copies-mock";
 import { NamesMock } from "../business/names-mock";
 import { OfferMock } from "../business/offer-mock";
@@ -34,6 +35,7 @@ export function BusinessFeaturesPage({ locale }: { locale: Locale }) {
     copies: <CopiesMock texts={versions.copies} />,
     ai: <SuggestedEdit texts={versions.ai.mock} />,
     "find-and-replace": <ReplaceMock texts={versions.replace} />,
+    comparison: <ComparisonMock texts={features.comparison} />,
     offers: (
       <div className="rounded-3xl bg-pine p-5 sm:p-8">
         <OfferMock texts={offer} />
