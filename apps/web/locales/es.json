@@ -690,6 +690,19 @@
           ]
         },
         {
+          "id": "comparison",
+          "title": "Compara a las personas en una tabla",
+          "text": [
+            "Tres personas encajan con la petición. ¿Quién conoce mejor Go y quién lo usó por última vez? Pon hasta 50 personas lado a lado, con sus tecnologías en columnas."
+          ],
+          "points": [
+            "De cada tecnología ves el nivel, y los años y el último uso calculados a partir de todos los currículums de la persona",
+            "Los empleados proponen sus niveles y un gestor los aprueba. Si nadie ha indicado un nivel, la tabla lo dice y no lo muestra como bajo",
+            "Elige tú las tecnologías, hasta 20. Al principio son las más comunes entre las personas elegidas",
+            "Descarga la tabla como archivo de Excel"
+          ]
+        },
+        {
           "id": "offers",
           "title": "Un solo enlace para el cliente",
           "text": [
@@ -711,7 +724,7 @@
             "El gestor ve qué es nuevo, qué ha cambiado y qué se ha quitado: en una lista o marcado en el currículum entero",
             "Acepta todo o conserva la versión de la empresa. El empleado recibe un aviso",
             "Si aceptar deshace algo que la empresa cambió entretanto, esos lugares están marcados",
-            "Mientras un gestor revisa, el empleado no puede cambiar el texto",
+            "Si el empleado cambia el texto mientras un gestor lo revisa, el gestor ve la última versión antes de decidir",
             "El empleado también puede ofrecer un currículum nuevo entero, que se acepta o se devuelve con un comentario"
           ]
         },
@@ -746,6 +759,72 @@
         ],
         "accept": "Aceptar todo",
         "keep": "Conservar la nuestra"
+      },
+      "comparison": {
+        "person": "Empleado",
+        "skills": ["Go", "Kubernetes", "PostgreSQL"],
+        "people": [
+          {
+            "name": "Dana Reyes",
+            "cells": [
+              {
+                "level": 5,
+                "label": "Experto",
+                "time": "6 años · ahora"
+              },
+              {
+                "level": 4,
+                "label": "Avanzado",
+                "time": "4 años · ahora"
+              },
+              {
+                "level": 0,
+                "label": "Nivel sin indicar",
+                "time": "2 años · 2025"
+              }
+            ]
+          },
+          {
+            "name": "Tom Becker",
+            "cells": [
+              {
+                "level": 3,
+                "label": "Intermedio",
+                "time": "3 años · ahora"
+              },
+              {
+                "level": 4,
+                "label": "Avanzado",
+                "time": "5 años · ahora"
+              },
+              {
+                "level": 2,
+                "label": "Básico",
+                "time": "1 año · 2024"
+              }
+            ]
+          },
+          {
+            "name": "Ana Costa",
+            "cells": [
+              {
+                "level": 3,
+                "label": "Intermedio",
+                "time": "2 años · ahora"
+              },
+              {
+                "level": 3,
+                "label": "Intermedio",
+                "time": "3 años · 2026"
+              },
+              {
+                "level": 5,
+                "label": "Experto",
+                "time": "7 años · ahora"
+              }
+            ]
+          }
+        ]
       }
     }
   },
