@@ -3,6 +3,7 @@ import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { pageArgs, toPage } from '../admin/paging';
 import { companyMembershipsOf } from '../../companies/company-accounts';
 import { PlanCode, PlanRequest, Account } from '../../generated/client';
+import { CodeMailService } from '../mail/code-mail.service';
 import { PrismaService } from '../../prisma.service';
 import { findActiveUser, limitsIdOf } from '../users';
 import { PageQueryDto } from '../../pagination/pagination';
@@ -25,6 +26,7 @@ export class PlanRequestsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly plans: AccountPlansService,
+    private readonly mail: CodeMailService,
   ) {}
 
   /** The plans with their prices, and which of them the user waits for. */
@@ -74,14 +76,16 @@ export class PlanRequestsService {
     if (holder && (await this.has(holder, plan))) return this.offers(userId);
     const asked = { source, priceCents: priceOf(plan) };
     // Not an upsert: of two requests at once it fails one on the unique key
-    await this.prisma.planRequest.createMany({
+    const { count: added } = await this.prisma.planRequest.createMany({
       data: [{ userId, plan, ...asked }],
       skipDuplicates: true,
     });
-    await this.prisma.planRequest.updateMany({
+    const { count: reopened } = await this.prisma.planRequest.updateMany({
       where: { userId, plan, closedAt: { not: null } },
       data: { ...asked, createdAt: new Date(), closedAt: null },
     });
+    // Not for a repeated one, which changes nothing
+    if (added + reopened > 0) this.mail.sendAdminNotice('planRequest');
     return this.offers(userId);
   }
 

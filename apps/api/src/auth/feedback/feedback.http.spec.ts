@@ -1,6 +1,8 @@
 import request from 'supertest';
 
 import { cookiesOf, PASSWORD, useAuthApp } from '../../../test/auth/auth-app';
+import { CONTACT_EMAIL } from '../mail/email-layout';
+import { MailVia } from '../mail/mail.service';
 import type { FeedbackPageDto } from './feedback.dto';
 import { FEEDBACK_A_DAY } from './feedback.service';
 
@@ -75,6 +77,31 @@ describe('Feedback', () => {
         fixedAt: null,
       }),
     ]);
+  });
+
+  it('tells us by an email without the text and the person', async () => {
+    const user = await signedIn('told@example.com');
+    const before = auth.mailTo(CONTACT_EMAIL).length;
+    await user.write().expect(204);
+
+    const mails = auth.mailTo(CONTACT_EMAIL).slice(before);
+    expect(mails).toHaveLength(1);
+    expect(mails[0].text).toContain('/workplace/admin/feedback');
+    for (const text of [mails[0].subject, mails[0].text, mails[0].html]) {
+      expect(text).not.toContain(message.text);
+      expect(text).not.toContain('told@example.com');
+    }
+  });
+
+  it('is kept when that email cannot be sent', async () => {
+    const user = await signedIn('unsent@example.com');
+    auth.setFailing(MailVia.OWN, true);
+    try {
+      await user.write().expect(204);
+    } finally {
+      auth.setFailing(MailVia.OWN, false);
+    }
+    expect(fake.feedback.rows).toHaveLength(1);
   });
 
   it('needs only a text of the person', async () => {

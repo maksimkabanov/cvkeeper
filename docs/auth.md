@@ -69,6 +69,8 @@ The rules behind [`src/auth`](../apps/api/src/auth) of `api`, the module of acco
   the team and what it is for. It needs no account, and is guarded by the captcha, a limit by IP address and 100
   requests a day for all. An admin gets an email that names nobody, answers by hand and gives the plan by a link.
   Nothing is sent to the address in the request, as nobody has proved it is theirs. A request is deleted after a year.
+- **Notices to an admin.** New feedback and a new request for a paid plan send such an email too. It says only what waits and
+  links to the admin page, so that what people wrote has no copy in a mailbox.
 
 ## Plans
 

@@ -149,11 +149,16 @@ After a dump is restored, `src/delete-accounts-again.ts` deletes again the accou
 - `business-requests`: the form of the site asks for a plan of a company without an account, as making a company is not open
   to everybody. It is the one public route that stores what a stranger typed: the captcha, the limit by IP address and
   `BUSINESS_REQUESTS_A_DAY` for everyone together keep floods out.
-- The email about a new one goes to us (`CONTACT_EMAIL`) and says nothing of who asked. None goes to the address in the
-  request: nobody has proved it is theirs, and we would mail whomever a stranger names.
+- No email goes to the address in the request: nobody has proved it is theirs, and we would mail whomever a stranger names.
 - The admin answers by email and gives the plan with a link (`PlanInvitationsService`). A request belongs to no account, so
   deleting an account does not reach it: it goes after a year (`BUSINESS_REQUEST_TTL_MS`, in the privacy policy) or by hand.
 - The site repeats the prices and limits of `COMPANY_PLANS`: change them together.
+
+## Notices to us
+
+- A new request of a company, request for a plan or message of feedback sends an email to us (`CONTACT_EMAIL`) with
+  `CodeMailService.sendAdminNotice`. It says only what waits and links to the admin page, never who wrote or what: the privacy
+  policy names no copy of these texts in a mailbox. Whatever else waits for an answer in the admin pages gets one too.
 
 ## Feedback
 

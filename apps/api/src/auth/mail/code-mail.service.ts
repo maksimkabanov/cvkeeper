@@ -7,7 +7,8 @@ import {
 } from '../email-codes/email-code.service';
 import { ServiceLimitReachedException } from '../limit-reached';
 import {
-  businessRequestEmail,
+  type AdminNotice,
+  adminNoticeEmail,
   codeEmail,
   companyInvitationEmail,
   emailChangedEmail,
@@ -136,11 +137,11 @@ export class CodeMailService implements OnApplicationShutdown {
     );
   }
 
-  /** Tells us of a request of a company, see `businessRequestEmail`. */
-  sendBusinessRequestNotice() {
+  /** Tells us that something new waits in the admin pages, see `adminNoticeEmail`. */
+  sendAdminNotice(notice: AdminNotice) {
     void this.sendInBackground(
-      businessRequestEmail(),
-      'business request notice',
+      adminNoticeEmail(notice),
+      `${notice} notice`,
       MailVia.OWN,
     );
   }
