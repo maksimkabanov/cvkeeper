@@ -2,18 +2,7 @@ import type { Locale } from "@repo/i18n";
 import { allFeatures } from "../content/features";
 import { resources } from "./i18n";
 
-/** The features the home page shows, in the order of its list and of the sections under it. */
-const HOME_FUNCTIONS = [
-  "tailor",
-  "pdf-import",
-  "versions",
-  "share",
-  "find-and-replace",
-  "templates",
-] as const;
-export type HomeFunctionId = (typeof HOME_FUNCTIONS)[number];
-
-/** The same for the page for companies. */
+/** The features the page for companies shows, in the order of its list and of the sections under it. */
 const BUSINESS_FUNCTIONS = [
   "company-anonymous",
   "company-style",
@@ -49,9 +38,6 @@ function functionsOf<Id extends string>(
 export type ShownFunction<Id extends string = string> = ReturnType<
   typeof functionsOf<Id>
 >[number];
-
-export const homeFunctions = (locale: Locale) =>
-  functionsOf(locale, HOME_FUNCTIONS, resources[locale].home.functions);
 
 export const businessFunctions = (locale: Locale) =>
   functionsOf(locale, BUSINESS_FUNCTIONS, resources[locale].business.functions);

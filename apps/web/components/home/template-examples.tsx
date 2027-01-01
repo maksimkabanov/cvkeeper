@@ -24,7 +24,7 @@ export function TemplateExamples({ locale }: { locale: Locale }) {
         <li key={template}>
           <ResumeSheet
             image={templateShot(locale, template, color)}
-            alt={home.hero.imageAlt.replace(
+            alt={home.imageAlt.replace(
               "{template}",
               templates.items[template].name,
             )}

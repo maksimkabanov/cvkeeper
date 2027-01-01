@@ -17,27 +17,28 @@ This version has breaking changes — APIs, conventions, and file structure may 
   browser, then the English one, and no shared cache may keep the answer. Its canonical address is the one with the
   locale. On such a page `usePathname()` differs between the build and the browser: what is drawn from it must be the
   same for both (`withLocale`).
-- The first screen of the home page says the idea (one resume, a version for every job) and lists what the product does
-  (`HOME_FUNCTIONS` of `lib/functions.ts`). Every line leads down to its section, in the same order. It must be obvious that more follows:
-  arrows point down, at 1366x650 the title of the first section is on screen without scrolling, at 375x660 the first lines of
-  the list are.
-- A section of the home page has the function as its title ("Tailor a resume to a vacancy"), then in small a question, one or
-  two sentences and a picture. The title and the question come from `content/features`, the rest from `home.functions`. No lists
-  of points and no limits there: details are behind "Read more". Say a thing once.
-- The home page is for someone who looks for a job now and has never heard of the product. A function gets a place there
-  only when it alone is a reason to try the product, instead of a weaker one; the rest goes to `/faq`.
-- `LiveExample` (the section on versions) is one resume that changes with the job the visitor picks
-  (`lib/version-example.ts` and `home.hero.example`: every version takes its facts from the same six).
-- Plain words on the home page: "version", not "profile" (a note there says that the app calls it so), and no "ATS"
+- The home page sells one system: experience, vacancies, versions and letters in one place, so the twentieth vacancy does not start
+  from zero. It never compares itself with an AI chat, LinkedIn or another product by name: what the system does is described so
+  that the reader sees the difference. No numbers, clients or hours saved that we cannot show.
+- Its first screen has the idea, a picture of it (`VacancyList`: vacancies, each with its papers) and three ways for the three
+  reasons people come with: a job search (`#job`), resumes for clients (`/business`), just a resume (`#simple`). Who needs only
+  a resume must not have to read about vacancies. At 1366x650 all of it is on screen without scrolling, at 375x660 the first
+  two ways are.
+- `Story` is one vacancy by the clock, from its text to the call. Its times are an example: keep them true to the product (AI takes
+  10–20 seconds). `OnePlace` says what stays for the next vacancy, with `LiveExample`: one resume that changes with the job the
+  visitor picks (`lib/version-example.ts` and `home.example`: every version takes its facts from the same six).
+- Promise only what is kept: vacancies and versions until they are deleted, letters for 30 days, edits for 7.
+- `Price` names the free limits and the month of Plus with AI for who asks (`FREE_MONTH_PLAN` of `api`): when either changes,
+  change it there and in `content/features/free.json`.
+- Plain words on the home page: "version", not "profile", and no "ATS"
   without an explanation. No promo page names JSON Resume: only an admin is offered it (`apps/workplace/AGENTS.md`), and
   the others download their data as one file.
-- The home page shows a few templates in its last function, never on the first screen: there they made the product
+- The home page shows a few templates in the part for who needs just a resume, never on the first screen: there they made the product
   look like a gallery.
-- The way in is quiet but always clear: "My account" in the header of every page, a small outlined "Sign up" with
-  "Already have an account? Sign in" after it on the first screen of the home page, and `StartHint` (what to do next, in a sentence) at the end of the home
-  page, `/tailoring`, `/templates`, `/about` and `/faq`. The pages for companies lead to their form instead.
-  No large or bright button to the sign-up or to the request, no dark strip with an appeal. But when an appeal goes, a
-  visitor who knows nothing must still see what to do next.
+- The way in: "My account" in the header of every page, one button on the first screen of the home page and the same one in the
+  part "just a resume", and `StartHint` (what to do next, in a sentence) at the end of the home page, `/tailoring`, `/templates`,
+  `/about` and `/faq`. The pages for companies lead to their form instead. No more buttons than these, no dark strip with an appeal,
+  no banner.
 - Changing the language keeps the page and the place on it (`LanguageLinks`). The header is one row: put no line above
   it.
 - The site remembers no language: the one a visitor chose is in the address, so every link of a page must keep it, also
@@ -53,8 +54,8 @@ This version has breaking changes — APIs, conventions, and file structure may 
   slogans; the home page has the short version. Its sections have addresses (`/about#ats`): the ids are the same in every
   language and must not change, as others link to them. Name what is only planned as planned, and no numbers we lack.
   Its limits must match `apps/api/src/entitlements/plans.ts`.
-- `/business` is for a company that offers its people to clients, and is built as the home page is: a list of functions on the first
-  screen (`BUSINESS_FUNCTIONS`), then a section for each, with the same rules and the same parts (`FunctionList`, `FunctionSections`). Its
+- `/business` is for a company that offers its people to clients. It has a list of functions on the first
+  screen (`BUSINESS_FUNCTIONS`), then a section for each, with the same title and question as in `content/features` (`FunctionList`, `FunctionSections`). Its
   first promise is resumes without names in one style. Companies join by request, so its one action is the form
   (`components/business/request-form.tsx`, `POST /api/auth/business-requests`), and the page says what is missing too. Prices
   and limits are in `lib/company-plans.ts` and, in words, in `content/features` (`company-start`, `free`) and `about`: they must match `apps/api/src/entitlements/plans.ts` and
@@ -69,8 +70,8 @@ This version has breaking changes — APIs, conventions, and file structure may 
 - A new page goes into `SITE_PAGES` of `lib/site.ts` (sitemap and `hreflang`) and takes its metadata from `pageMetadata`.
 - Pictures of resumes are real pages: `pnpm --filter web capture:templates` draws them with the built renderer from
   `locales/sample-resume/*.json` into `assets/`. Run it after `pnpm build` when a template or a sample changes.
-  `assets/templates/index.ts` is generated. The sharing pictures (`assets/social/`) are drawn from `home.hero` by
-  `pnpm --filter web draw:social`: run it when the title or the example changes.
+  `assets/templates/index.ts` is generated. The sharing pictures (`assets/social/`) are drawn from `home.hero` and
+  `home.vacancies` by `pnpm --filter web draw:social`: run it when the title or the vacancies change.
 - Import pictures from `assets/`: there is no `public/` folder, and the Docker image would not copy one.
 - A new language also needs a sample resume, `LOCALES` of `scripts/capture-templates.mjs` (then draw the pictures), the
   sharing picture and `OG_LOCALES` in `lib/site.ts`, the pattern in `next.config.mjs`, and the texts that list the

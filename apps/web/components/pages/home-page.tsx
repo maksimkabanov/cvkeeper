@@ -7,12 +7,15 @@ import { productJsonLd } from "../../lib/structured-data";
 import { Disclosure } from "../disclosure";
 import { JsonLd } from "../json-ld";
 import { Business } from "../home/business";
-import { Functions } from "../home/functions";
 import { Hero } from "../home/hero";
+import { OnePlace } from "../home/one-place";
+import { Price } from "../home/price";
+import { SimpleResume } from "../home/simple-resume";
+import { Story } from "../home/story";
 import { StartHint } from "../start-hint";
 
 /** Features without a section of their own that people ask about before they start. */
-const ASKED_FIRST = ["free", "ai-honesty", "ats"];
+const ASKED_FIRST = ["ai-honesty", "ats", "not-yet"];
 
 export function HomePage({ locale }: { locale: Locale }) {
   const { home } = resources[locale];
@@ -21,36 +24,13 @@ export function HomePage({ locale }: { locale: Locale }) {
     <>
       <JsonLd data={productJsonLd(locale)} />
       <Hero locale={locale} />
-      <Functions locale={locale} />
+      <Story locale={locale} />
+      <OnePlace locale={locale} />
+      <SimpleResume locale={locale} />
       <Business locale={locale} />
+      <Price locale={locale} />
 
-      <section className="bg-pine text-white">
-        <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
-          <div className="flex flex-wrap items-baseline justify-between gap-x-10 gap-y-3">
-            <h2 className="text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">
-              {home.data.title}
-            </h2>
-            <Link
-              href={getLocalizedHref("privacy", locale)}
-              className="font-medium underline decoration-white/40 underline-offset-4 hover:decoration-white"
-            >
-              {home.data.link}
-            </Link>
-          </div>
-          <dl className="mt-8 grid gap-6 md:grid-cols-3 md:gap-10">
-            {home.data.items.map(({ title, text }) => (
-              <div key={title} className="border-t border-white/20 pt-4">
-                <dt className="text-xl font-semibold tracking-tight">
-                  {title}
-                </dt>
-                <dd className="mt-1.5 leading-relaxed text-white/75">{text}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-      </section>
-
-      <section className="mx-auto grid max-w-6xl gap-6 px-4 py-10 sm:px-6 sm:py-14 lg:grid-cols-[1fr_2fr] lg:gap-10">
+      <section className="mx-auto grid max-w-6xl gap-6 border-t border-border px-4 py-10 sm:px-6 sm:py-14 lg:grid-cols-[1fr_2fr] lg:gap-10">
         <div>
           <h2 className="text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">
             {home.faq.title}

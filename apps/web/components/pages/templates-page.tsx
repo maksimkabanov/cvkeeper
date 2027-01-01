@@ -37,7 +37,7 @@ export function TemplatesPage({ locale }: { locale: Locale }) {
             initialColor={INITIAL_COLORS[template]}
             colorLabel={templates.choose}
             colorNames={templates.colors}
-            imageAlt={home.hero.imageAlt.replace(
+            imageAlt={home.imageAlt.replace(
               "{template}",
               templates.items[template].name,
             )}

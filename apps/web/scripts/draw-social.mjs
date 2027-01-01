@@ -1,7 +1,7 @@
 // Draws the pictures that social networks and messengers show under a link of the site, `assets/social/<locale>.jpg`:
-// the title of the home page and its example, one resume with a version of it for a job.
+// the title of the home page and its picture, vacancies with the papers made for each.
 //
-// Run it after `home.hero` of the dictionaries changes: `pnpm --filter web draw:social`. It needs the Chromium of the
+// Run it after `home.hero` or `home.vacancies` of the dictionaries changes: `pnpm --filter web draw:social`. It needs the Chromium of the
 // renderer (`docs/development.md`).
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -11,11 +11,6 @@ import { fileURLToPath } from "node:url";
 const WEB = join(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = join(WEB, "assets", "social");
 const LOCALES = ["en", "es", "ru"];
-/** The first job of the example, as `lib/version-example.ts` orders it. */
-const FACTS = [0, 1, 2, 5];
-const SKILLS = [0, 1, 2, 3];
-const MATCHED = 2;
-
 const { chromium } = createRequire(join(WEB, "..", "renderer", "package.json"))(
   "playwright-core",
 );
@@ -36,40 +31,42 @@ const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
 mkdirSync(OUT, { recursive: true });
 
 for (const locale of LOCALES) {
-  const { hero } = JSON.parse(
+  const { hero, vacancies } = JSON.parse(
     readFileSync(join(WEB, "locales", `${locale}.json`), "utf8"),
   ).home;
-  const { example } = hero;
-  const marked = (texts, order, tag) =>
-    order
-      .map((item, place) => {
-        const text = texts[item];
-        return `<${tag}>${place < MATCHED ? `<mark>${text}</mark>` : text}</${tag}>`;
-      })
-      .join("");
+  const paper = (label, resume) =>
+    `<div class="paper"><div><b></b><i></i><i class="${resume ? "changed" : ""}"></i><i></i></div>${label}</div>`;
+  const rows = vacancies.rows
+    .slice(0, 3)
+    .map(
+      ({ title, company }) =>
+        `<li><p><strong>${title}</strong><br>${company}</p>${paper(vacancies.resume, true)}${paper(vacancies.letter)}</li>`,
+    )
+    .join("");
 
   await page.setContent(`<!DOCTYPE html><style>
     @font-face { font-family: G; font-weight: 100 900; src: url(data:font/woff2;base64,${cyrillic}); unicode-range: U+0400-04FF; }
     @font-face { font-family: G; font-weight: 100 900; src: url(data:font/woff2;base64,${latin}); unicode-range: U+0000-02FF, U+2000-206F; }
     body { margin: 0; width: 1200px; height: 630px; overflow: hidden; position: relative; font-family: G; background: #0d2623; color: #fff; }
-    .logo { position: absolute; left: 64px; top: 56px; font-size: 34px; font-weight: 650; letter-spacing: -0.03em; }
-    h1 { position: absolute; left: 64px; top: 160px; width: 560px; margin: 0; font-size: 63px; line-height: 1.08; letter-spacing: -0.045em; font-weight: 650; }
+    .logo { position: absolute; left: 64px; top: 52px; font-size: 34px; font-weight: 650; letter-spacing: -0.03em; }
+    h1 { position: absolute; left: 64px; top: 142px; width: 530px; margin: 0; font-size: 56px; line-height: 1.1; letter-spacing: -0.04em; font-weight: 650; }
     h1 span { color: #ffe27a; }
-    .sheet { position: absolute; left: 640px; top: 70px; width: 500px; height: 600px; box-sizing: border-box; padding: 40px; border-radius: 10px; background: #fff; color: #10201e; font-size: 21px; line-height: 1.35; transform: rotate(2deg); }
-    .back { transform: rotate(-4deg); background: #dfe9e6; }
-    b { display: block; font-size: 36px; letter-spacing: -0.03em; }
-    i { display: block; margin: 26px 0 8px; font-style: normal; font-size: 17px; font-weight: 650; color: #0f766e; text-transform: uppercase; }
-    mark { background: #ffe27a; color: #0d2623; border-radius: 4px; padding: 1px 6px; margin-left: -6px; -webkit-box-decoration-break: clone; }
-    u { display: inline-block; margin-right: 20px; text-decoration: none; }
-    p { margin: 0 0 10px; }
+    section { position: absolute; left: 632px; top: 64px; width: 504px; height: 502px; box-sizing: border-box; padding: 30px 32px 0; border-radius: 24px; background: #fff; color: #10201e; }
+    h2 { margin: 0; font-size: 28px; letter-spacing: -0.02em; }
+    ul { margin: 6px 0 0; padding: 0; list-style: none; }
+    li { display: flex; align-items: center; gap: 12px; height: 132px; border-top: 1px solid #dfe9e6; }
+    li:first-child { border-top: 0; }
+    p { flex: 1; margin: 0; font-size: 20px; line-height: 1.4; color: #55706b; }
+    strong { font-size: 23px; line-height: 1.25; font-weight: 600; color: #10201e; }
+    .paper { width: 92px; text-align: center; font-size: 17px; color: #55706b; }
+    .paper div { width: 44px; height: 60px; box-sizing: border-box; margin: 0 auto 5px; padding: 11px 8px; border: 1px solid #d3dfdc; border-radius: 4px; box-shadow: 0 3px 8px rgb(13 38 35 / 0.12); }
+    .paper b, .paper i { display: block; height: 4px; margin-bottom: 6px; border-radius: 4px; background: #d3dfdc; }
+    .paper b { width: 70%; height: 5px; background: #56686a; }
+    .paper .changed { height: 7px; background: #ffe27a; }
   </style>
   <div class="logo">cvkeeper</div>
-  <h1>${hero.title}<br><span>${hero.titleAccent}</span></h1>
-  <div class="sheet back"></div>
-  <div class="sheet"><b>${example.person}</b><mark>${example.jobs[0].title}</mark>
-    <i>${example.skillsTitle}</i>${marked(example.skills, SKILLS, "u")}
-    <i>${example.experienceTitle}</i>${marked(example.facts, FACTS, "p")}
-  </div>`);
+  <h1>${hero.title} <span>${hero.titleAccent}</span></h1>
+  <section><h2>${vacancies.title}</h2><ul>${rows}</ul></section>`);
   await page.evaluate(() => document.fonts.ready);
   writeFileSync(
     join(OUT, `${locale}.jpg`),
