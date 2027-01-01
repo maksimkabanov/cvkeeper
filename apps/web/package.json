@@ -25,6 +25,7 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@repo/error-reporting": "workspace:*",
     "@repo/eslint-config": "workspace:*",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^22.12.0",

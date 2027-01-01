@@ -1,5 +1,6 @@
 import { headers } from "next/headers";
 import type { SharedResumesService } from "@repo/api-client";
+import { reportError } from "@repo/error-reporting/reports";
 
 type SharedPreview = Awaited<
   ReturnType<typeof SharedResumesService.sharedResumesControllerPreview>
@@ -42,6 +43,7 @@ export async function readSharedPreview(): Promise<SharedPreview | undefined> {
   } catch (error) {
     // Without the address: whoever has the code can open the resume
     console.error("Link preview:", error instanceof Error ? error.message : "");
+    reportError(error, { operation: "link-preview" });
   }
   return undefined;
 }

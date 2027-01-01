@@ -192,6 +192,8 @@ describe("error reports", () => {
     );
     const [event] = await events();
     expect(event).toMatchObject({
+      // Of the page that failed, not of this service
+      release: "workplace@1.4.0",
       tags: {
         service: "workplace",
         route: "/profiles/:id",
@@ -207,6 +209,7 @@ describe("error reports", () => {
               frames: [
                 {
                   filename: "/workplace/assets/index-abc.js",
+                  abs_path: "app:///workplace/assets/index-abc.js",
                   in_app: true,
                 },
               ],
@@ -215,6 +218,32 @@ describe("error reports", () => {
         ],
       },
     });
+  });
+
+  it("sends only so many errors of an app that anyone can report for", async () => {
+    const report = (colno: number) =>
+      reportClientError(
+        "web",
+        {
+          type: "TypeError",
+          message: "boom",
+          frames: [{ filename: "/_next/a.js", function: "", lineno: 1, colno }],
+        },
+        { route: "/faq" },
+        { maxPerDay: 1 },
+      );
+    // A repeated error takes nothing of the limit, which does not reach other apps
+    report(1);
+    report(1);
+    report(2);
+    reportClientError("workplace", {
+      type: "RangeError",
+      message: "",
+      frames: [],
+    });
+    expect(
+      (await events()).map(({ tags }) => (tags as { service: string }).service),
+    ).toEqual(["web", "workplace"]);
   });
 
   it("hides what a browser sends unless it is known to be safe", async () => {

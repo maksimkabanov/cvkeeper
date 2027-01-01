@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { acceptedLanguages, isLocale, preferredLocale } from "@repo/i18n";
+import { reportError } from "@repo/error-reporting/reports";
 import { sharedKeyOf } from "@repo/api-client/shared-resume-ahead";
 import { SHARED_CODE_HEADER } from "./lib/shared-preview";
 
@@ -15,7 +16,14 @@ const SHARED = /^\/(?:(r)\/[^/]+(?:\/[^/]+)?|(o)\/[^/]+)\/?$/;
  * is remembered: a language chosen on the site is in the address, and one chosen in the app is in the account.
  */
 export function proxy(request: NextRequest) {
-  const response = answer(request);
+  let response: NextResponse;
+  try {
+    response = answer(request);
+  } catch (error) {
+    // Next.js tells `onRequestError` nothing of a proxy in Node. Not the address: that of a shared resume is its key
+    reportError(error, { operation: "proxy", method: request.method });
+    throw error;
+  }
   if (request.cookies.has(OLD_LANGUAGE_COOKIE)) {
     response.cookies.delete(OLD_LANGUAGE_COOKIE);
   }

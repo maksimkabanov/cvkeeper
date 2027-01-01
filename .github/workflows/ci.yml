@@ -207,14 +207,16 @@ jobs:
     permissions:
       contents: read
       packages: write
+    env:
+      HAS_SENTRY_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN != '' }}
     strategy:
       fail-fast: false
       matrix:
         include:
           - { app: api, context: ., file: apps/api/Dockerfile }
           - { app: renderer, context: ., file: apps/renderer/Dockerfile }
-          - { app: web, context: ., file: apps/web/Dockerfile }
-          - { app: workplace, context: ., file: apps/workplace/Dockerfile }
+          - { app: web, context: ., file: apps/web/Dockerfile, version_arg: NEXT_PUBLIC_APP_VERSION, scripts: /_next/static/chunks }
+          - { app: workplace, context: ., file: apps/workplace/Dockerfile, version_arg: VITE_APP_VERSION, scripts: /workplace/assets }
           - { app: gateway, context: apps/gateway, file: apps/gateway/Dockerfile }
           - { app: offsite, context: deploy/offsite, file: deploy/offsite/Dockerfile }
     steps:
@@ -223,7 +225,7 @@ jobs:
       - name: Find the version of the client
         # The number of the pull request, which GitHub puts at the end of a squash commit's title: "... (#109)"
         id: version
-        if: matrix.app == 'workplace'
+        if: matrix.version_arg
         run: echo "pr=$(git log -1 --format=%s | sed -nE 's/.*\(#([0-9]+)\)$/\1/p')" >> "$GITHUB_OUTPUT"
 
       - uses: docker/setup-buildx-action@v3
@@ -234,12 +236,47 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      # Source maps make the minified calls in error reports readable (deploy/README.md, Error reports). They are not in the
+      # image: the Dockerfile keeps them in a stage of its own. Before the push of the image: a merge cancels this run, and
+      # an image that is pushed may be deployed. Without them only the reports are harder to read, so a failure here is a
+      # warning and stops no deploy.
+      - name: Say that the source maps are not uploaded
+        if: matrix.scripts && (env.HAS_SENTRY_TOKEN != 'true' || !steps.version.outputs.pr)
+        run: echo "::notice::Source maps of ${{ matrix.app }} skipped, no secret SENTRY_AUTH_TOKEN or no number of a pull request."
+
+      - name: Take out the source maps
+        if: matrix.scripts && env.HAS_SENTRY_TOKEN == 'true' && steps.version.outputs.pr
+        continue-on-error: true
+        uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.context }}
+          file: ${{ matrix.file }}
+          target: maps
+          platforms: linux/amd64
+          build-args: ${{ format('{0}={1}', matrix.version_arg, steps.version.outputs.pr) }}
+          # Not into the checkout, which is the context of the image
+          outputs: type=local,dest=${{ runner.temp }}/source-maps
+          cache-from: type=gha,scope=${{ matrix.app }}
+
+      - name: Upload the source maps to Sentry
+        # The release and the names of the files are those `reportClientError` of packages/error-reporting gives a report.
+        # The token names the organization and its region. The last major version of the CLI with this command.
+        if: matrix.scripts && env.HAS_SENTRY_TOKEN == 'true' && steps.version.outputs.pr
+        continue-on-error: true
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          RELEASE: ${{ matrix.app }}@${{ steps.version.outputs.pr }}
+          SCRIPTS: ${{ matrix.scripts }}
+        run: |
+          npx --yes @sentry/cli@3.8.4 sourcemaps upload --strict \
+            --project cvkeeper-workplace --release "$RELEASE" --url-prefix "app://$SCRIPTS" "$RUNNER_TEMP/source-maps"
+
       - uses: docker/build-push-action@v6
         with:
           context: ${{ matrix.context }}
           file: ${{ matrix.file }}
           platforms: linux/amd64
-          build-args: ${{ matrix.app == 'workplace' && format('VITE_APP_VERSION={0}', steps.version.outputs.pr) || '' }}
+          build-args: ${{ matrix.version_arg && format('{0}={1}', matrix.version_arg, steps.version.outputs.pr) || '' }}
           push: true
           tags: |
             ghcr.io/${{ github.repository_owner }}/cvkeeper-${{ matrix.app }}:main

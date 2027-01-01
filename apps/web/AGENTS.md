@@ -80,6 +80,14 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
   sharing picture and `OG_LOCALES` in `lib/site.ts`, the pattern in `next.config.mjs`, and the texts that list the
   languages (`templates`, `about`, `content/features`).
 
+## Errors
+
+- `instrumentation.ts` reports errors of the server, `instrumentation-client.ts` those of the browser
+  (`lib/browser-errors.ts`); the rules are in `packages/error-reporting/AGENTS.md`. An error that is caught and only logged
+  on the server needs `reportError` of `@repo/error-reporting/reports`.
+- A new `error.tsx` must report what it shows: Next.js gives the window only errors that no page of ours catches.
+- `@repo/error-reporting` is among `devDependencies` on purpose: the build bundles it, and the image does not need its Nest.
+
 ## Missing pages
 
 - Every unknown address shows our 404 page: `[...rest]` under a language, `proxy.ts` without one, and `MISSING_FILE` of

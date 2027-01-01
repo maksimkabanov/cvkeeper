@@ -8,6 +8,8 @@ export default defineConfig({
   // Served under /workplace behind the gateway
   base: "/workplace/",
   build: {
+    // For Sentry; the Dockerfile takes them out of the image, and the scripts do not name them
+    sourcemap: "hidden",
     rollupOptions: {
       output: {
         // Everyone downloads the list of the chunks: by default their names tell of the admin pages

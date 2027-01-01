@@ -38,6 +38,29 @@ describe("describeError", () => {
     expect(frames.some((frame) => !frame.in_app)).toBe(true);
   });
 
+  it("keeps a call in a file of Next.js with parentheses in its name", () => {
+    const file =
+      "/app/apps/web/.next/server/chunks/ssr/apps_web_app_[locale]_(site)_about_page_tsx_0~a._.js";
+    const error = new Error("boom");
+    error.stack = `Error: boom\n    at AboutPage (${file}:1:200)\n    at ${file}:2:3`;
+    expect(describeError(error).frames).toEqual([
+      {
+        filename: file,
+        function: "<anonymous>",
+        lineno: 2,
+        colno: 3,
+        in_app: true,
+      },
+      {
+        filename: file,
+        function: "AboutPage",
+        lineno: 1,
+        colno: 200,
+        in_app: true,
+      },
+    ]);
+  });
+
   it("does not take a line of the message for a call", () => {
     const error = new Error("resume:\n    at Alex (/home/alex:1:2)\nend");
     expect(JSON.stringify(describeError(error))).not.toMatch(/alex/i);

@@ -40,14 +40,32 @@ export type ClientErrorContext = {
 
 /** The same error is reported once in this time: an outage is one message. */
 const REPEAT_AFTER_MS = 60 * 60 * 1000;
+/** The window of `maxPerDay`. */
+const DAY_MS = 24 * 60 * 60 * 1000;
 /** Longest wait for a report to leave before the process exits. */
 const FLUSH_TIMEOUT_MS = 2000;
 
-let client: ServerRuntimeClient | undefined;
-/** The client of `SENTRY_CLIENT_DSN`, for errors of browser apps. */
-let clientErrorsClient: ServerRuntimeClient | undefined;
-let serviceName = "";
-const reportedAt = new Map<string, number>();
+type State = {
+  client?: ServerRuntimeClient;
+  /** The client of `SENTRY_CLIENT_DSN`, for errors of browser apps. */
+  clientErrorsClient?: ServerRuntimeClient;
+  serviceName: string;
+  reportedAt: Map<string, number>;
+  /** When the last reports of a browser app with a `maxPerDay` were sent. */
+  limitedAt: Map<string, number[]>;
+};
+
+const STATE = Symbol.for("@repo/error-reporting");
+
+/**
+ * One for the whole process: Next.js puts a copy of this module into each of its
+ * bundles, and only one of them starts the reports.
+ */
+const state: State = ((globalThis as { [STATE]?: State })[STATE] ??= {
+  serviceName: "",
+  reportedAt: new Map(),
+  limitedAt: new Map(),
+} satisfies State);
 
 /**
  * Turns reports on when `SENTRY_DSN` is set; otherwise `reportError` does
@@ -57,21 +75,30 @@ const reportedAt = new Map<string, number>();
  * Errors of browser apps (`reportClientError`) go to `SENTRY_CLIENT_DSN`, a
  * project of their own, so the noise of browsers stays apart from errors of
  * the services. Without it they go to `SENTRY_DSN`.
+ *
+ * An error nobody caught ends the process, as Node does. `exitOnCrash: false` is
+ * for a host that goes on after one and logs it itself, such as Next.js.
  */
 export function startErrorReports(
   service: string,
   env: NodeJS.ProcessEnv = process.env,
+  { exitOnCrash = true }: { exitOnCrash?: boolean } = {},
 ): void {
-  if (client || clientErrorsClient) return;
-  client = createClient("SENTRY_DSN", "node", env);
-  clientErrorsClient = createClient("SENTRY_CLIENT_DSN", "javascript", env);
-  if (!client) return;
-  serviceName = service;
+  if (state.client || state.clientErrorsClient) return;
+  state.client = createClient("SENTRY_DSN", "node", env);
+  state.clientErrorsClient = createClient(
+    "SENTRY_CLIENT_DSN",
+    "javascript",
+    env,
+  );
+  if (!state.client) return;
+  state.serviceName = service;
 
   // Node would print the error and exit with 1; this only sends it first.
   const crash = (operation: string) => (error: unknown) => {
-    console.error(error);
+    if (exitOnCrash) console.error(error);
     reportError(error, { operation });
+    if (!exitOnCrash) return;
     void flushErrorReports().then(() => process.exit(1));
   };
   process.on("uncaughtException", crash("uncaught-exception"));
@@ -126,6 +153,7 @@ function createClient(
 
 /** Reports an unexpected error. Never throws and never waits. */
 export function reportError(error: unknown, context: ErrorContext = {}): void {
+  const { client, serviceName } = state;
   if (!client) return;
   send(client, describeError(error), { service: serviceName, ...context });
 }
@@ -134,13 +162,17 @@ export function reportError(error: unknown, context: ErrorContext = {}): void {
  * Reports an error of a browser app, such as `workplace`, through this
  * service: the browser gets no DSN, and the report passes the same filter.
  * It goes to `SENTRY_CLIENT_DSN` when that is set, else to `SENTRY_DSN`.
+ *
+ * `maxPerDay` is for an app whose reports anyone can send without signing in:
+ * made-up ones must not use up the quota.
  */
 export function reportClientError(
   app: string,
   error: ClientError,
   context: ClientErrorContext = {},
+  { maxPerDay = Infinity }: { maxPerDay?: number } = {},
 ): void {
-  const target = clientErrorsClient ?? client;
+  const target = state.clientErrorsClient ?? state.client;
   if (!target) return;
   send(
     target,
@@ -148,11 +180,19 @@ export function reportClientError(
       type: /^\w{1,60}$/.test(error.type) ? error.type : "Error",
       message: safeMessage(error.message),
       codes: [],
-      frames: error.frames
-        .slice(-MAX_FRAMES)
-        .map((frame) => ({ ...frame, in_app: true })),
+      frames: error.frames.slice(-MAX_FRAMES).map((frame) => ({
+        ...frame,
+        // The name CI uploads the source map under (`ci.yml`)
+        abs_path: `app://${frame.filename}`,
+        in_app: true,
+      })),
     },
     { service: app, ...context },
+    {
+      // Of the page, not of this service: a tab may be older, and its files have maps of their own
+      release: context.version && `${app}@${context.version}`,
+      isAllowed: () => takesAnother(app, maxPerDay),
+    },
   );
 }
 
@@ -160,15 +200,22 @@ function send(
   target: ServerRuntimeClient,
   { type, message, codes, frames }: ErrorFacts,
   tags: Record<string, string | undefined>,
+  {
+    release,
+    isAllowed = () => true,
+  }: { release?: string; isAllowed?: () => boolean } = {},
 ): void {
   const last = frames.filter((frame) => frame.in_app).at(-1) ?? frames.at(-1);
   const place = last ? `${last.filename}:${last.lineno}` : "";
   const parts = [type, message, ...codes, place, ...Object.values(tags)];
-  if (wasJustReported(parts)) return;
+  const key = parts.join("|");
+  if (wasJustReported(key) || !isAllowed()) return;
+  state.reportedAt.set(key, Date.now());
 
   target.captureEvent(
     {
       level: "error",
+      ...(release && { release }),
       exception: {
         values: [{ type, value: message, stacktrace: { frames } }],
       },
@@ -186,18 +233,27 @@ function send(
 /** Waits for the reports on their way, for a process about to exit. */
 export async function flushErrorReports(): Promise<void> {
   await Promise.all([
-    client?.flush(FLUSH_TIMEOUT_MS),
-    clientErrorsClient?.flush(FLUSH_TIMEOUT_MS),
+    state.client?.flush(FLUSH_TIMEOUT_MS),
+    state.clientErrorsClient?.flush(FLUSH_TIMEOUT_MS),
   ]);
 }
 
-function wasJustReported(parts: (string | undefined)[]): boolean {
+function wasJustReported(key: string): boolean {
   const now = Date.now();
-  for (const [key, at] of reportedAt) {
-    if (at <= now - REPEAT_AFTER_MS) reportedAt.delete(key);
+  for (const [reported, at] of state.reportedAt) {
+    if (at <= now - REPEAT_AFTER_MS) state.reportedAt.delete(reported);
   }
-  const key = parts.join("|");
-  if (reportedAt.has(key)) return true;
-  reportedAt.set(key, now);
-  return false;
+  return state.reportedAt.has(key);
+}
+
+/** Counts one more report of the app, unless it has sent `maxPerDay` already. */
+function takesAnother(app: string, maxPerDay: number): boolean {
+  if (maxPerDay === Infinity) return true;
+  const now = Date.now();
+  const recent = (state.limitedAt.get(app) ?? []).filter(
+    (at) => at > now - DAY_MS,
+  );
+  const allowed = recent.length < maxPerDay;
+  state.limitedAt.set(app, allowed ? [...recent, now] : recent);
+  return allowed;
 }

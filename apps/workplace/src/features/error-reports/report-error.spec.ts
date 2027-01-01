@@ -69,7 +69,7 @@ describe("reportError", () => {
     expect(send).toHaveBeenCalledTimes(20);
   });
 
-  it("waits for the connection to come back", () => {
+  it("waits for the connection to come back, and names the page of the error", () => {
     const addEventListener = vi.fn();
     vi.stubGlobal("navigator", { onLine: false });
     vi.stubGlobal("window", { ...window, addEventListener });
@@ -81,8 +81,9 @@ describe("reportError", () => {
         () => void,
       ];
       expect(event).toBe("online");
+      vi.stubGlobal("window", { ...window, location: { ...window.location, pathname: "/workplace/links" } });
       listener();
-      expect(send).toHaveBeenCalledTimes(1);
+      expect(send).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ route: "/profiles/:id" }));
     } finally {
       vi.stubGlobal("navigator", { onLine: true });
     }

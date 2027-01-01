@@ -7,6 +7,7 @@ import { reportClientError } from '@repo/error-reporting';
 import { sign } from 'jsonwebtoken';
 import request from 'supertest';
 import { App } from 'supertest/types';
+import { RateLimitModule } from '../auth';
 import { configureApp } from '../configure-app';
 import { ClientErrorsModule } from './client-errors.module';
 
@@ -51,7 +52,7 @@ describe('POST /api/client-errors', () => {
   beforeAll(async () => {
     process.env.JWT_PUBLIC_KEY = keys.publicKey;
     const moduleRef = await Test.createTestingModule({
-      imports: [CommonAuthModule, ClientErrorsModule],
+      imports: [CommonAuthModule, RateLimitModule, ClientErrorsModule],
     }).compile();
     app = configureApp(
       moduleRef.createNestApplication<NestExpressApplication>(),

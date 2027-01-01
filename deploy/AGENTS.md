@@ -26,6 +26,8 @@ These rules cover the Dockerfiles, the compose files in the root and `deploy/`.
 - Never run, or tell the user to run, `docker compose up` on the production server: it recreates the database and may
   start an old image (`deploy/README.md`, Day to day). An edit of `deploy/.env` is applied by the deployer. The default
   of `IMAGE_TAG` in `deploy/docker-compose.yml` is a tag that does not exist, so that such an `up` fails: keep it.
+- The source maps of `web` and `workplace` stay out of their images, in the stage `maps` that CI uploads to Sentry
+  (`deploy/README.md`, Error reports).
 - Images of others in `deploy/docker-compose.yml` are pinned by digest (`name:tag@sha256:...`), or a new push of the tag
   would restart the database unasked; `pnpm test:deploy` checks it.
 - Staging is `deploy/docker-compose.yml` with `deploy/docker-compose.staging.yml` over it (`deploy/README.md`, Staging). A
