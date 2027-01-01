@@ -41,4 +41,43 @@ export class ClientErrorsService {
             signal,
         });
     }
+    /**
+     * Report an unexpected error of a page of the site
+     * Sent on only when error reports are on. The message is passed on only when it is known to hold no data of a user.
+     * @param requestBody
+     * @param signal Stops the request
+     * @returns void
+     * @throws ApiError
+     */
+    public static siteErrorsControllerReport(
+        requestBody: {
+            type: string;
+            message: string;
+            /**
+             * Innermost call last
+             */
+            frames: Array<{
+                function: string;
+                lineno: number;
+                colno: number;
+                filename: string;
+            }>;
+            operation: 'error' | 'unhandled-rejection';
+            route: string;
+            version?: string;
+        },
+        signal?: AbortSignal,
+    ): Promise<void> {
+        return __request({
+            method: 'POST',
+            url: '/api/site-errors',
+            body: requestBody,
+            mediaType: 'application/json',
+            errors: {
+                400: `Invalid report`,
+                429: `Too many requests from this IP`,
+            },
+            signal,
+        });
+    }
 }

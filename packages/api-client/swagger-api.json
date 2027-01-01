@@ -6122,6 +6122,38 @@
           "client-errors"
         ]
       }
+    },
+    "/api/site-errors": {
+      "post": {
+        "description": "Sent on only when error reports are on. The message is passed on only when it is known to hold no data of a user.",
+        "operationId": "SiteErrorsController_report",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SiteErrorDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Taken"
+          },
+          "400": {
+            "description": "Invalid report"
+          },
+          "429": {
+            "description": "Too many requests from this IP"
+          }
+        },
+        "summary": "Report an unexpected error of a page of the site",
+        "tags": [
+          "client-errors"
+        ]
+      }
     }
   },
   "info": {
@@ -12818,6 +12850,79 @@
           "message",
           "frames",
           "operation"
+        ]
+      },
+      "SiteStackFrameDto": {
+        "type": "object",
+        "properties": {
+          "function": {
+            "type": "string",
+            "example": "ProfileEditor"
+          },
+          "lineno": {
+            "type": "number",
+            "minimum": 0
+          },
+          "colno": {
+            "type": "number",
+            "minimum": 0
+          },
+          "filename": {
+            "type": "string",
+            "example": "/_next/static/chunks/abc123.js"
+          }
+        },
+        "required": [
+          "function",
+          "lineno",
+          "colno",
+          "filename"
+        ]
+      },
+      "SiteErrorDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "example": "TypeError",
+            "pattern": "^\\w{1,60}$"
+          },
+          "message": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "frames": {
+            "maxItems": 50,
+            "description": "Innermost call last",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SiteStackFrameDto"
+            }
+          },
+          "operation": {
+            "type": "string",
+            "enum": [
+              "error",
+              "unhandled-rejection"
+            ]
+          },
+          "route": {
+            "type": "string",
+            "example": "/r/:code",
+            "pattern": "^\\/(?:[ro]\\/:code|:missing|(?![ro](?:\\/|$))[a-z-]{1,30}(?:\\/[a-z-]{1,30})?)?$"
+          },
+          "version": {
+            "type": "string",
+            "example": "531",
+            "pattern": "^\\d{1,8}$"
+          }
+        },
+        "required": [
+          "type",
+          "message",
+          "frames",
+          "operation",
+          "route"
         ]
       }
     }
