@@ -152,11 +152,3 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - The privacy policy must stay true: a change that stores new personal data, sets a cookie, sends data to another company
   or changes how long data or backups are kept (`deploy/docker-compose.yml`) updates it in the same PR.
 - Both pages, `/faq`, `/about` and `/business`, which name the address too, are sent with `Cache-Control: no-transform` (`next.config.mjs`), or Cloudflare hides the contact address.
-
-<!-- BEGIN:nextjs-agent-upgrade -->
-
-## Next.js upgrade reminders
-
-Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
-
-<!-- END:nextjs-agent-upgrade -->

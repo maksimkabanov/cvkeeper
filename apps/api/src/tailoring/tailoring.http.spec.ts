@@ -41,6 +41,7 @@ describe('tailoring HTTP API', () => {
     add: jest.fn(),
     addMany: jest.fn(),
     current: jest.fn(),
+    coveredVacancy: jest.fn(),
     result: jest.fn(),
     dismiss: jest.fn(),
   };

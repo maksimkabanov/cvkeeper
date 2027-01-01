@@ -611,6 +611,16 @@ enum JobType {
   WORD_ANSWERS
   /// Writes a cover letter for a vacancy from a profile.
   LETTER
+  /// Picks from the history of a person what suits a vacancy.
+  PICK
+}
+
+/// What became of the tailoring a PICK has paid for too.
+enum PickCover {
+  /// It failed: it may be asked for again, as an attempt of the user.
+  AGAIN
+  /// It runs, or its edits were given.
+  SPENT
 }
 
 enum JobStatus {
@@ -672,7 +682,11 @@ model Job {
   profileDataId  String?
   /// Of a WORD_ANSWERS: its TAILOR, which has one at most and takes it along.
   tailoringId    String?   @unique
-  /// Of a TAILOR or a LETTER that is done: what it was made for.
+  /// Of a TAILOR: the PICK that has paid for it, see `TailorQueue`.
+  pickId         String?
+  /// Of a PICK: empty until the tailoring it covers is asked for.
+  cover          PickCover?
+  /// Of a TAILOR, a LETTER or a PICK that is done: what it was made for.
   vacancyId      String?
   createdById    String
   /// Of a PARSE from an upload of many files: the company, whose managers
@@ -685,7 +699,7 @@ model Job {
   /// Of a PRINT or a SHARED_PRINT: about when its PDF was last asked for;
   /// empty until a while after it was made. See src/jobs/job-files.ts.
   usedAt         DateTime?
-  /// Of a TAILOR or a LETTER: when the user first saw how it ended. Until then the app
+  /// Of a TAILOR, a LETTER or a PICK: when the user first saw how it ended. Until then the app
   /// tells about it on every page.
   seenAt         DateTime?
 
@@ -696,6 +710,8 @@ model Job {
   profile      ProfileData?  @relation(fields: [profileDataId], references: [id], onDelete: Cascade)
   tailoring    Job?          @relation("Wording", fields: [tailoringId], references: [id], onDelete: Cascade)
   wording      Job?          @relation("Wording")
+  pick         Job?          @relation("Picked", fields: [pickId], references: [id], onDelete: SetNull)
+  pickedFor    Job[]         @relation("Picked")
   vacancy      Vacancy?      @relation(fields: [vacancyId], references: [id], onDelete: SetNull)
 
   /// The queue is served oldest first.
@@ -708,6 +724,7 @@ model Job {
   @@index([offerPersonId])
   @@index([profileDataId])
   @@index([vacancyId])
+  @@index([pickId])
 }
 
 /// A vacancy somebody has tailored a profile to or asked a letter for, kept until

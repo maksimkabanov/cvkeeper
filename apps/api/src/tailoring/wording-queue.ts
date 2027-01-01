@@ -20,6 +20,7 @@ import { profileForModel } from './profile-for-model';
 import {
   ATTEMPTS_MAX,
   conflict,
+  NO_USE,
   RESULT_KEPT_MS,
   SERVICE_TAILORINGS,
   type StoredTailoring,
@@ -33,9 +34,6 @@ export const CONCURRENT_WORDINGS = 2;
 const LEASE_SECONDS = 90;
 const USUAL_MS = 5_000;
 const TYPE = JobType.WORD_ANSWERS;
-
-/** No period of a limit: the tailoring has paid for this too. */
-const NO_USE = new Date(0);
 
 type ForVersion = { profileUpdatedAt: string };
 
@@ -152,6 +150,7 @@ export class WordingQueue extends JobQueue {
           tailoringId,
           profileDataId: tailoring.profileDataId,
           input: input as Prisma.InputJsonObject,
+          // The tailoring has paid for this too
           usePeriodStart: NO_USE,
           limitsId,
           shareOfId,

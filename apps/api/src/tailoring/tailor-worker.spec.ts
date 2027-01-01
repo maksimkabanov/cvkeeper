@@ -32,6 +32,7 @@ describe('TailorWorker', () => {
     enabled: true,
     tailor: jest.fn(),
     word: jest.fn(),
+    pick: jest.fn(),
     write: jest.fn(),
   };
   const worker = new TailorWorker(queue as unknown as TailorQueue, tailor);

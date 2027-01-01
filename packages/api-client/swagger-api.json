@@ -5115,6 +5115,171 @@
         ]
       }
     },
+    "/api/experience/picks": {
+      "get": {
+        "operationId": "PicksController_status",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PickStatusDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Whether the user may ask what of their history suits a vacancy, and how the last request goes",
+        "tags": [
+          "Picks"
+        ]
+      },
+      "post": {
+        "description": "Uses one request of the plan, which also pays for the first tailoring to this vacancy of a resume made afterwards and named at `/api/vacancies/{id}/profiles/{profileId}`",
+        "operationId": "PicksController_add",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePickDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted: ask for the status until `job` is over",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PickStatusDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The history is empty"
+          },
+          "403": {
+            "description": "A limit is reached, or an account of a company",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LimitReachedDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The history was saved since, or another vacancy of the user is being read",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TailoringConflictDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Switched off, or the requests of the day are used up (`SERVICE_LIMIT_REACHED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceLimitReachedDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Ask what of the history suits a vacancy",
+        "tags": [
+          "Picks"
+        ]
+      }
+    },
+    "/api/experience/picks/{id}": {
+      "get": {
+        "operationId": "PicksController_result",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PickDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No picks with this id"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "What suits the vacancy",
+        "tags": [
+          "Picks"
+        ]
+      },
+      "delete": {
+        "operationId": "PicksController_dismiss",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          },
+          "404": {
+            "description": "No finished request with this id"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Forget a request that is over, with its picks",
+        "tags": [
+          "Picks"
+        ]
+      }
+    },
     "/api/waiting-results": {
       "get": {
         "operationId": "WaitingResultsController_find",
@@ -11054,6 +11219,10 @@
                 "$ref": "#/components/schemas/TailoringJobDto"
               }
             ]
+          },
+          "coveredVacancyId": {
+            "type": "string",
+            "description": "The vacancy this profile was picked for from the history: the next request for its text uses no request of the plan, even when `refusal` is there"
           }
         },
         "required": [
@@ -11117,7 +11286,9 @@
             "enum": [
               "PROFILE_CHANGED",
               "TAILORING_RUNNING",
-              "ANSWERS_WORDED"
+              "ANSWERS_WORDED",
+              "EXPERIENCE_CHANGED",
+              "PICK_RUNNING"
             ]
           }
         },
@@ -11783,6 +11954,204 @@
           "text"
         ]
       },
+      "PickStatusDto": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "description": "False when tailoring is switched off, or the company of an employee does not offer it"
+          },
+          "limit": {
+            "type": "number",
+            "description": "Uses the user has in a period"
+          },
+          "days": {
+            "type": "number",
+            "description": "Length of the period in days"
+          },
+          "remaining": {
+            "type": "number",
+            "description": "Uses the user still has now"
+          },
+          "renewsAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the whole limit is available again, if any of it is used"
+          },
+          "availableAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the next use is possible, if none is now"
+          },
+          "refusal": {
+            "description": "The limit that would refuse a vacancy now, if one would",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LimitReachedDto"
+              }
+            ]
+          },
+          "job": {
+            "description": "The last request that was not dismissed; earlier ones are kept for a while too",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TailoringJobDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "enabled",
+          "limit",
+          "days",
+          "remaining"
+        ]
+      },
+      "CreatePickDto": {
+        "type": "object",
+        "properties": {
+          "vacancy": {
+            "type": "string",
+            "maxLength": 20000,
+            "description": "The whole text of the vacancy"
+          },
+          "wishes": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "What to stress, the tone, the length; may be empty"
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "es",
+              "ru"
+            ],
+            "description": "The language of the interface, for the reasons and the notes"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "`updatedAt` of the profile as the client shows it: one saved since then gets 409"
+          }
+        },
+        "required": [
+          "vacancy",
+          "wishes",
+          "language",
+          "updatedAt"
+        ]
+      },
+      "PickRequirementDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "MUST",
+              "NICE"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "text",
+          "kind"
+        ]
+      },
+      "PickVacancyDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "company": {
+            "type": "string",
+            "description": "Empty when the vacancy does not name it"
+          },
+          "language": {
+            "type": "string",
+            "description": "ISO 639-1 code of the language it is in"
+          },
+          "requirements": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PickRequirementDto"
+            }
+          }
+        },
+        "required": [
+          "title",
+          "company",
+          "language",
+          "requirements"
+        ]
+      },
+      "PickedPlaceDto": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "A JSON Pointer into the history: an entry, or an item of its highlights, whose entry is always there too",
+            "example": "/work/0/highlights/2"
+          },
+          "text": {
+            "type": "string",
+            "description": "The item, or the name of the entry (may be empty): finds it again when the history was saved since"
+          },
+          "requirementIds": {
+            "description": "The requirements it shows",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "reason": {
+            "type": "string",
+            "description": "May be empty"
+          }
+        },
+        "required": [
+          "path",
+          "text",
+          "requirementIds",
+          "reason"
+        ]
+      },
+      "PickDto": {
+        "type": "object",
+        "properties": {
+          "experienceUpdatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "`updatedAt` of the history the places are of"
+          },
+          "vacancy": {
+            "$ref": "#/components/schemas/PickVacancyDto"
+          },
+          "vacancyId": {
+            "type": "string",
+            "description": "The vacancy at `/api/vacancies`, unless it was deleted there"
+          },
+          "picks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PickedPlaceDto"
+            }
+          }
+        },
+        "required": [
+          "experienceUpdatedAt",
+          "vacancy",
+          "picks"
+        ]
+      },
       "WaitingJobDto": {
         "type": "object",
         "properties": {
@@ -11877,6 +12246,14 @@
         "properties": {
           "import": {
             "description": "The file of the user that is read, or waits to be saved",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WaitingJobDto"
+              }
+            ]
+          },
+          "pick": {
+            "description": "What of the history suits a vacancy: the last request, unless the user has seen how it ended",
             "allOf": [
               {
                 "$ref": "#/components/schemas/WaitingJobDto"

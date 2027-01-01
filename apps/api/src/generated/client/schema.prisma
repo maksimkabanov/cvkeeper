@@ -611,6 +611,16 @@ enum JobType {
   WORD_ANSWERS
   /// Writes a cover letter for a vacancy from a profile.
   LETTER
+  /// Picks from the history of a person what suits a vacancy.
+  PICK
+}
+
+/// What became of the tailoring a PICK has paid for too.
+enum PickCover {
+  /// It failed: it may be asked for again, as an attempt of the user.
+  AGAIN
+  /// It runs, or its edits were given.
+  SPENT
 }
 
 enum JobStatus {
@@ -624,19 +634,19 @@ enum JobStatus {
 /// The table is left out of the backups (deploy/docker-compose.yml), as it
 /// holds files for a short time.
 model Job {
-  id             String    @id @default(cuid())
+  id             String     @id @default(cuid())
   type           JobType
-  status         JobStatus @default(QUEUED)
+  status         JobStatus  @default(QUEUED)
   fileName       String
   /// What the job works on, removed as soon as it is over: the uploaded file
   /// of a PARSE, the request to the renderer (JSON) of a PRINT.
   file           Bytes?
   /// The same of a TAILOR: the texts for the model, see `TailoringInput`.
-  input          Json?     @db.JsonB
+  input          Json?      @db.JsonB
   /// What was read, kept until the user saves it or it expires. Of a PRINT:
   /// `{ disposition }`, the `Content-Disposition` of its PDF. Of a TAILOR: the
   /// suggested edits, see `StoredTailoring`. Of a LETTER: `StoredLetter`.
-  result         Json?     @db.JsonB
+  result         Json?      @db.JsonB
   /// The printed PDF, kept for 7 days; less when there is no room, see
   /// src/jobs/job-files.ts.
   pdf            Bytes?
@@ -652,7 +662,7 @@ model Job {
   shareOfId      String?
   /// Also tells the runs of a job apart: a run that lost its lease to a later
   /// one cannot store its answer.
-  attempts       Int       @default(0)
+  attempts       Int        @default(0)
   /// Nobody may take the job before this time: the lease of a running job, the
   /// pause before the next attempt of a queued one.
   lockedUntil    DateTime?
@@ -664,28 +674,32 @@ model Job {
   /// Of a SHARED_PRINT of an offer, instead of a link.
   offerPersonId  String?
   /// Of a SHARED_PRINT: the version of the resume (`OpenResume`).
-  page           String?   @unique
+  page           String?    @unique
   /// Of a PRINT: what its PDF is made of (`contentHashOf`), so that the same one
   /// is not printed and counted again.
   contentHash    String?
   /// Of a TAILOR or a LETTER: its profile, whose texts go with it when it is deleted.
   profileDataId  String?
   /// Of a WORD_ANSWERS: its TAILOR, which has one at most and takes it along.
-  tailoringId    String?   @unique
-  /// Of a TAILOR or a LETTER that is done: what it was made for.
+  tailoringId    String?    @unique
+  /// Of a TAILOR: the PICK that has paid for it, see `TailorQueue`.
+  pickId         String?
+  /// Of a PICK: empty until the tailoring it covers is asked for.
+  cover          PickCover?
+  /// Of a TAILOR, a LETTER or a PICK that is done: what it was made for.
   vacancyId      String?
   createdById    String
   /// Of a PARSE from an upload of many files: the company, whose managers
   /// decide together what becomes of it. Empty in every other job.
   organizationId String?
-  createdAt      DateTime  @default(now())
+  createdAt      DateTime   @default(now())
   /// Of a PARSE: when a worker last took it, which tells whose turn is next.
   startedAt      DateTime?
   finishedAt     DateTime?
   /// Of a PRINT or a SHARED_PRINT: about when its PDF was last asked for;
   /// empty until a while after it was made. See src/jobs/job-files.ts.
   usedAt         DateTime?
-  /// Of a TAILOR or a LETTER: when the user first saw how it ended. Until then the app
+  /// Of a TAILOR, a LETTER or a PICK: when the user first saw how it ended. Until then the app
   /// tells about it on every page.
   seenAt         DateTime?
 
@@ -696,6 +710,8 @@ model Job {
   profile      ProfileData?  @relation(fields: [profileDataId], references: [id], onDelete: Cascade)
   tailoring    Job?          @relation("Wording", fields: [tailoringId], references: [id], onDelete: Cascade)
   wording      Job?          @relation("Wording")
+  pick         Job?          @relation("Picked", fields: [pickId], references: [id], onDelete: SetNull)
+  pickedFor    Job[]         @relation("Picked")
   vacancy      Vacancy?      @relation(fields: [vacancyId], references: [id], onDelete: SetNull)
 
   /// The queue is served oldest first.
@@ -708,6 +724,7 @@ model Job {
   @@index([offerPersonId])
   @@index([profileDataId])
   @@index([vacancyId])
+  @@index([pickId])
 }
 
 /// A vacancy somebody has tailored a profile to or asked a letter for, kept until

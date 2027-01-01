@@ -10,6 +10,8 @@ const MISSING_FILE =
 const nextConfig = {
   // For Sentry; the Dockerfile takes them out of the image.
   productionBrowserSourceMaps: true,
+  // Otherwise `next dev` adds a block to AGENTS.md that tells agents to upgrade Next.js
+  experimental: { agentUpgrade: false },
   // The tags of a link preview come in the head to everyone: the list of Next.js does not know every messenger, and the
   // one page that asks another service for them (a shared resume) does not wait long.
   htmlLimitedBots: /.*/,

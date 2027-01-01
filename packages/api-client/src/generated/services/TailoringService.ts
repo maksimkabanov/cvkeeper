@@ -70,6 +70,10 @@ export class TailoringService {
              */
             problem?: 'NOT_A_VACANCY' | 'TOO_LONG' | 'REFUSED' | 'FAILED';
         };
+        /**
+         * The vacancy this profile was picked for from the history: the next request for its text uses no request of the plan, even when `refusal` is there
+         */
+        coveredVacancyId?: string;
     }> {
         return __request({
             method: 'GET',
@@ -166,6 +170,10 @@ export class TailoringService {
              */
             problem?: 'NOT_A_VACANCY' | 'TOO_LONG' | 'REFUSED' | 'FAILED';
         };
+        /**
+         * The vacancy this profile was picked for from the history: the next request for its text uses no request of the plan, even when `refusal` is there
+         */
+        coveredVacancyId?: string;
     }> {
         return __request({
             method: 'POST',

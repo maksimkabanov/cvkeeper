@@ -183,6 +183,12 @@ export class TailoringStatusDto extends TailoringAllowanceDto {
     description: 'The last request for this profile, until it is dismissed',
   })
   job?: TailoringJobDto;
+
+  @ApiPropertyOptional({
+    description:
+      'The vacancy this profile was picked for from the history: the next request for its text uses no request of the plan, even when `refusal` is there',
+  })
+  coveredVacancyId?: string;
 }
 
 export class TailoredProfileDto {
@@ -448,6 +454,14 @@ export class TailoringDto {
   wording?: TailoringWordingDto;
 }
 
+const CONFLICTS = [
+  'PROFILE_CHANGED',
+  'TAILORING_RUNNING',
+  'ANSWERS_WORDED',
+  'EXPERIENCE_CHANGED',
+  'PICK_RUNNING',
+] as const;
+
 /** Body of the 409. */
 export class TailoringConflictDto {
   @ApiProperty({ example: HttpStatus.CONFLICT })
@@ -457,7 +471,7 @@ export class TailoringConflictDto {
   message: string;
 
   @ApiProperty({
-    enum: ['PROFILE_CHANGED', 'TAILORING_RUNNING', 'ANSWERS_WORDED'],
+    enum: CONFLICTS,
   })
-  code: 'PROFILE_CHANGED' | 'TAILORING_RUNNING' | 'ANSWERS_WORDED';
+  code: (typeof CONFLICTS)[number];
 }

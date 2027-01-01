@@ -11,6 +11,15 @@ import {
   letterText,
 } from './letter';
 import {
+  checkPicking,
+  type Picking,
+  PICKING_PROMPT,
+  PICKING_SCHEMA,
+  type PickingAnswer,
+  type PickingInput,
+  pickingText,
+} from './picking';
+import {
   ResumeTailor,
   type Tailoring,
   TailoringError,
@@ -78,6 +87,21 @@ export class ClaudeResumeTailor extends ResumeTailor {
       const texts = checkWording(answer, input);
       this.logger.log(`Worded ${texts.length} of ${input.answers.length}`);
       return texts;
+    });
+  }
+
+  pick(input: PickingInput): Promise<Picking> {
+    return tellingUnpaid(async () => {
+      const answer = await this.answerTo<PickingAnswer>({
+        system: PICKING_PROMPT,
+        content: pickingText(input),
+        schema: PICKING_SCHEMA,
+        effort: 'medium',
+      });
+      if (!answer.isVacancy) throw new TailoringError('NOT_A_VACANCY');
+      const { picking, dropped } = checkPicking(answer, input);
+      this.logger.log(`Picked ${picking.picks.length}, dropped: ${dropped}`);
+      return picking;
     });
   }
 
