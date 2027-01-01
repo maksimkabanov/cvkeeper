@@ -8,7 +8,6 @@ import { ProfileDataService, RevisionsService } from "@repo/api-client";
 import { PageLoader } from "../components/page-loader";
 import { ReviewPanes } from "../features/company/review-panes";
 import { diffRevision, type SectionDiff } from "../features/company/revision-diff";
-import { useReviewHold } from "../features/company/use-review-hold";
 import { usePageTitle } from "../features/page-title/use-page-title";
 import { preferenceOf } from "../features/preferences/preferences";
 import { statusOf } from "../features/profile-data/api";
@@ -49,15 +48,6 @@ function ProfileReview({ id }: { id: string }) {
     refetchOnReconnect: false,
   });
   const loadError = error && (statusOf(error) === 404 ? "notFound" : "failed");
-
-  useReviewHold(loaded?.revision?.updatedAt, {
-    start: (updatedAt) => RevisionsService.revisionsControllerStartReview(id, { updatedAt }),
-    stop: () => RevisionsService.revisionsControllerStopReview(id),
-    onOutdated: () => {
-      void refetch();
-      notifications.show({ color: "yellow", message: tr("company.revision.changed") });
-    },
-  });
 
   const deciding = useMutation({
     mutationFn: ({ decision, revision, profile }: { decision: Decision; revision: Revision; profile: ProfileData }) =>
@@ -187,7 +177,7 @@ function ProfileReview({ id }: { id: string }) {
           </Text>
         )}
         <Text c="dimmed" mt={4}>
-          {tr("company.revision.description")} {tr("company.reviewing.held")}
+          {tr("company.revision.description")}
         </Text>
       </div>
       {body()}

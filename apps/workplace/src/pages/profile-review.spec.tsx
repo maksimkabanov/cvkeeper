@@ -25,8 +25,6 @@ beforeEach(() => {
     updatedAt: "p1",
     content: {},
   } as never);
-  vi.spyOn(RevisionsService, "revisionsControllerStartReview").mockResolvedValue(undefined as never);
-  vi.spyOn(RevisionsService, "revisionsControllerStopReview").mockResolvedValue(undefined as never);
 });
 afterEach(cleanup);
 

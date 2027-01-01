@@ -24812,8 +24812,6 @@ export namespace Prisma {
     authorUserId: string | null
     status: $Enums.RevisionStatus | null
     baseUpdatedAt: Date | null
-    reviewedById: string | null
-    reviewedUntil: Date | null
     decidedById: string | null
     decidedAt: Date | null
     createdAt: Date | null
@@ -24826,8 +24824,6 @@ export namespace Prisma {
     authorUserId: string | null
     status: $Enums.RevisionStatus | null
     baseUpdatedAt: Date | null
-    reviewedById: string | null
-    reviewedUntil: Date | null
     decidedById: string | null
     decidedAt: Date | null
     createdAt: Date | null
@@ -24842,8 +24838,6 @@ export namespace Prisma {
     baseUpdatedAt: number
     base: number
     content: number
-    reviewedById: number
-    reviewedUntil: number
     decidedById: number
     decidedAt: number
     createdAt: number
@@ -24858,8 +24852,6 @@ export namespace Prisma {
     authorUserId?: true
     status?: true
     baseUpdatedAt?: true
-    reviewedById?: true
-    reviewedUntil?: true
     decidedById?: true
     decidedAt?: true
     createdAt?: true
@@ -24872,8 +24864,6 @@ export namespace Prisma {
     authorUserId?: true
     status?: true
     baseUpdatedAt?: true
-    reviewedById?: true
-    reviewedUntil?: true
     decidedById?: true
     decidedAt?: true
     createdAt?: true
@@ -24888,8 +24878,6 @@ export namespace Prisma {
     baseUpdatedAt?: true
     base?: true
     content?: true
-    reviewedById?: true
-    reviewedUntil?: true
     decidedById?: true
     decidedAt?: true
     createdAt?: true
@@ -24977,8 +24965,6 @@ export namespace Prisma {
     baseUpdatedAt: Date
     base: JsonValue | null
     content: JsonValue | null
-    reviewedById: string | null
-    reviewedUntil: Date | null
     decidedById: string | null
     decidedAt: Date | null
     createdAt: Date
@@ -25010,8 +24996,6 @@ export namespace Prisma {
     baseUpdatedAt?: boolean
     base?: boolean
     content?: boolean
-    reviewedById?: boolean
-    reviewedUntil?: boolean
     decidedById?: boolean
     decidedAt?: boolean
     createdAt?: boolean
@@ -25028,8 +25012,6 @@ export namespace Prisma {
     baseUpdatedAt?: boolean
     base?: boolean
     content?: boolean
-    reviewedById?: boolean
-    reviewedUntil?: boolean
     decidedById?: boolean
     decidedAt?: boolean
     createdAt?: boolean
@@ -25046,8 +25028,6 @@ export namespace Prisma {
     baseUpdatedAt?: boolean
     base?: boolean
     content?: boolean
-    reviewedById?: boolean
-    reviewedUntil?: boolean
     decidedById?: boolean
     decidedAt?: boolean
     createdAt?: boolean
@@ -25064,15 +25044,13 @@ export namespace Prisma {
     baseUpdatedAt?: boolean
     base?: boolean
     content?: boolean
-    reviewedById?: boolean
-    reviewedUntil?: boolean
     decidedById?: boolean
     decidedAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type ProfileRevisionOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "profileDataId" | "authorUserId" | "status" | "baseUpdatedAt" | "base" | "content" | "reviewedById" | "reviewedUntil" | "decidedById" | "decidedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["profileRevision"]>
+  export type ProfileRevisionOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "profileDataId" | "authorUserId" | "status" | "baseUpdatedAt" | "base" | "content" | "decidedById" | "decidedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["profileRevision"]>
   export type ProfileRevisionInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     profileData?: boolean | ProfileDataDefaultArgs<ExtArgs>
     author?: boolean | UserDefaultArgs<ExtArgs>
@@ -25108,12 +25086,6 @@ export namespace Prisma {
        * they can go on with it; empty once accepted.
        */
       content: Prisma.JsonValue | null
-      /**
-       * Which manager reads it now, and until when the employee cannot change it,
-       * see src/reviews.
-       */
-      reviewedById: string | null
-      reviewedUntil: Date | null
       /**
        * Who of the managers decided.
        */
@@ -25556,8 +25528,6 @@ export namespace Prisma {
     readonly baseUpdatedAt: FieldRef<"ProfileRevision", 'DateTime'>
     readonly base: FieldRef<"ProfileRevision", 'Json'>
     readonly content: FieldRef<"ProfileRevision", 'Json'>
-    readonly reviewedById: FieldRef<"ProfileRevision", 'String'>
-    readonly reviewedUntil: FieldRef<"ProfileRevision", 'DateTime'>
     readonly decidedById: FieldRef<"ProfileRevision", 'String'>
     readonly decidedAt: FieldRef<"ProfileRevision", 'DateTime'>
     readonly createdAt: FieldRef<"ProfileRevision", 'DateTime'>
@@ -25998,8 +25968,6 @@ export namespace Prisma {
     title: string | null
     project: string | null
     status: $Enums.DraftStatus | null
-    reviewedById: string | null
-    reviewedUntil: Date | null
     basedOnId: string | null
     comment: string | null
     sentAt: Date | null
@@ -26014,8 +25982,6 @@ export namespace Prisma {
     title: string | null
     project: string | null
     status: $Enums.DraftStatus | null
-    reviewedById: string | null
-    reviewedUntil: Date | null
     basedOnId: string | null
     comment: string | null
     sentAt: Date | null
@@ -26031,8 +25997,6 @@ export namespace Prisma {
     project: number
     content: number
     status: number
-    reviewedById: number
-    reviewedUntil: number
     basedOnId: number
     comment: number
     sentAt: number
@@ -26049,8 +26013,6 @@ export namespace Prisma {
     title?: true
     project?: true
     status?: true
-    reviewedById?: true
-    reviewedUntil?: true
     basedOnId?: true
     comment?: true
     sentAt?: true
@@ -26065,8 +26027,6 @@ export namespace Prisma {
     title?: true
     project?: true
     status?: true
-    reviewedById?: true
-    reviewedUntil?: true
     basedOnId?: true
     comment?: true
     sentAt?: true
@@ -26082,8 +26042,6 @@ export namespace Prisma {
     project?: true
     content?: true
     status?: true
-    reviewedById?: true
-    reviewedUntil?: true
     basedOnId?: true
     comment?: true
     sentAt?: true
@@ -26172,8 +26130,6 @@ export namespace Prisma {
     project: string
     content: JsonValue
     status: $Enums.DraftStatus
-    reviewedById: string | null
-    reviewedUntil: Date | null
     basedOnId: string | null
     comment: string
     sentAt: Date | null
@@ -26206,8 +26162,6 @@ export namespace Prisma {
     project?: boolean
     content?: boolean
     status?: boolean
-    reviewedById?: boolean
-    reviewedUntil?: boolean
     basedOnId?: boolean
     comment?: boolean
     sentAt?: boolean
@@ -26228,8 +26182,6 @@ export namespace Prisma {
     project?: boolean
     content?: boolean
     status?: boolean
-    reviewedById?: boolean
-    reviewedUntil?: boolean
     basedOnId?: boolean
     comment?: boolean
     sentAt?: boolean
@@ -26248,8 +26200,6 @@ export namespace Prisma {
     project?: boolean
     content?: boolean
     status?: boolean
-    reviewedById?: boolean
-    reviewedUntil?: boolean
     basedOnId?: boolean
     comment?: boolean
     sentAt?: boolean
@@ -26268,8 +26218,6 @@ export namespace Prisma {
     project?: boolean
     content?: boolean
     status?: boolean
-    reviewedById?: boolean
-    reviewedUntil?: boolean
     basedOnId?: boolean
     comment?: boolean
     sentAt?: boolean
@@ -26277,7 +26225,7 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type ProfileDraftOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "organizationId" | "employeeId" | "title" | "project" | "content" | "status" | "reviewedById" | "reviewedUntil" | "basedOnId" | "comment" | "sentAt" | "createdAt" | "updatedAt", ExtArgs["result"]["profileDraft"]>
+  export type ProfileDraftOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "organizationId" | "employeeId" | "title" | "project" | "content" | "status" | "basedOnId" | "comment" | "sentAt" | "createdAt" | "updatedAt", ExtArgs["result"]["profileDraft"]>
   export type ProfileDraftInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     organization?: boolean | OrganizationDefaultArgs<ExtArgs>
     employee?: boolean | EmployeeDefaultArgs<ExtArgs>
@@ -26315,12 +26263,6 @@ export namespace Prisma {
       project: string
       content: Prisma.JsonValue
       status: $Enums.DraftStatus
-      /**
-       * Which manager reads it now, and until when the employee cannot change it,
-       * see src/reviews.
-       */
-      reviewedById: string | null
-      reviewedUntil: Date | null
       /**
        * The profile it started as a copy of, to show what is different.
        */
@@ -26770,8 +26712,6 @@ export namespace Prisma {
     readonly project: FieldRef<"ProfileDraft", 'String'>
     readonly content: FieldRef<"ProfileDraft", 'Json'>
     readonly status: FieldRef<"ProfileDraft", 'DraftStatus'>
-    readonly reviewedById: FieldRef<"ProfileDraft", 'String'>
-    readonly reviewedUntil: FieldRef<"ProfileDraft", 'DateTime'>
     readonly basedOnId: FieldRef<"ProfileDraft", 'String'>
     readonly comment: FieldRef<"ProfileDraft", 'String'>
     readonly sentAt: FieldRef<"ProfileDraft", 'DateTime'>
@@ -49426,8 +49366,6 @@ export namespace Prisma {
     baseUpdatedAt: 'baseUpdatedAt',
     base: 'base',
     content: 'content',
-    reviewedById: 'reviewedById',
-    reviewedUntil: 'reviewedUntil',
     decidedById: 'decidedById',
     decidedAt: 'decidedAt',
     createdAt: 'createdAt',
@@ -49445,8 +49383,6 @@ export namespace Prisma {
     project: 'project',
     content: 'content',
     status: 'status',
-    reviewedById: 'reviewedById',
-    reviewedUntil: 'reviewedUntil',
     basedOnId: 'basedOnId',
     comment: 'comment',
     sentAt: 'sentAt',
@@ -51301,8 +51237,6 @@ export namespace Prisma {
     baseUpdatedAt?: DateTimeFilter<"ProfileRevision"> | Date | string
     base?: JsonNullableFilter<"ProfileRevision">
     content?: JsonNullableFilter<"ProfileRevision">
-    reviewedById?: StringNullableFilter<"ProfileRevision"> | string | null
-    reviewedUntil?: DateTimeNullableFilter<"ProfileRevision"> | Date | string | null
     decidedById?: StringNullableFilter<"ProfileRevision"> | string | null
     decidedAt?: DateTimeNullableFilter<"ProfileRevision"> | Date | string | null
     createdAt?: DateTimeFilter<"ProfileRevision"> | Date | string
@@ -51319,8 +51253,6 @@ export namespace Prisma {
     baseUpdatedAt?: SortOrder
     base?: SortOrderInput | SortOrder
     content?: SortOrderInput | SortOrder
-    reviewedById?: SortOrderInput | SortOrder
-    reviewedUntil?: SortOrderInput | SortOrder
     decidedById?: SortOrderInput | SortOrder
     decidedAt?: SortOrderInput | SortOrder
     createdAt?: SortOrder
@@ -51340,8 +51272,6 @@ export namespace Prisma {
     baseUpdatedAt?: DateTimeFilter<"ProfileRevision"> | Date | string
     base?: JsonNullableFilter<"ProfileRevision">
     content?: JsonNullableFilter<"ProfileRevision">
-    reviewedById?: StringNullableFilter<"ProfileRevision"> | string | null
-    reviewedUntil?: DateTimeNullableFilter<"ProfileRevision"> | Date | string | null
     decidedById?: StringNullableFilter<"ProfileRevision"> | string | null
     decidedAt?: DateTimeNullableFilter<"ProfileRevision"> | Date | string | null
     createdAt?: DateTimeFilter<"ProfileRevision"> | Date | string
@@ -51358,8 +51288,6 @@ export namespace Prisma {
     baseUpdatedAt?: SortOrder
     base?: SortOrderInput | SortOrder
     content?: SortOrderInput | SortOrder
-    reviewedById?: SortOrderInput | SortOrder
-    reviewedUntil?: SortOrderInput | SortOrder
     decidedById?: SortOrderInput | SortOrder
     decidedAt?: SortOrderInput | SortOrder
     createdAt?: SortOrder
@@ -51380,8 +51308,6 @@ export namespace Prisma {
     baseUpdatedAt?: DateTimeWithAggregatesFilter<"ProfileRevision"> | Date | string
     base?: JsonNullableWithAggregatesFilter<"ProfileRevision">
     content?: JsonNullableWithAggregatesFilter<"ProfileRevision">
-    reviewedById?: StringNullableWithAggregatesFilter<"ProfileRevision"> | string | null
-    reviewedUntil?: DateTimeNullableWithAggregatesFilter<"ProfileRevision"> | Date | string | null
     decidedById?: StringNullableWithAggregatesFilter<"ProfileRevision"> | string | null
     decidedAt?: DateTimeNullableWithAggregatesFilter<"ProfileRevision"> | Date | string | null
     createdAt?: DateTimeWithAggregatesFilter<"ProfileRevision"> | Date | string
@@ -51399,8 +51325,6 @@ export namespace Prisma {
     project?: StringFilter<"ProfileDraft"> | string
     content?: JsonFilter<"ProfileDraft">
     status?: EnumDraftStatusFilter<"ProfileDraft"> | $Enums.DraftStatus
-    reviewedById?: StringNullableFilter<"ProfileDraft"> | string | null
-    reviewedUntil?: DateTimeNullableFilter<"ProfileDraft"> | Date | string | null
     basedOnId?: StringNullableFilter<"ProfileDraft"> | string | null
     comment?: StringFilter<"ProfileDraft"> | string
     sentAt?: DateTimeNullableFilter<"ProfileDraft"> | Date | string | null
@@ -51420,8 +51344,6 @@ export namespace Prisma {
     project?: SortOrder
     content?: SortOrder
     status?: SortOrder
-    reviewedById?: SortOrderInput | SortOrder
-    reviewedUntil?: SortOrderInput | SortOrder
     basedOnId?: SortOrderInput | SortOrder
     comment?: SortOrder
     sentAt?: SortOrderInput | SortOrder
@@ -51444,8 +51366,6 @@ export namespace Prisma {
     project?: StringFilter<"ProfileDraft"> | string
     content?: JsonFilter<"ProfileDraft">
     status?: EnumDraftStatusFilter<"ProfileDraft"> | $Enums.DraftStatus
-    reviewedById?: StringNullableFilter<"ProfileDraft"> | string | null
-    reviewedUntil?: DateTimeNullableFilter<"ProfileDraft"> | Date | string | null
     basedOnId?: StringNullableFilter<"ProfileDraft"> | string | null
     comment?: StringFilter<"ProfileDraft"> | string
     sentAt?: DateTimeNullableFilter<"ProfileDraft"> | Date | string | null
@@ -51465,8 +51385,6 @@ export namespace Prisma {
     project?: SortOrder
     content?: SortOrder
     status?: SortOrder
-    reviewedById?: SortOrderInput | SortOrder
-    reviewedUntil?: SortOrderInput | SortOrder
     basedOnId?: SortOrderInput | SortOrder
     comment?: SortOrder
     sentAt?: SortOrderInput | SortOrder
@@ -51488,8 +51406,6 @@ export namespace Prisma {
     project?: StringWithAggregatesFilter<"ProfileDraft"> | string
     content?: JsonWithAggregatesFilter<"ProfileDraft">
     status?: EnumDraftStatusWithAggregatesFilter<"ProfileDraft"> | $Enums.DraftStatus
-    reviewedById?: StringNullableWithAggregatesFilter<"ProfileDraft"> | string | null
-    reviewedUntil?: DateTimeNullableWithAggregatesFilter<"ProfileDraft"> | Date | string | null
     basedOnId?: StringNullableWithAggregatesFilter<"ProfileDraft"> | string | null
     comment?: StringWithAggregatesFilter<"ProfileDraft"> | string
     sentAt?: DateTimeNullableWithAggregatesFilter<"ProfileDraft"> | Date | string | null
@@ -54281,8 +54197,6 @@ export namespace Prisma {
     baseUpdatedAt: Date | string
     base?: NullableJsonNullValueInput | InputJsonValue
     content?: NullableJsonNullValueInput | InputJsonValue
-    reviewedById?: string | null
-    reviewedUntil?: Date | string | null
     decidedById?: string | null
     decidedAt?: Date | string | null
     createdAt?: Date | string
@@ -54299,8 +54213,6 @@ export namespace Prisma {
     baseUpdatedAt: Date | string
     base?: NullableJsonNullValueInput | InputJsonValue
     content?: NullableJsonNullValueInput | InputJsonValue
-    reviewedById?: string | null
-    reviewedUntil?: Date | string | null
     decidedById?: string | null
     decidedAt?: Date | string | null
     createdAt?: Date | string
@@ -54313,8 +54225,6 @@ export namespace Prisma {
     baseUpdatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     base?: NullableJsonNullValueInput | InputJsonValue
     content?: NullableJsonNullValueInput | InputJsonValue
-    reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
-    reviewedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     decidedById?: NullableStringFieldUpdateOperationsInput | string | null
     decidedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -54331,8 +54241,6 @@ export namespace Prisma {
     baseUpdatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     base?: NullableJsonNullValueInput | InputJsonValue
     content?: NullableJsonNullValueInput | InputJsonValue
-    reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
-    reviewedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     decidedById?: NullableStringFieldUpdateOperationsInput | string | null
     decidedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -54347,8 +54255,6 @@ export namespace Prisma {
     baseUpdatedAt: Date | string
     base?: NullableJsonNullValueInput | InputJsonValue
     content?: NullableJsonNullValueInput | InputJsonValue
-    reviewedById?: string | null
-    reviewedUntil?: Date | string | null
     decidedById?: string | null
     decidedAt?: Date | string | null
     createdAt?: Date | string
@@ -54361,8 +54267,6 @@ export namespace Prisma {
     baseUpdatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     base?: NullableJsonNullValueInput | InputJsonValue
     content?: NullableJsonNullValueInput | InputJsonValue
-    reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
-    reviewedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     decidedById?: NullableStringFieldUpdateOperationsInput | string | null
     decidedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -54377,8 +54281,6 @@ export namespace Prisma {
     baseUpdatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     base?: NullableJsonNullValueInput | InputJsonValue
     content?: NullableJsonNullValueInput | InputJsonValue
-    reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
-    reviewedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     decidedById?: NullableStringFieldUpdateOperationsInput | string | null
     decidedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -54391,8 +54293,6 @@ export namespace Prisma {
     project?: string
     content: JsonNullValueInput | InputJsonValue
     status?: $Enums.DraftStatus
-    reviewedById?: string | null
-    reviewedUntil?: Date | string | null
     comment?: string
     sentAt?: Date | string | null
     createdAt?: Date | string
@@ -54411,8 +54311,6 @@ export namespace Prisma {
     project?: string
     content: JsonNullValueInput | InputJsonValue
     status?: $Enums.DraftStatus
-    reviewedById?: string | null
-    reviewedUntil?: Date | string | null
     basedOnId?: string | null
     comment?: string
     sentAt?: Date | string | null
@@ -54427,8 +54325,6 @@ export namespace Prisma {
     project?: StringFieldUpdateOperationsInput | string
     content?: JsonNullValueInput | InputJsonValue
     status?: EnumDraftStatusFieldUpdateOperationsInput | $Enums.DraftStatus
-    reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
-    reviewedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     comment?: StringFieldUpdateOperationsInput | string
     sentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -54447,8 +54343,6 @@ export namespace Prisma {
     project?: StringFieldUpdateOperationsInput | string
     content?: JsonNullValueInput | InputJsonValue
     status?: EnumDraftStatusFieldUpdateOperationsInput | $Enums.DraftStatus
-    reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
-    reviewedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     basedOnId?: NullableStringFieldUpdateOperationsInput | string | null
     comment?: StringFieldUpdateOperationsInput | string
     sentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -54465,8 +54359,6 @@ export namespace Prisma {
     project?: string
     content: JsonNullValueInput | InputJsonValue
     status?: $Enums.DraftStatus
-    reviewedById?: string | null
-    reviewedUntil?: Date | string | null
     basedOnId?: string | null
     comment?: string
     sentAt?: Date | string | null
@@ -54480,8 +54372,6 @@ export namespace Prisma {
     project?: StringFieldUpdateOperationsInput | string
     content?: JsonNullValueInput | InputJsonValue
     status?: EnumDraftStatusFieldUpdateOperationsInput | $Enums.DraftStatus
-    reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
-    reviewedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     comment?: StringFieldUpdateOperationsInput | string
     sentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -54496,8 +54386,6 @@ export namespace Prisma {
     project?: StringFieldUpdateOperationsInput | string
     content?: JsonNullValueInput | InputJsonValue
     status?: EnumDraftStatusFieldUpdateOperationsInput | $Enums.DraftStatus
-    reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
-    reviewedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     basedOnId?: NullableStringFieldUpdateOperationsInput | string | null
     comment?: StringFieldUpdateOperationsInput | string
     sentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -57484,8 +57372,6 @@ export namespace Prisma {
     baseUpdatedAt?: SortOrder
     base?: SortOrder
     content?: SortOrder
-    reviewedById?: SortOrder
-    reviewedUntil?: SortOrder
     decidedById?: SortOrder
     decidedAt?: SortOrder
     createdAt?: SortOrder
@@ -57498,8 +57384,6 @@ export namespace Prisma {
     authorUserId?: SortOrder
     status?: SortOrder
     baseUpdatedAt?: SortOrder
-    reviewedById?: SortOrder
-    reviewedUntil?: SortOrder
     decidedById?: SortOrder
     decidedAt?: SortOrder
     createdAt?: SortOrder
@@ -57512,8 +57396,6 @@ export namespace Prisma {
     authorUserId?: SortOrder
     status?: SortOrder
     baseUpdatedAt?: SortOrder
-    reviewedById?: SortOrder
-    reviewedUntil?: SortOrder
     decidedById?: SortOrder
     decidedAt?: SortOrder
     createdAt?: SortOrder
@@ -57550,8 +57432,6 @@ export namespace Prisma {
     project?: SortOrder
     content?: SortOrder
     status?: SortOrder
-    reviewedById?: SortOrder
-    reviewedUntil?: SortOrder
     basedOnId?: SortOrder
     comment?: SortOrder
     sentAt?: SortOrder
@@ -57566,8 +57446,6 @@ export namespace Prisma {
     title?: SortOrder
     project?: SortOrder
     status?: SortOrder
-    reviewedById?: SortOrder
-    reviewedUntil?: SortOrder
     basedOnId?: SortOrder
     comment?: SortOrder
     sentAt?: SortOrder
@@ -57582,8 +57460,6 @@ export namespace Prisma {
     title?: SortOrder
     project?: SortOrder
     status?: SortOrder
-    reviewedById?: SortOrder
-    reviewedUntil?: SortOrder
     basedOnId?: SortOrder
     comment?: SortOrder
     sentAt?: SortOrder
@@ -62419,8 +62295,6 @@ export namespace Prisma {
     baseUpdatedAt: Date | string
     base?: NullableJsonNullValueInput | InputJsonValue
     content?: NullableJsonNullValueInput | InputJsonValue
-    reviewedById?: string | null
-    reviewedUntil?: Date | string | null
     decidedById?: string | null
     decidedAt?: Date | string | null
     createdAt?: Date | string
@@ -62435,8 +62309,6 @@ export namespace Prisma {
     baseUpdatedAt: Date | string
     base?: NullableJsonNullValueInput | InputJsonValue
     content?: NullableJsonNullValueInput | InputJsonValue
-    reviewedById?: string | null
-    reviewedUntil?: Date | string | null
     decidedById?: string | null
     decidedAt?: Date | string | null
     createdAt?: Date | string
@@ -62956,8 +62828,6 @@ export namespace Prisma {
     baseUpdatedAt?: DateTimeFilter<"ProfileRevision"> | Date | string
     base?: JsonNullableFilter<"ProfileRevision">
     content?: JsonNullableFilter<"ProfileRevision">
-    reviewedById?: StringNullableFilter<"ProfileRevision"> | string | null
-    reviewedUntil?: DateTimeNullableFilter<"ProfileRevision"> | Date | string | null
     decidedById?: StringNullableFilter<"ProfileRevision"> | string | null
     decidedAt?: DateTimeNullableFilter<"ProfileRevision"> | Date | string | null
     createdAt?: DateTimeFilter<"ProfileRevision"> | Date | string
@@ -63691,8 +63561,6 @@ export namespace Prisma {
     project?: string
     content: JsonNullValueInput | InputJsonValue
     status?: $Enums.DraftStatus
-    reviewedById?: string | null
-    reviewedUntil?: Date | string | null
     comment?: string
     sentAt?: Date | string | null
     createdAt?: Date | string
@@ -63709,8 +63577,6 @@ export namespace Prisma {
     project?: string
     content: JsonNullValueInput | InputJsonValue
     status?: $Enums.DraftStatus
-    reviewedById?: string | null
-    reviewedUntil?: Date | string | null
     basedOnId?: string | null
     comment?: string
     sentAt?: Date | string | null
@@ -63985,8 +63851,6 @@ export namespace Prisma {
     project?: StringFilter<"ProfileDraft"> | string
     content?: JsonFilter<"ProfileDraft">
     status?: EnumDraftStatusFilter<"ProfileDraft"> | $Enums.DraftStatus
-    reviewedById?: StringNullableFilter<"ProfileDraft"> | string | null
-    reviewedUntil?: DateTimeNullableFilter<"ProfileDraft"> | Date | string | null
     basedOnId?: StringNullableFilter<"ProfileDraft"> | string | null
     comment?: StringFilter<"ProfileDraft"> | string
     sentAt?: DateTimeNullableFilter<"ProfileDraft"> | Date | string | null
@@ -64635,8 +64499,6 @@ export namespace Prisma {
     project?: string
     content: JsonNullValueInput | InputJsonValue
     status?: $Enums.DraftStatus
-    reviewedById?: string | null
-    reviewedUntil?: Date | string | null
     comment?: string
     sentAt?: Date | string | null
     createdAt?: Date | string
@@ -64653,8 +64515,6 @@ export namespace Prisma {
     project?: string
     content: JsonNullValueInput | InputJsonValue
     status?: $Enums.DraftStatus
-    reviewedById?: string | null
-    reviewedUntil?: Date | string | null
     basedOnId?: string | null
     comment?: string
     sentAt?: Date | string | null
@@ -66038,8 +65898,6 @@ export namespace Prisma {
     baseUpdatedAt: Date | string
     base?: NullableJsonNullValueInput | InputJsonValue
     content?: NullableJsonNullValueInput | InputJsonValue
-    reviewedById?: string | null
-    reviewedUntil?: Date | string | null
     decidedById?: string | null
     decidedAt?: Date | string | null
     createdAt?: Date | string
@@ -66054,8 +65912,6 @@ export namespace Prisma {
     baseUpdatedAt: Date | string
     base?: NullableJsonNullValueInput | InputJsonValue
     content?: NullableJsonNullValueInput | InputJsonValue
-    reviewedById?: string | null
-    reviewedUntil?: Date | string | null
     decidedById?: string | null
     decidedAt?: Date | string | null
     createdAt?: Date | string
@@ -66101,8 +65957,6 @@ export namespace Prisma {
     project?: string
     content: JsonNullValueInput | InputJsonValue
     status?: $Enums.DraftStatus
-    reviewedById?: string | null
-    reviewedUntil?: Date | string | null
     comment?: string
     sentAt?: Date | string | null
     createdAt?: Date | string
@@ -66120,8 +65974,6 @@ export namespace Prisma {
     project?: string
     content: JsonNullValueInput | InputJsonValue
     status?: $Enums.DraftStatus
-    reviewedById?: string | null
-    reviewedUntil?: Date | string | null
     comment?: string
     sentAt?: Date | string | null
     createdAt?: Date | string
@@ -66383,8 +66235,6 @@ export namespace Prisma {
     baseUpdatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     base?: NullableJsonNullValueInput | InputJsonValue
     content?: NullableJsonNullValueInput | InputJsonValue
-    reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
-    reviewedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     decidedById?: NullableStringFieldUpdateOperationsInput | string | null
     decidedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -66399,8 +66249,6 @@ export namespace Prisma {
     baseUpdatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     base?: NullableJsonNullValueInput | InputJsonValue
     content?: NullableJsonNullValueInput | InputJsonValue
-    reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
-    reviewedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     decidedById?: NullableStringFieldUpdateOperationsInput | string | null
     decidedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -67082,8 +66930,6 @@ export namespace Prisma {
     project?: string
     content: JsonNullValueInput | InputJsonValue
     status?: $Enums.DraftStatus
-    reviewedById?: string | null
-    reviewedUntil?: Date | string | null
     comment?: string
     sentAt?: Date | string | null
     createdAt?: Date | string
@@ -67101,8 +66947,6 @@ export namespace Prisma {
     project?: string
     content: JsonNullValueInput | InputJsonValue
     status?: $Enums.DraftStatus
-    reviewedById?: string | null
-    reviewedUntil?: Date | string | null
     basedOnId?: string | null
     comment?: string
     sentAt?: Date | string | null
@@ -67244,8 +67088,6 @@ export namespace Prisma {
     project?: StringFieldUpdateOperationsInput | string
     content?: JsonNullValueInput | InputJsonValue
     status?: EnumDraftStatusFieldUpdateOperationsInput | $Enums.DraftStatus
-    reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
-    reviewedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     comment?: StringFieldUpdateOperationsInput | string
     sentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -67263,8 +67105,6 @@ export namespace Prisma {
     project?: StringFieldUpdateOperationsInput | string
     content?: JsonNullValueInput | InputJsonValue
     status?: EnumDraftStatusFieldUpdateOperationsInput | $Enums.DraftStatus
-    reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
-    reviewedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     basedOnId?: NullableStringFieldUpdateOperationsInput | string | null
     comment?: StringFieldUpdateOperationsInput | string
     sentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -69779,8 +69619,6 @@ export namespace Prisma {
     baseUpdatedAt: Date | string
     base?: NullableJsonNullValueInput | InputJsonValue
     content?: NullableJsonNullValueInput | InputJsonValue
-    reviewedById?: string | null
-    reviewedUntil?: Date | string | null
     decidedById?: string | null
     decidedAt?: Date | string | null
     createdAt?: Date | string
@@ -70107,8 +69945,6 @@ export namespace Prisma {
     baseUpdatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     base?: NullableJsonNullValueInput | InputJsonValue
     content?: NullableJsonNullValueInput | InputJsonValue
-    reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
-    reviewedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     decidedById?: NullableStringFieldUpdateOperationsInput | string | null
     decidedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -70123,8 +69959,6 @@ export namespace Prisma {
     baseUpdatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     base?: NullableJsonNullValueInput | InputJsonValue
     content?: NullableJsonNullValueInput | InputJsonValue
-    reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
-    reviewedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     decidedById?: NullableStringFieldUpdateOperationsInput | string | null
     decidedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -70138,8 +69972,6 @@ export namespace Prisma {
     baseUpdatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     base?: NullableJsonNullValueInput | InputJsonValue
     content?: NullableJsonNullValueInput | InputJsonValue
-    reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
-    reviewedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     decidedById?: NullableStringFieldUpdateOperationsInput | string | null
     decidedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -70391,8 +70223,6 @@ export namespace Prisma {
     project?: string
     content: JsonNullValueInput | InputJsonValue
     status?: $Enums.DraftStatus
-    reviewedById?: string | null
-    reviewedUntil?: Date | string | null
     basedOnId?: string | null
     comment?: string
     sentAt?: Date | string | null
@@ -70746,8 +70576,6 @@ export namespace Prisma {
     project?: StringFieldUpdateOperationsInput | string
     content?: JsonNullValueInput | InputJsonValue
     status?: EnumDraftStatusFieldUpdateOperationsInput | $Enums.DraftStatus
-    reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
-    reviewedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     comment?: StringFieldUpdateOperationsInput | string
     sentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -70764,8 +70592,6 @@ export namespace Prisma {
     project?: StringFieldUpdateOperationsInput | string
     content?: JsonNullValueInput | InputJsonValue
     status?: EnumDraftStatusFieldUpdateOperationsInput | $Enums.DraftStatus
-    reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
-    reviewedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     basedOnId?: NullableStringFieldUpdateOperationsInput | string | null
     comment?: StringFieldUpdateOperationsInput | string
     sentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -70781,8 +70607,6 @@ export namespace Prisma {
     project?: StringFieldUpdateOperationsInput | string
     content?: JsonNullValueInput | InputJsonValue
     status?: EnumDraftStatusFieldUpdateOperationsInput | $Enums.DraftStatus
-    reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
-    reviewedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     basedOnId?: NullableStringFieldUpdateOperationsInput | string | null
     comment?: StringFieldUpdateOperationsInput | string
     sentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -70914,8 +70738,6 @@ export namespace Prisma {
     project?: string
     content: JsonNullValueInput | InputJsonValue
     status?: $Enums.DraftStatus
-    reviewedById?: string | null
-    reviewedUntil?: Date | string | null
     basedOnId?: string | null
     comment?: string
     sentAt?: Date | string | null
@@ -70995,8 +70817,6 @@ export namespace Prisma {
     project?: StringFieldUpdateOperationsInput | string
     content?: JsonNullValueInput | InputJsonValue
     status?: EnumDraftStatusFieldUpdateOperationsInput | $Enums.DraftStatus
-    reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
-    reviewedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     comment?: StringFieldUpdateOperationsInput | string
     sentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -71013,8 +70833,6 @@ export namespace Prisma {
     project?: StringFieldUpdateOperationsInput | string
     content?: JsonNullValueInput | InputJsonValue
     status?: EnumDraftStatusFieldUpdateOperationsInput | $Enums.DraftStatus
-    reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
-    reviewedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     basedOnId?: NullableStringFieldUpdateOperationsInput | string | null
     comment?: StringFieldUpdateOperationsInput | string
     sentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -71030,8 +70848,6 @@ export namespace Prisma {
     project?: StringFieldUpdateOperationsInput | string
     content?: JsonNullValueInput | InputJsonValue
     status?: EnumDraftStatusFieldUpdateOperationsInput | $Enums.DraftStatus
-    reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
-    reviewedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     basedOnId?: NullableStringFieldUpdateOperationsInput | string | null
     comment?: StringFieldUpdateOperationsInput | string
     sentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -71181,8 +70997,6 @@ export namespace Prisma {
     project?: string
     content: JsonNullValueInput | InputJsonValue
     status?: $Enums.DraftStatus
-    reviewedById?: string | null
-    reviewedUntil?: Date | string | null
     comment?: string
     sentAt?: Date | string | null
     createdAt?: Date | string
@@ -71429,8 +71243,6 @@ export namespace Prisma {
     project?: StringFieldUpdateOperationsInput | string
     content?: JsonNullValueInput | InputJsonValue
     status?: EnumDraftStatusFieldUpdateOperationsInput | $Enums.DraftStatus
-    reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
-    reviewedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     comment?: StringFieldUpdateOperationsInput | string
     sentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -71448,8 +71260,6 @@ export namespace Prisma {
     project?: StringFieldUpdateOperationsInput | string
     content?: JsonNullValueInput | InputJsonValue
     status?: EnumDraftStatusFieldUpdateOperationsInput | $Enums.DraftStatus
-    reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
-    reviewedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     comment?: StringFieldUpdateOperationsInput | string
     sentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -71465,8 +71275,6 @@ export namespace Prisma {
     project?: StringFieldUpdateOperationsInput | string
     content?: JsonNullValueInput | InputJsonValue
     status?: EnumDraftStatusFieldUpdateOperationsInput | $Enums.DraftStatus
-    reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
-    reviewedUntil?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     comment?: StringFieldUpdateOperationsInput | string
     sentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string

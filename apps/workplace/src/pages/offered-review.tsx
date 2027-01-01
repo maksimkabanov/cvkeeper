@@ -10,7 +10,6 @@ import { PageLoader } from "../components/page-loader";
 import type { OfferedProfile } from "../features/company/offered-profiles";
 import { ReviewPanes } from "../features/company/review-panes";
 import { diffRevision } from "../features/company/revision-diff";
-import { useReviewHold } from "../features/company/use-review-hold";
 import { useNameLimit } from "../features/name-limit/name-limit-context";
 import { usePageTitle } from "../features/page-title/use-page-title";
 import { usePlanOffer } from "../features/plans/offer-context";
@@ -64,15 +63,6 @@ function OfferedReview({ id }: { id: string }) {
     [offered, original],
   );
   const empty = useMemo(() => offered && diffRevision({}, offered.content).length === 0, [offered]);
-
-  useReviewHold(offered?.updatedAt, {
-    start: (updatedAt) => ProfileDraftsService.profileDraftsControllerStartReview(id, { updatedAt }),
-    stop: () => ProfileDraftsService.profileDraftsControllerStopReview(id),
-    onOutdated: () => {
-      void refetch();
-      notifications.show({ color: "yellow", message: tr("company.offered.review.changed") });
-    },
-  });
 
   const deciding = useMutation({
     mutationFn: ({ decision, updatedAt }: { decision: "ACCEPTED" | "REJECTED"; updatedAt: string }) =>
@@ -179,7 +169,7 @@ function OfferedReview({ id }: { id: string }) {
           </Text>
         )}
         <Text c="dimmed" mt={4}>
-          {tr("company.offered.review.description")} {tr("company.reviewing.held")}
+          {tr("company.offered.review.description")}
         </Text>
       </div>
       {body()}

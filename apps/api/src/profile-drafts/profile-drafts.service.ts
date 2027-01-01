@@ -35,14 +35,6 @@ import {
   ProfileDataService,
   toJson,
 } from '../profile-data/profile-data.service';
-import {
-  assertNotHeld,
-  heldUntil,
-  newLease,
-  NO_LEASE,
-  ReviewLeaseDto,
-  StartReviewDto,
-} from '../reviews/review-lease';
 import { UsersService } from '../users/users.service';
 import {
   CreateDraftDto,
@@ -64,7 +56,6 @@ const SUMMARY = {
   status: true,
   comment: true,
   updatedAt: true,
-  reviewedUntil: true,
   employee: { select: { id: true, fullName: true } },
 } satisfies Prisma.ProfileDraftSelect;
 const WHOLE = {
@@ -72,11 +63,6 @@ const WHOLE = {
   content: true,
   basedOnId: true,
 } satisfies Prisma.ProfileDraftSelect;
-
-const shown = <T extends { reviewedUntil: Date | null }>(draft: T): T => ({
-  ...draft,
-  reviewedUntil: heldUntil(draft),
-});
 
 const notFound = (id: string) =>
   new NotFoundException(`Draft with ID ${id} not found`);
@@ -122,7 +108,7 @@ export class ProfileDraftsService {
         ])
       : [[], 0];
     const { items, nextCursor } = toPage(rows, limit);
-    return { items: items.map(shown), nextCursor, total, limit: DRAFTS_MAX };
+    return { items, nextCursor, total, limit: DRAFTS_MAX };
   }
 
   async find(id: string, userId: string): Promise<DraftDto> {
@@ -134,7 +120,7 @@ export class ProfileDraftsService {
         select: WHOLE,
       }));
     if (!draft) throw notFound(id);
-    return shown(draft);
+    return draft;
   }
 
   create(userId: string, dto: CreateDraftDto): Promise<DraftDto> {
@@ -206,7 +192,7 @@ export class ProfileDraftsService {
         where: { ...mine, status: DraftStatus.PENDING },
         select: WHOLE,
       });
-      if (sent) return shown(sent);
+      if (sent) return sent;
       const { organizationId } = membership;
       const draft = await this.changeIn(tx, mine, updatedAt, {
         status: DraftStatus.PENDING,
@@ -246,41 +232,10 @@ export class ProfileDraftsService {
 
   async remove(id: string, userId: string): Promise<void> {
     await this.inCompany(userId, async (tx, membership) => {
-      const draft = await tx.profileDraft.findFirst({
+      const { count } = await tx.profileDraft.deleteMany({
         where: { ...ownDrafts(userId, membership), id },
-        select: { reviewedUntil: true },
       });
-      if (!draft) throw notFound(id);
-      assertNotHeld(draft);
-      await tx.profileDraft.delete({ where: { id } });
-    });
-  }
-
-  /** `RevisionsService.startReview` for a draft. */
-  startReview(
-    id: string,
-    userId: string,
-    { updatedAt }: StartReviewDto,
-  ): Promise<ReviewLeaseDto> {
-    return this.prisma.$transaction(async (tx) => {
-      await this.users.lockActive(tx, userId);
-      const organizationId = await lockManaged(tx, userId);
-      const draft = await tx.profileDraft.findFirst({
-        where: { id, organizationId, status: DraftStatus.PENDING },
-        select: { updatedAt: true, reviewedById: true, reviewedUntil: true },
-      });
-      if (!draft) throw conflict('NOT_PENDING', 'It has been decided already');
-      if (draft.updatedAt.getTime() !== Date.parse(updatedAt)) throw changed();
-      const lease = newLease(draft, userId);
-      await tx.profileDraft.update({ where: { id }, data: lease });
-      return { reviewedUntil: lease.reviewedUntil };
-    });
-  }
-
-  async stopReview(id: string, userId: string): Promise<void> {
-    await this.prisma.profileDraft.updateMany({
-      where: { id, reviewedById: userId },
-      data: NO_LEASE,
+      if (count === 0) throw notFound(id);
     });
   }
 
@@ -317,7 +272,6 @@ export class ProfileDraftsService {
             status: DraftStatus.REJECTED,
             comment: comment.trim(),
             updatedAt: new Date(),
-            ...NO_LEASE,
           },
         });
         await notifyOfDraft(tx, NotificationType.DRAFT_REJECTED, id, toldIds);
@@ -348,14 +302,13 @@ export class ProfileDraftsService {
   ): Promise<DraftDto> {
     const draft = await tx.profileDraft.findFirst({
       where: mine,
-      select: { updatedAt: true, reviewedUntil: true },
+      select: { updatedAt: true },
     });
     if (!draft) throw notFound(mine.id);
-    assertNotHeld(draft);
     if (draft.updatedAt.getTime() !== Date.parse(updatedAt)) throw changed();
     return tx.profileDraft.update({
       where: { id: mine.id },
-      data: { ...data, updatedAt: new Date(), ...NO_LEASE },
+      data: { ...data, updatedAt: new Date() },
       select: WHOLE,
     });
   }

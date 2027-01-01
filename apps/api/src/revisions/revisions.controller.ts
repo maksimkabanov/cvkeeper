@@ -23,7 +23,6 @@ import {
   ProposeRevisionDto,
   RevisionAnswerDto,
 } from './revisions.dto';
-import { ReviewLeaseDto, StartReviewDto } from '../reviews/review-lease';
 import { RevisionsService } from './revisions.service';
 
 const CHANGED =
@@ -78,34 +77,6 @@ export class RevisionsController {
     @Param('id') id: string,
   ): Promise<void> {
     return this.revisions.withdraw(id, userId);
-  }
-
-  @Put('review')
-  @ApiOperation({
-    summary: 'Keep the revision as it is while a manager reviews it',
-    description: 'For a few minutes: ask again while it is on the screen.',
-  })
-  @ApiResponse({ status: 200, type: ReviewLeaseDto })
-  @ApiResponse({ status: 403, description: 'Only managers review' })
-  @ApiResponse({ status: 404, description: 'Profile data not found' })
-  @ApiResponse({ status: 409, description: CHANGED })
-  startReview(
-    @CurrentUserId() userId: string,
-    @Param('id') id: string,
-    @Body() dto: StartReviewDto,
-  ): Promise<ReviewLeaseDto> {
-    return this.revisions.startReview(id, userId, dto);
-  }
-
-  @Delete('review')
-  @HttpCode(HttpStatus.NO_CONTENT)
-  @ApiOperation({ summary: 'Let the employee change it again' })
-  @ApiResponse({ status: 204, description: 'Let go' })
-  stopReview(
-    @CurrentUserId() userId: string,
-    @Param('id') id: string,
-  ): Promise<void> {
-    return this.revisions.stopReview(id, userId);
   }
 
   @Post('decision')
