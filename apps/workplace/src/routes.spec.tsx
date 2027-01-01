@@ -84,6 +84,23 @@ describe("WorkplaceRoutes", () => {
   });
 });
 
+describe("an unknown address", () => {
+  it.each([
+    ["/no-such-page", false, true],
+    ["/profiles/1/no-such-page", false, true],
+    ["/no-such-page", true, true],
+    ["/admin/no-such-page", true, false],
+  ])("%s (admin: %s) says so, with a menu around", async (address, isAdmin, ofUser) => {
+    const html = await renderLoaded(address, <WorkplaceRoutes isAdmin={isAdmin} shell={shell} />);
+    expect(html).toContain(en.notFoundPage.title);
+    expect(html.includes("user menu")).toBe(ofUser);
+  });
+
+  it.each(["/resumes", "/resumes/1", "/templates"])("does not count %s, a page the app once had", (address) => {
+    expect(render(address, false)).toBe(render("/", false));
+  });
+});
+
 describe("AdminRoutes", () => {
   it.each([
     ["steps", adminTexts.admin.steps.title],
@@ -96,7 +113,7 @@ describe("AdminRoutes", () => {
     const html = await renderLoaded(
       `/admin/${path}`,
       <Routes>
-        <Route path="*" element={<AdminRoutes />} />
+        <Route path="*" element={<AdminRoutes shell={shell} />} />
       </Routes>,
     );
     expect(html).toMatch(new RegExp(`<h1[^>]*>${title}</h1>`));

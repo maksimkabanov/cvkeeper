@@ -20,7 +20,7 @@ export default async function RootLayout({
   params,
 }: RootLayoutProps) {
   const { locale } = await params;
-  // `proxy.ts` finds a locale for every page; what still lacks one is a file that does not exist.
+  // `proxy.ts` and `MISSING_FILE` of `next.config.mjs` find a locale for every address but a few of files
   if (!isLocale(locale)) notFound();
 
   return (

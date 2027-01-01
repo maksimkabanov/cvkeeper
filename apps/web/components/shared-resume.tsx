@@ -16,8 +16,10 @@ import {
   type DownloadTexts,
   Message,
   type MessageTexts,
+  MissingPage,
   type Problem,
   problemOf,
+  type SharedFrame,
   useDownloads,
   useReturn,
 } from "./shared-page";
@@ -48,12 +50,14 @@ type Texts = MessageTexts & { title: string; pdf: DownloadTexts };
  */
 export function SharedResume({
   logo,
+  frame,
   create,
   texts,
   signIn,
   home,
 }: {
   logo: ReactNode;
+  frame: SharedFrame;
   create: ReactNode;
   texts: Texts;
   signIn: string;
@@ -77,6 +81,10 @@ export function SharedResume({
   };
 
   useReturn(retry);
+
+  if (state === "missing") {
+    return <MissingPage frame={frame} texts={texts} home={home} />;
+  }
 
   return (
     <>
@@ -103,6 +111,7 @@ export function SharedResume({
           />
         )}
       </main>
+      {frame.footer}
     </>
   );
 }
