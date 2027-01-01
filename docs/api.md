@@ -99,7 +99,7 @@ accounts, as an account costs only an email.
   links. An admin can stop a user from sharing: the links open for nobody, as if closed, until the admin allows it again. A
   new account of the email of a deleted one keeps the block, as it does the limits.
 - **Many readers.** The page of a version is made once and kept in memory for five minutes; when many are to be made, readers
-  wait for their turn in the database and are told how long it takes.
+  wait for their turn and are told how long it takes.
 - **PDFs of shared resumes.** A reader has no counter: an unchanged resume is printed once and its PDF is kept for the next
   readers. New PDFs are limited by a number a day for all links of an owner (20 on Free), so changing a profile again and
   again does not keep the printer busy. They are printed one at a time, apart from the prints of users.

@@ -15,7 +15,6 @@ import { PrismaService } from '../src/prisma.service';
 import { RendererClient, RendererRefusal } from '../src/prints/renderer-client';
 import { ProfileDataService } from '../src/profile-data/profile-data.service';
 import { PageQueue } from '../src/resume-links/page-queue';
-import { PageTickets } from '../src/resume-links/page-tickets';
 import { Handles } from '../src/resume-links/handles';
 import { ResumeLinksService } from '../src/resume-links/resume-links.service';
 import { SharedPages } from '../src/resume-links/shared-pages';
@@ -69,7 +68,6 @@ describe('records of a user (e2e)', () => {
         SharedResumesService,
         SharedPages,
         PageQueue,
-        PageTickets,
         { provide: RendererClient, useValue: { sharedPage } },
       ],
     }).compile();

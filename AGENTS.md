@@ -105,8 +105,8 @@ This repository (`cvkeeper`) is a Turborepo monorepo managed with `pnpm`.
 
 ### Waiting for a turn
 
-- Work that must wait stands in a queue in the database: never answer "try again later" because a queue is full. Floods are
-  stopped by the limits of a user or an IP address.
+- Work that must wait stands in a queue in the database (only the page of a shared resume, made in a moment, waits in
+  memory): never answer "try again later" because a queue is full. Floods are stopped by the limits of a user or an IP address.
 - A person who waits is told only what `nextNotice` of `@repo/api-client/wait-notice` says: nothing at first and in a short
   wait, then that the service is busy and about how many minutes are left. Never the word "queue", a place in it, seconds
   or a countdown.

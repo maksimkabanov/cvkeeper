@@ -153,8 +153,8 @@ export type Offer = $Result.DefaultSelection<Prisma.$OfferPayload>
 export type OfferPerson = $Result.DefaultSelection<Prisma.$OfferPersonPayload>
 /**
  * Model PageTicket
- * A place in the line of readers whose page of a shared resume has to be made,
- * see src/resume-links/page-queue.ts. Gone once the reader has the page.
+ * Not used any more: the line of readers is in memory (src/resume-links/page-queue.ts).
+ * Kept for one release, as the previous one still writes it.
  */
 export type PageTicket = $Result.DefaultSelection<Prisma.$PageTicketPayload>
 /**

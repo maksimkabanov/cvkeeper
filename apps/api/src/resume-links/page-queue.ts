@@ -1,12 +1,9 @@
-import { randomUUID } from 'node:crypto';
 import {
   Injectable,
-  Logger,
   OnModuleDestroy,
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { reportError } from '@repo/error-reporting';
-import { PageTickets, type Ticket } from './page-tickets';
 
 /**
  * Pages made at once for all readers. The renderer also makes the previews and
@@ -21,112 +18,127 @@ export const PAGES_AT_ONCE = 4;
 export const AWAY_MS = 15_000;
 
 /** How long a request waits before it tells a new reader that it takes longer. */
-const FIRST_WAIT_MS = 3_000;
+export const FIRST_WAIT_MS = 3_000;
 
 /** The same for a reader who has been told. */
-const NEXT_WAIT_MS = 15_000;
+export const NEXT_WAIT_MS = 15_000;
 
-/** Finds the turns that another container, or one that died, has freed. */
-const POLL_MS = 1_000;
+/**
+ * The longest a page may hold its turn, or four that hang would stop all others. Longer than
+ * the renderer may take (`PAGE_TIMEOUT_MS` of its client).
+ */
+export const TURN_MS = 20_000;
 
 /** What a page is taken to need before the first one is made. */
 const USUAL_PAGE_MS = 500;
+
+type Ticket = {
+  id: string;
+  /** The version of the page the reader waits for. */
+  page: string;
+};
 
 /** The page, or: look again, it may be there now; or: the wait is over. */
 type Turn<T> = { made: T } | 'look' | 'over';
 
 type Waiter = {
-  ticket: Ticket;
   end: (turn: 'mine' | 'look' | 'over') => void;
   fail: (error: Error) => void;
 };
 
+type Place = {
+  page: string;
+  /** The requests of the reader that wait now: none while the reader is away. */
+  waiters: Set<Waiter>;
+  /** Takes the place away from a reader who stays away. */
+  expiry?: NodeJS.Timeout;
+};
+
 /**
  * Lets readers have their pages made in the order they came. The line is in the
- * database (`PageTickets`); a page is made by the process that holds the
- * request of its reader, so only readers who are there get a turn.
+ * memory of this process: a restart loses the order, but nobody is turned away,
+ * as readers ask again. During a deploy each of the two containers has its own.
  */
 @Injectable()
 export class PageQueue implements OnModuleDestroy {
-  private readonly logger = new Logger(PageQueue.name);
-  private readonly waiters = new Set<Waiter>();
+  /** By the id of the ticket, in the order the readers came. */
+  private readonly line = new Map<string, Place>();
+  /** The pages that are being made. */
+  private readonly making = new Set<string>();
   private pageMs = USUAL_PAGE_MS;
-  private poll?: NodeJS.Timeout;
-  private sharing = false;
-  private shareAgain = false;
   private stopping = false;
-
-  constructor(private readonly tickets: PageTickets) {}
 
   /**
    * Waits for the turn of the ticket and makes its page. The wait is over after
-   * `waitMs` (by default it depends on whether the reader is new), or when
-   * `signal` tells that the reader has left; the place is kept for `awayMs` then.
+   * a while, or when `signal` tells that the reader has left; the place is kept
+   * for `AWAY_MS` then.
    */
   async inTurn<T>(
-    ticket: Ticket,
+    { id, page }: Ticket,
     make: () => Promise<T>,
-    options: { waitMs?: number; awayMs: number; signal: AbortSignal },
+    signal: AbortSignal,
   ): Promise<Turn<T>> {
-    const { waitMs, awayMs, signal } = options;
-    const request = randomUUID();
-    const known = await this.tickets.enter(
-      ticket,
-      request,
-      (waitMs ?? NEXT_WAIT_MS) + AWAY_MS,
+    const known = this.line.get(id);
+    const place = known ?? { page, waiters: new Set() };
+    place.page = page;
+    this.line.set(id, place);
+    const turn = await this.turn(
+      id,
+      place,
+      known ? NEXT_WAIT_MS : FIRST_WAIT_MS,
+      signal,
     );
-    if (!known) return 'look';
-    let turn: Awaited<ReturnType<PageQueue['turn']>> = 'over';
-    try {
-      turn = await this.turn(
-        ticket,
-        waitMs ?? (known === 'new' ? FIRST_WAIT_MS : NEXT_WAIT_MS),
-        signal,
-      );
-    } finally {
-      // Also after a failure, or the others would wait for a place nobody has
-      if (turn === 'over') await this.tickets.leave(ticket.id, request, awayMs);
-    }
-    if (turn === 'mine') return { made: await this.make(ticket, make) };
-    return turn;
+    return turn === 'mine' ? { made: await this.make(id, page, make) } : turn;
   }
 
-  /** The reader has the page and needs the place no more. */
-  forget(id: string): Promise<void> {
-    return this.tickets.remove(id);
+  /** The reader has the page and needs the place no more, unless a second tab waits with it. */
+  forget(id: string): void {
+    const place = this.line.get(id);
+    if (!place || place.waiters.size > 0) return;
+    clearTimeout(place.expiry);
+    this.line.delete(id);
   }
 
   /** About how long the reader still has to wait. */
-  async secondsLeft(id: string): Promise<number> {
-    const pages = (await this.tickets.pagesAhead(id)) + 1;
-    return Math.ceil((pages * this.pageMs) / PAGES_AT_ONCE / 1000);
+  secondsLeft(id: string): number {
+    const pages = new Set(this.making);
+    const mine = this.line.get(id);
+    if (mine && !this.making.has(mine.page)) {
+      for (const [other, { page }] of this.line) {
+        pages.add(page);
+        if (other === id) break;
+      }
+    }
+    return Math.ceil((pages.size * this.pageMs) / PAGES_AT_ONCE / 1000);
   }
 
   /** On a deploy: readers ask again and go on in the next container. */
   onModuleDestroy(): void {
     this.stopping = true;
-    clearInterval(this.poll);
-    for (const { end } of [...this.waiters]) end('over');
+    for (const { waiters } of this.line.values()) {
+      for (const { end } of [...waiters]) end('over');
+    }
   }
 
   private turn(
-    ticket: Ticket,
+    id: string,
+    place: Place,
     waitMs: number,
     signal: AbortSignal,
   ): Promise<'mine' | 'look' | 'over'> {
-    if (this.stopping || signal.aborted) return Promise.resolve('over');
+    clearTimeout(place.expiry);
     return new Promise((resolve, reject) => {
       const stopWaiting = () => {
         clearTimeout(timer);
         signal.removeEventListener('abort', over);
-        this.waiters.delete(waiter);
-        if (this.waiters.size === 0) {
-          clearInterval(this.poll);
-          this.poll = undefined;
-        }
+        place.waiters.delete(waiter);
+        if (place.waiters.size > 0) return;
+        clearTimeout(place.expiry);
+        place.expiry = setTimeout(() => {
+          if (this.line.get(id) === place) this.line.delete(id);
+        }, AWAY_MS).unref();
       };
       const waiter: Waiter = {
-        ticket,
         end: (turn) => {
           stopWaiting();
           resolve(turn);
@@ -139,93 +151,68 @@ export class PageQueue implements OnModuleDestroy {
       const over = () => waiter.end('over');
       const timer = setTimeout(over, waitMs);
       signal.addEventListener('abort', over);
-      this.waiters.add(waiter);
-      this.poll ??= setInterval(() => void this.lookAround(), POLL_MS);
-      void this.shareTurns();
+      place.waiters.add(waiter);
+      if (this.stopping || signal.aborted) over();
+      else this.shareTurns();
     });
   }
 
-  private async make<T>(ticket: Ticket, make: () => Promise<T>): Promise<T> {
+  /**
+   * First come first served. A page that is being made is not made twice, and its
+   * reader keeps the place until then, as they may reload the page meanwhile.
+   */
+  private shareTurns(): void {
+    for (const { page, waiters } of this.line.values()) {
+      if (this.making.size >= PAGES_AT_ONCE) return;
+      const [first] = waiters;
+      if (!first || this.making.has(page)) continue;
+      this.making.add(page);
+      first.end('mine');
+    }
+  }
+
+  private async make<T>(
+    id: string,
+    page: string,
+    make: () => Promise<T>,
+  ): Promise<T> {
     const started = Date.now();
     let failure: unknown;
+    let limit: NodeJS.Timeout | undefined;
+    const tooLong = new Promise<never>((_resolve, reject) => {
+      limit = setTimeout(() => {
+        const error = new ServiceUnavailableException(
+          'The page cannot be shown now',
+        );
+        // Nobody else sees it: the work goes on without an end
+        reportError(error, { operation: 'page-queue' });
+        reject(error);
+      }, TURN_MS);
+    });
     try {
-      return await make();
+      return await Promise.race([make(), tooLong]);
     } catch (error) {
       failure = error;
       throw error;
     } finally {
+      clearTimeout(limit);
       this.pageMs += (Date.now() - started - this.pageMs) / 5;
-      try {
-        await this.tickets.remove(ticket.id);
-      } catch (error) {
-        // The page is made all the same; the lease frees the turn
-        this.report(error);
+      this.making.delete(page);
+      this.tellOthers(page, failure);
+      this.forget(id);
+      this.shareTurns();
+    }
+  }
+
+  /** Those who wait for the same page. */
+  private tellOthers(page: string, failure: unknown): void {
+    for (const place of this.line.values()) {
+      if (place.page !== page) continue;
+      for (const { end, fail } of [...place.waiters]) {
+        // Not a refusal: that is about the reader, not about the page
+        if (failure instanceof ServiceUnavailableException) fail(failure);
+        else end('look');
       }
-      this.tellOthers(ticket, failure);
-      void this.shareTurns();
     }
-  }
-
-  /** Those who wait for the same page, or with the same ticket in a second tab. */
-  private tellOthers({ id, page }: Ticket, failure: unknown): void {
-    for (const { ticket, end, fail } of [...this.waiters]) {
-      if (ticket.id !== id && ticket.page !== page) continue;
-      // Not a refusal: that is about the reader, not about the page
-      if (failure instanceof ServiceUnavailableException) fail(failure);
-      else end('look');
-    }
-  }
-
-  /** What nobody tells this process: closed links and turns freed elsewhere. */
-  private async lookAround(): Promise<void> {
-    try {
-      const missing = new Set(await this.tickets.missing(this.waitingIds()));
-      for (const { ticket, end } of [...this.waiters]) {
-        if (missing.has(ticket.id)) end('look');
-      }
-    } catch (error) {
-      this.report(error);
-    }
-    await this.shareTurns();
-  }
-
-  private waitingIds(): string[] {
-    return [...this.waiters].map(({ ticket }) => ticket.id);
-  }
-
-  private report(error: unknown): void {
-    this.logger.error('The queue of shared pages failed', error);
-    reportError(error, { operation: 'page-queue' });
-  }
-
-  /** Gives the free turns to the readers of this process, first come first served. */
-  private async shareTurns(): Promise<void> {
-    if (this.sharing) {
-      this.shareAgain = true;
-      return;
-    }
-    this.sharing = true;
-    try {
-      do {
-        this.shareAgain = false;
-        while (await this.shareTurn());
-      } while (this.shareAgain);
-    } catch (error) {
-      this.report(error);
-    } finally {
-      this.sharing = false;
-    }
-  }
-
-  private async shareTurn(): Promise<boolean> {
-    const ids = this.waitingIds();
-    if (ids.length === 0) return false;
-    const id = await this.tickets.claim(ids, PAGES_AT_ONCE);
-    if (id === undefined) return false;
-    const waiter = [...this.waiters].find(({ ticket }) => ticket.id === id);
-    if (waiter) waiter.end('mine');
-    // The reader left meanwhile
-    else await this.tickets.giveBack(id);
-    return true;
   }
 }
