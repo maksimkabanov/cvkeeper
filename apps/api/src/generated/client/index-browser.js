@@ -243,13 +243,6 @@ exports.Prisma.UsageCounterScalarFieldEnum = {
   value: 'value'
 };
 
-exports.Prisma.SiteCountScalarFieldEnum = {
-  day: 'day',
-  event: 'event',
-  source: 'source',
-  count: 'count'
-};
-
 exports.Prisma.ProfileDataScalarFieldEnum = {
   id: 'id',
   title: 'title',
@@ -455,11 +448,6 @@ exports.Prisma.CompanyInvitationScalarFieldEnum = {
   acceptedAt: 'acceptedAt',
   revokedAt: 'revokedAt',
   createdAt: 'createdAt'
-};
-
-exports.Prisma.UnconfirmedAccountsScalarFieldEnum = {
-  day: 'day',
-  count: 'count'
 };
 
 exports.Prisma.RefreshTokenScalarFieldEnum = {
@@ -706,7 +694,6 @@ exports.Prisma.ModelName = {
   SkillGroup: 'SkillGroup',
   SkillInGroup: 'SkillInGroup',
   UsageCounter: 'UsageCounter',
-  SiteCount: 'SiteCount',
   ProfileData: 'ProfileData',
   ProfileRevision: 'ProfileRevision',
   ProfileDraft: 'ProfileDraft',
@@ -720,7 +707,6 @@ exports.Prisma.ModelName = {
   VacancyProfile: 'VacancyProfile',
   Account: 'Account',
   CompanyInvitation: 'CompanyInvitation',
-  UnconfirmedAccounts: 'UnconfirmedAccounts',
   RefreshToken: 'RefreshToken',
   EmailCode: 'EmailCode',
   AccountPlan: 'AccountPlan',
