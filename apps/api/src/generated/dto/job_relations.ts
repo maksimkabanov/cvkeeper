@@ -29,6 +29,12 @@ export class JobRelations {
   @ApiPropertyOptional({ type: () => Job })
   wording?: Job;
 
+  @ApiPropertyOptional({ type: () => Job })
+  pick?: Job;
+
+  @ApiProperty({ isArray: true, type: () => Job })
+  pickedFor: Job[];
+
   @ApiPropertyOptional({ type: () => Vacancy })
   vacancy?: Vacancy;
 }

@@ -19,6 +19,13 @@ export class WaitingResultsService {
             status: 'QUEUED' | 'RUNNING' | 'DONE' | 'FAILED';
         };
         /**
+         * What of the history suits a vacancy: the last request, unless the user has seen how it ended
+         */
+        pick?: {
+            id: string;
+            status: 'QUEUED' | 'RUNNING' | 'DONE' | 'FAILED';
+        };
+        /**
          * Requests for edits that go on, or whose end the user has not seen yet, newest first
          */
         tailorings: Array<{

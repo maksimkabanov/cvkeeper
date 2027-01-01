@@ -1,4 +1,4 @@
-import { JobType, JobStatus } from '../client';
+import { JobType, JobStatus, PickCover } from '../client';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class Job {
@@ -64,6 +64,12 @@ export class Job {
 
   @ApiPropertyOptional({ type: String })
   tailoringId?: string;
+
+  @ApiPropertyOptional({ type: String })
+  pickId?: string;
+
+  @ApiPropertyOptional({ enum: PickCover, enumName: 'PickCover' })
+  cover?: PickCover;
 
   @ApiPropertyOptional({ type: String })
   vacancyId?: string;

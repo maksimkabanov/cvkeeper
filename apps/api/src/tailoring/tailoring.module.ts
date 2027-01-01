@@ -9,6 +9,10 @@ import { LetterQueue } from './letter-queue';
 import { LetterWorker } from './letter-worker';
 import { LettersController } from './letters.controller';
 import { LettersService } from './letters.service';
+import { PickQueue } from './pick-queue';
+import { PickWorker } from './pick-worker';
+import { PicksController } from './picks.controller';
+import { PicksService } from './picks.service';
 import { ResumeTailor } from './resume-tailor';
 import { TailorQueue } from './tailor-queue';
 import { TailorWorker } from './tailor-worker';
@@ -28,6 +32,7 @@ export function createResumeTailor(env: NodeJS.ProcessEnv): ResumeTailor {
     TailoringController,
     CompanyTailoringsController,
     LettersController,
+    PicksController,
   ],
   providers: [
     TailoringService,
@@ -38,6 +43,9 @@ export function createResumeTailor(env: NodeJS.ProcessEnv): ResumeTailor {
     LettersService,
     LetterQueue,
     LetterWorker,
+    PicksService,
+    PickQueue,
+    PickWorker,
     {
       provide: ResumeTailor,
       useFactory: () => createResumeTailor(process.env),

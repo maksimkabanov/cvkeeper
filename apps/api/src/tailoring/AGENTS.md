@@ -29,6 +29,11 @@ The rules and their reasons are in `docs/language-model.md`.
   drops a sentence about the person whose evidence lacks its number or name, and those after it that `followsOn`
   marks. The notes are a source of facts too, for the sentences marked `fromNotes`. The name is added by `api` and
   never sent. `LETTER_KEPT_MS` is in the privacy policy.
+- `PickQueue` asks what of `Experience` suits a vacancy, for individuals only. The model writes no text of a resume: it names places,
+  and `checkPicking` keeps those that are there. The workplace makes the resume of them.
+- A PICK also pays for one tailoring, and only `TailorQueue.coveringPick` decides which: the first one to the same text of a profile
+  made after the pick and named among those of its vacancy (`VacancyProfile`). `Job.cover` of the PICK tells what became of it, not
+  the TAILOR, which the user may delete. A failure gives back the cover, never an AI action, and another try takes `aiAttempts`.
 - `src/vacancies`: `keepVacancy` stores a vacancy in the transaction that ends its job as done, once for each user and text, until
   the user deletes it; the privacy policy says so. Only its user reads it: never show one to a manager or to another employee.
   Take the jobs before the vacancies, as the end of a job locks both in this order.

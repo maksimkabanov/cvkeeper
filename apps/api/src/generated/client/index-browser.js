@@ -375,6 +375,8 @@ exports.Prisma.JobScalarFieldEnum = {
   contentHash: 'contentHash',
   profileDataId: 'profileDataId',
   tailoringId: 'tailoringId',
+  pickId: 'pickId',
+  cover: 'cover',
   vacancyId: 'vacancyId',
   createdById: 'createdById',
   organizationId: 'organizationId',
@@ -612,7 +614,8 @@ exports.JobType = exports.$Enums.JobType = {
   SHARED_PRINT: 'SHARED_PRINT',
   TAILOR: 'TAILOR',
   WORD_ANSWERS: 'WORD_ANSWERS',
-  LETTER: 'LETTER'
+  LETTER: 'LETTER',
+  PICK: 'PICK'
 };
 
 exports.JobStatus = exports.$Enums.JobStatus = {
@@ -620,6 +623,11 @@ exports.JobStatus = exports.$Enums.JobStatus = {
   RUNNING: 'RUNNING',
   DONE: 'DONE',
   FAILED: 'FAILED'
+};
+
+exports.PickCover = exports.$Enums.PickCover = {
+  AGAIN: 'AGAIN',
+  SPENT: 'SPENT'
 };
 
 exports.Role = exports.$Enums.Role = {

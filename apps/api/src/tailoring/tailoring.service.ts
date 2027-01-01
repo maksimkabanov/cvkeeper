@@ -38,11 +38,16 @@ export class TailoringService {
     account: Account,
     profileId: string,
   ): Promise<TailoringStatusDto> {
-    const [allowance, job] = await Promise.all([
+    const [allowance, job, coveredVacancyId] = await Promise.all([
       this.allowance(account),
       this.queue.current(account.userId, profileId),
+      this.queue.coveredVacancy(account, profileId),
     ]);
-    return { ...allowance, ...(job && { job }) };
+    return {
+      ...allowance,
+      ...(job && { job }),
+      ...(coveredVacancyId && { coveredVacancyId }),
+    };
   }
 
   private async allowance(account: Account): Promise<TailoringAllowanceDto> {

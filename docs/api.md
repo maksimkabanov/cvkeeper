@@ -53,11 +53,11 @@ Prints and everything a model does wait in one table of Postgres.
 - **One job, one worker.** A worker takes a job with `FOR UPDATE SKIP LOCKED` and a lease: two containers of a deploy never do
   the same job at once, and the job of a crashed one is done again. An answer that comes after the lease is over is dropped.
   A failure is tried once more, then the use is given back.
-- **Fair turns.** Three files are read and three vacancies answered at a time, two letters written and two PDFs printed. One
+- **Fair turns.** Three files are read and three vacancies answered at a time, two histories read, two letters written and two PDFs printed. One
   user, or a company with a long list, does not hold up the others. A company has at most six files read at once.
 - **Waiting.** The page is told about how long it takes, never a place in the queue.
 - **What is kept.** The uploaded file is deleted once it is read, and the text sent to a model once it has answered. A draft
-  and the edits for a vacancy stay for 7 days, a letter for 30, a PDF for up to 7. None of it gets into the backups.
+  and the edits or picks for a vacancy stay for 7 days, a letter for 30, a PDF for up to 7. None of it gets into the backups.
 
 ## Language model
 
@@ -78,6 +78,10 @@ accounts, as an account costs only an email.
   vacancy, and one click of the user adds them. Once for each vacancy the model also words what the user says about
   requirements the profile lacks, without counting it. A manager of a company may send one vacancy for up to 10 profiles at
   once: each counts as one request, and all are taken or none.
+- **Picking from My experience.** The model gets a vacancy and the whole history of a person, without links and references, and names
+  the jobs, projects and bullets that suit, with the requirements each one shows. It writes no text, and `api` drops a place
+  the history does not have. It is for personal accounts and counts as one request, which also covers the first tailoring of
+  the resume made this way to the same vacancy, as long as the picks are kept.
 - **Cover letters.** The model writes a letter from a profile and a vacancy, as one request of the same limit. Every sentence
   about the person comes with the places of the profile it is based on, and `api` leaves out one that states a number or a technology
   these places lack. The user edits the letter. The vacancy sent last is offered again, so nobody pastes it twice for the

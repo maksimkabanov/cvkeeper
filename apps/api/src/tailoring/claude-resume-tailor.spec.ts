@@ -153,6 +153,28 @@ describe('ClaudeResumeTailor', () => {
     await expect(tailor.tailor(INPUT)).rejects.toThrow(/^(?!.*Jane)/);
   });
 
+  it('picks places of a history, and refuses what is no vacancy', async () => {
+    const { profile: experience, ...texts } = INPUT;
+    const answer = {
+      isVacancy: true,
+      vacancy: { title: '', company: '', language: 'en', requirements: [] },
+      picks: [
+        { path: '/work/0', requirementIds: [], reason: 'Recent' },
+        { path: '/work/5', requirementIds: [], reason: '' },
+      ],
+    };
+    create.mockResolvedValue(message(answer));
+    await expect(tailor.pick({ ...texts, experience })).resolves.toEqual({
+      vacancy: answer.vacancy,
+      picks: [{ ...answer.picks[0], text: 'Globex' }],
+    });
+
+    create.mockResolvedValue(message({ ...answer, isVacancy: false }));
+    await expect(tailor.pick({ ...texts, experience })).rejects.toMatchObject({
+      problem: 'NOT_A_VACANCY',
+    });
+  });
+
   it('words answers, and leaves out what the person did not say', async () => {
     const answer = { requirement: 'Kafka', path: '/work/0', text: 'ran it' };
     const texts = [
