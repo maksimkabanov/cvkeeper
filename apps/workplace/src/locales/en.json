@@ -371,6 +371,10 @@
     "reload": "Reload the page",
     "profiles": "Go to profiles"
   },
+  "notFoundPage": {
+    "title": "This page does not exist",
+    "text": "It may have moved, or the address has a typo."
+  },
   "sectionError": {
     "text": "This part stopped working. The rest of the page and your changes are still here.",
     "retry": "Try again"

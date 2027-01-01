@@ -371,6 +371,10 @@
     "reload": "Volver a cargar",
     "profiles": "Ir a los perfiles"
   },
+  "notFoundPage": {
+    "title": "Esta página no existe",
+    "text": "Puede que se haya movido o que la dirección tenga una errata."
+  },
   "sectionError": {
     "text": "Esta parte ha dejado de funcionar. El resto de la página y tus cambios siguen aquí.",
     "retry": "Volver a intentarlo"
