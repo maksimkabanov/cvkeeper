@@ -3,8 +3,9 @@ import { FileText, FileX2, Link2, Sparkles } from "lucide-react";
 import { type Locale } from "@repo/i18n";
 import { resources } from "../../lib/i18n";
 import { templateShot } from "../../lib/template-shots";
-import { Drawing } from "../function-sections";
+import { Drawing } from "../drawing";
 import { SuggestedEdit } from "../suggested-edit";
+import { Timeline } from "../timeline";
 
 type Texts = (typeof resources)["en"]["home"]["story"];
 
@@ -131,25 +132,12 @@ export function Story({ locale }: { locale: Locale }) {
       <h2 className="text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">
         {story.title}
       </h2>
-      <ol className="mt-8 border-l-2 border-primary/25">
-        {story.steps.map(({ time, title, text }, index) => (
-          <li
-            key={time}
-            className="relative grid grid-cols-1 items-center gap-x-14 gap-y-6 pb-10 pl-6 last:pb-0 before:absolute before:top-1.5 before:-left-[7px] before:size-3 before:rounded-full before:bg-primary sm:pb-14 sm:pl-10 sm:last:pb-0 lg:grid-cols-[1fr_1.2fr]"
-          >
-            <div className="lg:self-start">
-              <p className="text-lg font-semibold text-primary">{time}</p>
-              <h3 className="mt-1 text-2xl font-semibold tracking-[-0.02em] sm:text-[1.75rem]">
-                {title}
-              </h3>
-              <p className="mt-3 text-lg leading-relaxed text-muted-foreground">
-                {text}
-              </p>
-            </div>
-            <Drawing>{pictures[index]}</Drawing>
-          </li>
+      <Timeline
+        steps={story.steps}
+        pictures={pictures.map((picture) => (
+          <Drawing key={picture.key}>{picture}</Drawing>
         ))}
-      </ol>
+      />
     </section>
   );
 }

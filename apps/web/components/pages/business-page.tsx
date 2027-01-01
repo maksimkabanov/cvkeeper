@@ -1,33 +1,25 @@
 import Link from "next/link";
 import { type Locale } from "@repo/i18n";
 import { getLocalizedHref } from "@repo/ui/lib/utils";
-import {
-  EyeOff,
-  Files,
-  Link2,
-  type LucideIcon,
-  Minus,
-  Palette,
-  Sparkles,
-  UserCheck,
-} from "lucide-react";
-import {
-  businessFunctions,
-  type BusinessFunctionId,
-} from "../../lib/functions";
+import { Minus } from "lucide-react";
+import { COMPANY_PLANS } from "../../lib/company-plans";
+import { eurosOf } from "../../lib/euros";
 import { resources } from "../../lib/i18n";
 import { breadcrumbJsonLd } from "../../lib/structured-data";
+import { ComparisonMock } from "../business/comparison-mock";
 import { NamesMock } from "../business/names-mock";
 import { OfferMock } from "../business/offer-mock";
+import { Prices } from "../business/prices";
 import { RequestForm } from "../business/request-form";
-import { ReviewMock } from "../business/review-mock";
+import { RequestMock } from "../business/request-mock";
 import { StyleMock } from "../business/style-mock";
 import { UploadMock } from "../business/upload-mock";
+import { Drawing } from "../drawing";
 import { FaqList } from "../faq-list";
-import { FunctionList } from "../function-list";
-import { Drawing, FunctionSections } from "../function-sections";
 import { JsonLd } from "../json-ld";
+import { PointList } from "../point-list";
 import { SuggestedEdit } from "../suggested-edit";
+import { Timeline } from "../timeline";
 
 function Heading({ children }: { children: React.ReactNode }) {
   return (
@@ -45,39 +37,29 @@ function Text({ children }: { children: React.ReactNode }) {
   );
 }
 
-const ICONS: Record<BusinessFunctionId, LucideIcon> = {
-  "company-anonymous": EyeOff,
-  "company-style": Palette,
-  "company-upload": Files,
-  "company-tailor": Sparkles,
-  "company-offers": Link2,
-  "company-approvals": UserCheck,
-};
-
 /** What cvkeeper does for a company that offers its people to clients, and the request for a plan. */
 export function BusinessPage({ locale }: { locale: Locale }) {
-  const { business, home } = resources[locale];
+  const { business } = resources[locale];
   const { notYet, form, faq } = business;
-  const functions = businessFunctions(locale);
   const featuresHref = getLocalizedHref("business/features", locale);
 
   return (
     <>
       <JsonLd data={breadcrumbJsonLd(locale, "business")} />
       <section className="bg-pine text-white">
-        <div className="mx-auto grid max-w-6xl items-center gap-8 px-4 py-7 sm:px-6 sm:py-7 lg:grid-cols-[1.1fr_1fr] lg:gap-14">
+        <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-x-14 gap-y-8 px-4 py-7 sm:px-6 sm:py-9 lg:grid-cols-[1.2fr_1fr]">
           <div>
-            <h1 className="text-4xl leading-[1.06] font-semibold tracking-[-0.04em] sm:text-5xl lg:text-[3.5rem]">
+            <h1 className="text-[2.1rem] leading-[1.06] font-semibold tracking-[-0.035em] sm:text-5xl">
               {business.title}{" "}
-              <span className="text-marker">{business.titleAccent}</span>
+              <span className="block text-marker">{business.titleAccent}</span>
             </h1>
-            <p className="mt-4 max-w-xl text-lg leading-snug text-white/80 sm:mt-5 sm:text-xl sm:leading-relaxed">
+            <p className="mt-4 max-w-xl text-lg leading-snug text-white/80 sm:leading-relaxed">
               {business.intro}
             </p>
-            <div className="mt-6 flex flex-wrap items-center gap-x-7 gap-y-4 sm:mt-8">
+            <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
               <a
                 href="#request"
-                className="font-medium underline underline-offset-4"
+                className="inline-flex h-12 items-center rounded-xl bg-white px-6 font-medium text-pine transition-colors outline-none hover:bg-mist focus-visible:ring-3 focus-visible:ring-white/60 focus-visible:ring-offset-2 focus-visible:ring-offset-pine"
               >
                 {business.cta}
               </a>
@@ -88,61 +70,74 @@ export function BusinessPage({ locale }: { locale: Locale }) {
                 {business.more}
               </Link>
             </div>
-            <p className="mt-3 text-sm text-white/70 sm:mt-4">
-              {business.status}
+            <p className="mt-5 max-w-xl text-white/75">
+              {business.priceLine.replace(
+                "{price}",
+                eurosOf(locale, COMPANY_PLANS[0].price),
+              )}
             </p>
           </div>
-          <FunctionList
-            label={business.list}
-            functions={functions}
-            icons={ICONS}
-          />
+          <div aria-hidden>
+            <RequestMock texts={business} />
+          </div>
         </div>
       </section>
 
-      <FunctionSections
-        functions={functions}
-        moreLabel={home.more}
-        pictures={{
-          "company-anonymous": (
-            <div aria-hidden>
-              <NamesMock texts={business.names} />
-            </div>
-          ),
-          "company-style": (
-            <Drawing dark>
-              <StyleMock texts={business.style} />
-            </Drawing>
-          ),
-          "company-upload": (
-            <Drawing>
-              <UploadMock texts={business.upload} />
-            </Drawing>
-          ),
-          "company-tailor": (
-            <Drawing>
+      <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
+        <Heading>{business.story.title}</Heading>
+        <Timeline
+          steps={business.story.steps}
+          pictures={[
+            <Drawing key="find">
+              <ComparisonMock texts={business.features.comparison} />
+            </Drawing>,
+            <Drawing key="tailor">
               <SuggestedEdit texts={business.versions.ai.mock} />
-            </Drawing>
-          ),
-          "company-offers": (
-            <Drawing dark>
+            </Drawing>,
+            <div key="names" aria-hidden>
+              <NamesMock texts={business.names} />
+            </div>,
+            <Drawing key="link" dark>
               <OfferMock texts={business.offer} />
-            </Drawing>
-          ),
-          "company-approvals": (
-            <Drawing>
-              <ReviewMock texts={business.features.review} />
-            </Drawing>
-          ),
-        }}
-      />
+            </Drawing>,
+          ]}
+        />
+      </section>
+
+      <section className="bg-pine text-white">
+        <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-x-14 gap-y-8 px-4 py-10 sm:px-6 sm:py-14 lg:grid-cols-2">
+          <div>
+            <Heading>{business.ready.title}</Heading>
+            <p className="mt-4 text-lg leading-relaxed text-white/80">
+              {business.ready.text}
+            </p>
+            <PointList items={business.ready.items} dark className="mt-7" />
+          </div>
+          <div aria-hidden>
+            <StyleMock texts={business.style} />
+          </div>
+        </div>
+      </section>
+
+      <section className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-x-14 gap-y-8 px-4 py-10 sm:px-6 sm:py-14 lg:grid-cols-2">
+        <div>
+          <Heading>{business.start.title}</Heading>
+          <Text>{business.start.text}</Text>
+          <PointList items={business.start.items} className="mt-6" />
+        </div>
+        <Drawing>
+          <UploadMock texts={business.upload} />
+        </Drawing>
+      </section>
+
+      <Prices locale={locale} />
 
       <section id="request" className="bg-mist">
         <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 sm:py-20 lg:grid-cols-[1fr_1.6fr] lg:gap-14">
           <div>
             <Heading>{form.title}</Heading>
             <Text>{form.text}</Text>
-            <Text>{form.trial}</Text>
+            <Text>{business.status}</Text>
             <h3 className="mt-10 text-lg font-semibold">{notYet.title}</h3>
             <p className="mt-1.5 text-muted-foreground">{notYet.text}</p>
             <ul className="mt-3 space-y-2.5 text-muted-foreground">

@@ -1,5 +1,6 @@
 import { type Locale } from "@repo/i18n";
 import { resources } from "../../lib/i18n";
+import { PointList } from "../point-list";
 import { LiveExample } from "./live-example";
 
 /** What a system that keeps everything gives with every next vacancy, and one resume in three versions. */
@@ -16,16 +17,7 @@ export function OnePlace({ locale }: { locale: Locale }) {
           <p className="mt-4 text-lg leading-relaxed text-white/80">
             {place.text}
           </p>
-          <dl className="mt-7">
-            {place.items.map(({ title, text }) => (
-              <div key={title} className="border-t border-white/20 py-4">
-                <dt className="text-lg font-semibold tracking-tight">
-                  {title}
-                </dt>
-                <dd className="mt-1 leading-relaxed text-white/75">{text}</dd>
-              </div>
-            ))}
-          </dl>
+          <PointList items={place.items} dark className="mt-7" />
         </div>
         <LiveExample texts={example} />
       </div>
