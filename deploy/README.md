@@ -273,9 +273,9 @@ otherwise. To hear of it before users do, set up the email alerts for spending i
 
 ## Error reports
 
-`api` and `renderer` report unexpected errors to [Sentry](https://sentry.io), which sends an email about a new
-one. `api` also passes on the errors of the workplace in the browser, tagged `service: workplace`, to a project of
-their own. Without `SENTRY_DSN` nothing is sent. The reports hold no user data (`packages/error-reporting/AGENTS.md`): when a
+`api`, `renderer` and the server of `web` report unexpected errors to [Sentry](https://sentry.io), which sends an email about a new
+one. `api` also passes on the errors in browsers, tagged `service: workplace` or `service: web` (the site), to a project
+of their own. Without `SENTRY_DSN` nothing is sent. The reports hold no user data (`packages/error-reporting/AGENTS.md`): when a
 message is hidden, find it by its time in `docker compose logs <service>`.
 
 Publish the privacy policy that names Sentry before turning it on. Set up once:
@@ -287,8 +287,8 @@ Publish the privacy policy that names Sentry before turning it on. Set up once:
 4. Create a project for Node.js, `cvkeeper-server`, and one for React, `cvkeeper-workplace`, and copy their DSNs
    (Project settings > Client Keys). The host in them must contain `.de.sentry.io`.
 5. In `deploy/.env` set `SENTRY_DSN=<the DSN of cvkeeper-server>` and `SENTRY_CLIENT_DSN=<the DSN of
-   cvkeeper-workplace>`. The deployer applies them within a minute. Without `SENTRY_CLIENT_DSN` the errors of the
-   workplace go to `cvkeeper-server`.
+   cvkeeper-workplace>`. The deployer applies them within a minute. Without `SENTRY_CLIENT_DSN` the errors in
+   browsers go to `cvkeeper-server`.
 
 Every event has the tags `service`, `route` and `method`, or `operation` for work outside a request, and `codes` (such as
 Prisma's `P2002`). The release is the image tag, `sha-<commit>`.

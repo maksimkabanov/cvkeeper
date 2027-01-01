@@ -1,7 +1,7 @@
 # 15. Monitoring
 
 - **Errors:** upload the source maps of the workplace from CI (needs `SENTRY_AUTH_TOKEN`), as minified calls are hard to
-  read. Errors of `web` are not reported yet.
+  read.
 - **Tracing (later, once there are real users):** to find slow requests, mostly PDF printing in `renderer`, resume
   import through the model and heavy reads; writes are unlikely to be slow. Decided:
   - instrument with OpenTelemetry, not the Sentry SDK, and export over OTLP to Sentry, which ingests OTLP traces. Moving

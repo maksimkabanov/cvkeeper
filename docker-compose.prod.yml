@@ -106,6 +106,8 @@ services:
     environment:
       # Tells the previews of shared links who a resume is about
       - API_INTERNAL_URL=http://api:3002
+      # Optional: where unexpected errors of the server of the site are reported
+      - SENTRY_DSN=${SENTRY_DSN:-}
     networks:
       - app-network
 

@@ -15,6 +15,9 @@ ENV NEXT_TELEMETRY_DISABLED=1
 COPY --from=pruner /app/out/json/ .
 RUN pnpm install --frozen-lockfile
 COPY --from=pruner /app/out/full/ .
+# The number of the last merged pull request, which reports of errors name; CI passes it.
+ARG NEXT_PUBLIC_APP_VERSION=
+ENV NEXT_PUBLIC_APP_VERSION=$NEXT_PUBLIC_APP_VERSION
 # pnpm, not turbo: the root turbo.json names packages the pruned repo lacks.
 RUN pnpm --filter "web..." run build
 

@@ -52,6 +52,8 @@ const SAFE_MESSAGES = [
   // A file of the workplace that did not load, as Chromium, Firefox and Safari word it
   /^(Failed to fetch|error loading) dynamically imported module: https?:\/\/[\w.:-]{1,100}\/[\w/.-]{1,200}$/,
   /^Importing a module script failed\.$/,
+  // The same for a file of `web`, without what Next.js says after its name
+  /^Failed to load chunk \/_next\/static\/[\w/.~-]{1,200}$/,
   // What a Content-Security-Policy blocked. The site of a script only: others may come from a resume
   /^[a-z-]{1,30} blocked (inline|eval|wasm-eval|data|blob|an address)$/,
   /^script-src(-elem|-attr)? blocked [\w.-]{1,100}$/,
@@ -110,10 +112,13 @@ function framesOf(error: Error): StackFrame[] {
     .reverse();
 }
 
-/** Reads `    at PrintService.print (/app/dist/print.service.js:40:11)`. */
+/**
+ * Reads `    at PrintService.print (/app/dist/print.service.js:40:11)`. Files of
+ * Next.js may have parentheses in their names, such as `_(site)_about.js`.
+ */
 function frameOf(line: string): StackFrame | undefined {
   const match =
-    /^\s+at (?:([\w$.<>[\] #]{1,120}) \()?((?:node:|file:\/\/|\/)[^\s()]+):(\d+):(\d+)\)?$/.exec(
+    /^\s+at (?:([\w$.<>[\] #]{1,120}) \()?((?:node:|file:\/\/|\/)\S+):(\d+):(\d+)\)?$/.exec(
       line,
     );
   if (!match) return undefined;

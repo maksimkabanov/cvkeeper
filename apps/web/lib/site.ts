@@ -6,23 +6,11 @@ import socialEs from "../assets/social/es.jpg";
 import socialRu from "../assets/social/ru.jpg";
 import { getTranslations, resources } from "./i18n";
 import { readSharedPreview } from "./shared-preview";
-import { SITE_URL } from "./site-url";
+import { SITE_PAGES, SITE_URL } from "./site-url";
 
-export { SITE_URL };
+export { SITE_PAGES, SITE_URL };
 export const SITE_NAME = "cvkeeper";
 
-/** Pages of the site without the locale, in the order of the sitemap. */
-export const SITE_PAGES = [
-  "",
-  "/templates",
-  "/tailoring",
-  "/business",
-  "/business/features",
-  "/about",
-  "/faq",
-  "/privacy",
-  "/terms",
-] as const;
 type SitePage = (typeof SITE_PAGES)[number];
 
 const SOCIAL_IMAGES = {

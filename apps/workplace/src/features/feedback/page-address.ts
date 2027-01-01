@@ -1,4 +1,4 @@
-import { routeOf } from "../error-reports/describe-error";
+import { routeOf } from "../error-reports/route-of";
 
 /** The parts of an address that tell what the page shows; the others may hold what was typed. */
 const SHOWN = ["guide", "view", "section"];

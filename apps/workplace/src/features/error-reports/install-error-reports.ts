@@ -1,5 +1,6 @@
 import type { ErrorInfo } from "react";
 import type { RootOptions } from "react-dom/client";
+import { listenForErrors } from "@repo/error-reporting/browser";
 import { reportError, reportViolation } from "./report-error";
 
 /**
@@ -8,14 +9,7 @@ import { reportError, reportViolation } from "./report-error";
  * `rootErrorOptions` instead.
  */
 export function installErrorReports(): void {
-  window.addEventListener("error", (event) => {
-    // A picture or a script that did not load: not an error of our code
-    if (event.target && event.target !== window) return;
-    reportError(event.error ?? new Error(event.message), "error");
-  });
-  window.addEventListener("unhandledrejection", (event) => {
-    reportError(event.reason, "unhandled-rejection");
-  });
+  listenForErrors(reportError);
   document.addEventListener("securitypolicyviolation", reportViolation);
 }
 

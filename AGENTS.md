@@ -131,11 +131,11 @@ This repository (`cvkeeper`) is a Turborepo monorepo managed with `pnpm`.
 
 ### Error reports
 
-- `api` and `renderer` report answers of 500 and above (except 503) to Sentry by themselves. An error that is
+- `api`, `renderer` and the server of `web` report answers of 500 and above (except 503) to Sentry by themselves. An error that is
   caught and only logged is not seen there: add `reportError(error, { operation: '<what-failed>' })` next to the log
   line, with a fixed text of ours, never built from data.
 - **A report must never hold user data**, and no app gets a Sentry SDK of its own. Before changing what is reported, in a
-  service or in the workplace, read `packages/error-reporting/AGENTS.md`.
+  service, in the workplace or on the site, read `packages/error-reporting/AGENTS.md`.
 
 ### Docker images
 

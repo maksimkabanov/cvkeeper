@@ -217,6 +217,32 @@ describe("error reports", () => {
     });
   });
 
+  it("sends only so many errors of an app that anyone can report for", async () => {
+    const report = (colno: number) =>
+      reportClientError(
+        "web",
+        {
+          type: "TypeError",
+          message: "boom",
+          frames: [{ filename: "/_next/a.js", function: "", lineno: 1, colno }],
+        },
+        { route: "/faq" },
+        { maxPerDay: 1 },
+      );
+    // A repeated error takes nothing of the limit, which does not reach other apps
+    report(1);
+    report(1);
+    report(2);
+    reportClientError("workplace", {
+      type: "RangeError",
+      message: "",
+      frames: [],
+    });
+    expect(
+      (await events()).map(({ tags }) => (tags as { service: string }).service),
+    ).toEqual(["web", "workplace"]);
+  });
+
   it("hides what a browser sends unless it is known to be safe", async () => {
     reportClientError("workplace", {
       type: "alex type",

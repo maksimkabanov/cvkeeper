@@ -177,7 +177,7 @@ services:
       - COMPANIES_ENABLED=${COMPANIES_ENABLED:-}
       # Optional: where unexpected errors are reported (README.md, Error reports)
       - SENTRY_DSN=${SENTRY_DSN:-}
-      # Optional: the project for errors of the workplace; SENTRY_DSN while it is empty
+      # Optional: the project for errors in browsers; SENTRY_DSN while it is empty
       - SENTRY_CLIENT_DSN=${SENTRY_CLIENT_DSN:-}
       - SENTRY_RELEASE=${IMAGE_TAG:-main}
     healthcheck:
@@ -228,6 +228,9 @@ services:
     environment:
       # Tells the previews of shared links who a resume is about
       - API_INTERNAL_URL=http://api:3002
+      # Optional: where unexpected errors are reported (README.md, Error reports)
+      - SENTRY_DSN=${SENTRY_DSN:-}
+      - SENTRY_RELEASE=${IMAGE_TAG:-main}
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
       <<: *health

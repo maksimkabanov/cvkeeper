@@ -12,7 +12,7 @@ things work is in the other documents: [architecture](architecture.md), [`api`](
 | | Item | What is left | Why here |
 | --- | --- | --- | --- |
 | 1 | [6. Company accounts](roadmap/06-employees-and-company-accounts.md) | Clearer suggestions for uploaded resumes | Small, and the first thing a company does is upload its resumes |
-| 2 | [15. Monitoring](roadmap/15-monitoring.md) | Readable errors of the workplace, errors of `web` | Small, and needed before more people come |
+| 2 | [15. Monitoring](roadmap/15-monitoring.md) | Readable errors of browsers | Small, and needed before more people come |
 | 3 | [39. My experience](roadmap/39-my-experience.md) | Picking a resume for a vacancy | What a chat with an AI does not do: it keeps no history ready for the next vacancy |
 | 4 | [35. Skills of a person](roadmap/35-skills-of-a-person.md) | Skills in tailoring | Uses the levels people have already set |
 | 5 | [39. My experience](roadmap/39-my-experience.md) | Telling it freely | Fills the history faster, once there is a use for it (3) |

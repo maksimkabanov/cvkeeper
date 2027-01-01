@@ -37,6 +37,7 @@ describe("errors of browser apps with a DSN of their own", () => {
     projects.length = 0;
     // Each test starts the reports anew
     vi.resetModules();
+    Reflect.deleteProperty(globalThis, Symbol.for("@repo/error-reporting"));
   });
 
   const dsn = (project: number) => `http://key@127.0.0.1:${port}/${project}`;
@@ -77,5 +78,16 @@ describe("errors of browser apps with a DSN of their own", () => {
 
   it("sends only them when SENTRY_DSN is unset", async () => {
     expect(await report({ SENTRY_CLIENT_DSN: dsn(2) })).toEqual(["2"]);
+  });
+
+  it("are on in every copy of the module once one has started them", async () => {
+    (await import("./error-reports")).startErrorReports("web", {
+      SENTRY_DSN: dsn(1),
+    });
+    vi.resetModules();
+    const copy = await import("./error-reports");
+    copy.reportError(new Error("in another bundle"));
+    await copy.flushErrorReports();
+    expect(projects).toEqual(["1"]);
   });
 });

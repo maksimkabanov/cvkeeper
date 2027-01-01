@@ -213,8 +213,8 @@ jobs:
         include:
           - { app: api, context: ., file: apps/api/Dockerfile }
           - { app: renderer, context: ., file: apps/renderer/Dockerfile }
-          - { app: web, context: ., file: apps/web/Dockerfile }
-          - { app: workplace, context: ., file: apps/workplace/Dockerfile }
+          - { app: web, context: ., file: apps/web/Dockerfile, version_arg: NEXT_PUBLIC_APP_VERSION }
+          - { app: workplace, context: ., file: apps/workplace/Dockerfile, version_arg: VITE_APP_VERSION }
           - { app: gateway, context: apps/gateway, file: apps/gateway/Dockerfile }
           - { app: offsite, context: deploy/offsite, file: deploy/offsite/Dockerfile }
     steps:
@@ -223,7 +223,7 @@ jobs:
       - name: Find the version of the client
         # The number of the pull request, which GitHub puts at the end of a squash commit's title: "... (#109)"
         id: version
-        if: matrix.app == 'workplace'
+        if: matrix.version_arg
         run: echo "pr=$(git log -1 --format=%s | sed -nE 's/.*\(#([0-9]+)\)$/\1/p')" >> "$GITHUB_OUTPUT"
 
       - uses: docker/setup-buildx-action@v3
@@ -239,7 +239,7 @@ jobs:
           context: ${{ matrix.context }}
           file: ${{ matrix.file }}
           platforms: linux/amd64
-          build-args: ${{ matrix.app == 'workplace' && format('VITE_APP_VERSION={0}', steps.version.outputs.pr) || '' }}
+          build-args: ${{ matrix.version_arg && format('{0}={1}', matrix.version_arg, steps.version.outputs.pr) || '' }}
           push: true
           tags: |
             ghcr.io/${{ github.repository_owner }}/cvkeeper-${{ matrix.app }}:main

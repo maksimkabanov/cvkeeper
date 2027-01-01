@@ -378,6 +378,9 @@ importers:
         specifier: ^19.0.0
         version: 19.3.1(react@19.3.1)
     devDependencies:
+      '@repo/error-reporting':
+        specifier: workspace:*
+        version: link:../../packages/error-reporting
       '@repo/eslint-config':
         specifier: workspace:*
         version: link:../../packages/eslint-config
@@ -438,6 +441,9 @@ importers:
       '@repo/api-client':
         specifier: workspace:*
         version: link:../../packages/api-client
+      '@repo/error-reporting':
+        specifier: workspace:*
+        version: link:../../packages/error-reporting
       '@repo/i18n':
         specifier: workspace:*
         version: link:../../packages/i18n

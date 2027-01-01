@@ -1,7 +1,5 @@
-import { ApiError } from "@repo/api-client";
-import { AxiosError } from "axios";
 import { describe, expect, it } from "vitest";
-import { describeError, describeViolation, routeOf } from "./describe-error";
+import { describeError, describeViolation } from "./browser";
 
 const ORIGIN = "https://cvkeeper.example";
 
@@ -87,18 +85,15 @@ describe("describeError", () => {
   });
 
   it("ignores failed requests, cancelled work and browser noise", () => {
+    // As the generated client and axios make them
     expect(
-      describeError(
-        new ApiError(
-          { method: "GET", url: "/api/x" },
-          { url: "/api/x", ok: false, status: 500, statusText: "", body: null },
-          "Internal",
-        ),
-        ORIGIN,
-      ),
+      describeError(errorWith("", "Internal", "ApiError"), ORIGIN),
     ).toBeUndefined();
     expect(
-      describeError(new AxiosError("Network Error"), ORIGIN),
+      describeError(
+        Object.assign(new Error("Network Error"), { isAxiosError: true }),
+        ORIGIN,
+      ),
     ).toBeUndefined();
     expect(
       describeError(new DOMException("stopped", "AbortError"), ORIGIN),
@@ -125,6 +120,35 @@ describe("describeError", () => {
     expect(report?.message).toBe("Minified React error #418");
   });
 
+  it("keeps only the file of a chunk of Next.js that did not load", () => {
+    const file = "/_next/static/chunks/0~abc_.js";
+    const report = describeError(
+      errorWith(
+        `    at load (${ORIGIN}/_next/static/chunks/turbopack-1.js:1:1)`,
+        `Failed to load chunk ${file} from module 12: alex`,
+        "ChunkLoadError",
+      ),
+      ORIGIN,
+    );
+    expect(report?.message).toBe(`Failed to load chunk ${file}`);
+  });
+
+  it("leaves out calls outside of the files it was given, such as an inline script", () => {
+    const report = describeError(
+      errorWith(
+        [
+          `    at run (${ORIGIN}/_next/static/chunks/0~abc_.js:1:2)`,
+          `    at ${ORIGIN}/r/jane-doe/backend:3:4`,
+        ].join("\n"),
+      ),
+      ORIGIN,
+      /^\/_next\/static\//,
+    );
+    expect(report?.frames.map((frame) => frame.filename)).toEqual([
+      "/_next/static/chunks/0~abc_.js",
+    ]);
+  });
+
   it("says nothing about a thrown value that is not an error", () => {
     expect(describeError({ email: "alex@example.com" }, ORIGIN)).toEqual({
       type: "NonError",
@@ -135,7 +159,11 @@ describe("describeError", () => {
 });
 
 describe("describeViolation", () => {
-  const violation = (effectiveDirective: string, blockedURI: string, sourceFile = "") => ({
+  const violation = (
+    effectiveDirective: string,
+    blockedURI: string,
+    sourceFile = "",
+  ) => ({
     effectiveDirective,
     blockedURI,
     sourceFile,
@@ -145,18 +173,31 @@ describe("describeViolation", () => {
 
   it.each([
     ["script-src-elem", "inline", "script-src-elem blocked inline"],
-    ["script-src-elem", "https://evil.example/x.js?a=1", "script-src-elem blocked evil.example"],
+    [
+      "script-src-elem",
+      "https://evil.example/x.js?a=1",
+      "script-src-elem blocked evil.example",
+    ],
     // The photo and the links of a resume are data of a user
     ["img-src", "http://alex.example/me.jpg", "img-src blocked an address"],
     ["frame-src", "https://alex.example", "frame-src blocked an address"],
   ])("describes %s of %s", (directive, blocked, message) => {
-    expect(describeViolation(violation(directive, blocked), ORIGIN)?.message).toBe(message);
+    expect(
+      describeViolation(violation(directive, blocked), ORIGIN)?.message,
+    ).toBe(message);
   });
 
   it("names the place in a file of the app", () => {
     const file = `${ORIGIN}/workplace/assets/index-abc.js`;
-    expect(describeViolation(violation("script-src", "eval", file), ORIGIN)?.frames).toEqual([
-      { filename: "/workplace/assets/index-abc.js", function: "", lineno: 1, colno: 20 },
+    expect(
+      describeViolation(violation("script-src", "eval", file), ORIGIN)?.frames,
+    ).toEqual([
+      {
+        filename: "/workplace/assets/index-abc.js",
+        function: "",
+        lineno: 1,
+        colno: 20,
+      },
     ]);
   });
 
@@ -165,20 +206,8 @@ describe("describeViolation", () => {
     ["inline", "moz-extension://abc/content.js"],
     ["chrome-extension", ""],
   ])("leaves out browser extensions: %s from %s", (blocked, source) => {
-    expect(describeViolation(violation("script-src-elem", blocked, source), ORIGIN)).toBeUndefined();
-  });
-});
-
-describe("routeOf", () => {
-  it.each([
-    ["/workplace/profiles", "/profiles"],
-    [
-      "/ru/workplace/profiles/0f8a6c2e-1b2c-4d5e-9f00-123456789abc",
-      "/profiles/:id",
-    ],
-    ["/workplace/profiles/replace", "/profiles/replace"],
-    ["/workplace", "/"],
-  ])("turns %s into %s", (pathname, route) => {
-    expect(routeOf(pathname)).toBe(route);
+    expect(
+      describeViolation(violation("script-src-elem", blocked, source), ORIGIN),
+    ).toBeUndefined();
   });
 });
