@@ -5,7 +5,7 @@ experience" in the editor are built ([How api behaves](../api.md#access-and-savi
 
 ## 1. Picking a resume for a vacancy
 
-[Tailoring](27-tailoring-to-a-vacancy.md) starts from a resume, and a whole history would become one of many pages. A step goes
+[Tailoring](../language-model.md#tailoring-and-letters) starts from a resume, and a whole history would become one of many pages. A step goes
 before it: the model proposes what to take, the person checks it, and a new profile is made of it.
 
 - Every edit still needs evidence, checked in code. The evidence may be anywhere in the history.

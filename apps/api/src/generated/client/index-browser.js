@@ -648,6 +648,7 @@ exports.PlanRequestSource = exports.$Enums.PlanRequestSource = {
   PROFILES: 'PROFILES',
   PARSES: 'PARSES',
   PRINTS: 'PRINTS',
+  AI_ACTIONS: 'AI_ACTIONS',
   ACCOUNT: 'ACCOUNT',
   EMPLOYEES: 'EMPLOYEES',
   MANAGERS: 'MANAGERS'

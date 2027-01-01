@@ -15,7 +15,13 @@ import {
   PlanRequestsPageDto,
 } from './plan-requests.dto';
 import { wrongPlanKind } from './plan-kind';
-import { isCompanyPlan, planCodes, priceOf, rankOf } from './plans';
+import {
+  FREE_MONTH_PLAN,
+  isCompanyPlan,
+  planCodes,
+  priceOf,
+  rankOf,
+} from './plans';
 
 /**
  * Collects who wants a paid plan before any is on sale. A request changes no
@@ -31,10 +37,13 @@ export class PlanRequestsService {
 
   /** The plans with their prices, and which of them the user waits for. */
   async offers(userId: string): Promise<PlanOffersDto> {
-    const requests = await this.prisma.planRequest.findMany({
-      where: { userId, closedAt: null },
-      select: { plan: true, createdAt: true },
-    });
+    const [requests, mayHaveFreeMonth] = await Promise.all([
+      this.prisma.planRequest.findMany({
+        where: { userId, closedAt: null },
+        select: { plan: true, createdAt: true },
+      }),
+      this.mayHaveFreeMonth(userId),
+    ]);
     const requestedAt = new Map(
       requests.map(({ plan, createdAt }) => [plan, createdAt]),
     );
@@ -44,6 +53,7 @@ export class PlanRequestsService {
         priceCents: priceOf(plan),
         requested: requestedAt.has(plan),
         requestedAt: requestedAt.get(plan) ?? null,
+        freeMonth: plan === FREE_MONTH_PLAN && mayHaveFreeMonth,
       }));
     return { plans: offersOf(false), companyPlans: offersOf(true) };
   }
@@ -87,6 +97,16 @@ export class PlanRequestsService {
     // Not for a repeated one, which changes nothing
     if (added + reopened > 0) this.mail.sendAdminNotice('planRequest');
     return this.offers(userId);
+  }
+
+  /** Not for who has had the plan already: its row stays after the end. */
+  private async mayHaveFreeMonth(userId: string): Promise<boolean> {
+    const user = await findActiveUser(this.prisma, userId);
+    if (!user) return false;
+    const had = await this.prisma.accountPlan.count({
+      where: { limitsId: limitsIdOf(user), plan: FREE_MONTH_PLAN },
+    });
+    return had === 0;
   }
 
   /** Whether the account has this plan or a better one of its kind. */

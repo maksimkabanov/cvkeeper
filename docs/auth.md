@@ -84,7 +84,8 @@ The rules behind [`src/auth`](../apps/api/src/auth) of `api`, the module of acco
   holds.
 - **Requests for paid plans.** No plan is on sale yet; a user may ask for one, from the window that opens at a limit or
   from the account page. The request keeps the price that was shown and what led to it, so demand is known before
-  payments are built. It changes no limit.
+  payments are built. It changes no limit by itself. Plus with AI (`FREE_MONTH_PLAN`) is promised for
+  a month for free to who asks for it and has not had it: an admin gives it by hand, and the app tells the person so.
 
 ## Known limits
 

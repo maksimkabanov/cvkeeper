@@ -10,6 +10,7 @@ import { PageLoader } from "../components/page-loader";
 import { offeredPath } from "../features/company/offered-profiles";
 import { useCompany } from "../features/company/use-company";
 import { usePageTitle } from "../features/page-title/use-page-title";
+import { MoreUses } from "../features/plans/components/more-uses";
 import { usePlanOffer } from "../features/plans/offer-context";
 import { preferenceOf } from "../features/preferences/preferences";
 import { useNameLimit } from "../features/name-limit/name-limit-context";
@@ -502,6 +503,7 @@ function ProfileTailor({ id }: { id: string }) {
       );
     }
     const failure = !problem && job?.status === "FAILED" ? jobProblemOf(job) : undefined;
+    const refusal = status.refusal && limitProblemOf(status.refusal);
     return (
       <VacancyForm
         value={asked}
@@ -509,7 +511,8 @@ function ProfileTailor({ id }: { id: string }) {
         status={status}
         failure={failure && problemText(failure)}
         problem={problem && problemText(problem)}
-        refusal={status.refusal && problemText(limitProblemOf(status.refusal))}
+        refusal={refusal && problemText(refusal)}
+        raise={mayEdit && refusal?.key === "limit" && <MoreUses reason={problemText(refusal)} />}
         sending={busy === "send"}
         onSend={() => void send()}
         onCancel={tailoring && (() => setAskingAgain(false))}

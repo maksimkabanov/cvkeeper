@@ -7,6 +7,7 @@ import { TailoringService } from "@repo/api-client";
 import { LoadFailed } from "../../../components/load-failed";
 import { PageLoader } from "../../../components/page-loader";
 import { usePageTitle } from "../../page-title/use-page-title";
+import { MoreUses } from "../../plans/components/more-uses";
 import { useProfileT } from "../../profile-data/i18n";
 import { fetchAnew, putQueryData } from "../../queries/query-changes";
 import { statusOf } from "../../profile-data/api";
@@ -126,13 +127,15 @@ export function TailorMany() {
       );
     }
     if (asking) {
+      const refusal = list.refusal && limitProblemOf(list.refusal);
       return (
         <VacancyForm
           value={asked}
           onChange={setAsked}
           status={list}
           problem={problem}
-          refusal={list.refusal && problemText(limitProblemOf(list.refusal))}
+          refusal={refusal && problemText(refusal)}
+          raise={refusal?.key === "limit" && <MoreUses reason={problemText(refusal)} />}
           sending={sending}
           onSend={() => send()}
           onCancel={items.length > 0 ? () => setFormOpen(false) : undefined}

@@ -1,0 +1,2 @@
+-- AlterEnum
+ALTER TYPE "PlanRequestSource" ADD VALUE 'AI_ACTIONS' BEFORE 'ACCOUNT';

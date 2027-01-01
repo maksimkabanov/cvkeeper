@@ -116,7 +116,8 @@ holds only what is easy to break without noticing; how a feature works is in the
 ## Limits and plans
 
 - A refusal for a limit that a paid plan raises (`profiles`, `parses`, `prints`, `employees`, `managers`) opens the plans with `usePlanOffer`
-  (`features/plans`), with the reason. Limits that protect the service (attempts a day, all files of the day, prints an
+  (`features/plans`), with the reason. The form of a vacancy shows its refusal before anything is sent, so `aiActions` has a button
+  beside it instead (`MoreUses`). Limits that protect the service (attempts a day, all files of the day, prints an
   hour) stay plain messages: no plan lifts them.
 - The limit of different names (`names`) is no limit of a plan: `useNameLimit` (`features/name-limit`) tells that a personal
   account is for one person and leads to company accounts. Whatever saves the content of a profile or prints it handles
@@ -126,6 +127,7 @@ holds only what is easy to break without noticing; how a feature works is in the
   user already has (`hasPlan`).
 - The limits of a company (`company` of `GET /api/plan`) are raised only by plans of companies, whose prices are without VAT:
   never show plans of the other kind, nor any while it is not known whose limits they are. An employee who only reads is offered none.
+- The api says which plan a person may ask for to get a month for free (`freeMonth` of an offer): show that offer only while it does.
 - An invitation to a plan (`pages/invitation.tsx`) opens at its own address also for a visitor. It lists what the plan
   gives today (`invitationFeatures`), not what is promised for the day it is sold.
 - What plans of companies allow, for who has none yet, is in `features/plans/model/company-plans.ts`: the numbers of

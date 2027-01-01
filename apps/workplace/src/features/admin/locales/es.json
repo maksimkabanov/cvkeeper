@@ -116,6 +116,7 @@
         "PROFILES": "Límite de perfiles",
         "PARSES": "Límite de reconocimiento",
         "PRINTS": "Límite de PDF",
+        "AI_ACTIONS": "Límite de IA",
         "ACCOUNT": "Página de la cuenta",
         "EMPLOYEES": "Límite de empleados",
         "MANAGERS": "Límite de gestores"

@@ -2437,13 +2437,18 @@
             "format": "date-time",
             "nullable": true,
             "description": "When they asked; null when they do not wait for it"
+          },
+          "freeMonth": {
+            "type": "boolean",
+            "description": "Who asks for it gets a month for free; false once they have had it"
           }
         },
         "required": [
           "plan",
           "priceCents",
           "requested",
-          "requestedAt"
+          "requestedAt",
+          "freeMonth"
         ]
       },
       "PlanOffersDto": {
@@ -2474,6 +2479,7 @@
           "PROFILES",
           "PARSES",
           "PRINTS",
+          "AI_ACTIONS",
           "ACCOUNT",
           "EMPLOYEES",
           "MANAGERS"

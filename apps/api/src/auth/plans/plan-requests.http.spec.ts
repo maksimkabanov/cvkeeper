@@ -2,6 +2,7 @@ import request from 'supertest';
 
 import { cookiesOf, useAuthApp } from '../../../test/auth/auth-app';
 import { CONTACT_EMAIL } from '../mail/email-layout';
+import type { PlanOffersDto } from './plan-requests.dto';
 
 describe('Requests for paid plans', () => {
   const auth = useAuthApp();
@@ -58,8 +59,20 @@ describe('Requests for paid plans', () => {
 
     expect(body).toEqual({
       plans: [
-        { plan: 'PLUS', priceCents: 399, requested: false, requestedAt: null },
-        { plan: 'AI', priceCents: 1199, requested: false, requestedAt: null },
+        {
+          plan: 'PLUS',
+          priceCents: 399,
+          requested: false,
+          requestedAt: null,
+          freeMonth: false,
+        },
+        {
+          plan: 'AI',
+          priceCents: 1199,
+          requested: false,
+          requestedAt: null,
+          freeMonth: true,
+        },
       ],
       companyPlans: [
         {
@@ -67,21 +80,42 @@ describe('Requests for paid plans', () => {
           priceCents: 2900,
           requested: false,
           requestedAt: null,
+          freeMonth: false,
         },
         {
           plan: 'COMPANY_100',
           priceCents: 8900,
           requested: false,
           requestedAt: null,
+          freeMonth: false,
         },
         {
           plan: 'COMPANY_300',
           priceCents: 21900,
           requested: false,
           requestedAt: null,
+          freeMonth: false,
         },
       ],
     });
+  });
+
+  it('gives the free month once: not to who has or had the plan', async () => {
+    const user = await signedIn('month@example.com');
+    const freeMonths = async () => {
+      const { body } = await user.get('plan-requests').expect(200);
+      const { plans } = body as PlanOffersDto;
+      return plans.flatMap(({ plan, freeMonth }) => (freeMonth ? [plan] : []));
+    };
+    expect(await freeMonths()).toEqual(['AI']);
+
+    makeAdmin(user.id);
+    const duration = { count: 1, unit: 'MONTH' };
+    await user.give(user.id, { plan: 'AI', duration }).expect(200);
+    expect(await freeMonths()).toEqual([]);
+
+    fake.accountPlan.rows[0].endsAt = new Date(Date.now() - 60_000);
+    expect(await freeMonths()).toEqual([]);
   });
 
   it('keeps a request with the price shown and what led to it', async () => {
@@ -156,6 +190,7 @@ describe('Requests for paid plans', () => {
       priceCents: 8900,
       requested: true,
       requestedAt: expect.any(String),
+      freeMonth: false,
     });
   });
 

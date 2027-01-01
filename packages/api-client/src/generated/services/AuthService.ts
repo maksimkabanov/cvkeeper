@@ -631,6 +631,10 @@ export class AuthService {
              * When they asked; null when they do not wait for it
              */
             requestedAt: string | null;
+            /**
+             * Who asks for it gets a month for free; false once they have had it
+             */
+            freeMonth: boolean;
         }>;
         /**
          * Of use only to people of a company
@@ -649,6 +653,10 @@ export class AuthService {
              * When they asked; null when they do not wait for it
              */
             requestedAt: string | null;
+            /**
+             * Who asks for it gets a month for free; false once they have had it
+             */
+            freeMonth: boolean;
         }>;
     }> {
         return __request({
@@ -674,7 +682,7 @@ export class AuthService {
             /**
              * The limit that led to the plans, or the account page
              */
-            source: 'PROFILES' | 'PARSES' | 'PRINTS' | 'ACCOUNT' | 'EMPLOYEES' | 'MANAGERS';
+            source: 'PROFILES' | 'PARSES' | 'PRINTS' | 'AI_ACTIONS' | 'ACCOUNT' | 'EMPLOYEES' | 'MANAGERS';
         },
         signal?: AbortSignal,
     ): Promise<{
@@ -692,6 +700,10 @@ export class AuthService {
              * When they asked; null when they do not wait for it
              */
             requestedAt: string | null;
+            /**
+             * Who asks for it gets a month for free; false once they have had it
+             */
+            freeMonth: boolean;
         }>;
         /**
          * Of use only to people of a company
@@ -710,6 +722,10 @@ export class AuthService {
              * When they asked; null when they do not wait for it
              */
             requestedAt: string | null;
+            /**
+             * Who asks for it gets a month for free; false once they have had it
+             */
+            freeMonth: boolean;
         }>;
     }> {
         return __request({
