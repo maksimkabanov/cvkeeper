@@ -12,7 +12,7 @@
     },
     "business": {
       "title": "Resumes without names, in one style, for companies",
-      "description": "Turn the resumes of your people into pages without names, all in one style with your logo. Tailor copies to a request with AI and send a client one link."
+      "description": "A client asks for people: find who fits, tailor their resumes to the request with AI, hide the names and send everyone in your style by one link. From €29 a month for the whole company."
     },
     "businessFeatures": {
       "title": "All features for companies",
@@ -342,8 +342,7 @@
       "title": "Common questions",
       "more": "All features and answers"
     },
-    "imageAlt": "The same resume in the {template} template",
-    "more": "Read more"
+    "imageAlt": "The same resume in the {template} template"
   },
   "tailoring": {
     "title": "How to tailor a resume to a vacancy",
@@ -435,38 +434,89 @@
     "limit": "3 tailored resumes or cover letters in 30 days are free. By hand, you can make as many versions as fit into 5 profiles."
   },
   "business": {
-    "title": "Resumes without names,",
-    "titleAccent": "all in one style.",
-    "intro": "For companies that offer their people to clients. Upload the resumes as they are and send them without names, with your logo.",
+    "title": "A client asks for people.",
+    "titleAccent": "Answer with one link.",
+    "intro": "Find who fits, tailor their resumes to the request, hide the names and send everyone in your style. The resumes of the whole company are in one place, so nobody collects them from mail and folders.",
+    "cta": "Request access",
     "more": "See all features",
-    "cta": "Request a plan",
     "status": "Companies join by request for now. We answer by email.",
-    "list": "What your company can do",
-    "functions": {
-      "company-anonymous": {
-        "note": "A code in place of the name",
-        "text": "Yes. One switch hides the name, photo and contacts, and past clients become descriptions. Look through the pages before you send them."
-      },
-      "company-style": {
-        "note": "Your template, colour and logo",
-        "text": "No. Choose the look once, and every resume takes it."
-      },
-      "company-upload": {
-        "note": "AI reads a whole folder of PDF and Word files",
-        "text": "Drop all the files together. AI makes a profile of each, and you confirm whose it is."
-      },
-      "company-tailor": {
-        "note": "AI edits for up to 10 at a time",
-        "text": "Paste the request. AI suggests edits, you accept or reject each one, and the originals stay as they were."
-      },
-      "company-offers": {
-        "note": "People, dates and resumes on one page",
-        "text": "Find who fits by technology, the most experienced first, and send them all by one link."
-      },
-      "company-approvals": {
-        "note": "Nothing changes without a manager",
-        "text": "A manager. An employee proposes changes, and the resume stays as it was until they are accepted."
-      }
+    "priceLine": "From {price} a month for the whole company. The first companies get a month for free.",
+    "request": {
+      "client": "Your client",
+      "message": "We need a team for a payment service from February: a Go lead, a backend developer and a test engineer. Whom can you offer?",
+      "answer": "You",
+      "open": "Open the resumes"
+    },
+    "story": {
+      "title": "One request, from the letter to the link",
+      "steps": [
+        {
+          "title": "Find who fits",
+          "text": "Search your people by technology and level, and put those who fit side by side in one table. Who worked with it longest comes first."
+        },
+        {
+          "title": "Tailor their resumes",
+          "text": "Paste the request once, for up to 10 resumes at a time. AI suggests edits and shows where in the resume each comes from. You accept what is true, and the originals stay as they were."
+        },
+        {
+          "title": "Hide the names",
+          "text": "One switch puts a code in place of the name, photo and contacts, and a description in place of a past client. Look through the pages before you send them."
+        },
+        {
+          "title": "Send the link",
+          "text": "The client opens one page: people, dates and resumes, each of them in the same style. The link closes on the day you choose."
+        }
+      ]
+    },
+    "ready": {
+      "title": "The next request finds everything ready",
+      "text": "Between requests the resumes do not go stale, and nobody rewrites them the night before a call.",
+      "items": [
+        {
+          "title": "One look for everybody",
+          "text": "You choose the template, colour and logo once. A resume written five years ago in Word looks like the one from yesterday."
+        },
+        {
+          "title": "People keep their resumes fresh",
+          "text": "An employee adds the last project, a manager accepts the change. Until then nothing changes for clients."
+        },
+        {
+          "title": "You see who knows what",
+          "text": "Technologies, years and levels are gathered from the resumes of the whole team."
+        },
+        {
+          "title": "Resumes stay with the company",
+          "text": "When somebody leaves, you stop the account, and the resumes stay."
+        }
+      ]
+    },
+    "start": {
+      "title": "You start with what you have",
+      "text": "Nothing to install and no templates to draw.",
+      "items": [
+        {
+          "title": "A folder of resumes",
+          "text": "Drop in all the PDF and Word files together. AI makes a profile of each, and you confirm whose it is."
+        },
+        {
+          "title": "A list of people",
+          "text": "Names and work emails come from a CSV file, the whole team at once."
+        },
+        {
+          "title": "Your logo and colour",
+          "text": "Add them once, and they are on every page for a client."
+        },
+        {
+          "title": "Our help",
+          "text": "We set up the access and go through the first resumes with you."
+        }
+      ]
+    },
+    "price": {
+      "title": "One price for the whole company",
+      "text": "You pay for the company, not for each person.",
+      "size": "Up to {count} employees",
+      "person": "{price} a person if you are {count}"
     },
     "upload": {
       "title": "Uploaded: 3 files",
@@ -596,7 +646,7 @@
       ]
     },
     "form": {
-      "title": "Request a plan",
+      "title": "Request access",
       "text": "Tell us about your team. We will write to you, set up access and help with the first resumes. A request is not an order and costs nothing.",
       "trial": "The first companies get a month for free.",
       "size": "How many employees do you have?",
@@ -978,8 +1028,8 @@
     }
   },
   "about": {
-    "title": "Keep your experience once. Send each company its own version.",
-    "intro": "cvkeeper is a free online resume builder. You keep your experience in a profile, tailor a copy of it to each vacancy, with AI or by hand, and download a PDF. The design is chosen separately, so changing one never breaks the other.",
+    "title": "Keep everything in one place. Send each company its own version.",
+    "intro": "cvkeeper is an online system for resumes. It keeps your experience, the vacancies you answer and the version of the resume made for each of them. AI suggests edits for a vacancy and writes a cover letter, you accept what is true and download a PDF or send a link. If you need just one resume, it is a free resume builder. Companies keep the resumes of their people in it and answer requests of their clients.",
     "contents": "On this page",
     "blocks": [
       {
@@ -1005,6 +1055,15 @@
           "Paste the text of the vacancy, and AI compares it with your profile. It looks for what you have but a reader could miss, and suggests edits: a clearer line about a project, a keyword, another summary. Beside each edit you see what the vacancy asks for and which part of your profile the edit comes from.",
           "You accept, change or reject each edit, then save the result as a copy, so the main profile stays as it was. Reading a vacancy usually takes 10–20 seconds, and 3 tailored resumes or cover letters in 30 days are free.",
           "You can do it by hand too: copy the profile, move the right projects up and remove what does not matter for this job. Profiles can be grouped by vacancy. When a wording has to change in several of them, find and replace shows every change before it is saved."
+        ]
+      },
+      {
+        "id": "one-place",
+        "title": "Everything stays, and the next vacancy is easier",
+        "paragraphs": [
+          "“My experience” holds everything you have done, also what no resume has room for. For a new version you pick from it what this job needs. Skills are gathered in one list with levels and are added to a resume with a tick.",
+          "Every vacancy you worked with is kept with its text and links to the resumes made for it, until you delete it. When somebody calls a month later and the page of the vacancy is gone, you open its text and the resume you sent.",
+          "There is nothing to set up and nothing to explain anew. For each vacancy the system takes your profile itself, checks every suggested edit against it by the same rules and puts the result into finished pages. What you have to do is read and decide."
         ]
       },
       {
@@ -1037,8 +1096,8 @@
         "title": "cvkeeper for a company",
         "paragraphs": [
           "A company that offers its people to clients gets their resumes in different styles, with names and contacts, and has to send them in one style and often without names. In a company account many PDF and Word files can be uploaded at once. All resumes take the same template with the company’s logo, and one switch puts a code in place of the name, hides the photo and contacts and replaces former clients with descriptions.",
-          "For each request a company makes copies: AI suggests edits for up to 10 resumes at a time, find and replace changes a word in many of them, and the originals stay as they were. People are found by technology, the most experienced first, and a client gets one link with the chosen people. Employees see the resumes shared with them and propose changes; a manager decides on each proposal.",
-          "Companies join by request for now, on the page “For companies”. Without a plan a company has up to 5 employees. Planned plans are for up to 25, 100 and 300 employees, at €29, €89 and €219 a month without VAT."
+          "For each request a company makes copies: AI suggests edits for up to 10 resumes at a time, find and replace changes a word in many of them, and the originals stay as they were. People are found by technology and level, the most experienced first, and compared in one table. A client gets one link with the chosen people. Employees see the resumes shared with them and propose changes; a manager decides on each proposal.",
+          "Companies join by request for now, on the page “For companies”. Without a plan a company has up to 5 employees. Planned plans are for up to 25, 100 and 300 employees, at €29, €89 and €219 a month without VAT. The first companies get a month for free."
         ]
       },
       {
@@ -1070,6 +1129,16 @@
           "cvkeeper": "AI shows what is easy to miss and what is not there"
         },
         {
+          "label": "What was sent where",
+          "document": "Look for it in mail and folders",
+          "cvkeeper": "Every vacancy is kept with its text and the resumes made for it"
+        },
+        {
+          "label": "What did not fit into the resume",
+          "document": "Stays in an old file",
+          "cvkeeper": "Kept in “My experience” for the next version"
+        },
+        {
           "label": "The same fix in every version",
           "document": "Open each file",
           "cvkeeper": "Find and replace across profiles"
@@ -1097,11 +1166,12 @@
         {
           "title": "A good fit if you",
           "items": [
-            "apply for different roles and need several versions",
+            "apply for many vacancies and need a version of the resume for each",
             "want to see what to change for a vacancy and decide yourself",
             "have many projects, also for several clients inside one company",
             "apply in more than one language",
-            "want a tidy PDF without doing the layout"
+            "want a tidy PDF without doing the layout",
+            "need just one resume, quickly and for free"
           ]
         },
         {
@@ -1150,6 +1220,10 @@
           "value": "By request: resumes without names in one style, copies for a request with AI edits, search by skills, one link for a client"
         },
         {
+          "label": "What is kept",
+          "value": "Profiles and vacancies until you delete them, cover letters for 30 days, suggested edits for 7 days"
+        },
+        {
           "label": "AI",
           "value": "Claude by Anthropic: reads a resume file, suggests edits for a vacancy and writes a cover letter"
         },
@@ -1183,7 +1257,7 @@
     "business": {
       "title": "How cvkeeper earns money",
       "paragraphs": [
-        "Today cvkeeper is free, and nothing is on sale yet. Paid plans are planned: Plus for €3.99 a month with higher limits, and Plus with AI for €11.99 a month, which adds 100 tailored resumes or cover letters in 30 days. Prices include VAT.",
+        "Today cvkeeper is free, and nothing is on sale yet. Paid plans are planned: Plus for €3.99 a month with higher limits, and Plus with AI for €11.99 a month, which adds 100 tailored resumes or cover letters in 30 days. Prices include VAT. If you are looking for a job now, ask for Plus with AI in your account: the first month is free, and we turn it on by hand.",
         "Money is meant to come from people who need more, not from their data. We do not sell resumes, do not show them to recruiters and do not place ads next to them."
       ]
     },
