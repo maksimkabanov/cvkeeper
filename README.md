@@ -12,7 +12,7 @@ Write about your experience once and send each employer a version that shows wha
   one. What the resume lacks becomes a question to you, not an edit.
 - **Get a cover letter** for the same vacancy, checked against your resume in the same way.
 - **Keep everything in one place.** All you have done and know, with a level for each skill, ready to be picked for the next resume.
-  Vacancies are kept too, so none is pasted twice.
+  Every vacancy is kept too, with its text and the resumes made for it, so none is pasted twice.
 - **Share a link** that always shows the last saved version, without your phone number unless you show it.
   It may have a readable address.
 
@@ -28,7 +28,7 @@ A company that offers its people to clients keeps their resumes together, finds 
 table of skills, tailors up to 10 resumes to a request at once and sends the client one link, without names if needed.
 Employees propose changes to their resumes and levels of their skills, managers accept them.
 
-![The page for companies: resumes without names in one style, and a list of what a company can do](docs/images/companies.jpg)
+![The page for companies: a request of a client, and the answer to it with people under codes instead of names](docs/images/companies.jpg)
 
 Companies join [by request](https://cvkeeper.maxkab.com/business). What they get, who may do what and the planned prices:
 [cvkeeper for companies](docs/companies.md).

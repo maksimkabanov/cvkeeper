@@ -1,0 +1,20 @@
+{
+  "en": {
+    "title": "Keep one list of skills with levels",
+    "question": "Do I have to type my skills into every resume?",
+    "answer": "No. Skills from your profiles gather in one list, where you can group them and set a level from “Basics” to “Expert”. In a profile you tick the ones this job needs. The levels are shown in the resume only if you want them there.",
+    "search": "skill matrix technologies stack tags keywords level proficiency grade groups competencies"
+  },
+  "ru": {
+    "title": "Вести один список навыков с уровнями",
+    "question": "Вписывать навыки в каждое резюме заново?",
+    "answer": "Нет. Навыки из ваших профилей собираются в один список, где их можно разложить по группам и отметить уровень, от «Основ» до «Эксперта». В профиле вы отмечаете те, что нужны для этой работы. Уровни видны в резюме, только если вы этого хотите.",
+    "search": "матрица навыков скиллы технологии стек теги ключевые слова уровень владение грейд группы компетенции"
+  },
+  "es": {
+    "title": "Tener una sola lista de habilidades con niveles",
+    "question": "¿Tengo que escribir mis habilidades en cada currículum?",
+    "answer": "No. Las habilidades de tus perfiles se reúnen en una lista, donde puedes agruparlas y marcar un nivel, de «Nociones» a «Experto». En un perfil marcas las que pide este trabajo. Los niveles se ven en el currículum solo si tú quieres.",
+    "search": "matriz de habilidades tecnologías stack etiquetas palabras clave nivel dominio grupos competencias"
+  }
+}

@@ -14,6 +14,7 @@ import { Captcha, type CaptchaHandle } from "@repo/ui/components/captcha";
 import { CaptchaError } from "@repo/ui/lib/captcha-token";
 import { cn } from "@repo/ui/lib/utils";
 import { COMPANY_PLANS, type CompanyLimit } from "../../lib/company-plans";
+import { eurosOf } from "../../lib/euros";
 import type { resources } from "../../lib/i18n";
 import { CONTACT_EMAIL } from "../../lib/legal";
 import { buttonClass } from "../button-link";
@@ -105,18 +106,13 @@ export function RequestForm({
     if (sentTo) done.current?.focus();
   }, [sentTo]);
 
-  const euros = new Intl.NumberFormat(locale, {
-    style: "currency",
-    currency: "EUR",
-    maximumFractionDigits: 0,
-  });
   const numbers = new Intl.NumberFormat(locale);
   const chosen = COMPANY_PLANS.find(({ id }) => id === plan);
   const sizes = [
     ...COMPANY_PLANS.map(({ id, employees, price }) => ({
       id: id as string,
       label: texts.upTo.replace("{count}", String(employees)),
-      price: texts.price.replace("{price}", euros.format(price)),
+      price: texts.price.replace("{price}", eurosOf(locale, price)),
     })),
     { id: LARGER, label: texts.over, price: texts.byAgreement },
   ];

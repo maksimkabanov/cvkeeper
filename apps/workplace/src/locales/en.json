@@ -1,8 +1,8 @@
 {
   "linkPreview": {
-    "title": "cvkeeper: a free resume builder with a version for every job",
-    "description": "Upload an old resume or type in your experience, make a copy for each job, change what matters and download a PDF. Free.",
-    "imageAlt": "Two resume pages made with cvkeeper"
+    "title": "cvkeeper: a free resume builder, a version for every vacancy",
+    "description": "Paste a vacancy and get your resume fitted to it, with a cover letter. Your experience, vacancies and versions stay in one place. Or just make a resume and download a PDF. Free.",
+    "imageAlt": "A list of vacancies, each with its own version of the resume and a letter"
   },
   "common": {
     "delete": "delete",

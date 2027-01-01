@@ -4,7 +4,7 @@ A company that offers its people to clients gets their resumes in different styl
 them in one style and often without names. cvkeeper does that first. Then it helps with the rest: copies for each request,
 finding who fits, one link for the client and resumes that employees keep up to date.
 
-![The page for companies: resumes without names in one style, and a list of what a company can do](images/companies.jpg)
+![The page for companies: a request of a client, and the answer to it with people under codes instead of names](images/companies.jpg)
 
 Companies join by request: the [page for companies](https://cvkeeper.maxkab.com/business) has a form, and access is given by
 hand. Everything a company can do is on the [page of features](https://cvkeeper.maxkab.com/business/features).

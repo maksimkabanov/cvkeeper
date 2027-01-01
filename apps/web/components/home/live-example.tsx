@@ -5,7 +5,7 @@ import { cn } from "@repo/ui/lib/utils";
 import type { resources } from "../../lib/i18n";
 import { MATCHED, VERSION_ORDER } from "../../lib/version-example";
 
-type Texts = (typeof resources)["en"]["home"]["hero"]["example"];
+type Texts = (typeof resources)["en"]["home"]["example"];
 
 function Sheet({
   texts,

@@ -1,0 +1,20 @@
+{
+  "en": {
+    "title": "Keep all your experience in one place",
+    "question": "Where do I put what does not fit into a resume?",
+    "answer": "“My experience” holds everything you have done, more than one resume has room for. Start it from a profile you have, add what the others know, and pick jobs, projects or single points from it for a new version. The resume gets a copy, so your experience stays whole. Nobody sees it but you.",
+    "search": "master resume full history base library blocks reuse career all jobs achievements projects bank"
+  },
+  "ru": {
+    "title": "Хранить весь свой опыт в одном месте",
+    "question": "Куда записать то, что не помещается в резюме?",
+    "answer": "В «Моём опыте» лежит всё, что вы делали, больше, чем помещается в одно резюме. Начните с готового профиля, добавьте то, что есть в других, и берите оттуда работы, проекты или отдельные пункты в новую версию. В резюме попадает копия, поэтому опыт остаётся целым. Кроме вас, его никто не видит.",
+    "search": "мастер резюме полная история база библиотека блоки переиспользовать карьера все места работы достижения проекты банк"
+  },
+  "es": {
+    "title": "Guardar toda tu experiencia en un solo lugar",
+    "question": "¿Dónde pongo lo que no cabe en un currículum?",
+    "answer": "«Mi experiencia» guarda todo lo que has hecho, más de lo que cabe en un currículum. Empieza desde un perfil que ya tengas, añade lo que saben los demás y elige trabajos, proyectos o puntos sueltos para una versión nueva. El currículum recibe una copia, así que tu experiencia sigue entera. Nadie la ve salvo tú.",
+    "search": "currículum maestro historial completo base biblioteca bloques reutilizar carrera todos los trabajos logros proyectos banco"
+  }
+}

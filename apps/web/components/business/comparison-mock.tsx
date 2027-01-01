@@ -11,18 +11,18 @@ export function ComparisonMock({ texts }: { texts: Texts }) {
   const narrow = (index: number) => index > 1 && "hidden sm:table-cell";
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-border bg-white text-sm shadow-sm">
+    <div className="overflow-hidden rounded-2xl border border-border bg-white text-xs shadow-sm sm:text-sm">
       <table className="w-full border-collapse text-left">
         <thead>
           <tr className="border-b border-border">
-            <th scope="col" className="px-3 py-3 font-semibold sm:px-5">
+            <th scope="col" className="px-2 py-3 sm:px-3 font-semibold sm:px-5">
               {texts.person}
             </th>
             {texts.skills.map((skill, index) => (
               <th
                 key={skill}
                 scope="col"
-                className={cn("px-3 py-3 font-semibold", narrow(index))}
+                className={cn("px-2 py-3 sm:px-3 font-semibold", narrow(index))}
               >
                 {skill}
               </th>
@@ -34,14 +34,14 @@ export function ComparisonMock({ texts }: { texts: Texts }) {
             <tr key={name}>
               <th
                 scope="row"
-                className="px-3 py-3 align-top font-semibold sm:px-5"
+                className="px-2 py-3 sm:px-3 align-top font-semibold sm:px-5"
               >
                 {name}
               </th>
               {cells.map(({ level, label, time }, index) => (
                 <td
                   key={texts.skills[index]}
-                  className={cn("px-3 py-3 align-top", narrow(index))}
+                  className={cn("px-2 py-3 sm:px-3 align-top", narrow(index))}
                 >
                   <span className="flex flex-wrap items-center gap-x-1.5">
                     {level > 0 && (

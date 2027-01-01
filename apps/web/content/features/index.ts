@@ -16,6 +16,8 @@ import fromScratch from "./from-scratch.json";
 import languages from "./languages.json";
 import linkPrivacy from "./link-privacy.json";
 import linkedin from "./linkedin.json";
+import myExperience from "./my-experience.json";
+import mySkills from "./my-skills.json";
 import notYet from "./not-yet.json";
 import pdfImport from "./pdf-import.json";
 import pdf from "./pdf.json";
@@ -24,6 +26,7 @@ import profile from "./profile.json";
 import share from "./share.json";
 import tailor from "./tailor.json";
 import templates from "./templates.json";
+import vacancies from "./vacancies.json";
 import versions from "./versions.json";
 import yourData from "./your-data.json";
 
@@ -56,6 +59,7 @@ const GROUPS: FeatureGroup[] = [
     features: {
       tailor,
       "cover-letter": coverLetter,
+      vacancies,
       versions,
       "find-and-replace": findAndReplace,
       "ai-honesty": aiHonesty,
@@ -73,6 +77,8 @@ const GROUPS: FeatureGroup[] = [
       "from-scratch": fromScratch,
       "edit-on-page": editOnPage,
       profile,
+      "my-experience": myExperience,
+      "my-skills": mySkills,
     },
   },
   {
