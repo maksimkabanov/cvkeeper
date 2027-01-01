@@ -25,9 +25,10 @@ Rules of `src/resume-links` and `src/offers`, whose pages strangers open. The re
 - `SharedPages` and `SharedCards` keep made pages, preview texts and pictures in memory by the versions (`updatedAt`) of the link and its profile. A closed link must
   stop working at once: read the link on every request and after every wait before answering with its page, and let no
   browser or proxy keep the answer (`no-store`). The privacy policy names `PAGE_KEPT_MS`.
-- A page that is not made yet waits in `PageQueue` (the table `PageTicket`), so strangers cannot take the renderer
-  away from users. The process that has the request of the reader makes the page; one who does not come back within
-  `AWAY_MS` loses the place. Every wait must end below the 60 s of the gateway.
+- A page that is not made yet waits in `PageQueue`, so strangers cannot take the renderer away from users. The line is in
+  the memory of the process: a restart loses the order of the readers, who ask again by themselves. One who does not
+  come back within `AWAY_MS` loses the place, and a page that hangs loses its turn after `TURN_MS`.
+  Every wait must end below the 60 s of the gateway.
 - Readers may download a PDF: `SharedPrintQueue` prints a version of a link once for all of them, kept for
   `SHARED_PDF_KEPT_MS`, which the privacy policy names. The limit `sharedPrints` is counted by owner, failures too,
   and the reader gets a 403 with `PDF_LIMIT_REACHED` and no numbers.

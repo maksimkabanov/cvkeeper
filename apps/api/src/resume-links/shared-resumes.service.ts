@@ -1,7 +1,7 @@
 import { Injectable, ServiceUnavailableException } from '@nestjs/common';
 import { RendererClient, RendererRefusal } from '../prints/renderer-client';
 import { LinkChanged, type OpenResume } from './open-resume';
-import { AWAY_MS, PageQueue } from './page-queue';
+import { PageQueue } from './page-queue';
 import { SharedPages } from './shared-pages';
 
 /** A page, or about how long the reader still has to wait for it. */
@@ -33,17 +33,19 @@ export class SharedResumesService {
       const id = `${link.id} ${ticket}`;
       const html = this.pages.find(link.page);
       if (html !== undefined) {
-        if (waited) await this.queue.forget(id);
+        if (waited) this.queue.forget(id);
         return { html };
       }
       const turn = await this.queue.inTurn(
-        { id, page: link.page, ...link.of },
+        { id, page: link.page },
         () => this.makeLatest(look),
-        { awayMs: AWAY_MS, signal },
+        signal,
       );
       if (turn === 'look') continue;
       if (turn !== 'over') return { html: turn.made };
-      return { waitSeconds: await this.queue.secondsLeft(id) };
+      // Closed meanwhile: the reader is not to wait for it any more
+      await look();
+      return { waitSeconds: this.queue.secondsLeft(id) };
     }
   }
 

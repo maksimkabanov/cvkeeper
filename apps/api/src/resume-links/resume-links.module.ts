@@ -6,7 +6,6 @@ import { UsersModule } from '../users/users.module';
 import { Handles } from './handles';
 import { PageQueue } from './page-queue';
 import { OpenLinks } from './open-links';
-import { PageTickets } from './page-tickets';
 import { ResumeLinksController } from './resume-links.controller';
 import { ResumeLinksService } from './resume-links.service';
 import { SharedCards, SharedPages } from './shared-pages';
@@ -28,7 +27,6 @@ import { SharedResumesService } from './shared-resumes.service';
     SharedCards,
     SharedPreviewsService,
     PageQueue,
-    PageTickets,
     OpenLinks,
     SharedPdfsService,
     SharedPrintQueue,
