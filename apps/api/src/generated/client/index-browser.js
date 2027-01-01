@@ -353,17 +353,6 @@ exports.Prisma.OfferPersonScalarFieldEnum = {
   version: 'version'
 };
 
-exports.Prisma.PageTicketScalarFieldEnum = {
-  id: 'id',
-  linkId: 'linkId',
-  offerPersonId: 'offerPersonId',
-  page: 'page',
-  request: 'request',
-  createdAt: 'createdAt',
-  keptUntil: 'keptUntil',
-  lockedUntil: 'lockedUntil'
-};
-
 exports.Prisma.JobScalarFieldEnum = {
   id: 'id',
   type: 'type',
@@ -701,7 +690,6 @@ exports.Prisma.ModelName = {
   ResumeLink: 'ResumeLink',
   Offer: 'Offer',
   OfferPerson: 'OfferPerson',
-  PageTicket: 'PageTicket',
   Job: 'Job',
   Vacancy: 'Vacancy',
   VacancyProfile: 'VacancyProfile',
