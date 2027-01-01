@@ -13,7 +13,6 @@ import { ExperienceRelations as _ExperienceRelations } from './experience_relati
 import { SkillGroupRelations as _SkillGroupRelations } from './skill_group_relations';
 import { SkillInGroupRelations as _SkillInGroupRelations } from './skill_in_group_relations';
 import { UsageCounterRelations as _UsageCounterRelations } from './usage_counter_relations';
-import { SiteCountRelations as _SiteCountRelations } from './site_count_relations';
 import { ProfileDataRelations as _ProfileDataRelations } from './profile_data_relations';
 import { ProfileRevisionRelations as _ProfileRevisionRelations } from './profile_revision_relations';
 import { ProfileDraftRelations as _ProfileDraftRelations } from './profile_draft_relations';
@@ -27,7 +26,6 @@ import { VacancyRelations as _VacancyRelations } from './vacancy_relations';
 import { VacancyProfileRelations as _VacancyProfileRelations } from './vacancy_profile_relations';
 import { AccountRelations as _AccountRelations } from './account_relations';
 import { CompanyInvitationRelations as _CompanyInvitationRelations } from './company_invitation_relations';
-import { UnconfirmedAccountsRelations as _UnconfirmedAccountsRelations } from './unconfirmed_accounts_relations';
 import { RefreshTokenRelations as _RefreshTokenRelations } from './refresh_token_relations';
 import { EmailCodeRelations as _EmailCodeRelations } from './email_code_relations';
 import { AccountPlanRelations as _AccountPlanRelations } from './account_plan_relations';
@@ -51,7 +49,6 @@ import { Experience as _Experience } from './experience';
 import { SkillGroup as _SkillGroup } from './skill_group';
 import { SkillInGroup as _SkillInGroup } from './skill_in_group';
 import { UsageCounter as _UsageCounter } from './usage_counter';
-import { SiteCount as _SiteCount } from './site_count';
 import { ProfileData as _ProfileData } from './profile_data';
 import { ProfileRevision as _ProfileRevision } from './profile_revision';
 import { ProfileDraft as _ProfileDraft } from './profile_draft';
@@ -65,7 +62,6 @@ import { Vacancy as _Vacancy } from './vacancy';
 import { VacancyProfile as _VacancyProfile } from './vacancy_profile';
 import { Account as _Account } from './account';
 import { CompanyInvitation as _CompanyInvitation } from './company_invitation';
-import { UnconfirmedAccounts as _UnconfirmedAccounts } from './unconfirmed_accounts';
 import { RefreshToken as _RefreshToken } from './refresh_token';
 import { EmailCode as _EmailCode } from './email_code';
 import { AccountPlan as _AccountPlan } from './account_plan';
@@ -91,7 +87,6 @@ export namespace PrismaModel {
   export class SkillGroupRelations extends _SkillGroupRelations {}
   export class SkillInGroupRelations extends _SkillInGroupRelations {}
   export class UsageCounterRelations extends _UsageCounterRelations {}
-  export class SiteCountRelations extends _SiteCountRelations {}
   export class ProfileDataRelations extends _ProfileDataRelations {}
   export class ProfileRevisionRelations extends _ProfileRevisionRelations {}
   export class ProfileDraftRelations extends _ProfileDraftRelations {}
@@ -105,7 +100,6 @@ export namespace PrismaModel {
   export class VacancyProfileRelations extends _VacancyProfileRelations {}
   export class AccountRelations extends _AccountRelations {}
   export class CompanyInvitationRelations extends _CompanyInvitationRelations {}
-  export class UnconfirmedAccountsRelations extends _UnconfirmedAccountsRelations {}
   export class RefreshTokenRelations extends _RefreshTokenRelations {}
   export class EmailCodeRelations extends _EmailCodeRelations {}
   export class AccountPlanRelations extends _AccountPlanRelations {}
@@ -129,7 +123,6 @@ export namespace PrismaModel {
   export class SkillGroup extends _SkillGroup {}
   export class SkillInGroup extends _SkillInGroup {}
   export class UsageCounter extends _UsageCounter {}
-  export class SiteCount extends _SiteCount {}
   export class ProfileData extends _ProfileData {}
   export class ProfileRevision extends _ProfileRevision {}
   export class ProfileDraft extends _ProfileDraft {}
@@ -143,7 +136,6 @@ export namespace PrismaModel {
   export class VacancyProfile extends _VacancyProfile {}
   export class Account extends _Account {}
   export class CompanyInvitation extends _CompanyInvitation {}
-  export class UnconfirmedAccounts extends _UnconfirmedAccounts {}
   export class RefreshToken extends _RefreshToken {}
   export class EmailCode extends _EmailCode {}
   export class AccountPlan extends _AccountPlan {}
@@ -169,7 +161,6 @@ export namespace PrismaModel {
     SkillGroupRelations,
     SkillInGroupRelations,
     UsageCounterRelations,
-    SiteCountRelations,
     ProfileDataRelations,
     ProfileRevisionRelations,
     ProfileDraftRelations,
@@ -183,7 +174,6 @@ export namespace PrismaModel {
     VacancyProfileRelations,
     AccountRelations,
     CompanyInvitationRelations,
-    UnconfirmedAccountsRelations,
     RefreshTokenRelations,
     EmailCodeRelations,
     AccountPlanRelations,
@@ -207,7 +197,6 @@ export namespace PrismaModel {
     SkillGroup,
     SkillInGroup,
     UsageCounter,
-    SiteCount,
     ProfileData,
     ProfileRevision,
     ProfileDraft,
@@ -221,7 +210,6 @@ export namespace PrismaModel {
     VacancyProfile,
     Account,
     CompanyInvitation,
-    UnconfirmedAccounts,
     RefreshToken,
     EmailCode,
     AccountPlan,
