@@ -5,19 +5,15 @@ import { LoadFailed } from "../../components/load-failed";
 import { PageLoader } from "../../components/page-loader";
 import { useResumeDocument, useResumeField } from "../profile-data/components/resume-form";
 import { useProfileT } from "../profile-data/i18n";
-import { schemaAt } from "../profile-data/model/schema";
 import { Modal } from "../windows/windows";
 import { LevelDots } from "./level-dots";
 import { arrangeSkills, type Skill, type SkillList } from "./model";
-import { entryOf, fillEntry, holdsSkill, type Picked, putSkills, type SkillEntry } from "./pick";
+import { entryOf, fillEntry, holdsSkill, type Picked, putSkills, type SkillEntry, SKILLS_ROOM } from "./pick";
 import { useHasSkills } from "./use-has-skills";
 import { useSkills } from "./use-skills";
 
 /** Above the popover of the page editor (300), which it opens from. */
 const Z_INDEX = 350;
-
-const KEYWORDS_MAX = schemaAt(["skills", 0, "keywords"])?.maxItems ?? Infinity;
-const ENTRIES_MAX = schemaAt(["skills"])?.maxItems ?? Infinity;
 
 /** Opens the skills of the person to put some into the resume, whole groups or single ones. */
 export function PickSkillGroups() {
@@ -27,7 +23,7 @@ export function PickSkillGroups() {
       label="skills.pick.openGroups"
       there={(group) => entryOf(content, group)?.keywords ?? []}
       asksName
-      onPick={(picked) => update((doc) => putSkills(doc, picked, { entries: ENTRIES_MAX, keywords: KEYWORDS_MAX }))}
+      onPick={(picked) => update((doc) => putSkills(doc, picked, SKILLS_ROOM))}
     />
   );
 }
@@ -39,7 +35,7 @@ export function PickSkillsFor({ index }: { index: number }) {
     <PickButton
       label="skills.pick.open"
       there={() => entry.keywords ?? []}
-      onPick={(picked) => set(fillEntry(entry, picked, KEYWORDS_MAX))}
+      onPick={(picked) => set(fillEntry(entry, picked, SKILLS_ROOM.keywords))}
     />
   );
 }

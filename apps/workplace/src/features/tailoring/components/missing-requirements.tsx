@@ -22,6 +22,8 @@ type Props = {
   worded: Answers;
   /** Without an answer the requirement is only listed again. */
   onAnswer: (id: string, answer?: Answer) => void;
+  /** What is added to a job or a project goes into the history of the person too. */
+  keepsAnswers?: boolean;
   disabled: boolean;
   /** Asks the model to word the answers. */
   action: ReactNode;
@@ -29,7 +31,7 @@ type Props = {
 
 /** What the vacancy asks for and the profile does not say: the person may know better. */
 export function MissingRequirements(props: Props) {
-  const { profileId, content, requirements, changed, answers, worded, onAnswer, disabled, action } = props;
+  const { profileId, content, requirements, changed, answers, worded, onAnswer, keepsAnswers, disabled, action } = props;
   const { tr } = useProfileT();
   const places = placesOf(content);
 
@@ -39,7 +41,7 @@ export function MissingRequirements(props: Props) {
         {tr("tailor.missing")}
       </Title>
       <Text size="sm" c="dimmed" mt={4} mb="xs">
-        {tr(places.length > 0 ? "tailor.missingAsk" : "tailor.missingHint")}{" "}
+        {tr(places.length > 0 ? "tailor.missingAsk" : "tailor.missingHint")} {places.length > 0 && keepsAnswers && `${tr("tailor.missingKept")} `}
         <Anchor component={Link} to={`/profiles/${profileId}`} size="sm" underline="always">
           {tr("tailor.openEditor")}
         </Anchor>

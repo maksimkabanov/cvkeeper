@@ -289,6 +289,9 @@
     "missing": "No está en tu perfil",
     "missingHint": "Si has trabajado con algo de esto, añádelo tú al perfil.",
     "missingAsk": "¿Has trabajado con algo de esto? Dilo aquí y se añadirá al perfil con tus propias palabras.",
+    "missingKept": "Lo que digas sobre trabajos y proyectos se guarda también en «Mi experiencia», si la has rellenado.",
+    "answersKept": "Lo que añadiste se guardó también en «Mi experiencia»",
+    "answersNotKept": "El currículum está guardado, pero lo que añadiste no se pudo guardar en «Mi experiencia». Añádelo allí tú mismo.",
     "haveIt": "Lo tengo",
     "addSkills": "Añadir a habilidades: {skills}",
     "where": "Dónde",
@@ -326,7 +329,8 @@
       "running": "Se está leyendo otra vacante, quizá para otro perfil. Espera a que termine.",
       "failed": "Ahora no se han podido preparar los cambios. Inténtalo más tarde.",
       "companyLimit": "A tu empresa no le quedan usos por ahora. La próxima oferta se podrá leer a partir del {date}."
-    }
+    },
+    "covered": "Estos cambios están incluidos: los cubre el uso que gastaste al elegir el contenido del currículum."
   },
   "letter": {
     "title": "Carta de presentación",
@@ -413,7 +417,12 @@
       "failed": "Archivos subidos sin leer: {count}"
     },
     "open": "Abrir",
-    "mark": "Los cambios para una vacante están listos"
+    "mark": "Los cambios para una vacante están listos",
+    "pick": {
+      "active": "Eligiendo de tu experiencia…",
+      "ready": "La selección para la vacante está lista",
+      "failed": "No se eligió nada para la vacante"
+    }
   },
   "guide": {
     "intro": "Rellena lo que puedas y omite el resto. Podrás cambiarlo todo después.",
@@ -1692,7 +1701,7 @@
     "nothing": "Ninguna vacante coincide con la búsqueda.",
     "more": "Aquí solo se muestra lo más reciente. El resto está en los perfiles.",
     "title": "Vacantes",
-    "description": "Todas las vacantes a las que adaptaste un currículum o para las que pediste una carta, con lo que se hizo para cada una. Solo las ves tú.",
+    "description": "Todas las vacantes para las que hiciste un currículum o una carta, con lo que se hizo para cada una. Solo las ves tú.",
     "empty": "Aquí todavía no hay nada. Pulsa «Adaptar» en un perfil y pega una vacante: se quedará aquí.",
     "loadFailed": "No se pudieron cargar las vacantes",
     "resumes": "Currículums:",
@@ -1760,6 +1769,41 @@
       "technologies": "Tecnologías: {names}",
       "add": "Añadir: {count}",
       "noRoom": "La lista está llena, así que una parte no se añadió: {count}"
+    }
+  },
+  "pick": {
+    "title": "Currículum para una vacante",
+    "open": "Crear desde mi experiencia",
+    "openHere": "Crear un currículum para una vacante",
+    "description": "Pega una vacante y la IA marcará los trabajos, proyectos y puntos de tu experiencia que encajan. Corriges la selección y obtienes un currículum nuevo. Sus primeros cambios para esta vacante están incluidos en el mismo uso.",
+    "wishes": "Tus deseos (opcional)",
+    "wishesHint": "Qué destacar y qué extensión puede tener el currículum.",
+    "wishesExample": "Destacar el liderazgo de equipos, una página",
+    "privacy": "La vacante, tus deseos y tu experiencia se envían a Anthropic, cuya IA elige de ella. Los enlaces y las referencias no se envían, pero sí lo que escribiste en otros textos. Tu nombre, tus contactos y tu foto no forman parte de tu experiencia y se añaden aquí, sin IA. Guardamos la selección hasta 7 días, y la vacante hasta que la elimines.",
+    "start": "Elegir lo que encaja",
+    "replaces": "La nueva selección reemplazará la que tienes.",
+    "back": "Volver a la selección",
+    "reading": "Leyendo la vacante y tu experiencia. Suele tardar entre 10 y 20 segundos.",
+    "canLeave": "Puedes salir de esta página. El menú avisará cuando la selección esté lista, y te esperará 7 días en «Currículum para una vacante», dentro de «Mi experiencia».",
+    "loadFailed": "No se pudo cargar la selección",
+    "empty": "Tu experiencia está vacía por ahora. Rellénala con los currículums que tienes: después se podrá elegir de ella un currículum para cualquier vacante.",
+    "fill": "Rellenar mi experiencia",
+    "changed": "Tu experiencia ha cambiado desde entonces. Lo que ya no está no aparece marcado y lo nuevo no se ha revisado: comprueba la selección.",
+    "check": "La IA solo elige y no reescribe nada. Marca lo que haya pasado por alto y desmarca lo que sobre.",
+    "answers": "Responde a: {requirements}",
+    "unanswered": "Nada de lo marcado responde a estos requisitos:",
+    "unansweredHint": "Si has trabajado con algo de esto, podrás indicarlo en el paso siguiente.",
+    "base": "Quién eres y qué aspecto tiene",
+    "baseHint": "El nombre, los contactos, el titular, el resumen, las habilidades y el diseño se toman de este currículum.",
+    "noBase": "Este es tu primer currículum: toma el nombre y el correo de tu cuenta y las habilidades de tu lista. Podrás añadir el resto después.",
+    "gaps": "Trabajos omitidos que dejan un hueco en las fechas: {count}. La empresa puede preguntar por ello.",
+    "gap": "Si se omite, queda un hueco: {from} — {to}",
+    "chosen": "Elegido: {count}",
+    "create": "Crear el currículum",
+    "problems": {
+      "TOO_LONG": "La vacante y tu experiencia son demasiado largas para leerlas juntas. Deja solo el texto de la vacante. Si no ayuda, tu propia experiencia es demasiado larga para esto: elige de ella a mano en el editor de un currículum.",
+      "running": "Se está leyendo otra vacante. Espera a que termine.",
+      "failed": "Ahora no se pudo elegir nada. Inténtalo más tarde."
     }
   },
   "skills": {

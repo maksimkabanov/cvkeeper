@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { Badge, Button, Checkbox, Group, Stack, Text } from "@mantine/core";
 import { notifications } from "@mantine/notifications";
 import { ChevronDown, ChevronRight } from "lucide-react";
@@ -26,11 +26,7 @@ export function PickEntries({ source, into, startsWithNew = false, onAdd, onClos
   const [picked, setPicked] = useState<Picked>(() => (startsWithNew ? newOnly(offers) : {}));
   const count = Object.keys(picked).length;
 
-  const pick = (key: string, parts: readonly string[] | undefined) =>
-    setPicked((now) => {
-      const others = Object.entries(now).filter(([other]) => other !== key);
-      return Object.fromEntries(parts ? [...others, [key, parts] as const] : others);
-    });
+  const pick: OnPick = (key, parts) => setPicked((now) => withPicked(now, key, parts));
   const add = () => {
     const { content, left } = addPicked(into, source, picked);
     onAdd(content);
@@ -41,22 +37,7 @@ export function PickEntries({ source, into, startsWithNew = false, onAdd, onClos
   if (offers.length === 0) return <Text size="sm">{tr("experience.pick.nothing")}</Text>;
   return (
     <Stack gap="lg">
-      {EXPERIENCE_SECTIONS.map((section) => {
-        const inside = offers.filter((offer) => offer.section === section);
-        if (inside.length === 0) return null;
-        return (
-          <fieldset key={section} className="min-w-0">
-            <Text component="legend" fw={600} mb={8}>
-              {tr(`profileEditor.sections.${section}.title`)}
-            </Text>
-            <Stack gap="sm">
-              {inside.map((offer) => (
-                <OfferRow key={offer.key} offer={offer} chosen={picked[offer.key]} onPick={(parts) => pick(offer.key, parts)} />
-              ))}
-            </Stack>
-          </fieldset>
-        );
-      })}
+      <OfferList offers={offers} picked={picked} onPick={pick} />
       {/* The list may be long: the button stays in sight */}
       <Group justify="flex-end" className="sticky bottom-0 z-10 -mx-4 -mb-4 border-t bg-background px-4 py-3">
         <Button variant="default" onClick={onClose}>
@@ -70,18 +51,60 @@ export function PickEntries({ source, into, startsWithNew = false, onAdd, onClos
   );
 }
 
+export type OnPick = (key: string, parts: readonly string[] | undefined) => void;
+
+/** The choice with these parts of one entry, or without the entry. */
+export function withPicked(picked: Picked, key: string, parts: readonly string[] | undefined): Picked {
+  const others = Object.entries(picked).filter(([other]) => other !== key);
+  return Object.fromEntries(parts ? [...others, [key, parts] as const] : others);
+}
+
+type Notes = {
+  /** What to say of an entry below its name. */
+  noteOf?: (offer: Offer) => ReactNode;
+  partNoteOf?: (offer: Offer, part: Part) => ReactNode;
+  /** Whether the points of an entry are in sight from the start. */
+  startsOpen?: (offer: Offer) => boolean;
+};
+
+/** Entries to tick, section by section. */
+export function OfferList({ offers, picked, onPick, ...notes }: { offers: readonly Offer[]; picked: Picked; onPick: OnPick } & Notes) {
+  const { tr } = useProfileT();
+  return EXPERIENCE_SECTIONS.map((section) => {
+    const inside = offers.filter((offer) => offer.section === section);
+    if (inside.length === 0) return null;
+    return (
+      <fieldset key={section} className="min-w-0">
+        <Text component="legend" fw={600} mb={8}>
+          {tr(`profileEditor.sections.${section}.title`)}
+        </Text>
+        <Stack gap="sm">
+          {inside.map((offer) => (
+            <OfferRow key={offer.key} offer={offer} chosen={picked[offer.key]} onPick={(parts) => onPick(offer.key, parts)} {...notes} />
+          ))}
+        </Stack>
+      </fieldset>
+    );
+  });
+}
+
 function OfferRow({
-  offer: { section, item, held, parts },
+  offer,
   chosen,
   onPick,
-}: {
+  noteOf,
+  partNoteOf,
+  startsOpen,
+}: Notes & {
   offer: Offer;
   /** The chosen parts; undefined while nothing of the entry is. */
   chosen: readonly string[] | undefined;
   onPick: (parts: readonly string[] | undefined) => void;
 }) {
+  const { section, item, held, parts } = offer;
   const { tr } = useProfileT();
-  const [opened, setOpened] = useState(false);
+  const [opened, setOpened] = useState(() => startsOpen?.(offer) ?? false);
+  const note = noteOf?.(offer);
   const heading = sectionOf(section).heading(item, tr("profileEditor.present"));
   const title = heading.title || tr("experience.pick.untitled");
   const isWhole = chosen !== undefined && chosen.length === parts.length;
@@ -107,6 +130,7 @@ function OfferRow({
           </span>
         }
       />
+      {note && <div className="pl-7.5">{note}</div>}
       {parts.length > 0 && (
         <div className="pl-7">
           <Group gap="xs">
@@ -136,7 +160,12 @@ function OfferRow({
                   size="xs"
                   checked={chosen?.includes(part.key) ?? false}
                   onChange={() => toggle(part.key)}
-                  label={<PartText part={part} />}
+                  label={
+                    <>
+                      <PartText part={part} />
+                      {partNoteOf?.(offer, part)}
+                    </>
+                  }
                 />
               ))}
             </Stack>

@@ -1,5 +1,12 @@
+import { schemaAt } from "../profile-data/model/schema";
 import type { JsonResume } from "../profile-data/model/types";
-import type { Skill } from "./model";
+import { arrangeSkills, type Skill, type SkillList } from "./model";
+
+/** How much of them a resume takes. */
+export const SKILLS_ROOM = {
+  entries: schemaAt(["skills"])?.maxItems ?? Infinity,
+  keywords: schemaAt(["skills", 0, "keywords"])?.maxItems ?? Infinity,
+};
 
 /** Skills chosen to stand in one entry of the resume. */
 export type Picked = { group: string; names: string[] };
@@ -52,4 +59,11 @@ export function putSkills(
     }
   }
   return { ...content, skills };
+}
+
+/** The whole list in a resume that has no skills yet; those without a group go under `other`. */
+export function allSkills(content: JsonResume, list: SkillList, other: string): JsonResume {
+  const { groups, ungrouped } = arrangeSkills(list);
+  const named = (group: string, skills: readonly Skill[]): Picked => ({ group, names: skills.map(({ name }) => name) });
+  return putSkills(content, [...groups.map(({ group, skills }) => named(group.name, skills)), named(other, ungrouped)], SKILLS_ROOM);
 }

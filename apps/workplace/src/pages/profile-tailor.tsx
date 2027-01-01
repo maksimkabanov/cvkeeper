@@ -9,6 +9,7 @@ import { ProfileDataService, ProfileDraftsService, TailoringService, VacanciesSe
 import { PageLoader } from "../components/page-loader";
 import { offeredPath } from "../features/company/offered-profiles";
 import { useCompany } from "../features/company/use-company";
+import { keepAnswers } from "../features/experience/keep-answers";
 import { usePageTitle } from "../features/page-title/use-page-title";
 import { MoreUses } from "../features/plans/components/more-uses";
 import { usePlanOffer } from "../features/plans/offer-context";
@@ -21,6 +22,7 @@ import { cleanResume } from "../features/profile-data/model/document";
 import { projectSchema } from "../features/profile-data/model/schema";
 import type { JsonResume, ProfileData } from "../features/profile-data/model/types";
 import { sharedProfiles } from "../features/resume-links/shared-profiles";
+import { useHasSkills } from "../features/skills/use-has-skills";
 import { Suggestions } from "../features/tailoring/components/suggestions";
 import { WordAnswers } from "../features/tailoring/components/word-answers";
 import { VacancyForm, type Asked } from "../features/tailoring/components/vacancy-form";
@@ -72,6 +74,7 @@ function ProfileTailor({ id }: { id: string }) {
   const { tellNameLimit } = useNameLimit();
   const { ask: askNames, dialog: nameDialog } = useNameDialog();
   const { mayEdit } = useCompany();
+  const hasHistory = useHasSkills();
   const [profile, setProfile] = useState<ProfileData>();
   const [status, setStatus] = useState<TailoringStatus>();
   const [loadError, setLoadError] = useState<"notFound" | "failed">();
@@ -97,10 +100,15 @@ function ProfileTailor({ id }: { id: string }) {
   const doneId = job?.status === "DONE" ? job.id : undefined;
 
   // Not over edits that are there: another vacancy is asked for then
+  // The vacancy this resume was picked for, whose first edits are paid for
+  const coveredId = status?.coveredVacancyId;
+  const startsWith = vacancyId ?? coveredId;
   const lastVacancy = useLastVacancy(
-    status !== undefined && (vacancyId !== undefined || !job || job.status === "FAILED"),
-    vacancyId,
+    status !== undefined && (startsWith !== undefined || !job || job.status === "FAILED"),
+    startsWith,
   );
+  const isCovered =
+    coveredId !== undefined && coveredId === startsWith && lastVacancy !== undefined && asked.vacancy.trim() === lastVacancy.trim();
   useEffect(() => {
     if (lastVacancy) setAsked((current) => (current.vacancy ? current : { ...current, vacancy: lastVacancy }));
   }, [lastVacancy]);
@@ -258,6 +266,15 @@ function ProfileTailor({ id }: { id: string }) {
     await VacanciesService.vacanciesControllerAddProfile(tailoring.vacancyId, profileId).catch(() => {});
   };
 
+  /** Nobody waits for it: the resume is saved by then. */
+  const rememberAnswers = async () => {
+    if (!hasHistory || !edited || Object.keys(answers).length === 0) return;
+    const outcome = await keepAnswers(edited.content, answers);
+    if (outcome === "nothing") return;
+    const isKept = outcome === "kept";
+    notifications.show({ color: isKept ? "green" : "yellow", message: tr(isKept ? "tailor.answersKept" : "tailor.answersNotKept") });
+  };
+
   const saveCopy = async () => {
     if (!profile || !tailoring || !applied) return;
     let createdId: string | undefined;
@@ -296,6 +313,7 @@ function ProfileTailor({ id }: { id: string }) {
       },
     });
     if (createdId === undefined) return;
+    void rememberAnswers();
     // The company is not to learn of the vacancy of an employee
     if (mayEdit) await rememberSaved(createdId);
     notifications.show({
@@ -328,6 +346,7 @@ function ProfileTailor({ id }: { id: string }) {
       }
       return;
     }
+    void rememberAnswers();
     await rememberSaved(profile.id);
     // Made for the version that is gone; they expire by themselves too
     if (doneId) await TailoringService.tailoringControllerDismiss(doneId).catch(() => {});
@@ -446,6 +465,7 @@ function ProfileTailor({ id }: { id: string }) {
             onDraft={type}
             answers={answers}
             onAnswer={answer}
+            keepsAnswers={hasHistory}
             worded={wordedAnswers(profile.content as JsonResume, wording, profile.updatedAt)}
             wordAction={
               <WordAnswers
@@ -503,7 +523,7 @@ function ProfileTailor({ id }: { id: string }) {
       );
     }
     const failure = !problem && job?.status === "FAILED" ? jobProblemOf(job) : undefined;
-    const refusal = status.refusal && limitProblemOf(status.refusal);
+    const refusal = isCovered ? undefined : status.refusal && limitProblemOf(status.refusal);
     return (
       <VacancyForm
         value={asked}
@@ -513,6 +533,7 @@ function ProfileTailor({ id }: { id: string }) {
         problem={problem && problemText(problem)}
         refusal={refusal && problemText(refusal)}
         raise={mayEdit && refusal?.key === "limit" && <MoreUses reason={problemText(refusal)} />}
+        covered={isCovered ? tr("tailor.covered") : undefined}
         sending={busy === "send"}
         onSend={() => void send()}
         onCancel={tailoring && (() => setAskingAgain(false))}
