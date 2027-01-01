@@ -11,10 +11,9 @@ things work is in the other documents: [architecture](architecture.md), [`api`](
 
 | | Item | What is left | Why here |
 | --- | --- | --- | --- |
-| 1 | [15. Monitoring](roadmap/15-monitoring.md) | Readable errors of browsers | Small, and needed before more people come |
-| 2 | [39. My experience](roadmap/39-my-experience.md) | Picking a resume for a vacancy | What a chat with an AI does not do: it keeps no history ready for the next vacancy |
-| 3 | [35. Skills of a person](roadmap/35-skills-of-a-person.md) | Skills in tailoring | Uses the levels people have already set |
-| 4 | [39. My experience](roadmap/39-my-experience.md) | Telling it freely | Fills the history faster, once there is a use for it (2) |
+| 1 | [39. My experience](roadmap/39-my-experience.md) | Picking a resume for a vacancy | What a chat with an AI does not do: it keeps no history ready for the next vacancy |
+| 2 | [35. Skills of a person](roadmap/35-skills-of-a-person.md) | Skills in tailoring | Uses the levels people have already set |
+| 3 | [39. My experience](roadmap/39-my-experience.md) | Telling it freely | Fills the history faster, once there is a use for it (1) |
 
 What visitors and new users do (Cloudflare Web Analytics, the accounts in the admin pages) may change the order:
 
@@ -32,6 +31,8 @@ What visitors and new users do (Cloudflare Web Analytics, the accounts in the ad
 - [6. Company accounts](roadmap/06-employees-and-company-accounts.md): notifications by email.
 - [4. Batches of prints, file storage and the Tasks screen](roadmap/04-job-queue-file-storage-and-tasks-screen.md)
 - [8. Own templates and fonts](roadmap/08-own-templates-and-fonts.md)
+
+Once there are real users: [15. Monitoring](roadmap/15-monitoring.md), to find slow requests.
 
 ## How companies open
 

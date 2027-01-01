@@ -10,6 +10,8 @@ export type ErrorFacts = {
 
 export type StackFrame = {
   filename: string;
+  /** The address Sentry looks for a source map of, when there is one. */
+  abs_path?: string;
   function: string;
   lineno: number;
   colno: number;

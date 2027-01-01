@@ -13,7 +13,8 @@ import { SiteErrorDto } from './dto/site-error.dto';
 
 /**
  * Of all visitors together: made-up reports must not use up the quota of Sentry,
- * 5000 a month on the free plan, that the services share.
+ * 5000 a month on the free plan, that the services share. It also limits the
+ * releases a made-up `version` can add there.
  */
 const REPORTS_PER_DAY = 50;
 

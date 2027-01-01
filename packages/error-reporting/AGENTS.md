@@ -12,6 +12,9 @@ Repository-wide rules are in the root `AGENTS.md`.
 - Every failed print is reported once, by the one who knows the cause: `renderer` its 5xx (a full queue and a timeout
   too), `api` a `renderer` that refuses or does not answer, the workplace a lost connection or an answer of the gateway.
   Limits (403, 429) are not failures.
+- CI uploads the source maps of both browser apps (`images` of `ci.yml`) to the release `<app>@<number of the pull
+  request>` under `app://<path of the file>`. `reportClientError` gives a report the same release, from the version the page
+  sends, and the same `abs_path`: change them together. The maps are in no image (stage `maps` of the Dockerfiles).
 - **A report must never hold user data.** It is built from a list of allowed parts (`describe-error.ts`): the type, the
   codes, the calls of the stack, the route pattern. Messages can quote a resume or an email, so only those that match
   `SAFE_MESSAGES` are sent; the rest stay in the container's log. For the same reason the package uses `@sentry/core`

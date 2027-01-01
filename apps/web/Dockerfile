@@ -20,6 +20,12 @@ ARG NEXT_PUBLIC_APP_VERSION=
 ENV NEXT_PUBLIC_APP_VERSION=$NEXT_PUBLIC_APP_VERSION
 # pnpm, not turbo: the root turbo.json names packages the pruned repo lacks.
 RUN pnpm --filter "web..." run build
+# The source maps are for Sentry only: nobody may download them, so they go no further than the stage `maps`.
+RUN cp -r apps/web/.next/static/chunks /maps && find apps/web/.next -name "*.map" -delete
+
+# The scripts with their maps, which CI takes out with `--target maps` and uploads to Sentry. Not a part of the image.
+FROM scratch AS maps
+COPY --from=builder /maps /
 
 # 3. Production dependencies and the build output.
 FROM node:22-bookworm-slim AS runner
