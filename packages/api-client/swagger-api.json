@@ -3562,89 +3562,6 @@
         ]
       }
     },
-    "/api/profile-data/{id}/revision/review": {
-      "put": {
-        "description": "For a few minutes: ask again while it is on the screen.",
-        "operationId": "RevisionsController_startReview",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/StartReviewDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ReviewLeaseDto"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Only managers review"
-          },
-          "404": {
-            "description": "Profile data not found"
-          },
-          "409": {
-            "description": "Changed since it was loaded (`VERSION_CHANGED`), or nothing waits for a decision (`NO_PENDING_REVISION`)"
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Keep the revision as it is while a manager reviews it",
-        "tags": [
-          "revisions"
-        ]
-      },
-      "delete": {
-        "operationId": "RevisionsController_stopReview",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "Let go"
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Let the employee change it again",
-        "tags": [
-          "revisions"
-        ]
-      }
-    },
     "/api/profile-data/{id}/revision/decision": {
       "post": {
         "operationId": "RevisionsController_decide",
@@ -4046,93 +3963,6 @@
           }
         ],
         "summary": "Take back a draft nobody has decided on",
-        "tags": [
-          "profile-drafts"
-        ]
-      }
-    },
-    "/api/profile-drafts/{id}/review": {
-      "put": {
-        "description": "For a few minutes: ask again while it is on the screen.",
-        "operationId": "ProfileDraftsController_startReview",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/StartReviewDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ReviewLeaseDto"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Only managers review"
-          },
-          "409": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DraftConflictDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Keep a sent draft as it is while a manager reviews it",
-        "tags": [
-          "profile-drafts"
-        ]
-      },
-      "delete": {
-        "operationId": "ProfileDraftsController_stopReview",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "Let go"
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Let the employee change it again",
         "tags": [
           "profile-drafts"
         ]
@@ -10232,12 +10062,6 @@
             "type": "string",
             "format": "date-time",
             "nullable": true
-          },
-          "reviewedUntil": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true,
-            "description": "While a manager reviews it: the employee cannot change it, at most until then"
           }
         },
         "required": [
@@ -10246,8 +10070,7 @@
           "base",
           "baseUpdatedAt",
           "updatedAt",
-          "decidedAt",
-          "reviewedUntil"
+          "decidedAt"
         ]
       },
       "RevisionAnswerDto": {
@@ -10288,32 +10111,6 @@
         "required": [
           "content",
           "updatedAt"
-        ]
-      },
-      "StartReviewDto": {
-        "type": "object",
-        "properties": {
-          "updatedAt": {
-            "type": "string",
-            "format": "date-time",
-            "description": "`updatedAt` of the text on the screen. Changed since: 409"
-          }
-        },
-        "required": [
-          "updatedAt"
-        ]
-      },
-      "ReviewLeaseDto": {
-        "type": "object",
-        "properties": {
-          "reviewedUntil": {
-            "type": "string",
-            "format": "date-time",
-            "description": "Until then the employee cannot change it. Ask again before, while it is read"
-          }
-        },
-        "required": [
-          "reviewedUntil"
         ]
       },
       "DecideRevisionDto": {
@@ -10394,12 +10191,6 @@
             "type": "string",
             "format": "date-time"
           },
-          "reviewedUntil": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true,
-            "description": "While a manager reviews it: the employee cannot change it, at most until then"
-          },
           "employee": {
             "$ref": "#/components/schemas/DraftEmployeeDto"
           }
@@ -10411,7 +10202,6 @@
           "status",
           "comment",
           "updatedAt",
-          "reviewedUntil",
           "employee"
         ]
       },
@@ -10512,12 +10302,6 @@
             "type": "string",
             "format": "date-time"
           },
-          "reviewedUntil": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true,
-            "description": "While a manager reviews it: the employee cannot change it, at most until then"
-          },
           "employee": {
             "$ref": "#/components/schemas/DraftEmployeeDto"
           },
@@ -10537,7 +10321,6 @@
           "status",
           "comment",
           "updatedAt",
-          "reviewedUntil",
           "employee",
           "content",
           "basedOnId"
@@ -10557,8 +10340,7 @@
             "enum": [
               "VERSION_CHANGED",
               "NOT_PENDING",
-              "TOO_MANY_DRAFTS",
-              "UNDER_REVIEW"
+              "TOO_MANY_DRAFTS"
             ]
           }
         },

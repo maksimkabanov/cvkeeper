@@ -8,7 +8,7 @@ import { propose } from "../company/working-copy";
 import { useNameLimit } from "../name-limit/name-limit-context";
 import { usePlanOffer } from "../plans/offer-context";
 import { preferenceOf } from "../preferences/preferences";
-import { codeOf, nameLimitOf, profileLimitOf, statusOf, validationMessages } from "../profile-data/api";
+import { nameLimitOf, profileLimitOf, statusOf, validationMessages } from "../profile-data/api";
 import { useNameDialog } from "../profile-data/components/name-dialog";
 import { useProfileT } from "../profile-data/i18n";
 import { cleanResume, sameJson } from "../profile-data/model/document";
@@ -30,7 +30,6 @@ export function useProfileSaving({
   owns,
   manages,
   lookToSave,
-  onUnderReview,
 }: {
   id: string;
   form: ProfileForm;
@@ -39,8 +38,6 @@ export function useProfileSaving({
   owns: boolean;
   manages: boolean;
   lookToSave: () => ProfileLook | undefined;
-  /** The save was refused, as a manager has begun to look at the text. */
-  onUnderReview: () => Promise<void>;
 }) {
   const { tr } = useProfileT();
   const navigate = useNavigate();
@@ -118,11 +115,6 @@ export function useProfileSaving({
         }),
       );
     } catch (error) {
-      if (codeOf(error) === "UNDER_REVIEW") {
-        await onUnderReview().catch(() => undefined);
-        notifications.show({ color: "yellow", message: tr("company.reviewing.title") });
-        return false;
-      }
       const stored =
         statusOf(error) === 409
           ? await loadRecord().catch(() => undefined)

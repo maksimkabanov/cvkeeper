@@ -5,7 +5,6 @@ import { useHotkeys } from "@mantine/hooks";
 import { modals } from "@mantine/modals";
 import { notifications } from "@mantine/notifications";
 import { ArrowLeft, ArrowRight, FileDown, LayoutTemplate } from "lucide-react";
-import { ProfileDraftsService } from "@repo/api-client";
 import { PageLoader } from "../components/page-loader";
 import { useSaveFile } from "../features/downloads/save-file-context";
 import { SectionErrorBoundary } from "../features/error-reports/section-error-boundary";
@@ -21,8 +20,6 @@ import { OfferedNotice } from "../features/company/offered-notice";
 import { recordOf } from "../features/company/offered-profiles";
 import { SkillLevelsButton } from "../features/company/skill-levels/skill-levels-button";
 import { OwnRevisionNotice } from "../features/company/own-revision-notice";
-import { loadWorkingCopy } from "../features/company/working-copy";
-import { useAsking } from "../features/waiting/use-asking";
 import { useHasEmployees } from "../features/company/employee-queries";
 import { useCompany } from "../features/company/use-company";
 import { FromExperience } from "../features/experience/from-experience";
@@ -60,9 +57,6 @@ import { useHasSkills } from "../features/skills/use-has-skills";
 import { useTailoringEnabled } from "../features/tailoring/use-tailoring-enabled";
 import { useUnsavedChanges } from "../features/unsaved/use-unsaved-changes";
 
-/** How soon an employee sees a review begin or end. */
-const REVIEW_POLL_MS = 20_000;
-
 const REFUSED_NOTICE = "profile-save-refused";
 
 const isSection = (value: string | null): value is SectionId =>
@@ -93,11 +87,9 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
   /** It is the user's own to print, share and copy. */
   const owns = !proposes && !offers;
   const form = useProfileForm({ id, offers, proposes });
-  const { offered, setOffered, revision, setRevision, startsOnPage, profile, setProfile, loadError, setLoadError } = form;
+  const { offered, setOffered, revision, startsOnPage, profile, setProfile, loadError, setLoadError } = form;
   const { title, content, setContent, ownLook, setOwnLook } = form;
   const { formVersion, target, setTarget, changed, version, accept, loadRecord, restartForm } = form;
-  /** A manager has on the screen what the user sent: it stays as it is until they decide or leave. */
-  const underReview = Boolean((offers ? offered : proposes ? revision : undefined)?.reviewedUntil);
   const hasExperience = useHasSkills() && owns;
   const tailoring = useTailoringEnabled(!offers);
   const [searchParams, setSearchParams] = useSearchParams();
@@ -188,14 +180,14 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
     saveAsNew,
     loadStored,
     overwriteStored,
-  } = useProfileSaving({ id, form, offers, proposes, owns, manages, lookToSave, onUnderReview: () => checkReview() });
+  } = useProfileSaving({ id, form, offers, proposes, owns, manages, lookToSave });
 
   const issues = useMemo(() => validateResume(content), [content]);
   const titleTooLong = title.length > (titleSchema.maxLength ?? Infinity);
   const titleMissing = title.trim() === "";
   const jsonDirty = jsonDrafts > 0;
   const dirty = changed || (profile !== undefined && jsonDirty);
-  const canStore = !underReview && !jsonDirty && issues.length === 0 && !saving && !savingAsNew && !makingEmployee && !conflict;
+  const canStore = !jsonDirty && issues.length === 0 && !saving && !savingAsNew && !makingEmployee && !conflict;
   const canSave = dirty && canStore && !titleMissing && !titleTooLong;
 
   useUnsavedChanges(dirty);
@@ -211,22 +203,6 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
     accept(record);
     restartForm();
   };
-
-  /** What became of what the user sent; the text on the screen stays while it is not saved. */
-  const checkReview = async () => {
-    const before = offers ? offered : revision;
-    if (!before) return;
-    const [now, show] = offers
-      ? await ProfileDraftsService.profileDraftsControllerFind(id).then(
-          (found) => [found, () => setOffered(found)] as const,
-        )
-      : await loadWorkingCopy(id).then((copy) => [copy.revision, () => setRevision(copy.revision)] as const);
-    // The review began or ended; anything else is another text or a decision
-    if (now?.status === before.status && now.updatedAt === before.updatedAt) return show();
-    if (dirty || saving) return show();
-    await reloadCopy();
-  };
-  useAsking((offers ? offered : revision)?.status === "PENDING" && !saving, checkReview, REVIEW_POLL_MS);
 
   /** Says why the form cannot be saved, and leads to what is to be fixed. */
   const explainRefusal = () => {
@@ -248,7 +224,7 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
     }
   };
 
-  const busy = saving || savingAsNew || underReview || conflict !== undefined;
+  const busy = saving || savingAsNew || conflict !== undefined;
   const save = async (quiet = false) => {
     // Not under a window: its question would open behind the one with the links
     if (!profile || !version || !dirty || busy || shared || sharing) return;
@@ -363,7 +339,6 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
 
   /** Adds an entry to a section where the user is: on the page, or in the form. */
   const addTo = (id: SectionId) => {
-    if (underReview) return;
     if (onPage && pageEditor.current?.addTo(id)) return show("page", id);
     leaveJson(() => {
       const next = openEntry(content, { path: [id] });
@@ -493,7 +468,7 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
               form={form}
               titleInput={titleInput}
               titleMissing={titleMissing}
-              fixed={proposes || underReview}
+              fixed={proposes}
               hidesNoProject={proposes}
               ofCompany={manages}
               hasEmployees={hasEmployees}
@@ -541,13 +516,7 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
         </Group>
       </Paper>
 
-      {underReview && (
-        <Alert color="blue" title={tr("company.reviewing.title")}>
-          <Text size="sm">{tr("company.reviewing.text")}</Text>
-          {dirty && <Text size="sm">{tr("company.reviewing.unsent")}</Text>}
-        </Alert>
-      )}
-      {offered && !underReview && (
+      {offered && (
         <OfferedNotice
           offered={offered}
           unsaved={dirty}
@@ -559,7 +528,7 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
           onOutdated={() => void reloadCopy()}
         />
       )}
-      {proposes && !underReview && (
+      {proposes && (
         <OwnRevisionNotice
           profileId={profile.id}
           revision={revision}
@@ -648,7 +617,6 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
                     size="xs"
                     leftSection={<LayoutTemplate size={14} />}
                     onClick={() => pageEditor.current?.openLook()}
-                    disabled={underReview}
                     className="max-md:min-w-0 max-md:px-1.5 pointer-coarse:h-10"
                   >
                     {tr("profileEditor.page.template")}
@@ -669,7 +637,7 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
               />
 
               {onPage ? (
-                <div className={`min-w-0 flex-1 ${underReview ? "opacity-60" : ""}`} inert={underReview}>
+                <div className="min-w-0 flex-1">
                   <SectionErrorBoundary>
                     <PageEditor
                       key={formVersion}
@@ -683,7 +651,7 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
                 </div>
               ) : (
                 /* The selected section */
-                <Paper withBorder radius="lg" p={{ base: "md", sm: "lg" }} className={`min-w-0 flex-1 ${underReview ? "opacity-60" : ""}`} inert={underReview}>
+                <Paper withBorder radius="lg" p={{ base: "md", sm: "lg" }} className="min-w-0 flex-1">
                   <SectionForm key={`${section}-${formVersion}`} id={section} />
                   {next && (
                     <Group justify="flex-end" mt="lg">

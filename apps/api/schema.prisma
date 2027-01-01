@@ -391,10 +391,10 @@ model ProfileRevision {
   /// The whole document as the employee wants it. Kept after a refusal, so that
   /// they can go on with it; empty once accepted.
   content       Json?          @db.JsonB
-  /// Which manager reads it now, and until when the employee cannot change it,
-  /// see src/reviews.
-  reviewedById  String?
-  reviewedUntil DateTime?
+  /// Not used any more, but the previous release still reads and writes both:
+  /// drop them in the next one.
+  reviewedById  String? @ignore
+  reviewedUntil DateTime? @ignore
   /// Who of the managers decided.
   decidedById   String?
   decidedAt     DateTime?
@@ -429,10 +429,10 @@ model ProfileDraft {
   project        String      @default("")
   content        Json        @db.JsonB
   status         DraftStatus @default(DRAFT)
-  /// Which manager reads it now, and until when the employee cannot change it,
-  /// see src/reviews.
-  reviewedById   String?
-  reviewedUntil  DateTime?
+  /// Not used any more, but the previous release still reads and writes both:
+  /// drop them in the next one.
+  reviewedById   String? @ignore
+  reviewedUntil  DateTime? @ignore
   /// The profile it started as a copy of, to show what is different.
   basedOnId      String?
   /// Why the company refused it, in the words of a manager.
