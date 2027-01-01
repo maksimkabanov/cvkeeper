@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Navigate, useNavigate, useParams, useSearchParams } from "react-router";
 import { ActionIcon, Alert, Button, Group, List, Paper, SegmentedControl, Stack, Text, Tooltip } from "@mantine/core";
 import { useHotkeys } from "@mantine/hooks";
@@ -95,7 +95,7 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
   const form = useProfileForm({ id, offers, proposes });
   const { offered, setOffered, revision, setRevision, startsOnPage, profile, setProfile, loadError, setLoadError } = form;
   const { title, content, setContent, ownLook, setOwnLook } = form;
-  const { formVersion, target, setTarget, changed, version, accept, loadRecord, restartForm } = form;
+  const { formVersion, target, setTarget, changed: dirty, version, accept, loadRecord, restartForm } = form;
   /** A manager has on the screen what the user sent: it stays as it is until they decide or leave. */
   const underReview = Boolean((offers ? offered : proposes ? revision : undefined)?.reviewedUntil);
   const hasExperience = useHasSkills() && owns;
@@ -127,14 +127,7 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
   const [pdfWanted, setPdfWanted] = useState(false);
   /** The window that makes an employee of whom the resume names is open: a save meanwhile would meet the link it makes. */
   const [makingEmployee, setMakingEmployee] = useState(false);
-  /** Open JSON editors with text not put into `content` yet. */
-  const [jsonDrafts, setJsonDrafts] = useState(0);
   const titleInput = useRef<HTMLInputElement>(null);
-
-  const trackJsonDraft = useCallback(() => {
-    setJsonDrafts((count) => count + 1);
-    return () => setJsonDrafts((count) => count - 1);
-  }, []);
 
   // The dialog for a resume without names is part of the address, so "back" closes it instead of
   // leaving the page with unsaved changes.
@@ -193,9 +186,7 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
   const issues = useMemo(() => validateResume(content), [content]);
   const titleTooLong = title.length > (titleSchema.maxLength ?? Infinity);
   const titleMissing = title.trim() === "";
-  const jsonDirty = jsonDrafts > 0;
-  const dirty = changed || (profile !== undefined && jsonDirty);
-  const canStore = !underReview && !jsonDirty && issues.length === 0 && !saving && !savingAsNew && !makingEmployee && !conflict;
+  const canStore = !underReview && issues.length === 0 && !saving && !savingAsNew && !makingEmployee && !conflict;
   const canSave = dirty && canStore && !titleMissing && !titleTooLong;
 
   useUnsavedChanges(dirty);
@@ -231,9 +222,7 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
   /** Says why the form cannot be saved, and leads to what is to be fixed. */
   const explainRefusal = () => {
     const [issue] = issues;
-    if (jsonDirty) {
-      notifications.show({ id: REFUSED_NOTICE, color: "yellow", message: jsonText?.("editor.finishFirst") });
-    } else if (titleMissing || titleTooLong) {
+    if (titleMissing || titleTooLong) {
       titleInput.current?.focus();
     } else if (issue) {
       notifications.show({
@@ -331,24 +320,11 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
     setSearchParams({ guide: step }, { replace: true });
   };
 
-  /** Goes on with `open`, which drops the open JSON editors, after asking about their text. */
-  const leaveJson = (open: () => void) => {
-    if (!jsonDirty || !jsonText) return open();
-    modals.openConfirmModal({
-      title: jsonText("editor.leaveTitle"),
-      children: <Text size="sm">{jsonText("editor.leaveText")}</Text>,
-      labels: { confirm: jsonText("editor.leave"), cancel: jsonText("editor.stay") },
-      confirmProps: { color: "red" },
-      onConfirm: open,
-    });
+  const openForm = (next: SectionId) => {
+    show("form", next);
+    // The new section starts at its top, not where the last one was scrolled to
+    window.scrollTo({ top: 0 });
   };
-
-  const openForm = (next: SectionId) =>
-    leaveJson(() => {
-      show("form", next);
-      // The new section starts at its top, not where the last one was scrolled to
-      window.scrollTo({ top: 0 });
-    });
 
   const selectSection = (next: SectionId) => {
     if (!onPage) {
@@ -365,13 +341,11 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
   const addTo = (id: SectionId) => {
     if (underReview) return;
     if (onPage && pageEditor.current?.addTo(id)) return show("page", id);
-    leaveJson(() => {
-      const next = openEntry(content, { path: [id] });
-      setContent(next.content);
-      show("form", id);
-      window.scrollTo({ top: 0 });
-      if (next.index !== undefined) setTarget([id, next.index]);
-    });
+    const next = openEntry(content, { path: [id] });
+    setContent(next.content);
+    show("form", id);
+    window.scrollTo({ top: 0 });
+    if (next.index !== undefined) setTarget([id, next.index]);
   };
 
   /** Opens a step of the guide, ready to type into, and saves what the last one was given. */
@@ -379,17 +353,15 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
     if (guide && guide !== "ready" && issues.some(({ path }) => sectionOfIssue(content, path) === guide)) {
       return explainRefusal();
     }
-    leaveJson(() => {
-      if (canSave && !busy && !shared && !sharing) void save(true);
-      showGuide(step);
-      window.scrollTo({ top: 0 });
-      // An entry opened by a step that was skipped goes with it
-      const left = withoutBlankEntries(content);
-      if (step === "basics" || step === "ready" || hasSection(left, step)) return setContent(left);
-      const opened = openEntry(left, { path: [step] });
-      setContent(opened.content);
-      if (opened.index !== undefined) setTarget([step, opened.index]);
-    });
+    if (canSave && !busy && !shared && !sharing) void save(true);
+    showGuide(step);
+    window.scrollTo({ top: 0 });
+    // An entry opened by a step that was skipped goes with it
+    const left = withoutBlankEntries(content);
+    if (step === "basics" || step === "ready" || hasSection(left, step)) return setContent(left);
+    const opened = openEntry(left, { path: [step] });
+    setContent(opened.content);
+    if (opened.index !== undefined) setTarget([step, opened.index]);
   };
   const latestGo = useRef(goInGuide);
   useLayoutEffect(() => {
@@ -508,7 +480,7 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
                   variant="default"
                   size="lg"
                   onClick={downloadPdf}
-                  disabled={jsonDirty || !look.chosen}
+                  disabled={!look.chosen}
                   loading={printing}
                   aria-label={tr("resumeEditor.downloadPdf")}
                   hiddenFrom={DOWNLOAD_FROM}
@@ -522,14 +494,13 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
           <EditorActions
             state={dirty ? "unsaved" : !proposes ? "saved" : revision?.status === "PENDING" ? "sent" : undefined}
             proposes={proposes}
-            jsonDirty={jsonDirty}
             issues={issues.length}
             saving={saving}
             onSave={busy || !dirty ? undefined : () => void save()}
             onSaveAsNew={owns ? () => void saveAsNew() : undefined}
             canStore={canStore}
             onDownload={owns ? downloadPdf : undefined}
-            canDownload={!jsonDirty && look.chosen !== undefined}
+            canDownload={look.chosen !== undefined}
             downloading={printing}
             onTailor={tailoring ? () => navigate(`/profiles/${profile.id}/tailor`) : undefined}
             onWriteLetter={tailoring && mayEdit ? () => navigate(`/profiles/${profile.id}/letter`) : undefined}
@@ -593,7 +564,6 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
         change={form.change}
         update={form.update}
         issues={issues}
-        trackJsonDraft={trackJsonDraft}
         target={target}
         onReached={form.reached}
         replaced={formVersion}
@@ -620,7 +590,7 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
               <SegmentedControl
                 className="pointer-coarse:[&_label]:py-2"
                 value={onPage ? "page" : "form"}
-                onChange={(view) => leaveJson(() => show(view === "page" ? "page" : "form", section))}
+                onChange={(view) => show(view === "page" ? "page" : "form", section)}
                 data={[
                   { value: "page", label: tr("profileEditor.view.page") },
                   { value: "form", label: tr("profileEditor.view.form") },
@@ -640,7 +610,7 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
                 {owns && <PdfAllowance allowance={allowance} />}
                 {proposes && <SkillLevelsButton size="xs" />}
                 {manages && profile.employee && <SkillLevelsButton size="xs" employee={profile.employee} />}
-                {hasExperience && <FromExperience into={content} onAdd={setContent} disabled={jsonDirty} />}
+                {hasExperience && <FromExperience into={content} onAdd={setContent} />}
                 {/* The look is of the company: who proposes changes of the text does not choose it */}
                 {onPage && !proposes && look.chosen && (
                   <Button

@@ -1,4 +1,4 @@
-import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Navigate, useSearchParams } from "react-router";
 import { Badge, Button, Group, Paper, Stack, Text } from "@mantine/core";
 import { useHotkeys } from "@mantine/hooks";
@@ -25,7 +25,6 @@ import { sectionOfIssue } from "../features/profile-data/model/employer-projects
 import { openEntry } from "../features/profile-data/model/entries";
 import { type JsonResume, type Path, parsePath } from "../features/profile-data/model/types";
 import { validateResume } from "../features/profile-data/model/validate";
-import { useJsonTools } from "../features/profile-json/use-json-tools";
 import { useUnsavedChanges } from "../features/unsaved/use-unsaved-changes";
 import { ChooseProfile } from "../features/vacancies/choose-profile";
 
@@ -126,54 +125,31 @@ function Editor({
   experience: ReturnType<typeof useExperience>;
   onAddFromProfiles: () => void;
 }) {
-  const { tr, locale } = useProfileT();
-  const jsonText = useJsonTools()?.jsonTexts(locale);
+  const { tr } = useProfileT();
   const { content, update, saving, conflict } = experience;
   const [searchParams, setSearchParams] = useSearchParams();
   const asked = searchParams.get("section");
   const section: ExperienceSection = isSection(asked) ? asked : "work";
   const [target, setTarget] = useState<Path>();
-  /** Open JSON editors with text not put into `content` yet. */
-  const [jsonDrafts, setJsonDrafts] = useState(0);
-  const trackJsonDraft = useCallback(() => {
-    setJsonDrafts((count) => count + 1);
-    return () => setJsonDrafts((count) => count - 1);
-  }, []);
-
   const issues = useMemo(() => validateResume(content), [content]);
-  const jsonDirty = jsonDrafts > 0;
-  const dirty = experience.dirty || jsonDirty;
+  const { dirty } = experience;
   useUnsavedChanges(dirty);
 
   const open = (next: SectionId) => {
     setTarget(undefined);
     setSearchParams(next === "work" ? {} : { section: next }, { replace: true });
   };
-  /** The other section takes the place of the JSON editors that are open. */
-  const leaveJson = (go: () => void) => {
-    if (!jsonDirty || !jsonText) return go();
-    modals.openConfirmModal({
-      title: jsonText("editor.leaveTitle"),
-      children: <Text size="sm">{jsonText("editor.leaveText")}</Text>,
-      labels: { confirm: jsonText("editor.leave"), cancel: jsonText("editor.stay") },
-      confirmProps: { color: "red" },
-      onConfirm: go,
-    });
+  const addTo = (id: SectionId) => {
+    const next = openEntry(content, { path: [id] });
+    update(() => next.content);
+    open(id);
+    if (next.index !== undefined) setTarget([id, next.index]);
   };
-  const addTo = (id: SectionId) =>
-    leaveJson(() => {
-      const next = openEntry(content, { path: [id] });
-      update(() => next.content);
-      open(id);
-      if (next.index !== undefined) setTarget([id, next.index]);
-    });
 
   const save = () => {
     if (!dirty || saving || conflict) return;
     const [issue] = issues;
-    if (jsonDirty) {
-      notifications.show({ color: "yellow", message: jsonText?.("editor.finishFirst") });
-    } else if (issue) {
+    if (issue) {
       notifications.show({ color: "yellow", message: tr("profileEditor.fixIssues", { count: issues.length }) });
       const place = sectionOfIssue(content, issue.path);
       open(isSection(place) ? place : "work");
@@ -213,14 +189,14 @@ function Editor({
       />
       <Paper id={TOOLBAR_ID} withBorder radius="lg" p="sm" className="sticky top-0 z-20 bg-background/95 backdrop-blur">
         <Group gap="xs">
-          <Button variant="default" leftSection={<ListPlus size={16} />} onClick={onAddFromProfiles} disabled={jsonDirty}>
+          <Button variant="default" leftSection={<ListPlus size={16} />} onClick={onAddFromProfiles}>
             {tr("experience.fromProfiles")}
           </Button>
           <Group gap="xs" ml="auto">
             <Badge color={dirty ? "orange" : "green"} variant="light" visibleFrom="xs">
               {tr(dirty ? "profileEditor.unsaved" : "profileEditor.allSaved")}
             </Badge>
-            {experience.dirty && (
+            {dirty && (
               <Button
                 variant="subtle"
                 color="gray"
@@ -249,7 +225,6 @@ function Editor({
         change={experience.change}
         update={update}
         issues={issues}
-        trackJsonDraft={trackJsonDraft}
         target={target}
         onReached={() => setTarget(undefined)}
         replaced={experience.formVersion}
@@ -261,7 +236,7 @@ function Editor({
             content={content}
             section={section}
             hasIssues={(id) => issues.some(({ path }) => sectionOfIssue(content, path) === id)}
-            onSelect={(id) => id !== section && leaveJson(() => open(id))}
+            onSelect={(id) => id !== section && open(id)}
             onAdd={addTo}
             previous={EXPERIENCE_SECTIONS[position - 1]}
             next={EXPERIENCE_SECTIONS[position + 1]}

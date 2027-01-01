@@ -105,7 +105,7 @@ holds only what is easy to break without noticing; how a feature works is in the
 
 - Errors in the browser are reported through `reportError` of `features/error-reports`. Failed requests are not: the
   services report theirs. The exception is a print (`printFailureOf`) that got no answer, or one from the gateway.
-- A part of a page that may fail on its own (the preview, the JSON editor) sits in a `SectionErrorBoundary`, so the rest
+- A part of a page that may fail on its own (the preview) sits in a `SectionErrorBoundary`, so the rest
   of the page and its unsaved edits stay.
 - Every page is lazy (`routes.tsx`), so that the sign-in form does not wait for them: do not import a page elsewhere. It is
   `lazy(() => loadPage(() => import(...)))` (`features/lazy-pages`): a tab left open over a deploy asks for
@@ -193,8 +193,8 @@ holds only what is easy to break without noticing; how a feature works is in the
   the API rejects repeated ids and links to nothing.
 - Import never rejects a file for its values: `model/repair.ts` fixes or leaves them out and reports every change. Names
   other tools give to a field go into `ALIASES` (`model/aliases.ts`).
-- `heic-to/csp` (never plain `heic-to`, which needs `unsafe-eval`) and `profile-json/json-editor.tsx` are large: import them only
-  dynamically (types aside), or they land in the main bundle.
+- `heic-to/csp` (never plain `heic-to`, which needs `unsafe-eval`) is large: import it only dynamically (types aside), or it
+  lands in the main bundle.
 
 ## My experience
 

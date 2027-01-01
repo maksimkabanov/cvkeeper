@@ -890,7 +890,7 @@ enum Role {
 
 /// A rare tool most people have no use for, given to single accounts.
 enum Feature {
-  /// Import, export and editing of a profile as JSON.
+  /// Import and export of a profile as JSON.
   PROFILE_JSON
 }
 
