@@ -12,7 +12,7 @@
     },
     "business": {
       "title": "Currículums sin nombres y con un mismo estilo, para empresas",
-      "description": "Convierte los currículums de tu equipo en páginas sin nombres, con un mismo estilo y tu logotipo. Adapta copias a una petición con IA y envía al cliente un enlace."
+      "description": "Un cliente pide gente: encuentra a quien encaja, adapta los currículums a la petición con IA, oculta los nombres y envíalos con vuestro estilo en un enlace. Desde 29 € al mes por toda la empresa."
     },
     "businessFeatures": {
       "title": "Todas las funciones para empresas",
@@ -342,8 +342,7 @@
       "title": "Preguntas frecuentes",
       "more": "Todas las funciones y respuestas"
     },
-    "imageAlt": "El mismo currículum en la plantilla {template}",
-    "more": "Más información"
+    "imageAlt": "El mismo currículum en la plantilla {template}"
   },
   "tailoring": {
     "title": "Cómo adaptar el currículum a una oferta",
@@ -435,38 +434,89 @@
     "limit": "3 currículums adaptados o cartas de presentación cada 30 días son gratis. A mano puedes hacer tantas versiones como quepan en 5 perfiles."
   },
   "business": {
-    "title": "Currículums sin nombres,",
-    "titleAccent": "todos con el mismo estilo.",
-    "intro": "Para empresas que ofrecen a sus profesionales a clientes. Sube los currículums tal como están y envíalos sin nombres y con tu logotipo.",
+    "title": "Un cliente pide gente.",
+    "titleAccent": "Responde con un enlace.",
+    "intro": "Encuentra a quien encaja, adapta los currículums a la petición, oculta los nombres y envíalos todos con vuestro estilo. Los currículums de toda la empresa están en un solo lugar, y nadie los busca por correos y carpetas.",
+    "cta": "Solicitar acceso",
     "more": "Ver todas las funciones",
-    "cta": "Solicitar un plan",
     "status": "Por ahora damos acceso a las empresas por solicitud. Respondemos por correo.",
-    "list": "Qué puede hacer tu empresa",
-    "functions": {
-      "company-anonymous": {
-        "note": "Un código en lugar del nombre",
-        "text": "Sí. Un interruptor oculta el nombre, la foto y los contactos, y los clientes anteriores se convierten en descripciones. Revisa las páginas antes de enviarlas."
-      },
-      "company-style": {
-        "note": "Tu plantilla, tu color y tu logotipo",
-        "text": "No. Elige el diseño una vez y todos los currículums lo usan."
-      },
-      "company-upload": {
-        "note": "La IA lee una carpeta entera de archivos PDF y Word",
-        "text": "Suelta todos los archivos juntos. La IA hace un perfil de cada uno y tú confirmas de quién es."
-      },
-      "company-tailor": {
-        "note": "Cambios de la IA para hasta 10 a la vez",
-        "text": "Pega la petición. La IA propone cambios, tú aceptas o rechazas cada uno y los originales se quedan como estaban."
-      },
-      "company-offers": {
-        "note": "Personas, fechas y currículums en una página",
-        "text": "Encuentra quién encaja por tecnología, primero los de más experiencia, y envíalos a todos con un enlace."
-      },
-      "company-approvals": {
-        "note": "Nada cambia sin un gestor",
-        "text": "Un gestor. El empleado propone cambios y el currículum se queda como estaba hasta que se aceptan."
-      }
+    "priceLine": "Desde {price} al mes por toda la empresa. Las primeras empresas tienen un mes gratis.",
+    "request": {
+      "client": "Tu cliente",
+      "message": "Necesitamos un equipo para un servicio de pagos desde febrero: liderazgo en Go, desarrollo backend y pruebas. ¿A quién podéis ofrecer?",
+      "answer": "Tú",
+      "open": "Abrir los currículums"
+    },
+    "story": {
+      "title": "Una petición, del correo al enlace",
+      "steps": [
+        {
+          "title": "Encuentra a quien encaja",
+          "text": "Busca a tu gente por tecnología y nivel y compara en una tabla a quienes encajan. Primero aparece quien más tiempo ha trabajado con ella."
+        },
+        {
+          "title": "Adapta sus currículums",
+          "text": "Pega la petición una vez, para hasta 10 currículums a la vez. La IA propone cambios y muestra de qué parte del currículum sale cada uno. Aceptas lo que es cierto y los originales se quedan como estaban."
+        },
+        {
+          "title": "Oculta los nombres",
+          "text": "Un interruptor pone un código en lugar del nombre, la foto y los contactos, y una descripción en lugar de un cliente anterior. Revisa las páginas antes de enviarlas."
+        },
+        {
+          "title": "Envía el enlace",
+          "text": "El cliente abre una página: personas, fechas y currículums, todos con el mismo estilo. El enlace se cierra el día que elijas."
+        }
+      ]
+    },
+    "ready": {
+      "title": "La próxima petición lo encuentra todo listo",
+      "text": "Entre peticiones los currículums no se quedan viejos, y nadie los reescribe la noche antes de una llamada.",
+      "items": [
+        {
+          "title": "Un mismo aspecto para todos",
+          "text": "Eliges la plantilla, el color y el logotipo una vez. Un currículum escrito en Word hace cinco años se ve como el de ayer."
+        },
+        {
+          "title": "Cada persona mantiene el suyo al día",
+          "text": "Un empleado añade su último proyecto y un gestor acepta el cambio. Hasta entonces, nada cambia para los clientes."
+        },
+        {
+          "title": "Se ve quién sabe qué",
+          "text": "Las tecnologías, los años y los niveles se reúnen de los currículums de todo el equipo."
+        },
+        {
+          "title": "Los currículums se quedan en la empresa",
+          "text": "Si alguien se va, cierras su cuenta y los currículums se quedan."
+        }
+      ]
+    },
+    "start": {
+      "title": "Empiezas con lo que ya tienes",
+      "text": "No hay nada que instalar ni plantillas que dibujar.",
+      "items": [
+        {
+          "title": "Una carpeta de currículums",
+          "text": "Suelta juntos todos los archivos PDF y Word. La IA hace un perfil de cada uno y tú confirmas de quién es."
+        },
+        {
+          "title": "Una lista de personas",
+          "text": "Los nombres y los correos de trabajo salen de un archivo CSV, todo el equipo a la vez."
+        },
+        {
+          "title": "Vuestro logotipo y color",
+          "text": "Añádelos una vez y estarán en cada página para un cliente."
+        },
+        {
+          "title": "Nuestra ayuda",
+          "text": "Abrimos el acceso y revisamos contigo los primeros currículums."
+        }
+      ]
+    },
+    "price": {
+      "title": "Un precio por toda la empresa",
+      "text": "Pagas por la empresa, no por cada persona.",
+      "size": "Hasta {count} empleados",
+      "person": "{price} por persona si sois {count}"
     },
     "upload": {
       "title": "Archivos subidos: 3",
@@ -596,7 +646,7 @@
       ]
     },
     "form": {
-      "title": "Solicitar un plan",
+      "title": "Solicitar acceso",
       "text": "Cuéntanos cómo es tu equipo. Te escribiremos, abriremos el acceso y ayudaremos con los primeros currículums. La solicitud no es un pedido y no cuesta nada.",
       "trial": "Las primeras empresas tienen un mes gratis.",
       "size": "¿Cuántos empleados tenéis?",
@@ -978,8 +1028,8 @@
     }
   },
   "about": {
-    "title": "Guarda tu experiencia una vez. Envía a cada empresa su versión.",
-    "intro": "cvkeeper es un creador de currículums en línea y gratuito. Guardas tu experiencia en un perfil, adaptas una copia a cada oferta, con IA o a mano, y descargas un PDF. El diseño se elige aparte, así que cambiar una cosa nunca estropea la otra.",
+    "title": "Todo en un solo lugar. A cada empresa, su versión.",
+    "intro": "cvkeeper es un sistema en línea para currículums. Guarda tu experiencia, las ofertas a las que respondes y la versión del currículum hecha para cada una. La IA propone cambios para una oferta y escribe una carta de presentación, tú aceptas lo que es cierto y descargas un PDF o envías un enlace. Si solo necesitas un currículum, es un creador de currículums gratuito. Las empresas guardan aquí los currículums de su gente y responden a las peticiones de sus clientes.",
     "contents": "En esta página",
     "blocks": [
       {
@@ -1005,6 +1055,15 @@
           "Pega el texto de la oferta y la IA lo compara con tu perfil. Busca lo que tienes pero es fácil pasar por alto y propone cambios: una línea más clara sobre un proyecto, una palabra clave, otro resumen. Junto a cada cambio ves qué pide la oferta y de qué parte de tu perfil sale.",
           "Aceptas, editas o rechazas cada cambio y guardas el resultado como copia, así que el perfil principal se queda como estaba. Leer una oferta suele llevar entre 10 y 20 segundos, y 3 currículums adaptados o cartas de presentación cada 30 días son gratis.",
           "También puedes hacerlo a mano: copia el perfil, sube los proyectos que importan y quita lo que no viene al caso. Los perfiles se pueden agrupar por oferta. Si hay que cambiar una expresión en varios, buscar y reemplazar muestra cada cambio antes de guardarlo."
+        ]
+      },
+      {
+        "id": "one-place",
+        "title": "Todo se queda, y la siguiente oferta cuesta menos",
+        "paragraphs": [
+          "«Mi experiencia» guarda todo lo que has hecho, también lo que no cabe en ningún currículum. Para una versión nueva tomas de ahí lo que pide este trabajo. Las habilidades se reúnen en una lista con niveles y se añaden a un currículum con una marca.",
+          "Cada oferta con la que trabajaste se guarda con su texto y enlaces a los currículums hechos para ella, hasta que la borres. Si te llaman un mes después y la página de la oferta ya no existe, abres su texto y el currículum que enviaste.",
+          "No hay nada que configurar ni que volver a explicar. Para cada oferta el sistema toma tu perfil por sí mismo, comprueba con él cada cambio según las mismas reglas y lo convierte en páginas terminadas. A ti te queda leer y decidir."
         ]
       },
       {
@@ -1037,8 +1096,8 @@
         "title": "cvkeeper para una empresa",
         "paragraphs": [
           "Una empresa que ofrece a sus profesionales a clientes recibe currículums con estilos distintos, con nombres y contactos, y tiene que enviarlos con un mismo estilo y a menudo sin nombres. En una cuenta de empresa se pueden subir muchos archivos PDF y Word a la vez. Todos los currículums toman la misma plantilla con el logotipo de la empresa, y un interruptor pone un código en lugar del nombre, oculta la foto y los contactos y sustituye a los clientes anteriores por descripciones.",
-          "Para cada petición la empresa hace copias: la IA sugiere cambios para hasta 10 currículums a la vez, buscar y reemplazar cambia una palabra en muchos de ellos, y los originales se quedan como estaban. Se puede buscar a las personas por tecnología, primero las de más experiencia, y el cliente recibe un enlace con las elegidas. Los empleados ven los currículums que se comparten con ellos y proponen cambios; un gestor decide sobre cada propuesta.",
-          "Por ahora las empresas entran por solicitud, en la página «Para empresas». Sin plan, una empresa puede tener hasta 5 empleados. Hay planes previstos para hasta 25, 100 y 300 empleados, por 29, 89 y 219 € al mes sin IVA."
+          "Para cada petición la empresa hace copias: la IA sugiere cambios para hasta 10 currículums a la vez, buscar y reemplazar cambia una palabra en muchos de ellos, y los originales se quedan como estaban. Se puede buscar a las personas por tecnología y nivel, primero las de más experiencia, y compararlas en una tabla. El cliente recibe un enlace con las elegidas. Los empleados ven los currículums que se comparten con ellos y proponen cambios; un gestor decide sobre cada propuesta.",
+          "Por ahora las empresas entran por solicitud, en la página «Para empresas». Sin plan, una empresa puede tener hasta 5 empleados. Hay planes previstos para hasta 25, 100 y 300 empleados, por 29, 89 y 219 € al mes sin IVA. Las primeras empresas tienen un mes gratis."
         ]
       },
       {
@@ -1070,6 +1129,16 @@
           "cvkeeper": "La IA muestra lo que es fácil pasar por alto y lo que falta"
         },
         {
+          "label": "Qué se envió y adónde",
+          "document": "Buscarlo en el correo y en carpetas",
+          "cvkeeper": "Cada oferta se guarda con su texto y los currículums hechos para ella"
+        },
+        {
+          "label": "Lo que no cupo en el currículum",
+          "document": "Se queda en un archivo antiguo",
+          "cvkeeper": "Se guarda en «Mi experiencia» para la próxima versión"
+        },
+        {
           "label": "La misma corrección en todas las versiones",
           "document": "Abrir cada archivo",
           "cvkeeper": "Buscar y reemplazar en varios perfiles"
@@ -1097,11 +1166,12 @@
         {
           "title": "Te encaja si",
           "items": [
-            "te presentas a puestos distintos y necesitas varias versiones",
+            "respondes a muchas ofertas y necesitas una versión del currículum para cada una",
             "quieres ver qué cambiar para una oferta y decidir por tu cuenta",
             "tienes muchos proyectos, también para varios clientes dentro de una empresa",
             "te presentas en más de un idioma",
-            "quieres un PDF cuidado sin encargarte de la maquetación"
+            "quieres un PDF cuidado sin encargarte de la maquetación",
+            "necesitas un solo currículum, rápido y gratis"
           ]
         },
         {
@@ -1150,6 +1220,10 @@
           "value": "Por solicitud: currículums sin nombres con un mismo estilo, copias para cada petición con cambios de la IA, búsqueda por habilidades, un enlace para el cliente"
         },
         {
+          "label": "Qué se guarda",
+          "value": "Los perfiles y las ofertas hasta que los borres, las cartas de presentación 30 días, los cambios propuestos 7 días"
+        },
+        {
           "label": "IA",
           "value": "Claude, de Anthropic: lee un archivo con un currículum, propone cambios para una oferta y escribe una carta de presentación"
         },
@@ -1183,7 +1257,7 @@
     "business": {
       "title": "Cómo gana dinero cvkeeper",
       "paragraphs": [
-        "Hoy cvkeeper es gratuito y todavía no hay nada a la venta. Los planes de pago están en preparación: Plus por 3,99 € al mes, con límites más altos, y Plus con IA por 11,99 € al mes, que añade 100 currículums adaptados o cartas de presentación cada 30 días. El IVA está incluido.",
+        "Hoy cvkeeper es gratuito y todavía no hay nada a la venta. Los planes de pago están en preparación: Plus por 3,99 € al mes, con límites más altos, y Plus con IA por 11,99 € al mes, que añade 100 currículums adaptados o cartas de presentación cada 30 días. El IVA está incluido. Si buscas trabajo ahora, pide Plus con IA en tu cuenta: el primer mes es gratis y lo activamos a mano.",
         "El dinero debe venir de quienes necesitan más, no de sus datos. No vendemos currículums, no los mostramos a reclutadores y no ponemos anuncios a su lado."
       ]
     },

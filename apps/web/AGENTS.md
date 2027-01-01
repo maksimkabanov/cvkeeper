@@ -1,8 +1,10 @@
 <!-- BEGIN:nextjs-agent-rules -->
 
-# This is NOT the Next.js you know
+## This is NOT the Next.js you know
 
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` before writing any code. Heed deprecation notices.
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
 
@@ -54,9 +56,10 @@ This version has breaking changes — APIs, conventions, and file structure may 
   slogans; the home page has the short version. Its sections have addresses (`/about#ats`): the ids are the same in every
   language and must not change, as others link to them. Name what is only planned as planned, and no numbers we lack.
   Its limits must match `apps/api/src/entitlements/plans.ts`.
-- `/business` is for a company that offers its people to clients. It has a list of functions on the first
-  screen (`BUSINESS_FUNCTIONS`), then a section for each, with the same title and question as in `content/features` (`FunctionList`, `FunctionSections`). Its
-  first promise is resumes without names in one style. Companies join by request, so its one action is the form
+- `/business` is for a company that offers its people to clients, and is told as the home page is: one request of a client from the
+  letter to the link (`Timeline`), then what stays ready for the next one, an easy start, the prices and the form. The prices stand in
+  plain sight, also on the first screen. A link of an offer keeps the resumes as they were when they were added: never say that it
+  updates itself, as the link of a person does. Companies join by request, so its one action is the form
   (`components/business/request-form.tsx`, `POST /api/auth/business-requests`), and the page says what is missing too. Prices
   and limits are in `lib/company-plans.ts` and, in words, in `content/features` (`company-start`, `free`) and `about`: they must match `apps/api/src/entitlements/plans.ts` and
   `COMPANY_PLANS` of `src/auth` of `api`. When companies can sign up by themselves, all these texts change.
@@ -141,3 +144,11 @@ This version has breaking changes — APIs, conventions, and file structure may 
 - The privacy policy must stay true: a change that stores new personal data, sets a cookie, sends data to another company
   or changes how long data or backups are kept (`deploy/docker-compose.yml`) updates it in the same PR.
 - Both pages, `/faq`, `/about` and `/business`, which name the address too, are sent with `Cache-Control: no-transform` (`next.config.mjs`), or Cloudflare hides the contact address.
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->
