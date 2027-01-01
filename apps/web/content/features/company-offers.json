@@ -1,21 +1,21 @@
 {
   "more": "business/features#offers",
   "en": {
-    "title": "Send a client one link",
-    "question": "How does a company answer a request?",
-    "answer": "Find people by technology, the most experienced first, and send the client one link with everyone chosen. The client opens each resume or downloads all of them in one file.",
-    "search": "company offer proposal customer search skills find people candidates request project tender rfp"
+    "title": "Choose people for a bid",
+    "question": "Who fits the requirements?",
+    "answer": "Find people by technology, the most experienced first, and compare them in one table. Download the resumes of those you choose as PDFs, or send the client one link with all of them.",
+    "search": "company offer proposal customer search skills find people candidates request project tender rfp bid contract link"
   },
   "es": {
-    "title": "Enviar al cliente un solo enlace",
-    "question": "¿Cómo responde una empresa a una petición?",
-    "answer": "Encuentra personas por tecnología, primero las de más experiencia, y envía al cliente un enlace con todos los elegidos. El cliente abre cada currículum o los descarga todos en un archivo.",
-    "search": "empresa oferta propuesta búsqueda habilidades buscar personas candidatos solicitud proyecto licitación"
+    "title": "Elegir a las personas para una licitación",
+    "question": "¿Quién cumple los requisitos?",
+    "answer": "Encuentra personas por tecnología, primero las de más experiencia, y compáralas en una tabla. Descarga en PDF los currículums de las elegidas o envía al cliente un enlace con todas.",
+    "search": "empresa oferta propuesta búsqueda habilidades buscar personas candidatos solicitud proyecto licitación concurso contrato enlace"
   },
   "ru": {
-    "title": "Отправить клиенту одну ссылку",
-    "question": "Как компании ответить на запрос?",
-    "answer": "Найдите людей по технологиям, начиная с самых опытных, и отправьте клиенту одну ссылку на всех выбранных. Клиент откроет каждое резюме или скачает все одним файлом.",
-    "search": "компания предложение заказчик поиск навыки найти людей кандидаты проект тендер запрос"
+    "title": "Выбрать людей под конкурс",
+    "question": "Кто подходит под требования?",
+    "answer": "Найдите людей по технологиям, начиная с самых опытных, и сравните их в одной таблице. Скачайте резюме выбранных в PDF или отправьте заказчику одну ссылку на всех.",
+    "search": "компания предложение заказчик поиск навыки найти людей кандидаты проект тендер запрос конкурс контракт ссылка"
   }
 }

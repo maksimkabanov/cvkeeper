@@ -22,13 +22,14 @@ The interface and the resumes come in English, Spanish and Russian.
 | --- | --- |
 | ![Profile editor showing the page of the resume](docs/images/editor.jpg) | ![Template and settings beside the page of the resume](docs/images/look.jpg) |
 
-## For companies
+## For outsourcing companies
 
-A company that offers its people to clients keeps their resumes together, finds who fits a project, compares people in a
-table of skills, tailors up to 10 resumes to a request at once and sends the client one link, without names if needed.
+A company that bids for a contract keeps the resumes of its team together, finds who fits the requirements, compares people in a
+table of skills, tailors up to 10 resumes at once and gives them one style, without names if needed. They go to the client as
+PDFs or by one link.
 Employees propose changes to their resumes and levels of their skills, managers accept them.
 
-![The page for companies: a request of a client, and the answer to it with people under codes instead of names](docs/images/companies.jpg)
+![The page for outsourcing companies: requirements of a client and the resumes of a team prepared for them](docs/images/companies.jpg)
 
 Companies join [by request](https://cvkeeper.maxkab.com/business). What they get, who may do what and the planned prices:
 [cvkeeper for companies](docs/companies.md).

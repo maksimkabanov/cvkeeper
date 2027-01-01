@@ -35,7 +35,7 @@ function Lines({ className }: { className: string }) {
   ));
 }
 
-/** Resumes as different as their authors, and the same ones as a client gets them: one look, codes instead of names. */
+/** Resumes as different as their authors, and the same ones as a client gets them, in one look. */
 export function StyleMock({ texts }: { texts: Texts }) {
   return (
     <figure className="text-foreground">
@@ -68,18 +68,18 @@ export function StyleMock({ texts }: { texts: Texts }) {
       <ArrowDown className="mx-auto my-5 size-6 text-marker" aria-hidden />
       <p className="mb-3 text-sm font-medium text-white/70">{texts.after}</p>
       <ul className="grid grid-cols-3 gap-3 sm:gap-5">
-        {texts.people.map(({ code, role }) => (
+        {texts.roles.map((role, index) => (
           <li
-            key={code}
+            key={role}
             className="rounded-sm border-t-4 border-primary bg-white p-2.5 shadow-sheet sm:p-4"
           >
             <span
               className="mb-2 block size-5 rounded bg-pine sm:size-7"
               aria-hidden
             />
-            <mark className="rounded-sm bg-marker px-1 font-mono text-xs font-semibold text-pine sm:text-sm">
-              {code}
-            </mark>
+            <span className="block text-xs leading-tight font-semibold sm:text-sm">
+              {texts.names[index]}
+            </span>
             <span className="mt-1 block text-xs leading-tight text-muted-foreground">
               {role}
             </span>

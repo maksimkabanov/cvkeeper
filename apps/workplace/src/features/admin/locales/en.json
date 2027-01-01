@@ -135,7 +135,7 @@
       "price": "{price} a month without VAT",
       "tasks": {
         "ONE_STYLE": "All resumes in one style",
-        "CLIENT_OFFERS": "Showing people to clients",
+        "CLIENT_OFFERS": "Resumes for bids",
         "TAILORING": "Resumes for a client’s request",
         "RECRUITING": "Resumes of candidates",
         "OTHER": "Something else"

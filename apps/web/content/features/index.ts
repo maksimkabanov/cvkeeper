@@ -98,7 +98,11 @@ const GROUPS: FeatureGroup[] = [
     features: { free, "your-data": yourData, "not-yet": notYet },
   },
   {
-    title: { en: "For companies", es: "Para empresas", ru: "Компаниям" },
+    title: {
+      en: "For outsourcing companies",
+      es: "Para empresas de outsourcing",
+      ru: "Для аутсорс-компаний",
+    },
     features: {
       "company-start": companyStart,
       "company-anonymous": companyAnonymous,
