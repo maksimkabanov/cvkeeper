@@ -1530,11 +1530,24 @@
       "readTitle": "Waiting for your decision: {count}",
       "readHint": "Nothing is saved until you confirm. AI can make mistakes, so check the profiles afterwards.",
       "confirmAll": "Confirm all ready: {count}",
+      "toCheck": "Not counted among the ready: {count}. Only the name matches there, and two people may share it. Tick “This is the same person” or confirm such a file by itself.",
       "noName": "No name was found in the file",
       "whose": "Whose resume it is",
       "newEmployee": "New employee",
       "several": "Several employees fit. Choose the right one.",
-      "sameAs": "The same person as in “{file}”: both profiles will go to one employee.",
+      "match": {
+        "email": "Suggested by the email: it is the same as the employee’s work email.",
+        "name": "Suggested by the name alone. Two people may share it, so please check."
+      },
+      "matchFile": {
+        "email": "Suggested by the email: it is the same as in “{file}”, which you saved for this employee.",
+        "name": "Suggested by the name alone: it is the same as in “{file}”, which you saved for this employee. Two people may share it, so please check."
+      },
+      "samePerson": "This is the same person",
+      "sameAs": {
+        "email": "The same email as in “{file}”: both profiles will go to one employee.",
+        "name": "The same name as in “{file}”. If it is one person, tick it, and both profiles will go to one employee."
+      },
       "notSame": "Another person",
       "what": "What to do",
       "add": "Add a new profile",

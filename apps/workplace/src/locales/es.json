@@ -1530,11 +1530,24 @@
       "readTitle": "Esperan tu decisión: {count}",
       "readHint": "No se guarda nada hasta que confirmes. La IA puede equivocarse, así que revisa después los perfiles.",
       "confirmAll": "Confirmar todos los listos: {count}",
+      "toCheck": "No se cuentan entre los listos: {count}. Solo coincide el nombre, y dos personas pueden compartirlo. Marca «Es la misma persona» o confirma ese archivo por separado.",
       "noName": "No se encontró ningún nombre en el archivo",
       "whose": "De quién es el currículum",
       "newEmployee": "Nuevo empleado",
       "several": "Coinciden varios empleados. Elige el correcto.",
-      "sameAs": "La misma persona que en «{file}»: ambos perfiles serán de un solo empleado.",
+      "match": {
+        "email": "Sugerido por el correo: es el mismo que el correo de trabajo del empleado.",
+        "name": "Sugerido solo por el nombre. Dos personas pueden compartirlo, así que compruébalo."
+      },
+      "matchFile": {
+        "email": "Sugerido por el correo: es el mismo que en «{file}», que guardaste para este empleado.",
+        "name": "Sugerido solo por el nombre: es el mismo que en «{file}», que guardaste para este empleado. Dos personas pueden compartirlo, así que compruébalo."
+      },
+      "samePerson": "Es la misma persona",
+      "sameAs": {
+        "email": "El mismo correo que en «{file}»: ambos perfiles serán de un solo empleado.",
+        "name": "El mismo nombre que en «{file}». Si es una sola persona, márcalo y ambos perfiles serán de un solo empleado."
+      },
       "notSame": "Otra persona",
       "what": "Qué hacer",
       "add": "Añadir un perfil nuevo",
