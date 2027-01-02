@@ -570,8 +570,6 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
                 // A line of its own under the buttons until there is room beside them
                 <Text size="sm" c="dimmed" className="order-last w-full lg:order-none lg:w-auto lg:px-2">
                   {tr("profileEditor.page.hint")}
-                  {/* Fingers scroll the page instead */}
-                  <span className="pointer-coarse:hidden"> {tr("profileEditor.page.dragHint")}</span>
                 </Text>
               )}
               {/* On phones the two buttons of the page share one line: the space there is for the resume */}
@@ -613,7 +611,6 @@ function ProfileEditor({ id, offers }: { id: string; offers: boolean }) {
                       key={formVersion}
                       ref={pageEditor}
                       look={look}
-                      arrangesSections={!proposes}
                       startAt={section}
                       onAddSection={addTo}
                     />

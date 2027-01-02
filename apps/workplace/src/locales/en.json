@@ -768,10 +768,8 @@
     "page": {
       "photoLink": "The photo is a link to another site, so the PDF and the readers of a link do not get it. Upload the photo itself to have it there too.",
       "hint": "Click any text, date or tag to change it.",
-      "dragHint": "Drag bullets and tags to reorder them.",
       "template": "Template and settings",
       "edit": "Edit: {name}",
-      "moveSection": "Move the section: {name}",
       "back": "Back to {name}",
       "allFields": "All fields",
       "start": "Fill in the basics",

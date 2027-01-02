@@ -2,9 +2,8 @@ import { useLayoutEffect, useRef } from "react";
 import { finishTyping } from "../../profile-data/components/finish-typing";
 import { useRestoreThrough, useResumeDocument } from "../../profile-data/components/resume-form";
 import { useRemoveEntry } from "../../profile-data/components/use-remove-entry";
-import { moveItem, setAt, getAt } from "../../profile-data/model/document";
 import { moveEntry, type EntryList } from "../../profile-data/model/entries";
-import type { JsonResume, Path } from "../../profile-data/model/types";
+import type { JsonResume } from "../../profile-data/model/types";
 import {
   addFrom,
   addOnPage,
@@ -29,8 +28,6 @@ export type EntryActions = {
 export type PageActions = EntryActions & {
   /** The same from the open form: what they open leads back to it. */
   inForm: EntryActions;
-  /** Moves a line of a list inside of an entry: a bullet or a tag. */
-  moveLine: (list: Path, from: number, to: number) => void;
   showAll: () => void;
   back: (steps?: number) => void;
   close: () => void;
@@ -86,11 +83,6 @@ export function useEntryActions(
     add: (list, box, after) => run((state) => addOnPage(state, list, box, after)),
     move,
     remove,
-    moveLine: (list, from, to) =>
-      changeEntries((doc) => {
-        const lines = getAt(doc, list);
-        return Array.isArray(lines) ? setAt(doc, list, moveItem(lines, from, to)) : doc;
-      }),
     inForm: {
       edit: (mark) => run((state) => editFrom(state, mark)),
       add: (list, box, after) => run((state) => addFrom(state, list, box, after)),

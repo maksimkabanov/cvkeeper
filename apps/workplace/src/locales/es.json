@@ -768,10 +768,8 @@
     "page": {
       "photoLink": "La foto es un enlace a otro sitio, así que no aparece en el PDF ni la ven los lectores de un enlace. Sube la foto para que también salga ahí.",
       "hint": "Haz clic en lo que quieras cambiar.",
-      "dragHint": "Arrastra las viñetas y etiquetas para ordenarlas.",
       "template": "Plantilla y ajustes",
       "edit": "Editar: {name}",
-      "moveSection": "Mover la sección: {name}",
       "back": "Volver a {name}",
       "allFields": "Todos los campos",
       "start": "Rellenar los datos básicos",
