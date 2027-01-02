@@ -767,13 +767,11 @@
     },
     "page": {
       "photoLink": "La foto es un enlace a otro sitio, así que no aparece en el PDF ni la ven los lectores de un enlace. Sube la foto para que también salga ahí.",
-      "hint": "Haz clic en lo que quieras cambiar.",
+      "hint": "Haz clic en un bloque para cambiarlo, o en el título de una sección para cambiarla entera.",
       "template": "Plantilla y ajustes",
       "edit": "Editar: {name}",
       "back": "Volver a {name}",
-      "allFields": "Todos los campos",
       "start": "Rellenar los datos básicos",
-      "tags": "Etiquetas",
       "removed": "Eliminado",
       "undo": "Deshacer",
       "done": "Listo"

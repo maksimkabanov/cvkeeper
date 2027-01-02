@@ -1,114 +1,82 @@
-import {
-  BASICS_FIELDS,
-  COUNTRY_FIELD,
-  IMAGE_FIELD,
-  LIST_SECTIONS,
-  LOCATION_FIELDS,
-  PROFILE_FIELDS,
-  WORK_PROJECT_FIELDS,
-  type SectionId,
-} from "../../profile-data/components/sections/definitions";
+import { LIST_SECTIONS } from "../../profile-data/components/sections/definitions";
 import { getAt } from "../../profile-data/model/document";
+import { followList } from "../../profile-data/model/entries";
 import { ownProjects } from "../../profile-data/model/employer-projects";
-import type { FieldDef } from "../../profile-data/model/field-rows";
-import { entryPathOf } from "../../profile-data/model/entries";
 import { parsePath, pathKey, type JsonResume, type Path } from "../../profile-data/model/types";
-import type { Mark } from "./marks";
+import { contains, markAt, type Mark } from "./marks";
 
-/** What a click on the page edits. */
-export type EditTarget = {
-  /** The section of the editor it belongs to. */
-  section: SectionId;
-  /** Where the labels of the fields are translated. */
-  labels: string;
-  base: Path;
-  /** The fields to show first. */
-  fields: FieldDef[];
-  /** Every field of the entry. */
-  allFields: FieldDef[];
-  /** The clicked item of the only field, a list. */
-  item?: number;
+/** What one form on the page edits. */
+export type Block = {
+  /** The basics, the summary (`basics.summary`), a section (`work`) or an entry of one (`work[0]`). */
+  path: string;
+  /** The field or the entry in it to put the cursor in. */
+  focus?: Path;
 };
 
-type Entry = Omit<EditTarget, "fields" | "item">;
-
-/** The entry a path starts with, and the rest of the path. */
-function entryOf(path: Path, content: JsonResume): { entry: Entry; rest: Path } | undefined {
-  const [section, second, third] = path;
-  if (section === "basics") {
-    if (second === "location") {
-      return {
-        entry: {
-          section,
-          labels: "location",
-          base: ["basics", "location"],
-          allFields: [COUNTRY_FIELD, ...LOCATION_FIELDS],
-        },
-        rest: path.slice(2),
-      };
-    }
-    if (second === "profiles") {
-      if (typeof third !== "number") return undefined;
-      return {
-        entry: {
-          section,
-          labels: "profiles",
-          base: ["basics", "profiles", third],
-          allFields: PROFILE_FIELDS,
-        },
-        rest: path.slice(3),
-      };
-    }
-    return {
-      entry: {
-        section,
-        labels: section,
-        base: ["basics"],
-        allFields: [IMAGE_FIELD, ...BASICS_FIELDS],
-      },
-      rest: path.slice(1),
-    };
-  }
-
-  const list = LIST_SECTIONS.find((candidate) => candidate.id === section);
-  if (!list || typeof second !== "number") return undefined;
-  const ofWork = list.id === "projects" && !ownProjects(content).includes(second);
-  return {
-    entry: {
-      section: ofWork ? "work" : list.id,
-      labels: list.id,
-      base: [list.id, second],
-      allFields: ofWork ? WORK_PROJECT_FIELDS : list.fields,
-    },
-    rest: path.slice(2),
-  };
-}
+/** A name of a field in the document, and nothing that could mean more in a selector. */
+const FIELD = /^\w+$/;
 
 /**
- * What to edit for a mark: the fields it names, the list an item is in, or
- * the whole entry. `undefined` for a whole section and for anything the editor does not know:
- * the page the marks come from is not trusted.
+ * The block a mark belongs to: an entry, or all of a section whose entries are `short`. `undefined` for anything the
+ * editor does not know: the page the marks come from is not trusted.
  */
-export function targetOf(
-  mark: Pick<Mark, "path" | "fields">,
-  content: JsonResume,
-): EditTarget | undefined {
-  const found = entryOf(parsePath(mark.path), content);
-  if (!found) return undefined;
-  const { entry, rest } = found;
-  // An entry of a list has to be there; the basics are made as they are filled in
-  const inList = typeof entry.base[entry.base.length - 1] === "number";
-  if (inList && getAt(content, entry.base) === undefined) return undefined;
+export function blockOf({ path: key, fields }: Pick<Mark, "path" | "fields">, content: JsonResume): Block | undefined {
+  const path = parsePath(key);
+  const [id, index] = path;
+  const within = fields.length > 0 ? [...path, fields[0]] : path;
+  if (!within.every((part) => typeof part === "number" || FIELD.test(part))) return undefined;
 
-  if (rest.length > 0) {
-    const [key, item] = rest;
-    const list = entry.allFields.find((def) => def.key === key);
-    if (!list || typeof item !== "number" || rest.length > 2) return undefined;
-    return { ...entry, fields: [list], item };
+  if (id === "basics") {
+    const summary = within.length === 2 && within[1] === "summary";
+    return { path: summary ? "basics.summary" : id, focus: within.length > 1 ? within : undefined };
   }
-  const named = entry.allFields.filter((def) => mark.fields.includes(def.key));
-  if (mark.fields.length > 0 && named.length === 0) return undefined;
-  return { ...entry, fields: named.length > 0 ? named : entry.allFields };
+  const section = LIST_SECTIONS.find((candidate) => candidate.id === id);
+  if (!section) return undefined;
+  if (path.length === 1) return fields.length === 0 ? { path: section.id } : undefined;
+  if (typeof index !== "number" || getAt(content, [id, index]) === undefined) return undefined;
+  if (section.short) return { path: section.id, focus: within };
+  return { path: pathKey([id, index]), focus: within.length > 2 ? within : undefined };
+}
+
+/** The block at a point of the page, with the cursor for what is right under it. */
+export function blockAt(
+  marks: readonly Mark[],
+  content: JsonResume,
+  x: number,
+  y: number,
+  accepts: (mark: Mark) => boolean,
+): Block | undefined {
+  const mark = markAt(marks, x, y, (candidate) => accepts(candidate) && blockOf(candidate, content) !== undefined);
+  return mark && blockOf(mark, content);
+}
+
+/** Where every block is on the page, in its order: several boxes for one split between pages or columns. */
+export function blocksOf(marks: readonly Mark[], content: JsonResume): Map<string, Mark[]> {
+  const blocks = new Map<string, Mark[]>();
+  for (const mark of marks) {
+    const path = blockOf(mark, content)?.path;
+    if (!path) continue;
+    const boxes = blocks.get(path) ?? [];
+    if (!boxes.some((box) => contains(box, mark))) blocks.set(path, [...boxes, mark]);
+  }
+  return blocks;
+}
+
+/** The same block after entries were added or removed elsewhere; `undefined` when it is gone. */
+export function followBlock(before: JsonResume, after: JsonResume, { path, focus }: Block): Block | undefined {
+  const [now, then] = [parsePath(path), focus].map((place) => place && followList(before, after, place));
+  return now && { path: pathKey(now), focus: then };
+}
+
+/** What a form leads back to: the company of a project, the section of an entry, all of the basics. */
+export function parentOf(key: string, content: JsonResume): string | undefined {
+  const [id, index] = parsePath(key);
+  if (index === undefined) return undefined;
+  if (id === "projects" && typeof index === "number" && !ownProjects(content).includes(index)) {
+    const company = (content.work ?? []).findIndex((entry) => entry.id === content.projects?.[index]?.workId);
+    return pathKey(["work", company]);
+  }
+  return String(id);
 }
 
 /**
@@ -127,18 +95,4 @@ export function samePlace(shown: unknown, content: unknown, path: Path): boolean
       JSON.stringify(now[part]) === item || !now.some((other) => JSON.stringify(other) === item)
     );
   });
-}
-
-/**
- * Every entry the page shows, once and in the order of the page, as a mark for all of its fields. For the keyboard,
- * which has no point on the page.
- */
-export function entriesOf(marks: readonly Mark[], content: JsonResume): Mark[] {
-  const entries = new Map<string, Mark>();
-  for (const mark of marks) {
-    const path = pathKey(entryPathOf(parsePath(mark.path)));
-    if (entries.has(path) || !targetOf({ path, fields: [] }, content)) continue;
-    entries.set(path, { ...mark, path, fields: [] });
-  }
-  return [...entries.values()];
 }

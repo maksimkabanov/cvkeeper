@@ -10,12 +10,12 @@ import { LookDrawer } from "../../resumes/components/look-drawer";
 import { FoldedTemplatePicker } from "../../resumes/components/template-picker";
 import { TemplateSettings } from "../../resumes/components/template-settings";
 import type { useLook } from "../../resumes/components/use-template-choice";
-import type { Editing } from "../model/editing";
 import type { BasicsPart } from "../model/missing";
 import { toolbarHeight } from "../toolbar-height";
 import { AddSection } from "./add-section";
 import { EditOverlay } from "./edit-overlay";
-import { useEntryActions } from "./use-entry-actions";
+import { PageForm } from "./page-form";
+import { usePageEditing } from "./use-page-editing";
 
 export type PageEditorHandle = {
   /** Scrolls to a section; `false` when the page does not show it. */
@@ -47,13 +47,12 @@ export function PageEditor({
   const { tr, locale } = useProfileT();
   const { content } = useResumeDocument();
   const [choosing, setChoosing] = useState(false);
-  const [editing, setEditing] = useState<Editing>();
-  const actions = useEntryActions(editing, setEditing);
+  const page = usePageEditing();
   const box = useRef<HTMLDivElement>(null);
-  const page = useRef<LaidOutPage>(undefined);
+  const laidOut = useRef<LaidOutPage>(undefined);
 
   const showSection = (id: SectionId, behavior: ScrollBehavior) => {
-    const mark = page.current?.marks.find((candidate) => candidate.path === id);
+    const mark = laidOut.current?.marks.find((candidate) => candidate.path === id);
     if (!mark || !box.current) return false;
     const { top } = box.current.getBoundingClientRect();
     window.scrollBy({ top: top + mark.top - toolbarHeight(), behavior });
@@ -63,22 +62,8 @@ export function PageEditor({
   useImperativeHandle(ref, () => ({
     showSection: (id) => showSection(id, "smooth"),
     addTo: (id) => {
-      if (!page.current || !box.current) return false;
-      const { top, width } = box.current.getBoundingClientRect();
-      const section = page.current.marks.filter((mark) => mark.path === id).pop();
-      if (section) {
-        const bottom = section.top + section.height;
-        // At once: a form that opens out of sight is hidden and loses the focus
-        window.scrollBy({ top: top + bottom - 2 * toolbarHeight(), behavior: "instant" });
-        actions.add({ path: [id] }, { ...section, top: bottom, height: 0 });
-      } else {
-        // In sight until the page shows the entry: only the template knows where it goes
-        const inSight = Math.max(0, toolbarHeight() - top) + 64;
-        actions.add(
-          { path: [id] },
-          { left: width / 4, top: inSight, width: width / 2, height: 0 },
-        );
-      }
+      if (!laidOut.current) return false;
+      page.add([id]);
       return true;
     },
     openLook: () => {
@@ -89,18 +74,11 @@ export function PageEditor({
     },
   }));
 
-  /** Edits a part of the basics the page does not show yet, under the header until it does. */
+  /** Edits a part of the basics the page does not show yet. */
   const addPart = (part: BasicsPart) => {
-    const [header] = page.current?.marks ?? [];
-    if (!header || !box.current) return;
-    const { left, width } = header;
-    const bottom = header.top + header.height;
-    const { top } = box.current.getBoundingClientRect();
-    window.scrollBy({ top: top + bottom - 2 * toolbarHeight(), behavior: "instant" });
-    const place = { left, top: bottom, width, height: 0 };
-    if (part === "profiles") actions.add({ path: ["basics", "profiles"] }, place);
-    else if (part === "location") actions.edit({ ...place, path: "basics.location", fields: [] });
-    else actions.edit({ ...place, path: "basics", fields: [part] });
+    if (part === "profiles") page.add(["basics", "profiles"]);
+    else if (part === "summary") page.edit({ path: "basics.summary" });
+    else page.edit({ path: "basics", focus: ["basics", ...(part === "location" ? ["location", "city"] : [part])] });
   };
 
   if (failed) {
@@ -148,13 +126,12 @@ export function PageEditor({
           data={content}
           title={tr("resumeEditor.previewTitle")}
           failedText={tr("resumeEditor.previewFailed")}
-          overlay={(laidOut) => {
-            page.current = laidOut;
+          overlay={(shown) => {
+            laidOut.current = shown;
             return (
               <EditOverlay
-                page={laidOut}
-                editing={editing}
-                actions={actions}
+                {...page}
+                page={shown}
                 // The basics are the top of the page, where it opens anyway
                 onFirstShown={() => {
                   if (startAt !== "basics") showSection(startAt, "instant");
@@ -164,6 +141,7 @@ export function PageEditor({
           }}
         />
       </div>
+      <PageForm {...page} />
       <div className="flex justify-center">
         <AddSection
           showsPhoto={chosen.template.settings.showPhoto !== undefined && chosen.shown.showPhoto === true}
