@@ -1,10 +1,6 @@
 # Editing on the page
 
-The rest of the app is in `apps/workplace/AGENTS.md`.
-
-The mode "Page" of the profile editor (`features/page-editor`, `?view=page`), which a profile opens with. One that says no more
-than whose it is (`hasSubstance`) opens with the guide, as a blank page has nothing to click, or with the form where there is no
-guide. An address with only a `section` opens the form too.
+The mode "Page" of the profile editor (`features/page-editor`, `?view=page`).
 
 - No typing into the page itself (`contenteditable`): much of what it shows is computed (dates, durations, a language
   with its level), and a paragraph may be split between two pages.
@@ -19,13 +15,9 @@ guide. An address with only a `section` opens the form too.
 - The page may be a moment older than the document: `samePlace` refuses a click whose lists have changed or
   were reordered since.
 - Entries are added, moved and removed through `useEntryActions` and `profile-data/model/entries.ts`, which keep the projects of a
-  company among themselves. The buttons over the entry under the mouse are in its form too, as touch has no hover.
+  company among themselves.
 - Nothing may need a hover to be added: "+" on the edge of an entry and the button under a section are for the mouse; on
   phones the form has "add another", and "Add a section" stands below the resume (`missingParts`) on every screen.
-- A form opened from another one leads back to it: `Editing.from` (`model/editing.ts`). What a form opens goes through
-  `actions.inForm`, what the page opens through `actions`. On phones "back" of the browser does the same (`useBackSteps`).
 - A new entry that is left blank goes away when its form closes. After any change of a list the open forms find their
   entries again with `followed`, which knows an entry by being the same object (`followEntry`):
   change a list without copying its entries.
-- The small forms are made of the fields of the form (`ItemFields`). A new field of a section goes into its definition, and
-  both modes have it.
