@@ -1,14 +1,6 @@
 # Error reports
 
-Repository-wide rules are in the root `AGENTS.md`.
-
-- `main.ts` of `api` and `renderer` calls `startErrorReports('<service>')`; without `SENTRY_DSN` it does nothing.
-  `configureApp` calls `useErrorReports(app)`, which reports every answer of 500 and above except 503.
-- The server of `web` does the same in `instrumentation.ts`, with `@repo/error-reporting/reports`, which is without Nest:
-  the package index is for the services. Next.js gives it every failed request, and goes on after an error nobody caught,
-  so `exitOnCrash` is off there. The state of the module is one for the process, as Next.js bundles several copies.
-- On a deploy the process ends right after the shutdown hooks of Nest, so `api` waits for its reports
-  in `onApplicationShutdown` (`flushErrorReports`): the hooks before it run while requests are still open.
+- The server of `web` uses `@repo/error-reporting/reports`, which is without Nest; the package index is for the services.
 - Every failed print is reported once, by the one who knows the cause: `renderer` its 5xx (a full queue and a timeout
   too), `api` a `renderer` that refuses or does not answer, the workplace a lost connection or an answer of the gateway.
   Limits (403, 429) are not failures.
@@ -20,7 +12,6 @@ Repository-wide rules are in the root `AGENTS.md`.
   `SAFE_MESSAGES` are sent; the rest stay in the container's log. For the same reason the package uses `@sentry/core`
   alone, which collects nothing by itself (and takes about 20 MB instead of the 67 MB of `@sentry/node`): do not
   replace it with a full SDK or add its integrations.
-- The same error is reported once an hour per process, so an outage does not use up the quota.
 - What the Content-Security-Policy of the workplace blocks comes the same way (`csp`). It names the site of a script only:
   that of a picture or a link may come from a resume.
 - The workplace sends its errors to `POST /api/client-errors` of `api` (`features/error-reports`), which passes them on
@@ -30,6 +21,3 @@ Repository-wide rules are in the root `AGENTS.md`.
 - The pages of `web` send theirs to `POST /api/site-errors`, as their visitors have no account. Anyone can make a report
   up, so it is limited by IP address and in total (`maxPerDay`), and may hold less: files of `/_next/static/` only (an
   inline script has the address of its page) and a page of `SITE_PAGES`, `/r/:code` or `/o/:code`, never what was typed.
-- Errors of browsers go to a Sentry project of their own,
-  `SENTRY_CLIENT_DSN` of `api` (to `SENTRY_DSN` while it is unset), so the noise of browsers stays apart from errors of
-  the services.

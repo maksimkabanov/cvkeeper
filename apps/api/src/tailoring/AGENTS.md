@@ -1,8 +1,6 @@
 # Asking a language model
 
-Rules of `src/tailoring`, `src/vacancies` and whatever else asks a model. The rest of `api` is in `apps/api/AGENTS.md`.
-
-The rules and their reasons are in `docs/language-model.md`.
+Rules of `src/tailoring`, `src/vacancies` and whatever else asks a model. Their reasons are in `docs/language-model.md`.
 
 - The answer is JSON enforced by a schema (`output_config.format`), all fields required, and holds only what is new:
   never a whole resume that `api` already has. Check in code what the schema cannot.
@@ -17,20 +15,10 @@ The rules and their reasons are in `docs/language-model.md`.
 - The profile and the wishes (`Job.input`) are deleted when the job ends, the edits after `RESULT_KEPT_MS`, with their
   profile, or when the next ones for it are asked for. `src/tailoring` logs nothing of a vacancy, a profile or an
   edit.
-- A manager asks for up to `TAILORINGS_MAX` profiles at once (`/api/company/tailorings`): one job and one AI action
-  for each, all or none, up to `COMPANY_SERVICE_TAILORINGS` of the day.
-- An employee tailors only what `ProfileAccess.tailorable` and `Entitlements.mayTailor` allow. A use counts in three
-  counters (the company, all its employees, the employee), so `Job.shareOfId` must be stored with whatever is paid by
-  `spend`, or a failure gives only the first back. The profile never changes: the result is saved as a draft.
-- `WordingQueue` words what a person says about requirements their profile lacks: one job for each tailoring (`Job.tailoringId`),
-  paid by it, so it spends only the cap of the service, and `aiAttempts` when asked for again after a failure. A text reaches
-  the user only through `checkWording`.
-- `LetterQueue` writes cover letters, each one AI action, for who may edit the profile (no employees). `checkLetter`
-  drops a sentence about the person whose evidence lacks its number or name, and those after it that `followsOn`
-  marks. The notes are a source of facts too, for the sentences marked `fromNotes`. The name is added by `api` and
-  never sent. `LETTER_KEPT_MS` is in the privacy policy.
-- `PickQueue` asks what of `Experience` suits a vacancy, for individuals only. The model writes no text of a resume: it names places,
-  and `checkPicking` keeps those that are there. The workplace makes the resume of them.
+- A use of an employee counts in three counters (the company, all its employees, the employee), so `Job.shareOfId` must be
+  stored with whatever is paid by `spend`, or a failure gives only the first back.
+- A text of a model reaches the user only through its check: `checkWording`, `checkLetter`, `checkPicking`. The name of the person
+  is added to a letter by `api` and never sent. `LETTER_KEPT_MS` is in the privacy policy.
 - A PICK also pays for one tailoring, and only `TailorQueue.coveringPick` decides which: the first one to the same text of a profile
   made after the pick and named among those of its vacancy (`VacancyProfile`). `Job.cover` of the PICK tells what became of it, not
   the TAILOR, which the user may delete. A failure gives back the cover, never an AI action, and another try takes `aiAttempts`.
@@ -40,4 +28,3 @@ The rules and their reasons are in `docs/language-model.md`.
 - Every other paid use of a model spends `aiActions`, `aiAttempts` and a cap of the whole service (`SERVICE_TAILORINGS`), in the
   transaction that adds the job. `TAILOR_TIMEOUT_MS` must stay below `LEASE_SECONDS` of `TailorQueue` and
   `stop_grace_period` of `deploy/docker-compose.yml`.
-- Without `ANTHROPIC_API_KEY` tailoring is off. The workplace follows `enabled` of the status, never a value of its build.

@@ -1,10 +1,6 @@
 # Editing on the page
 
-The rest of the app is in `apps/workplace/AGENTS.md`.
-
-The mode "Page" of the profile editor (`features/page-editor`, `?view=page`), which a profile opens with. One that says no more
-than whose it is (`hasSubstance`) opens with the guide, as a blank page has nothing to click, or with the form where there is no
-guide. An address with only a `section` opens the form too.
+The mode "Page" of the profile editor (`features/page-editor`, `?view=page`).
 
 - No typing into the page itself (`contenteditable`): much of what it shows is computed (dates, durations, a language
   with its level), and a paragraph may be split between two pages.

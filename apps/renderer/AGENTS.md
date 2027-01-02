@@ -1,40 +1,20 @@
 # apps/renderer
 
 NestJS service that turns resume data and a built-in template into an HTML document laid out on A4 pages, and prints
-that document to PDF (port 3004, gateway path `/api/render/`). It has no database: callers send the data, saved or not, with every request.
-Repository-wide rules are in the root `AGENTS.md`.
+it to PDF (port 3004, gateway path `/api/render/`). It has no database: callers send the data with every request.
 
 ## Routes
 
-- The catalog, the preview and the sample need an access token (`CommonJwtAuthGuard`); font files are public, with CORS `*`, as the
-  preview runs in a sandboxed iframe with an opaque origin.
 - `pdf`, `shared` and `card` are only for `api`, with `RENDERER_KEY` (`RendererKeyGuard`, no access tokens), and the gateway
   answers 404 to them: a direct request would get around the user's limit, and `api` knows who may see a resume.
 - The preview is sent with `Cache-Control: no-transform`, or Cloudflare breaks the emails in it.
-- The card of a link preview shows the photo only where the resume does and never contacts. Cards are drawn without
-  network and scripts, in a line of their own, so prints do not wait for them.
-
-## How a page is built
-
-- `src/render/view-model.ts` reads `data` leniently (wrong types are left out, never a 400), nests projects under work
-  entries by `projects[].workId`, formats dates and totals in the resume language (`labels.ts`, `dates.ts`), and allows
-  only http(s)/mailto/tel links and https or PNG/JPEG `data:` photos. It also names the country of
-  `basics.location.countryCode` in the resume language and makes a `tel:` link of the phone.
-- `src/render/settings.ts`: a setting the template does not offer in its `meta.json` gets the base default, whatever was
-  requested; `showSkillLevel`, `skillLevelStyle`, `showDuration`, `smartPageBreaks`, `showFooter`, `font`, `sectionOrder` and `language` apply to every template.
-- `RenderService` inlines the CSS of the chosen font, `PAGE_CSS` and the browser script of `@repo/resume-paginator`, the
-  accent colour as `--accent`, a CSP that allows no requests other than fonts and the photo, and the filled template
-  inside `.pg-page.pg-measure > .pg-body`. The script then copies it onto pages and posts
-  `{ type: "cvkeeper:paginated", pages, height }` to the parent window, for an `editable` page with `marks`: the path,
-  the fields and the place of every marked element (`edit-marks.ts` of the paginator).
 
 ## Shared pages
 
 `RenderService.renderShared` gives the document of the preview with these differences:
 
-- In a window narrower than 640 px it has no pages: `data-pg-narrow` makes the paginator show the source itself, one
-  column as wide as the window, with `data-pg-view="unpaged"` on `<html>`. A template that sets columns or fixed widths
-  adapts them under `[data-pg-view='unpaged']`; `shared-page.spec.ts` checks that every template fits 375 px.
+- In a window narrower than 640 px it has no pages (`data-pg-view="unpaged"` on `<html>`): a template that sets columns or fixed
+  widths adapts them under `[data-pg-view='unpaged']`.
 - Links open in a new tab without a referrer, so the frame that shows the page needs `allow-popups` and
   `allow-popups-to-escape-sandbox` next to `allow-scripts`. Never `allow-same-origin`: the page would get the reader's session.
 - An https photo is left out, as in the PDF: its host would see who reads the resume.
@@ -43,9 +23,6 @@ What the owner hides (a phone, the references) must be cut from `data` by `api`:
 
 ## Printing to PDF
 
-- `src/print/`: `PrintService` opens the preview document in headless Chromium, waits for the paginator's message and
-  prints with the page's own `@page` rules, so the PDF has the pages of the preview. One browser (`PrintBrowser`) is
-  shared. The tests print with the real browser, so they need it installed (`docs/development.md`).
 - The printed page has no network: it is opened at `http://print.invalid/` and every request is answered in-process
   (`print-requests.ts`): the document, font files from disk, nothing else. So resume data cannot make the server fetch
   a URL, and an https photo is left out of the PDF (the workplace stores photos as `data:` URLs). Keep it that way.
@@ -53,14 +30,10 @@ What the owner hides (a phone, the references) must be cut from `data` by `api`:
   PR that changes what a PDF looks like.
 - Chromium starts with `--font-render-hinting=none`: hinting on Linux changes the widths of characters, which moved
   paragraphs to another page than in the preview.
-- The image is Debian, not Alpine, and runs with `init: true`, so that Chromium's child processes are reaped.
-- Whatever waits for Chromium goes through `PrintBrowser.use`, prints and cards alike, and stays under its timeout: a hung one
-  does not even open a page. When it does not close a page in 5 s either, `PrintBrowser.discard` gives it up and the next print starts another.
+- Whatever waits for Chromium goes through `PrintBrowser.use`, prints and cards alike, and stays under its timeout.
 - On a deploy the renderer finishes its prints and only then closes Chromium (`onApplicationShutdown`; Playwright's own
   signal handlers are off, as they close it at once). `stop_grace_period` in `deploy/docker-compose.yml` must stay above
   `PRINT_TIMEOUT_MS` of the renderer client of `api`.
-- At most 2 prints run at once and 16 wait (`Limiter`); more get a 503. This only protects the memory: limits of a
-  user are up to `api`.
 
 ## Templates
 
@@ -83,46 +56,21 @@ What the owner hides (a phone, the references) must be cut from `data` by `api`:
 - Text in the accent colour, and a ground under white text, use `--accent-ink`, which darkens a light accent.
 - The font is the `font` setting (`src/fonts/fonts.ts`), the same list in the api's `ResumeSettingsDto` and the
   workplace's `settings.ts`: change all three together. A template never names a font: its `style.css` uses `var(--font)`.
-  - Arial (default) and Times New Roman are system fonts, so the HTML needs no font files and looks the same saved to a
-    file or opened on another host. The Docker image has neither: it prints with Liberation Sans and Serif, which
-    Playwright's `--with-deps` installs and whose characters are as wide, so lines and pages break as in the preview.
+  - Arial and Times New Roman are system fonts; the image prints with Liberation Sans and Serif, whose characters are as wide.
     They have only regular and bold: weights 500 and 600 show as those two.
-  - Roboto and Inter load from the font route in the weights of `VARIANTS`; a template that needs another weight adds it there.
   - A new font needs Latin and Cyrillic letters, and either a package of files or a stand-in of the same width in the
     image. Print the sample with every template and check it with `pdffonts` and `pdftotext`.
 - Links, offers, profiles, companies and preferences store the ids of the template and the font: never rename or
   remove either without migrating those rows.
 - Handlebars runs with `knownHelpersOnly`: the only helpers are `icon` (SVG by name from `src/render/icons.ts`), `eq` and
   `mark` (see Marks for editing). Never add a helper that returns unescaped data.
-- The template's root is one element with `class="cv {{rootClass}}"` (`cv--tags-plain` / `cv--tags-pill`). Page
-  margins come from `--pg-margin-*` in `style.css`.
-- With the `smartPageBreaks` setting off the paginator splits everything between lines and ignores the attributes
-  below (`packages/resume-paginator/README.md`).
-- Steer page breaks with attributes (see `packages/resume-paginator/src/dom-host.ts`): `data-pg-avoid` keeps an element
-  on one page when it fits on one (work entries, projects); `data-pg-keep` keeps it with the start of the next element
-  (headings `h1`–`h6` do this anyway); `data-pg="block"` makes an element unbreakable (tag rows, flex rows are
-  already). An element with `data-pg-avoid` that holds others with it (a work entry with its projects) is not moved
-  whole: it is split between them and only they move, so a long first entry stays beside the summary. Copies that continue on a new page get `data-pg-continued`: style them (no top padding, no list bullet).
-- Every template shows every field of JSON Resume v1.0.0 and the cvkeeper additions (`work[].keywords`, projects
-  nested by `workId`), including volunteer, awards, certificates, publications, interests and references (the
-  `extras` sections). The exceptions on purpose: `basics.location.address` and `postalCode` (private, the view
-  model does not expose them) and `meta`. A field added to the view model goes into `_shared`, so all templates show it.
-- `brand` of a request (a company: logo or name, contacts) stands above the header of every template (`{{> brand}}`), on the
-  first page only. It is no part of the resume: no mark, not on the card.
-- The footer (`showFooter`; by default only under a resume with a `brand`) names the company, the person and the page on
-  every page but the first. The paginator puts it into the bottom margin (`footer.ts`), so it moves no page break: a
-  template needs a `--pg-margin-bottom` of at least 12 mm.
-- Every link is printed as text (`urlLabel`, the link without its scheme), not only put behind a name: on paper and to a
-  parser a hidden link is lost. Entries show it on a line of its own (the `link` partial, `.cv-link`). Skill levels
-  follow the name in brackets, `Frontend (Expert)`, as language fluency does, only with the `showSkillLevel` setting
-  (off by default).
-- `skillLevels` of a request are the levels of single skills from the list of the person, found by spelling and shown in the
-  section of skills only, with the `skillLevelStyle` setting: as words in brackets or as dots. It is apart from `showSkillLevel`,
-  so a resume that shows a level of its document does not begin to show the list of the person. The dots
-  are visible characters (`●●●○○`), as shapes would leave a gap in the text, which `pdftotext` takes for the edge of a column.
-  Never hide a word under them: a parser may not understand the dots, and the workplace says so.
-- With the `showDuration` setting the dates are followed by their length, after them, so parsers read them as before.
-  A period with a date known only by its year gets none.
+- Steer page breaks with the `data-pg-*` attributes (`packages/resume-paginator/src/dom-host.ts`).
+- Every template shows every field of JSON Resume v1.0.0 and the cvkeeper additions, except `basics.location.address` and
+  `postalCode` (private) and `meta`.
+- The footer stands in the bottom margin: a template needs a `--pg-margin-bottom` of at least 12 mm.
+- Every link is printed as text (`urlLabel`), not only put behind a name: on paper and to a parser a hidden link is lost.
+- The dots of skill levels are visible characters (`●●●○○`): shapes would leave a gap that `pdftotext` takes for the edge of a
+  column. Never hide a word under them.
 - Templates are read by applicant tracking systems from the PDF's text, so whatever a parser needs must be text in
   the page, not CSS: tags (skills, technologies, courses, languages) have a real comma in a `.cv-sep` span after
   every tag but the last. With pills the pill is the inner `.cv-tag-text` and the comma stays visible after it, since
@@ -131,23 +79,19 @@ What the owner hides (a phone, the references) must be cut from `data` by `api`:
   profiles show their link without the scheme, else `Network: username`, never a bare username next to an icon;
   section headings carry no wide `letter-spacing`, which turns `SUMMARY` into `S U M M A R Y`. After a change, print
   the sample resume and read it back with `pdftotext` (poppler).
-- `src/render/sample-resume.ts` is a made-up English resume that fills every field, with work entries with two projects,
-  one and none, and grouped skills; `render.service.spec.ts` checks that each template shows them. It is also the
-  public example of the templates, so keep it realistic. Render it with every template after a change and look at the page breaks.
+- `src/render/sample-resume.ts` is the public example of the templates: keep it realistic. Render it with every template after a
+  change and look at the page breaks.
 
 ## Marks for editing
 
 The page of the profile editor (`apps/workplace/src/features/page-editor`) lets the user click what they see, so with `editable` every
 element says which data it shows:
 
-- `data-edit="work[0]"` is the path of a section, an entry or an item of a list; `data-edit-fields="startDate endDate"`
-  names the fields of that entry when the element shows some of them. What an element is about is its closest mark.
+- `data-edit` is the path of a section, an entry or an item of a list, `data-edit-fields` the fields of it that the element shows.
 - Templates write them with `{{mark path}}` and `{{mark path "startDate" ...}}`, `path` being the one the view model gives
   to every entry and `TextItem`. An element that shows data has a mark in every template; a computed text (the total
   experience) has none.
 - Indexes are those of the data **as it was sent**: the view model leaves out blank entries but counts them. So a client
   that edits by path sends its document as it is, not cleaned of blanks first.
-- The marks change nothing on the page, and a page without `editable`, so every PDF, has none
-  (`render.service.spec.ts` checks both). Controls for editing are drawn by the workplace over the page, never put into it:
-  they would move the page breaks.
-- The paginator copies attributes, so an entry split between pages has its mark on each of them.
+- The marks change nothing on the page. Controls for editing are drawn by the workplace over the page, never put into it: they
+  would move the page breaks.
