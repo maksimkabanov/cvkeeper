@@ -48,12 +48,16 @@ export function StripWindow({
   );
 }
 
+const scrolling = (): ScrollBehavior =>
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
+
 /**
  * Resumes in a row that scrolls sideways, each scrolling on its own: as many as fit on a wide screen, one on a phone.
  * Their names above lead to them. It fills a parent that is a column of a fixed height.
  */
 export function ResumeStrip({ items, label }: { items: StripItem[]; label: string }) {
   const strip = useRef<HTMLDivElement>(null);
+  const names = useRef<HTMLElement>(null);
   /** Those that were near once: they stay, so that scrolling back shows them at once. */
   const [reached, setReached] = useState<ReadonlySet<string>>(new Set());
   const [inSight, setInSight] = useState<ReadonlySet<string>>(new Set());
@@ -92,10 +96,20 @@ export function ResumeStrip({ items, label }: { items: StripItem[]; label: strin
     };
   }, [ids]);
 
+  // The names scroll on their own: those of the resumes in sight are kept in the middle
+  useEffect(() => {
+    const row = names.current;
+    const marked = row?.querySelectorAll<HTMLElement>("[data-in-sight]");
+    if (!row || !marked?.length) return;
+    const start = marked[0].getBoundingClientRect().left;
+    const end = marked[marked.length - 1].getBoundingClientRect().right;
+    const { left, width } = row.getBoundingClientRect();
+    row.scrollBy({ left: (start + end) / 2 - left - width / 2, behavior: scrolling() });
+  }, [inSight]);
+
   const goTo = (index: number) => {
-    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     strip.current?.children[index]?.scrollIntoView({
-      behavior: calm ? "instant" : "smooth",
+      behavior: scrolling(),
       inline: "center",
       block: "nearest",
     });
@@ -103,11 +117,12 @@ export function ResumeStrip({ items, label }: { items: StripItem[]; label: strin
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <nav aria-label={label} className="flex shrink-0 gap-2 overflow-x-auto px-4 py-3">
+      <nav ref={names} aria-label={label} className="flex shrink-0 gap-2 overflow-x-auto px-4 py-3">
         {items.map(({ id, name }, index) => (
           <UnstyledButton
             key={id}
             onClick={() => goTo(index)}
+            data-in-sight={inSight.has(id) || undefined}
             className={cn(
               "h-9 max-w-56 shrink-0 truncate rounded-full border px-3.5 text-sm transition-colors pointer-coarse:h-10",
               inSight.has(id) ? "border-primary bg-primary/5 font-semibold" : "border-border hover:bg-muted/50",
