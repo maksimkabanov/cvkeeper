@@ -69,9 +69,9 @@ Every step sends the whole conversation again, so fewer steps and short outputs 
 
 Run `/verify` to check all of this before opening a PR.
 
-Run no code review, security review or `/simplify` on your own, whatever the PR changes: the owner asks for one when it is
-needed. When a PR changes a migration, authentication, access to data or `deploy/`, say in one line of the final message that
-a review is worth asking for. Check the fixes after a review with tests, not with a second review.
+When a PR changes a migration, authentication, access to data or `deploy/`, run `/code-review medium` before opening it, fix the
+real findings and name in the PR those left as they are. Run it once per PR: check the fixes with tests, not with a second
+review. Run no other code review, no security review and no `/simplify` on your own: the owner asks for one when it is needed.
 
 Never weaken a check to make it pass: no skipped tests, no `any` or `@ts-ignore` to silence errors, no edits to CI to dodge a
 failure. If something cannot be made to pass, stop and say why.
