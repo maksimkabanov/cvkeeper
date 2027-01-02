@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Button, Group, Stack } from "@mantine/core";
+import { Button, Group, Stack, UnstyledButton } from "@mantine/core";
 import { useMediaQuery } from "@mantine/hooks";
 import { ArrowLeft, Trash2 } from "lucide-react";
 import { Drawer } from "../../windows/windows";
@@ -27,7 +27,9 @@ const SUMMARY_FIELDS = BASICS_FIELDS.filter(({ key }) => key === "summary");
 export function PageForm({ editing, edit, remove, close }: PageEditing) {
   const { tr } = useProfileT();
   const narrow = !useMediaQuery(BESIDE, true, { getInitialValueInEffect: false });
+  const { content } = useResumeDocument();
   const nameOf = useBlockName();
+  const parent = editing && parentOf(editing.path, content);
   // On phones the form is a screen of its own, so "back" of the browser leaves it, not the profile
   useBackSteps(editing ? 1 : 0, close, narrow);
 
@@ -37,7 +39,22 @@ export function PageForm({ editing, edit, remove, close }: PageEditing) {
       onClose={close}
       position={narrow ? "bottom" : "left"}
       size={480}
-      title={editing && nameOf(editing.path)}
+      title={
+        <>
+          {/* In the title, which stays in sight however far the form is scrolled */}
+          {parent && (
+            <UnstyledButton
+              onClick={() => edit({ path: parent })}
+              aria-label={tr("profileEditor.page.back", { name: nameOf(parent) })}
+              className="flex max-w-full items-center gap-1 text-xs text-muted-foreground hover:text-foreground hover:underline pointer-coarse:py-2"
+            >
+              <ArrowLeft size={12} className="shrink-0" />
+              <span className="truncate">{nameOf(parent)}</span>
+            </UnstyledButton>
+          )}
+          {editing && nameOf(editing.path)}
+        </>
+      }
       closeButtonProps={{ "aria-label": tr("profileEditor.page.done"), size: "lg" }}
       withOverlay={narrow}
       overlayProps={{ backgroundOpacity: 0.1 }}
@@ -54,7 +71,6 @@ export function PageForm({ editing, edit, remove, close }: PageEditing) {
           key={`${editing.path} ${pathKey(editing.focus ?? [])}`}
           block={editing}
           large={narrow}
-          onEdit={edit}
           onRemove={remove}
           onDone={close}
         />
@@ -66,20 +82,17 @@ export function PageForm({ editing, edit, remove, close }: PageEditing) {
 function BlockForm({
   block,
   large,
-  onEdit,
   onRemove,
   onDone,
 }: {
   block: Block;
   /** Buttons for fingers. */
   large: boolean;
-  onEdit: (block: Block) => void;
   onRemove: (entry: Path) => void;
   onDone: () => void;
 }) {
   const { tr } = useProfileT();
   const { content } = useResumeDocument();
-  const nameOf = useBlockName();
   const root = useRef<HTMLDivElement>(null);
   const path = parsePath(block.path);
   const isEntry = typeof path[1] === "number";
@@ -106,20 +119,6 @@ function BlockForm({
   return (
     <FormTarget target={target} onReached={() => setTarget(undefined)}>
       <Stack gap="md" ref={root} tabIndex={-1} className="outline-none">
-        {parent && (
-          // In sight however far the form is scrolled, right under the title of the drawer
-          <div className="sticky top-15 z-10 -mx-4 bg-background px-4 py-2">
-            <Button
-              variant="light"
-              size={large ? "sm" : "xs"}
-              leftSection={<ArrowLeft size={16} />}
-              onClick={() => onEdit({ path: parent })}
-              className="max-w-full"
-            >
-              {tr("profileEditor.page.back", { name: nameOf(parent) })}
-            </Button>
-          </div>
-        )}
         <BlockFields path={path} isOfCompany={parent?.startsWith("work[") === true} />
         <Group justify="space-between" gap="xs">
           {isEntry ? (
