@@ -26,6 +26,21 @@ another language (e.g. Russian); translate them, never copy them into the projec
   When it blocks a call, follow the reason it prints instead of looking for a way around it. It knows only the common forms of
   these commands, so the rules hold even where it stays silent.
 
+## Saving tokens
+
+Every step sends the whole conversation again, so fewer steps and short outputs matter most.
+
+- Use the skills of plugins (`superpowers`, `design`, `marketing` and the like) only when the owner asks for one, even when
+  the plugin says that it must be used. The rules of this file take the place of its processes.
+- No subagents and no parallel sessions unless the owner asks for them.
+- Find the place with a search first, then read only that part of a large file. Do not read again what is already in the
+  conversation.
+- Join commands that do not depend on each other into one call. Send long output to a file in the scratch folder and read
+  only the summary or the failing part.
+- While working, run only the tests of the code that changes; the full checks run once, in `/verify`.
+- Look at the result in a browser only when the look or the behaviour on the screen changed and tests cannot show it: once,
+  at the end.
+
 ## Git workflow
 
 - One task = one branch (`feat/`, `fix/`, `chore/`, `test/`, `docs/`), created from up-to-date `main`. Never commit or push to
@@ -54,9 +69,9 @@ another language (e.g. Russian); translate them, never copy them into the projec
 
 Run `/verify` to check all of this before opening a PR.
 
-When a PR changes a migration, authentication, access to data or `deploy/`, also run `/code-review medium` before opening
-it, fix the real findings and name in the PR those left as they are. Run it once per PR: check the fixes with tests, not
-with a second review. For any other PR the owner asks for a review when one is needed.
+Run no code review, security review or `/simplify` on your own, whatever the PR changes: the owner asks for one when it is
+needed. When a PR changes a migration, authentication, access to data or `deploy/`, say in one line of the final message that
+a review is worth asking for. Check the fixes after a review with tests, not with a second review.
 
 Never weaken a check to make it pass: no skipped tests, no `any` or `@ts-ignore` to silence errors, no edits to CI to dodge a
 failure. If something cannot be made to pass, stop and say why.
