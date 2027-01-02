@@ -29,6 +29,8 @@ export type ListSection = {
   id: ListSectionId;
   icon: LucideIcon;
   fields: FieldDef[];
+  /** Its entries take a line each: on the page they are edited all together. */
+  short?: true;
   heading: (item: Item, present: string) => { title: string; subtitle?: string };
 };
 
@@ -145,6 +147,7 @@ export const LIST_SECTIONS: ListSection[] = [
   {
     id: "languages",
     icon: Languages,
+    short: true,
     fields: [
       { key: "language", kind: "text" },
       { key: "fluency", kind: "text" },
@@ -154,6 +157,7 @@ export const LIST_SECTIONS: ListSection[] = [
   {
     id: "certificates",
     icon: BadgeCheck,
+    short: true,
     fields: [
       { key: "name", kind: "text" },
       { key: "issuer", kind: "text" },
@@ -214,6 +218,7 @@ export const LIST_SECTIONS: ListSection[] = [
   {
     id: "interests",
     icon: Heart,
+    short: true,
     fields: [
       { key: "name", kind: "text", full: true },
       { key: "keywords", kind: "tags" },

@@ -84,6 +84,21 @@ export function ResumeFormProvider({
   );
 }
 
+/** Puts the cursor elsewhere than the provider around says, for a form of its own. */
+export function FormTarget({
+  target,
+  onReached,
+  children,
+}: {
+  target: Path | undefined;
+  onReached: () => void;
+  children: ReactNode;
+}) {
+  const form = useResumeForm();
+  const value = useMemo(() => ({ ...form, target, onReached }), [form, target, onReached]);
+  return <ResumeFormContext.Provider value={value}>{children}</ResumeFormContext.Provider>;
+}
+
 function useResumeForm(): ResumeFormValue {
   const context = useContext(ResumeFormContext);
   if (!context) throw new Error("Use inside ResumeFormProvider");

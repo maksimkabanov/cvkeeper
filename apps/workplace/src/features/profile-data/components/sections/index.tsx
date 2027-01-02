@@ -28,12 +28,13 @@ export function SectionForm({ id }: { id: SectionId }) {
   return (
     <Stack ref={root} gap="md">
       <SectionHeader id={id} />
-      <Fields id={id} />
+      <SectionFields id={id} />
     </Stack>
   );
 }
 
-function Fields({ id }: { id: SectionId }) {
+/** The form of a section without its header. */
+export function SectionFields({ id }: { id: SectionId }) {
   if (id === "basics") return <BasicsForm />;
   if (id === "work") return <WorkSectionForm />;
   if (id === "projects") return <OwnProjectsForm />;
