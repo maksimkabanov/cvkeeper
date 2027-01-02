@@ -49,9 +49,25 @@ function WorkProjects({ workIndex }: { workIndex: number }) {
   );
 }
 
+/** One job with its projects. */
+export function WorkEntry({ index }: { index: number }) {
+  const { update } = useResumeDocument();
+  return (
+    <>
+      <ItemFields
+        section="work"
+        base={["work", index]}
+        fields={sectionOf("work").fields}
+        handlers={{ name: (name) => update((doc) => renameWork(doc, index, name)) }}
+      />
+      <WorkProjects workIndex={index} />
+    </>
+  );
+}
+
 export function WorkSectionForm() {
   const { tr } = useProfileT();
-  const { content, update } = useResumeDocument();
+  const { content } = useResumeDocument();
   const section = sectionOf("work");
 
   return (
@@ -64,17 +80,7 @@ export function WorkSectionForm() {
       issuePaths={(index) =>
         projectsOf(content, content.work?.[index]?.id).map((project) => ["projects", project])
       }
-      renderItem={(index) => (
-        <>
-          <ItemFields
-            section="work"
-            base={["work", index]}
-            fields={section.fields}
-            handlers={{ name: (name) => update((doc) => renameWork(doc, index, name)) }}
-          />
-          <WorkProjects workIndex={index} />
-        </>
-      )}
+      renderItem={(index) => <WorkEntry index={index} />}
     />
   );
 }

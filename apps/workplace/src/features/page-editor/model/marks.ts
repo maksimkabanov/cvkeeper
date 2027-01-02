@@ -35,6 +35,13 @@ export function parseMarks(value: unknown): Mark[] {
   });
 }
 
+/** Whether a box is inside of another one. */
+export const contains = (outer: Box, { left, top, width, height }: Box) =>
+  left >= outer.left &&
+  top >= outer.top &&
+  left + width <= outer.left + outer.width &&
+  top + height <= outer.top + outer.height;
+
 /**
  * The innermost mark at a point: marks come in document order, so the last
  * one around it. An innermost mark that `accepts` refuses gives way to the one around it.
@@ -47,66 +54,7 @@ export function markAt(
 ): Mark | undefined {
   for (let index = marks.length - 1; index >= 0; index -= 1) {
     const mark = marks[index];
-    if (
-      x >= mark.left &&
-      x <= mark.left + mark.width &&
-      y >= mark.top &&
-      y <= mark.top + mark.height &&
-      accepts(mark)
-    ) {
-      return mark;
-    }
+    if (contains(mark, { left: x, top: y, width: 0, height: 0 }) && accepts(mark)) return mark;
   }
   return undefined;
-}
-
-/** What a finger hits for sure: a line of a page scaled down to a phone is about 8px high. */
-const FINGER = 36;
-
-/** How far outside of a box a point is; 0 inside. */
-const distanceTo = ({ left, top, width, height }: Box, x: number, y: number) =>
-  Math.hypot(Math.max(left - x, 0, x - left - width), Math.max(top - y, 0, y - top - height));
-
-/**
- * The mark a finger means. One that is low, like a date or a tag, takes the taps just beside it too, also from a
- * paragraph or an entry around it: these are large enough to be hit elsewhere.
- */
-export function markNear(
-  marks: readonly Mark[],
-  x: number,
-  y: number,
-  accepts: (mark: Mark) => boolean = () => true,
-): Mark | undefined {
-  const exact = markAt(marks, x, y, accepts);
-  // A text or an item of a list, and not all of an entry
-  const isSmall = (mark: Mark) =>
-    mark.height < FINGER && (mark.fields.length > 0 || /\.\w+\[\d+\]$/.test(mark.path));
-  if (exact && isSmall(exact)) return exact;
-
-  let nearest: Mark | undefined;
-  let least = Infinity;
-  for (const mark of marks) {
-    if (!isSmall(mark)) continue;
-    const distance = distanceTo(mark, x, y);
-    if (distance <= (FINGER - mark.height) / 2 && distance < least && accepts(mark)) {
-      [nearest, least] = [mark, distance];
-    }
-  }
-  return nearest ?? exact;
-}
-
-/**
- * The same element after the page was laid out again: of the parts of one split
- * between pages, the one nearest to where it was.
- */
-export function sameMark(marks: readonly Mark[], former: Mark): Mark | undefined {
-  const fields = former.fields.join(" ");
-  let nearest: Mark | undefined;
-  for (const mark of marks) {
-    if (mark.path !== former.path || mark.fields.join(" ") !== fields) continue;
-    if (!nearest || Math.abs(mark.top - former.top) < Math.abs(nearest.top - former.top)) {
-      nearest = mark;
-    }
-  }
-  return nearest;
 }

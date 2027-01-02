@@ -2,19 +2,19 @@
   "en": {
     "title": "Edit right on the page",
     "question": "Can I see the result while I type?",
-    "answer": "Yes. A profile opens as it will print. Click a text, a date or a tag to change it; the buttons beside an entry add, move and remove it. There is also a form with all the fields.",
+    "answer": "Yes. A profile opens as it will print. Click a job, the summary or any other block to change it, and go from there to the whole section. There is also a form with all the fields.",
     "search": "editor preview wysiwyg click change text order move form fields"
   },
   "es": {
     "title": "Editar en la propia página",
     "question": "¿Puedo ver el resultado mientras escribo?",
-    "answer": "Sí. Un perfil se abre tal como se imprimirá. Haz clic en un texto, una fecha o una etiqueta para cambiarlo; los botones junto a una entrada la añaden, mueven o quitan. También hay un formulario con todos los campos.",
+    "answer": "Sí. Un perfil se abre tal como se imprimirá. Haz clic en un empleo, el resumen o cualquier otro bloque para cambiarlo, y pasa de ahí a la sección entera. También hay un formulario con todos los campos.",
     "search": "editor vista previa clic cambiar texto orden mover formulario campos"
   },
   "ru": {
     "title": "Править прямо на странице",
     "question": "Можно сразу видеть результат?",
-    "answer": "Да. Профиль открывается таким, каким будет в печати. Нажмите на текст, дату или тег, чтобы изменить их, а кнопки рядом с записью добавляют, перемещают и удаляют. Есть и форма со всеми полями.",
+    "answer": "Да. Профиль открывается таким, каким будет в печати. Нажмите на место работы, описание или любой другой блок, чтобы изменить его, а оттуда можно перейти ко всему разделу. Есть и форма со всеми полями.",
     "search": "редактор редактировать предпросмотр превью изменить текст порядок переместить форма поля"
   }
 }

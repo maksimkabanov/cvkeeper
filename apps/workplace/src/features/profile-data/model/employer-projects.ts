@@ -150,13 +150,12 @@ export function renameWork(content: JsonResume, workIndex: number, name: string 
 export function addWorkProject(
   content: JsonResume,
   workIndex: number,
-  after?: number,
 ): { content: JsonResume; index: number } {
   const entry = content.work?.[workIndex];
   if (!entry?.id) return { content, index: -1 };
   const projects = [...(content.projects ?? [])];
   const own = projectsOf(content, entry.id);
-  const previous = after ?? own[own.length - 1];
+  const previous = own[own.length - 1];
   const index = previous !== undefined ? previous + 1 : projects.length;
   projects.splice(index, 0, withEmployer({}, entry));
   return { content: { ...content, projects }, index };

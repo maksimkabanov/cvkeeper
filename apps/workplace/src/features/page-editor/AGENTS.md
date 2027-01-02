@@ -8,24 +8,25 @@ guide. An address with only a `section` opens the form too.
 
 - No typing into the page itself (`contenteditable`): much of what it shows is computed (dates, durations, a language
   with its level), and a paragraph may be split between two pages.
-- Nothing on the page is dragged, and no section is moved there: the order of sections is in "Template and settings", that of
-  bullets and tags in their form.
+- **One click, one block** (`blockOf` in `model/target.ts`): an entry, the summary, the header, or all of a section whose
+  entries are `short`. No smaller targets and no buttons for single fields: the exact place of the click only puts the
+  cursor (`focus`). What a block is depends on the section, never on the length of its text.
+- The heading of a section opens all of it, and every entry leads back to its section (`parentOf`), however it was opened. The
+  button for it stays in sight.
+- The forms are those of the form of the profile (`SectionFields`, `WorkEntry`, `ItemFields`). Adding, moving and removing
+  belong there: do not give the page its own. It only has the button that adds to a section, as a shortcut for the mouse.
+- Nothing on the page is dragged or moved: the order of sections is in "Template and settings", that of entries and bullets in
+  their forms.
+- The form is a drawer over the menus, so the page stays whole beside it and takes clicks; below `BESIDE` it comes from the
+  bottom, and "back" of the browser closes it (`useBackSteps`).
 - The page says once, when laid out, where its elements are and what they show (`marks`); pointing and clicking are worked
   out in `EditOverlay`, over the iframe. Put no controls into the page: they would move its page breaks.
-- The keyboard and screen readers have a button over every entry (`EntryStops`), which the mouse goes through. The form it
-  opens keeps Tab inside and gives the focus back to its entry. What a new action on the page does must be in that form too.
-- The page is not trusted: `targetOf` turns a mark into fields the editor knows, or into nothing.
+- The keyboard and screen readers have a button over every block (`EntryStops`), which the mouse goes through. The drawer
+  keeps Tab inside, and the focus goes back to the block.
+- The page is not trusted: `blockOf` turns a mark into a place the editor knows, or into nothing.
 - Send the document **as it is**, never through `cleanResume`: the paths count blank items of a list too.
 - The page may be a moment older than the document: `samePlace` refuses a click whose lists have changed or
   were reordered since.
-- Entries are added, moved and removed through `useEntryActions` and `profile-data/model/entries.ts`, which keep the projects of a
-  company among themselves. The buttons over the entry under the mouse are in its form too, as touch has no hover.
-- Nothing may need a hover to be added: "+" on the edge of an entry and the button under a section are for the mouse; on
-  phones the form has "add another", and "Add a section" stands below the resume (`missingParts`) on every screen.
-- A form opened from another one leads back to it: `Editing.from` (`model/editing.ts`). What a form opens goes through
-  `actions.inForm`, what the page opens through `actions`. On phones "back" of the browser does the same (`useBackSteps`).
-- A new entry that is left blank goes away when its form closes. After any change of a list the open forms find their
-  entries again with `followed`, which knows an entry by being the same object (`followEntry`):
-  change a list without copying its entries.
-- The small forms are made of the fields of the form (`ItemFields`). A new field of a section goes into its definition, and
-  both modes have it.
+- An entry left blank goes away when its form is left. After any change of a list the open form finds its entry again with
+  `followBlock`, which knows an entry by being the same object: change a list without copying its entries.
+- "Add a section" stands below the resume (`missingParts`) on every screen.
